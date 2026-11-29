@@ -22,6 +22,7 @@
 import {
 	buildManifest,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	invalidateEndpointSourceCache,
 	registerBuiltinDashboardWidgets,
@@ -169,8 +170,12 @@ function routerBase() {
 // BEFORE createRouter(): the history reads the location at construction.
 applyHashRouteHandoff()
 
+// createLeanWebHistory keeps vue-router's saved scroll position from the
+// window's scroll events, so leaving a page no longer forces a restyle and
+// layout of the page being left (specified in nextcloud-vue, change
+// lean-web-history; released in 2.249.0).
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes: routesFromManifest(mergedManifest),
 })
 
