@@ -1532,8 +1532,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.251.1",
-      "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.251.1",
+      "version": "2.262.0",
+      "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.262.0",
       "licenses": [
         {
           "license": {
@@ -1541,15 +1541,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.251.1",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.262.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.251.1.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.262.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3a6406eb2985151270a341a84c89f8e9cdffeb313aae0c3b0e5276b480d73d7dbe46466feef231936c804227d7db3d1549a6850645360317d968280e1ec20852"
+              "content": "883fd20c4f1429bd09fa2d06892eaadf1e4ecc7ab9a731b120eaaedf092482ceeb93434365ac6c7da99af610bde418c50d5d90838ca3e89cfc6649a104671f10"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1567,7 +1567,7 @@
           "name": "files",
           "group": "@nextcloud",
           "version": "4.0.0",
-          "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.251.1|@nextcloud/files@4.0.0",
+          "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.262.0|@nextcloud/files@4.0.0",
           "licenses": [
             {
               "license": {
@@ -1601,7 +1601,7 @@
           "name": "sharing",
           "group": "@nextcloud",
           "version": "0.3.0",
-          "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.251.1|@nextcloud/sharing@0.3.0",
+          "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.262.0|@nextcloud/sharing@0.3.0",
           "licenses": [
             {
               "license": {
@@ -1635,7 +1635,7 @@
               "name": "files",
               "group": "@nextcloud",
               "version": "3.12.2",
-              "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.251.1|@nextcloud/sharing@0.3.0|@nextcloud/files@3.12.2",
+              "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.262.0|@nextcloud/sharing@0.3.0|@nextcloud/files@3.12.2",
               "scope": "optional",
               "licenses": [
                 {
@@ -1670,7 +1670,7 @@
               "name": "initial-state",
               "group": "@nextcloud",
               "version": "3.0.0",
-              "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.251.1|@nextcloud/sharing@0.3.0|@nextcloud/initial-state@3.0.0",
+              "bom-ref": "keepiq@0.1.0|@conduction/nextcloud-vue@2.262.0|@nextcloud/sharing@0.3.0|@nextcloud/initial-state@3.0.0",
               "licenses": [
                 {
                   "license": {
