@@ -887,8 +887,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqNieuwGeheim",
-          "KqGeheim"
+          "KqNewSecret",
+          "KqSecret"
         ]
       }
     },
@@ -927,7 +927,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -965,7 +965,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -1002,7 +1002,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqPrullenbak"
+        "board": "KqTrash"
       }
     },
     {
@@ -1041,8 +1041,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheimen",
-          "KqKluisBewerken"
+          "KqSecrets",
+          "KqEditVault"
         ]
       }
     },
@@ -1081,7 +1081,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqVerplaatsen"
+        "board": "KqMove"
       }
     },
     {
@@ -1119,7 +1119,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimen"
+        "board": "KqSecrets"
       }
     },
     {
@@ -1194,7 +1194,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimen"
+        "board": "KqSecrets"
       }
     },
     {
@@ -1232,7 +1232,7 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheimen",
+          "KqSecrets",
           "KqBulkLabels"
         ]
       }
@@ -1273,8 +1273,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqNieuwGeheim",
-          "KqGeheim"
+          "KqNewSecret",
+          "KqSecret"
         ]
       }
     },
@@ -1317,7 +1317,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqNieuwGeheim"
+        "board": "KqNewSecret"
       }
     },
     {
@@ -1360,8 +1360,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqNieuwGeheimTypen",
-          "KqGeheimVarianten"
+          "KqNewSecretTypes",
+          "KqSecretVariants"
         ]
       }
     },
@@ -1399,7 +1399,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqSshSleutel"
+        "board": "KqSshKey"
       }
     },
     {
@@ -1446,7 +1446,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVarianten"
+        "board": "KqSecretVariants"
       }
     },
     {
@@ -1485,7 +1485,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVarianten"
+        "board": "KqSecretVariants"
       }
     },
     {
@@ -1523,7 +1523,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -1561,7 +1561,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -1603,12 +1603,12 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheimen",
-          "KqVerplaatsen",
+          "KqSecrets",
+          "KqMove",
           "KqBulkLabels",
-          "KqBulkVerwijderen",
-          "KqBulkDelen",
-          "KqBulkRapport"
+          "KqBulkDelete",
+          "KqBulkShare",
+          "KqBulkReport"
         ]
       }
     },
@@ -1647,7 +1647,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqInstellingen"
+        "board": "KqSettings"
       }
     },
     {
@@ -1722,7 +1722,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqInlogUitgebreid"
+        "board": "KqLoginExtended"
       }
     },
     {
@@ -1760,7 +1760,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimen"
+        "board": "KqSecrets"
       }
     },
     {
@@ -1802,7 +1802,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimen"
+        "board": "KqSecrets"
       }
     },
     {
@@ -1844,7 +1844,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqGezondheidControles"
+        "board": "KqHealthChecks"
       }
     },
     {
@@ -1883,7 +1883,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqInlogUitgebreid"
+        "board": "KqLoginExtended"
       }
     },
     {
@@ -1923,7 +1923,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqArchief"
+        "board": "KqArchive"
       }
     },
     {
@@ -1963,7 +1963,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqInlogUitgebreid"
+        "board": "KqLoginExtended"
       }
     },
     {
@@ -1981,7 +1981,7 @@
         "state": "specified",
         "evidence": "Not built: no compare view. src/dialogs/VersionDetailsDialog.vue shows one decrypted historic version read-only and src/dialogs/VersionRestoreDialog.vue restores one; git grep -i 'diff|compare' src/dialogs src/components finds no side-by-side view. Planned in openspec/changes/archive/2026-11-17-capability-requirements-from-the-matrix task 1.1.",
         "owner": "ConductionNL/keepiq",
-        "note": "One old version can be opened and read on its own; there is no side-by-side comparison. The KqGeheim board draws the version list with Herstellen, not a compare view.",
+        "note": "One old version can be opened and read on its own; there is no side-by-side comparison. The KqSecret board draws the version list with Herstellen, not a compare view.",
         "change": "openspec/changes/archive/2026-07-18-secret-version-history",
         "requirement": "openspec/specs/secret-version-history :: Compare two versions side by side",
         "plan": "openspec/changes/archive/2026-11-17-capability-requirements-from-the-matrix"
@@ -2000,7 +2000,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -2038,8 +2038,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "KqInlogUitgebreid",
-          "KqInlogBeschermd"
+          "KqLoginExtended",
+          "KqLoginProtected"
         ]
       }
     },
@@ -2077,7 +2077,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqInlogUitgebreid"
+        "board": "KqLoginExtended"
       }
     },
     {
@@ -2118,7 +2118,7 @@
       },
       "screen": {
         "board": null,
-        "reason": "backend: no screen of its own (encryption in the browser; the user meets it at KqOntgrendelen)"
+        "reason": "backend: no screen of its own (encryption in the browser; the user meets it at KqUnlock)"
       }
     },
     {
@@ -2159,7 +2159,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqKluisInstellen"
+        "board": "KqSetUpVault"
       }
     },
     {
@@ -2198,8 +2198,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqKluisInstellen",
-          "KqBeheerBeleid"
+          "KqSetUpVault",
+          "KqAdminPolicy"
         ]
       }
     },
@@ -2238,7 +2238,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqInstellingen"
+        "board": "KqSettings"
       }
     },
     {
@@ -2284,7 +2284,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqHerstelNaCompromittering"
+        "board": "KqRecoveryAfterCompromise"
       }
     },
     {
@@ -2326,8 +2326,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqOntgrendelen",
-          "KqInstellingen"
+          "KqUnlock",
+          "KqSettings"
         ]
       }
     },
@@ -2366,7 +2366,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqInstellingen"
+        "board": "KqSettings"
       }
     },
     {
@@ -2413,8 +2413,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqOntgrendelen",
-          "KqInstellingen"
+          "KqUnlock",
+          "KqSettings"
         ]
       }
     },
@@ -2455,7 +2455,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -2529,9 +2529,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqBeheerMensen",
-          "KqOntgrendelen",
-          "KqKluisInstellen"
+          "KqAdminPeople",
+          "KqUnlock",
+          "KqSetUpVault"
         ]
       }
     },
@@ -2570,7 +2570,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExporteren"
+        "board": "KqExport"
       }
     },
     {
@@ -2607,7 +2607,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqVersleuteling"
+        "board": "KqEncryption"
       }
     },
     {
@@ -2648,7 +2648,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -2771,7 +2771,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerMensen"
+        "board": "KqAdminPeople"
       }
     },
     {
@@ -2809,7 +2809,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerMensen"
+        "board": "KqAdminPeople"
       }
     },
     {
@@ -2883,8 +2883,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "KqInlogUitgebreid",
-          "KqInlogBeschermd"
+          "KqLoginExtended",
+          "KqLoginProtected"
         ]
       }
     },
@@ -3025,8 +3025,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqApparaatGoedkeuren",
-          "KqKluisInstellen"
+          "KqApproveDevice",
+          "KqSetUpVault"
         ]
       }
     },
@@ -3065,7 +3065,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -3103,7 +3103,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -3144,7 +3144,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTeammap"
+        "board": "KqTeamFolder"
       }
     },
     {
@@ -3258,7 +3258,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -3295,7 +3295,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -3332,7 +3332,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTeammap"
+        "board": "KqTeamFolder"
       }
     },
     {
@@ -3370,7 +3370,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTeammap"
+        "board": "KqTeamFolder"
       }
     },
     {
@@ -3407,7 +3407,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTeammap"
+        "board": "KqTeamFolder"
       }
     },
     {
@@ -3486,7 +3486,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVarianten"
+        "board": "KqSecretVariants"
       }
     },
     {
@@ -3559,8 +3559,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqLinkDelen",
-          "KqGedeeldGeheim"
+          "KqShareLink",
+          "KqSharedSecret"
         ]
       }
     },
@@ -3602,8 +3602,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqNieuwBeveiligdBericht",
-          "KqBeveiligdBericht"
+          "KqNewSecureMessage",
+          "KqSecureMessage"
         ]
       }
     },
@@ -3645,7 +3645,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqNieuwBeveiligdBericht"
+        "board": "KqNewSecureMessage"
       }
     },
     {
@@ -3688,9 +3688,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqLinkDelen",
-          "KqBinnengekomen",
-          "KqBeheerAlgemeen"
+          "KqShareLink",
+          "KqReceived",
+          "KqAdminGeneral"
         ]
       }
     },
@@ -3732,7 +3732,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTeammap"
+        "board": "KqTeamFolder"
       }
     },
     {
@@ -3807,8 +3807,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqNoodtoegang",
-          "KqBevestigMetHoofdwachtwoord"
+          "KqEmergencyAccess",
+          "KqConfirmWithMasterPassword"
         ]
       }
     },
@@ -3846,7 +3846,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqNoodtoegang"
+        "board": "KqEmergencyAccess"
       }
     },
     {
@@ -3883,7 +3883,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqNoodtoegang"
+        "board": "KqEmergencyAccess"
       }
     },
     {
@@ -3955,8 +3955,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqDelen",
-          "KqTeammap"
+          "KqShare",
+          "KqTeamFolder"
         ]
       }
     },
@@ -4001,8 +4001,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqDelen",
-          "KqGeheim"
+          "KqShare",
+          "KqSecret"
         ]
       }
     },
@@ -4041,8 +4041,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheimVarianten",
-          "KqDelen"
+          "KqSecretVariants",
+          "KqShare"
         ]
       }
     },
@@ -4116,8 +4116,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheimVragen",
-          "KqGeheimInvullen"
+          "KqRequestSecret",
+          "KqFillInSecret"
         ]
       }
     },
@@ -4164,7 +4164,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVragen"
+        "board": "KqRequestSecret"
       }
     },
     {
@@ -4205,7 +4205,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimInvullen"
+        "board": "KqFillInSecret"
       }
     },
     {
@@ -4243,7 +4243,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVragen"
+        "board": "KqRequestSecret"
       }
     },
     {
@@ -4318,7 +4318,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVragen"
+        "board": "KqRequestSecret"
       }
     },
     {
@@ -4356,7 +4356,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -4393,7 +4393,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -4430,7 +4430,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqApplicatie"
+        "board": "KqApplication"
       }
     },
     {
@@ -4504,7 +4504,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -4543,8 +4543,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqApplicatieRegistreren",
-          "KqApplicaties"
+          "KqRegisterApplication",
+          "KqApplications"
         ]
       }
     },
@@ -4590,7 +4590,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerApplicaties"
+        "board": "KqAdminApplications"
       }
     },
     {
@@ -4664,7 +4664,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqApplicatieRegistreren"
+        "board": "KqRegisterApplication"
       }
     },
     {
@@ -4777,7 +4777,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimSchrijven"
+        "board": "KqWriteSecret"
       }
     },
     {
@@ -4888,7 +4888,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqApplicatie"
+        "board": "KqApplication"
       }
     },
     {
@@ -4928,7 +4928,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqApplicatie"
+        "board": "KqApplication"
       }
     },
     {
@@ -4974,7 +4974,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerApplicaties"
+        "board": "KqAdminApplications"
       }
     },
     {
@@ -5052,8 +5052,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqApplicatie",
-          "KqApplicaties"
+          "KqApplication",
+          "KqApplications"
         ]
       }
     },
@@ -5527,8 +5527,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqBeheerAlgemeen",
-          "KqRootVernieuwen"
+          "KqAdminGeneral",
+          "KqRenewRoot"
         ]
       }
     },
@@ -5611,7 +5611,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -5648,7 +5648,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqCertificaten"
+        "board": "KqCertificates"
       }
     },
     {
@@ -5693,7 +5693,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqCertificaten"
+        "board": "KqCertificates"
       }
     },
     {
@@ -5730,7 +5730,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqCertificaatVernieuwen"
+        "board": "KqRenewCertificate"
       }
     },
     {
@@ -5797,7 +5797,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqCertificaten"
+        "board": "KqCertificates"
       }
     },
     {
@@ -5881,7 +5881,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqWachtwoordgezondheid"
+        "board": "KqPasswordHealth"
       }
     },
     {
@@ -5919,7 +5919,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqWachtwoordgezondheid"
+        "board": "KqPasswordHealth"
       }
     },
     {
@@ -5956,7 +5956,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqWachtwoordgezondheid"
+        "board": "KqPasswordHealth"
       }
     },
     {
@@ -6002,7 +6002,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqWachtwoordgezondheid"
+        "board": "KqPasswordHealth"
       }
     },
     {
@@ -6041,8 +6041,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqWachtwoordgezondheid",
-          "KqRapporten"
+          "KqPasswordHealth",
+          "KqReports"
         ]
       }
     },
@@ -6084,7 +6084,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqWachtwoordgezondheid"
+        "board": "KqPasswordHealth"
       }
     },
     {
@@ -6125,7 +6125,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqSleutelGenereren"
+        "board": "KqGenerateKey"
       }
     },
     {
@@ -6161,7 +6161,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqSleutelGenereren"
+        "board": "KqGenerateKey"
       }
     },
     {
@@ -6255,7 +6255,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqGezondheidControles"
+        "board": "KqHealthChecks"
       }
     },
     {
@@ -6291,7 +6291,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqGezondheidControles"
+        "board": "KqHealthChecks"
       }
     },
     {
@@ -6393,7 +6393,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqGezondheidControles"
+        "board": "KqHealthChecks"
       }
     },
     {
@@ -6462,7 +6462,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -6513,7 +6513,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -6598,8 +6598,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheim",
-          "KqGeheimVarianten"
+          "KqSecret",
+          "KqSecretVariants"
         ]
       }
     },
@@ -6639,8 +6639,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheimVarianten",
-          "KqWachtwoordgezondheid"
+          "KqSecretVariants",
+          "KqPasswordHealth"
         ]
       }
     },
@@ -6680,7 +6680,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "KqDashboard",
-          "KqWachtwoordgezondheid"
+          "KqPasswordHealth"
         ]
       }
     },
@@ -6756,7 +6756,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqInlogUitgebreid"
+        "board": "KqLoginExtended"
       }
     },
     {
@@ -6807,7 +6807,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -6845,7 +6845,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -6890,7 +6890,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerApplicaties"
+        "board": "KqAdminApplications"
       }
     },
     {
@@ -6928,7 +6928,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerMensen"
+        "board": "KqAdminPeople"
       }
     },
     {
@@ -6966,7 +6966,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -7004,7 +7004,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -7042,7 +7042,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -7152,7 +7152,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -7191,7 +7191,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -7228,7 +7228,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerMensen"
+        "board": "KqAdminPeople"
       }
     },
     {
@@ -7340,7 +7340,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -7377,7 +7377,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -7456,8 +7456,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqItemtypeBewerken",
-          "KqBeheerAlgemeen"
+          "KqEditItemType",
+          "KqAdminGeneral"
         ]
       }
     },
@@ -7596,7 +7596,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -7695,7 +7695,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerBeleid"
+        "board": "KqAdminPolicy"
       }
     },
     {
@@ -7767,7 +7767,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAlgemeen"
+        "board": "KqAdminGeneral"
       }
     },
     {
@@ -7808,7 +7808,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAudit"
+        "board": "KqAdminAudit"
       }
     },
     {
@@ -7921,8 +7921,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqMijnActiviteit",
-          "KqRapporten"
+          "KqMyActivity",
+          "KqReports"
         ]
       }
     },
@@ -7961,7 +7961,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheim"
+        "board": "KqSecret"
       }
     },
     {
@@ -7999,7 +7999,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAudit"
+        "board": "KqAdminAudit"
       }
     },
     {
@@ -8048,7 +8048,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAudit"
+        "board": "KqAdminAudit"
       }
     },
     {
@@ -8090,8 +8090,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqBeheerAudit",
-          "KqComplianceMomentopname"
+          "KqAdminAudit",
+          "KqComplianceSnapshot"
         ]
       }
     },
@@ -8130,7 +8130,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqComplianceMomentopname"
+        "board": "KqComplianceSnapshot"
       }
     },
     {
@@ -8168,8 +8168,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqGeheim",
-          "KqBeheerAudit"
+          "KqSecret",
+          "KqAdminAudit"
         ]
       }
     },
@@ -8208,7 +8208,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqMijnGegevens"
+        "board": "KqMyData"
       }
     },
     {
@@ -8248,7 +8248,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqMijnGegevens"
+        "board": "KqMyData"
       }
     },
     {
@@ -8326,7 +8326,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAudit"
+        "board": "KqAdminAudit"
       }
     },
     {
@@ -8364,7 +8364,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqBeheerAudit"
+        "board": "KqAdminAudit"
       }
     },
     {
@@ -8436,7 +8436,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8474,7 +8474,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8512,7 +8512,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8551,7 +8551,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8596,7 +8596,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8636,7 +8636,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8692,8 +8692,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqImporteren",
-          "KqExporteren"
+          "KqImport",
+          "KqExport"
         ]
       }
     },
@@ -8731,7 +8731,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqCxpOverdracht"
+        "board": "KqCxpTransfer"
       }
     },
     {
@@ -8786,7 +8786,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExporteren"
+        "board": "KqExport"
       }
     },
     {
@@ -8825,8 +8825,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqExporteren",
-          "KqBevestigMetHoofdwachtwoord"
+          "KqExport",
+          "KqConfirmWithMasterPassword"
         ]
       }
     },
@@ -8864,7 +8864,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqExportSelectie"
+        "board": "KqExportSelection"
       }
     },
     {
@@ -8910,7 +8910,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqImporteren"
+        "board": "KqImport"
       }
     },
     {
@@ -8952,7 +8952,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -8971,7 +8971,7 @@
         "evidence": "browser-extension/src/autofill/fill.ts:66 framesFor() takes the top frame plus the subframes recorded from their own page_ready sender (src/autofill/frames.ts) and keeps only those the item matches; fill.execute is sent per frameId; src/autofill/frame-host.ts; tests src/autofill/frames.test.ts, fill.test.ts",
         "owner": "ConductionNL/keepiq",
         "reachedOn": "Any fill on a page whose login form sits in an embedded frame of a matching site",
-        "note": "Fill reaches the top frame and only those embedded frames whose address matches the login; a frame from another site is not filled. The KqExtensie board does not draw a frame state yet. Owed: the manual walk in both browsers (unticked live-check boxes in the change's tasks.md); the change is not archived yet.",
+        "note": "Fill reaches the top frame and only those embedded frames whose address matches the login; a frame from another site is not filled. The KqExtension board does not draw a frame state yet. Owed: the manual walk in both browsers (unticked live-check boxes in the change's tasks.md); the change is not archived yet.",
         "change": "browser-extension/openspec/changes/ext-autofill",
         "readOn": "2026-10-30",
         "requirement": "openspec/specs/extension-fill-and-capture :: A fill reaches only frames on the matched site"
@@ -8990,7 +8990,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9029,7 +9029,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9070,7 +9070,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9114,7 +9114,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9156,7 +9156,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9201,7 +9201,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTelefoon"
+        "board": "KqPhone"
       }
     },
     {
@@ -9247,7 +9247,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqTelefoon"
+        "board": "KqPhone"
       }
     },
     {
@@ -9288,7 +9288,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqGeheimVarianten"
+        "board": "KqSecretVariants"
       }
     },
     {
@@ -9362,7 +9362,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "KqMobieleApp"
+        "board": "KqMobileApp"
       }
     },
     {
@@ -9527,7 +9527,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9642,7 +9642,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqRondleiding"
+        "board": "KqTour"
       }
     },
     {
@@ -9798,7 +9798,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9902,7 +9902,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9936,7 +9936,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     },
     {
@@ -9973,8 +9973,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "KqExtensie",
-          "KqExtensieBewerken"
+          "KqExtension",
+          "KqEditExtension"
         ]
       }
     },
@@ -10008,7 +10008,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "KqExtensie"
+        "board": "KqExtension"
       }
     }
   ],
@@ -10020,7 +10020,7 @@
     },
     "admin-integrations": {
       "board": [
-        "KqIntegraties"
+        "KqIntegrations"
       ]
     },
     "app-shell": {
@@ -10045,7 +10045,7 @@
     },
     "extension-baseline": {
       "board": [
-        "KqExtensie"
+        "KqExtension"
       ]
     },
     "extension-release": {
@@ -10074,7 +10074,7 @@
     },
     "passphrase-generator": {
       "board": [
-        "KqSleutelGenereren"
+        "KqGenerateKey"
       ]
     },
     "secret-rotation-runner": {

@@ -1,6 +1,6 @@
 # Screens
 
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
-- KqBeheerBeleid https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerBeleid
-- KqBeheerApplicaties https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerApplicaties
-- KqRootVernieuwen https://identity.conduction.nl/screens/board?id=keepiq/KqRootVernieuwen
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral
+- KqAdminPolicy https://identity.conduction.nl/screens/board?id=keepiq/KqAdminPolicy
+- KqAdminApplications https://identity.conduction.nl/screens/board?id=keepiq/KqAdminApplications
+- KqRenewRoot https://identity.conduction.nl/screens/board?id=keepiq/KqRenewRoot

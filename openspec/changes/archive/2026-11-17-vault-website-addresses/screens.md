@@ -1,3 +1,3 @@
 # Screens
 
-- KqInlogUitgebreid https://identity.conduction.nl/screens/board?id=keepiq/KqInlogUitgebreid
+- KqLoginExtended https://identity.conduction.nl/screens/board?id=keepiq/KqLoginExtended

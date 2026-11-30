@@ -1,4 +1,4 @@
 # Screens
 
-- KqBevestigMetHoofdwachtwoord https://identity.conduction.nl/screens/board?id=keepiq/KqBevestigMetHoofdwachtwoord
-- KqExporteren https://identity.conduction.nl/screens/board?id=keepiq/KqExporteren
+- KqConfirmWithMasterPassword https://identity.conduction.nl/screens/board?id=keepiq/KqConfirmWithMasterPassword
+- KqExport https://identity.conduction.nl/screens/board?id=keepiq/KqExport

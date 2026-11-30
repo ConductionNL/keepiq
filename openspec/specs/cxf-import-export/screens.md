@@ -1,4 +1,4 @@
 # Screens
 
-- KqExporteren https://identity.conduction.nl/screens/board?id=keepiq/KqExporteren
-- KqImporteren https://identity.conduction.nl/screens/board?id=keepiq/KqImporteren
+- KqExport https://identity.conduction.nl/screens/board?id=keepiq/KqExport
+- KqImport https://identity.conduction.nl/screens/board?id=keepiq/KqImport

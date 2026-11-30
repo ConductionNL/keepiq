@@ -1,5 +1,5 @@
 # Screens
 
-- KqSleutelGenereren https://identity.conduction.nl/screens/board?id=keepiq/KqSleutelGenereren
-- KqNieuwGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwGeheim
-- KqExtensie https://identity.conduction.nl/screens/board?id=keepiq/KqExtensie
+- KqGenerateKey https://identity.conduction.nl/screens/board?id=keepiq/KqGenerateKey
+- KqNewSecret https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecret
+- KqExtension https://identity.conduction.nl/screens/board?id=keepiq/KqExtension

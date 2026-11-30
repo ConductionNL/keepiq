@@ -1,6 +1,6 @@
 # Screens
 
-- KqDelen https://identity.conduction.nl/screens/board?id=keepiq/KqDelen
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
-- KqTeammap https://identity.conduction.nl/screens/board?id=keepiq/KqTeammap
-- KqBulkDelen https://identity.conduction.nl/screens/board?id=keepiq/KqBulkDelen
+- KqShare https://identity.conduction.nl/screens/board?id=keepiq/KqShare
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret
+- KqTeamFolder https://identity.conduction.nl/screens/board?id=keepiq/KqTeamFolder
+- KqBulkShare https://identity.conduction.nl/screens/board?id=keepiq/KqBulkShare

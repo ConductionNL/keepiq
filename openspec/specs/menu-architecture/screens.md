@@ -1,3 +1,3 @@
 # Screens
 
-- KqRapporten https://identity.conduction.nl/screens/board?id=keepiq/KqRapporten
+- KqReports https://identity.conduction.nl/screens/board?id=keepiq/KqReports

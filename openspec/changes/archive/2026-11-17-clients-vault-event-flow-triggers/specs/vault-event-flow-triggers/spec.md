@@ -22,7 +22,7 @@ When OpenRegister is enabled and an administrator has enabled the event's trigge
 
 ### Requirement: Administrators choose which event groups start flows
 
-The system MUST offer administrators a Flows section in the Keepiq audit administration (board KqBeheerAudit) with one switch per trigger group: items, item reads, sharing, links, requests, emergency access, applications and keys. Every group MUST start switched off. An event in a group that is switched off MUST NOT be fired. The section MUST state that flows receive who did what and when, and never a secret.
+The system MUST offer administrators a Flows section in the Keepiq audit administration (board KqAdminAudit) with one switch per trigger group: items, item reads, sharing, links, requests, emergency access, applications and keys. Every group MUST start switched off. An event in a group that is switched off MUST NOT be fired. The section MUST state that flows receive who did what and when, and never a secret.
 
 #### Scenario: A fresh install fires nothing
 
