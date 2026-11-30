@@ -15,7 +15,7 @@
 ## 2. Admin setting
 
 - [x] 2.1 Store enabled groups in app config `flow_trigger_groups` (JSON array, default empty); expose read and write on the existing admin settings endpoint, admin only. Verify: controller test that a non-admin gets 403 and an admin round-trips the value.
-- [x] 2.2 Add a Flows section to the audit admin page (board KqBeheerAudit): one checkbox per group, the sentence "Flows receive who did what and when, never a secret.", and the section hidden when OpenRegister is not enabled. Verify: vitest for hidden and shown, and a Playwright check on the admin page.
+- [x] 2.2 Add a Flows section to the audit admin page (board KqAdminAudit): one checkbox per group, the sentence "Flows receive who did what and when, never a secret.", and the section hidden when OpenRegister is not enabled. Verify: vitest for hidden and shown, and a Playwright check on the admin page.
   - Done: vitest `tests/components/AdminFlowTriggersSection.spec.js`; the Playwright check is owed with the live pass.
 
 ## 3. End to end

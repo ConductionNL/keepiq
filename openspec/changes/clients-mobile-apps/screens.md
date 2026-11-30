@@ -1,3 +1,3 @@
 # Screens
 
-- KqMobieleApp https://identity.conduction.nl/screens/board?id=keepiq/KqMobieleApp
+- KqMobileApp https://identity.conduction.nl/screens/board?id=keepiq/KqMobileApp

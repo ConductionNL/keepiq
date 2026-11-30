@@ -1,5 +1,5 @@
 # Screens
 
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
-- KqNieuwGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwGeheim
-- KqSshSleutel https://identity.conduction.nl/screens/board?id=keepiq/KqSshSleutel
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret
+- KqNewSecret https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecret
+- KqSshKey https://identity.conduction.nl/screens/board?id=keepiq/KqSshKey

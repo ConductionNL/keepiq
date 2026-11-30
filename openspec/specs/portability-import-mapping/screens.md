@@ -1,3 +1,3 @@
 # Screens
 
-- KqImporteren https://identity.conduction.nl/screens/board?id=keepiq/KqImporteren
+- KqImport https://identity.conduction.nl/screens/board?id=keepiq/KqImport

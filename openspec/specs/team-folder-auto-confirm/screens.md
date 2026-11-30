@@ -1,4 +1,4 @@
 # Screens
 
-- KqBeheerBeleid https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerBeleid
-- KqTeammap https://identity.conduction.nl/screens/board?id=keepiq/KqTeammap
+- KqAdminPolicy https://identity.conduction.nl/screens/board?id=keepiq/KqAdminPolicy
+- KqTeamFolder https://identity.conduction.nl/screens/board?id=keepiq/KqTeamFolder

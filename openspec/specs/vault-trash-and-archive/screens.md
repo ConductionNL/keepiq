@@ -1,6 +1,6 @@
 # Screens
 
-- KqArchief https://identity.conduction.nl/screens/board?id=keepiq/KqArchief
-- KqPrullenbak https://identity.conduction.nl/screens/board?id=keepiq/KqPrullenbak
-- KqBulkDelen https://identity.conduction.nl/screens/board?id=keepiq/KqBulkDelen
-- KqMeldingen https://identity.conduction.nl/screens/board?id=keepiq/KqMeldingen
+- KqArchive https://identity.conduction.nl/screens/board?id=keepiq/KqArchive
+- KqTrash https://identity.conduction.nl/screens/board?id=keepiq/KqTrash
+- KqBulkShare https://identity.conduction.nl/screens/board?id=keepiq/KqBulkShare
+- KqNotices https://identity.conduction.nl/screens/board?id=keepiq/KqNotices
