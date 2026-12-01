@@ -6,6 +6,8 @@
 
 - **References:** hydra ADR-128 (data layer: OpenRegister owns the data and the capabilities), Decision 2. Hydra ADR-132 (local encrypted credential table, in review). Local ADR-001, ADR-004 and ADR-006.
 - **Gate:** hydra gate-23, row "`lib/Db/` without an exception ADR".
+- **Gate 23 rules:** or-capability:local-tables
+- **Sunset:** 2027-12-31
 
 ## Context
 
@@ -139,6 +141,7 @@ ADR-128 hands the local encrypted credential table to ADR-132. Keepiq's secrets 
 
 ## When to review
 
+- By the sunset date at the latest. The vault is a permanent exception by design, so the date is a review date, not a planned migration.
 - When a table is added to or removed from `lib/Migration/`.
 - When OpenRegister can store a field that the server cannot read. Then the plaintext metadata (names, URLs, tags, folders) is weighed again.
 - When ADR-132 is decided.
