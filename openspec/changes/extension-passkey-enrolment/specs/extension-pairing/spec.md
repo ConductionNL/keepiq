@@ -6,7 +6,7 @@ The extension MUST add an account through Nextcloud Login Flow v2: after the ser
 
 #### Scenario: Sign in through the browser
 
-@e2e exclude Browser-extension worker and core login page; covered by tests/extension/pairing.spec.js cases named in tasks.md 2.1.
+@e2e exclude Browser-extension worker and core login page. Covered by browser-extension/src/accounts/login-flow.test.ts ("polls until the user signed in") and browser-extension/src/background/router.test.ts ("opens the login page and adds the account it verified, with the file access notice").
 
 - **GIVEN** a reachable https Nextcloud server with Keepiq
 - **WHEN** the user enters its address in the extension and signs in on the Nextcloud login page that opens, including two-factor
@@ -14,7 +14,7 @@ The extension MUST add an account through Nextcloud Login Flow v2: after the ser
 
 #### Scenario: The user abandons the login
 
-@e2e exclude Browser-extension worker; covered by tests/extension/pairing.spec.js cases named in tasks.md 2.1.
+@e2e exclude Browser-extension worker. Covered by browser-extension/src/accounts/login-flow.test.ts ("stops without credentials when the login tab is closed") and ("stops after 20 minutes").
 
 - **GIVEN** a started login flow
 - **WHEN** the user closes the login tab, or 20 minutes pass
@@ -22,7 +22,7 @@ The extension MUST add an account through Nextcloud Login Flow v2: after the ser
 
 #### Scenario: Manual app password
 
-@e2e exclude Browser-extension popup; covered by the existing tests/extension/pairing.spec.js cases.
+@e2e exclude Browser-extension popup. Covered by browser-extension/src/background/router.test.ts ("walks add, unlock, lock") and ("refuses an app password of another user").
 
 - **GIVEN** a server whose login page the extension cannot open
 - **WHEN** the user chooses to enter an app password

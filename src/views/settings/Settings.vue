@@ -2,10 +2,10 @@
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
-  Keepiq admin-settings sections of ONE admin area (admin-scoped-roles D3).
-  Nextcloud mounts the bundle once per area the viewer holds, so a
-  delegated admin sees only the sections of their areas. The area-to-section
-  table lives in adminAreas.js.
+  Keepiq admin-settings sections of ONE admin area (admin-scoped-roles D3):
+  the panel of that area's tab in AdminRoot.vue. The page holds a tab per
+  area the viewer holds, so a delegated admin sees only the sections of
+  their areas. The area-to-section table lives in adminAreas.js.
 
   @spec openspec/changes/implement-dashboard-settings/tasks.md#4.4
   @spec openspec/changes/implement-dashboard-settings/tasks.md#4.5

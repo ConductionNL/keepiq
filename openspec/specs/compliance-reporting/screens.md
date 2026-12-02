@@ -1,4 +1,4 @@
 # Screens
 
-- KqBeheerAudit https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAudit
-- KqComplianceMomentopname https://identity.conduction.nl/screens/board?id=keepiq/KqComplianceMomentopname
+- KqAdminAudit https://identity.conduction.nl/screens/board?id=keepiq/KqAdminAudit
+- KqComplianceSnapshot https://identity.conduction.nl/screens/board?id=keepiq/KqComplianceSnapshot

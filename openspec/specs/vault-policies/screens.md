@@ -1,7 +1,7 @@
 # Screens
 
-- KqBeheerBeleid https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerBeleid
-- KqExporteren https://identity.conduction.nl/screens/board?id=keepiq/KqExporteren
-- KqWachtwoordgezondheid https://identity.conduction.nl/screens/board?id=keepiq/KqWachtwoordgezondheid
-- KqKluisInstellen https://identity.conduction.nl/screens/board?id=keepiq/KqKluisInstellen
-- KqNieuwGeheimTypen https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwGeheimTypen
+- KqAdminPolicy https://identity.conduction.nl/screens/board?id=keepiq/KqAdminPolicy
+- KqExport https://identity.conduction.nl/screens/board?id=keepiq/KqExport
+- KqPasswordHealth https://identity.conduction.nl/screens/board?id=keepiq/KqPasswordHealth
+- KqSetUpVault https://identity.conduction.nl/screens/board?id=keepiq/KqSetUpVault
+- KqNewSecretTypes https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecretTypes

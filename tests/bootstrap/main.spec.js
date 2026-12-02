@@ -24,6 +24,7 @@ const lib = {
 const loadTranslations = vi.fn()
 const generateUrl = vi.fn((path) => '/index.php' + path)
 const createWebHistory = vi.fn((base) => ({ base }))
+const createLeanWebHistory = vi.fn((factory, base) => factory(base))
 const routers = []
 const apps = []
 const matchRouterBase = vi.fn()
@@ -44,6 +45,7 @@ const DialogComponent = { name: 'MoveDialog' }
 vi.mock('@conduction/nextcloud-vue', () => ({
 	buildManifest: (...args) => lib.buildManifest(...args),
 	CnPageRenderer: PageRenderer,
+	createLeanWebHistory: (...args) => createLeanWebHistory(...args),
 	defaultPageTypes: Object.freeze({ index: 'IndexType', detail: 'DetailType' }),
 	invalidateEndpointSourceCache: (...args) =>
 		lib.invalidateEndpointSourceCache(...args),
@@ -165,6 +167,7 @@ describe('main.js bootstrap', () => {
 		matchRouterBase.mockReturnValue('/apps/keepiq')
 		generateUrl.mockClear()
 		createWebHistory.mockClear()
+		createLeanWebHistory.mockClear()
 		createVaultGuard.mockClear()
 		manifestForLockState.mockClear()
 		useSessionStore.mockClear()
@@ -276,6 +279,11 @@ describe('main.js bootstrap', () => {
 
 		expect(matchRouterBase).toHaveBeenCalledWith(window.location.pathname)
 		expect(generateUrl).not.toHaveBeenCalled()
+		expect(createLeanWebHistory).toHaveBeenCalledTimes(1)
+		expect(createLeanWebHistory).toHaveBeenCalledWith(
+			expect.any(Function),
+			'/index.php/apps/keepiq/public',
+		)
 		expect(createWebHistory).toHaveBeenCalledWith(
 			'/index.php/apps/keepiq/public',
 		)

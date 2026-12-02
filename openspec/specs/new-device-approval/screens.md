@@ -1,7 +1,7 @@
 # Screens
 
-- KqApparaatGoedkeuren https://identity.conduction.nl/screens/board?id=keepiq/KqApparaatGoedkeuren
-- KqKluisInstellen https://identity.conduction.nl/screens/board?id=keepiq/KqKluisInstellen
-- KqOntgrendelen https://identity.conduction.nl/screens/board?id=keepiq/KqOntgrendelen
-- KqExtensie https://identity.conduction.nl/screens/board?id=keepiq/KqExtensie
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
+- KqApproveDevice https://identity.conduction.nl/screens/board?id=keepiq/KqApproveDevice
+- KqSetUpVault https://identity.conduction.nl/screens/board?id=keepiq/KqSetUpVault
+- KqUnlock https://identity.conduction.nl/screens/board?id=keepiq/KqUnlock
+- KqExtension https://identity.conduction.nl/screens/board?id=keepiq/KqExtension
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral

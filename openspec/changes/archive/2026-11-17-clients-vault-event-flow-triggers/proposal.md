@@ -36,7 +36,7 @@ Every one of those events already exists. Keepiq dispatches a typed `AuditEvent`
 ## Impact
 
 - **Backend**: `lib/Listener/FlowTriggerForwardListener.php`, `lib/Service/Flow/VaultFlowTriggerCatalog.php`, a binding in `lib/AppInfo/AuditStreamEventRegistrar.php`, one admin setting.
-- **Frontend**: one section in the Keepiq admin settings (KqBeheerAudit). The flow list and canvas stay OpenRegister's.
+- **Frontend**: one section in the Keepiq admin settings (KqAdminAudit). The flow list and canvas stay OpenRegister's.
 - **Database**: none. The setting is an app config value.
 - **Security**: the payload is the SIEM payload, which a test already pins as free of secret material. A flow cannot read a secret, because the server never holds one in plain text.
 - **Cross-app**: OpenRegister needs one extension point: a way for an app to add entries to the trigger catalog. Today the catalog is a constant (`EventCatalogService::CATALOG`). This is an OpenRegister task, tracked below; until it lands the triggers still fire (an unknown id matches only itself in `aliasesFor()`), but the palette does not list them.

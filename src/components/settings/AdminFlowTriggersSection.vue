@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!--
   - AdminFlowTriggersSection: the Flows section of the audit administration
-  - (board KqBeheerAudit). One switch per trigger group decides which vault
+  - (board KqAdminAudit). One switch per trigger group decides which vault
   - events may start an OpenRegister flow; every group starts off. Shown only
   - when OpenRegister is enabled, because without it nothing can be started.
   -

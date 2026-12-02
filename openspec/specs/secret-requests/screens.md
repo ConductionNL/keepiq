@@ -1,8 +1,8 @@
 # Screens
 
-- KqApplicatie https://identity.conduction.nl/screens/board?id=keepiq/KqApplicatie
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
-- KqGeheimInvullen https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimInvullen
-- KqGeheimVragen https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimVragen
-- KqGeheimVarianten https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimVarianten
-- KqMeldingen https://identity.conduction.nl/screens/board?id=keepiq/KqMeldingen
+- KqApplication https://identity.conduction.nl/screens/board?id=keepiq/KqApplication
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret
+- KqFillInSecret https://identity.conduction.nl/screens/board?id=keepiq/KqFillInSecret
+- KqRequestSecret https://identity.conduction.nl/screens/board?id=keepiq/KqRequestSecret
+- KqSecretVariants https://identity.conduction.nl/screens/board?id=keepiq/KqSecretVariants
+- KqNotices https://identity.conduction.nl/screens/board?id=keepiq/KqNotices
