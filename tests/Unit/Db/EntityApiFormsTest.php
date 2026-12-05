@@ -158,6 +158,21 @@ class EntityApiFormsTest extends TestCase {
 	}//end testASecretTypesFieldsRoundTrip()
 
 	/**
+	 * A new secret type inserts its scope even when it keeps the default user scope.
+	 *
+	 * @return void
+	 */
+	public function testANewSecretTypeInsertsItsDefaultScope(): void {
+		$type = new SecretType();
+		$type->setScope('user');
+		$this->assertArrayHasKey(key: 'scope', array: $type->getUpdatedFields());
+		$this->assertSame(expected: 'user', actual: $type->getScope());
+
+		$read = SecretType::fromRow(['id' => 't1', 'scope' => 'user']);
+		$this->assertArrayNotHasKey(key: 'scope', array: $read->getUpdatedFields());
+	}//end testANewSecretTypeInsertsItsDefaultScope()
+
+	/**
 	 * An expiry policy's reminder days decode from JSON, or are null when none are set.
 	 *
 	 * @return void
