@@ -6,6 +6,7 @@
 
 - **References:** hydra ADR-022 (Apps consume OpenRegister abstractions), exception clause
 - **Gate 23 rules:** 7
+- **Sunset:** 2027-12-31 (review date, same as ADR-007; the vault is a permanent exception by design)
 
 ## Context
 
