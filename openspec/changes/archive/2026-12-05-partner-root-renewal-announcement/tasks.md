@@ -25,4 +25,4 @@
 ## 4. Wrap-up
 
 - [x] 4.1 Run `composer check:strict`, `npm run lint` and `npm run test`. Verify: all pass.
-- [ ] 4.2 After `partner-share-temporary-refusals` is archived, archive this change. Verify: `openspec validate`.
+- [x] 4.2 After `partner-share-temporary-refusals` is archived, archive this change. Verify: `openspec validate`.
