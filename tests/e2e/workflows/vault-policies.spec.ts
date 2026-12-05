@@ -251,7 +251,8 @@ test.describe.serial('Workflow: vault policies for one group', () => {
 		await expect(adminPage).not.toHaveURL(/\/login(\?|$|\/)/, {
 			timeout: 40_000,
 		})
-		await adminPage.goto('/index.php/settings/admin/keepiq', {
+		// The policies sit on their own tab (admin-settings-tabs): the fragment opens it.
+		await adminPage.goto('/index.php/settings/admin/keepiq#policies', {
 			waitUntil: 'domcontentloaded',
 		})
 		const section = adminPage.getByTestId('vault-policy-section')
