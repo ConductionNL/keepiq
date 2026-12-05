@@ -209,7 +209,7 @@ describe('CxpTransferDialog closing', () => {
 
 		await wrapper
 			.findAll('button')
-			.find((b) => b.text() === 'Close')
+			.find((b) => b.text() === 'Cancel')
 			.trigger('click')
 		await vi.advanceTimersByTimeAsync(5000)
 
