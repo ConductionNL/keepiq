@@ -17,7 +17,7 @@
  * enabled and the admin owns one active EncryptionSuite seeded with the dev
  * master password. The fresh user signs in from an empty storage state.
  */
-import type { Page } from '@playwright/test'
+import type { Browser, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { storeSecret, withStore } from './_vault-actions.ts'
@@ -42,6 +42,49 @@ import {
 const BACKUP_PASSPHRASE = 'correct-horse-battery-staple-2026!'
 
 /**
+ * An option of the open NcSelect list whose text is exactly `name`.
+ *
+ * NcSelect splits a long label into two spans to ellipsise its middle, so the
+ * option's accessible name gains a space ("Secure Note" reads "Secure  Note").
+ * Its text content keeps the label whole, so match on that.
+ *
+ * @param page The page with the select open.
+ * @param name The label, or a pattern for it.
+ * @return The option.
+ */
+function option(page: Page, name: string | RegExp): Locator {
+	const pattern =
+		typeof name === 'string'
+			? new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
+			: name
+	return page.getByRole('option').filter({ hasText: pattern }).first()
+}
+
+/**
+ * Sign a fresh user in with the first-open support dialog and the walkthrough
+ * already dismissed, as share-save.spec.ts does: both would cover the page.
+ *
+ * @param browser The browser.
+ * @param user The user.
+ * @return The signed-in context and page.
+ */
+async function freshSession(
+	browser: Browser,
+	user: Parameters<typeof signedInContext>[1],
+): ReturnType<typeof signedInContext> {
+	const session = await signedInContext(browser, user)
+	await session.context.addInitScript(() => {
+		window.localStorage.setItem('cn-support-dialog-shown:keepiq', '1')
+		window.localStorage.setItem('cn-walkthrough-seen:keepiq', '999.0.0')
+	})
+	await session.page.evaluate(() => {
+		window.localStorage.setItem('cn-support-dialog-shown:keepiq', '1')
+		window.localStorage.setItem('cn-walkthrough-seen:keepiq', '999.0.0')
+	})
+	return session
+}
+
+/**
  * Finish a plaintext CSV export in the open dialog and return the file's text.
  *
  * @param page The page with the export dialog open.
@@ -52,10 +95,9 @@ async function writeCsv(page: Page): Promise<string> {
 		.locator('.modal-container')
 		.filter({ hasText: 'Export format' })
 	await dialog.getByText('Plaintext CSV (unencrypted)').click()
+	// The acknowledgement sits below the warning card, not inside it.
 	await dialog
-		.getByTestId('export-plaintext-warning')
-		.locator('input[type="checkbox"]')
-		.first()
+		.getByRole('checkbox', { name: /I understand the file is unencrypted/ })
 		.check({ force: true })
 	await dialog
 		.getByLabel('Re-enter your master password')
@@ -156,16 +198,17 @@ test.describe('export choice', () => {
 			.locator('.modal-container')
 			.filter({ hasText: 'Export format' })
 		await dialog.getByTestId('export-scope-kind').click()
-		await page.getByRole('option', { name: 'Chosen folders' }).click()
+		await option(page, 'Chosen folders').click()
 		await dialog.getByTestId('export-scope-folders').click()
-		await page.getByRole('option', { name: folderNames[0] }).click()
-		await page.getByRole('option', { name: folderNames[1] }).click()
+		await option(page, folderNames[0]).click()
+		// The list closes on each pick. Open it again through its input: the
+		// middle of the field now holds the first folder's chip and its remove
+		// button.
+		await dialog.getByRole('combobox', { name: 'Folders' }).click()
+		await option(page, folderNames[1]).click()
 		await page.keyboard.press('Escape')
 		await dialog.getByTestId('export-scope-types').click()
-		await page
-			.getByRole('option', { name: /^(API Key|api_key)$/ })
-			.first()
-			.click()
+		await option(page, /^(API Key|api_key)$/i).click()
 		await page.keyboard.press('Escape')
 
 		const csv = await writeCsv(page)
@@ -190,16 +233,12 @@ test.describe('export choice', () => {
 			.locator('.modal-container')
 			.filter({ hasText: 'Export format' })
 		await dialog.getByTestId('export-scope-kind').click()
-		await page.getByRole('option', { name: 'Chosen types' }).click()
+		await option(page, 'Chosen types').click()
 		await dialog.getByTestId('export-scope-types').click()
-		await page
-			.getByRole('option', { name: /^(note|Note|Secure note)$/ })
-			.first()
-			.click()
+		await option(page, /^(note|secure note)$/i).click()
 		await page.keyboard.press('Escape')
 		await dialog
-			.getByTestId('export-omit-login')
-			.locator('input')
+			.getByRole('checkbox', { name: 'Usernames' })
 			.check({ force: true })
 
 		const csv = await writeCsv(page)
@@ -212,6 +251,8 @@ test.describe('export choice', () => {
 		browser,
 		baseURL,
 	}) => {
+		// Two users, each signing in, setting up a vault and moving a backup.
+		test.setTimeout(240_000)
 		// Two fresh accounts, each from an empty storage state: the owner of
 		// the backup and the one who restores it. Neither is an admin.
 		const owner = newVaultUser('exporter')
@@ -223,16 +264,19 @@ test.describe('export choice', () => {
 			const typeLabel = `E2E badge ${stamp}`
 
 			// The owner: a vault, one custom type, a secret of that type and a note.
-			const first = await signedInContext(browser, owner)
+			const first = await freshSession(browser, owner)
 			await setUpVault(first.page, owner)
 			await gotoVaultRoute(first.page, 'secrets')
-			const created = await api(first.page, 'POST', '/secret-types', {
-				name: typeName,
-				label: typeLabel,
-				scope: 'user',
-			})
-			expect(created.status, JSON.stringify(created.body)).toBeLessThan(300)
-			const badgeTypeId = (created.body as { id: string }).id
+			// Through the type store, as the type editor does: the export names
+			// types from that store, so a type it never saw would leave the file
+			// without the name the restore recreates it by.
+			const badgeTypeId = await withStore<string>(
+				first.page,
+				'secretType',
+				'async (store, data) => (await store.createType(data)).id',
+				{ name: typeName, label: typeLabel, scope: 'user' },
+			)
+			expect(badgeTypeId, 'the custom type was created').toBeTruthy()
 			await withStore(
 				first.page,
 				'secret',
@@ -257,10 +301,19 @@ test.describe('export choice', () => {
 			const download = await pending
 			const { readFileSync } = await import('node:fs')
 			const backup = readFileSync((await download.path()) as string)
+			// Type names are unique on an instance, so the restore recreates the
+			// type only where none of that name exists: the spec's "restored on
+			// a new instance". The owner removes theirs; their item moves to Login.
+			await withStore(
+				first.page,
+				'secretType',
+				'async (store, id) => { await store.deleteType(id) }',
+				badgeTypeId,
+			)
 			await first.context.close()
 
 			// The restorer: a new vault that has never seen the custom type.
-			const second = await signedInContext(browser, restorer)
+			const second = await freshSession(browser, restorer)
 			const page = second.page
 			await setUpVault(page, restorer)
 			await gotoVaultRoute(page, 'secrets')
