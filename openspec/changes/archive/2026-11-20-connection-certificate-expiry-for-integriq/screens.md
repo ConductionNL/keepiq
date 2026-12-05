@@ -1,5 +1,5 @@
 # Screens
 
-- KqCertificaatVernieuwen https://identity.conduction.nl/screens/board?id=keepiq/KqCertificaatVernieuwen
-- KqCertificaten https://identity.conduction.nl/screens/board?id=keepiq/KqCertificaten
+- KqRenewCertificate https://identity.conduction.nl/screens/board?id=keepiq/KqRenewCertificate
+- KqCertificates https://identity.conduction.nl/screens/board?id=keepiq/KqCertificates
 - IqBrpMonitor https://identity.conduction.nl/screens/board?id=integriq/IqBrpMonitor

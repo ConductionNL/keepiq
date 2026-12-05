@@ -68,9 +68,7 @@ async function openTransfer(
 		direction === 'receive'
 			? 'Receive credentials (import)'
 			: 'Send credentials (export)'
-	await dialog
-		.getByRole('radio', { name: label })
-		.evaluate((el: HTMLElement) => el.click())
+	await dialog.getByRole('tab', { name: label }).click()
 	await dialog
 		.getByRole('radio', { name: 'Another provider (files)' })
 		.evaluate((el: HTMLElement) => el.click())
@@ -134,13 +132,16 @@ test.describe('CXP transfer through files', () => {
 			.fill(sender.masterPassword)
 
 		const pending = send.waitForEvent('download', { timeout: 60_000 })
-		await sendDialog
+		// The send button sits in the dialog's footer, outside the content element.
+		await send
 			.getByTestId('cxp-do-send')
 			.evaluate((el: HTMLElement) => el.click())
 		// A first press may only report what CXF cannot carry; the second sends.
-		const confirm = sendDialog.getByText('Confirm and send sealed transfer')
+		const confirm = send.getByTestId('cxp-do-send').filter({
+			hasText: 'Confirm and send sealed transfer',
+		})
 		if (await confirm.isVisible({ timeout: 5_000 }).catch(() => false)) {
-			await sendDialog
+			await send
 				.getByTestId('cxp-do-send')
 				.evaluate((el: HTMLElement) => el.click())
 		}

@@ -28,4 +28,4 @@ A user who forgets their master password cannot reopen their own vault. What kee
 
 - `lib/`: a store for one wrapped recovery copy per user and suite, routes to create, fetch and delete it, rate limiting and audit events.
 - `src/crypto/`: recovery code generation and the wrap and unwrap, beside `emergencyEnvelope.js` and `argon2.js`.
-- `src/views/LockScreen.vue`, the personal settings and the export screen (board `KqExporteren`, where the kit sits beside the passphrase backup).
+- `src/views/LockScreen.vue`, the personal settings and the export screen (board `KqExport`, where the kit sits beside the passphrase backup).

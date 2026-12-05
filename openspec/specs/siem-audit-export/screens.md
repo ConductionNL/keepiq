@@ -1,3 +1,3 @@
 # Screens
 
-- KqBeheerAudit https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAudit
+- KqAdminAudit https://identity.conduction.nl/screens/board?id=keepiq/KqAdminAudit

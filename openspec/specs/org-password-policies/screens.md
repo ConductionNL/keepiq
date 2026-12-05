@@ -1,6 +1,6 @@
 # Screens
 
-- KqBeheerBeleid https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerBeleid
-- KqExtensie https://identity.conduction.nl/screens/board?id=keepiq/KqExtensie
-- KqNieuwGeheimTypen https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwGeheimTypen
-- KqSleutelGenereren https://identity.conduction.nl/screens/board?id=keepiq/KqSleutelGenereren
+- KqAdminPolicy https://identity.conduction.nl/screens/board?id=keepiq/KqAdminPolicy
+- KqExtension https://identity.conduction.nl/screens/board?id=keepiq/KqExtension
+- KqNewSecretTypes https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecretTypes
+- KqGenerateKey https://identity.conduction.nl/screens/board?id=keepiq/KqGenerateKey

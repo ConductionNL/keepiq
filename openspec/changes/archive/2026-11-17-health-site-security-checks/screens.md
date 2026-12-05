@@ -1,3 +1,3 @@
 # Screens
 
-- KqGezondheidControles https://identity.conduction.nl/screens/board?id=keepiq/KqGezondheidControles
+- KqHealthChecks https://identity.conduction.nl/screens/board?id=keepiq/KqHealthChecks

@@ -1,4 +1,4 @@
 # Screens
 
 - KqOfflineConflict https://identity.conduction.nl/screens/board?id=keepiq/KqOfflineConflict
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral

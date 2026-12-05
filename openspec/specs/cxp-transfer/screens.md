@@ -1,5 +1,5 @@
 # Screens
 
-- KqGeheimen https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimen
-- KqExporteren https://identity.conduction.nl/screens/board?id=keepiq/KqExporteren
-- KqCxpOverdracht https://identity.conduction.nl/screens/board?id=keepiq/KqCxpOverdracht
+- KqSecrets https://identity.conduction.nl/screens/board?id=keepiq/KqSecrets
+- KqExport https://identity.conduction.nl/screens/board?id=keepiq/KqExport
+- KqCxpTransfer https://identity.conduction.nl/screens/board?id=keepiq/KqCxpTransfer

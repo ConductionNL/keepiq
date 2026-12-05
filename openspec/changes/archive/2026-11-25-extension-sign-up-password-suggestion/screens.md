@@ -1,3 +1,3 @@
 # Screens
 
-- KqExtensie https://identity.conduction.nl/screens/board?id=keepiq/KqExtensie (the in-page offer under a new-password field)
+- KqExtension https://identity.conduction.nl/screens/board?id=keepiq/KqExtension (the in-page offer under a new-password field)

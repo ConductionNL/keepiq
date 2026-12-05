@@ -14,5 +14,5 @@ ADR-004 Settings (amended 29 Nov 2026, hydra change `admin-settings-tabs`, row 1
 
 ## Not in this change
 
-- The pixel pass against boards KqBeheerAlgemeen, KqBeheerApplicaties, KqBeheerMensen and KqBeheerAudit, and the board amendment with the tab strip (design-system). The hydra row asks to drop their buildiq square; design-system#1232 already removed the square from the shared `NcBeheerKop`.
+- The pixel pass against boards KqAdminGeneral, KqAdminApplications, KqAdminPeople and KqAdminAudit, and the board amendment with the tab strip (design-system). The hydra row asks to drop their buildiq square; design-system#1232 already removed the square from the shared `NcAdminHeader`.
 - The live Playwright run of the new spec, axe, and the settings-floor speed check: the spec is written and runs in the nightly.

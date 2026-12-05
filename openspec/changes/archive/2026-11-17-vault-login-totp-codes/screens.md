@@ -1,3 +1,3 @@
 # Screens
 
-- KqGeheimVarianten https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimVarianten
+- KqSecretVariants https://identity.conduction.nl/screens/board?id=keepiq/KqSecretVariants

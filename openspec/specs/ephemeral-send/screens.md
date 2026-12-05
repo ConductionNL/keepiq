@@ -1,5 +1,5 @@
 # Screens
 
-- KqBeveiligdBericht https://identity.conduction.nl/screens/board?id=keepiq/KqBeveiligdBericht
-- KqNieuwBeveiligdBericht https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwBeveiligdBericht
-- KqMeldingen https://identity.conduction.nl/screens/board?id=keepiq/KqMeldingen
+- KqSecureMessage https://identity.conduction.nl/screens/board?id=keepiq/KqSecureMessage
+- KqNewSecureMessage https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecureMessage
+- KqNotices https://identity.conduction.nl/screens/board?id=keepiq/KqNotices

@@ -1,7 +1,7 @@
 # Screens
 
-- KqDelen https://identity.conduction.nl/screens/board?id=keepiq/KqDelen
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
-- KqGeheimVarianten https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimVarianten
-- KqBinnengekomen https://identity.conduction.nl/screens/board?id=keepiq/KqBinnengekomen
-- KqMeldingen https://identity.conduction.nl/screens/board?id=keepiq/KqMeldingen
+- KqShare https://identity.conduction.nl/screens/board?id=keepiq/KqShare
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret
+- KqSecretVariants https://identity.conduction.nl/screens/board?id=keepiq/KqSecretVariants
+- KqReceived https://identity.conduction.nl/screens/board?id=keepiq/KqReceived
+- KqNotices https://identity.conduction.nl/screens/board?id=keepiq/KqNotices

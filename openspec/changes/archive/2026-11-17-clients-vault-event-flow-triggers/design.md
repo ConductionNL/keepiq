@@ -15,7 +15,7 @@ At development `7c107990`:
 ## Screens
 
 - **Flow list and editor**: the shared library pages, drawn as `PqFlows` and `PqFlow` on the canvas (5NkFW28vZUUij43xzxHg5a). The inventory (`inventory-keepiq.md`) records Flows as a page every app has, not a Keepiq board. A Keepiq flow shows its trigger in the Trigger column of `PqFlows` and in the header line of `PqFlow` ("trigger A share is granted · 3 steps"), with the label this change contributes.
-- **The admin switch**: `KqBeheerAudit`, the audit area of Keepiq's admin section, next to the SIEM sinks that read the same events. A section "Flows" with one checkbox per trigger group and the sentence "Flows receive who did what and when, never a secret."
+- **The admin switch**: `KqAdminAudit`, the audit area of Keepiq's admin section, next to the SIEM sinks that read the same events. A section "Flows" with one checkbox per trigger group and the sentence "Flows receive who did what and when, never a secret."
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ At development `7c107990`:
 
 **D3. Subject is empty.** Vault items are not OpenRegister objects, so `fire()` gets `subject: []`, like the native file and user triggers. The item id is in the payload.
 
-**D4. Off by default, per group.** App config `flow_trigger_groups` holds the enabled groups; empty means nothing fires. An administrator turns groups on in KqBeheerAudit. `secret.read` is in its own group, because it fires on every reveal and can flood the queue.
+**D4. Off by default, per group.** App config `flow_trigger_groups` holds the enabled groups; empty means nothing fires. An administrator turns groups on in KqAdminAudit. `secret.read` is in its own group, because it fires on every reveal and can flood the queue.
 
 **D5. Guarded by app state.** The listener and the catalog contribution are registered only when `IAppManager::isEnabledForUser('openregister')` is true at boot, and the listener checks again before firing. No `OCA\OpenRegister\…` type appears in a Keepiq signature; the service is fetched from the container by class name string inside a try block.
 
