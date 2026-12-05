@@ -37,34 +37,36 @@
 			<NcNoteCard v-if="error" type="error">
 				{{ error }}
 			</NcNoteCard>
-			<NcNoteCard type="success">
+			<p class="cxp-dialog__intro">
 				{{
 					t(
 						'keepiq',
 						'Credentials travel HPKE-sealed directly between providers. No plaintext file is ever written to disk.',
 					)
 				}}
-			</NcNoteCard>
+			</p>
 
-			<div class="cxp-dialog__modes">
-				<NcCheckboxRadioSwitch
-					:modelValue="direction"
-					value="receive"
-					name="cxp-direction"
-					type="radio"
+			<div class="cxp-dialog__tabs" role="tablist">
+				<button
+					type="button"
+					role="tab"
+					class="cxp-dialog__tab"
+					:class="{ 'cxp-dialog__tab--active': direction === 'receive' }"
+					:aria-selected="direction === 'receive' ? 'true' : 'false'"
 					data-testid="cxp-direction-receive"
-					@update:modelValue="direction = $event">
+					@click="direction = 'receive'">
 					{{ t('keepiq', 'Receive credentials (import)') }}
-				</NcCheckboxRadioSwitch>
-				<NcCheckboxRadioSwitch
-					:modelValue="direction"
-					value="send"
-					name="cxp-direction"
-					type="radio"
+				</button>
+				<button
+					type="button"
+					role="tab"
+					class="cxp-dialog__tab"
+					:class="{ 'cxp-dialog__tab--active': direction === 'send' }"
+					:aria-selected="direction === 'send' ? 'true' : 'false'"
 					data-testid="cxp-direction-send"
-					@update:modelValue="direction = $event">
+					@click="direction = 'send'">
 					{{ t('keepiq', 'Send credentials (export)') }}
-				</NcCheckboxRadioSwitch>
+				</button>
 			</div>
 
 			<div
@@ -133,15 +135,7 @@
 						)
 					}}
 				</p>
-				<NcButton
-					v-if="!pairingId"
-					variant="primary"
-					:disabled="busy"
-					data-testid="cxp-start-receive"
-					@click="startReceive">
-					{{ t('keepiq', 'Start encrypted request') }}
-				</NcButton>
-				<div v-else>
+				<div v-if="pairingId">
 					<p>
 						{{ t('keepiq', 'Pairing code — share with the sender:') }}
 					</p>
@@ -224,22 +218,6 @@
 						)
 					}}
 				</NcNoteCard>
-				<NcButton
-					variant="primary"
-					:disabled="
-						busy
-						|| !requestReady
-						|| !masterPassword
-						|| (skipped > 0 && !skippedAcknowledged)
-					"
-					data-testid="cxp-do-send"
-					@click="doSend">
-					{{
-						cxpReport
-							? t('keepiq', 'Confirm and send sealed transfer')
-							: t('keepiq', 'Seal and send')
-					}}
-				</NcButton>
 				<NcNoteCard v-if="sent" type="success" data-testid="cxp-sent">
 					{{
 						transport === 'file'
@@ -258,7 +236,32 @@
 
 		<template #actions>
 			<NcButton @click="onUpdateOpen(false)">
-				{{ t('keepiq', 'Close') }}
+				{{ t('keepiq', 'Cancel') }}
+			</NcButton>
+			<NcButton
+				v-if="direction === 'receive' && transport === 'relay' && !pairingId"
+				variant="primary"
+				:disabled="busy"
+				data-testid="cxp-start-receive"
+				@click="startReceive">
+				{{ t('keepiq', 'Start encrypted request') }}
+			</NcButton>
+			<NcButton
+				v-else-if="direction === 'send'"
+				variant="primary"
+				:disabled="
+					busy
+					|| !requestReady
+					|| !masterPassword
+					|| (skipped > 0 && !skippedAcknowledged)
+				"
+				data-testid="cxp-do-send"
+				@click="doSend">
+				{{
+					cxpReport
+						? t('keepiq', 'Confirm and send sealed transfer')
+						: t('keepiq', 'Seal and send')
+				}}
 			</NcButton>
 		</template>
 	</NcDialog>
@@ -922,9 +925,44 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 
+	&__intro {
+		margin: 0;
+	}
+
 	&__modes {
 		display: flex;
 		gap: 16px;
+	}
+
+	&__tabs {
+		display: flex;
+		gap: 4px;
+		padding: 4px;
+		border-radius: var(--border-radius-large);
+		background: var(--color-background-dark);
+	}
+
+	&__tab {
+		flex: 1;
+		margin: 0;
+		padding: 8px 12px;
+		border: none;
+		border-radius: var(--border-radius);
+		background: transparent;
+		color: var(--color-main-text);
+		font-weight: normal;
+		cursor: pointer;
+
+		&--active {
+			background: var(--color-main-background);
+			font-weight: bold;
+			box-shadow: 0 1px 3px var(--color-box-shadow);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-main-text);
+			outline-offset: 2px;
+		}
 	}
 
 	&__panel {
