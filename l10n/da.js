@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s har ikke længere adgang til \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s kunne se denne adgangskode. Skift den, hvis %1$s ikke længere skal kende den.",
         "%s could not view this password in Keepiq.": "%s kunne ikke se denne adgangskode i Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} af {threshold} godkendelser",
         "a recovery officer": "en gendannelsesansvarlig",
         "Account recovery": "Kontogendannelse",
         "Approvals needed": "Godkendelser krævet",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rækker matcher en eksisterende hemmelighed.","{count} rækker matcher en eksisterende hemmelighed."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres.","Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund til koden fornyes","{seconds} sekunder til koden fornyes"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Udløber efter {days} dag","Udløber efter {days} dage"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Udløber efter {days} dag","Udløber efter {days} dage"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} godkendelse","{approvals} af {threshold} godkendelser"]
     },
     "nplurals=2; plural=(n != 1);"
 )
