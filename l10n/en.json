@@ -575,7 +575,6 @@
         "(undecryptable attachment)": "(undecryptable attachment)",
         "{count} selected": "{count} selected",
         "{days}d wait": "{days}d wait",
-        "{seconds} seconds until the code refreshes": "{seconds} seconds until the code refreshes",
         "%n item cannot be represented in CXF and will be skipped.": "%n item cannot be represented in CXF and will be skipped.",
         "%n items cannot be represented in CXF and will be skipped.": "%n items cannot be represented in CXF and will be skipped.",
         "%n secret copies still need to be encrypted and shared.": "%n secret copies still need to be encrypted and shared.",
@@ -1323,7 +1322,6 @@
         "A folder": "A folder",
         "Folder {name}": "Folder {name}",
         "Type {name}": "Type {name}",
-        "Expires after {days} days": "Expires after {days} days",
         "Reminders {days} days before": "Reminders {days} days before",
         "Could not save the expiry rule.": "Could not save the expiry rule.",
         "Could not delete the expiry rule.": "Could not delete the expiry rule.",
@@ -2132,6 +2130,14 @@
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
             "Wrong password — {count} attempt left before the message is destroyed.",
             "Wrong password — {count} attempts left before the message is destroyed."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} second until the code refreshes",
+            "{seconds} seconds until the code refreshes"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Expires after {days} day",
+            "Expires after {days} days"
         ]
     },
     "plurals": "",
