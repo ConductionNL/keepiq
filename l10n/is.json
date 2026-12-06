@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(viðhengi sem ekki er unnt að afkóða)",
         "{count} selected": "{count} valin",
         "{days}d wait": "{days} d bið",
-        "{seconds} seconds until the code refreshes": "{seconds} sekúndur þar til kóðinn endurnýjast",
         "%n item cannot be represented in CXF and will be skipped.": "Ekki er unnt að setja %n atriði fram í CXF og því verður sleppt.",
         "%n items cannot be represented in CXF and will be skipped.": "Ekki er unnt að setja %n atriði fram í CXF og þeim verður sleppt.",
         "%n secret copies still need to be encrypted and shared.": "Enn þarf að dulkóða og deila %n afritum leyndarmála.",
@@ -1316,7 +1315,6 @@
         "A folder": "Mappa",
         "Folder {name}": "Mappa {name}",
         "Type {name}": "Gerð {name}",
-        "Expires after {days} days": "Rennur út eftir {days} daga",
         "Reminders {days} days before": "Áminningar {days} dögum áður",
         "Could not save the expiry rule.": "Ekki tókst að vista regluna um gildistíma.",
         "Could not delete the expiry rule.": "Ekki tókst að eyða reglunni um gildistíma.",
@@ -2132,6 +2130,14 @@
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
             "Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt.",
             "Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} sekúnda þar til kóðinn endurnýjast",
+            "{seconds} sekúndur þar til kóðinn endurnýjast"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Rennur út eftir {days} dag",
+            "Rennur út eftir {days} daga"
         ]
     },
     "plurals": null

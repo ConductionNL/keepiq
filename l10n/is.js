@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(viðhengi sem ekki er unnt að afkóða)",
         "{count} selected": "{count} valin",
         "{days}d wait": "{days} d bið",
-        "{seconds} seconds until the code refreshes": "{seconds} sekúndur þar til kóðinn endurnýjast",
         "%n item cannot be represented in CXF and will be skipped.": "Ekki er unnt að setja %n atriði fram í CXF og því verður sleppt.",
         "%n items cannot be represented in CXF and will be skipped.": "Ekki er unnt að setja %n atriði fram í CXF og þeim verður sleppt.",
         "%n secret copies still need to be encrypted and shared.": "Enn þarf að dulkóða og deila %n afritum leyndarmála.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Mappa",
         "Folder {name}": "Mappa {name}",
         "Type {name}": "Gerð {name}",
-        "Expires after {days} days": "Rennur út eftir {days} daga",
         "Reminders {days} days before": "Áminningar {days} dögum áður",
         "Could not save the expiry rule.": "Ekki tókst að vista regluna um gildistíma.",
         "Could not delete the expiry rule.": "Ekki tókst að eyða reglunni um gildistíma.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} línur þáttaðar. Skoðaðu vörpun reitanna áður en þú flytur inn.","{count} línur þáttaðar. Skoðaðu vörpun reitanna áður en þú flytur inn."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} línum var hafnað og þær verða taldar upp í yfirlitinu.","{count} línum var hafnað og þær verða taldar upp í yfirlitinu."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} línur passa við leyndarmál sem þegar er til.","{count} línur passa við leyndarmál sem þegar er til."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt.","Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt.","Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekúnda þar til kóðinn endurnýjast","{seconds} sekúndur þar til kóðinn endurnýjast"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Rennur út eftir {days} dag","Rennur út eftir {days} daga"]
     },
     "nplurals=2; plural=(n != 1);"
 )
