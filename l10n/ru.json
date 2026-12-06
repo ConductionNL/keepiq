@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(вложение не расшифровывается)",
         "{count} selected": "Выбрано: {count}",
         "{days}d wait": "{days} дн. ожидания",
-        "{seconds} seconds until the code refreshes": "{seconds} с до обновления кода",
         "%n item cannot be represented in CXF and will be skipped.": "%n элемент нельзя представить в CXF, он будет пропущен.",
         "%n items cannot be represented in CXF and will be skipped.": "%n элементов нельзя представить в CXF, они будут пропущены.",
         "%n secret copies still need to be encrypted and shared.": "Ещё требуется зашифровать и предоставить %n копий секретов.",
@@ -1316,7 +1315,6 @@
         "A folder": "Папка",
         "Folder {name}": "Папка {name}",
         "Type {name}": "Тип {name}",
-        "Expires after {days} days": "Истекает через {days} дн.",
         "Reminders {days} days before": "Напоминания за {days} дн.",
         "Could not save the expiry rule.": "Не удалось сохранить правило срока действия.",
         "Could not delete the expiry rule.": "Не удалось удалить правило срока действия.",
@@ -2173,6 +2171,16 @@
             "Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.",
             "Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.",
             "Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} секунда до обновления кода",
+            "{seconds} секунды до обновления кода",
+            "{seconds} секунд до обновления кода"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Истекает через {days} день",
+            "Истекает через {days} дня",
+            "Истекает через {days} дней"
         ]
     },
     "plurals": null
