@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(nedešifrovatelná příloha)",
         "{count} selected": "Vybráno: {count}",
         "{days}d wait": "{days} d čekání",
-        "{seconds} seconds until the code refreshes": "{seconds} sekund do obnovení kódu",
         "%n item cannot be represented in CXF and will be skipped.": "%n položku nelze reprezentovat ve formátu CXF a bude přeskočena.",
         "%n items cannot be represented in CXF and will be skipped.": "%n položek nelze reprezentovat ve formátu CXF a budou přeskočeny.",
         "%n secret copies still need to be encrypted and shared.": "%n kopií tajemství je stále potřeba zašifrovat a nasdílet.",
@@ -1316,7 +1315,6 @@
         "A folder": "Složka",
         "Folder {name}": "Složka {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Vyprší po {days} dnech",
         "Reminders {days} days before": "Připomenutí {days} dní předem",
         "Could not save the expiry rule.": "Pravidlo vypršení platnosti se nepodařilo uložit.",
         "Could not delete the expiry rule.": "Pravidlo vypršení platnosti se nepodařilo smazat.",
@@ -2173,6 +2171,16 @@
             "Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.",
             "Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.",
             "Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} sekunda do obnovení kódu",
+            "{seconds} sekundy do obnovení kódu",
+            "{seconds} sekund do obnovení kódu"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Vyprší po {days} dni",
+            "Vyprší po {days} dnech",
+            "Vyprší po {days} dnech"
         ]
     },
     "plurals": null
