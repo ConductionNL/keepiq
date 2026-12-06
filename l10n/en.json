@@ -26,11 +26,8 @@
         "Backup passphrase": "Backup passphrase",
         "Choose a file to import": "Choose a file to import",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} rows parsed. Review the field mapping before importing.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} rows were rejected and will be listed in the summary.",
         "Import everything under one new folder": "Import everything under one new folder",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.",
-        "{count} rows match an existing secret.": "{count} rows match an existing secret.",
         "Skip all": "Skip all",
         "Import all as copies": "Import all as copies",
         "Resolution": "Resolution",
@@ -599,7 +596,6 @@
         "Acknowledge": "Acknowledge",
         "Active application certificates: {n}": "Active application certificates: {n}",
         "Active user vault certificates: {n}": "Active user vault certificates: {n}",
-        "Add {count} secrets to a team folder": "Add {count} secrets to a team folder",
         "Add attachment": "Add attachment",
         "Add member": "Add member",
         "Add passkey": "Add passkey",
@@ -665,7 +661,6 @@
         "Default lease TTL (seconds)": "Default lease TTL (seconds)",
         "Default maximum credential age (days, 0 = off)": "Default maximum credential age (days, 0 = off)",
         "Delete": "Delete",
-        "Delete {count} secrets": "Delete {count} secrets",
         "Delete attachment": "Delete attachment",
         "Deleting secrets": "Deleting secrets",
         "Designate": "Designate",
@@ -770,7 +765,6 @@
         "Member type": "Member type",
         "Members": "Members",
         "Minimum strength score for manual values (0–4)": "Minimum strength score for manual values (0–4)",
-        "Move {count} secrets": "Move {count} secrets",
         "Moving secrets": "Moving secrets",
         "My ephemeral sends": "My ephemeral sends",
         "never": "never",
@@ -873,7 +867,6 @@
         "Send credentials (export)": "Send credentials (export)",
         "Sending requires re-entering your master password, even while unlocked.": "Sending requires re-entering your master password, even while unlocked.",
         "Set expiry": "Set expiry",
-        "Share {count} secrets": "Share {count} secrets",
         "Share hygiene": "Share hygiene",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.",
         "Share this folder": "Share this folder",
@@ -951,7 +944,6 @@
         "Wait period": "Wait period",
         "Waiting for the sealed transfer…": "Waiting for the sealed transfer…",
         "Write": "Write",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Wrong password — {count} attempt(s) left before the message is destroyed.",
         "yes": "yes",
         "Your emergency contacts": "Your emergency contacts",
         "Your master password": "Your master password",
@@ -1269,10 +1261,6 @@
         "Unarchive": "Unarchive",
         "Could not archive the secret": "Could not archive the secret",
         "Could not unarchive the secret": "Could not unarchive the secret",
-        "Archive {count} secrets": "Archive {count} secrets",
-        "Unarchive {count} secrets": "Unarchive {count} secrets",
-        "Restore {count} secrets": "Restore {count} secrets",
-        "Delete {count} secrets for good": "Delete {count} secrets for good",
         "Done for {ok} of {total} secrets": "Done for {ok} of {total} secrets",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.",
         "These secrets come back to the vault list, search and autofill.": "These secrets come back to the vault list, search and autofill.",
@@ -1287,7 +1275,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.",
         "Days a deleted secret stays in the trash (1 to 365)": "Days a deleted secret stays in the trash (1 to 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.",
         "Remove {name} from favourites": "Remove {name} from favourites",
         "Add {name} to favourites": "Add {name} to favourites",
         "Could not change the favourite": "Could not change the favourite",
@@ -1299,7 +1286,6 @@
         "Filter by tag": "Filter by tag",
         "All tags": "All tags",
         "Last used": "Last used",
-        "Tags for {count} secrets": "Tags for {count} secrets",
         "Tag": "Tag",
         "Remove tag": "Remove tag",
         "Add tag": "Add tag",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "A partner renewed its root certificate",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).",
         "Renewed partner certificate not accepted yet": "Renewed partner certificate not accepted yet",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Tags for {count} secret",
+            "Tags for {count} secrets"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Add {count} secret to a team folder",
+            "Add {count} secrets to a team folder"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Archive {count} secret",
+            "Archive {count} secrets"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Unarchive {count} secret",
+            "Unarchive {count} secrets"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Restore {count} secret",
+            "Restore {count} secrets"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Delete {count} secret for good",
+            "Delete {count} secrets for good"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Share {count} secret",
+            "Share {count} secrets"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Move {count} secret",
+            "Move {count} secrets"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends.",
+            "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Delete {count} secret",
+            "Delete {count} secrets"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} row parsed. Review the field mapping before importing.",
+            "{count} rows parsed. Review the field mapping before importing."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} row was rejected and will be listed in the summary.",
+            "{count} rows were rejected and will be listed in the summary."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} row matches an existing secret.",
+            "{count} rows match an existing secret."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Wrong password — {count} attempt left before the message is destroyed.",
+            "Wrong password — {count} attempts left before the message is destroyed."
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

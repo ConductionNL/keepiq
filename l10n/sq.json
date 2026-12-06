@@ -45,11 +45,8 @@
         "Backup passphrase": "Fraza e kalimit e kopjes rezervë",
         "Choose a file to import": "Zgjidhni një skedar për ta importuar",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Skedarët KDBX nuk mbështeten. Në KeePass, zgjidhni Skedar → Eksporto → KeePass XML (2.x) dhe importoni skedarin XML që del.",
-        "{count} rows parsed. Review the field mapping before importing.": "U analizuan {count} rreshta. Shqyrtoni përputhjen e fushave para importimit.",
-        "{count} rows were rejected and will be listed in the summary.": "U refuzuan {count} rreshta dhe do të listohen në përmbledhje.",
         "Import everything under one new folder": "Importo gjithçka nën një dosje të re",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Dosjet e burimit krijohen nën kasafortën tuaj, duke ruajtur hierarkinë e tyre. Dosjet ekzistuese me të njëjtin emër ripërdoren.",
-        "{count} rows match an existing secret.": "{count} rreshta përputhen me një sekret ekzistues.",
         "Skip all": "Anashkalo të gjitha",
         "Import all as copies": "Importo të gjitha si kopje",
         "Resolution": "Zgjidhja",
@@ -618,7 +615,6 @@
         "Acknowledge": "Pranoj",
         "Active application certificates: {n}": "Certifikata aktive aplikacionesh: {n}",
         "Active user vault certificates: {n}": "Certifikata aktive kasafortash përdoruesish: {n}",
-        "Add {count} secrets to a team folder": "Shto {count} sekrete në një dosje ekipi",
         "Add attachment": "Shto bashkëngjitje",
         "Add member": "Shto anëtar",
         "Add passkey": "Shto çelës hyrjeje",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "TTL-ja e paracaktuar e qirasë (sekonda)",
         "Default maximum credential age (days, 0 = off)": "Mosha maksimale e paracaktuar e kredencialit (ditë, 0 = joaktive)",
         "Delete": "Fshi",
-        "Delete {count} secrets": "Fshi {count} sekrete",
         "Delete attachment": "Fshi bashkëngjitjen",
         "Deleting secrets": "Duke fshirë sekretet",
         "Designate": "Cakto",
@@ -769,7 +764,6 @@
         "Member type": "Lloji i anëtarit",
         "Members": "Anëtarët",
         "Minimum strength score for manual values (0–4)": "Rezultati minimal i forcës për vlerat manuale (0–4)",
-        "Move {count} secrets": "Zhvendos {count} sekrete",
         "Moving secrets": "Duke zhvendosur sekretet",
         "My ephemeral sends": "Dërgesat e mia të përkohshme",
         "never": "kurrë",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Dërgo kredenciale (eksport)",
         "Sending requires re-entering your master password, even while unlocked.": "Dërgimi kërkon rivendosjen e fjalëkalimit tuaj kryesor, edhe kur kasaforta është e shkyçur.",
         "Set expiry": "Cakto skadimin",
-        "Share {count} secrets": "Ndaj {count} sekrete",
         "Share hygiene": "Higjiena e ndarjeve",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Ndajeni dosjen \"{name}\" dhe çdo sekret brenda saj me ekipin tuaj. Anëtarët marrin kopjet e tyre të kriptuara — asnjë tekst i thjeshtë nuk arrin kurrë te serveri.",
         "Share this folder": "Ndaj këtë dosje",
@@ -949,7 +942,6 @@
         "Wait period": "Periudha e pritjes",
         "Waiting for the sealed transfer…": "Duke pritur transferimin e vulosur…",
         "Write": "Shkrim",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet.",
         "yes": "po",
         "Your emergency contacts": "Kontaktet tuaja të emergjencës",
         "Your master password": "Fjalëkalimi juaj kryesor",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Nxirre nga arkivi",
         "Could not archive the secret": "Sekreti nuk u arkivua dot",
         "Could not unarchive the secret": "Sekreti nuk u nxor dot nga arkivi",
-        "Archive {count} secrets": "Arkivo sekrete: {count}",
-        "Unarchive {count} secrets": "Nxirr nga arkivi sekrete: {count}",
-        "Restore {count} secrets": "Rikthe sekrete: {count}",
-        "Delete {count} secrets for good": "Fshi përgjithmonë sekrete: {count}",
         "Done for {ok} of {total} secrets": "U krye për {ok} nga {total} sekrete",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Sekretet e arkivuara largohen nga lista e kasafortës, kërkimi, plotësimi automatik dhe raporti i shëndetit. Ruajnë ndarjet e tyre. I gjen te Arkivi.",
         "These secrets come back to the vault list, search and autofill.": "Këto sekrete kthehen në listën e kasafortës, në kërkim dhe në plotësimin automatik.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Kufij për bashkëngjitjet e enkriptuara (zbatohen në server mbi bajtet e enkriptuara të ruajtura), ruajtja e historikut të versioneve dhe sa kohë qëndrojnë në kosh sekretet e fshira.",
         "Days a deleted secret stays in the trash (1 to 365)": "Ditë që një sekret i fshirë qëndron në kosh (1 deri në 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Kjo e zhvendos sekretin në kosh dhe i mbyll tani ndarjet. Mund ta rikthesh nga koshi deri në fund të periudhës së ruajtjes: 30 ditë, përveç nëse administratori e ka ndryshuar.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Kjo i zhvendos sekretet në kosh ({count}) dhe u mbyll tani ndarjet. Mund t'i rikthesh nga koshi deri në fund të periudhës së ruajtjes.",
         "Remove {name} from favourites": "Hiq {name} nga të preferuarat",
         "Add {name} to favourites": "Shto {name} te të preferuarat",
         "Could not change the favourite": "Të preferuarën nuk u ndryshua dot",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtro sipas etiketës",
         "All tags": "Të gjitha etiketat",
         "Last used": "Përdorur së fundi",
-        "Tags for {count} secrets": "Etiketa për {count} sekrete",
         "Tag": "Etiketë",
         "Remove tag": "Hiq etiketën",
         "Add tag": "Shto etiketë",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "Një partner rinovoi certifikatën e vet rrënjë",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s rinovoi certifikatën e vet rrënjë të Keepiq, dhe rrënja e tij e mëparshme nënshkroi të renë. Pranojeni certifikatën e rinovuar te cilësimet e partnerëve brenda %2$d ditësh.",
         "Renewed partner certificate not accepted yet": "Certifikata e rinovuar e partnerit nuk është pranuar ende",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Certifikata e rinovuar e %1$s mund të pranohet edhe për %2$d ditë. Pas kësaj, mund të fiksohet përsëri vetëm me dorë, pasi të krahasohet shenja e saj e gishtit me administratorin e partnerit."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Certifikata e rinovuar e %1$s mund të pranohet edhe për %2$d ditë. Pas kësaj, mund të fiksohet përsëri vetëm me dorë, pasi të krahasohet shenja e saj e gishtit me administratorin e partnerit.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Etiketa për {count} sekrete",
+            "Etiketa për {count} sekrete"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Shto {count} sekrete në një dosje ekipi",
+            "Shto {count} sekrete në një dosje ekipi"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Arkivo sekrete: {count}",
+            "Arkivo sekrete: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Nxirr nga arkivi sekrete: {count}",
+            "Nxirr nga arkivi sekrete: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Rikthe sekrete: {count}",
+            "Rikthe sekrete: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Fshi përgjithmonë sekrete: {count}",
+            "Fshi përgjithmonë sekrete: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Ndaj {count} sekrete",
+            "Ndaj {count} sekrete"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Zhvendos {count} sekrete",
+            "Zhvendos {count} sekrete"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Kjo i zhvendos sekretet në kosh ({count}) dhe u mbyll tani ndarjet. Mund t'i rikthesh nga koshi deri në fund të periudhës së ruajtjes.",
+            "Kjo i zhvendos sekretet në kosh ({count}) dhe u mbyll tani ndarjet. Mund t'i rikthesh nga koshi deri në fund të periudhës së ruajtjes."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Fshi {count} sekrete",
+            "Fshi {count} sekrete"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "U analizuan {count} rreshta. Shqyrtoni përputhjen e fushave para importimit.",
+            "U analizuan {count} rreshta. Shqyrtoni përputhjen e fushave para importimit."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "U refuzuan {count} rreshta dhe do të listohen në përmbledhje.",
+            "U refuzuan {count} rreshta dhe do të listohen në përmbledhje."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} rreshta përputhen me një sekret ekzistues.",
+            "{count} rreshta përputhen me një sekret ekzistues."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet.",
+            "Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet."
+        ]
     },
     "plurals": null
 }

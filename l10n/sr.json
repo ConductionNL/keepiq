@@ -45,11 +45,8 @@
         "Backup passphrase": "Приступна фраза резервне копије",
         "Choose a file to import": "Изаберите датотеку за увоз",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Датотеке KDBX нису подржане. У KeePass-у изаберите Датотека → Извоз → KeePass XML (2.x) и увезите добијену датотеку XML.",
-        "{count} rows parsed. Review the field mapping before importing.": "Обрађено {count} редова. Пре увоза проверите повезивање поља.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} редова је одбијено и биће наведено у сажетку.",
         "Import everything under one new folder": "Увези све у једну нову фасциклу",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Изворне фасцикле се стварају у вашем трезору уз задржавање хијерархије. Постојеће фасцикле истог имена се поново користе.",
-        "{count} rows match an existing secret.": "{count} редова одговара постојећој тајни.",
         "Skip all": "Прескочи све",
         "Import all as copies": "Увези све као копије",
         "Resolution": "Решење",
@@ -618,7 +615,6 @@
         "Acknowledge": "Потврди",
         "Active application certificates: {n}": "Активни сертификати апликација: {n}",
         "Active user vault certificates: {n}": "Активни сертификати корисничких трезора: {n}",
-        "Add {count} secrets to a team folder": "Додај {count} тајни у тимску фасциклу",
         "Add attachment": "Додај прилог",
         "Add member": "Додај члана",
         "Add passkey": "Додај приступни кључ",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Подразумевано трајање закупљења (секунде)",
         "Default maximum credential age (days, 0 = off)": "Подразумевана највећа старост акредитива (дани, 0 = искључено)",
         "Delete": "Избриши",
-        "Delete {count} secrets": "Избриши {count} тајни",
         "Delete attachment": "Избриши прилог",
         "Deleting secrets": "Брисање тајни",
         "Designate": "Одреди",
@@ -769,7 +764,6 @@
         "Member type": "Врста члана",
         "Members": "Чланови",
         "Minimum strength score for manual values (0–4)": "Најмања оцена јачине за ручно унесене вредности (0–4)",
-        "Move {count} secrets": "Премести {count} тајни",
         "Moving secrets": "Премештање тајни",
         "My ephemeral sends": "Моје привремене пошиљке",
         "never": "никад",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Пошаљи акредитиве (извоз)",
         "Sending requires re-entering your master password, even while unlocked.": "Слање захтева поновни унос главне лозинке, чак и када је трезор откључан.",
         "Set expiry": "Постави истицање",
-        "Share {count} secrets": "Подели {count} тајни",
         "Share hygiene": "Хигијена дељења",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Поделите фасциклу „{name}“ и сваку тајну у њој са својим тимом. Чланови добијају сопствене шифроване копије — ниједан отворени текст никада не долази на сервер.",
         "Share this folder": "Подели ову фасциклу",
@@ -949,7 +942,6 @@
         "Wait period": "Период чекања",
         "Waiting for the sealed transfer…": "Чекање запечаћеног преноса…",
         "Write": "Упис",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.",
         "yes": "да",
         "Your emergency contacts": "Ваши контакти за хитне случајеве",
         "Your master password": "Ваша главна лозинка",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Врати из архиве",
         "Could not archive the secret": "Тајну није могуће архивирати",
         "Could not unarchive the secret": "Тајну није могуће вратити из архиве",
-        "Archive {count} secrets": "Архивирај тајне: {count}",
-        "Unarchive {count} secrets": "Врати из архиве тајне: {count}",
-        "Restore {count} secrets": "Врати тајне: {count}",
-        "Delete {count} secrets for good": "Трајно обриши тајне: {count}",
         "Done for {ok} of {total} secrets": "Готово за {ok} од {total} тајни",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Архивиране тајне нестају са листе трезора, из претраге, аутоматског попуњавања и извештаја о стању. Задржавају дељења. Наћи ћете их у Архиви.",
         "These secrets come back to the vault list, search and autofill.": "Ове тајне се враћају на листу трезора, у претрагу и аутоматско попуњавање.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Ограничења за шифроване прилоге (спроводе се на серверу у сачуваним шифрованим бајтовима), чување историје верзија и колико дуго обрисане тајне остају у отпаду.",
         "Days a deleted secret stays in the trash (1 to 365)": "Број дана колико обрисана тајна остаје у отпаду (1 до 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Овим се тајна премешта у отпад и њена дељења одмах престају. Можете је вратити из отпада до краја периода чувања: 30 дана, осим ако је администратор то променио.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Овим се тајне премештају у отпад ({count}) и њихова дељења одмах престају. Можете их вратити из отпада до краја периода чувања.",
         "Remove {name} from favourites": "Уклони {name} из омиљених",
         "Add {name} to favourites": "Додај {name} у омиљене",
         "Could not change the favourite": "Није могуће променити омиљено",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Филтрирај по ознаци",
         "All tags": "Све ознаке",
         "Last used": "Последње коришћено",
-        "Tags for {count} secrets": "Ознаке за {count} тајни",
         "Tag": "Ознака",
         "Remove tag": "Уклони ознаку",
         "Add tag": "Додај ознаку",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Партнер је обновио свој коренски сертификат",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s је обновио свој Keepiq коренски сертификат, а његов претходни корен је потписао нови. Прихватите обновљени сертификат у подешавањима партнера у року од %2$d дан(а).",
         "Renewed partner certificate not accepted yet": "Обновљени сертификат партнера још није прихваћен",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Обновљени сертификат партнера %1$s може се прихватити још %2$d дан(а). Након тога може се поново закачити само ручно, након поређења његовог отиска са администратором партнера."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Обновљени сертификат партнера %1$s може се прихватити још %2$d дан(а). Након тога може се поново закачити само ручно, након поређења његовог отиска са администратором партнера.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Ознаке за {count} тајни",
+            "Ознаке за {count} тајни",
+            "Ознаке за {count} тајни"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Додај {count} тајни у тимску фасциклу",
+            "Додај {count} тајни у тимску фасциклу",
+            "Додај {count} тајни у тимску фасциклу"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Архивирај тајне: {count}",
+            "Архивирај тајне: {count}",
+            "Архивирај тајне: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Врати из архиве тајне: {count}",
+            "Врати из архиве тајне: {count}",
+            "Врати из архиве тајне: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Врати тајне: {count}",
+            "Врати тајне: {count}",
+            "Врати тајне: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Трајно обриши тајне: {count}",
+            "Трајно обриши тајне: {count}",
+            "Трајно обриши тајне: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Подели {count} тајни",
+            "Подели {count} тајни",
+            "Подели {count} тајни"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Премести {count} тајни",
+            "Премести {count} тајни",
+            "Премести {count} тајни"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Овим се тајне премештају у отпад ({count}) и њихова дељења одмах престају. Можете их вратити из отпада до краја периода чувања.",
+            "Овим се тајне премештају у отпад ({count}) и њихова дељења одмах престају. Можете их вратити из отпада до краја периода чувања.",
+            "Овим се тајне премештају у отпад ({count}) и њихова дељења одмах престају. Можете их вратити из отпада до краја периода чувања."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Избриши {count} тајни",
+            "Избриши {count} тајни",
+            "Избриши {count} тајни"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Обрађено {count} редова. Пре увоза проверите повезивање поља.",
+            "Обрађено {count} редова. Пре увоза проверите повезивање поља.",
+            "Обрађено {count} редова. Пре увоза проверите повезивање поља."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} редова је одбијено и биће наведено у сажетку.",
+            "{count} редова је одбијено и биће наведено у сажетку.",
+            "{count} редова је одбијено и биће наведено у сажетку."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} редова одговара постојећој тајни.",
+            "{count} редова одговара постојећој тајни.",
+            "{count} редова одговара постојећој тајни."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.",
+            "Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.",
+            "Погрешна лозинка — преостало је {count} покушаја пре уништења поруке."
+        ]
     },
     "plurals": null
 }

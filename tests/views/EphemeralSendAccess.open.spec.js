@@ -36,6 +36,7 @@ async function opened(answer) {
 		busy: false,
 		error: 'old',
 		t: (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text),
+		n: (app, one, other, count, vars) => `${count === 1 ? one : other} ${JSON.stringify(vars)}`,
 		...EphemeralSendAccess.methods,
 	}
 	await page.onOpen()
@@ -68,7 +69,18 @@ describe('EphemeralSendAccess.onOpen', () => {
 			}),
 		).toMatchObject({
 			gone: false,
-			error: 'Wrong password — {count} attempt(s) left before the message is destroyed. {"count":2}',
+			error: 'Wrong password — {count} attempts left before the message is destroyed. {"count":2}',
+		})
+	})
+
+	it('names the last attempt in the singular', async () => {
+		expect(
+			await opened(async () => {
+				throw wrong({ attemptsLeft: 1, burned: false })
+			}),
+		).toMatchObject({
+			gone: false,
+			error: 'Wrong password — {count} attempt left before the message is destroyed. {"count":1}',
 		})
 	})
 

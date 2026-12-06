@@ -125,7 +125,7 @@ export default {
 					this.reportCounts,
 				)
 			}
-			return this.t('keepiq', 'Share {count} secrets', {
+			return this.n('keepiq', 'Share {count} secret', 'Share {count} secrets', this.bulk.selectionCount, {
 				count: this.bulk.selectionCount,
 			})
 		},

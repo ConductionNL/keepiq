@@ -45,11 +45,8 @@
         "Backup passphrase": "Dublējuma paroles frāze",
         "Choose a file to import": "Izvēlieties importējamo datni",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "KDBX datnes netiek atbalstītas. Programmā KeePass izvēlieties Datne → Eksportēt → KeePass XML (2.x) un importējiet iegūto XML datni.",
-        "{count} rows parsed. Review the field mapping before importing.": "Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti.",
-        "{count} rows were rejected and will be listed in the summary.": "Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā.",
         "Import everything under one new folder": "Importēt visu vienā jaunā mapē",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Avota mapes tiek izveidotas jūsu glabātuvē, saglabājot to hierarhiju. Esošās mapes ar tādu pašu nosaukumu tiek izmantotas atkārtoti.",
-        "{count} rows match an existing secret.": "{count} rindas atbilst esošam noslēpumam.",
         "Skip all": "Izlaist visus",
         "Import all as copies": "Importēt visus kā kopijas",
         "Resolution": "Risinājums",
@@ -618,7 +615,6 @@
         "Acknowledge": "Apstiprināt",
         "Active application certificates: {n}": "Aktīvi lietotņu sertifikāti: {n}",
         "Active user vault certificates: {n}": "Aktīvi lietotāju glabātuves sertifikāti: {n}",
-        "Add {count} secrets to a team folder": "Pievienot {count} noslēpumus komandas mapei",
         "Add attachment": "Pievienot pielikumu",
         "Add member": "Pievienot dalībnieku",
         "Add passkey": "Pievienot piekļuves atslēgu",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Noklusējuma nomas darbības laiks (sekundes)",
         "Default maximum credential age (days, 0 = off)": "Noklusējuma maksimālais akreditācijas datu vecums (dienas, 0 = izslēgts)",
         "Delete": "Izdzēst",
-        "Delete {count} secrets": "Izdzēst {count} noslēpumus",
         "Delete attachment": "Izdzēst pielikumu",
         "Deleting secrets": "Izdzēš noslēpumus",
         "Designate": "Norādīt",
@@ -769,7 +764,6 @@
         "Member type": "Dalībnieka veids",
         "Members": "Dalībnieki",
         "Minimum strength score for manual values (0–4)": "Minimālais stipruma vērtējums manuāli ievadītām vērtībām (0–4)",
-        "Move {count} secrets": "Pārvietot {count} noslēpumus",
         "Moving secrets": "Pārvieto noslēpumus",
         "My ephemeral sends": "Mani pagaidu sūtījumi",
         "never": "nekad",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Nosūtīt akreditācijas datus (eksports)",
         "Sending requires re-entering your master password, even while unlocked.": "Nosūtīšanai nepieciešams atkārtoti ievadīt galveno paroli, pat ja glabātuve ir atbloķēta.",
         "Set expiry": "Iestatīt derīguma beigas",
-        "Share {count} secrets": "Kopīgot {count} noslēpumus",
         "Share hygiene": "Kopīgošanas higiēna",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Kopīgojiet mapi “{name}” un katru tajā esošo noslēpumu ar savu komandu. Dalībnieki saņem savas šifrētās kopijas — vienkāršs teksts nekad nesasniedz serveri.",
         "Share this folder": "Kopīgot šo mapi",
@@ -949,7 +942,6 @@
         "Wait period": "Gaidīšanas periods",
         "Waiting for the sealed transfer…": "Gaida aizzīmogoto pārsūtīšanu…",
         "Write": "Rakstīšana",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.",
         "yes": "jā",
         "Your emergency contacts": "Jūsu ārkārtas kontakti",
         "Your master password": "Jūsu galvenā parole",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Izņemt no arhīva",
         "Could not archive the secret": "Neizdevās arhivēt noslēpumu",
         "Could not unarchive the secret": "Neizdevās izņemt noslēpumu no arhīva",
-        "Archive {count} secrets": "Arhivēt noslēpumus: {count}",
-        "Unarchive {count} secrets": "Izņemt no arhīva noslēpumus: {count}",
-        "Restore {count} secrets": "Atjaunot noslēpumus: {count}",
-        "Delete {count} secrets for good": "Neatgriezeniski izdzēst noslēpumus: {count}",
         "Done for {ok} of {total} secrets": "Pabeigts {ok} no {total} noslēpumiem",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Arhivētie noslēpumi pazūd no glabātavas saraksta, meklēšanas, automātiskās aizpildes un veselības pārskata. To kopīgošana saglabājas. Tos atradīsiet sadaļā Arhīvs.",
         "These secrets come back to the vault list, search and autofill.": "Šie noslēpumi atgriežas glabātavas sarakstā, meklēšanā un automātiskajā aizpildē.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Šifrēto pielikumu ierobežojumi (tiek piemēroti serverī saglabātajiem šifrētajiem baitiem), versiju vēstures glabāšana un cik ilgi izdzēstie noslēpumi paliek miskastē.",
         "Days a deleted secret stays in the trash (1 to 365)": "Dienas, cik ilgi izdzēsts noslēpums paliek miskastē (no 1 līdz 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Tas pārvieto noslēpumu uz miskasti un uzreiz izbeidz tā kopīgošanu. To var atjaunot no miskastes līdz glabāšanas perioda beigām: 30 dienas, ja vien administrators to nav mainījis.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Tas pārvieto noslēpumus uz miskasti ({count}) un uzreiz izbeidz to kopīgošanu. Tos var atjaunot no miskastes līdz glabāšanas perioda beigām.",
         "Remove {name} from favourites": "Noņemt {name} no izlases",
         "Add {name} to favourites": "Pievienot {name} izlasei",
         "Could not change the favourite": "Neizdevās mainīt izlasi",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtrēt pēc birkas",
         "All tags": "Visas birkas",
         "Last used": "Pēdējoreiz lietots",
-        "Tags for {count} secrets": "Birkas {count} noslēpumiem",
         "Tag": "Birka",
         "Remove tag": "Noņemt birku",
         "Add tag": "Pievienot birku",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Partneris atjaunoja savu saknes sertifikātu",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s atjaunoja savu Keepiq saknes sertifikātu, un tā iepriekšējā sakne parakstīja jauno. Pieņemiet atjaunoto sertifikātu partneru iestatījumos %2$d dienas(-u) laikā.",
         "Renewed partner certificate not accepted yet": "Partnera atjaunotais sertifikāts vēl nav pieņemts",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Partnera %1$s atjaunoto sertifikātu var pieņemt vēl %2$d dienu(-as). Pēc tam to var atkārtoti piespraust tikai manuāli, salīdzinot tā pirkstu nospiedumu ar partnera administratoru."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Partnera %1$s atjaunoto sertifikātu var pieņemt vēl %2$d dienu(-as). Pēc tam to var atkārtoti piespraust tikai manuāli, salīdzinot tā pirkstu nospiedumu ar partnera administratoru.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Birkas {count} noslēpumiem",
+            "Birkas {count} noslēpumiem",
+            "Birkas {count} noslēpumiem"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Pievienot {count} noslēpumus komandas mapei",
+            "Pievienot {count} noslēpumus komandas mapei",
+            "Pievienot {count} noslēpumus komandas mapei"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Arhivēt noslēpumus: {count}",
+            "Arhivēt noslēpumus: {count}",
+            "Arhivēt noslēpumus: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Izņemt no arhīva noslēpumus: {count}",
+            "Izņemt no arhīva noslēpumus: {count}",
+            "Izņemt no arhīva noslēpumus: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Atjaunot noslēpumus: {count}",
+            "Atjaunot noslēpumus: {count}",
+            "Atjaunot noslēpumus: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Neatgriezeniski izdzēst noslēpumus: {count}",
+            "Neatgriezeniski izdzēst noslēpumus: {count}",
+            "Neatgriezeniski izdzēst noslēpumus: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Kopīgot {count} noslēpumus",
+            "Kopīgot {count} noslēpumus",
+            "Kopīgot {count} noslēpumus"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Pārvietot {count} noslēpumus",
+            "Pārvietot {count} noslēpumus",
+            "Pārvietot {count} noslēpumus"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Tas pārvieto noslēpumus uz miskasti ({count}) un uzreiz izbeidz to kopīgošanu. Tos var atjaunot no miskastes līdz glabāšanas perioda beigām.",
+            "Tas pārvieto noslēpumus uz miskasti ({count}) un uzreiz izbeidz to kopīgošanu. Tos var atjaunot no miskastes līdz glabāšanas perioda beigām.",
+            "Tas pārvieto noslēpumus uz miskasti ({count}) un uzreiz izbeidz to kopīgošanu. Tos var atjaunot no miskastes līdz glabāšanas perioda beigām."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Izdzēst {count} noslēpumus",
+            "Izdzēst {count} noslēpumus",
+            "Izdzēst {count} noslēpumus"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti.",
+            "Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti.",
+            "Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā.",
+            "Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā.",
+            "Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} rindas atbilst esošam noslēpumam.",
+            "{count} rindas atbilst esošam noslēpumam.",
+            "{count} rindas atbilst esošam noslēpumam."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.",
+            "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.",
+            "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta."
+        ]
     },
     "plurals": null
 }

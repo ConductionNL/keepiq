@@ -211,9 +211,11 @@ export default {
 						'keepiq',
 						'Too many wrong passwords — the message has been destroyed.',
 					)
-				: this.t(
+				: this.n(
 						'keepiq',
-						'Wrong password — {count} attempt(s) left before the message is destroyed.',
+						'Wrong password — {count} attempt left before the message is destroyed.',
+						'Wrong password — {count} attempts left before the message is destroyed.',
+						e.attemptsLeft,
 						{ count: e.attemptsLeft },
 					)
 			if (e.burned) {

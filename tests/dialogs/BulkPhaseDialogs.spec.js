@@ -84,6 +84,7 @@ const CASES = [
 		closeTestid: 'bulk-move-close',
 		inputSelector: '.stub-picker',
 		askTitle: 'Move {count} secrets',
+		askTitleOne: 'Move {count} secret',
 		reportTitle: 'Moved {ok} of {total} secrets',
 		arm: (wrapper) => wrapper.setData({ targetFolderId: 'folder-b' }),
 	},
@@ -94,6 +95,7 @@ const CASES = [
 		closeTestid: 'bulk-share-close',
 		inputSelector: '[data-testid="bulk-share-recipient"]',
 		askTitle: 'Share {count} secrets',
+		askTitleOne: 'Share {count} secret',
 		reportTitle: 'Shared {ok} of {total} secrets',
 		arm: (wrapper) => wrapper.setData({ targetUserId: 'bob' }),
 	},
@@ -104,6 +106,7 @@ const CASES = [
 		closeTestid: 'bulk-team-folder-close',
 		inputSelector: '.stub-select',
 		askTitle: 'Add {count} secrets to a team folder',
+		askTitleOne: 'Add {count} secret to a team folder',
 		reportTitle: 'Added {ok} of {total} secrets to the team folder',
 		arm: (wrapper) =>
 			wrapper.setData({ target: { id: 'tf-1', folderId: 'folder-b' } }),
@@ -145,6 +148,7 @@ describe.each(CASES)(
 		closeTestid,
 		inputSelector,
 		askTitle,
+		askTitleOne,
 		reportTitle,
 		arm,
 	}) => {
@@ -220,7 +224,8 @@ describe.each(CASES)(
 			expect(wrapper.find('[data-testid="bulk-run-panel"]').exists()).toBe(
 				false,
 			)
-			expect(title(wrapper)).toBe(askTitle)
+			// One selected secret: the singular form (n(), not '1 secrets').
+			expect(title(wrapper)).toBe(askTitleOne)
 		})
 	},
 )
@@ -247,7 +252,7 @@ describe('BulkShareDialog: a refused recipient is not a finished run', () => {
 		expect(wrapper.vm.ran).toBe(false)
 		expect(wrapper.vm.finished).toBe(false)
 		expect(wrapper.find('[data-testid="bulk-share-run"]').exists()).toBe(true)
-		expect(title(wrapper)).toBe('Share {count} secrets')
+		expect(title(wrapper)).toBe('Share {count} secret')
 	})
 })
 

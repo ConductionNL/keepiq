@@ -27,7 +27,21 @@ OC.L10N.register(
         "_The user is still in group {groups}, which is a member of a team folder. Remove them from the group or disable the account._::_The user is still in groups {groups}, which are members of team folders. Remove them from the groups or disable the account._": ["The user is still in group {groups}, which is a member of a team folder. Remove them from the group or disable the account.","The user is still in groups {groups}, which are members of team folders. Remove them from the groups or disable the account."],
         "_Removed the user from %n team folder._::_Removed the user from %n team folders._": ["Removed the user from %n team folder.","Removed the user from %n team folders."],
         "_%n passkey_::_%n passkeys_": ["%n passkey","%n passkeys"],
-        "_Saved, but %n recipient at a partner organisation got this secret from a copy and did not get this change._::_Saved, but %n recipients at partner organisations got this secret from a copy and did not get this change._": ["Saved, but %n recipient at a partner organisation got this secret from a copy and did not get this change.","Saved, but %n recipients at partner organisations got this secret from a copy and did not get this change."]
+        "_Saved, but %n recipient at a partner organisation got this secret from a copy and did not get this change._::_Saved, but %n recipients at partner organisations got this secret from a copy and did not get this change._": ["Saved, but %n recipient at a partner organisation got this secret from a copy and did not get this change.","Saved, but %n recipients at partner organisations got this secret from a copy and did not get this change."],
+        "_Tags for {count} secret_::_Tags for {count} secrets_": ["Tags for {count} secret","Tags for {count} secrets"],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": ["Add {count} secret to a team folder","Add {count} secrets to a team folder"],
+        "_Archive {count} secret_::_Archive {count} secrets_": ["Archive {count} secret","Archive {count} secrets"],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": ["Unarchive {count} secret","Unarchive {count} secrets"],
+        "_Restore {count} secret_::_Restore {count} secrets_": ["Restore {count} secret","Restore {count} secrets"],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": ["Delete {count} secret for good","Delete {count} secrets for good"],
+        "_Share {count} secret_::_Share {count} secrets_": ["Share {count} secret","Share {count} secrets"],
+        "_Move {count} secret_::_Move {count} secrets_": ["Move {count} secret","Move {count} secrets"],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": ["This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends.","This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends."],
+        "_Delete {count} secret_::_Delete {count} secrets_": ["Delete {count} secret","Delete {count} secrets"],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} row parsed. Review the field mapping before importing.","{count} rows parsed. Review the field mapping before importing."],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} row was rejected and will be listed in the summary.","{count} rows were rejected and will be listed in the summary."],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} row matches an existing secret.","{count} rows match an existing secret."],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Wrong password — {count} attempt left before the message is destroyed.","Wrong password — {count} attempts left before the message is destroyed."]
     },
     "nplurals=2; plural=(n != 1);"
 )

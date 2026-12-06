@@ -45,11 +45,8 @@
         "Backup passphrase": "Pasfhrása an chúltaca",
         "Choose a file to import": "Roghnaigh comhad le hiompórtáil",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Ní thacaítear le comhaid KDBX. I KeePass, roghnaigh Comhad → Easpórtáil → KeePass XML (2.x) agus iompórtáil an comhad XML a thagann as.",
-        "{count} rows parsed. Review the field mapping before importing.": "Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú.",
-        "{count} rows were rejected and will be listed in the summary.": "Diúltaíodh do {count} ró agus liostálfar iad san achoimre.",
         "Import everything under one new folder": "Iompórtáil gach rud faoi fhillteán nua amháin",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Cruthaítear na fillteáin fhoinseacha faoi do vailt, agus coinnítear a n-ordlathas. Athúsáidtear fillteáin atá ann cheana leis an ainm céanna.",
-        "{count} rows match an existing secret.": "Meaitseálann {count} ró le rún atá ann cheana.",
         "Skip all": "Léim thar gach ceann",
         "Import all as copies": "Iompórtáil gach ceann mar chóipeanna",
         "Resolution": "Réiteach",
@@ -618,7 +615,6 @@
         "Acknowledge": "Admhaigh",
         "Active application certificates: {n}": "Teastais fheidhmchláir ghníomhacha: {n}",
         "Active user vault certificates: {n}": "Teastais vailt úsáideora ghníomhacha: {n}",
-        "Add {count} secrets to a team folder": "Cuir {count} rún le fillteán foirne",
         "Add attachment": "Cuir ceangaltán leis",
         "Add member": "Cuir ball leis",
         "Add passkey": "Cuir eochair rochtana leis",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "TTL réamhshocraithe an léasa (soicind)",
         "Default maximum credential age (days, 0 = off)": "Uasaois réamhshocraithe dintiúir (laethanta, 0 = múchta)",
         "Delete": "Scrios",
-        "Delete {count} secrets": "Scrios {count} rún",
         "Delete attachment": "Scrios an ceangaltán",
         "Deleting secrets": "Rúin á scriosadh",
         "Designate": "Ainmnigh",
@@ -769,7 +764,6 @@
         "Member type": "Cineál baill",
         "Members": "Baill",
         "Minimum strength score for manual values (0–4)": "Íosscór nirt do luachanna láimhe (0–4)",
-        "Move {count} secrets": "Bog {count} rún",
         "Moving secrets": "Rúin á mbogadh",
         "My ephemeral sends": "Mo sheoltaí neamhbhuana",
         "never": "riamh",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Seol dintiúir (easpórtáil)",
         "Sending requires re-entering your master password, even while unlocked.": "Éilíonn an seoladh go gcuirfeá do phríomhphasfhocal isteach arís, fiú agus an vailt díghlasáilte.",
         "Set expiry": "Socraigh an t-éag",
-        "Share {count} secrets": "Comhroinn {count} rún",
         "Share hygiene": "Sláinteachas comhroinnte",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Comhroinn an fillteán \"{name}\" agus gach rún atá ann le d'fhoireann. Faigheann na baill a gcóipeanna criptithe féin — ní shroicheann gnáth-théacs an freastalaí riamh.",
         "Share this folder": "Comhroinn an fillteán seo",
@@ -949,7 +942,6 @@
         "Wait period": "Tréimhse feithimh",
         "Waiting for the sealed transfer…": "Ag fanacht leis an aistriú séalaithe…",
         "Write": "Scríobh",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.",
         "yes": "tá",
         "Your emergency contacts": "Do theagmhálaithe éigeandála",
         "Your master password": "Do phríomhphasfhocal",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Tóg as an gcartlann",
         "Could not archive the secret": "Níorbh fhéidir an rún a chartlannú",
         "Could not unarchive the secret": "Níorbh fhéidir an rún a thógáil as an gcartlann",
-        "Archive {count} secrets": "Cartlannaigh rúin: {count}",
-        "Unarchive {count} secrets": "Tóg rúin as an gcartlann: {count}",
-        "Restore {count} secrets": "Aisghabh rúin: {count}",
-        "Delete {count} secrets for good": "Scrios rúin go buan: {count}",
         "Done for {ok} of {total} secrets": "Déanta do {ok} as {total} rún",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Fágann rúin chartlannaithe liosta an chrinnín, an cuardach, an líonadh uathoibríoch agus an tuarascáil sláinte. Coinníonn siad a gcomhroinnt. Gheobhaidh tú iad faoi Chartlann.",
         "These secrets come back to the vault list, search and autofill.": "Tagann na rúin seo ar ais i liosta an chrinnín, sa chuardach agus sa líonadh uathoibríoch.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Teorainneacha do cheangaltáin chriptithe (curtha i bhfeidhm ar an bhfreastalaí i mbearta criptithe stóráilte), coinneáil stair leaganacha agus cá fhad a fhanann rúin scriosta sa bhruscar.",
         "Days a deleted secret stays in the trash (1 to 365)": "Laethanta a fhanann rún scriosta sa bhruscar (1 go 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Bogann sé seo an rún go dtí an bruscar agus cuireann sé deireadh lena chomhroinnt anois. Is féidir leat é a aisghabháil ón mbruscar go dtí go gcríochnaíonn an tréimhse choinneála: 30 lá, mura bhfuil sé athraithe ag do riarthóir.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Bogann sé seo rúin go dtí an bruscar ({count}) agus cuireann sé deireadh lena gcomhroinnt anois. Is féidir leat iad a aisghabháil ón mbruscar go dtí go gcríochnaíonn an tréimhse choinneála.",
         "Remove {name} from favourites": "Bain {name} as na ceanáin",
         "Add {name} to favourites": "Cuir {name} leis na ceanáin",
         "Could not change the favourite": "Níorbh fhéidir an ceanán a athrú",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Scag de réir clibe",
         "All tags": "Gach clib",
         "Last used": "Úsáidte go deireanach",
-        "Tags for {count} secrets": "Clibeanna do {count} rún",
         "Tag": "Clib",
         "Remove tag": "Bain an chlib",
         "Add tag": "Cuir clib leis",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Rinne comhpháirtí a fhréamhdheimhniú a athnuachan",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "Rinne %1$s a fhréamhdheimhniú Keepiq a athnuachan, agus shínigh a fhréamh roimhe sin an ceann nua. Glac leis an deimhniú athnuaite i socruithe na gcomhpháirtithe laistigh de %2$d lá.",
         "Renewed partner certificate not accepted yet": "Níor glacadh le deimhniú athnuaite an chomhpháirtí fós",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Is féidir glacadh le deimhniú athnuaite %1$s ar feadh %2$d lá eile. Ina dhiaidh sin, ní féidir é a phionnáil arís ach de láimh, tar éis a mhéarlorg a chur i gcomparáid le riarthóir an chomhpháirtí."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Is féidir glacadh le deimhniú athnuaite %1$s ar feadh %2$d lá eile. Ina dhiaidh sin, ní féidir é a phionnáil arís ach de láimh, tar éis a mhéarlorg a chur i gcomparáid le riarthóir an chomhpháirtí.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Clibeanna do {count} rún",
+            "Clibeanna do {count} rún",
+            "Clibeanna do {count} rún"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Cuir {count} rún le fillteán foirne",
+            "Cuir {count} rún le fillteán foirne",
+            "Cuir {count} rún le fillteán foirne"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Cartlannaigh rúin: {count}",
+            "Cartlannaigh rúin: {count}",
+            "Cartlannaigh rúin: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Tóg rúin as an gcartlann: {count}",
+            "Tóg rúin as an gcartlann: {count}",
+            "Tóg rúin as an gcartlann: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Aisghabh rúin: {count}",
+            "Aisghabh rúin: {count}",
+            "Aisghabh rúin: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Scrios rúin go buan: {count}",
+            "Scrios rúin go buan: {count}",
+            "Scrios rúin go buan: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Comhroinn {count} rún",
+            "Comhroinn {count} rún",
+            "Comhroinn {count} rún"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Bog {count} rún",
+            "Bog {count} rún",
+            "Bog {count} rún"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Bogann sé seo rúin go dtí an bruscar ({count}) agus cuireann sé deireadh lena gcomhroinnt anois. Is féidir leat iad a aisghabháil ón mbruscar go dtí go gcríochnaíonn an tréimhse choinneála.",
+            "Bogann sé seo rúin go dtí an bruscar ({count}) agus cuireann sé deireadh lena gcomhroinnt anois. Is féidir leat iad a aisghabháil ón mbruscar go dtí go gcríochnaíonn an tréimhse choinneála.",
+            "Bogann sé seo rúin go dtí an bruscar ({count}) agus cuireann sé deireadh lena gcomhroinnt anois. Is féidir leat iad a aisghabháil ón mbruscar go dtí go gcríochnaíonn an tréimhse choinneála."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Scrios {count} rún",
+            "Scrios {count} rún",
+            "Scrios {count} rún"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú.",
+            "Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú.",
+            "Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "Diúltaíodh do {count} ró agus liostálfar iad san achoimre.",
+            "Diúltaíodh do {count} ró agus liostálfar iad san achoimre.",
+            "Diúltaíodh do {count} ró agus liostálfar iad san achoimre."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "Meaitseálann {count} ró le rún atá ann cheana.",
+            "Meaitseálann {count} ró le rún atá ann cheana.",
+            "Meaitseálann {count} ró le rún atá ann cheana."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.",
+            "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.",
+            "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."
+        ]
     },
     "plurals": null
 }

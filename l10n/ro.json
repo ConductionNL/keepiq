@@ -45,11 +45,8 @@
         "Backup passphrase": "Fraza de acces a copiei de siguranță",
         "Choose a file to import": "Alegeți un fișier de importat",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Fișierele KDBX nu sunt acceptate. În KeePass alegeți Fișier → Export → KeePass XML (2.x) și importați fișierul XML obținut.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} rânduri au fost respinse și vor fi enumerate în rezumat.",
         "Import everything under one new folder": "Importați totul într-un dosar nou",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Dosarele sursă sunt create în seiful dumneavoastră, păstrându-și ierarhia. Dosarele existente cu același nume sunt reutilizate.",
-        "{count} rows match an existing secret.": "{count} rânduri corespund unui secret existent.",
         "Skip all": "Omiteți toate",
         "Import all as copies": "Importați toate ca copii",
         "Resolution": "Rezolvare",
@@ -618,7 +615,6 @@
         "Acknowledge": "Confirmați",
         "Active application certificates: {n}": "Certificate de aplicație active: {n}",
         "Active user vault certificates: {n}": "Certificate de seif ale utilizatorilor active: {n}",
-        "Add {count} secrets to a team folder": "Adăugați {count} secrete într-un dosar de echipă",
         "Add attachment": "Adăugați un atașament",
         "Add member": "Adăugați un membru",
         "Add passkey": "Adăugați o cheie de acces",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Durata implicită a concesiunii (secunde)",
         "Default maximum credential age (days, 0 = off)": "Vârsta maximă implicită a acreditărilor (zile, 0 = dezactivat)",
         "Delete": "Ștergeți",
-        "Delete {count} secrets": "Ștergeți {count} secrete",
         "Delete attachment": "Ștergeți atașamentul",
         "Deleting secrets": "Se șterg secretele",
         "Designate": "Desemnați",
@@ -769,7 +764,6 @@
         "Member type": "Tip de membru",
         "Members": "Membri",
         "Minimum strength score for manual values (0–4)": "Punctajul minim de putere pentru valorile introduse manual (0–4)",
-        "Move {count} secrets": "Mutați {count} secrete",
         "Moving secrets": "Se mută secretele",
         "My ephemeral sends": "Expedierile mele temporare",
         "never": "niciodată",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Trimiteți acreditări (export)",
         "Sending requires re-entering your master password, even while unlocked.": "Trimiterea necesită reintroducerea parolei principale, chiar și cu seiful deblocat.",
         "Set expiry": "Setați expirarea",
-        "Share {count} secrets": "Partajați {count} secrete",
         "Share hygiene": "Igiena partajărilor",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Partajați dosarul „{name}” și fiecare secret din el cu echipa dumneavoastră. Membrii primesc propriile copii criptate — niciun text simplu nu ajunge vreodată pe server.",
         "Share this folder": "Partajați acest dosar",
@@ -949,7 +942,6 @@
         "Wait period": "Perioada de așteptare",
         "Waiting for the sealed transfer…": "Se așteaptă transferul sigilat…",
         "Write": "Scriere",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.",
         "yes": "da",
         "Your emergency contacts": "Contactele dumneavoastră de urgență",
         "Your master password": "Parola dumneavoastră principală",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Scoate din arhivă",
         "Could not archive the secret": "Secretul nu a putut fi arhivat",
         "Could not unarchive the secret": "Secretul nu a putut fi scos din arhivă",
-        "Archive {count} secrets": "Arhivează secrete: {count}",
-        "Unarchive {count} secrets": "Scoate din arhivă secrete: {count}",
-        "Restore {count} secrets": "Restaurează secrete: {count}",
-        "Delete {count} secrets for good": "Șterge definitiv secrete: {count}",
         "Done for {ok} of {total} secrets": "Gata pentru {ok} din {total} secrete",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Secretele arhivate dispar din lista seifului, din căutare, din completarea automată și din raportul de sănătate. Își păstrează partajările. Le găsești la Arhivă.",
         "These secrets come back to the vault list, search and autofill.": "Aceste secrete revin în lista seifului, în căutare și în completarea automată.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Limite pentru atașamentele criptate (aplicate pe server pe octeții criptați stocați), păstrarea istoricului versiunilor și cât timp rămân secretele șterse în coșul de gunoi.",
         "Days a deleted secret stays in the trash (1 to 365)": "Zile în care un secret șters rămâne în coșul de gunoi (1 până la 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Aceasta mută secretul în coșul de gunoi și îi încheie acum partajările. Îl poți restaura din coșul de gunoi până la sfârșitul perioadei de păstrare: 30 de zile, dacă administratorul nu a schimbat-o.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Aceasta mută secrete în coșul de gunoi ({count}) și le încheie acum partajările. Le poți restaura din coșul de gunoi până la sfârșitul perioadei de păstrare.",
         "Remove {name} from favourites": "Elimină {name} din favorite",
         "Add {name} to favourites": "Adaugă {name} la favorite",
         "Could not change the favourite": "Favoritul nu a putut fi schimbat",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtrează după etichetă",
         "All tags": "Toate etichetele",
         "Last used": "Ultima utilizare",
-        "Tags for {count} secrets": "Etichete pentru {count} secrete",
         "Tag": "Etichetă",
         "Remove tag": "Elimină eticheta",
         "Add tag": "Adaugă etichetă",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Un partener și-a reînnoit certificatul rădăcină",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s și-a reînnoit certificatul rădăcină Keepiq, iar rădăcina sa anterioară a semnat-o pe cea nouă. Acceptați certificatul reînnoit în setările partenerilor în cel mult %2$d zi(le).",
         "Renewed partner certificate not accepted yet": "Certificatul reînnoit al partenerului nu a fost încă acceptat",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Certificatul reînnoit al %1$s mai poate fi acceptat timp de %2$d zi(le). După aceea, poate fi fixat din nou doar manual, după compararea amprentei sale cu administratorul partenerului."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Certificatul reînnoit al %1$s mai poate fi acceptat timp de %2$d zi(le). După aceea, poate fi fixat din nou doar manual, după compararea amprentei sale cu administratorul partenerului.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Etichete pentru {count} secrete",
+            "Etichete pentru {count} secrete",
+            "Etichete pentru {count} secrete"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Adăugați {count} secrete într-un dosar de echipă",
+            "Adăugați {count} secrete într-un dosar de echipă",
+            "Adăugați {count} secrete într-un dosar de echipă"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Arhivează secrete: {count}",
+            "Arhivează secrete: {count}",
+            "Arhivează secrete: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Scoate din arhivă secrete: {count}",
+            "Scoate din arhivă secrete: {count}",
+            "Scoate din arhivă secrete: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Restaurează secrete: {count}",
+            "Restaurează secrete: {count}",
+            "Restaurează secrete: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Șterge definitiv secrete: {count}",
+            "Șterge definitiv secrete: {count}",
+            "Șterge definitiv secrete: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Partajați {count} secrete",
+            "Partajați {count} secrete",
+            "Partajați {count} secrete"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Mutați {count} secrete",
+            "Mutați {count} secrete",
+            "Mutați {count} secrete"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Aceasta mută secrete în coșul de gunoi ({count}) și le încheie acum partajările. Le poți restaura din coșul de gunoi până la sfârșitul perioadei de păstrare.",
+            "Aceasta mută secrete în coșul de gunoi ({count}) și le încheie acum partajările. Le poți restaura din coșul de gunoi până la sfârșitul perioadei de păstrare.",
+            "Aceasta mută secrete în coșul de gunoi ({count}) și le încheie acum partajările. Le poți restaura din coșul de gunoi până la sfârșitul perioadei de păstrare."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Ștergeți {count} secrete",
+            "Ștergeți {count} secrete",
+            "Ștergeți {count} secrete"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import.",
+            "{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import.",
+            "{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} rânduri au fost respinse și vor fi enumerate în rezumat.",
+            "{count} rânduri au fost respinse și vor fi enumerate în rezumat.",
+            "{count} rânduri au fost respinse și vor fi enumerate în rezumat."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} rânduri corespund unui secret existent.",
+            "{count} rânduri corespund unui secret existent.",
+            "{count} rânduri corespund unui secret existent."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.",
+            "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.",
+            "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului."
+        ]
     },
     "plurals": null
 }
