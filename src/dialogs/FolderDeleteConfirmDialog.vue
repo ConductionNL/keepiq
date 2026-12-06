@@ -59,7 +59,7 @@
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { NcNoteCard } from '@nextcloud/vue'
 import { useFolderStore } from '../store/modules/folder.js'
 

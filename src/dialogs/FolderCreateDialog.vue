@@ -63,7 +63,7 @@
 </template>
 
 <script>
-import { CnDialogActions, CnIconColorPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions, CnIconColorPicker } from '@conduction/nextcloud-vue'
 import { NcSelect } from '@nextcloud/vue'
 import FolderNameField from '../components/FolderNameField.vue'
 import folderDialog from '../mixins/folderDialog.js'
