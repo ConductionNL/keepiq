@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(vissza nem fejthető melléklet)",
         "{count} selected": "{count} kijelölve",
         "{days}d wait": "{days} nap várakozás",
-        "{seconds} seconds until the code refreshes": "{seconds} másodperc a kód frissüléséig",
         "%n item cannot be represented in CXF and will be skipped.": "%n elem nem ábrázolható CXF-ben, ezért kihagyásra kerül.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elem nem ábrázolható CXF-ben, ezért kihagyásra kerülnek.",
         "%n secret copies still need to be encrypted and shared.": "%n titokmásolatot még titkosítani és megosztani kell.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Egy mappa",
         "Folder {name}": "Mappa: {name}",
         "Type {name}": "Típus: {name}",
-        "Expires after {days} days": "{days} nap után lejár",
         "Reminders {days} days before": "Emlékeztetők {days} nappal előtte",
         "Could not save the expiry rule.": "Nem sikerült menteni a lejárati szabályt.",
         "Could not delete the expiry rule.": "Nem sikerült törölni a lejárati szabályt.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} sor feldolgozva. Importálás előtt ellenőrizze a mezők egymáshoz rendelését.","{count} sor feldolgozva. Importálás előtt ellenőrizze a mezők egymáshoz rendelését."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} sor elutasításra került, és megjelenik az összegzésben.","{count} sor elutasításra került, és megjelenik az összegzésben."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} sor egyezik egy már létező titokkal.","{count} sor egyezik egy már létező titokkal."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt.","Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt.","Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} másodperc a kód frissüléséig","{seconds} másodperc a kód frissüléséig"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["{days} nap után lejár","{days} nap után lejár"]
     },
     "nplurals=2; plural=(n != 1);"
 )

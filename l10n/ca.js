@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(adjunt no desxifrable)",
         "{count} selected": "{count} seleccionats",
         "{days}d wait": "espera de {days} d",
-        "{seconds} seconds until the code refreshes": "{seconds} segons fins que es refresqui el codi",
         "%n item cannot be represented in CXF and will be skipped.": "%n element no es pot representar en CXF i s'ometrà.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elements no es poden representar en CXF i s'ometran.",
         "%n secret copies still need to be encrypted and shared.": "Encara cal xifrar i compartir %n còpies de secret.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Una carpeta",
         "Folder {name}": "Carpeta {name}",
         "Type {name}": "Tipus {name}",
-        "Expires after {days} days": "Caduca al cap de {days} dies",
         "Reminders {days} days before": "Recordatoris {days} dies abans",
         "Could not save the expiry rule.": "No s'ha pogut desar la regla de caducitat.",
         "Could not delete the expiry rule.": "No s'ha pogut suprimir la regla de caducitat.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} files analitzades. Reviseu l'assignació de camps abans d'importar.","{count} files analitzades. Reviseu l'assignació de camps abans d'importar."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["S'han rebutjat {count} files i es llistaran al resum.","S'han rebutjat {count} files i es llistaran al resum."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} files coincideixen amb un secret existent.","{count} files coincideixen amb un secret existent."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi.","Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi.","Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} segon fins que es refresqui el codi","{seconds} segons fins que es refresqui el codi"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Caduca al cap de {days} dia","Caduca al cap de {days} dies"]
     },
     "nplurals=2; plural=(n != 1);"
 )

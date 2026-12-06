@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(atașament ce nu poate fi decriptat)",
         "{count} selected": "{count} selectate",
         "{days}d wait": "{days} z de așteptare",
-        "{seconds} seconds until the code refreshes": "{seconds} secunde până la reînnoirea codului",
         "%n item cannot be represented in CXF and will be skipped.": "%n element nu poate fi reprezentat în CXF și va fi omis.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elemente nu pot fi reprezentate în CXF și vor fi omise.",
         "%n secret copies still need to be encrypted and shared.": "%n copii de secrete trebuie încă criptate și partajate.",
@@ -1316,7 +1315,6 @@
         "A folder": "Un dosar",
         "Folder {name}": "Dosar {name}",
         "Type {name}": "Tip {name}",
-        "Expires after {days} days": "Expiră după {days} zile",
         "Reminders {days} days before": "Memento-uri cu {days} zile înainte",
         "Could not save the expiry rule.": "Regula de expirare nu a putut fi salvată.",
         "Could not delete the expiry rule.": "Regula de expirare nu a putut fi ștearsă.",
@@ -2173,6 +2171,16 @@
             "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.",
             "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.",
             "Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} secundă până la reînnoirea codului",
+            "{seconds} secunde până la reînnoirea codului",
+            "{seconds} de secunde până la reînnoirea codului"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Expiră după {days} zi",
+            "Expiră după {days} zile",
+            "Expiră după {days} de zile"
         ]
     },
     "plurals": null

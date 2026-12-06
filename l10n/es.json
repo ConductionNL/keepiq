@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(adjunto no descifrable)",
         "{count} selected": "{count} seleccionados",
         "{days}d wait": "espera de {days} d",
-        "{seconds} seconds until the code refreshes": "{seconds} segundos hasta que se renueve el código",
         "%n item cannot be represented in CXF and will be skipped.": "%n elemento no se puede representar en CXF y se omitirá.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elementos no se pueden representar en CXF y se omitirán.",
         "%n secret copies still need to be encrypted and shared.": "Todavía hay que cifrar y compartir %n copias del secreto.",
@@ -1316,7 +1315,6 @@
         "A folder": "Una carpeta",
         "Folder {name}": "Carpeta {name}",
         "Type {name}": "Tipo {name}",
-        "Expires after {days} days": "Caduca tras {days} días",
         "Reminders {days} days before": "Recordatorios {days} días antes",
         "Could not save the expiry rule.": "No se pudo guardar la regla de caducidad.",
         "Could not delete the expiry rule.": "No se pudo eliminar la regla de caducidad.",
@@ -2132,6 +2130,14 @@
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
             "Contraseña incorrecta: queda {count} intento antes de que el mensaje se destruya.",
             "Contraseña incorrecta: quedan {count} intentos antes de que el mensaje se destruya."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} segundo hasta que se renueve el código",
+            "{seconds} segundos hasta que se renueve el código"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Caduca tras {days} día",
+            "Caduca tras {days} días"
         ]
     },
     "plurals": null

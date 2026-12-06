@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(укладанне не расшыфроўваецца)",
         "{count} selected": "Выбрана: {count}",
         "{days}d wait": "{days} дз. чакання",
-        "{seconds} seconds until the code refreshes": "{seconds} с да абнаўлення кода",
         "%n item cannot be represented in CXF and will be skipped.": "%n элемент нельга падаць у CXF, ён будзе прапушчаны.",
         "%n items cannot be represented in CXF and will be skipped.": "%n элементаў нельга падаць у CXF, яны будуць прапушчаны.",
         "%n secret copies still need to be encrypted and shared.": "Яшчэ трэба зашыфраваць і даць %n копій сакрэтаў.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Папка",
         "Folder {name}": "Папка {name}",
         "Type {name}": "Тып {name}",
-        "Expires after {days} days": "Тэрмін мінае праз {days} дз.",
         "Reminders {days} days before": "Нагадванні за {days} дз.",
         "Could not save the expiry rule.": "Не ўдалося захаваць правіла тэрміну дзеяння.",
         "Could not delete the expiry rule.": "Не ўдалося выдаліць правіла тэрміну дзеяння.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Апрацавана радкоў: {count}. Праверце адпаведнасць палёў перад імпартам.","Апрацавана радкоў: {count}. Праверце адпаведнасць палёў перад імпартам.","Апрацавана радкоў: {count}. Праверце адпаведнасць палёў перад імпартам."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Адхілена радкоў: {count}; яны будуць пералічаны ў зводцы.","Адхілена радкоў: {count}; яны будуць пералічаны ў зводцы.","Адхілена радкоў: {count}; яны будуць пералічаны ў зводцы."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Радкоў, якія супадаюць з наяўным сакрэтам: {count}.","Радкоў, якія супадаюць з наяўным сакрэтам: {count}.","Радкоў, якія супадаюць з наяўным сакрэтам: {count}."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда да абнаўлення кода","{seconds} секунды да абнаўлення кода","{seconds} секунд да абнаўлення кода"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Тэрмін мінае праз {days} дзень","Тэрмін мінае праз {days} дні","Тэрмін мінае праз {days} дзён"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

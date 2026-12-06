@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(neatšifrējams pielikums)",
         "{count} selected": "Atlasīti: {count}",
         "{days}d wait": "{days} d gaidīšana",
-        "{seconds} seconds until the code refreshes": "{seconds} sekundes līdz koda atjaunošanai",
         "%n item cannot be represented in CXF and will be skipped.": "%n vienumu nevar attēlot CXF formātā, un tas tiks izlaists.",
         "%n items cannot be represented in CXF and will be skipped.": "%n vienumus nevar attēlot CXF formātā, un tie tiks izlaisti.",
         "%n secret copies still need to be encrypted and shared.": "Vēl jāšifrē un jākopīgo %n noslēpumu kopijas.",
@@ -1316,7 +1315,6 @@
         "A folder": "Mape",
         "Folder {name}": "Mape {name}",
         "Type {name}": "Veids {name}",
-        "Expires after {days} days": "Beidzas pēc {days} dienām",
         "Reminders {days} days before": "Atgādinājumi {days} dienas iepriekš",
         "Could not save the expiry rule.": "Neizdevās saglabāt derīguma noteikumu.",
         "Could not delete the expiry rule.": "Neizdevās dzēst derīguma noteikumu.",
@@ -2173,6 +2171,16 @@
             "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.",
             "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.",
             "Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} sekunžu līdz koda atjaunošanai",
+            "{seconds} sekunde līdz koda atjaunošanai",
+            "{seconds} sekundes līdz koda atjaunošanai"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Beidzas pēc {days} dienām",
+            "Beidzas pēc {days} dienas",
+            "Beidzas pēc {days} dienām"
         ]
     },
     "plurals": null

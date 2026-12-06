@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(privitak koji se ne može dešifrirati)",
         "{count} selected": "Odabrano: {count}",
         "{days}d wait": "{days} d čekanja",
-        "{seconds} seconds until the code refreshes": "{seconds} sekundi do osvježavanja koda",
         "%n item cannot be represented in CXF and will be skipped.": "%n stavku nije moguće prikazati u CXF-u i bit će preskočena.",
         "%n items cannot be represented in CXF and will be skipped.": "%n stavki nije moguće prikazati u CXF-u i bit će preskočene.",
         "%n secret copies still need to be encrypted and shared.": "%n kopija tajni još treba šifrirati i podijeliti.",
@@ -1316,7 +1315,6 @@
         "A folder": "Mapa",
         "Folder {name}": "Mapa {name}",
         "Type {name}": "Vrsta {name}",
-        "Expires after {days} days": "Istječe nakon {days} dana",
         "Reminders {days} days before": "Podsjetnici {days} dana prije",
         "Could not save the expiry rule.": "Pravilo isteka nije moguće spremiti.",
         "Could not delete the expiry rule.": "Pravilo isteka nije moguće izbrisati.",
@@ -2173,6 +2171,16 @@
             "Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke.",
             "Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke.",
             "Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} sekunda do osvježavanja koda",
+            "{seconds} sekunde do osvježavanja koda",
+            "{seconds} sekundi do osvježavanja koda"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Istječe nakon {days} dan",
+            "Istječe nakon {days} dana",
+            "Istječe nakon {days} dana"
         ]
     },
     "plurals": null

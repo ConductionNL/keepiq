@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(ceangaltán nach féidir a dhíchriptiú)",
         "{count} selected": "{count} roghnaithe",
         "{days}d wait": "fanacht {days} lá",
-        "{seconds} seconds until the code refreshes": "{seconds} soicind go dtí go n-athnuafar an cód",
         "%n item cannot be represented in CXF and will be skipped.": "Ní féidir %n mhír a léiriú i CXF agus fágfar ar lár í.",
         "%n items cannot be represented in CXF and will be skipped.": "Ní féidir %n mír a léiriú i CXF agus fágfar ar lár iad.",
         "%n secret copies still need to be encrypted and shared.": "Tá %n cóip rúin fós le criptiú agus le comhroinnt.",
@@ -1316,7 +1315,6 @@
         "A folder": "Fillteán",
         "Folder {name}": "Fillteán {name}",
         "Type {name}": "Cineál {name}",
-        "Expires after {days} days": "Rachaidh in éag tar éis {days} lá",
         "Reminders {days} days before": "Meabhrúcháin {days} lá roimh ré",
         "Could not save the expiry rule.": "Níorbh fhéidir an riail éaga a shábháil.",
         "Could not delete the expiry rule.": "Níorbh fhéidir an riail éaga a scriosadh.",
@@ -2173,6 +2171,16 @@
             "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.",
             "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.",
             "Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} soicind go dtí go n-athnuafar an cód",
+            "{seconds} soicind go dtí go n-athnuafar an cód",
+            "{seconds} soicind go dtí go n-athnuafar an cód"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Rachaidh in éag tar éis {days} lá",
+            "Rachaidh in éag tar éis {days} lá",
+            "Rachaidh in éag tar éis {days} lá"
         ]
     },
     "plurals": null

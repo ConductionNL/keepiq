@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(συνημμένο που δεν αποκρυπτογραφείται)",
         "{count} selected": "Επιλεγμένα: {count}",
         "{days}d wait": "{days} η αναμονή",
-        "{seconds} seconds until the code refreshes": "{seconds} δευτερόλεπτα έως την ανανέωση του κωδικού",
         "%n item cannot be represented in CXF and will be skipped.": "%n στοιχείο δεν μπορεί να αναπαρασταθεί σε CXF και θα παραλειφθεί.",
         "%n items cannot be represented in CXF and will be skipped.": "%n στοιχεία δεν μπορούν να αναπαρασταθούν σε CXF και θα παραλειφθούν.",
         "%n secret copies still need to be encrypted and shared.": "%n αντίγραφα μυστικών πρέπει ακόμη να κρυπτογραφηθούν και να κοινοποιηθούν.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Ένας φάκελος",
         "Folder {name}": "Φάκελος {name}",
         "Type {name}": "Τύπος {name}",
-        "Expires after {days} days": "Λήγει μετά από {days} ημέρες",
         "Reminders {days} days before": "Υπενθυμίσεις {days} ημέρες πριν",
         "Could not save the expiry rule.": "Δεν ήταν δυνατή η αποθήκευση του κανόνα λήξης.",
         "Could not delete the expiry rule.": "Δεν ήταν δυνατή η διαγραφή του κανόνα λήξης.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Αναλύθηκαν {count} γραμμές. Ελέγξτε την αντιστοίχιση πεδίων πριν από την εισαγωγή.","Αναλύθηκαν {count} γραμμές. Ελέγξτε την αντιστοίχιση πεδίων πριν από την εισαγωγή."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} γραμμές απορρίφθηκαν και θα εμφανιστούν στη σύνοψη.","{count} γραμμές απορρίφθηκαν και θα εμφανιστούν στη σύνοψη."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} γραμμές αντιστοιχούν σε υπάρχον μυστικό.","{count} γραμμές αντιστοιχούν σε υπάρχον μυστικό."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα.","Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα.","Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} δευτερόλεπτο έως την ανανέωση του κωδικού","{seconds} δευτερόλεπτα έως την ανανέωση του κωδικού"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Λήγει μετά από {days} ημέρα","Λήγει μετά από {days} ημέρες"]
     },
     "nplurals=2; plural=(n != 1);"
 )

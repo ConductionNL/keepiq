@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(nicht entschlüsselbarer Anhang)",
         "{count} selected": "{count} ausgewählt",
         "{days}d wait": "{days} T Wartezeit",
-        "{seconds} seconds until the code refreshes": "{seconds} Sekunden, bis der Code erneuert wird",
         "%n item cannot be represented in CXF and will be skipped.": "%n Element kann nicht in CXF dargestellt werden und wird übersprungen.",
         "%n items cannot be represented in CXF and will be skipped.": "%n Elemente können nicht in CXF dargestellt werden und werden übersprungen.",
         "%n secret copies still need to be encrypted and shared.": "%n Geheimniskopien müssen noch verschlüsselt und geteilt werden.",
@@ -1316,7 +1315,6 @@
         "A folder": "Ein Ordner",
         "Folder {name}": "Ordner {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Läuft nach {days} Tagen ab",
         "Reminders {days} days before": "Erinnerungen {days} Tage vorher",
         "Could not save the expiry rule.": "Die Ablaufregel konnte nicht gespeichert werden.",
         "Could not delete the expiry rule.": "Die Ablaufregel konnte nicht gelöscht werden.",
@@ -2132,6 +2130,14 @@
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
             "Falsches Passwort — {count} Versuch übrig, bevor die Nachricht vernichtet wird.",
             "Falsches Passwort — {count} Versuche übrig, bevor die Nachricht vernichtet wird."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} Sekunde, bis der Code erneuert wird",
+            "{seconds} Sekunden, bis der Code erneuert wird"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Läuft nach {days} Tag ab",
+            "Läuft nach {days} Tagen ab"
         ]
     },
     "plurals": null

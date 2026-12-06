@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(liite, jonka salausta ei voi purkaa)",
         "{count} selected": "{count} valittu",
         "{days}d wait": "{days} vrk odotus",
-        "{seconds} seconds until the code refreshes": "{seconds} sekuntia koodin uusiutumiseen",
         "%n item cannot be represented in CXF and will be skipped.": "%n kohdetta ei voi esittää CXF-muodossa, ja se ohitetaan.",
         "%n items cannot be represented in CXF and will be skipped.": "%n kohdetta ei voi esittää CXF-muodossa, ja ne ohitetaan.",
         "%n secret copies still need to be encrypted and shared.": "%n salaisuuden kopiota on vielä salattava ja jaettava.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Kansio",
         "Folder {name}": "Kansio {name}",
         "Type {name}": "Tyyppi {name}",
-        "Expires after {days} days": "Vanhenee {days} päivän kuluttua",
         "Reminders {days} days before": "Muistutukset {days} päivää ennen",
         "Could not save the expiry rule.": "Vanhenemissääntöä ei voitu tallentaa.",
         "Could not delete the expiry rule.": "Vanhenemissääntöä ei voitu poistaa.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} riviä jäsennetty. Tarkista kenttien vastaavuus ennen tuomista.","{count} riviä jäsennetty. Tarkista kenttien vastaavuus ennen tuomista."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} riviä hylättiin, ja ne luetellaan yhteenvedossa.","{count} riviä hylättiin, ja ne luetellaan yhteenvedossa."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} riviä vastaa olemassa olevaa salaisuutta.","{count} riviä vastaa olemassa olevaa salaisuutta."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan.","Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan.","Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunti koodin uusiutumiseen","{seconds} sekuntia koodin uusiutumiseen"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Vanhenee {days} päivän kuluttua","Vanhenee {days} päivän kuluttua"]
     },
     "nplurals=2; plural=(n != 1);"
 )

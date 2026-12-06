@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(neiššifruojamas priedas)",
         "{count} selected": "Pažymėta: {count}",
         "{days}d wait": "{days} d laukimas",
-        "{seconds} seconds until the code refreshes": "{seconds} sekundžių iki kodo atnaujinimo",
         "%n item cannot be represented in CXF and will be skipped.": "%n elemento negalima pateikti CXF formatu, jis bus praleistas.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elementų negalima pateikti CXF formatu, jie bus praleisti.",
         "%n secret copies still need to be encrypted and shared.": "Dar reikia užšifruoti ir bendrinti %n paslapčių kopijas.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Aplankas",
         "Folder {name}": "Aplankas {name}",
         "Type {name}": "Tipas {name}",
-        "Expires after {days} days": "Baigia galioti po {days} d.",
         "Reminders {days} days before": "Priminimai likus {days} d.",
         "Could not save the expiry rule.": "Nepavyko įrašyti galiojimo taisyklės.",
         "Could not delete the expiry rule.": "Nepavyko ištrinti galiojimo taisyklės.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą.","Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą.","Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Atmesta {count} eilučių; jos bus išvardytos suvestinėje.","Atmesta {count} eilučių; jos bus išvardytos suvestinėje.","Atmesta {count} eilučių; jos bus išvardytos suvestinėje."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} eilučių atitinka esamą paslaptį.","{count} eilučių atitinka esamą paslaptį.","{count} eilučių atitinka esamą paslaptį."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekundė iki kodo atnaujinimo","{seconds} sekundės iki kodo atnaujinimo","{seconds} sekundžių iki kodo atnaujinimo"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Baigia galioti po {days} dienos","Baigia galioti po {days} dienų","Baigia galioti po {days} dienų"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

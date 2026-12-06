@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(долучення не розшифровується)",
         "{count} selected": "Вибрано: {count}",
         "{days}d wait": "{days} дн. очікування",
-        "{seconds} seconds until the code refreshes": "{seconds} с до оновлення коду",
         "%n item cannot be represented in CXF and will be skipped.": "%n елемент не можна подати у CXF, він буде пропущений.",
         "%n items cannot be represented in CXF and will be skipped.": "%n елементів не можна подати у CXF, вони будуть пропущені.",
         "%n secret copies still need to be encrypted and shared.": "Ще потрібно зашифрувати та надати %n копій секретів.",
@@ -1316,7 +1315,6 @@
         "A folder": "Тека",
         "Folder {name}": "Тека {name}",
         "Type {name}": "Тип {name}",
-        "Expires after {days} days": "Спливає через {days} дн.",
         "Reminders {days} days before": "Нагадування за {days} дн.",
         "Could not save the expiry rule.": "Не вдалося зберегти правило терміну дії.",
         "Could not delete the expiry rule.": "Не вдалося видалити правило терміну дії.",
@@ -2173,6 +2171,16 @@
             "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.",
             "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.",
             "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} секунда до оновлення коду",
+            "{seconds} секунди до оновлення коду",
+            "{seconds} секунд до оновлення коду"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Спливає через {days} день",
+            "Спливає через {days} дні",
+            "Спливає через {days} днів"
         ]
     },
     "plurals": null

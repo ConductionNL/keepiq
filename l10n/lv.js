@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(neatšifrējams pielikums)",
         "{count} selected": "Atlasīti: {count}",
         "{days}d wait": "{days} d gaidīšana",
-        "{seconds} seconds until the code refreshes": "{seconds} sekundes līdz koda atjaunošanai",
         "%n item cannot be represented in CXF and will be skipped.": "%n vienumu nevar attēlot CXF formātā, un tas tiks izlaists.",
         "%n items cannot be represented in CXF and will be skipped.": "%n vienumus nevar attēlot CXF formātā, un tie tiks izlaisti.",
         "%n secret copies still need to be encrypted and shared.": "Vēl jāšifrē un jākopīgo %n noslēpumu kopijas.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Mape",
         "Folder {name}": "Mape {name}",
         "Type {name}": "Veids {name}",
-        "Expires after {days} days": "Beidzas pēc {days} dienām",
         "Reminders {days} days before": "Atgādinājumi {days} dienas iepriekš",
         "Could not save the expiry rule.": "Neizdevās saglabāt derīguma noteikumu.",
         "Could not delete the expiry rule.": "Neizdevās dzēst derīguma noteikumu.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti.","Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti.","Apstrādātas {count} rindas. Pirms importēšanas pārbaudiet lauku sasaisti."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā.","Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā.","Atteiktas {count} rindas, un tās tiks uzskaitītas kopsavilkumā."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rindas atbilst esošam noslēpumam.","{count} rindas atbilst esošam noslēpumam.","{count} rindas atbilst esošam noslēpumam."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunžu līdz koda atjaunošanai","{seconds} sekunde līdz koda atjaunošanai","{seconds} sekundes līdz koda atjaunošanai"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Beidzas pēc {days} dienām","Beidzas pēc {days} dienas","Beidzas pēc {days} dienām"]
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

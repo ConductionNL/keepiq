@@ -95,7 +95,7 @@
 <script>
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { useFolderStore } from '../../store/modules/folder.js'
 import { useRotationStore } from '../../store/modules/rotation.js'
@@ -295,7 +295,7 @@ export default {
 			const parts = []
 			if (rule.maxAgeDays) {
 				parts.push(
-					t('keepiq', 'Expires after {days} days', {
+					n('keepiq', 'Expires after {days} day', 'Expires after {days} days', rule.maxAgeDays, {
 						days: rule.maxAgeDays,
 					}),
 				)

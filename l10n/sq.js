@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(bashkëngjitje e padekriptueshme)",
         "{count} selected": "{count} të zgjedhura",
         "{days}d wait": "pritje {days} ditë",
-        "{seconds} seconds until the code refreshes": "{seconds} sekonda deri sa të rifreskohet kodi",
         "%n item cannot be represented in CXF and will be skipped.": "%n artikull nuk mund të përfaqësohet në CXF dhe do të anashkalohet.",
         "%n items cannot be represented in CXF and will be skipped.": "%n artikuj nuk mund të përfaqësohen në CXF dhe do të anashkalohen.",
         "%n secret copies still need to be encrypted and shared.": "%n kopje sekreti duhen ende kriptuar dhe ndarë.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Një dosje",
         "Folder {name}": "Dosja {name}",
         "Type {name}": "Lloji {name}",
-        "Expires after {days} days": "Skadon pas {days} ditësh",
         "Reminders {days} days before": "Kujtesa {days} ditë përpara",
         "Could not save the expiry rule.": "Rregulli i skadimit nuk u ruajt dot.",
         "Could not delete the expiry rule.": "Rregulli i skadimit nuk u fshi dot.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["U analizuan {count} rreshta. Shqyrtoni përputhjen e fushave para importimit.","U analizuan {count} rreshta. Shqyrtoni përputhjen e fushave para importimit."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["U refuzuan {count} rreshta dhe do të listohen në përmbledhje.","U refuzuan {count} rreshta dhe do të listohen në përmbledhje."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rreshta përputhen me një sekret ekzistues.","{count} rreshta përputhen me një sekret ekzistues."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet.","Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet.","Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekondë deri sa të rifreskohet kodi","{seconds} sekonda deri sa të rifreskohet kodi"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Skadon pas {days} dite","Skadon pas {days} ditësh"]
     },
     "nplurals=2; plural=(n != 1);"
 )

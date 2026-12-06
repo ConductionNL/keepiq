@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(вложение не расшифровывается)",
         "{count} selected": "Выбрано: {count}",
         "{days}d wait": "{days} дн. ожидания",
-        "{seconds} seconds until the code refreshes": "{seconds} с до обновления кода",
         "%n item cannot be represented in CXF and will be skipped.": "%n элемент нельзя представить в CXF, он будет пропущен.",
         "%n items cannot be represented in CXF and will be skipped.": "%n элементов нельзя представить в CXF, они будут пропущены.",
         "%n secret copies still need to be encrypted and shared.": "Ещё требуется зашифровать и предоставить %n копий секретов.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Папка",
         "Folder {name}": "Папка {name}",
         "Type {name}": "Тип {name}",
-        "Expires after {days} days": "Истекает через {days} дн.",
         "Reminders {days} days before": "Напоминания за {days} дн.",
         "Could not save the expiry rule.": "Не удалось сохранить правило срока действия.",
         "Could not delete the expiry rule.": "Не удалось удалить правило срока действия.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Обработано строк: {count}. Проверьте сопоставление полей перед импортом.","Обработано строк: {count}. Проверьте сопоставление полей перед импортом.","Обработано строк: {count}. Проверьте сопоставление полей перед импортом."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Отклонено строк: {count}; они будут перечислены в сводке.","Отклонено строк: {count}; они будут перечислены в сводке.","Отклонено строк: {count}; они будут перечислены в сводке."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Строк, совпадающих с существующим секретом: {count}.","Строк, совпадающих с существующим секретом: {count}.","Строк, совпадающих с существующим секретом: {count}."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до обновления кода","{seconds} секунды до обновления кода","{seconds} секунд до обновления кода"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Истекает через {days} день","Истекает через {days} дня","Истекает через {days} дней"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

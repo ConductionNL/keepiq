@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(nedešifrovatelná příloha)",
         "{count} selected": "Vybráno: {count}",
         "{days}d wait": "{days} d čekání",
-        "{seconds} seconds until the code refreshes": "{seconds} sekund do obnovení kódu",
         "%n item cannot be represented in CXF and will be skipped.": "%n položku nelze reprezentovat ve formátu CXF a bude přeskočena.",
         "%n items cannot be represented in CXF and will be skipped.": "%n položek nelze reprezentovat ve formátu CXF a budou přeskočeny.",
         "%n secret copies still need to be encrypted and shared.": "%n kopií tajemství je stále potřeba zašifrovat a nasdílet.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Složka",
         "Folder {name}": "Složka {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Vyprší po {days} dnech",
         "Reminders {days} days before": "Připomenutí {days} dní předem",
         "Could not save the expiry rule.": "Pravidlo vypršení platnosti se nepodařilo uložit.",
         "Could not delete the expiry rule.": "Pravidlo vypršení platnosti se nepodařilo smazat.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Zpracováno {count} řádků. Před importem zkontrolujte přiřazení polí.","Zpracováno {count} řádků. Před importem zkontrolujte přiřazení polí.","Zpracováno {count} řádků. Před importem zkontrolujte přiřazení polí."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} řádků bylo odmítnuto a bude uvedeno v souhrnu.","{count} řádků bylo odmítnuto a bude uvedeno v souhrnu.","{count} řádků bylo odmítnuto a bude uvedeno v souhrnu."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} řádků odpovídá existujícímu tajemství.","{count} řádků odpovídá existujícímu tajemství.","{count} řádků odpovídá existujícímu tajemství."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do obnovení kódu","{seconds} sekundy do obnovení kódu","{seconds} sekund do obnovení kódu"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dnech","Vyprší po {days} dnech"]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

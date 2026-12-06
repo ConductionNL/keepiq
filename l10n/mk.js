@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(прилог што не може да се дешифрира)",
         "{count} selected": "Избрани: {count}",
         "{days}d wait": "{days} д чекање",
-        "{seconds} seconds until the code refreshes": "{seconds} секунди до освежување на кодот",
         "%n item cannot be represented in CXF and will be skipped.": "%n елемент не може да се претстави во CXF и ќе биде прескокнат.",
         "%n items cannot be represented in CXF and will be skipped.": "%n елементи не можат да се претстават во CXF и ќе бидат прескокнати.",
         "%n secret copies still need to be encrypted and shared.": "%n копии од тајни сè уште треба да се шифрираат и споделат.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Папка",
         "Folder {name}": "Папка {name}",
         "Type {name}": "Тип {name}",
-        "Expires after {days} days": "Истекува по {days} дена",
         "Reminders {days} days before": "Потсетници {days} дена пред",
         "Could not save the expiry rule.": "Правилото за истекување не може да се зачува.",
         "Could not delete the expiry rule.": "Правилото за истекување не може да се избрише.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Обработени {count} редови. Пред увозот проверете го поврзувањето на полињата.","Обработени {count} редови. Пред увозот проверете го поврзувањето на полињата."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} редови беа одбиени и ќе бидат наведени во резимето.","{count} редови беа одбиени и ќе бидат наведени во резимето."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} редови одговараат на постојна тајна.","{count} редови одговараат на постојна тајна."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Погрешна лозинка — преостануваат {count} обиди пред пораката да се уништи.","Погрешна лозинка — преостануваат {count} обиди пред пораката да се уништи."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Погрешна лозинка — преостануваат {count} обиди пред пораката да се уништи.","Погрешна лозинка — преостануваат {count} обиди пред пораката да се уништи."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до освежување на кодот","{seconds} секунди до освежување на кодот"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Истекува по {days} ден","Истекува по {days} дена"]
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

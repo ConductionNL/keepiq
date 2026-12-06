@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(nicht entschlüsselbarer Anhang)",
         "{count} selected": "{count} ausgewählt",
         "{days}d wait": "{days} T Wartezeit",
-        "{seconds} seconds until the code refreshes": "{seconds} Sekunden, bis der Code erneuert wird",
         "%n item cannot be represented in CXF and will be skipped.": "%n Element kann nicht in CXF dargestellt werden und wird übersprungen.",
         "%n items cannot be represented in CXF and will be skipped.": "%n Elemente können nicht in CXF dargestellt werden und werden übersprungen.",
         "%n secret copies still need to be encrypted and shared.": "%n Geheimniskopien müssen noch verschlüsselt und geteilt werden.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Ein Ordner",
         "Folder {name}": "Ordner {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Läuft nach {days} Tagen ab",
         "Reminders {days} days before": "Erinnerungen {days} Tage vorher",
         "Could not save the expiry rule.": "Die Ablaufregel konnte nicht gespeichert werden.",
         "Could not delete the expiry rule.": "Die Ablaufregel konnte nicht gelöscht werden.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} Zeile verarbeitet. Prüfen Sie die Feldzuordnung vor dem Import.","{count} Zeilen verarbeitet. Prüfen Sie die Feldzuordnung vor dem Import."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} Zeile wurde abgelehnt und wird in der Zusammenfassung aufgeführt.","{count} Zeilen wurden abgelehnt und werden in der Zusammenfassung aufgeführt."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} Zeile stimmt mit einem bestehenden Geheimnis überein.","{count} Zeilen stimmen mit einem bestehenden Geheimnis überein."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Falsches Passwort — {count} Versuch übrig, bevor die Nachricht vernichtet wird.","Falsches Passwort — {count} Versuche übrig, bevor die Nachricht vernichtet wird."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Falsches Passwort — {count} Versuch übrig, bevor die Nachricht vernichtet wird.","Falsches Passwort — {count} Versuche übrig, bevor die Nachricht vernichtet wird."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekunde, bis der Code erneuert wird","{seconds} Sekunden, bis der Code erneuert wird"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Läuft nach {days} Tag ab","Läuft nach {days} Tagen ab"]
     },
     "nplurals=2; plural=(n != 1);"
 )

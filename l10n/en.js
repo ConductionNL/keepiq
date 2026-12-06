@@ -41,7 +41,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} row parsed. Review the field mapping before importing.","{count} rows parsed. Review the field mapping before importing."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} row was rejected and will be listed in the summary.","{count} rows were rejected and will be listed in the summary."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} row matches an existing secret.","{count} rows match an existing secret."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Wrong password — {count} attempt left before the message is destroyed.","Wrong password — {count} attempts left before the message is destroyed."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Wrong password — {count} attempt left before the message is destroyed.","Wrong password — {count} attempts left before the message is destroyed."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} second until the code refreshes","{seconds} seconds until the code refreshes"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Expires after {days} day","Expires after {days} days"]
     },
     "nplurals=2; plural=(n != 1);"
 )
