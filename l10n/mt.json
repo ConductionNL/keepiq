@@ -1657,7 +1657,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s m'għadx għandu aċċess għal \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s seta' jara din il-password. Biddilha jekk %1$s m'għandux ikun jafha aktar.",
         "%s could not view this password in Keepiq.": "%s ma setax jara din il-password f'Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} minn {threshold} approvazzjonijiet",
         "a recovery officer": "uffiċjal tal-irkupru",
         "Account recovery": "Irkupru tal-kont",
         "Approvals needed": "Approvazzjonijiet meħtieġa",
@@ -2224,6 +2223,12 @@
             "Jiskadi wara {days} jiem",
             "Jiskadi wara {days} jum",
             "Jiskadi wara {days} jum"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} minn {threshold} approvazzjoni",
+            "{approvals} minn {threshold} approvazzjonijiet",
+            "{approvals} minn {threshold} approvazzjoni",
+            "{approvals} minn {threshold} approvazzjoni"
         ]
     },
     "plurals": null

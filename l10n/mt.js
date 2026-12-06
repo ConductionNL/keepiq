@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s m'għadx għandu aċċess għal \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s seta' jara din il-password. Biddilha jekk %1$s m'għandux ikun jafha aktar.",
         "%s could not view this password in Keepiq.": "%s ma setax jara din il-password f'Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} minn {threshold} approvazzjonijiet",
         "a recovery officer": "uffiċjal tal-irkupru",
         "Account recovery": "Irkupru tal-kont",
         "Approvals needed": "Approvazzjonijiet meħtieġa",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} ringieli jaqblu ma' sigriet eżistenti.","{count} ringieli jaqblu ma' sigriet eżistenti.","{count} ringieli jaqblu ma' sigriet eżistenti.","{count} ringieli jaqblu ma' sigriet eżistenti."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekonda sakemm jiġġedded il-kodiċi","{seconds} sekondi sakemm jiġġedded il-kodiċi","{seconds} sekonda sakemm jiġġedded il-kodiċi","{seconds} sekonda sakemm jiġġedded il-kodiċi"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Jiskadi wara {days} jum","Jiskadi wara {days} jiem","Jiskadi wara {days} jum","Jiskadi wara {days} jum"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Jiskadi wara {days} jum","Jiskadi wara {days} jiem","Jiskadi wara {days} jum","Jiskadi wara {days} jum"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} minn {threshold} approvazzjoni","{approvals} minn {threshold} approvazzjonijiet","{approvals} minn {threshold} approvazzjoni","{approvals} minn {threshold} approvazzjoni"]
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )
