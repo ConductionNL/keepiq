@@ -13,7 +13,7 @@
   way.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			folder.parentId
 				? t('keepiq', 'Delete folder')
@@ -55,12 +55,12 @@
 				@cancel="onUpdateOpen(false)"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { CnDialogActions } from '@conduction/nextcloud-vue'
-import { NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcNoteCard } from '@nextcloud/vue'
 import { useFolderStore } from '../store/modules/folder.js'
 
 /**
@@ -72,7 +72,7 @@ export default {
 
 	components: {
 		CnDialogActions,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 

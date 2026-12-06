@@ -16,7 +16,7 @@
   @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Delete application')"
 		:open="open"
 		size="normal"
@@ -41,18 +41,19 @@
 				{{ t('keepiq', 'Delete') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 export default {
 	name: 'ApplicationDeleteDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 

@@ -12,7 +12,7 @@
   @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -65,11 +65,12 @@
 				{{ command }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import BulkRunPanel from '../components/BulkRunPanel.vue'
 import bulkRunDialog, { skippingGone } from '../mixins/bulkRunDialog.js'
 import { useSecretStore } from '../store/modules/secret.js'
@@ -78,7 +79,7 @@ export default {
 	name: 'BulkStateDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		BulkRunPanel,
 	},

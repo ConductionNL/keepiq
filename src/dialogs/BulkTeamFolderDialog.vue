@@ -17,7 +17,7 @@
   @spec openspec/specs/bulk-actions/spec.md#requirement-the-four-bulk-operations
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -72,11 +72,12 @@
 				{{ t('keepiq', 'Add to team folder') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import BulkRunPanel from '../components/BulkRunPanel.vue'
 import bulkRunDialog from '../mixins/bulkRunDialog.js'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -87,7 +88,7 @@ export default {
 	name: 'BulkTeamFolderDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		BulkRunPanel,

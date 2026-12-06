@@ -9,7 +9,7 @@
   @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Tags for {count} secrets', { count })"
 		:open="open"
 		size="normal"
@@ -57,11 +57,12 @@
 				{{ t('keepiq', 'Add tag') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { useBulkStore } from '../store/modules/bulk.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { normaliseTags } from '../utils/tags.js'
@@ -71,7 +72,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 	},

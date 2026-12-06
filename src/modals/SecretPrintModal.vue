@@ -11,7 +11,7 @@
   @spec openspec/specs/secret-item-actions/spec.md#requirement-print-a-login-or-show-its-password-as-a-qr-code
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Print login')"
 		:open="open"
 		size="normal"
@@ -70,12 +70,13 @@
 				{{ t('keepiq', 'Print') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 import SecretPrintSheet from '../components/SecretPrintSheet.vue'
 import secretPrintProps from '../components/secretPrintProps.js'
 import masterPasswordCheck from '../mixins/masterPasswordCheck.js'
@@ -89,7 +90,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcPasswordField,
 		SecretPrintSheet,

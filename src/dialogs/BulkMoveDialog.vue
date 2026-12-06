@@ -15,7 +15,7 @@
   @spec openspec/changes/bulk-actions/specs/bulk-actions/spec.md#requirement-bulk-move
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -49,11 +49,12 @@
 				{{ t('keepiq', 'Move') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 import BulkRunPanel from '../components/BulkRunPanel.vue'
 import DestinationSelect from '../components/DestinationSelect.vue'
 import bulkRunDialog from '../mixins/bulkRunDialog.js'
@@ -65,7 +66,7 @@ export default {
 		BulkRunPanel,
 		DestinationSelect,
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	mixins: [bulkRunDialog],

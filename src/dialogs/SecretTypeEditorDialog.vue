@@ -10,7 +10,7 @@
   @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="type ? t('keepiq', 'Edit item type') : t('keepiq', 'New item type')"
 		:open="open"
 		size="normal"
@@ -98,7 +98,7 @@
 				@cancel="onUpdateOpen(false)"
 				@submit="save" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
@@ -107,7 +107,6 @@ import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -134,7 +133,7 @@ export default {
 		CnDialogActions,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextField,

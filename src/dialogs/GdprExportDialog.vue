@@ -14,7 +14,7 @@
   @spec openspec/specs/gdpr-compliance/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Download my data (GDPR)')"
 		:open="open"
 		size="normal"
@@ -77,11 +77,12 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import SkippedSecretsNotice from '../components/SkippedSecretsNotice.vue'
 import exportSourceProps from '../mixins/exportSourceProps.js'
 import exportStoreDialog from '../mixins/exportStoreDialog.js'
@@ -90,7 +91,7 @@ export default {
 	name: 'GdprExportDialog',
 	components: {
 		SkippedSecretsNotice,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 	},

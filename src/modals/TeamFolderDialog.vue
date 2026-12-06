@@ -11,7 +11,7 @@
   @spec openspec/changes/team-folder-sharing/tasks.md#5.1
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Team folder sharing')"
 		:open="open"
 		size="normal"
@@ -330,14 +330,14 @@
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcProgressBar,
 	NcSelect,
@@ -372,7 +372,7 @@ export default {
 	name: 'TeamFolderDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcProgressBar,
 		NcSelect,

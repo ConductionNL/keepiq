@@ -23,7 +23,7 @@
   interleaved routine: they share a picker and a frame, not a mechanism.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -80,11 +80,12 @@
 				{{ t('keepiq', 'Move') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import FolderMove from 'vue-material-design-icons/FolderMove.vue'
 import DestinationSelect from '../components/DestinationSelect.vue'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -101,7 +102,7 @@ export default {
 		DestinationSelect,
 		FolderMove,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 	},

@@ -14,7 +14,7 @@
   @spec openspec/specs/encryption-suites/spec.md#requirement-ca-certificate-renewal
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Renew root certificate')"
 		:open="open"
 		size="small"
@@ -43,18 +43,19 @@
 				{{ t('keepiq', 'Renew root') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'CaRenewRootConfirmDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

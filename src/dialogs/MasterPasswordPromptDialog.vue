@@ -12,7 +12,7 @@
   @spec openspec/changes/archive/2026-11-17-crypto-item-reprompt/tasks.md#task-2.1
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="prompt.open"
 		:name="name"
 		:open="prompt.open"
@@ -53,11 +53,12 @@
 				{{ t('keepiq', 'Confirm') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 import masterPasswordPrompt from '../mixins/masterPasswordPrompt.js'
 
 /**
@@ -68,7 +69,7 @@ import masterPasswordPrompt from '../mixins/masterPasswordPrompt.js'
 export default {
 	name: 'MasterPasswordPromptDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcPasswordField },
+	components: { NcButton, CnDialog, NcNoteCard, NcPasswordField },
 
 	mixins: [masterPasswordPrompt],
 

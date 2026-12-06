@@ -18,7 +18,7 @@
   @spec openspec/changes/bulk-actions/specs/bulk-actions/spec.md#requirement-bulk-share
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -58,13 +58,14 @@
 				{{ t('keepiq', 'Share') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import BulkRunPanel from '../components/BulkRunPanel.vue'
 import RecipientPicker from '../components/share/RecipientPicker.vue'
 import ShareRestrictionFields from '../components/share/ShareRestrictionFields.vue'
@@ -83,7 +84,7 @@ export default {
 	name: 'BulkShareDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		BulkRunPanel,
 		RecipientPicker,
 		ShareRestrictionFields,

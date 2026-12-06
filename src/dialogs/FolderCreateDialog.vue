@@ -12,7 +12,7 @@
 	     at the root — no parent picker at all — and a folder only ever
 	     inside a vault, so the picker never offers the root. The two flows
 	     can no longer morph into each other mid-dialog. -->
-	<NcDialog
+	<CnDialog
 		:name="isVaultLevel ? t('keepiq', 'New vault') : t('keepiq', 'New folder')"
 		:open="open"
 		size="normal"
@@ -59,12 +59,12 @@
 				@cancel="onUpdateOpen(false)"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { CnDialogActions, CnIconColorPicker } from '@conduction/nextcloud-vue'
-import { NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcSelect } from '@nextcloud/vue'
 import FolderNameField from '../components/FolderNameField.vue'
 import folderDialog from '../mixins/folderDialog.js'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -81,7 +81,7 @@ export default {
 		CnDialogActions,
 		CnIconColorPicker,
 		FolderNameField,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 	},
 
