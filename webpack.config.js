@@ -323,10 +323,11 @@ webpackConfig.plugins = [
 // Force @nextcloud/dialogs to resolve from this app's node_modules, preventing
 // a nested copy from leaking in. Register the exact-match style.css alias
 // BEFORE the package alias: enhanced-resolve applies the first matching entry.
-// dialogs v7 ships the stylesheet at dist/style.css behind its "exports" map.
+// dialogs v8 imports its stylesheet from its own entry and dropped the
+// ./style.css export; a stray import of it is pointed at dist/assets/index.css.
 webpackConfig.resolve.alias['@nextcloud/dialogs/style.css$'] = path.resolve(
 	__dirname,
-	'node_modules/@nextcloud/dialogs/dist/style.css',
+	'node_modules/@nextcloud/dialogs/dist/assets/index.css',
 )
 // v7 is exports-map-only (no main, no module) — the bare DIRECTORY alias that
 // worked against v6 resolves to nothing. Alias the absolute file, exact-match.
