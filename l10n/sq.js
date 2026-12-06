@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s nuk ka më qasje në \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s mund ta shihte këtë fjalëkalim. Ndryshojeni nëse %1$s nuk duhet ta dijë më.",
         "%s could not view this password in Keepiq.": "%s nuk mundi ta shihte këtë fjalëkalim në Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} nga {threshold} miratime",
         "a recovery officer": "një zyrtar rikuperimi",
         "Account recovery": "Rikuperimi i llogarisë",
         "Approvals needed": "Miratime të nevojshme",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rreshta përputhen me një sekret ekzistues.","{count} rreshta përputhen me një sekret ekzistues."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet.","Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekondë deri sa të rifreskohet kodi","{seconds} sekonda deri sa të rifreskohet kodi"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Skadon pas {days} dite","Skadon pas {days} ditësh"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Skadon pas {days} dite","Skadon pas {days} ditësh"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} nga {threshold} miratim","{approvals} nga {threshold} miratime"]
     },
     "nplurals=2; plural=(n != 1);"
 )
