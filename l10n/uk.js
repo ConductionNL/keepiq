@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(долучення не розшифровується)",
         "{count} selected": "Вибрано: {count}",
         "{days}d wait": "{days} дн. очікування",
-        "{seconds} seconds until the code refreshes": "{seconds} с до оновлення коду",
         "%n item cannot be represented in CXF and will be skipped.": "%n елемент не можна подати у CXF, він буде пропущений.",
         "%n items cannot be represented in CXF and will be skipped.": "%n елементів не можна подати у CXF, вони будуть пропущені.",
         "%n secret copies still need to be encrypted and shared.": "Ще потрібно зашифрувати та надати %n копій секретів.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Тека",
         "Folder {name}": "Тека {name}",
         "Type {name}": "Тип {name}",
-        "Expires after {days} days": "Спливає через {days} дн.",
         "Reminders {days} days before": "Нагадування за {days} дн.",
         "Could not save the expiry rule.": "Не вдалося зберегти правило терміну дії.",
         "Could not delete the expiry rule.": "Не вдалося видалити правило терміну дії.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом.","Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом.","Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Відхилено рядків: {count}; вони будуть наведені у зведенні.","Відхилено рядків: {count}; вони будуть наведені у зведенні.","Відхилено рядків: {count}; вони будуть наведені у зведенні."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Рядків, що відповідають наявному секрету: {count}.","Рядків, що відповідають наявному секрету: {count}.","Рядків, що відповідають наявному секрету: {count}."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.","Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.","Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.","Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.","Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до оновлення коду","{seconds} секунди до оновлення коду","{seconds} секунд до оновлення коду"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Спливає через {days} день","Спливає через {days} дні","Спливає через {days} днів"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
