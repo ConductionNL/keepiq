@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(priloga, ki je ni mogoče odšifrirati)",
         "{count} selected": "Izbrano: {count}",
         "{days}d wait": "{days} d čakanja",
-        "{seconds} seconds until the code refreshes": "{seconds} sekund do osvežitve kode",
         "%n item cannot be represented in CXF and will be skipped.": "%n predmeta ni mogoče predstaviti v obliki CXF in bo preskočen.",
         "%n items cannot be represented in CXF and will be skipped.": "%n predmetov ni mogoče predstaviti v obliki CXF in bodo preskočeni.",
         "%n secret copies still need to be encrypted and shared.": "%n kopij skrivnosti je treba še šifrirati in dati v souporabo.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Mapa",
         "Folder {name}": "Mapa {name}",
         "Type {name}": "Vrsta {name}",
-        "Expires after {days} days": "Poteče po {days} dneh",
         "Reminders {days} days before": "Opomniki {days} dni prej",
         "Could not save the expiry rule.": "Pravila poteka ni bilo mogoče shraniti.",
         "Could not delete the expiry rule.": "Pravila poteka ni bilo mogoče izbrisati.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Razčlenjenih {count} vrstic. Pred uvozom preverite preslikavo polj.","Razčlenjenih {count} vrstic. Pred uvozom preverite preslikavo polj.","Razčlenjenih {count} vrstic. Pred uvozom preverite preslikavo polj.","Razčlenjenih {count} vrstic. Pred uvozom preverite preslikavo polj."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} vrstic je bilo zavrnjenih in bodo navedene v povzetku.","{count} vrstic je bilo zavrnjenih in bodo navedene v povzetku.","{count} vrstic je bilo zavrnjenih in bodo navedene v povzetku.","{count} vrstic je bilo zavrnjenih in bodo navedene v povzetku."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} vrstic ustreza obstoječi skrivnosti.","{count} vrstic ustreza obstoječi skrivnosti.","{count} vrstic ustreza obstoječi skrivnosti.","{count} vrstic ustreza obstoječi skrivnosti."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do osvežitve kode","{seconds} sekundi do osvežitve kode","{seconds} sekunde do osvežitve kode","{seconds} sekund do osvežitve kode"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Poteče po {days} dnevu","Poteče po {days} dnevih","Poteče po {days} dneh","Poteče po {days} dneh"]
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

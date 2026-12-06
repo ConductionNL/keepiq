@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(priloga, ki je ni mogoče odšifrirati)",
         "{count} selected": "Izbrano: {count}",
         "{days}d wait": "{days} d čakanja",
-        "{seconds} seconds until the code refreshes": "{seconds} sekund do osvežitve kode",
         "%n item cannot be represented in CXF and will be skipped.": "%n predmeta ni mogoče predstaviti v obliki CXF in bo preskočen.",
         "%n items cannot be represented in CXF and will be skipped.": "%n predmetov ni mogoče predstaviti v obliki CXF in bodo preskočeni.",
         "%n secret copies still need to be encrypted and shared.": "%n kopij skrivnosti je treba še šifrirati in dati v souporabo.",
@@ -1316,7 +1315,6 @@
         "A folder": "Mapa",
         "Folder {name}": "Mapa {name}",
         "Type {name}": "Vrsta {name}",
-        "Expires after {days} days": "Poteče po {days} dneh",
         "Reminders {days} days before": "Opomniki {days} dni prej",
         "Could not save the expiry rule.": "Pravila poteka ni bilo mogoče shraniti.",
         "Could not delete the expiry rule.": "Pravila poteka ni bilo mogoče izbrisati.",
@@ -2214,6 +2212,18 @@
             "Napačno geslo — pred uničenjem sporočila je še {count} poskusov.",
             "Napačno geslo — pred uničenjem sporočila je še {count} poskusov.",
             "Napačno geslo — pred uničenjem sporočila je še {count} poskusov."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} sekunda do osvežitve kode",
+            "{seconds} sekundi do osvežitve kode",
+            "{seconds} sekunde do osvežitve kode",
+            "{seconds} sekund do osvežitve kode"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Poteče po {days} dnevu",
+            "Poteče po {days} dnevih",
+            "Poteče po {days} dneh",
+            "Poteče po {days} dneh"
         ]
     },
     "plurals": null
