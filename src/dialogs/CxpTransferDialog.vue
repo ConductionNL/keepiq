@@ -27,7 +27,7 @@
   @spec openspec/changes/cxp-transfer/specs/cxp-transfer/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Encrypted transfer (CXP)')"
 		:open="open"
 		size="normal"
@@ -264,16 +264,16 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcPasswordField,
 	NcSelect,
@@ -297,7 +297,7 @@ export default {
 	name: 'CxpTransferDialog',
 	components: {
 		SkippedSecretsNotice,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcTextField,

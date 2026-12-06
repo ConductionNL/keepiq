@@ -10,7 +10,7 @@
   @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'This secret changed while you were offline')"
 		:open="open"
 		size="normal"
@@ -69,12 +69,13 @@
 				{{ t('keepiq', 'Keep my offline change') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import { rsaDecrypt } from '../crypto/rsa.js'
 import { useOfflineStore } from '../store/modules/offline.js'
 import { useSessionStore } from '../store/modules/session.js'
@@ -82,7 +83,7 @@ import { useSessionStore } from '../store/modules/session.js'
 export default {
 	name: 'OfflineConflictDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard },
+	components: { NcButton, CnDialog, NcNoteCard },
 
 	props: {
 		open: { type: Boolean, default: false },
@@ -144,6 +145,7 @@ export default {
 		/**
 		 * Pass the dialog open state up.
 		 *
+		 * @param {boolean} value Whether the dialog is open.
 		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 		 */
 		onUpdateOpen(value) {

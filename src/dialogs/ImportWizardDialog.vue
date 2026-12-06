@@ -16,7 +16,7 @@
   @spec openspec/specs/secret-import/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Import secrets')"
 		:open="open"
 		size="large"
@@ -336,14 +336,14 @@
 				{{ nextLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -370,7 +370,7 @@ export default {
 		LoginExtrasMarkers,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcNoteCard,

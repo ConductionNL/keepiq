@@ -9,7 +9,7 @@
   @spec openspec/specs/ephemeral-send/spec.md#requirement-manage-and-revoke-sends
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'My ephemeral sends')"
 		:open="open"
 		size="normal"
@@ -75,17 +75,18 @@
 				{{ t('keepiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 import { useEphemeralSendStore } from '../store/modules/ephemeralSend.js'
 import { localDateTime } from '../utils/dateTime.js'
 
 export default {
 	name: 'MySendsDialog',
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 	props: {
 		open: {
 			type: Boolean,

@@ -24,7 +24,7 @@
   @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Revoke this request?')"
 		:open="open"
 		size="normal"
@@ -63,18 +63,19 @@
 				{{ t('keepiq', 'Revoke the request') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 export default {
 	name: 'ApplicationRequestRevokeDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 

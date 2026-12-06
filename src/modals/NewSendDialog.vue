@@ -9,7 +9,7 @@
   @spec openspec/specs/ephemeral-send/spec.md#requirement-create-a-standalone-ephemeral-send
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'New ephemeral send')"
 		:open="open"
 		size="normal"
@@ -125,18 +125,19 @@
 				{{ t('keepiq', 'Create send') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { useEphemeralSendStore } from '../store/modules/ephemeralSend.js'
 
 export default {
 	name: 'NewSendDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 	},

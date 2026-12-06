@@ -11,7 +11,7 @@
   @spec openspec/specs/secret-item-actions/spec.md#requirement-preview-an-attachment-in-the-browser
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="filename || t('keepiq', 'Attachment')"
 		:open="true"
 		size="large"
@@ -44,11 +44,12 @@
 				{{ t('keepiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 /**
  * The preview of one decrypted attachment. Emits `close` when dismissed.
@@ -58,7 +59,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {
