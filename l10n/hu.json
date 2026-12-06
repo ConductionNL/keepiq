@@ -1609,7 +1609,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s már nem fér hozzá a(z) „%2$s” elemhez",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s láthatta ezt a jelszót. Változtassa meg, ha %1$s már nem ismerheti.",
         "%s could not view this password in Keepiq.": "%s nem tekinthette meg ezt a jelszót a Keepiqben.",
-        "{approvals} of {threshold} approvals": "{approvals} / {threshold} jóváhagyás",
         "a recovery officer": "egy helyreállítási felelős",
         "Account recovery": "Fiók-helyreállítás",
         "Approvals needed": "Szükséges jóváhagyások",
@@ -2138,6 +2137,10 @@
         "_Expires after {days} day_::_Expires after {days} days_": [
             "{days} nap után lejár",
             "{days} nap után lejár"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} / {threshold} jóváhagyás",
+            "{approvals} / {threshold} jóváhagyás"
         ]
     },
     "plurals": null
