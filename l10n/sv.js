@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s har inte längre åtkomst till ”%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s kunde se det här lösenordet. Byt det om %1$s inte längre ska känna till det.",
         "%s could not view this password in Keepiq.": "%s kunde inte visa det här lösenordet i Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} av {threshold} godkännanden",
         "a recovery officer": "en återställningsansvarig",
         "Account recovery": "Kontoåterställning",
         "Approvals needed": "Godkännanden som krävs",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rader matchar en befintlig hemlighet.","{count} rader matchar en befintlig hemlighet."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Felaktigt lösenord — {count} försök kvar innan meddelandet förstörs.","Felaktigt lösenord — {count} försök kvar innan meddelandet förstörs."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund till koden uppdateras","{seconds} sekunder till koden uppdateras"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Upphör efter {days} dag","Upphör efter {days} dagar"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Upphör efter {days} dag","Upphör efter {days} dagar"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkännande","{approvals} av {threshold} godkännanden"]
     },
     "nplurals=2; plural=(n != 1);"
 )
