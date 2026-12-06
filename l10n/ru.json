@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "У %1$s больше нет доступа к «%2$s»",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s мог(ла) видеть этот пароль. Смените его, если %1$s больше не должен(на) его знать.",
         "%s could not view this password in Keepiq.": "%s не смог(ла) просмотреть этот пароль в Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} из {threshold} подтверждений",
         "a recovery officer": "сотрудник по восстановлению",
         "Account recovery": "Восстановление учётной записи",
         "Approvals needed": "Нужно подтверждений",
@@ -2181,6 +2180,11 @@
             "Истекает через {days} день",
             "Истекает через {days} дня",
             "Истекает через {days} дней"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} из {threshold} подтверждения",
+            "{approvals} из {threshold} подтверждений",
+            "{approvals} из {threshold} подтверждений"
         ]
     },
     "plurals": null
