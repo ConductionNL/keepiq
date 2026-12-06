@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(załącznik nie do odszyfrowania)",
         "{count} selected": "Wybrano: {count}",
         "{days}d wait": "{days} dni oczekiwania",
-        "{seconds} seconds until the code refreshes": "{seconds} sekund do odświeżenia kodu",
         "%n item cannot be represented in CXF and will be skipped.": "%n element nie może zostać przedstawiony w CXF i zostanie pominięty.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elementów nie może zostać przedstawionych w CXF i zostanie pominiętych.",
         "%n secret copies still need to be encrypted and shared.": "%n kopii sekretu wciąż wymaga zaszyfrowania i udostępnienia.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Folder",
         "Folder {name}": "Folder {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Wygasa po {days} dniach",
         "Reminders {days} days before": "Przypomnienia {days} dni wcześniej",
         "Could not save the expiry rule.": "Nie można zapisać reguły wygasania.",
         "Could not delete the expiry rule.": "Nie można usunąć reguły wygasania.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem.","Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem.","Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu.","Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu.","Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} wierszy odpowiada istniejącemu sekretowi.","{count} wierszy odpowiada istniejącemu sekretowi.","{count} wierszy odpowiada istniejącemu sekretowi."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do odświeżenia kodu","{seconds} sekundy do odświeżenia kodu","{seconds} sekund do odświeżenia kodu"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Wygasa po {days} dniu","Wygasa po {days} dniach","Wygasa po {days} dniach"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )
