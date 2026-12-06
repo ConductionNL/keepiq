@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s už nemá přístup k „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s mohl(a) vidět toto heslo. Změňte ho, pokud by ho %1$s už neměl(a) znát.",
         "%s could not view this password in Keepiq.": "%s nemohl(a) toto heslo v Keepiq zobrazit.",
-        "{approvals} of {threshold} approvals": "{approvals} z {threshold} schválení",
         "a recovery officer": "pověřenec pro obnovu",
         "Account recovery": "Obnova účtu",
         "Approvals needed": "Potřebná schválení",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} řádků odpovídá existujícímu tajemství.","{count} řádků odpovídá existujícímu tajemství.","{count} řádků odpovídá existujícímu tajemství."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do obnovení kódu","{seconds} sekundy do obnovení kódu","{seconds} sekund do obnovení kódu"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dnech","Vyprší po {days} dnech"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dnech","Vyprší po {days} dnech"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} schválení","{approvals} z {threshold} schválení","{approvals} z {threshold} schválení"]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
