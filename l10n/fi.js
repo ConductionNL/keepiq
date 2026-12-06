@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "Käyttäjällä %1$s ei ole enää käyttöoikeutta kohteeseen ”%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s pystyi näkemään tämän salasanan. Vaihda se, jos %1$s ei enää saa tietää sitä.",
         "%s could not view this password in Keepiq.": "%s ei voinut nähdä tätä salasanaa Keepiqissä.",
-        "{approvals} of {threshold} approvals": "{approvals}/{threshold} hyväksyntää",
         "a recovery officer": "palautusvastaava",
         "Account recovery": "Tilin palautus",
         "Approvals needed": "Tarvittavat hyväksynnät",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} riviä vastaa olemassa olevaa salaisuutta.","{count} riviä vastaa olemassa olevaa salaisuutta."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan.","Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunti koodin uusiutumiseen","{seconds} sekuntia koodin uusiutumiseen"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Vanhenee {days} päivän kuluttua","Vanhenee {days} päivän kuluttua"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Vanhenee {days} päivän kuluttua","Vanhenee {days} päivän kuluttua"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} hyväksyntää","{approvals}/{threshold} hyväksyntää"]
     },
     "nplurals=2; plural=(n != 1);"
 )
