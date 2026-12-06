@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(çözülemeyen ek)",
         "{count} selected": "{count} seçildi",
         "{days}d wait": "{days} g bekleme",
-        "{seconds} seconds until the code refreshes": "Kod yenilenene kadar {seconds} saniye",
         "%n item cannot be represented in CXF and will be skipped.": "%n öğe CXF içinde gösterilemiyor ve atlanacak.",
         "%n items cannot be represented in CXF and will be skipped.": "%n öğe CXF içinde gösterilemiyor ve atlanacak.",
         "%n secret copies still need to be encrypted and shared.": "%n gizli kopyasının hâlâ şifrelenip paylaşılması gerekiyor.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Bir klasör",
         "Folder {name}": "{name} klasörü",
         "Type {name}": "{name} türü",
-        "Expires after {days} days": "{days} gün sonra sona erer",
         "Reminders {days} days before": "{days} gün önce hatırlatma",
         "Could not save the expiry rule.": "Sona erme kuralı kaydedilemedi.",
         "Could not delete the expiry rule.": "Sona erme kuralı silinemedi.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} satır çözümlendi. İçe aktarmadan önce alan eşleşmesini gözden geçirin."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} satır reddedildi ve özette listelenecek."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} satır var olan bir gizliyle eşleşiyor."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Yanlış parola — ileti yok edilmeden önce {count} deneme kaldı."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Yanlış parola — ileti yok edilmeden önce {count} deneme kaldı."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["Kod yenilenene kadar {seconds} saniye"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["{days} gün sonra sona erer"]
     },
     "nplurals=1; plural=0;"
 )
