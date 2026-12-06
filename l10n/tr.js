@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s artık \"%2$s\" erişimine sahip değil",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s bu parolayı görebiliyordu. %1$s artık bilmemesi gerekiyorsa parolayı değiştirin.",
         "%s could not view this password in Keepiq.": "%s bu parolayı Keepiq içinde göremedi.",
-        "{approvals} of {threshold} approvals": "{approvals}/{threshold} onay",
         "a recovery officer": "bir kurtarma yetkilisi",
         "Account recovery": "Hesap kurtarma",
         "Approvals needed": "Gereken onaylar",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} satır var olan bir gizliyle eşleşiyor."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Yanlış parola — ileti yok edilmeden önce {count} deneme kaldı."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["Kod yenilenene kadar {seconds} saniye"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["{days} gün sonra sona erer"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["{days} gün sonra sona erer"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} onay"]
     },
     "nplurals=1; plural=0;"
 )
