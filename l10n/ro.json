@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s nu mai are acces la „%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s putea vedea această parolă. Schimbați-o dacă %1$s nu ar mai trebui să o cunoască.",
         "%s could not view this password in Keepiq.": "%s nu a putut vizualiza această parolă în Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} din {threshold} aprobări",
         "a recovery officer": "un responsabil de recuperare",
         "Account recovery": "Recuperarea contului",
         "Approvals needed": "Aprobări necesare",
@@ -2181,6 +2180,11 @@
             "Expiră după {days} zi",
             "Expiră după {days} zile",
             "Expiră după {days} de zile"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} din {threshold} aprobare",
+            "{approvals} din {threshold} aprobări",
+            "{approvals} din {threshold} de aprobări"
         ]
     },
     "plurals": null

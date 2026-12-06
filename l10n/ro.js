@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s nu mai are acces la „%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s putea vedea această parolă. Schimbați-o dacă %1$s nu ar mai trebui să o cunoască.",
         "%s could not view this password in Keepiq.": "%s nu a putut vizualiza această parolă în Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} din {threshold} aprobări",
         "a recovery officer": "un responsabil de recuperare",
         "Account recovery": "Recuperarea contului",
         "Approvals needed": "Aprobări necesare",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rânduri corespund unui secret existent.","{count} rânduri corespund unui secret existent.","{count} rânduri corespund unui secret existent."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secundă până la reînnoirea codului","{seconds} secunde până la reînnoirea codului","{seconds} de secunde până la reînnoirea codului"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Expiră după {days} zi","Expiră după {days} zile","Expiră după {days} de zile"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Expiră după {days} zi","Expiră după {days} zile","Expiră după {days} de zile"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} din {threshold} aprobare","{approvals} din {threshold} aprobări","{approvals} din {threshold} de aprobări"]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )
