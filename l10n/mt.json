@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(mehmuż li ma jistax jiġi dekriptat)",
         "{count} selected": "{count} magħżula",
         "{days}d wait": "stennija ta' {days}ġ",
-        "{seconds} seconds until the code refreshes": "{seconds} sekondi sakemm jiġġedded il-kodiċi",
         "%n item cannot be represented in CXF and will be skipped.": "%n oġġett ma jistax jiġi rappreżentat f'CXF u se jinqabeż.",
         "%n items cannot be represented in CXF and will be skipped.": "%n oġġetti ma jistgħux jiġu rappreżentati f'CXF u se jinqabżu.",
         "%n secret copies still need to be encrypted and shared.": "%n kopji ta' sigrieti għad iridu jiġu enkriptati u maqsuma.",
@@ -1316,7 +1315,6 @@
         "A folder": "Folder",
         "Folder {name}": "Folder {name}",
         "Type {name}": "Tip {name}",
-        "Expires after {days} days": "Jiskadi wara {days} jiem",
         "Reminders {days} days before": "Tfakkiriet {days} jiem qabel",
         "Could not save the expiry rule.": "Ir-regola tal-iskadenza ma setgħetx tiġi ssejvjata.",
         "Could not delete the expiry rule.": "Ir-regola tal-iskadenza ma setgħetx titħassar.",
@@ -2214,6 +2212,18 @@
             "Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.",
             "Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.",
             "Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} sekonda sakemm jiġġedded il-kodiċi",
+            "{seconds} sekondi sakemm jiġġedded il-kodiċi",
+            "{seconds} sekonda sakemm jiġġedded il-kodiċi",
+            "{seconds} sekonda sakemm jiġġedded il-kodiċi"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Jiskadi wara {days} jum",
+            "Jiskadi wara {days} jiem",
+            "Jiskadi wara {days} jum",
+            "Jiskadi wara {days} jum"
         ]
     },
     "plurals": null

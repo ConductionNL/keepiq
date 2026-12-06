@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(mehmuż li ma jistax jiġi dekriptat)",
         "{count} selected": "{count} magħżula",
         "{days}d wait": "stennija ta' {days}ġ",
-        "{seconds} seconds until the code refreshes": "{seconds} sekondi sakemm jiġġedded il-kodiċi",
         "%n item cannot be represented in CXF and will be skipped.": "%n oġġett ma jistax jiġi rappreżentat f'CXF u se jinqabeż.",
         "%n items cannot be represented in CXF and will be skipped.": "%n oġġetti ma jistgħux jiġu rappreżentati f'CXF u se jinqabżu.",
         "%n secret copies still need to be encrypted and shared.": "%n kopji ta' sigrieti għad iridu jiġu enkriptati u maqsuma.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Folder",
         "Folder {name}": "Folder {name}",
         "Type {name}": "Tip {name}",
-        "Expires after {days} days": "Jiskadi wara {days} jiem",
         "Reminders {days} days before": "Tfakkiriet {days} jiem qabel",
         "Could not save the expiry rule.": "Ir-regola tal-iskadenza ma setgħetx tiġi ssejvjata.",
         "Could not delete the expiry rule.": "Ir-regola tal-iskadenza ma setgħetx titħassar.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Ġew analizzati {count} ringieli. Irrevedi l-immappjar tal-kampijiet qabel ma timporta.","Ġew analizzati {count} ringieli. Irrevedi l-immappjar tal-kampijiet qabel ma timporta.","Ġew analizzati {count} ringieli. Irrevedi l-immappjar tal-kampijiet qabel ma timporta.","Ġew analizzati {count} ringieli. Irrevedi l-immappjar tal-kampijiet qabel ma timporta."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Ġew rifjutati {count} ringieli u se jkunu elenkati fis-sommarju.","Ġew rifjutati {count} ringieli u se jkunu elenkati fis-sommarju.","Ġew rifjutati {count} ringieli u se jkunu elenkati fis-sommarju.","Ġew rifjutati {count} ringieli u se jkunu elenkati fis-sommarju."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} ringieli jaqblu ma' sigriet eżistenti.","{count} ringieli jaqblu ma' sigriet eżistenti.","{count} ringieli jaqblu ma' sigriet eżistenti.","{count} ringieli jaqblu ma' sigriet eżistenti."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekonda sakemm jiġġedded il-kodiċi","{seconds} sekondi sakemm jiġġedded il-kodiċi","{seconds} sekonda sakemm jiġġedded il-kodiċi","{seconds} sekonda sakemm jiġġedded il-kodiċi"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Jiskadi wara {days} jum","Jiskadi wara {days} jiem","Jiskadi wara {days} jum","Jiskadi wara {days} jum"]
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )
