@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(allegato non decifrabile)",
         "{count} selected": "{count} selezionati",
         "{days}d wait": "attesa di {days} g",
-        "{seconds} seconds until the code refreshes": "{seconds} secondi al rinnovo del codice",
         "%n item cannot be represented in CXF and will be skipped.": "%n elemento non può essere rappresentato in CXF e verrà ignorato.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elementi non possono essere rappresentati in CXF e verranno ignorati.",
         "%n secret copies still need to be encrypted and shared.": "%n copie del segreto devono ancora essere cifrate e condivise.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Una cartella",
         "Folder {name}": "Cartella {name}",
         "Type {name}": "Tipo {name}",
-        "Expires after {days} days": "Scade dopo {days} giorni",
         "Reminders {days} days before": "Promemoria {days} giorni prima",
         "Could not save the expiry rule.": "Impossibile salvare la regola di scadenza.",
         "Could not delete the expiry rule.": "Impossibile eliminare la regola di scadenza.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} riga analizzata. Controlla la corrispondenza dei campi prima di importare.","{count} righe analizzate. Controlla la corrispondenza dei campi prima di importare."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} riga è stata rifiutata e verrà elencata nel riepilogo.","{count} righe sono state rifiutate e verranno elencate nel riepilogo."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} riga corrisponde a un segreto esistente.","{count} righe corrispondono a un segreto esistente."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Password errata: {count} tentativo rimasto prima che il messaggio venga distrutto.","Password errata: {count} tentativi rimasti prima che il messaggio venga distrutto."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Password errata: {count} tentativo rimasto prima che il messaggio venga distrutto.","Password errata: {count} tentativi rimasti prima che il messaggio venga distrutto."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secondo al rinnovo del codice","{seconds} secondi al rinnovo del codice"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Scade dopo {days} giorno","Scade dopo {days} giorni"]
     },
     "nplurals=2; plural=(n != 1);"
 )
