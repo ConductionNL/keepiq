@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "Níl rochtain ag %1$s ar \"%2$s\" a thuilleadh",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "Bhí %1$s in ann an pasfhocal seo a fheiceáil. Athraigh é mura cóir go mbeadh a fhios ag %1$s é a thuilleadh.",
         "%s could not view this password in Keepiq.": "Ní raibh %s in ann an pasfhocal seo a fheiceáil in Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} as {threshold} faomhadh",
         "a recovery officer": "oifigeach aisghabhála",
         "Account recovery": "Aisghabháil cuntais",
         "Approvals needed": "Faomhaí ag teastáil",
@@ -2181,6 +2180,11 @@
             "Rachaidh in éag tar éis {days} lá",
             "Rachaidh in éag tar éis {days} lá",
             "Rachaidh in éag tar éis {days} lá"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} as {threshold} faomhadh",
+            "{approvals} as {threshold} faomhadh",
+            "{approvals} as {threshold} faomhadh"
         ]
     },
     "plurals": null
