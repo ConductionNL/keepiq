@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(pièce jointe indéchiffrable)",
         "{count} selected": "{count} sélectionnés",
         "{days}d wait": "attente de {days} j",
-        "{seconds} seconds until the code refreshes": "{seconds} secondes avant le renouvellement du code",
         "%n item cannot be represented in CXF and will be skipped.": "%n élément ne peut pas être représenté en CXF et sera ignoré.",
         "%n items cannot be represented in CXF and will be skipped.": "%n éléments ne peuvent pas être représentés en CXF et seront ignorés.",
         "%n secret copies still need to be encrypted and shared.": "%n copies de secret doivent encore être chiffrées et partagées.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Un dossier",
         "Folder {name}": "Dossier {name}",
         "Type {name}": "Type {name}",
-        "Expires after {days} days": "Expire après {days} jours",
         "Reminders {days} days before": "Rappels {days} jours avant",
         "Could not save the expiry rule.": "Impossible d'enregistrer la règle d'expiration.",
         "Could not delete the expiry rule.": "Impossible de supprimer la règle d'expiration.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} ligne analysée. Vérifiez la correspondance des champs avant d'importer.","{count} lignes analysées. Vérifiez la correspondance des champs avant d'importer."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} ligne a été rejetée et sera listée dans le récapitulatif.","{count} lignes ont été rejetées et seront listées dans le récapitulatif."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} ligne correspond à un secret existant.","{count} lignes correspondent à un secret existant."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Mot de passe erroné — {count} tentative restante avant la destruction du message.","Mot de passe erroné — {count} tentatives restantes avant la destruction du message."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Mot de passe erroné — {count} tentative restante avant la destruction du message.","Mot de passe erroné — {count} tentatives restantes avant la destruction du message."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} seconde avant le renouvellement du code","{seconds} secondes avant le renouvellement du code"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Expire après {days} jour","Expire après {days} jours"]
     },
     "nplurals=2; plural=(n > 1);"
 )

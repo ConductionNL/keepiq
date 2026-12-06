@@ -594,7 +594,6 @@
         "(undecryptable attachment)": "(pièce jointe indéchiffrable)",
         "{count} selected": "{count} sélectionnés",
         "{days}d wait": "attente de {days} j",
-        "{seconds} seconds until the code refreshes": "{seconds} secondes avant le renouvellement du code",
         "%n item cannot be represented in CXF and will be skipped.": "%n élément ne peut pas être représenté en CXF et sera ignoré.",
         "%n items cannot be represented in CXF and will be skipped.": "%n éléments ne peuvent pas être représentés en CXF et seront ignorés.",
         "%n secret copies still need to be encrypted and shared.": "%n copies de secret doivent encore être chiffrées et partagées.",
@@ -1316,7 +1315,6 @@
         "A folder": "Un dossier",
         "Folder {name}": "Dossier {name}",
         "Type {name}": "Type {name}",
-        "Expires after {days} days": "Expire après {days} jours",
         "Reminders {days} days before": "Rappels {days} jours avant",
         "Could not save the expiry rule.": "Impossible d'enregistrer la règle d'expiration.",
         "Could not delete the expiry rule.": "Impossible de supprimer la règle d'expiration.",
@@ -2132,6 +2130,14 @@
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
             "Mot de passe erroné — {count} tentative restante avant la destruction du message.",
             "Mot de passe erroné — {count} tentatives restantes avant la destruction du message."
+        ],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": [
+            "{seconds} seconde avant le renouvellement du code",
+            "{seconds} secondes avant le renouvellement du code"
+        ],
+        "_Expires after {days} day_::_Expires after {days} days_": [
+            "Expire après {days} jour",
+            "Expire après {days} jours"
         ]
     },
     "plurals": null
