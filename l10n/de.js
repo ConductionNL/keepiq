@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s hat keinen Zugriff mehr auf „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s konnte dieses Passwort sehen. Ändere es, wenn %1$s es nicht mehr kennen soll.",
         "%s could not view this password in Keepiq.": "%s konnte dieses Passwort in Keepiq nicht ansehen.",
-        "{approvals} of {threshold} approvals": "{approvals} von {threshold} Freigaben",
         "a recovery officer": "eine Wiederherstellungsbeauftragte Person",
         "Account recovery": "Kontowiederherstellung",
         "Approvals needed": "Benötigte Freigaben",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} Zeile stimmt mit einem bestehenden Geheimnis überein.","{count} Zeilen stimmen mit einem bestehenden Geheimnis überein."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Falsches Passwort — {count} Versuch übrig, bevor die Nachricht vernichtet wird.","Falsches Passwort — {count} Versuche übrig, bevor die Nachricht vernichtet wird."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekunde, bis der Code erneuert wird","{seconds} Sekunden, bis der Code erneuert wird"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Läuft nach {days} Tag ab","Läuft nach {days} Tagen ab"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Läuft nach {days} Tag ab","Läuft nach {days} Tagen ab"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} von {threshold} Freigabe","{approvals} von {threshold} Freigaben"]
     },
     "nplurals=2; plural=(n != 1);"
 )
