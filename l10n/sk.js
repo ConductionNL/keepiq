@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(nedešifrovateľná príloha)",
         "{count} selected": "Vybrané: {count}",
         "{days}d wait": "{days} d čakania",
-        "{seconds} seconds until the code refreshes": "{seconds} sekúnd do obnovenia kódu",
         "%n item cannot be represented in CXF and will be skipped.": "%n položku nie je možné vyjadriť vo formáte CXF a bude preskočená.",
         "%n items cannot be represented in CXF and will be skipped.": "%n položiek nie je možné vyjadriť vo formáte CXF a budú preskočené.",
         "%n secret copies still need to be encrypted and shared.": "%n kópií tajomstva je stále potrebné zašifrovať a nazdieľať.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Priečinok",
         "Folder {name}": "Priečinok {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Vyprší po {days} dňoch",
         "Reminders {days} days before": "Pripomienky {days} dní vopred",
         "Could not save the expiry rule.": "Pravidlo vypršania platnosti sa nepodarilo uložiť.",
         "Could not delete the expiry rule.": "Pravidlo vypršania platnosti sa nepodarilo odstrániť.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí.","Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí.","Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} riadkov bolo odmietnutých a budú uvedené v súhrne.","{count} riadkov bolo odmietnutých a budú uvedené v súhrne.","{count} riadkov bolo odmietnutých a budú uvedené v súhrne."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} riadkov sa zhoduje s existujúcim tajomstvom.","{count} riadkov sa zhoduje s existujúcim tajomstvom.","{count} riadkov sa zhoduje s existujúcim tajomstvom."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do obnovenia kódu","{seconds} sekundy do obnovenia kódu","{seconds} sekúnd do obnovenia kódu"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dňoch","Vyprší po {days} dňoch"]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
