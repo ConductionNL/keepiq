@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s vairs nav piekļuves “%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s varēja redzēt šo paroli. Nomainiet to, ja %1$s to vairs nedrīkst zināt.",
         "%s could not view this password in Keepiq.": "%s nevarēja skatīt šo paroli Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} no {threshold} apstiprinājumiem",
         "a recovery officer": "atkopšanas atbildīgais",
         "Account recovery": "Konta atkopšana",
         "Approvals needed": "Nepieciešamie apstiprinājumi",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rindas atbilst esošam noslēpumam.","{count} rindas atbilst esošam noslēpumam.","{count} rindas atbilst esošam noslēpumam."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunžu līdz koda atjaunošanai","{seconds} sekunde līdz koda atjaunošanai","{seconds} sekundes līdz koda atjaunošanai"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Beidzas pēc {days} dienām","Beidzas pēc {days} dienas","Beidzas pēc {days} dienām"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Beidzas pēc {days} dienām","Beidzas pēc {days} dienas","Beidzas pēc {days} dienām"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} no {threshold} apstiprinājumiem","{approvals} no {threshold} apstiprinājuma","{approvals} no {threshold} apstiprinājumiem"]
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

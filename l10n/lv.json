@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s vairs nav piekļuves “%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s varēja redzēt šo paroli. Nomainiet to, ja %1$s to vairs nedrīkst zināt.",
         "%s could not view this password in Keepiq.": "%s nevarēja skatīt šo paroli Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} no {threshold} apstiprinājumiem",
         "a recovery officer": "atkopšanas atbildīgais",
         "Account recovery": "Konta atkopšana",
         "Approvals needed": "Nepieciešamie apstiprinājumi",
@@ -2181,6 +2180,11 @@
             "Beidzas pēc {days} dienām",
             "Beidzas pēc {days} dienas",
             "Beidzas pēc {days} dienām"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} no {threshold} apstiprinājumiem",
+            "{approvals} no {threshold} apstiprinājuma",
+            "{approvals} no {threshold} apstiprinājumiem"
         ]
     },
     "plurals": null
