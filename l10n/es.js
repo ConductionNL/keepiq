@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(adjunto no descifrable)",
         "{count} selected": "{count} seleccionados",
         "{days}d wait": "espera de {days} d",
-        "{seconds} seconds until the code refreshes": "{seconds} segundos hasta que se renueve el código",
         "%n item cannot be represented in CXF and will be skipped.": "%n elemento no se puede representar en CXF y se omitirá.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elementos no se pueden representar en CXF y se omitirán.",
         "%n secret copies still need to be encrypted and shared.": "Todavía hay que cifrar y compartir %n copias del secreto.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Una carpeta",
         "Folder {name}": "Carpeta {name}",
         "Type {name}": "Tipo {name}",
-        "Expires after {days} days": "Caduca tras {days} días",
         "Reminders {days} days before": "Recordatorios {days} días antes",
         "Could not save the expiry rule.": "No se pudo guardar la regla de caducidad.",
         "Could not delete the expiry rule.": "No se pudo eliminar la regla de caducidad.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} fila analizada. Revise la correspondencia de campos antes de importar.","{count} filas analizadas. Revise la correspondencia de campos antes de importar."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} fila fue rechazada y se listará en el resumen.","{count} filas fueron rechazadas y se listarán en el resumen."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} fila coincide con un secreto existente.","{count} filas coinciden con un secreto existente."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Contraseña incorrecta: queda {count} intento antes de que el mensaje se destruya.","Contraseña incorrecta: quedan {count} intentos antes de que el mensaje se destruya."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Contraseña incorrecta: queda {count} intento antes de que el mensaje se destruya.","Contraseña incorrecta: quedan {count} intentos antes de que el mensaje se destruya."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} segundo hasta que se renueve el código","{seconds} segundos hasta que se renueve el código"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Caduca tras {days} día","Caduca tras {days} días"]
     },
     "nplurals=2; plural=(n != 1);"
 )
