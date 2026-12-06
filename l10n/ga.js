@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(ceangaltán nach féidir a dhíchriptiú)",
         "{count} selected": "{count} roghnaithe",
         "{days}d wait": "fanacht {days} lá",
-        "{seconds} seconds until the code refreshes": "{seconds} soicind go dtí go n-athnuafar an cód",
         "%n item cannot be represented in CXF and will be skipped.": "Ní féidir %n mhír a léiriú i CXF agus fágfar ar lár í.",
         "%n items cannot be represented in CXF and will be skipped.": "Ní féidir %n mír a léiriú i CXF agus fágfar ar lár iad.",
         "%n secret copies still need to be encrypted and shared.": "Tá %n cóip rúin fós le criptiú agus le comhroinnt.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Fillteán",
         "Folder {name}": "Fillteán {name}",
         "Type {name}": "Cineál {name}",
-        "Expires after {days} days": "Rachaidh in éag tar éis {days} lá",
         "Reminders {days} days before": "Meabhrúcháin {days} lá roimh ré",
         "Could not save the expiry rule.": "Níorbh fhéidir an riail éaga a shábháil.",
         "Could not delete the expiry rule.": "Níorbh fhéidir an riail éaga a scriosadh.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú.","Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú.","Rinneadh parsáil ar {count} ró. Déan athbhreithniú ar mhapáil na réimsí sula n-iompórtálann tú."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["Diúltaíodh do {count} ró agus liostálfar iad san achoimre.","Diúltaíodh do {count} ró agus liostálfar iad san achoimre.","Diúltaíodh do {count} ró agus liostálfar iad san achoimre."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Meaitseálann {count} ró le rún atá ann cheana.","Meaitseálann {count} ró le rún atá ann cheana.","Meaitseálann {count} ró le rún atá ann cheana."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
