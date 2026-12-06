@@ -1609,7 +1609,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s вече няма достъп до „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s можеше да вижда тази парола. Сменете я, ако %1$s вече не трябва да я знае.",
         "%s could not view this password in Keepiq.": "%s не можеше да види тази парола в Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} от {threshold} одобрения",
         "a recovery officer": "служител по възстановяване",
         "Account recovery": "Възстановяване на акаунта",
         "Approvals needed": "Нужни одобрения",
@@ -2138,6 +2137,10 @@
         "_Expires after {days} day_::_Expires after {days} days_": [
             "Изтича след {days} ден",
             "Изтича след {days} дни"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} от {threshold} одобрение",
+            "{approvals} от {threshold} одобрения"
         ]
     },
     "plurals": null

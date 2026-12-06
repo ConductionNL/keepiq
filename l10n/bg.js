@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s вече няма достъп до „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s можеше да вижда тази парола. Сменете я, ако %1$s вече не трябва да я знае.",
         "%s could not view this password in Keepiq.": "%s не можеше да види тази парола в Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} от {threshold} одобрения",
         "a recovery officer": "служител по възстановяване",
         "Account recovery": "Възстановяване на акаунта",
         "Approvals needed": "Нужни одобрения",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} реда съответстват на съществуваща тайна.","{count} реда съответстват на съществуваща тайна."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Грешна парола — остават {count} опита, преди съобщението да бъде унищожено.","Грешна парола — остават {count} опита, преди съобщението да бъде унищожено."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до обновяване на кода","{seconds} секунди до обновяване на кода"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Изтича след {days} ден","Изтича след {days} дни"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Изтича след {days} ден","Изтича след {days} дни"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} от {threshold} одобрение","{approvals} от {threshold} одобрения"]
     },
     "nplurals=2; plural=(n != 1);"
 )
