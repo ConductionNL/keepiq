@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s ya no tiene acceso a «%2$s»",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s podía ver esta contraseña. Cámbiala si %1$s ya no debe conocerla.",
         "%s could not view this password in Keepiq.": "%s no pudo ver esta contraseña en Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} de {threshold} aprobaciones",
         "a recovery officer": "un responsable de recuperación",
         "Account recovery": "Recuperación de cuenta",
         "Approvals needed": "Aprobaciones necesarias",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} fila coincide con un secreto existente.","{count} filas coinciden con un secreto existente."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Contraseña incorrecta: queda {count} intento antes de que el mensaje se destruya.","Contraseña incorrecta: quedan {count} intentos antes de que el mensaje se destruya."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} segundo hasta que se renueve el código","{seconds} segundos hasta que se renueve el código"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Caduca tras {days} día","Caduca tras {days} días"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Caduca tras {days} día","Caduca tras {days} días"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} de {threshold} aprobación","{approvals} de {threshold} aprobaciones"]
     },
     "nplurals=2; plural=(n != 1);"
 )
