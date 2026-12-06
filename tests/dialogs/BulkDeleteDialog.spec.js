@@ -141,7 +141,22 @@ describe('BulkDeleteDialog', () => {
 
 		expect(wrapper.find('[data-testid="bulk-run-panel"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="bulk-delete-run"]').exists()).toBe(true)
-		expect(title(wrapper)).toBe('Delete {count} secrets')
+		expect(title(wrapper)).toBe('Delete {count} secret')
+	})
+
+	// One selected secret reads as one: title, warning and run button take the
+	// singular form through n(), not '1 secrets'.
+	it('names a single selected secret in the singular', () => {
+		bulk.setSelection(['a'])
+		const wrapper = mountDialog()
+
+		expect(title(wrapper)).toBe('Delete {count} secret')
+		expect(wrapper.find('[data-testid="bulk-delete-warning"]').text()).toContain(
+			'This moves {count} secret to the trash and ends its shares now.',
+		)
+		expect(wrapper.find('[data-testid="bulk-delete-run"]').text()).toBe(
+			'Delete {count} secret',
+		)
 	})
 
 	it('runs the delete over the whole selection', async () => {

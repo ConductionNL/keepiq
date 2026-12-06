@@ -10,7 +10,7 @@
 -->
 <template>
 	<CnDialog
-		:name="t('keepiq', 'Tags for {count} secrets', { count })"
+		:name="n('keepiq', 'Tags for {count} secret', 'Tags for {count} secrets', count, { count })"
 		:open="open"
 		size="normal"
 		data-testid="bulk-tag-dialog"

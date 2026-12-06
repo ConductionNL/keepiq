@@ -57,11 +57,8 @@
         "Backup passphrase": "Back-upwachtwoordzin",
         "Choose a file to import": "Kies een bestand om te importeren",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "KDBX-bestanden worden niet ondersteund. Kies in KeePass Bestand → Exporteren → KeePass XML (2.x) en importeer het resulterende XML-bestand.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} rijen verwerkt. Controleer de veldtoewijzing voordat je importeert.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} rijen zijn afgewezen en worden in het overzicht vermeld.",
         "Import everything under one new folder": "Alles importeren onder één nieuwe map",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Bronmappen worden onder je kluis aangemaakt met behoud van hun hiërarchie. Bestaande mappen met dezelfde naam worden hergebruikt.",
-        "{count} rows match an existing secret.": "{count} rijen komen overeen met een bestaand geheim.",
         "Skip all": "Alles overslaan",
         "Import all as copies": "Alles als kopie importeren",
         "Resolution": "Oplossing",
@@ -895,7 +892,6 @@
         "Acknowledge": "Bevestigen",
         "Active application certificates: {n}": "Actieve applicatiecertificaten: {n}",
         "Active user vault certificates: {n}": "Actieve kluiscertificaten van gebruikers: {n}",
-        "Add {count} secrets to a team folder": "{count} geheimen aan een teammap toevoegen",
         "Add attachment": "Bijlage toevoegen",
         "Add member": "Lid toevoegen",
         "Add passkey": "Passkey toevoegen",
@@ -949,7 +945,6 @@
         "Default lease TTL (seconds)": "Standaard lease-TTL (seconden)",
         "Default maximum credential age (days, 0 = off)": "Standaard maximale leeftijd van inloggegevens (dagen, 0 = uit)",
         "Delete": "Verwijderen",
-        "Delete {count} secrets": "{count} geheimen verwijderen",
         "Delete attachment": "Bijlage verwijderen",
         "Deleting secrets": "Geheimen verwijderen",
         "Designate": "Aanwijzen",
@@ -1025,7 +1020,6 @@
         "Member type": "Type lid",
         "Members": "Leden",
         "Minimum strength score for manual values (0–4)": "Minimale sterktescore voor handmatig ingevoerde waarden (0–4)",
-        "Move {count} secrets": "{count} geheimen verplaatsen",
         "Moving secrets": "Geheimen verplaatsen",
         "My ephemeral sends": "Mijn tijdelijke verzendingen",
         "never": "nooit",
@@ -1116,7 +1110,6 @@
         "Send credentials (export)": "Inloggegevens versturen (exporteren)",
         "Sending requires re-entering your master password, even while unlocked.": "Versturen vereist dat je je masterwachtwoord opnieuw invoert, ook als de kluis ontgrendeld is.",
         "Set expiry": "Vervaldatum instellen",
-        "Share {count} secrets": "{count} geheimen delen",
         "Share hygiene": "Deelhygiëne",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Deel de map \"{name}\" en elk geheim erin met je team. Leden ontvangen hun eigen versleutelde kopieën — er bereikt nooit onversleutelde inhoud de server.",
         "Share this folder": "Deze map delen",
@@ -1189,7 +1182,6 @@
         "Wait period": "Wachttijd",
         "Waiting for the sealed transfer…": "Wachten op de verzegelde overdracht…",
         "Write": "Schrijven",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Verkeerd wachtwoord — nog {count} poging(en) voordat het bericht wordt vernietigd.",
         "yes": "ja",
         "Your emergency contacts": "Je noodcontacten",
         "Your master password": "Je masterwachtwoord",
@@ -1288,10 +1280,6 @@
         "Unarchive": "Uit archief halen",
         "Could not archive the secret": "Het geheim kon niet worden gearchiveerd",
         "Could not unarchive the secret": "Het geheim kon niet uit het archief worden gehaald",
-        "Archive {count} secrets": "{count} geheimen archiveren",
-        "Unarchive {count} secrets": "{count} geheimen uit het archief halen",
-        "Restore {count} secrets": "{count} geheimen terugzetten",
-        "Delete {count} secrets for good": "{count} geheimen definitief verwijderen",
         "Done for {ok} of {total} secrets": "Klaar voor {ok} van {total} geheimen",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Gearchiveerde geheimen verdwijnen uit de kluislijst, het zoeken, automatisch invullen en het gezondheidsrapport. Ze blijven gedeeld. Je vindt ze onder Archief.",
         "These secrets come back to the vault list, search and autofill.": "Deze geheimen komen terug in de kluislijst, het zoeken en automatisch invullen.",
@@ -1306,7 +1294,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Limieten voor versleutelde bijlagen (op de server afgedwongen in opgeslagen versleutelde bytes), bewaartermijn van de versiegeschiedenis en hoe lang verwijderde geheimen in de prullenbak blijven.",
         "Days a deleted secret stays in the trash (1 to 365)": "Dagen dat een verwijderd geheim in de prullenbak blijft (1 tot 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Dit verplaatst het geheim naar de prullenbak en beëindigt de delingen nu. Je kunt het uit de prullenbak terugzetten tot de bewaartermijn afloopt: 30 dagen, tenzij je beheerder dat heeft aangepast.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Dit verplaatst {count} geheimen naar de prullenbak en beëindigt hun delingen nu. Je kunt ze uit de prullenbak terugzetten tot de bewaartermijn afloopt.",
         "Remove {name} from favourites": "{name} uit favorieten halen",
         "Add {name} to favourites": "{name} aan favorieten toevoegen",
         "Could not change the favourite": "Kon de favoriet niet wijzigen",
@@ -1318,7 +1305,6 @@
         "Filter by tag": "Filteren op label",
         "All tags": "Alle labels",
         "Last used": "Laatst gebruikt",
-        "Tags for {count} secrets": "Labels voor {count} geheimen",
         "Tag": "Label",
         "Remove tag": "Label verwijderen",
         "Add tag": "Label toevoegen",
@@ -1957,13 +1943,13 @@
         "This is not a private key. Paste an OpenSSH or PEM private key, or generate one.": "Dit is geen privésleutel. Plak een OpenSSH- of PEM-privésleutel, of genereer er een.",
         "This is not an OpenSSH public key.": "Dit is geen OpenSSH-publieke sleutel.",
         "This public key does not belong to the private key.": "Deze publieke sleutel hoort niet bij de privésleutel.",
-        "A passkey was suspended because its authenticator reported an unexpected sign-in count. It no longer unlocks your vault. If you do not recognise the device, revoke the passkey and change your Nextcloud app passwords.": "Een passkey is geschorst omdat de authenticator een onverwacht aantal aanmeldingen meldde. De passkey ontgrendelt je kluis niet meer. Herken je het apparaat niet, trek de passkey dan in en wijzig je Nextcloud-app-wachtwoorden.",
+        "A passkey was suspended because its authenticator reported an unexpected sign-in count. It no longer unlocks your vault. If you do not recognise the device, revoke the passkey and change your Nextcloud app passwords.": "Een passkey is opgeschort omdat de authenticator een onverwacht aantal aanmeldingen meldde. Je kluis is er niet meer mee te ontgrendelen. Herken je het apparaat niet, trek de passkey dan in en wijzig je Nextcloud-app-wachtwoorden.",
         "Allow passkey unlock in the extension": "Ontgrendelen met een passkey in de extensie toestaan",
-        "Needs enrolling again": "Moet opnieuw worden geregistreerd",
-        "Official extension builds": "Officiële versies van de extensie",
+        "Needs enrolling again": "Opnieuw registreren nodig",
+        "Official extension builds": "Officiële extensiebuilds",
         "One exact origin per line, such as chrome-extension:// followed by the 32-letter extension id. Wildcards are not accepted.": "Eén exacte origin per regel, zoals chrome-extension:// gevolgd door de extensie-id van 32 letters. Jokertekens worden niet geaccepteerd.",
-        "Other extension builds allowed to use passkeys": "Andere versies van de extensie die passkeys mogen gebruiken",
-        "Suspended": "Geschorst",
+        "Other extension builds allowed to use passkeys": "Andere extensiebuilds die passkeys mogen gebruiken",
+        "Suspended": "Opgeschort",
         "Choose which vault events may start a flow. Every group starts switched off.": "Kies welke kluisgebeurtenissen een flow mogen starten. Elke groep staat eerst uit.",
         "Flows receive who did what and when, never a secret.": "Flows krijgen wie wat wanneer deed, nooit een geheim.",
         "Item reads": "Items bekeken",
@@ -2016,13 +2002,6 @@
         "These logins are saved with an http address, so the password is sent unencrypted. Change the address to https when the site offers it.": "Deze logins zijn opgeslagen met een http-adres, dus het wachtwoord wordt onversleuteld verstuurd. Wijzig het adres in https als de site dat aanbiedt.",
         "Change to https": "Wijzigen in https",
         "Could not save the https address for {name}.": "Het https-adres voor {name} kon niet worden opgeslagen.",
-        "A passkey was suspended because its authenticator reported an unexpected sign-in count. It no longer unlocks your vault. If you do not recognise the device, revoke the passkey and change your Nextcloud app passwords.": "Een passkey is opgeschort omdat de authenticator een onverwacht aantal aanmeldingen meldde. Je kluis is er niet meer mee te ontgrendelen. Herken je het apparaat niet, trek de passkey dan in en wijzig je Nextcloud-app-wachtwoorden.",
-        "Allow passkey unlock in the extension": "Ontgrendelen met een passkey in de extensie toestaan",
-        "Needs enrolling again": "Opnieuw registreren nodig",
-        "Official extension builds": "Officiële extensiebuilds",
-        "One exact origin per line, such as chrome-extension:// followed by the 32-letter extension id. Wildcards are not accepted.": "Eén exacte origin per regel, zoals chrome-extension:// gevolgd door de extensie-id van 32 letters. Jokertekens worden niet geaccepteerd.",
-        "Other extension builds allowed to use passkeys": "Andere extensiebuilds die passkeys mogen gebruiken",
-        "Suspended": "Opgeschort",
         "Site directory": "Sitedirectory",
         "Show users which of their sites offer one-time codes or passkeys they have not set up.": "Laat gebruikers zien welke van hun sites eenmalige codes of passkeys aanbieden die ze nog niet hebben ingesteld.",
         "Use the site directory in the password health report": "De sitedirectory gebruiken in het wachtwoordgezondheidsrapport",
@@ -2054,7 +2033,6 @@
         "Show as QR code": "Tonen als QR-code",
         "Show QR code": "QR-code tonen",
         "The print dialog was opened. Close this window when you are done.": "Het afdrukvenster is geopend. Sluit dit venster als je klaar bent.",
-        "Username": "Gebruikersnaam",
         "Add file": "Bestand toevoegen",
         "Drop files here to attach them": "Sleep bestanden hierheen om ze toe te voegen",
         "Remove {name}": "{name} verwijderen",
@@ -2103,7 +2081,63 @@
         "A partner renewed its root certificate": "Een partner heeft zijn rootcertificaat vernieuwd",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s heeft zijn Keepiq-rootcertificaat vernieuwd, en zijn vorige root heeft het nieuwe ondertekend. Accepteer het vernieuwde certificaat binnen %2$d dag(en) in de partnerinstellingen.",
         "Renewed partner certificate not accepted yet": "Vernieuwd partnercertificaat nog niet geaccepteerd",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Het vernieuwde certificaat van %1$s kan nog %2$d dag(en) worden geaccepteerd. Daarna kan het alleen nog met de hand opnieuw worden vastgezet, na het vergelijken van de vingerafdruk met de beheerder van de partner."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Het vernieuwde certificaat van %1$s kan nog %2$d dag(en) worden geaccepteerd. Daarna kan het alleen nog met de hand opnieuw worden vastgezet, na het vergelijken van de vingerafdruk met de beheerder van de partner.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Labels voor {count} geheim",
+            "Labels voor {count} geheimen"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "{count} geheim aan een teammap toevoegen",
+            "{count} geheimen aan een teammap toevoegen"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "{count} geheim archiveren",
+            "{count} geheimen archiveren"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "{count} geheim uit het archief halen",
+            "{count} geheimen uit het archief halen"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "{count} geheim terugzetten",
+            "{count} geheimen terugzetten"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "{count} geheim definitief verwijderen",
+            "{count} geheimen definitief verwijderen"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "{count} geheim delen",
+            "{count} geheimen delen"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "{count} geheim verplaatsen",
+            "{count} geheimen verplaatsen"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Dit verplaatst {count} geheim naar de prullenbak en beëindigt de delingen ervan nu. Je kunt het uit de prullenbak terugzetten tot de bewaartermijn afloopt.",
+            "Dit verplaatst {count} geheimen naar de prullenbak en beëindigt hun delingen nu. Je kunt ze uit de prullenbak terugzetten tot de bewaartermijn afloopt."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "{count} geheim verwijderen",
+            "{count} geheimen verwijderen"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} rij verwerkt. Controleer de veldtoewijzing voordat je importeert.",
+            "{count} rijen verwerkt. Controleer de veldtoewijzing voordat je importeert."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} rij is afgewezen en wordt in het overzicht vermeld.",
+            "{count} rijen zijn afgewezen en worden in het overzicht vermeld."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} rij komt overeen met een bestaand geheim.",
+            "{count} rijen komen overeen met een bestaand geheim."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Verkeerd wachtwoord — nog {count} poging voordat het bericht wordt vernietigd.",
+            "Verkeerd wachtwoord — nog {count} pogingen voordat het bericht wordt vernietigd."
+        ]
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

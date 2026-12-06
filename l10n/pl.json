@@ -45,11 +45,8 @@
         "Backup passphrase": "Hasło kopii zapasowej",
         "Choose a file to import": "Wybierz plik do zaimportowania",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Pliki KDBX nie są obsługiwane. W programie KeePass wybierz Plik → Eksportuj → KeePass XML (2.x) i zaimportuj powstały plik XML.",
-        "{count} rows parsed. Review the field mapping before importing.": "Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem.",
-        "{count} rows were rejected and will be listed in the summary.": "Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu.",
         "Import everything under one new folder": "Zaimportuj wszystko do jednego nowego folderu",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Foldery źródłowe są tworzone w Twoim skarbcu z zachowaniem hierarchii. Istniejące foldery o tej samej nazwie są używane ponownie.",
-        "{count} rows match an existing secret.": "{count} wierszy odpowiada istniejącemu sekretowi.",
         "Skip all": "Pomiń wszystkie",
         "Import all as copies": "Zaimportuj wszystkie jako kopie",
         "Resolution": "Rozwiązanie",
@@ -618,7 +615,6 @@
         "Acknowledge": "Potwierdź",
         "Active application certificates: {n}": "Aktywne certyfikaty aplikacji: {n}",
         "Active user vault certificates: {n}": "Aktywne certyfikaty skarbców użytkowników: {n}",
-        "Add {count} secrets to a team folder": "Dodaj {count} sekretów do folderu zespołu",
         "Add attachment": "Dodaj załącznik",
         "Add member": "Dodaj członka",
         "Add passkey": "Dodaj klucz dostępu",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Domyślny czas życia dzierżawy (sekundy)",
         "Default maximum credential age (days, 0 = off)": "Domyślny maksymalny wiek poświadczeń (dni, 0 = wyłączone)",
         "Delete": "Usuń",
-        "Delete {count} secrets": "Usuń {count} sekretów",
         "Delete attachment": "Usuń załącznik",
         "Deleting secrets": "Usuwanie sekretów",
         "Designate": "Wyznacz",
@@ -769,7 +764,6 @@
         "Member type": "Typ członka",
         "Members": "Członkowie",
         "Minimum strength score for manual values (0–4)": "Minimalny wynik siły dla wartości wpisywanych ręcznie (0–4)",
-        "Move {count} secrets": "Przenieś {count} sekretów",
         "Moving secrets": "Przenoszenie sekretów",
         "My ephemeral sends": "Moje tymczasowe przesyłki",
         "never": "nigdy",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Wyślij poświadczenia (eksport)",
         "Sending requires re-entering your master password, even while unlocked.": "Wysłanie wymaga ponownego wpisania hasła głównego, nawet przy odblokowanym skarbcu.",
         "Set expiry": "Ustaw wygaśnięcie",
-        "Share {count} secrets": "Udostępnij {count} sekretów",
         "Share hygiene": "Higiena udostępnień",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Udostępnij folder „{name}” i każdy sekret w nim swojemu zespołowi. Członkowie otrzymują własne zaszyfrowane kopie — żaden jawny tekst nigdy nie dotrze do serwera.",
         "Share this folder": "Udostępnij ten folder",
@@ -949,7 +942,6 @@
         "Wait period": "Okres oczekiwania",
         "Waiting for the sealed transfer…": "Oczekiwanie na zaplombowany transfer…",
         "Write": "Zapis",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.",
         "yes": "tak",
         "Your emergency contacts": "Twoje kontakty awaryjne",
         "Your master password": "Twoje hasło główne",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Przywróć z archiwum",
         "Could not archive the secret": "Nie udało się zarchiwizować sekretu",
         "Could not unarchive the secret": "Nie udało się przywrócić sekretu z archiwum",
-        "Archive {count} secrets": "Zarchiwizuj sekrety: {count}",
-        "Unarchive {count} secrets": "Przywróć z archiwum sekrety: {count}",
-        "Restore {count} secrets": "Przywróć sekrety: {count}",
-        "Delete {count} secrets for good": "Usuń na zawsze sekrety: {count}",
         "Done for {ok} of {total} secrets": "Gotowe dla {ok} z {total} sekretów",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Zarchiwizowane sekrety znikają z listy sejfu, wyszukiwania, autouzupełniania i raportu o stanie haseł. Zachowują udostępnienia. Znajdziesz je w Archiwum.",
         "These secrets come back to the vault list, search and autofill.": "Te sekrety wracają na listę sejfu, do wyszukiwania i autouzupełniania.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Limity zaszyfrowanych załączników (egzekwowane na serwerze w zapisanych bajtach szyfrogramu), przechowywanie historii wersji i jak długo usunięte sekrety pozostają w koszu.",
         "Days a deleted secret stays in the trash (1 to 365)": "Liczba dni, przez które usunięty sekret pozostaje w koszu (od 1 do 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "To przenosi sekret do kosza i od razu kończy jego udostępnienia. Możesz go przywrócić z kosza do końca okresu przechowywania: 30 dni, chyba że administrator to zmienił.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "To przenosi sekrety do kosza ({count}) i od razu kończy ich udostępnienia. Możesz je przywrócić z kosza do końca okresu przechowywania.",
         "Remove {name} from favourites": "Usuń {name} z ulubionych",
         "Add {name} to favourites": "Dodaj {name} do ulubionych",
         "Could not change the favourite": "Nie udało się zmienić ulubionego",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtruj według tagu",
         "All tags": "Wszystkie tagi",
         "Last used": "Ostatnio używane",
-        "Tags for {count} secrets": "Tagi dla {count} sekretów",
         "Tag": "Tag",
         "Remove tag": "Usuń tag",
         "Add tag": "Dodaj tag",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Partner odnowił swój certyfikat główny",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s odnowił swój certyfikat główny Keepiq, a jego poprzedni certyfikat główny podpisał nowy. Zaakceptuj odnowiony certyfikat w ustawieniach partnerów w ciągu %2$d dn.",
         "Renewed partner certificate not accepted yet": "Odnowiony certyfikat partnera nie został jeszcze zaakceptowany",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Odnowiony certyfikat %1$s można zaakceptować jeszcze przez %2$d dn. Potem można go ponownie przypiąć tylko ręcznie, po porównaniu jego odcisku z administratorem partnera."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Odnowiony certyfikat %1$s można zaakceptować jeszcze przez %2$d dn. Potem można go ponownie przypiąć tylko ręcznie, po porównaniu jego odcisku z administratorem partnera.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Tagi dla {count} sekretów",
+            "Tagi dla {count} sekretów",
+            "Tagi dla {count} sekretów"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Dodaj {count} sekretów do folderu zespołu",
+            "Dodaj {count} sekretów do folderu zespołu",
+            "Dodaj {count} sekretów do folderu zespołu"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Zarchiwizuj sekrety: {count}",
+            "Zarchiwizuj sekrety: {count}",
+            "Zarchiwizuj sekrety: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Przywróć z archiwum sekrety: {count}",
+            "Przywróć z archiwum sekrety: {count}",
+            "Przywróć z archiwum sekrety: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Przywróć sekrety: {count}",
+            "Przywróć sekrety: {count}",
+            "Przywróć sekrety: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Usuń na zawsze sekrety: {count}",
+            "Usuń na zawsze sekrety: {count}",
+            "Usuń na zawsze sekrety: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Udostępnij {count} sekretów",
+            "Udostępnij {count} sekretów",
+            "Udostępnij {count} sekretów"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Przenieś {count} sekretów",
+            "Przenieś {count} sekretów",
+            "Przenieś {count} sekretów"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "To przenosi sekrety do kosza ({count}) i od razu kończy ich udostępnienia. Możesz je przywrócić z kosza do końca okresu przechowywania.",
+            "To przenosi sekrety do kosza ({count}) i od razu kończy ich udostępnienia. Możesz je przywrócić z kosza do końca okresu przechowywania.",
+            "To przenosi sekrety do kosza ({count}) i od razu kończy ich udostępnienia. Możesz je przywrócić z kosza do końca okresu przechowywania."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Usuń {count} sekretów",
+            "Usuń {count} sekretów",
+            "Usuń {count} sekretów"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem.",
+            "Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem.",
+            "Przetworzono {count} wierszy. Sprawdź przypisanie pól przed importem."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu.",
+            "Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu.",
+            "Odrzucono {count} wierszy — zostaną wymienione w podsumowaniu."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} wierszy odpowiada istniejącemu sekretowi.",
+            "{count} wierszy odpowiada istniejącemu sekretowi.",
+            "{count} wierszy odpowiada istniejącemu sekretowi."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.",
+            "Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.",
+            "Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona."
+        ]
     },
     "plurals": null
 }

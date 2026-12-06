@@ -45,11 +45,8 @@
         "Backup passphrase": "Phrase secrète de la sauvegarde",
         "Choose a file to import": "Choisissez un fichier à importer",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Les fichiers KDBX ne sont pas pris en charge. Dans KeePass, choisissez Fichier → Exporter → KeePass XML (2.x) et importez plutôt le fichier XML obtenu.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} lignes analysées. Vérifiez la correspondance des champs avant d'importer.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} lignes ont été rejetées et seront listées dans le récapitulatif.",
         "Import everything under one new folder": "Tout importer dans un nouveau dossier",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Les dossiers source sont créés sous votre coffre en conservant leur hiérarchie. Les dossiers existants portant le même nom sont réutilisés.",
-        "{count} rows match an existing secret.": "{count} lignes correspondent à un secret existant.",
         "Skip all": "Tout ignorer",
         "Import all as copies": "Tout importer en tant que copies",
         "Resolution": "Résolution",
@@ -618,7 +615,6 @@
         "Acknowledge": "Confirmer",
         "Active application certificates: {n}": "Certificats d'application actifs : {n}",
         "Active user vault certificates: {n}": "Certificats de coffre utilisateur actifs : {n}",
-        "Add {count} secrets to a team folder": "Ajouter {count} secrets à un dossier d'équipe",
         "Add attachment": "Ajouter une pièce jointe",
         "Add member": "Ajouter un membre",
         "Add passkey": "Ajouter une clé d'accès",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Durée de vie par défaut des baux (secondes)",
         "Default maximum credential age (days, 0 = off)": "Âge maximal par défaut des identifiants (jours, 0 = désactivé)",
         "Delete": "Supprimer",
-        "Delete {count} secrets": "Supprimer {count} secrets",
         "Delete attachment": "Supprimer la pièce jointe",
         "Deleting secrets": "Suppression des secrets",
         "Designate": "Désigner",
@@ -769,7 +764,6 @@
         "Member type": "Type de membre",
         "Members": "Membres",
         "Minimum strength score for manual values (0–4)": "Score de force minimal pour les valeurs manuelles (0–4)",
-        "Move {count} secrets": "Déplacer {count} secrets",
         "Moving secrets": "Déplacement des secrets",
         "My ephemeral sends": "Mes envois éphémères",
         "never": "jamais",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Envoyer des identifiants (export)",
         "Sending requires re-entering your master password, even while unlocked.": "L'envoi nécessite de saisir à nouveau votre mot de passe maître, même lorsque le coffre est déverrouillé.",
         "Set expiry": "Définir l'expiration",
-        "Share {count} secrets": "Partager {count} secrets",
         "Share hygiene": "Hygiène des partages",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Partagez le dossier « {name} » et chaque secret qu'il contient avec votre équipe. Les membres reçoivent leurs propres copies chiffrées — aucun texte en clair n'atteint jamais le serveur.",
         "Share this folder": "Partager ce dossier",
@@ -949,7 +942,6 @@
         "Wait period": "Délai d'attente",
         "Waiting for the sealed transfer…": "En attente du transfert scellé…",
         "Write": "Écriture",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Mot de passe erroné — {count} tentative(s) restante(s) avant la destruction du message.",
         "yes": "oui",
         "Your emergency contacts": "Vos contacts d'urgence",
         "Your master password": "Votre mot de passe maître",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Désarchiver",
         "Could not archive the secret": "Impossible d'archiver le secret",
         "Could not unarchive the secret": "Impossible de désarchiver le secret",
-        "Archive {count} secrets": "Archiver {count} secrets",
-        "Unarchive {count} secrets": "Désarchiver {count} secrets",
-        "Restore {count} secrets": "Restaurer {count} secrets",
-        "Delete {count} secrets for good": "Supprimer définitivement {count} secrets",
         "Done for {ok} of {total} secrets": "Terminé pour {ok} secrets sur {total}",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Les secrets archivés quittent la liste du coffre, la recherche, le remplissage automatique et le rapport de santé. Ils restent partagés. Vous les trouvez sous Archive.",
         "These secrets come back to the vault list, search and autofill.": "Ces secrets reviennent dans la liste du coffre, la recherche et le remplissage automatique.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Limites des pièces jointes chiffrées (appliquées côté serveur sur les octets chiffrés stockés), conservation de l'historique des versions et durée de séjour des secrets supprimés dans la corbeille.",
         "Days a deleted secret stays in the trash (1 to 365)": "Jours pendant lesquels un secret supprimé reste dans la corbeille (1 à 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Ceci déplace le secret dans la corbeille et met fin à ses partages dès maintenant. Vous pouvez le restaurer depuis la corbeille jusqu'à la fin de la durée de conservation, soit 30 jours sauf si votre administrateur l'a modifiée.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Ceci déplace {count} secrets dans la corbeille et met fin à leurs partages dès maintenant. Vous pouvez les restaurer depuis la corbeille jusqu'à la fin de la durée de conservation.",
         "Remove {name} from favourites": "Retirer {name} des favoris",
         "Add {name} to favourites": "Ajouter {name} aux favoris",
         "Could not change the favourite": "Impossible de modifier le favori",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtrer par étiquette",
         "All tags": "Toutes les étiquettes",
         "Last used": "Dernière utilisation",
-        "Tags for {count} secrets": "Étiquettes pour {count} secrets",
         "Tag": "Étiquette",
         "Remove tag": "Retirer l'étiquette",
         "Add tag": "Ajouter une étiquette",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "Un partenaire a renouvelé son certificat racine",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s a renouvelé son certificat racine Keepiq, et son ancienne racine a signé la nouvelle. Acceptez le certificat renouvelé dans les paramètres des partenaires dans un délai de %2$d jour(s).",
         "Renewed partner certificate not accepted yet": "Certificat de partenaire renouvelé pas encore accepté",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Le certificat renouvelé de %1$s peut encore être accepté pendant %2$d jour(s). Ensuite, il ne pourra être épinglé à nouveau qu’à la main, après comparaison de son empreinte avec l’administrateur du partenaire."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Le certificat renouvelé de %1$s peut encore être accepté pendant %2$d jour(s). Ensuite, il ne pourra être épinglé à nouveau qu’à la main, après comparaison de son empreinte avec l’administrateur du partenaire.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Étiquettes pour {count} secret",
+            "Étiquettes pour {count} secrets"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Ajouter {count} secret à un dossier d'équipe",
+            "Ajouter {count} secrets à un dossier d'équipe"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Archiver {count} secret",
+            "Archiver {count} secrets"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Désarchiver {count} secret",
+            "Désarchiver {count} secrets"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Restaurer {count} secret",
+            "Restaurer {count} secrets"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Supprimer définitivement {count} secret",
+            "Supprimer définitivement {count} secrets"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Partager {count} secret",
+            "Partager {count} secrets"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Déplacer {count} secret",
+            "Déplacer {count} secrets"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Ceci déplace {count} secret dans la corbeille et met fin à ses partages dès maintenant. Vous pouvez le restaurer depuis la corbeille jusqu'à la fin de la durée de conservation.",
+            "Ceci déplace {count} secrets dans la corbeille et met fin à leurs partages dès maintenant. Vous pouvez les restaurer depuis la corbeille jusqu'à la fin de la durée de conservation."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Supprimer {count} secret",
+            "Supprimer {count} secrets"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} ligne analysée. Vérifiez la correspondance des champs avant d'importer.",
+            "{count} lignes analysées. Vérifiez la correspondance des champs avant d'importer."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} ligne a été rejetée et sera listée dans le récapitulatif.",
+            "{count} lignes ont été rejetées et seront listées dans le récapitulatif."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} ligne correspond à un secret existant.",
+            "{count} lignes correspondent à un secret existant."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Mot de passe erroné — {count} tentative restante avant la destruction du message.",
+            "Mot de passe erroné — {count} tentatives restantes avant la destruction du message."
+        ]
     },
     "plurals": null
 }

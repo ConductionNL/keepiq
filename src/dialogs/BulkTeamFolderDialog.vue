@@ -148,9 +148,13 @@ export default {
 					this.reportCounts,
 				)
 			}
-			return this.t('keepiq', 'Add {count} secrets to a team folder', {
-				count: this.bulk.selectionCount,
-			})
+			return this.n(
+				'keepiq',
+				'Add {count} secret to a team folder',
+				'Add {count} secrets to a team folder',
+				this.bulk.selectionCount,
+				{ count: this.bulk.selectionCount },
+			)
 		},
 
 		/**

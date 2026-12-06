@@ -30,9 +30,11 @@
 				type="warning"
 				data-testid="bulk-delete-warning">
 				{{
-					t(
+					n(
 						'keepiq',
+						'This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends.',
 						'This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.',
+						bulk.selectionCount,
 						{ count: bulk.selectionCount },
 					)
 				}}
@@ -65,7 +67,7 @@
 				data-testid="bulk-delete-run"
 				@click="onRun">
 				{{
-					t('keepiq', 'Delete {count} secrets', {
+					n('keepiq', 'Delete {count} secret', 'Delete {count} secrets', bulk.selectionCount, {
 						count: bulk.selectionCount,
 					})
 				}}
@@ -118,7 +120,7 @@ export default {
 					this.reportCounts,
 				)
 			}
-			return this.t('keepiq', 'Delete {count} secrets', {
+			return this.n('keepiq', 'Delete {count} secret', 'Delete {count} secrets', this.bulk.selectionCount, {
 				count: this.bulk.selectionCount,
 			})
 		},

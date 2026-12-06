@@ -45,11 +45,8 @@
         "Backup passphrase": "Frase de contraseña de la copia de seguridad",
         "Choose a file to import": "Elija un archivo para importar",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Los archivos KDBX no son compatibles. En KeePass, elija Archivo → Exportar → KeePass XML (2.x) e importe el archivo XML resultante.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} filas analizadas. Revise la correspondencia de campos antes de importar.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} filas fueron rechazadas y se listarán en el resumen.",
         "Import everything under one new folder": "Importar todo en una carpeta nueva",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Las carpetas de origen se crean bajo su bóveda conservando su jerarquía. Las carpetas existentes con el mismo nombre se reutilizan.",
-        "{count} rows match an existing secret.": "{count} filas coinciden con un secreto existente.",
         "Skip all": "Omitir todo",
         "Import all as copies": "Importar todo como copias",
         "Resolution": "Resolución",
@@ -618,7 +615,6 @@
         "Acknowledge": "Confirmar",
         "Active application certificates: {n}": "Certificados de aplicación activos: {n}",
         "Active user vault certificates: {n}": "Certificados de bóveda de usuario activos: {n}",
-        "Add {count} secrets to a team folder": "Añadir {count} secretos a una carpeta de equipo",
         "Add attachment": "Añadir un adjunto",
         "Add member": "Añadir un miembro",
         "Add passkey": "Añadir una clave de acceso",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Duración predeterminada de la concesión (segundos)",
         "Default maximum credential age (days, 0 = off)": "Antigüedad máxima predeterminada de las credenciales (días, 0 = desactivado)",
         "Delete": "Eliminar",
-        "Delete {count} secrets": "Eliminar {count} secretos",
         "Delete attachment": "Eliminar el adjunto",
         "Deleting secrets": "Eliminando secretos",
         "Designate": "Designar",
@@ -769,7 +764,6 @@
         "Member type": "Tipo de miembro",
         "Members": "Miembros",
         "Minimum strength score for manual values (0–4)": "Puntuación de fuerza mínima para los valores manuales (0-4)",
-        "Move {count} secrets": "Mover {count} secretos",
         "Moving secrets": "Moviendo secretos",
         "My ephemeral sends": "Mis envíos efímeros",
         "never": "nunca",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Enviar credenciales (exportar)",
         "Sending requires re-entering your master password, even while unlocked.": "El envío requiere volver a introducir su contraseña maestra, incluso con la bóveda desbloqueada.",
         "Set expiry": "Establecer la caducidad",
-        "Share {count} secrets": "Compartir {count} secretos",
         "Share hygiene": "Higiene de los recursos compartidos",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Comparta la carpeta \"{name}\" y todos los secretos que contiene con su equipo. Los miembros reciben sus propias copias cifradas: ningún texto plano llega nunca al servidor.",
         "Share this folder": "Compartir esta carpeta",
@@ -949,7 +942,6 @@
         "Wait period": "Periodo de espera",
         "Waiting for the sealed transfer…": "Esperando la transferencia sellada…",
         "Write": "Escritura",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Contraseña incorrecta: quedan {count} intento(s) antes de que el mensaje se destruya.",
         "yes": "sí",
         "Your emergency contacts": "Sus contactos de emergencia",
         "Your master password": "Su contraseña maestra",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Desarchivar",
         "Could not archive the secret": "No se pudo archivar el secreto",
         "Could not unarchive the secret": "No se pudo desarchivar el secreto",
-        "Archive {count} secrets": "Archivar {count} secretos",
-        "Unarchive {count} secrets": "Desarchivar {count} secretos",
-        "Restore {count} secrets": "Restaurar {count} secretos",
-        "Delete {count} secrets for good": "Eliminar definitivamente {count} secretos",
         "Done for {ok} of {total} secrets": "Hecho para {ok} de {total} secretos",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Los secretos archivados salen de la lista de la bóveda, la búsqueda, el autorrelleno y el informe de salud. Conservan sus comparticiones. Los encontrarás en Archivo.",
         "These secrets come back to the vault list, search and autofill.": "Estos secretos vuelven a la lista de la bóveda, la búsqueda y el autorrelleno.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Límites para los adjuntos cifrados (aplicados en el servidor sobre los bytes cifrados almacenados), conservación del historial de versiones y cuánto tiempo permanecen en la papelera los secretos eliminados.",
         "Days a deleted secret stays in the trash (1 to 365)": "Días que un secreto eliminado permanece en la papelera (1 a 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Esto mueve el secreto a la papelera y termina ahora sus comparticiones. Puedes restaurarlo desde la papelera hasta que termine el periodo de conservación: 30 días, salvo que tu administrador lo haya cambiado.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Esto mueve {count} secretos a la papelera y termina ahora sus comparticiones. Puedes restaurarlos desde la papelera hasta que termine el periodo de conservación.",
         "Remove {name} from favourites": "Quitar {name} de favoritos",
         "Add {name} to favourites": "Añadir {name} a favoritos",
         "Could not change the favourite": "No se pudo cambiar el favorito",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtrar por etiqueta",
         "All tags": "Todas las etiquetas",
         "Last used": "Último uso",
-        "Tags for {count} secrets": "Etiquetas para {count} secretos",
         "Tag": "Etiqueta",
         "Remove tag": "Quitar etiqueta",
         "Add tag": "Añadir etiqueta",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "Un socio ha renovado su certificado raíz",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s ha renovado su certificado raíz de Keepiq, y su raíz anterior ha firmado la nueva. Acepte el certificado renovado en la configuración de socios en un plazo de %2$d día(s).",
         "Renewed partner certificate not accepted yet": "Certificado de socio renovado aún no aceptado",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "El certificado renovado de %1$s puede aceptarse durante %2$d día(s) más. Después, solo podrá volver a fijarse a mano tras comparar su huella con el administrador del socio."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "El certificado renovado de %1$s puede aceptarse durante %2$d día(s) más. Después, solo podrá volver a fijarse a mano tras comparar su huella con el administrador del socio.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Etiquetas para {count} secreto",
+            "Etiquetas para {count} secretos"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Añadir {count} secreto a una carpeta de equipo",
+            "Añadir {count} secretos a una carpeta de equipo"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Archivar {count} secreto",
+            "Archivar {count} secretos"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Desarchivar {count} secreto",
+            "Desarchivar {count} secretos"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Restaurar {count} secreto",
+            "Restaurar {count} secretos"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Eliminar definitivamente {count} secreto",
+            "Eliminar definitivamente {count} secretos"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Compartir {count} secreto",
+            "Compartir {count} secretos"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Mover {count} secreto",
+            "Mover {count} secretos"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Esto mueve {count} secreto a la papelera y termina ahora sus comparticiones. Puedes restaurarlo desde la papelera hasta que termine el periodo de conservación.",
+            "Esto mueve {count} secretos a la papelera y termina ahora sus comparticiones. Puedes restaurarlos desde la papelera hasta que termine el periodo de conservación."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Eliminar {count} secreto",
+            "Eliminar {count} secretos"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} fila analizada. Revise la correspondencia de campos antes de importar.",
+            "{count} filas analizadas. Revise la correspondencia de campos antes de importar."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} fila fue rechazada y se listará en el resumen.",
+            "{count} filas fueron rechazadas y se listarán en el resumen."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} fila coincide con un secreto existente.",
+            "{count} filas coinciden con un secreto existente."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Contraseña incorrecta: queda {count} intento antes de que el mensaje se destruya.",
+            "Contraseña incorrecta: quedan {count} intentos antes de que el mensaje se destruya."
+        ]
     },
     "plurals": null
 }

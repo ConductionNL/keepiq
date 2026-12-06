@@ -45,11 +45,8 @@
         "Backup passphrase": "Frase de pas de la còpia de seguretat",
         "Choose a file to import": "Trieu un fitxer per importar",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Els fitxers KDBX no són compatibles. A KeePass, trieu Fitxer → Exporta → KeePass XML (2.x) i importeu el fitxer XML resultant.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} files analitzades. Reviseu l'assignació de camps abans d'importar.",
-        "{count} rows were rejected and will be listed in the summary.": "S'han rebutjat {count} files i es llistaran al resum.",
         "Import everything under one new folder": "Importa-ho tot dins d'una carpeta nova",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Les carpetes d'origen es creen sota la vostra caixa forta i en conserven la jerarquia. Les carpetes existents amb el mateix nom es reutilitzen.",
-        "{count} rows match an existing secret.": "{count} files coincideixen amb un secret existent.",
         "Skip all": "Omet-ho tot",
         "Import all as copies": "Importa-ho tot com a còpies",
         "Resolution": "Resolució",
@@ -618,7 +615,6 @@
         "Acknowledge": "Reconeix",
         "Active application certificates: {n}": "Certificats d'aplicació actius: {n}",
         "Active user vault certificates: {n}": "Certificats de caixa forta d'usuari actius: {n}",
-        "Add {count} secrets to a team folder": "Afegeix {count} secrets a una carpeta d'equip",
         "Add attachment": "Afegeix un adjunt",
         "Add member": "Afegeix un membre",
         "Add passkey": "Afegeix una clau d'accés",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "TTL de concessió per defecte (segons)",
         "Default maximum credential age (days, 0 = off)": "Antiguitat màxima de credencial per defecte (dies, 0 = desactivat)",
         "Delete": "Suprimeix",
-        "Delete {count} secrets": "Suprimeix {count} secrets",
         "Delete attachment": "Suprimeix l'adjunt",
         "Deleting secrets": "S'estan suprimint els secrets",
         "Designate": "Designa",
@@ -769,7 +764,6 @@
         "Member type": "Tipus de membre",
         "Members": "Membres",
         "Minimum strength score for manual values (0–4)": "Puntuació de fortalesa mínima per a valors manuals (0–4)",
-        "Move {count} secrets": "Mou {count} secrets",
         "Moving secrets": "S'estan movent els secrets",
         "My ephemeral sends": "Els meus enviaments efímers",
         "never": "mai",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Envia credencials (exportació)",
         "Sending requires re-entering your master password, even while unlocked.": "Enviar exigeix tornar a introduir la contrasenya mestra, fins i tot amb la caixa forta desbloquejada.",
         "Set expiry": "Estableix la caducitat",
-        "Share {count} secrets": "Comparteix {count} secrets",
         "Share hygiene": "Higiene de les comparticions",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Compartiu la carpeta \"{name}\" i tots els secrets que conté amb el vostre equip. Els membres reben les seves pròpies còpies xifrades: cap text pla no arriba mai al servidor.",
         "Share this folder": "Comparteix aquesta carpeta",
@@ -949,7 +942,6 @@
         "Wait period": "Període d'espera",
         "Waiting for the sealed transfer…": "S'està esperant la transferència segellada…",
         "Write": "Escriptura",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi.",
         "yes": "sí",
         "Your emergency contacts": "Els vostres contactes d'emergència",
         "Your master password": "La vostra contrasenya mestra",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Desarxiva",
         "Could not archive the secret": "No s'ha pogut arxivar el secret",
         "Could not unarchive the secret": "No s'ha pogut desarxivar el secret",
-        "Archive {count} secrets": "Arxiva {count} secrets",
-        "Unarchive {count} secrets": "Desarxiva {count} secrets",
-        "Restore {count} secrets": "Restaura {count} secrets",
-        "Delete {count} secrets for good": "Suprimeix definitivament {count} secrets",
         "Done for {ok} of {total} secrets": "Fet per a {ok} de {total} secrets",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Els secrets arxivats surten de la llista de la caixa forta, de la cerca, de l'emplenament automàtic i de l'informe de salut. Mantenen les comparticions. Els trobareu a Arxiu.",
         "These secrets come back to the vault list, search and autofill.": "Aquests secrets tornen a la llista de la caixa forta, a la cerca i a l'emplenament automàtic.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Límits per als adjunts xifrats (aplicats al servidor sobre els bytes xifrats desats), conservació de l'historial de versions i quant de temps es queden a la paperera els secrets suprimits.",
         "Days a deleted secret stays in the trash (1 to 365)": "Dies que un secret suprimit es queda a la paperera (d'1 a 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Això mou el secret a la paperera i acaba ara les seves comparticions. El podeu restaurar de la paperera fins que s'acabi el període de conservació: 30 dies, llevat que l'administrador l'hagi canviat.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Això mou {count} secrets a la paperera i acaba ara les seves comparticions. Els podeu restaurar de la paperera fins que s'acabi el període de conservació.",
         "Remove {name} from favourites": "Treu {name} dels preferits",
         "Add {name} to favourites": "Afegeix {name} als preferits",
         "Could not change the favourite": "No s'ha pogut canviar el preferit",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtra per etiqueta",
         "All tags": "Totes les etiquetes",
         "Last used": "Darrer ús",
-        "Tags for {count} secrets": "Etiquetes per a {count} secrets",
         "Tag": "Etiqueta",
         "Remove tag": "Treu l'etiqueta",
         "Add tag": "Afegeix una etiqueta",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "Un soci ha renovat el seu certificat arrel",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s ha renovat el seu certificat arrel de Keepiq, i la seva arrel anterior ha signat la nova. Accepteu el certificat renovat a la configuració de socis en un termini de %2$d dia(es).",
         "Renewed partner certificate not accepted yet": "Certificat de soci renovat encara no acceptat",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "El certificat renovat de %1$s es pot acceptar durant %2$d dia(es) més. Després, només es podrà tornar a fixar a mà, després de comparar-ne l'empremta amb l’administrador del soci."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "El certificat renovat de %1$s es pot acceptar durant %2$d dia(es) més. Després, només es podrà tornar a fixar a mà, després de comparar-ne l'empremta amb l’administrador del soci.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Etiquetes per a {count} secrets",
+            "Etiquetes per a {count} secrets"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Afegeix {count} secrets a una carpeta d'equip",
+            "Afegeix {count} secrets a una carpeta d'equip"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Arxiva {count} secrets",
+            "Arxiva {count} secrets"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Desarxiva {count} secrets",
+            "Desarxiva {count} secrets"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Restaura {count} secrets",
+            "Restaura {count} secrets"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Suprimeix definitivament {count} secrets",
+            "Suprimeix definitivament {count} secrets"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Comparteix {count} secrets",
+            "Comparteix {count} secrets"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Mou {count} secrets",
+            "Mou {count} secrets"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Això mou {count} secrets a la paperera i acaba ara les seves comparticions. Els podeu restaurar de la paperera fins que s'acabi el període de conservació.",
+            "Això mou {count} secrets a la paperera i acaba ara les seves comparticions. Els podeu restaurar de la paperera fins que s'acabi el període de conservació."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Suprimeix {count} secrets",
+            "Suprimeix {count} secrets"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} files analitzades. Reviseu l'assignació de camps abans d'importar.",
+            "{count} files analitzades. Reviseu l'assignació de camps abans d'importar."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "S'han rebutjat {count} files i es llistaran al resum.",
+            "S'han rebutjat {count} files i es llistaran al resum."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} files coincideixen amb un secret existent.",
+            "{count} files coincideixen amb un secret existent."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi.",
+            "Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi."
+        ]
     },
     "plurals": null
 }

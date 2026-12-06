@@ -45,11 +45,8 @@
         "Backup passphrase": "Prístupová fráza k zálohe",
         "Choose a file to import": "Vyberte súbor na import",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Súbory KDBX nie sú podporované. V programe KeePass vyberte Súbor → Exportovať → KeePass XML (2.x) a naimportujte výsledný súbor XML.",
-        "{count} rows parsed. Review the field mapping before importing.": "Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} riadkov bolo odmietnutých a budú uvedené v súhrne.",
         "Import everything under one new folder": "Importovať všetko do jednej novej zložky",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Zdrojové zložky sa vytvoria pod vaším trezorom so zachovaním hierarchie. Existujúce zložky s rovnakým názvom sa použijú znova.",
-        "{count} rows match an existing secret.": "{count} riadkov sa zhoduje s existujúcim tajomstvom.",
         "Skip all": "Preskočiť všetky",
         "Import all as copies": "Importovať všetky ako kópie",
         "Resolution": "Riešenie",
@@ -618,7 +615,6 @@
         "Acknowledge": "Potvrdiť",
         "Active application certificates: {n}": "Aktívne certifikáty aplikácií: {n}",
         "Active user vault certificates: {n}": "Aktívne certifikáty používateľských trezorov: {n}",
-        "Add {count} secrets to a team folder": "Pridať {count} tajomstiev do tímovej zložky",
         "Add attachment": "Pridať prílohu",
         "Add member": "Pridať člena",
         "Add passkey": "Pridať prístupový kľúč",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Predvolená doba platnosti oprávnenia (sekundy)",
         "Default maximum credential age (days, 0 = off)": "Predvolený maximálny vek prihlasovacích údajov (dni, 0 = vypnuté)",
         "Delete": "Odstrániť",
-        "Delete {count} secrets": "Odstrániť {count} tajomstiev",
         "Delete attachment": "Odstrániť prílohu",
         "Deleting secrets": "Odstraňujú sa tajomstvá",
         "Designate": "Určiť",
@@ -769,7 +764,6 @@
         "Member type": "Typ člena",
         "Members": "Členovia",
         "Minimum strength score for manual values (0–4)": "Minimálne skóre sily pre ručne zadané hodnoty (0–4)",
-        "Move {count} secrets": "Presunúť {count} tajomstiev",
         "Moving secrets": "Presúvajú sa tajomstvá",
         "My ephemeral sends": "Moje dočasné zásielky",
         "never": "nikdy",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Odoslať prihlasovacie údaje (export)",
         "Sending requires re-entering your master password, even while unlocked.": "Odoslanie vyžaduje opätovné zadanie hlavného hesla, aj keď je trezor odomknutý.",
         "Set expiry": "Nastaviť expiráciu",
-        "Share {count} secrets": "Zdieľať {count} tajomstiev",
         "Share hygiene": "Hygiena zdieľaní",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Nazdieľajte zložku „{name}“ a každé tajomstvo v nej svojmu tímu. Členovia dostanú vlastné zašifrované kópie — na server sa nikdy nedostane žiadny otvorený text.",
         "Share this folder": "Nazdieľať túto zložku",
@@ -949,7 +942,6 @@
         "Wait period": "Doba čakania",
         "Waiting for the sealed transfer…": "Čaká sa na zapečatený prenos…",
         "Write": "Zápis",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.",
         "yes": "áno",
         "Your emergency contacts": "Vaše kontakty pre naliehavé prípady",
         "Your master password": "Vaše hlavné heslo",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Vrátiť z archívu",
         "Could not archive the secret": "Tajomstvo sa nepodarilo archivovať",
         "Could not unarchive the secret": "Tajomstvo sa nepodarilo vrátiť z archívu",
-        "Archive {count} secrets": "Archivovať tajomstvá: {count}",
-        "Unarchive {count} secrets": "Vrátiť z archívu tajomstvá: {count}",
-        "Restore {count} secrets": "Obnoviť tajomstvá: {count}",
-        "Delete {count} secrets for good": "Natrvalo odstrániť tajomstvá: {count}",
         "Done for {ok} of {total} secrets": "Hotovo pre {ok} z {total} tajomstiev",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Archivované tajomstvá zmiznú zo zoznamu trezoru, z vyhľadávania, automatického vypĺňania a správy o stave. Zostanú zdieľané. Nájdete ich v Archíve.",
         "These secrets come back to the vault list, search and autofill.": "Tieto tajomstvá sa vrátia do zoznamu trezoru, do vyhľadávania a automatického vypĺňania.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Limity pre šifrované prílohy (vynucované na serveri v uložených šifrovaných bajtoch), uchovávanie histórie verzií a ako dlho zostávajú odstránené tajomstvá v koši.",
         "Days a deleted secret stays in the trash (1 to 365)": "Počet dní, počas ktorých odstránené tajomstvo zostáva v koši (1 až 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Týmto sa tajomstvo presunie do koša a jeho zdieľania hneď skončia. Z koša ho môžete obnoviť do konca doby uchovávania: 30 dní, ak to správca nezmenil.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Týmto sa tajomstvá presunú do koša ({count}) a ich zdieľania hneď skončia. Z koša ich môžete obnoviť do konca doby uchovávania.",
         "Remove {name} from favourites": "Odobrať {name} z obľúbených",
         "Add {name} to favourites": "Pridať {name} do obľúbených",
         "Could not change the favourite": "Obľúbenú položku nemožno zmeniť",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtrovať podľa štítka",
         "All tags": "Všetky štítky",
         "Last used": "Naposledy použité",
-        "Tags for {count} secrets": "Štítky pre {count} tajomstiev",
         "Tag": "Štítok",
         "Remove tag": "Odobrať štítok",
         "Add tag": "Pridať štítok",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Partner obnovil svoj koreňový certifikát",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s obnovil svoj koreňový certifikát Keepiq a jeho predchádzajúci koreň podpísal nový. Prijmite obnovený certifikát v nastaveniach partnerov do %2$d dní.",
         "Renewed partner certificate not accepted yet": "Obnovený certifikát partnera ešte nebol prijatý",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Obnovený certifikát %1$s možno prijať ešte %2$d dní. Potom ho možno znova pripnúť iba ručne, po porovnaní jeho odtlačku so správcom partnera."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Obnovený certifikát %1$s možno prijať ešte %2$d dní. Potom ho možno znova pripnúť iba ručne, po porovnaní jeho odtlačku so správcom partnera.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Štítky pre {count} tajomstiev",
+            "Štítky pre {count} tajomstiev",
+            "Štítky pre {count} tajomstiev"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Pridať {count} tajomstiev do tímovej zložky",
+            "Pridať {count} tajomstiev do tímovej zložky",
+            "Pridať {count} tajomstiev do tímovej zložky"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Archivovať tajomstvá: {count}",
+            "Archivovať tajomstvá: {count}",
+            "Archivovať tajomstvá: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Vrátiť z archívu tajomstvá: {count}",
+            "Vrátiť z archívu tajomstvá: {count}",
+            "Vrátiť z archívu tajomstvá: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Obnoviť tajomstvá: {count}",
+            "Obnoviť tajomstvá: {count}",
+            "Obnoviť tajomstvá: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Natrvalo odstrániť tajomstvá: {count}",
+            "Natrvalo odstrániť tajomstvá: {count}",
+            "Natrvalo odstrániť tajomstvá: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Zdieľať {count} tajomstiev",
+            "Zdieľať {count} tajomstiev",
+            "Zdieľať {count} tajomstiev"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Presunúť {count} tajomstiev",
+            "Presunúť {count} tajomstiev",
+            "Presunúť {count} tajomstiev"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Týmto sa tajomstvá presunú do koša ({count}) a ich zdieľania hneď skončia. Z koša ich môžete obnoviť do konca doby uchovávania.",
+            "Týmto sa tajomstvá presunú do koša ({count}) a ich zdieľania hneď skončia. Z koša ich môžete obnoviť do konca doby uchovávania.",
+            "Týmto sa tajomstvá presunú do koša ({count}) a ich zdieľania hneď skončia. Z koša ich môžete obnoviť do konca doby uchovávania."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Odstrániť {count} tajomstiev",
+            "Odstrániť {count} tajomstiev",
+            "Odstrániť {count} tajomstiev"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí.",
+            "Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí.",
+            "Spracovaných {count} riadkov. Pred importom skontrolujte priradenie polí."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} riadkov bolo odmietnutých a budú uvedené v súhrne.",
+            "{count} riadkov bolo odmietnutých a budú uvedené v súhrne.",
+            "{count} riadkov bolo odmietnutých a budú uvedené v súhrne."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} riadkov sa zhoduje s existujúcim tajomstvom.",
+            "{count} riadkov sa zhoduje s existujúcim tajomstvom.",
+            "{count} riadkov sa zhoduje s existujúcim tajomstvom."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.",
+            "Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.",
+            "Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí."
+        ]
     },
     "plurals": null
 }

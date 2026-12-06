@@ -26,6 +26,8 @@ import { useSessionStore } from '../../src/store/modules/session.js'
 vi.hoisted(() => {
 	globalThis.t = (app, s, vars = {}) =>
 		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))
+	globalThis.n = (app, one, other, count, vars = {}) =>
+		globalThis.t(app, count === 1 ? one : other, vars)
 })
 
 const { default: ImportWizardDialog } =

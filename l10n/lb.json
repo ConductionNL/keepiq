@@ -45,11 +45,8 @@
         "Backup passphrase": "Backup-Passphrase",
         "Choose a file to import": "Wielt e Fichier fir z'importéieren",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "KDBX-Fichieren gi net ënnerstëtzt. A KeePass wielt Dir Fichier → Exportéieren → KeePass XML (2.x) an importéiert dee resultéierende XML-Fichier.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} Reie gelies. Iwwerpréift d'Feldzouuerdnung ier Dir importéiert.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} Reie goufe refuséiert a ginn am Resumé opgelëscht.",
         "Import everything under one new folder": "Alles ënner engem neien Dossier importéieren",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "D'Quelldossiere ginn ënner Ärem Tresor ugeluecht a behalen hir Hierarchie. Bestehend Dossiere mat deemselwechten Numm gi weiderbenotzt.",
-        "{count} rows match an existing secret.": "{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen.",
         "Skip all": "Alles iwwersprangen",
         "Import all as copies": "Alles als Kopien importéieren",
         "Resolution": "Léisung",
@@ -618,7 +615,6 @@
         "Acknowledge": "Zur Kenntnis huelen",
         "Active application certificates: {n}": "Aktiv Applikatiounszertifikater: {n}",
         "Active user vault certificates: {n}": "Aktiv Benotzertresor-Zertifikater: {n}",
-        "Add {count} secrets to a team folder": "{count} Geheimnisser an en Equipendossier setzen",
         "Add attachment": "Unhang dobäisetzen",
         "Add member": "Member dobäisetzen",
         "Add passkey": "Passkey dobäisetzen",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Standard-Lease-TTL (Sekonnen)",
         "Default maximum credential age (days, 0 = off)": "Standard-Maximalalter vun den Zougangsdaten (Deeg, 0 = aus)",
         "Delete": "Läschen",
-        "Delete {count} secrets": "{count} Geheimnisser läschen",
         "Delete attachment": "Unhang läschen",
         "Deleting secrets": "Geheimnisser gi geläscht",
         "Designate": "Bestëmmen",
@@ -769,7 +764,6 @@
         "Member type": "Membertyp",
         "Members": "Memberen",
         "Minimum strength score for manual values (0–4)": "Mindeststäerktescore fir manuell Wäerter (0–4)",
-        "Move {count} secrets": "{count} Geheimnisser réckelen",
         "Moving secrets": "Geheimnisser gi gerréckelt",
         "My ephemeral sends": "Meng flüchteg Sends",
         "never": "ni",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Zougangsdate schécken (Export)",
         "Sending requires re-entering your master password, even while unlocked.": "D'Schécke verlaangt, datt Dir Äert Masterpasswuert nach eemol aginn, och wann den Tresor opgespaart ass.",
         "Set expiry": "Ofleef setzen",
-        "Share {count} secrets": "{count} Geheimnisser deelen",
         "Share hygiene": "Deelungshygiène",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Deelt den Dossier \"{name}\" an all Geheimnis dran mat Ärer Equipe. D'Memberen kréien hir eege verschlësselt Kopien — kee Kloertext kënnt jeemools bei de Server.",
         "Share this folder": "Dësen Dossier deelen",
@@ -949,7 +942,6 @@
         "Wait period": "Waardezäit",
         "Waiting for the sealed transfer…": "Gëtt op de versigelten Transfert gewaart…",
         "Write": "Schreiwen",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt.",
         "yes": "jo",
         "Your emergency contacts": "Är Noutfallkontakter",
         "Your master password": "Äert Masterpasswuert",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Aus dem Archiv huelen",
         "Could not archive the secret": "D'Geheimnis konnt net archivéiert ginn",
         "Could not unarchive the secret": "D'Geheimnis konnt net aus dem Archiv geholl ginn",
-        "Archive {count} secrets": "Geheimnisser archivéieren: {count}",
-        "Unarchive {count} secrets": "Geheimnisser aus dem Archiv huelen: {count}",
-        "Restore {count} secrets": "Geheimnisser erëmstellen: {count}",
-        "Delete {count} secrets for good": "Geheimnisser definitiv läschen: {count}",
         "Done for {ok} of {total} secrets": "Fäerdeg fir {ok} vun {total} Geheimnisser",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Archivéiert Geheimnisser verschwannen aus der Tresorlëscht, der Sich, dem automateschen Ausfëllen an dem Gesondheetsrapport. Si behalen hir Deelungen. Du fënns se ënner Archiv.",
         "These secrets come back to the vault list, search and autofill.": "Dës Geheimnisser kommen zréck an d'Tresorlëscht, d'Sich an d'automatescht Ausfëllen.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Grenze fir verschlësselt Unhäng (um Server op de gespäicherte verschlësselte Bytes duerchgesat), Oprechterhalung vun der Versiounsgeschicht a wéi laang geläscht Geheimnisser am Pabeierkuerf bleiwen.",
         "Days a deleted secret stays in the trash (1 to 365)": "Deeg, déi e geläscht Geheimnis am Pabeierkuerf bleift (1 bis 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Dëst réckelt d'Geheimnis an de Pabeierkuerf an hält seng Deelunge elo op. Du kanns et aus dem Pabeierkuerf erëmstellen, bis d'Oprechterhalungszäit eriwwer ass: 30 Deeg, ausser däin Administrateur huet dat geännert.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Dëst réckelt Geheimnisser an de Pabeierkuerf ({count}) an hält hir Deelunge elo op. Du kanns se aus dem Pabeierkuerf erëmstellen, bis d'Oprechterhalungszäit eriwwer ass.",
         "Remove {name} from favourites": "{name} aus de Favoritten ewechhuelen",
         "Add {name} to favourites": "{name} bei d'Favoritten derbäisetzen",
         "Could not change the favourite": "De Favorit konnt net geännert ginn",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "No Tag filteren",
         "All tags": "All Tags",
         "Last used": "Fir d'lescht benotzt",
-        "Tags for {count} secrets": "Tags fir {count} Geheimnisser",
         "Tag": "Tag",
         "Remove tag": "Tag ewechhuelen",
         "Add tag": "Tag derbäisetzen",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "E Partner huet säi Root-Zertifikat erneiert",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s huet säi Keepiq-Root-Zertifikat erneiert, a säi viregt Root huet dat neit ënnerschriwwen. Akzeptéiert dat erneiert Zertifikat an de Partner-Astellungen bannent %2$d Dag/Deeg.",
         "Renewed partner certificate not accepted yet": "Erneiert Partnerzertifikat nach net akzeptéiert",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Dat erneiert Zertifikat vun %1$s kann nach %2$d Dag/Deeg akzeptéiert ginn. Duerno kann et nëmme nach mat der Hand nees fixéiert ginn, nodeems säi Fangerofdrock mam Administrateur vum Partner verglach gouf."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Dat erneiert Zertifikat vun %1$s kann nach %2$d Dag/Deeg akzeptéiert ginn. Duerno kann et nëmme nach mat der Hand nees fixéiert ginn, nodeems säi Fangerofdrock mam Administrateur vum Partner verglach gouf.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Tags fir {count} Geheimnisser",
+            "Tags fir {count} Geheimnisser"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "{count} Geheimnisser an en Equipendossier setzen",
+            "{count} Geheimnisser an en Equipendossier setzen"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Geheimnisser archivéieren: {count}",
+            "Geheimnisser archivéieren: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Geheimnisser aus dem Archiv huelen: {count}",
+            "Geheimnisser aus dem Archiv huelen: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Geheimnisser erëmstellen: {count}",
+            "Geheimnisser erëmstellen: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Geheimnisser definitiv läschen: {count}",
+            "Geheimnisser definitiv läschen: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "{count} Geheimnisser deelen",
+            "{count} Geheimnisser deelen"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "{count} Geheimnisser réckelen",
+            "{count} Geheimnisser réckelen"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Dëst réckelt Geheimnisser an de Pabeierkuerf ({count}) an hält hir Deelunge elo op. Du kanns se aus dem Pabeierkuerf erëmstellen, bis d'Oprechterhalungszäit eriwwer ass.",
+            "Dëst réckelt Geheimnisser an de Pabeierkuerf ({count}) an hält hir Deelunge elo op. Du kanns se aus dem Pabeierkuerf erëmstellen, bis d'Oprechterhalungszäit eriwwer ass."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "{count} Geheimnisser läschen",
+            "{count} Geheimnisser läschen"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} Reie gelies. Iwwerpréift d'Feldzouuerdnung ier Dir importéiert.",
+            "{count} Reie gelies. Iwwerpréift d'Feldzouuerdnung ier Dir importéiert."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} Reie goufe refuséiert a ginn am Resumé opgelëscht.",
+            "{count} Reie goufe refuséiert a ginn am Resumé opgelëscht."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen.",
+            "{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt.",
+            "Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt."
+        ]
     },
     "plurals": null
 }

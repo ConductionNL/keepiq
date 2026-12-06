@@ -45,11 +45,8 @@
         "Backup passphrase": "Passordfrase for sikkerhetskopien",
         "Choose a file to import": "Velg en fil som skal importeres",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "KDBX-filer støttes ikke. Velg Fil → Eksporter → KeePass XML (2.x) i KeePass, og importer den resulterende XML-filen i stedet.",
-        "{count} rows parsed. Review the field mapping before importing.": "{count} rader tolket. Kontroller feltkoblingen før du importerer.",
-        "{count} rows were rejected and will be listed in the summary.": "{count} rader ble avvist og vil bli listet opp i sammendraget.",
         "Import everything under one new folder": "Importer alt til én ny mappe",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Kildemapper opprettes under hvelvet ditt med hierarkiet bevart. Eksisterende mapper med samme navn gjenbrukes.",
-        "{count} rows match an existing secret.": "{count} rader samsvarer med en eksisterende hemmelighet.",
         "Skip all": "Hopp over alle",
         "Import all as copies": "Importer alle som kopier",
         "Resolution": "Løsning",
@@ -618,7 +615,6 @@
         "Acknowledge": "Bekreft",
         "Active application certificates: {n}": "Aktive programsertifikater: {n}",
         "Active user vault certificates: {n}": "Aktive sertifikater for brukerhvelv: {n}",
-        "Add {count} secrets to a team folder": "Legg {count} hemmeligheter til i en teammappe",
         "Add attachment": "Legg til et vedlegg",
         "Add member": "Legg til et medlem",
         "Add passkey": "Legg til en tilgangsnøkkel",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Standard levetid for tildelinger (sekunder)",
         "Default maximum credential age (days, 0 = off)": "Standard maksimalalder for legitimasjon (dager, 0 = av)",
         "Delete": "Slett",
-        "Delete {count} secrets": "Slett {count} hemmeligheter",
         "Delete attachment": "Slett vedlegget",
         "Deleting secrets": "Sletter hemmeligheter",
         "Designate": "Utpek",
@@ -769,7 +764,6 @@
         "Member type": "Medlemstype",
         "Members": "Medlemmer",
         "Minimum strength score for manual values (0–4)": "Minste styrkepoengsum for manuelle verdier (0–4)",
-        "Move {count} secrets": "Flytt {count} hemmeligheter",
         "Moving secrets": "Flytter hemmeligheter",
         "My ephemeral sends": "Mine midlertidige sendinger",
         "never": "aldri",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Send legitimasjon (eksport)",
         "Sending requires re-entering your master password, even while unlocked.": "Sending krever at du skriver inn hovedpassordet ditt på nytt, også når hvelvet er låst opp.",
         "Set expiry": "Angi utløp",
-        "Share {count} secrets": "Del {count} hemmeligheter",
         "Share hygiene": "Delingshygiene",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Del mappen \"{name}\" og hver hemmelighet i den med teamet ditt. Medlemmene får sine egne krypterte kopier — ingen klartekst når noen gang serveren.",
         "Share this folder": "Del denne mappen",
@@ -949,7 +942,6 @@
         "Wait period": "Ventetid",
         "Waiting for the sealed transfer…": "Venter på den forseglede overføringen…",
         "Write": "Skriving",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Feil passord — {count} forsøk igjen før meldingen ødelegges.",
         "yes": "ja",
         "Your emergency contacts": "Nødkontaktene dine",
         "Your master password": "Hovedpassordet ditt",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Hent ut av arkivet",
         "Could not archive the secret": "Kunne ikke arkivere hemmeligheten",
         "Could not unarchive the secret": "Kunne ikke hente hemmeligheten ut av arkivet",
-        "Archive {count} secrets": "Arkiver {count} hemmeligheter",
-        "Unarchive {count} secrets": "Hent {count} hemmeligheter ut av arkivet",
-        "Restore {count} secrets": "Gjenopprett {count} hemmeligheter",
-        "Delete {count} secrets for good": "Slett {count} hemmeligheter for godt",
         "Done for {ok} of {total} secrets": "Ferdig for {ok} av {total} hemmeligheter",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Arkiverte hemmeligheter forsvinner fra hvelvlisten, søket, autoutfyllingen og helserapporten. De beholder delingene sine. Du finner dem under Arkiv.",
         "These secrets come back to the vault list, search and autofill.": "Disse hemmelighetene kommer tilbake i hvelvlisten, søket og autoutfyllingen.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Grenser for krypterte vedlegg (håndheves på serveren i lagrede krypterte byte), oppbevaring av versjonshistorikk og hvor lenge slettede hemmeligheter blir liggende i papirkurven.",
         "Days a deleted secret stays in the trash (1 to 365)": "Dager en slettet hemmelighet blir liggende i papirkurven (1 til 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Dette flytter hemmeligheten til papirkurven og avslutter delingene nå. Du kan gjenopprette den fra papirkurven til oppbevaringstiden er ute: 30 dager, med mindre administratoren har endret det.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Dette flytter {count} hemmeligheter til papirkurven og avslutter delingene nå. Du kan gjenopprette dem fra papirkurven til oppbevaringstiden er ute.",
         "Remove {name} from favourites": "Fjern {name} fra favoritter",
         "Add {name} to favourites": "Legg {name} til i favoritter",
         "Could not change the favourite": "Kunne ikke endre favoritten",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtrer etter etikett",
         "All tags": "Alle etiketter",
         "Last used": "Sist brukt",
-        "Tags for {count} secrets": "Etiketter for {count} hemmeligheter",
         "Tag": "Etikett",
         "Remove tag": "Fjern etikett",
         "Add tag": "Legg til etikett",
@@ -2090,7 +2076,63 @@
         "A partner renewed its root certificate": "En partner har fornyet rotsertifikatet sitt",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s har fornyet Keepiq-rotsertifikatet sitt, og den forrige roten har signert den nye. Godta det fornyede sertifikatet i partnerinnstillingene innen %2$d dag(er).",
         "Renewed partner certificate not accepted yet": "Fornyet partnersertifikat er ikke godtatt ennå",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Det fornyede sertifikatet til %1$s kan godtas i %2$d dag(er) til. Etter det kan det bare festes på nytt manuelt, etter at fingeravtrykket er sammenlignet med partnerens administrator."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Det fornyede sertifikatet til %1$s kan godtas i %2$d dag(er) til. Etter det kan det bare festes på nytt manuelt, etter at fingeravtrykket er sammenlignet med partnerens administrator.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Etiketter for {count} hemmeligheter",
+            "Etiketter for {count} hemmeligheter"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Legg {count} hemmeligheter til i en teammappe",
+            "Legg {count} hemmeligheter til i en teammappe"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Arkiver {count} hemmeligheter",
+            "Arkiver {count} hemmeligheter"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Hent {count} hemmeligheter ut av arkivet",
+            "Hent {count} hemmeligheter ut av arkivet"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Gjenopprett {count} hemmeligheter",
+            "Gjenopprett {count} hemmeligheter"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Slett {count} hemmeligheter for godt",
+            "Slett {count} hemmeligheter for godt"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Del {count} hemmeligheter",
+            "Del {count} hemmeligheter"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Flytt {count} hemmeligheter",
+            "Flytt {count} hemmeligheter"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Dette flytter {count} hemmeligheter til papirkurven og avslutter delingene nå. Du kan gjenopprette dem fra papirkurven til oppbevaringstiden er ute.",
+            "Dette flytter {count} hemmeligheter til papirkurven og avslutter delingene nå. Du kan gjenopprette dem fra papirkurven til oppbevaringstiden er ute."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Slett {count} hemmeligheter",
+            "Slett {count} hemmeligheter"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "{count} rader tolket. Kontroller feltkoblingen før du importerer.",
+            "{count} rader tolket. Kontroller feltkoblingen før du importerer."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "{count} rader ble avvist og vil bli listet opp i sammendraget.",
+            "{count} rader ble avvist og vil bli listet opp i sammendraget."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} rader samsvarer med en eksisterende hemmelighet.",
+            "{count} rader samsvarer med en eksisterende hemmelighet."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Feil passord — {count} forsøk igjen før meldingen ødelegges.",
+            "Feil passord — {count} forsøk igjen før meldingen ødelegges."
+        ]
     },
     "plurals": null
 }

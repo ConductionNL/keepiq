@@ -45,11 +45,8 @@
         "Backup passphrase": "Парольна фраза резервної копії",
         "Choose a file to import": "Виберіть файл для імпорту",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "Файли KDBX не підтримуються. У KeePass виберіть Файл → Експорт → KeePass XML (2.x) та імпортуйте отриманий файл XML.",
-        "{count} rows parsed. Review the field mapping before importing.": "Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом.",
-        "{count} rows were rejected and will be listed in the summary.": "Відхилено рядків: {count}; вони будуть наведені у зведенні.",
         "Import everything under one new folder": "Імпортувати все до однієї нової теки",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Теки джерела створюються у вашому сховищі зі збереженням їхньої ієрархії. Наявні теки з такою самою назвою використовуються повторно.",
-        "{count} rows match an existing secret.": "Рядків, що відповідають наявному секрету: {count}.",
         "Skip all": "Пропустити всі",
         "Import all as copies": "Імпортувати всі як копії",
         "Resolution": "Розв'язання",
@@ -618,7 +615,6 @@
         "Acknowledge": "Підтвердити",
         "Active application certificates: {n}": "Активних сертифікатів застосунків: {n}",
         "Active user vault certificates: {n}": "Активних сертифікатів сховищ користувачів: {n}",
-        "Add {count} secrets to a team folder": "Додати {count} секретів до командної теки",
         "Add attachment": "Додати долучення",
         "Add member": "Додати учасника",
         "Add passkey": "Додати ключ доступу",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Типовий термін оренди (секунди)",
         "Default maximum credential age (days, 0 = off)": "Типовий максимальний вік реєстраційних даних (дні, 0 = вимкнено)",
         "Delete": "Вилучити",
-        "Delete {count} secrets": "Вилучити {count} секретів",
         "Delete attachment": "Вилучити долучення",
         "Deleting secrets": "Вилучення секретів",
         "Designate": "Призначити",
@@ -769,7 +764,6 @@
         "Member type": "Тип учасника",
         "Members": "Учасники",
         "Minimum strength score for manual values (0–4)": "Мінімальна оцінка надійності для значень, введених вручну (0–4)",
-        "Move {count} secrets": "Перемістити {count} секретів",
         "Moving secrets": "Переміщення секретів",
         "My ephemeral sends": "Мої тимчасові відправлення",
         "never": "ніколи",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Надіслати реєстраційні дані (експорт)",
         "Sending requires re-entering your master password, even while unlocked.": "Надсилання потребує повторного введення головного пароля, навіть коли сховище розблоковане.",
         "Set expiry": "Задати термін дії",
-        "Share {count} secrets": "Надати доступ до {count} секретів",
         "Share hygiene": "Гігієна спільних доступів",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Надайте своїй команді доступ до теки «{name}» і кожного секрету в ній. Учасники отримують власні зашифровані копії — відкритий текст ніколи не потрапляє на сервер.",
         "Share this folder": "Надати доступ до цієї теки",
@@ -949,7 +942,6 @@
         "Wait period": "Період очікування",
         "Waiting for the sealed transfer…": "Очікування запечатаного передавання…",
         "Write": "Запис",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.",
         "yes": "так",
         "Your emergency contacts": "Ваші контакти для надзвичайних випадків",
         "Your master password": "Ваш головний пароль",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Вилучити з архіву",
         "Could not archive the secret": "Не вдалося архівувати секрет",
         "Could not unarchive the secret": "Не вдалося вилучити секрет з архіву",
-        "Archive {count} secrets": "Архівувати секрети: {count}",
-        "Unarchive {count} secrets": "Вилучити з архіву секрети: {count}",
-        "Restore {count} secrets": "Відновити секрети: {count}",
-        "Delete {count} secrets for good": "Видалити назавжди секрети: {count}",
         "Done for {ok} of {total} secrets": "Готово для {ok} з {total} секретів",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Архівовані секрети зникають зі списку сховища, пошуку, автозаповнення та звіту про стан. Спільний доступ до них зберігається. Їх можна знайти в Архіві.",
         "These secrets come back to the vault list, search and autofill.": "Ці секрети повертаються до списку сховища, пошуку та автозаповнення.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Обмеження для зашифрованих вкладень (застосовуються на сервері до збережених зашифрованих байтів), зберігання історії версій і скільки часу видалені секрети залишаються в кошику.",
         "Days a deleted secret stays in the trash (1 to 365)": "Скільки днів видалений секрет залишається в кошику (від 1 до 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Секрет буде переміщено до кошика, а спільний доступ до нього одразу припиниться. Його можна відновити з кошика до кінця строку зберігання: 30 днів, якщо адміністратор не змінив цей строк.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Секрети буде переміщено до кошика ({count}), а спільний доступ до них одразу припиниться. Їх можна відновити з кошика до кінця строку зберігання.",
         "Remove {name} from favourites": "Прибрати {name} з обраного",
         "Add {name} to favourites": "Додати {name} до обраного",
         "Could not change the favourite": "Не вдалося змінити обране",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Фільтр за міткою",
         "All tags": "Усі мітки",
         "Last used": "Останнє використання",
-        "Tags for {count} secrets": "Мітки для {count} секретів",
         "Tag": "Мітка",
         "Remove tag": "Прибрати мітку",
         "Add tag": "Додати мітку",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Партнер оновив свій кореневий сертифікат",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s оновив свій кореневий сертифікат Keepiq, а його попередній корінь підписав новий. Прийміть оновлений сертифікат у налаштуваннях партнерів протягом %2$d дн.",
         "Renewed partner certificate not accepted yet": "Оновлений сертифікат партнера ще не прийнято",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Оновлений сертифікат %1$s можна прийняти ще протягом %2$d дн. Після цього його можна буде закріпити знову лише вручну, звіривши його відбиток з адміністратором партнера."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Оновлений сертифікат %1$s можна прийняти ще протягом %2$d дн. Після цього його можна буде закріпити знову лише вручну, звіривши його відбиток з адміністратором партнера.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Мітки для {count} секретів",
+            "Мітки для {count} секретів",
+            "Мітки для {count} секретів"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Додати {count} секретів до командної теки",
+            "Додати {count} секретів до командної теки",
+            "Додати {count} секретів до командної теки"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Архівувати секрети: {count}",
+            "Архівувати секрети: {count}",
+            "Архівувати секрети: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Вилучити з архіву секрети: {count}",
+            "Вилучити з архіву секрети: {count}",
+            "Вилучити з архіву секрети: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Відновити секрети: {count}",
+            "Відновити секрети: {count}",
+            "Відновити секрети: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Видалити назавжди секрети: {count}",
+            "Видалити назавжди секрети: {count}",
+            "Видалити назавжди секрети: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Надати доступ до {count} секретів",
+            "Надати доступ до {count} секретів",
+            "Надати доступ до {count} секретів"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Перемістити {count} секретів",
+            "Перемістити {count} секретів",
+            "Перемістити {count} секретів"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Секрети буде переміщено до кошика ({count}), а спільний доступ до них одразу припиниться. Їх можна відновити з кошика до кінця строку зберігання.",
+            "Секрети буде переміщено до кошика ({count}), а спільний доступ до них одразу припиниться. Їх можна відновити з кошика до кінця строку зберігання.",
+            "Секрети буде переміщено до кошика ({count}), а спільний доступ до них одразу припиниться. Їх можна відновити з кошика до кінця строку зберігання."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Вилучити {count} секретів",
+            "Вилучити {count} секретів",
+            "Вилучити {count} секретів"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом.",
+            "Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом.",
+            "Опрацьовано рядків: {count}. Перевірте відповідність полів перед імпортом."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "Відхилено рядків: {count}; вони будуть наведені у зведенні.",
+            "Відхилено рядків: {count}; вони будуть наведені у зведенні.",
+            "Відхилено рядків: {count}; вони будуть наведені у зведенні."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "Рядків, що відповідають наявному секрету: {count}.",
+            "Рядків, що відповідають наявному секрету: {count}.",
+            "Рядків, що відповідають наявному секрету: {count}."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.",
+            "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.",
+            "Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено."
+        ]
     },
     "plurals": null
 }

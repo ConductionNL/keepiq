@@ -45,11 +45,8 @@
         "Backup passphrase": "Atsarginės kopijos slaptafrazė",
         "Choose a file to import": "Pasirinkite importuojamą failą",
         "KDBX files are not supported. In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.": "KDBX failai nepalaikomi. Programoje KeePass pasirinkite Failas → Eksportuoti → KeePass XML (2.x) ir importuokite gautą XML failą.",
-        "{count} rows parsed. Review the field mapping before importing.": "Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą.",
-        "{count} rows were rejected and will be listed in the summary.": "Atmesta {count} eilučių; jos bus išvardytos suvestinėje.",
         "Import everything under one new folder": "Importuoti viską į vieną naują aplanką",
         "Source folders are created beneath your vault, preserving their hierarchy. Existing folders with the same name are reused.": "Pirminiai aplankai kuriami jūsų saugykloje, išsaugant jų hierarchiją. Esami tokio pat pavadinimo aplankai naudojami pakartotinai.",
-        "{count} rows match an existing secret.": "{count} eilučių atitinka esamą paslaptį.",
         "Skip all": "Praleisti visas",
         "Import all as copies": "Importuoti visas kaip kopijas",
         "Resolution": "Sprendimas",
@@ -618,7 +615,6 @@
         "Acknowledge": "Patvirtinti",
         "Active application certificates: {n}": "Aktyvūs programų sertifikatai: {n}",
         "Active user vault certificates: {n}": "Aktyvūs naudotojų saugyklos sertifikatai: {n}",
-        "Add {count} secrets to a team folder": "Įtraukti {count} paslapčių į komandos aplanką",
         "Add attachment": "Įtraukti priedą",
         "Add member": "Įtraukti narį",
         "Add passkey": "Įtraukti prieigos raktą",
@@ -684,7 +680,6 @@
         "Default lease TTL (seconds)": "Numatytoji nuomos trukmė (sekundės)",
         "Default maximum credential age (days, 0 = off)": "Numatytasis didžiausias kredencialų amžius (dienos, 0 = išjungta)",
         "Delete": "Ištrinti",
-        "Delete {count} secrets": "Ištrinti {count} paslapčių",
         "Delete attachment": "Ištrinti priedą",
         "Deleting secrets": "Trinamos paslaptys",
         "Designate": "Paskirti",
@@ -769,7 +764,6 @@
         "Member type": "Nario tipas",
         "Members": "Nariai",
         "Minimum strength score for manual values (0–4)": "Mažiausias stiprumo balas rankiniu būdu įvestoms vertėms (0–4)",
-        "Move {count} secrets": "Perkelti {count} paslapčių",
         "Moving secrets": "Perkeliamos paslaptys",
         "My ephemeral sends": "Mano laikinos siuntos",
         "never": "niekada",
@@ -872,7 +866,6 @@
         "Send credentials (export)": "Išsiųsti kredencialus (eksportas)",
         "Sending requires re-entering your master password, even while unlocked.": "Siuntimui reikia pakartotinai įvesti pagrindinį slaptažodį, net kai saugykla atrakinta.",
         "Set expiry": "Nustatyti galiojimo pabaigą",
-        "Share {count} secrets": "Bendrinti {count} paslapčių",
         "Share hygiene": "Bendrinimų higiena",
         "Share the folder \"{name}\" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.": "Bendrinkite aplanką „{name}“ ir kiekvieną jame esančią paslaptį su savo komanda. Nariai gauna savo šifruotas kopijas — paprastas tekstas niekada nepasiekia serverio.",
         "Share this folder": "Bendrinti šį aplanką",
@@ -949,7 +942,6 @@
         "Wait period": "Laukimo laikotarpis",
         "Waiting for the sealed transfer…": "Laukiama užplombuoto perdavimo…",
         "Write": "Rašymas",
-        "Wrong password — {count} attempt(s) left before the message is destroyed.": "Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.",
         "yes": "taip",
         "Your emergency contacts": "Jūsų kontaktai nenumatytiems atvejams",
         "Your master password": "Jūsų pagrindinis slaptažodis",
@@ -1262,10 +1254,6 @@
         "Unarchive": "Išimti iš archyvo",
         "Could not archive the secret": "Nepavyko suarchyvuoti paslapties",
         "Could not unarchive the secret": "Nepavyko išimti paslapties iš archyvo",
-        "Archive {count} secrets": "Suarchyvuoti paslaptis: {count}",
-        "Unarchive {count} secrets": "Išimti iš archyvo paslaptis: {count}",
-        "Restore {count} secrets": "Atkurti paslaptis: {count}",
-        "Delete {count} secrets for good": "Ištrinti visam laikui paslaptis: {count}",
         "Done for {ok} of {total} secrets": "Atlikta {ok} iš {total} paslapčių",
         "Archived secrets leave the vault list, search, autofill and the health report. They keep their shares. You find them under Archive.": "Suarchyvuotos paslaptys dingsta iš saugyklos sąrašo, paieškos, automatinio pildymo ir būklės ataskaitos. Jų bendrinimai išlieka. Jas rasite skiltyje Archyvas.",
         "These secrets come back to the vault list, search and autofill.": "Šios paslaptys grįžta į saugyklos sąrašą, paiešką ir automatinį pildymą.",
@@ -1280,7 +1268,6 @@
         "Limits for encrypted file attachments (enforced server-side in stored ciphertext bytes), version-history retention and how long deleted secrets stay in the trash.": "Šifruotų priedų ribos (taikomos serveryje saugomiems šifruotiems baitams), versijų istorijos saugojimas ir kiek laiko ištrintos paslaptys lieka šiukšlinėje.",
         "Days a deleted secret stays in the trash (1 to 365)": "Dienos, kiek ištrinta paslaptis lieka šiukšlinėje (nuo 1 iki 365)",
         "This moves the secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends, which is 30 days unless your administrator changed it.": "Tai perkelia paslaptį į šiukšlinę ir iš karto nutraukia jos bendrinimus. Ją galite atkurti iš šiukšlinės, kol baigsis saugojimo laikotarpis: 30 dienų, nebent administratorius jį pakeitė.",
-        "This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends.": "Tai perkelia paslaptis į šiukšlinę ({count}) ir iš karto nutraukia jų bendrinimus. Jas galite atkurti iš šiukšlinės, kol baigsis saugojimo laikotarpis.",
         "Remove {name} from favourites": "Pašalinti {name} iš mėgstamų",
         "Add {name} to favourites": "Pridėti {name} prie mėgstamų",
         "Could not change the favourite": "Nepavyko pakeisti mėgstamo",
@@ -1292,7 +1279,6 @@
         "Filter by tag": "Filtruoti pagal žymę",
         "All tags": "Visos žymės",
         "Last used": "Paskutinį kartą naudota",
-        "Tags for {count} secrets": "Žymės {count} paslaptims",
         "Tag": "Žymė",
         "Remove tag": "Pašalinti žymę",
         "Add tag": "Pridėti žymę",
@@ -2117,7 +2103,77 @@
         "A partner renewed its root certificate": "Partneris atnaujino savo šakninį sertifikatą",
         "%1$s renewed its Keepiq root certificate, and its previous root signed the new one. Accept the renewed certificate in the partner settings within %2$d day(s).": "%1$s atnaujino savo Keepiq šakninį sertifikatą, o ankstesnė jo šaknis pasirašė naująją. Priimkite atnaujintą sertifikatą partnerių nustatymuose per %2$d d.",
         "Renewed partner certificate not accepted yet": "Atnaujintas partnerio sertifikatas dar nepriimtas",
-        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Atnaujintą %1$s sertifikatą dar galima priimti %2$d d. Po to jį bus galima prisegti iš naujo tik rankiniu būdu, palyginus jo kontrolinį kodą su partnerio administratoriumi."
+        "The renewed certificate of %1$s can be accepted for %2$d more day(s). After that, it can only be re-pinned by hand after comparing its fingerprint with the partner's administrator.": "Atnaujintą %1$s sertifikatą dar galima priimti %2$d d. Po to jį bus galima prisegti iš naujo tik rankiniu būdu, palyginus jo kontrolinį kodą su partnerio administratoriumi.",
+        "_Tags for {count} secret_::_Tags for {count} secrets_": [
+            "Žymės {count} paslaptims",
+            "Žymės {count} paslaptims",
+            "Žymės {count} paslaptims"
+        ],
+        "_Add {count} secret to a team folder_::_Add {count} secrets to a team folder_": [
+            "Įtraukti {count} paslapčių į komandos aplanką",
+            "Įtraukti {count} paslapčių į komandos aplanką",
+            "Įtraukti {count} paslapčių į komandos aplanką"
+        ],
+        "_Archive {count} secret_::_Archive {count} secrets_": [
+            "Suarchyvuoti paslaptis: {count}",
+            "Suarchyvuoti paslaptis: {count}",
+            "Suarchyvuoti paslaptis: {count}"
+        ],
+        "_Unarchive {count} secret_::_Unarchive {count} secrets_": [
+            "Išimti iš archyvo paslaptis: {count}",
+            "Išimti iš archyvo paslaptis: {count}",
+            "Išimti iš archyvo paslaptis: {count}"
+        ],
+        "_Restore {count} secret_::_Restore {count} secrets_": [
+            "Atkurti paslaptis: {count}",
+            "Atkurti paslaptis: {count}",
+            "Atkurti paslaptis: {count}"
+        ],
+        "_Delete {count} secret for good_::_Delete {count} secrets for good_": [
+            "Ištrinti visam laikui paslaptis: {count}",
+            "Ištrinti visam laikui paslaptis: {count}",
+            "Ištrinti visam laikui paslaptis: {count}"
+        ],
+        "_Share {count} secret_::_Share {count} secrets_": [
+            "Bendrinti {count} paslapčių",
+            "Bendrinti {count} paslapčių",
+            "Bendrinti {count} paslapčių"
+        ],
+        "_Move {count} secret_::_Move {count} secrets_": [
+            "Perkelti {count} paslapčių",
+            "Perkelti {count} paslapčių",
+            "Perkelti {count} paslapčių"
+        ],
+        "_This moves {count} secret to the trash and ends its shares now. You can restore it from the trash until the retention period ends._::_This moves {count} secrets to the trash and ends their shares now. You can restore them from the trash until the retention period ends._": [
+            "Tai perkelia paslaptis į šiukšlinę ({count}) ir iš karto nutraukia jų bendrinimus. Jas galite atkurti iš šiukšlinės, kol baigsis saugojimo laikotarpis.",
+            "Tai perkelia paslaptis į šiukšlinę ({count}) ir iš karto nutraukia jų bendrinimus. Jas galite atkurti iš šiukšlinės, kol baigsis saugojimo laikotarpis.",
+            "Tai perkelia paslaptis į šiukšlinę ({count}) ir iš karto nutraukia jų bendrinimus. Jas galite atkurti iš šiukšlinės, kol baigsis saugojimo laikotarpis."
+        ],
+        "_Delete {count} secret_::_Delete {count} secrets_": [
+            "Ištrinti {count} paslapčių",
+            "Ištrinti {count} paslapčių",
+            "Ištrinti {count} paslapčių"
+        ],
+        "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": [
+            "Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą.",
+            "Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą.",
+            "Išanalizuota {count} eilučių. Prieš importuodami patikrinkite laukų atitikimą."
+        ],
+        "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": [
+            "Atmesta {count} eilučių; jos bus išvardytos suvestinėje.",
+            "Atmesta {count} eilučių; jos bus išvardytos suvestinėje.",
+            "Atmesta {count} eilučių; jos bus išvardytos suvestinėje."
+        ],
+        "_{count} row matches an existing secret._::_{count} rows match an existing secret._": [
+            "{count} eilučių atitinka esamą paslaptį.",
+            "{count} eilučių atitinka esamą paslaptį.",
+            "{count} eilučių atitinka esamą paslaptį."
+        ],
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": [
+            "Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.",
+            "Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.",
+            "Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas."
+        ]
     },
     "plurals": null
 }
