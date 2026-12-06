@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(net entschlësselbaren Unhang)",
         "{count} selected": "{count} ausgewielt",
         "{days}d wait": "{days} d Waardezäit",
-        "{seconds} seconds until the code refreshes": "{seconds} Sekonnen bis de Code erneiert gëtt",
         "%n item cannot be represented in CXF and will be skipped.": "%n Element kann net an CXF duergestallt ginn a gëtt iwwersprongen.",
         "%n items cannot be represented in CXF and will be skipped.": "%n Elementer kënnen net an CXF duergestallt ginn a gi iwwersprongen.",
         "%n secret copies still need to be encrypted and shared.": "%n Geheimniskopie mussen nach verschlësselt a gedeelt ginn.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "En Uerdner",
         "Folder {name}": "Uerdner {name}",
         "Type {name}": "Typ {name}",
-        "Expires after {days} days": "Leeft no {days} Deeg of",
         "Reminders {days} days before": "Erënnerungen {days} Deeg virdrun",
         "Could not save the expiry rule.": "D'Oflafregel konnt net gespäichert ginn.",
         "Could not delete the expiry rule.": "D'Oflafregel konnt net geläscht ginn.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} Reie gelies. Iwwerpréift d'Feldzouuerdnung ier Dir importéiert.","{count} Reie gelies. Iwwerpréift d'Feldzouuerdnung ier Dir importéiert."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} Reie goufe refuséiert a ginn am Resumé opgelëscht.","{count} Reie goufe refuséiert a ginn am Resumé opgelëscht."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen.","{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt.","Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt.","Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekonn bis de Code erneiert gëtt","{seconds} Sekonnen bis de Code erneiert gëtt"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Leeft no {days} Dag of","Leeft no {days} Deeg of"]
     },
     "nplurals=2; plural=(n != 1);"
 )
