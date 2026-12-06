@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(dekrüptimatu manus)",
         "{count} selected": "{count} valitud",
         "{days}d wait": "{days} p ooteaeg",
-        "{seconds} seconds until the code refreshes": "{seconds} sekundit koodi uuenemiseni",
         "%n item cannot be represented in CXF and will be skipped.": "%n üksust ei saa CXF-vormingus esitada ja see jäetakse vahele.",
         "%n items cannot be represented in CXF and will be skipped.": "%n üksust ei saa CXF-vormingus esitada ja need jäetakse vahele.",
         "%n secret copies still need to be encrypted and shared.": "%n saladuse koopiat tuleb veel krüptida ja jagada.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Kaust",
         "Folder {name}": "Kaust {name}",
         "Type {name}": "Tüüp {name}",
-        "Expires after {days} days": "Aegub {days} päeva pärast",
         "Reminders {days} days before": "Meeldetuletused {days} päeva enne",
         "Could not save the expiry rule.": "Aegumisreeglit ei õnnestunud salvestada.",
         "Could not delete the expiry rule.": "Aegumisreeglit ei õnnestunud kustutada.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["Töödeldi {count} rida. Kontrolli enne importimist väljade vastavust.","Töödeldi {count} rida. Kontrolli enne importimist väljade vastavust."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} rida lükati tagasi ja need loetletakse kokkuvõttes.","{count} rida lükati tagasi ja need loetletakse kokkuvõttes."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rida vastab olemasolevale saladusele.","{count} rida vastab olemasolevale saladusele."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Vale parool — enne sõnumi hävitamist on jäänud {count} katset.","Vale parool — enne sõnumi hävitamist on jäänud {count} katset."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Vale parool — enne sõnumi hävitamist on jäänud {count} katset.","Vale parool — enne sõnumi hävitamist on jäänud {count} katset."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund koodi uuenemiseni","{seconds} sekundit koodi uuenemiseni"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Aegub {days} päeva pärast","Aegub {days} päeva pärast"]
     },
     "nplurals=2; plural=(n != 1);"
 )
