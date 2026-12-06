@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s больш не мае доступу да «%2$s»",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s мог(ла) бачыць гэты пароль. Змяніце яго, калі %1$s больш не павінен(на) яго ведаць.",
         "%s could not view this password in Keepiq.": "%s не змог(ла) праглядзець гэты пароль у Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} з {threshold} пацвярджэнняў",
         "a recovery officer": "супрацоўнік па аднаўленні",
         "Account recovery": "Аднаўленне ўліковага запісу",
         "Approvals needed": "Патрэбна пацвярджэнняў",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Радкоў, якія супадаюць з наяўным сакрэтам: {count}.","Радкоў, якія супадаюць з наяўным сакрэтам: {count}.","Радкоў, якія супадаюць з наяўным сакрэтам: {count}."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда да абнаўлення кода","{seconds} секунды да абнаўлення кода","{seconds} секунд да абнаўлення кода"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Тэрмін мінае праз {days} дзень","Тэрмін мінае праз {days} дні","Тэрмін мінае праз {days} дзён"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Тэрмін мінае праз {days} дзень","Тэрмін мінае праз {days} дні","Тэрмін мінае праз {days} дзён"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} з {threshold} пацвярджэння","{approvals} з {threshold} пацвярджэнняў","{approvals} з {threshold} пацвярджэнняў"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

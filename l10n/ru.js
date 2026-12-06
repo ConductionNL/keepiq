@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "У %1$s больше нет доступа к «%2$s»",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s мог(ла) видеть этот пароль. Смените его, если %1$s больше не должен(на) его знать.",
         "%s could not view this password in Keepiq.": "%s не смог(ла) просмотреть этот пароль в Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} из {threshold} подтверждений",
         "a recovery officer": "сотрудник по восстановлению",
         "Account recovery": "Восстановление учётной записи",
         "Approvals needed": "Нужно подтверждений",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Строк, совпадающих с существующим секретом: {count}.","Строк, совпадающих с существующим секретом: {count}.","Строк, совпадающих с существующим секретом: {count}."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до обновления кода","{seconds} секунды до обновления кода","{seconds} секунд до обновления кода"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Истекает через {days} день","Истекает через {days} дня","Истекает через {days} дней"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Истекает через {days} день","Истекает через {days} дня","Истекает через {days} дней"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} из {threshold} подтверждения","{approvals} из {threshold} подтверждений","{approvals} из {threshold} подтверждений"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

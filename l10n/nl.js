@@ -1564,7 +1564,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s heeft geen toegang meer tot \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s kon dit wachtwoord zien. Wijzig het als %1$s het niet meer mag weten.",
         "%s could not view this password in Keepiq.": "%s kon dit wachtwoord niet bekijken in Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} van {threshold} goedkeuringen",
         "a recovery officer": "een herstelfunctionaris",
         "Account recovery": "Accountherstel",
         "Approvals needed": "Benodigde goedkeuringen",
@@ -2015,7 +2014,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rij komt overeen met een bestaand geheim.","{count} rijen komen overeen met een bestaand geheim."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Verkeerd wachtwoord — nog {count} poging voordat het bericht wordt vernietigd.","Verkeerd wachtwoord — nog {count} pogingen voordat het bericht wordt vernietigd."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} seconde tot de code vernieuwt","{seconds} seconden tot de code vernieuwt"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Verloopt na {days} dag","Verloopt na {days} dagen"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Verloopt na {days} dag","Verloopt na {days} dagen"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} van {threshold} goedkeuring","{approvals} van {threshold} goedkeuringen"]
     },
     "nplurals=2; plural=(n != 1);"
 )

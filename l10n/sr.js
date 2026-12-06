@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s више нема приступ ставци „%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s је могао/ла да види ову лозинку. Промените је ако %1$s више не би требало да је зна.",
         "%s could not view this password in Keepiq.": "%s није могао/ла да види ову лозинку у Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} од {threshold} одобрења",
         "a recovery officer": "службеник за опоравак",
         "Account recovery": "Опоравак налога",
         "Approvals needed": "Потребна одобрења",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} редова одговара постојећој тајни.","{count} редова одговара постојећој тајни.","{count} редова одговара постојећој тајни."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.","Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.","Погрешна лозинка — преостало је {count} покушаја пре уништења поруке."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до освежавања кода","{seconds} секунде до освежавања кода","{seconds} секунди до освежавања кода"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Истиче након {days} дан","Истиче након {days} дана","Истиче након {days} дана"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Истиче након {days} дан","Истиче након {days} дана","Истиче након {days} дана"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} од {threshold} одобрења","{approvals} од {threshold} одобрења","{approvals} од {threshold} одобрења"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

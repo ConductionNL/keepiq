@@ -1657,7 +1657,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s nima več dostopa do »%2$s«",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s je lahko videl(a) to geslo. Zamenjajte ga, če ga %1$s ne sme več poznati.",
         "%s could not view this password in Keepiq.": "%s tega gesla v Keepiq ni mogel(a) videti.",
-        "{approvals} of {threshold} approvals": "{approvals} od {threshold} odobritev",
         "a recovery officer": "pooblaščenec za obnovitev",
         "Account recovery": "Obnovitev računa",
         "Approvals needed": "Potrebne odobritve",
@@ -2224,6 +2223,12 @@
             "Poteče po {days} dnevih",
             "Poteče po {days} dneh",
             "Poteče po {days} dneh"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} od {threshold} odobritve",
+            "{approvals} od {threshold} odobritev",
+            "{approvals} od {threshold} odobritev",
+            "{approvals} od {threshold} odobritev"
         ]
     },
     "plurals": null

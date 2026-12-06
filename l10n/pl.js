@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s nie ma już dostępu do „%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s mógł widzieć to hasło. Zmień je, jeśli %1$s nie powinien go już znać.",
         "%s could not view this password in Keepiq.": "%s nie mógł wyświetlić tego hasła w Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} z {threshold} zatwierdzeń",
         "a recovery officer": "opiekun odzyskiwania",
         "Account recovery": "Odzyskiwanie konta",
         "Approvals needed": "Wymagane zatwierdzenia",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} wierszy odpowiada istniejącemu sekretowi.","{count} wierszy odpowiada istniejącemu sekretowi.","{count} wierszy odpowiada istniejącemu sekretowi."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do odświeżenia kodu","{seconds} sekundy do odświeżenia kodu","{seconds} sekund do odświeżenia kodu"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Wygasa po {days} dniu","Wygasa po {days} dniach","Wygasa po {days} dniach"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Wygasa po {days} dniu","Wygasa po {days} dniach","Wygasa po {days} dniach"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} zatwierdzenia","{approvals} z {threshold} zatwierdzeń","{approvals} z {threshold} zatwierdzeń"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

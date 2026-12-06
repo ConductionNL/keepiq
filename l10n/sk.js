@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s už nemá prístup k „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s mohol(a) vidieť toto heslo. Zmeňte ho, ak by ho %1$s už nemal(a) poznať.",
         "%s could not view this password in Keepiq.": "%s nemohol(a) zobraziť toto heslo v Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} z {threshold} schválení",
         "a recovery officer": "poverenec pre obnovu",
         "Account recovery": "Obnova účtu",
         "Approvals needed": "Potrebné schválenia",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} riadkov sa zhoduje s existujúcim tajomstvom.","{count} riadkov sa zhoduje s existujúcim tajomstvom.","{count} riadkov sa zhoduje s existujúcim tajomstvom."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do obnovenia kódu","{seconds} sekundy do obnovenia kódu","{seconds} sekúnd do obnovenia kódu"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dňoch","Vyprší po {days} dňoch"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dňoch","Vyprší po {days} dňoch"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} schválení","{approvals} z {threshold} schválení","{approvals} z {threshold} schválení"]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

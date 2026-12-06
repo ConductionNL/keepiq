@@ -1609,7 +1609,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s hefur ekki lengur aðgang að „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s gat séð þetta lykilorð. Skiptu um það ef %1$s á ekki lengur að vita það.",
         "%s could not view this password in Keepiq.": "%s gat ekki skoðað þetta lykilorð í Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} af {threshold} samþykktum",
         "a recovery officer": "endurheimtufulltrúi",
         "Account recovery": "Endurheimt aðgangs",
         "Approvals needed": "Samþykktir sem þarf",
@@ -2138,6 +2137,10 @@
         "_Expires after {days} day_::_Expires after {days} days_": [
             "Rennur út eftir {days} dag",
             "Rennur út eftir {days} daga"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} af {threshold} samþykki",
+            "{approvals} af {threshold} samþykktum"
         ]
     },
     "plurals": null

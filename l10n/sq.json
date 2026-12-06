@@ -1609,7 +1609,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s nuk ka më qasje në \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s mund ta shihte këtë fjalëkalim. Ndryshojeni nëse %1$s nuk duhet ta dijë më.",
         "%s could not view this password in Keepiq.": "%s nuk mundi ta shihte këtë fjalëkalim në Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} nga {threshold} miratime",
         "a recovery officer": "një zyrtar rikuperimi",
         "Account recovery": "Rikuperimi i llogarisë",
         "Approvals needed": "Miratime të nevojshme",
@@ -2138,6 +2137,10 @@
         "_Expires after {days} day_::_Expires after {days} days_": [
             "Skadon pas {days} dite",
             "Skadon pas {days} ditësh"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} nga {threshold} miratim",
+            "{approvals} nga {threshold} miratime"
         ]
     },
     "plurals": null

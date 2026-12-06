@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s huet keen Zougang méi zu „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s konnt dëst Passwuert gesinn. Ännert et, wann %1$s et net méi kenne soll.",
         "%s could not view this password in Keepiq.": "%s konnt dëst Passwuert a Keepiq net gesinn.",
-        "{approvals} of {threshold} approvals": "{approvals} vun {threshold} Fräigaben",
         "a recovery officer": "eng Persoun fir d'Erëmhierstellung",
         "Account recovery": "Kont-Erëmhierstellung",
         "Approvals needed": "Néideg Fräigaben",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen.","{count} Reie stëmme mat engem bestehende Geheimnis iwwereneen."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt.","Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekonn bis de Code erneiert gëtt","{seconds} Sekonnen bis de Code erneiert gëtt"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Leeft no {days} Dag of","Leeft no {days} Deeg of"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Leeft no {days} Dag of","Leeft no {days} Deeg of"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} vun {threshold} Fräigab","{approvals} vun {threshold} Fräigaben"]
     },
     "nplurals=2; plural=(n != 1);"
 )

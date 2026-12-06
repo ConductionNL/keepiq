@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s už nemá prístup k „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s mohol(a) vidieť toto heslo. Zmeňte ho, ak by ho %1$s už nemal(a) poznať.",
         "%s could not view this password in Keepiq.": "%s nemohol(a) zobraziť toto heslo v Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} z {threshold} schválení",
         "a recovery officer": "poverenec pre obnovu",
         "Account recovery": "Obnova účtu",
         "Approvals needed": "Potrebné schválenia",
@@ -2181,6 +2180,11 @@
             "Vyprší po {days} dni",
             "Vyprší po {days} dňoch",
             "Vyprší po {days} dňoch"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} z {threshold} schválení",
+            "{approvals} z {threshold} schválení",
+            "{approvals} z {threshold} schválení"
         ]
     },
     "plurals": null

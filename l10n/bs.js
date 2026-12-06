@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s više nema pristup stavci \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s je mogao/la vidjeti ovu lozinku. Promijenite je ako %1$s više ne treba da je zna.",
         "%s could not view this password in Keepiq.": "%s nije mogao/la vidjeti ovu lozinku u Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} od {threshold} odobrenja",
         "a recovery officer": "službenik za oporavak",
         "Account recovery": "Oporavak računa",
         "Approvals needed": "Potrebna odobrenja",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} redova odgovara postojećoj tajni.","{count} redova odgovara postojećoj tajni.","{count} redova odgovara postojećoj tajni."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke.","Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke.","Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do osvježavanja koda","{seconds} sekunde do osvježavanja koda","{seconds} sekundi do osvježavanja koda"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Ističe nakon {days} dan","Ističe nakon {days} dana","Ističe nakon {days} dana"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Ističe nakon {days} dan","Ističe nakon {days} dana","Ističe nakon {days} dana"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobrenja","{approvals} od {threshold} odobrenja","{approvals} od {threshold} odobrenja"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

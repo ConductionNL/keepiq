@@ -29,6 +29,11 @@ const substitutingT = {
 				(acc, [name, value]) => acc.replace(`{${name}}`, value),
 				key,
 			),
+		n: (_app, one, many, count, vars) =>
+			Object.entries(vars || {}).reduce(
+				(acc, [name, value]) => acc.replace(`{${name}}`, value),
+				count === 1 ? one : many,
+			),
 	},
 }
 

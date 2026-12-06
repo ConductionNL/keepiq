@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s більше не має доступу до «%2$s»",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s міг(ла) бачити цей пароль. Змініть його, якщо %1$s більше не має його знати.",
         "%s could not view this password in Keepiq.": "%s не зміг(ла) переглянути цей пароль у Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} з {threshold} підтверджень",
         "a recovery officer": "відповідальний за відновлення",
         "Account recovery": "Відновлення облікового запису",
         "Approvals needed": "Потрібно підтверджень",
@@ -2181,6 +2180,11 @@
             "Спливає через {days} день",
             "Спливає через {days} дні",
             "Спливає через {days} днів"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} з {threshold} підтвердження",
+            "{approvals} з {threshold} підтверджень",
+            "{approvals} з {threshold} підтверджень"
         ]
     },
     "plurals": null

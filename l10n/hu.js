@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "%1$s már nem fér hozzá a(z) „%2$s” elemhez",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s láthatta ezt a jelszót. Változtassa meg, ha %1$s már nem ismerheti.",
         "%s could not view this password in Keepiq.": "%s nem tekinthette meg ezt a jelszót a Keepiqben.",
-        "{approvals} of {threshold} approvals": "{approvals} / {threshold} jóváhagyás",
         "a recovery officer": "egy helyreállítási felelős",
         "Account recovery": "Fiók-helyreállítás",
         "Approvals needed": "Szükséges jóváhagyások",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} sor egyezik egy már létező titokkal.","{count} sor egyezik egy már létező titokkal."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt.","Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} másodperc a kód frissüléséig","{seconds} másodperc a kód frissüléséig"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["{days} nap után lejár","{days} nap után lejár"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["{days} nap után lejár","{days} nap után lejár"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} jóváhagyás","{approvals} / {threshold} jóváhagyás"]
     },
     "nplurals=2; plural=(n != 1);"
 )

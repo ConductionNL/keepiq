@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "Níl rochtain ag %1$s ar \"%2$s\" a thuilleadh",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "Bhí %1$s in ann an pasfhocal seo a fheiceáil. Athraigh é mura cóir go mbeadh a fhios ag %1$s é a thuilleadh.",
         "%s could not view this password in Keepiq.": "Ní raibh %s in ann an pasfhocal seo a fheiceáil in Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} as {threshold} faomhadh",
         "a recovery officer": "oifigeach aisghabhála",
         "Account recovery": "Aisghabháil cuntais",
         "Approvals needed": "Faomhaí ag teastáil",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["Meaitseálann {count} ró le rún atá ann cheana.","Meaitseálann {count} ró le rún atá ann cheana.","Meaitseálann {count} ró le rún atá ann cheana."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -1609,7 +1609,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s non ha più accesso a \"%2$s\"",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s poteva vedere questa password. Cambiala se %1$s non deve più conoscerla.",
         "%s could not view this password in Keepiq.": "%s non ha potuto vedere questa password in Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} di {threshold} approvazioni",
         "a recovery officer": "un responsabile del recupero",
         "Account recovery": "Recupero dell'account",
         "Approvals needed": "Approvazioni necessarie",
@@ -2138,6 +2137,10 @@
         "_Expires after {days} day_::_Expires after {days} days_": [
             "Scade dopo {days} giorno",
             "Scade dopo {days} giorni"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} di {threshold} approvazione",
+            "{approvals} di {threshold} approvazioni"
         ]
     },
     "plurals": null

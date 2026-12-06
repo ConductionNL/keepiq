@@ -1585,7 +1585,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s artık \"%2$s\" erişimine sahip değil",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s bu parolayı görebiliyordu. %1$s artık bilmemesi gerekiyorsa parolayı değiştirin.",
         "%s could not view this password in Keepiq.": "%s bu parolayı Keepiq içinde göremedi.",
-        "{approvals} of {threshold} approvals": "{approvals}/{threshold} onay",
         "a recovery officer": "bir kurtarma yetkilisi",
         "Account recovery": "Hesap kurtarma",
         "Approvals needed": "Gereken onaylar",
@@ -2095,6 +2094,9 @@
         ],
         "_Expires after {days} day_::_Expires after {days} days_": [
             "{days} gün sonra sona erer"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals}/{threshold} onay"
         ]
     },
     "plurals": null

@@ -1609,7 +1609,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s har inte längre åtkomst till ”%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s kunde se det här lösenordet. Byt det om %1$s inte längre ska känna till det.",
         "%s could not view this password in Keepiq.": "%s kunde inte visa det här lösenordet i Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} av {threshold} godkännanden",
         "a recovery officer": "en återställningsansvarig",
         "Account recovery": "Kontoåterställning",
         "Approvals needed": "Godkännanden som krävs",
@@ -2138,6 +2137,10 @@
         "_Expires after {days} day_::_Expires after {days} days_": [
             "Upphör efter {days} dag",
             "Upphör efter {days} dagar"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} av {threshold} godkännande",
+            "{approvals} av {threshold} godkännanden"
         ]
     },
     "plurals": null

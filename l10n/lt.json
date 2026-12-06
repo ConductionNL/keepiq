@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s nebeturi prieigos prie „%2$s“",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s galėjo matyti šį slaptažodį. Pakeiskite jį, jei %1$s nebeturėtų jo žinoti.",
         "%s could not view this password in Keepiq.": "%s negalėjo peržiūrėti šio slaptažodžio Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} iš {threshold} patvirtinimų",
         "a recovery officer": "atkūrimo pareigūnas",
         "Account recovery": "Paskyros atkūrimas",
         "Approvals needed": "Reikia patvirtinimų",
@@ -2181,6 +2180,11 @@
             "Baigia galioti po {days} dienos",
             "Baigia galioti po {days} dienų",
             "Baigia galioti po {days} dienų"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} iš {threshold} patvirtinimo",
+            "{approvals} iš {threshold} patvirtinimų",
+            "{approvals} iš {threshold} patvirtinimų"
         ]
     },
     "plurals": null

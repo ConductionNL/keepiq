@@ -1538,7 +1538,6 @@ OC.L10N.register(
         "%1$s no longer has access to \"%2$s\"": "Ο χρήστης %1$s δεν έχει πλέον πρόσβαση στο «%2$s»",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "Ο χρήστης %1$s μπορούσε να δει αυτόν τον κωδικό. Αλλάξτε τον αν ο χρήστης %1$s δεν πρέπει πλέον να τον γνωρίζει.",
         "%s could not view this password in Keepiq.": "Ο χρήστης %s δεν μπορούσε να δει αυτόν τον κωδικό στο Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} από {threshold} εγκρίσεις",
         "a recovery officer": "ένας υπεύθυνος ανάκτησης",
         "Account recovery": "Ανάκτηση λογαριασμού",
         "Approvals needed": "Απαιτούμενες εγκρίσεις",
@@ -2010,7 +2009,8 @@ OC.L10N.register(
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} γραμμές αντιστοιχούν σε υπάρχον μυστικό.","{count} γραμμές αντιστοιχούν σε υπάρχον μυστικό."],
         "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα.","Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} δευτερόλεπτο έως την ανανέωση του κωδικού","{seconds} δευτερόλεπτα έως την ανανέωση του κωδικού"],
-        "_Expires after {days} day_::_Expires after {days} days_": ["Λήγει μετά από {days} ημέρα","Λήγει μετά από {days} ημέρες"]
+        "_Expires after {days} day_::_Expires after {days} days_": ["Λήγει μετά από {days} ημέρα","Λήγει μετά από {days} ημέρες"],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} από {threshold} έγκριση","{approvals} από {threshold} εγκρίσεις"]
     },
     "nplurals=2; plural=(n != 1);"
 )
