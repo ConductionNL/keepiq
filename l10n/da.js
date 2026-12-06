@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(vedhæftning kan ikke dekrypteres)",
         "{count} selected": "{count} valgt",
         "{days}d wait": "{days} d ventetid",
-        "{seconds} seconds until the code refreshes": "{seconds} sekunder til koden fornyes",
         "%n item cannot be represented in CXF and will be skipped.": "%n element kan ikke gengives i CXF og springes over.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elementer kan ikke gengives i CXF og springes over.",
         "%n secret copies still need to be encrypted and shared.": "%n kopier af hemmeligheder skal stadig krypteres og deles.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "En mappe",
         "Folder {name}": "Mappe {name}",
         "Type {name}": "Type {name}",
-        "Expires after {days} days": "Udløber efter {days} dage",
         "Reminders {days} days before": "Påmindelser {days} dage før",
         "Could not save the expiry rule.": "Udløbsreglen kunne ikke gemmes.",
         "Could not delete the expiry rule.": "Udløbsreglen kunne ikke slettes.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} rækker behandlet. Kontrollér feltmatchningen, før du importerer.","{count} rækker behandlet. Kontrollér feltmatchningen, før du importerer."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} rækker blev afvist og vises i opsummeringen.","{count} rækker blev afvist og vises i opsummeringen."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rækker matcher en eksisterende hemmelighed.","{count} rækker matcher en eksisterende hemmelighed."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres.","Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres.","Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund til koden fornyes","{seconds} sekunder til koden fornyes"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Udløber efter {days} dag","Udløber efter {days} dage"]
     },
     "nplurals=2; plural=(n != 1);"
 )
