@@ -1633,7 +1633,6 @@
         "%1$s no longer has access to \"%2$s\"": "%1$s више нема приступ ставци „%2$s”",
         "%1$s could see this password. Rotate it if %1$s should no longer know it.": "%1$s је могао/ла да види ову лозинку. Промените је ако %1$s више не би требало да је зна.",
         "%s could not view this password in Keepiq.": "%s није могао/ла да види ову лозинку у Keepiq.",
-        "{approvals} of {threshold} approvals": "{approvals} од {threshold} одобрења",
         "a recovery officer": "службеник за опоравак",
         "Account recovery": "Опоравак налога",
         "Approvals needed": "Потребна одобрења",
@@ -2181,6 +2180,11 @@
             "Истиче након {days} дан",
             "Истиче након {days} дана",
             "Истиче након {days} дана"
+        ],
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
+            "{approvals} од {threshold} одобрења",
+            "{approvals} од {threshold} одобрења",
+            "{approvals} од {threshold} одобрења"
         ]
     },
     "plurals": null
