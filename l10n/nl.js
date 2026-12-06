@@ -872,7 +872,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(niet te ontsleutelen bijlage)",
         "{count} selected": "{count} geselecteerd",
         "{days}d wait": "{days}d wachttijd",
-        "{seconds} seconds until the code refreshes": "{seconds} seconden tot de code vernieuwt",
         "%n item cannot be represented in CXF and will be skipped.": "%n item kan niet in CXF worden weergegeven en wordt overgeslagen.",
         "%n items cannot be represented in CXF and will be skipped.": "%n items kunnen niet in CXF worden weergegeven en worden overgeslagen.",
         "%n secret copies still need to be encrypted and shared.": "%n kopieën van geheimen moeten nog worden versleuteld en gedeeld.",
@@ -1343,7 +1342,6 @@ OC.L10N.register(
         "A folder": "Een map",
         "Folder {name}": "Map {name}",
         "Type {name}": "Type {name}",
-        "Expires after {days} days": "Verloopt na {days} dagen",
         "Reminders {days} days before": "Herinneringen {days} dagen van tevoren",
         "Could not save the expiry rule.": "Kan de verloopregel niet opslaan.",
         "Could not delete the expiry rule.": "Kan de verloopregel niet verwijderen.",
@@ -2015,7 +2013,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} rij verwerkt. Controleer de veldtoewijzing voordat je importeert.","{count} rijen verwerkt. Controleer de veldtoewijzing voordat je importeert."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} rij is afgewezen en wordt in het overzicht vermeld.","{count} rijen zijn afgewezen en worden in het overzicht vermeld."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rij komt overeen met een bestaand geheim.","{count} rijen komen overeen met een bestaand geheim."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Verkeerd wachtwoord — nog {count} poging voordat het bericht wordt vernietigd.","Verkeerd wachtwoord — nog {count} pogingen voordat het bericht wordt vernietigd."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Verkeerd wachtwoord — nog {count} poging voordat het bericht wordt vernietigd.","Verkeerd wachtwoord — nog {count} pogingen voordat het bericht wordt vernietigd."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} seconde tot de code vernieuwt","{seconds} seconden tot de code vernieuwt"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Verloopt na {days} dag","Verloopt na {days} dagen"]
     },
     "nplurals=2; plural=(n != 1);"
 )
