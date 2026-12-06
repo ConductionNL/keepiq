@@ -595,7 +595,6 @@ OC.L10N.register(
         "(undecryptable attachment)": "(atașament ce nu poate fi decriptat)",
         "{count} selected": "{count} selectate",
         "{days}d wait": "{days} z de așteptare",
-        "{seconds} seconds until the code refreshes": "{seconds} secunde până la reînnoirea codului",
         "%n item cannot be represented in CXF and will be skipped.": "%n element nu poate fi reprezentat în CXF și va fi omis.",
         "%n items cannot be represented in CXF and will be skipped.": "%n elemente nu pot fi reprezentate în CXF și vor fi omise.",
         "%n secret copies still need to be encrypted and shared.": "%n copii de secrete trebuie încă criptate și partajate.",
@@ -1317,7 +1316,6 @@ OC.L10N.register(
         "A folder": "Un dosar",
         "Folder {name}": "Dosar {name}",
         "Type {name}": "Tip {name}",
-        "Expires after {days} days": "Expiră după {days} zile",
         "Reminders {days} days before": "Memento-uri cu {days} zile înainte",
         "Could not save the expiry rule.": "Regula de expirare nu a putut fi salvată.",
         "Could not delete the expiry rule.": "Regula de expirare nu a putut fi ștearsă.",
@@ -2010,7 +2008,9 @@ OC.L10N.register(
         "_{count} row parsed. Review the field mapping before importing._::_{count} rows parsed. Review the field mapping before importing._": ["{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import.","{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import.","{count} rânduri analizate. Verificați asocierea câmpurilor înainte de import."],
         "_{count} row was rejected and will be listed in the summary._::_{count} rows were rejected and will be listed in the summary._": ["{count} rânduri au fost respinse și vor fi enumerate în rezumat.","{count} rânduri au fost respinse și vor fi enumerate în rezumat.","{count} rânduri au fost respinse și vor fi enumerate în rezumat."],
         "_{count} row matches an existing secret._::_{count} rows match an existing secret._": ["{count} rânduri corespund unui secret existent.","{count} rânduri corespund unui secret existent.","{count} rânduri corespund unui secret existent."],
-        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului."]
+        "_Wrong password — {count} attempt left before the message is destroyed._::_Wrong password — {count} attempts left before the message is destroyed._": ["Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului."],
+        "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secundă până la reînnoirea codului","{seconds} secunde până la reînnoirea codului","{seconds} de secunde până la reînnoirea codului"],
+        "_Expires after {days} day_::_Expires after {days} days_": ["Expiră după {days} zi","Expiră după {days} zile","Expiră după {days} de zile"]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )
