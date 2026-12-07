@@ -57,6 +57,8 @@ use RuntimeException;
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEntry::class)]
 #[UsesClass(PrivilegedAccessRequiredException::class)]
+#[UsesClass(\OCA\Keepiq\Db\PendingAdditionalFields::class)]
+#[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
 class PrivilegedCopyGateTest extends TestCase {
 
 	/**

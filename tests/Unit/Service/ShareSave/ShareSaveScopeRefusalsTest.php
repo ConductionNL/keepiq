@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\ShareTarget
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePartners
  */
 final class ShareSaveScopeRefusalsTest extends TestCase {
 

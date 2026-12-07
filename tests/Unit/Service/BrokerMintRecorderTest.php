@@ -50,6 +50,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(BrokerMint::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(EncryptionSuite::class)]
+#[UsesClass(\OCA\Keepiq\Event\Audit\AuditEvent::class)]
+#[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
+#[UsesClass(\OCA\Keepiq\Service\SecretPlacement::class)]
 class BrokerMintRecorderTest extends TestCase {
 
 	/**

@@ -34,6 +34,7 @@ use RuntimeException;
  * The hourly job hands its clock's time to the renewal offers and keeps a failure inside the job.
  *
  * @covers \OCA\Keepiq\BackgroundJob\PartnerRootRenewalRemindersJob
+ * @uses \OCA\Keepiq\BackgroundJob\HourlyJob
  */
 class PartnerRootRenewalRemindersJobTest extends TestCase {
 

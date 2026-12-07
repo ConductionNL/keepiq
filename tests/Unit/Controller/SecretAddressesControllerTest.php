@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Service\SecretUrlService
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Exception\ForbiddenException
+ * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
 class SecretAddressesControllerTest extends TestCase {
 	private SecretUrlMapper&MockObject $urlMapper;

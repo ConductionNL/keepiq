@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Attachment::class)]
 #[UsesClass(AttachmentGrant::class)]
 #[UsesClass(Secret::class)]
+#[UsesClass(\OCA\Keepiq\Event\Audit\AuditEvent::class)]
+#[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
 class PrivilegedCopyAttachmentsTest extends TestCase {
 
 	/**
