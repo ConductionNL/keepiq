@@ -28,7 +28,7 @@
 					{{
 						t(
 							'keepiq',
-							'Link created. Copy the link and password now — the password is shown only once.',
+							'Link created. Copy the link and password now: the password is shown only once.',
 						)
 					}}
 				</NcNoteCard>

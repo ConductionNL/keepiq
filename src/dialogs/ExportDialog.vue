@@ -161,7 +161,7 @@
 						{{
 							t(
 								'keepiq',
-								'Choose a strong passphrase and write it down. A backup is the one thing that survives a lost master password — but only if you remember its passphrase.',
+								'Choose a strong passphrase and write it down. A backup is the one thing that survives a lost master password, but only if you remember its passphrase.',
 							)
 						}}
 					</p>
@@ -402,7 +402,7 @@ export default {
 			}
 			return this.t(
 				'keepiq',
-				'Passphrase too weak — choose a longer, less predictable passphrase',
+				'Passphrase too weak. Choose a longer, less predictable passphrase',
 			)
 		},
 

@@ -66,7 +66,7 @@ export function memberNameError(name, taken = []) {
 		// them looking for something that is not there.
 		return t(
 			'keepiq',
-			'“{name}” is a built-in field, not an additional one — choose a different name.',
+			'“{name}” is a built-in field, not an additional one. Choose a different name.',
 			{ name: trimmed.toLowerCase() },
 		)
 	}

@@ -15,7 +15,7 @@
 		:description="
 			t(
 				'keepiq',
-				'Access-grant lifetimes for the machine secret-store API. Leases govern grant lifetime only — stored ciphertext is untouched.',
+				'Access-grant lifetimes for the machine secret-store API. Leases govern grant lifetime only; stored ciphertext is untouched.',
 			)
 		">
 		<div class="lease-policy" data-testid="machine-lease-section">

@@ -158,7 +158,7 @@ describe('SecretListItem', () => {
 			wrapper.find('[data-testid="secret-possibly-compromised"]').exists(),
 		).toBe(true)
 		expect(wrapper.text()).toContain('Assume this value was exposed')
-		expect(wrapper.text()).toContain('change it at its source')
+		expect(wrapper.text()).toContain('Change it at its source')
 	})
 
 	it('shows no compromise warning when the flag is absent', () => {

@@ -42,8 +42,8 @@ function shown(locale, singular, plural, count) {
 const DELETE = ['Delete {count} secret', 'Delete {count} secrets']
 const ROWS = ['{count} row matches an existing secret.', '{count} rows match an existing secret.']
 const ATTEMPTS = [
-	'Wrong password — {count} attempt left before the message is destroyed.',
-	'Wrong password — {count} attempts left before the message is destroyed.',
+	'Wrong password. {count} attempt left before the message is destroyed.',
+	'Wrong password. {count} attempts left before the message is destroyed.',
 ]
 
 describe('count nouns take their word form', () => {
@@ -58,9 +58,9 @@ describe('count nouns take their word form', () => {
 		['it', DELETE, 1, 'Elimina 1 segreto'],
 		['en', ROWS, 1, '1 row matches an existing secret.'],
 		['nl', ROWS, 1, '1 rij komt overeen met een bestaand geheim.'],
-		['en', ATTEMPTS, 1, 'Wrong password — 1 attempt left before the message is destroyed.'],
-		['en', ATTEMPTS, 2, 'Wrong password — 2 attempts left before the message is destroyed.'],
-		['nl', ATTEMPTS, 2, 'Verkeerd wachtwoord — nog 2 pogingen voordat het bericht wordt vernietigd.'],
+		['en', ATTEMPTS, 1, 'Wrong password. 1 attempt left before the message is destroyed.'],
+		['en', ATTEMPTS, 2, 'Wrong password. 2 attempts left before the message is destroyed.'],
+		['nl', ATTEMPTS, 2, 'Verkeerd wachtwoord: nog 2 pogingen voordat het bericht wordt vernietigd.'],
 	])('%s %j at %i reads %s', (locale, [singular, plural], count, expected) => {
 		expect(shown(locale, singular, plural, count)).toBe(expected)
 	})

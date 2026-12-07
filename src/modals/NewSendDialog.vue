@@ -61,7 +61,7 @@
 					<span>{{
 						t(
 							'keepiq',
-							'Password (optional — without one, the key travels in the link itself)',
+							'Password (optional; without one, the key travels in the link itself)',
 						)
 					}}</span>
 					<!--
@@ -84,7 +84,7 @@
 					{{
 						t(
 							'keepiq',
-							'Copy this link now — it is shown only once. The content burns after {views} view(s).',
+							'Copy this link now: it is shown only once. The content burns after {views} view(s).',
 							{ views: maxViews },
 						)
 					}}
