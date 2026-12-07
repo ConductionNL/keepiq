@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -196,18 +197,19 @@ class SecretTypeServiceEdgesTest extends TestCase {
 	}//end testALabelOf128CharactersIsAccepted()
 
 	/**
-	 * Managing an unknown type or a global type as a non-admin is forbidden; an admin may.
+	 * Managing an unknown type is not found; a global type as a non-admin is forbidden; an admin may.
 	 *
 	 * @return void
 	 */
 	public function testManagingIsRefusedForUnknownAndForNonAdminsOnGlobalTypes(): void {
 		$this->type(id: 'shared', scope: 'global');
 
-		foreach ([['nope', true, 'Secret type not found'], ['shared', false, 'Only administrators can manage global types']] as [$id, $isAdmin, $message]) {
+		foreach ([['nope', true, NotFoundException::class, 'Secret type not found'], ['shared', false, ForbiddenException::class, 'Only administrators can manage global types']] as [$id, $isAdmin, $class, $message]) {
 			try {
 				$this->service->updateType(id: $id, label: 'New', userId: 'alice', isAdmin: $isAdmin);
 				$this->fail('Expected a refusal for ' . $id);
-			} catch (ForbiddenException $exception) {
+			} catch (ForbiddenException|NotFoundException $exception) {
+				$this->assertInstanceOf($class, $exception);
 				$this->assertSame($message, $exception->getMessage());
 			}
 		}
