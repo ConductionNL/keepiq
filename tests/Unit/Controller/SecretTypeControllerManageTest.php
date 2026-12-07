@@ -32,6 +32,7 @@ use OCA\Keepiq\Controller\SecretTypeController;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\AdminAreaAuthorizer;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Settings\AdminSettings;
@@ -226,4 +227,20 @@ class SecretTypeControllerManageTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $refused->getStatus());
 		$this->assertSame(expected: ['message' => 'Not yours'], actual: $refused->getData());
 	}//end testDestroy()
+	/**
+	 * An unknown type id is a 404 on update and delete.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownTypeIs404(): void {
+		$this->signIn(isAdmin: true);
+		$this->service->method('updateType')->willThrowException(new NotFoundException('Secret type not found'));
+		$this->service->method('deleteType')->willThrowException(new NotFoundException('Secret type not found'));
+
+		$updated = $this->controller->update(id: 'missing', label: 'x');
+		$deleted = $this->controller->destroy(id: 'missing');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $updated->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $deleted->getStatus());
+		$this->assertSame(expected: ['message' => 'Secret type not found'], actual: $deleted->getData());
+	}//end testAnUnknownTypeIs404()
 }//end class

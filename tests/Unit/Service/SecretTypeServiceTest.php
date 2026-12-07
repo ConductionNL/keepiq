@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
@@ -291,4 +292,26 @@ class SecretTypeServiceTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $type->getId());
 		$this->assertNotNull($type->getCreatedAt());
 	}//end testCreateTypeStoresTheTrimmedNameAndItsOwner()
+	/**
+	 * Updating or deleting an unknown type id is "not found", not a refusal (404, was 428 forbidden).
+	 *
+	 * @return void
+	 */
+	public function testManagingAnUnknownTypeIsNotFound(): void {
+		$this->mapper->method('findById')->willThrowException(new DoesNotExistException('nope'));
+		$this->mapper->expects($this->never())->method('delete');
+		$this->secretMapper->expects($this->never())->method('reassignType');
+
+		foreach ([
+			fn () => $this->service->deleteType(id: 'missing', userId: 'alice', isAdmin: true),
+			fn () => $this->service->updateType(id: 'missing', label: 'x', userId: 'alice', isAdmin: true),
+		] as $call) {
+			try {
+				$call();
+				$this->fail('expected NotFoundException');
+			} catch (NotFoundException $e) {
+				$this->assertSame('Secret type not found', $e->getMessage());
+			}
+		}
+	}//end testManagingAnUnknownTypeIsNotFound()
 }//end class
