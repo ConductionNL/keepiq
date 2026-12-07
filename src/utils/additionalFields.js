@@ -73,7 +73,7 @@ export function memberNameError(name, taken = []) {
 
 	// The member that holds the field schemas is not a field.
 	if (trimmed === SCHEMA_MEMBER) {
-		return t('keepiq', '“{name}” is reserved — choose a different name.', {
+		return t('keepiq', '“{name}” is reserved. Choose a different name.', {
 			name: SCHEMA_MEMBER,
 		})
 	}

@@ -65,7 +65,7 @@
 				}}
 			</span>
 			<span v-if="secret.tombstonedAt" class="secret-list-item__tombstone">
-				{{ t('keepiq', 'Shared by a deleted account — no longer synced') }}
+				{{ t('keepiq', 'Shared by a deleted account, no longer synced') }}
 			</span>
 			<!--
 			  Driven by possiblyCompromisedAt on the secret payload, NOT by the
@@ -305,7 +305,7 @@ export default {
 				return t('keepiq', 'Could not be migrated to your new key')
 			}
 
-			return t('keepiq', 'Locked — suite revoked')
+			return t('keepiq', 'Locked: suite revoked')
 		},
 	},
 

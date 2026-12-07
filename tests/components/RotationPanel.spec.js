@@ -167,7 +167,7 @@ describe('RotationPanel', () => {
 	describe('flag label', () => {
 		it.each([
 			['user_flagged', 'Rotation requested'],
-			['policy_expiry', 'Rotation due — expired'],
+			['policy_expiry', 'Rotation due: expired'],
 			['suite_compromise', 'Rotation due — possible compromise'],
 			['something_else', 'Rotation due'],
 		])('labels a %s flag as "%s"', async (reason, label) => {

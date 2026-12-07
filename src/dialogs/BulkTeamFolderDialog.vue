@@ -33,7 +33,7 @@
 				data-testid="bulk-team-folder-select" />
 			<p v-if="fanOut.running" data-testid="bulk-tf-fanout">
 				{{
-					t('keepiq', 'Fanning out to members — {done} / {total}', {
+					t('keepiq', 'Fanning out to members: {done} / {total}', {
 						done: fanOut.done,
 						total: fanOut.total,
 					})

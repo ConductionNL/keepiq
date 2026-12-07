@@ -143,7 +143,7 @@
 					</li>
 				</ul>
 				<p v-else class="team-folder-dialog__empty">
-					{{ t('keepiq', 'No members yet — add a user or group below.') }}
+					{{ t('keepiq', 'No members yet. Add a user or group below.') }}
 				</p>
 
 				<!-- Automatic confirmation (admin-auto-confirm-members §3.3):

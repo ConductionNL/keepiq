@@ -137,7 +137,7 @@
 				</p>
 				<div v-if="pairingId">
 					<p>
-						{{ t('keepiq', 'Pairing code — share with the sender:') }}
+						{{ t('keepiq', 'Pairing code, share with the sender:') }}
 					</p>
 					<code class="cxp-dialog__code" data-testid="cxp-pairing-code">{{
 						pairingId

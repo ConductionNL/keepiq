@@ -298,7 +298,7 @@ export default {
 				const result = await this.store.parseAndSubmit(row.id)
 				if (result) {
 					showSuccess(
-						t('keepiq', 'Certificate parsed — expiry reminder set.'),
+						t('keepiq', 'Certificate parsed. Expiry reminder set.'),
 					)
 				}
 			} finally {
