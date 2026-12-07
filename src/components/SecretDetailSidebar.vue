@@ -295,7 +295,7 @@
 				v-if="teamWritable"
 				class="secret-detail__team-badge"
 				data-testid="team-writable-badge">
-				{{ t('keepiq', 'Editable — changes sync to the whole team') }}
+				{{ t('keepiq', 'Editable: changes sync to the whole team') }}
 			</p>
 
 			<!--

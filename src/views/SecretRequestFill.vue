@@ -186,7 +186,7 @@
 					role="status"
 					tabindex="-1"
 					data-testid="fill-success">
-					{{ t('keepiq', 'Thanks — the secret has been delivered.') }}
+					{{ t('keepiq', 'Thanks, the secret has been delivered.') }}
 				</p>
 
 				<table

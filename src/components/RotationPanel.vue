@@ -158,7 +158,7 @@ export default {
 		flagLabel() {
 			const reasons = {
 				user_flagged: this.t('keepiq', 'Rotation requested'),
-				policy_expiry: this.t('keepiq', 'Rotation due — expired'),
+				policy_expiry: this.t('keepiq', 'Rotation due: expired'),
 				suite_compromise: this.t(
 					'keepiq',
 					'Rotation due — possible compromise',

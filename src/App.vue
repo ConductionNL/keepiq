@@ -87,7 +87,7 @@
 			</template>
 			<template v-else>
 				{{
-					t('keepiq', 'Offline — read-only. Last synced {when}.', {
+					t('keepiq', 'Offline, read-only. Last synced {when}.', {
 						when: syncedLabel,
 					})
 				}}

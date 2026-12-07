@@ -126,7 +126,7 @@
 						<span
 							v-if="field.filled && !isReRequest"
 							class="secret-request-create-dialog__filled">
-							{{ t('keepiq', '— already has a value') }}
+							{{ t('keepiq', '(already has a value)') }}
 						</span>
 					</NcCheckboxRadioSwitch>
 
