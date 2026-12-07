@@ -16,19 +16,19 @@
         "Nothing was saved: a partner organisation this secret is shared with cannot be reached ({partners}). Try again later, or save without them, which stops sharing this secret with them until you share it with them again.": "Ништо не е зачувано: партнерска организација со која е споделена оваа тајна не е достапна ({partners}). Обидете се подоцна или зачувајте без нив, со што оваа тајна престанува да се споделува со нив додека не ја споделите повторно со нив.",
         "Nothing was saved: a partner organisation this secret is shared with cannot be reached. Try again later, or save without them, which stops sharing this secret with them until you share it with them again.": "Ништо не е зачувано: партнерска организација со која е споделена оваа тајна не е достапна. Обидете се подоцна или зачувајте без нив, со што оваа тајна престанува да се споделува со нив додека не ја споделите повторно со нив.",
         "You are not allowed to save this change for everyone this secret is shared with. Nothing was saved.": "Немате дозвола да ја зачувате оваа промена за сите со кои е споделена оваа тајна. Ништо не е зачувано.",
-        "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.": "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.",
-        "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault.": "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault.",
-        "Revoke and delete emergency access": "Revoke and delete emergency access",
-        "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.",
-        "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.",
-        "Abort and keep my old key": "Abort and keep my old key",
+        "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.": "Итниот пристап за %n контакт не можеше да се пренесе и беше отстранет. Поставете го повторно за контактот сè уште да може да го врати вашиот трезор.",
+        "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault.": "Итниот пристап за %n контакти не можеше да се пренесе и беше отстранет. Поставете го повторно за контактите сè уште да можат да го вратат вашиот трезор.",
+        "Revoke and delete emergency access": "Отповикај и избриши итен пристап",
+        "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "Ова трајно го брише и итниот пристап за %n контакт. Ако некој има итен пристап, прво мора да ги преземе тајните додека овој комплет е сè уште активен.",
+        "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "Ова трајно го брише и итниот пристап за %n контакти. Ако некој има итен пристап, прво мора да ги преземе тајните додека овој комплет е сè уште активен.",
+        "Abort and keep my old key": "Прекини и задржи го мојот стар клуч",
         "Aborting…": "Aborting…",
-        "Could not abort the rotation.": "Could not abort the rotation.",
-        "Could not revoke. Check your master password.": "Could not revoke. Check your master password.",
-        "Discards the new key and unlocks your vault under the old one. Only possible while nothing has been re-encrypted yet.": "Discards the new key and unlocks your vault under the old one. Only possible while nothing has been re-encrypted yet.",
-        "Re-enter your previous master password to finish": "Re-enter your previous master password to finish",
-        "Revoke emergency access": "Revoke emergency access",
-        "This deletes the recovery envelope for this contact. They will no longer be able to break glass unless you re-establish them.": "This deletes the recovery envelope for this contact. They will no longer be able to break glass unless you re-establish them.",
+        "Could not abort the rotation.": "Ротацијата не можеше да се прекине.",
+        "Could not revoke. Check your master password.": "Отповикувањето не успеа. Проверете ја вашата главна лозинка.",
+        "Discards the new key and unlocks your vault under the old one. Only possible while nothing has been re-encrypted yet.": "Го отфрла новиот клуч и го отклучува вашиот трезор со стариот. Можно е само додека ништо уште не е повторно шифрирано.",
+        "Re-enter your previous master password to finish": "За да завршите, повторно внесете ја претходната главна лозинка",
+        "Revoke emergency access": "Отповикај итен пристап",
+        "This deletes the recovery envelope for this contact. They will no longer be able to break glass unless you re-establish them.": "Ова го брише пликот за враќање за овој контакт. Тој повеќе нема да може да го користи итниот пристап, освен ако не го одредите повторно.",
         "Take over as vault administrator": "Преземи како администратор на трезорот",
         "Select {name}": "Избери {name}",
         "Could not load the password policy.": "Политиката за лозинки не можеше да се вчита.",
@@ -1415,13 +1415,13 @@
         "Your organisation keeps these secrets in a team folder. Move each one into a team folder.": "Вашата организација ги чува овие тајни во тимска папка. Преместете ја секоја во тимска папка.",
         "Your organisation keeps this type of secret in a team folder. Pick one of your team folders, or one you can write to.": "Вашата организација го чува овој тип тајна во тимска папка. Изберете една од вашите тимски папки или една во која можете да пишувате.",
         "Your organisation requires two-factor login before you can open your vault.": "Вашата организација бара најава во два чекора пред да можете да го отворите сефот.",
-        "Allow passphrases made of words": "Allow passphrases made of words",
-        "Capitalise each word": "Capitalise each word",
-        "Include a number": "Include a number",
-        "Kind of key": "Kind of key",
-        "Number of words": "Number of words",
+        "Allow passphrases made of words": "Дозволи лозинки-фрази од зборови",
+        "Capitalise each word": "Секој збор со голема почетна буква",
+        "Include a number": "Вклучи цифра",
+        "Kind of key": "Вид на клуч",
+        "Number of words": "Број на зборови",
         "Passphrase": "Passphrase",
-        "Set a minimum quality for secret values. The browser checks it before encryption, so the server never sees a value.": "Set a minimum quality for secret values. The browser checks it before encryption, so the server never sees a value.",
+        "Set a minimum quality for secret values. The browser checks it before encryption, so the server never sees a value.": "Поставете минимален квалитет за тајните вредности. Прелистувачот го проверува пред шифрирањето, па серверот никогаш не гледа вредност.",
         "Separator": "Separator",
         "Users pick how long the extension stays unlocked while idle. You set the longest they may pick.": "Корисниците избираат колку долго проширувањето останува отклучено при неактивност. Вие го поставувате најдолгото време што смеат да го изберат.",
         "Longest idle time before the extension locks": "Најдолго време на неактивност пред проширувањето да се заклучи",
@@ -1520,8 +1520,8 @@
             "Корисниците во опсегот (%n) сè уште немаат најава во два чекора и не можат да го отворат сефот додека ова е вклучено."
         ],
         "_Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault._::_Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault._": [
-            "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.",
-            "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault."
+            "Итниот пристап за %n контакт не можеше да се пренесе и беше отстранет. Поставете го повторно за контактот сè уште да може да го врати вашиот трезор.",
+            "Итниот пристап за %n контакти не можеше да се пренесе и беше отстранет. Поставете го повторно за контактите сè уште да можат да го вратат вашиот трезор."
         ],
         "_Finish anyway, losing access to %n secret_::_Finish anyway, losing access to %n secrets_": [
             "Сепак заврши, губејќи пристап до %n тајна",
@@ -1552,8 +1552,8 @@
             "споделено со %n тајни"
         ],
         "_This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active._::_This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active._": [
-            "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.",
-            "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active."
+            "Ова трајно го брише и итниот пристап за %n контакт. Ако некој има итен пристап, прво мора да ги преземе тајните додека овој комплет е сè уште активен.",
+            "Ова трајно го брише и итниот пристап за %n контакти. Ако некој има итен пристап, прво мора да ги преземе тајните додека овој комплет е сè уште активен."
         ],
         "_This folder contains %n secret directly._::_This folder contains %n secrets directly._": [
             "Оваа папка содржи директно %n тајна.",
