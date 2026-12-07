@@ -84,7 +84,7 @@
 				{{
 					t(
 						'keepiq',
-						'Assume this value was exposed — change it at its source',
+						'Assume this value was exposed. Change it at its source',
 					)
 				}}
 			</span>

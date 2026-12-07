@@ -370,7 +370,7 @@
 						{{
 							t(
 								'keepiq',
-								'The Keepiq browser extension autofills your logins, provides passkeys, and shows TOTP codes — without your secrets ever leaving your device.',
+								'The Keepiq browser extension autofills your logins, provides passkeys, and shows TOTP codes, without your secrets ever leaving your device.',
 							)
 						}}
 					</p>

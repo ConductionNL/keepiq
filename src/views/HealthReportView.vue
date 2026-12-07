@@ -155,7 +155,7 @@
 					:description="
 						t(
 							'keepiq',
-							'Flagged during an encryption-suite compromise recovery — rotate these values.',
+							'Flagged during an encryption-suite compromise recovery. Rotate these values.',
 						)
 					"
 					:findings="store.compromisedFindings"
@@ -227,7 +227,7 @@
 					:description="
 						t(
 							'keepiq',
-							'Open rotation flags — expired, breached, or manually flagged credentials awaiting rotation.',
+							'Open rotation flags: expired, breached, or manually flagged credentials awaiting rotation.',
 						)
 					"
 					:findings="rotationFindings"

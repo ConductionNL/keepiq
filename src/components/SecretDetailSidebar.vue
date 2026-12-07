@@ -58,7 +58,7 @@
 					{{
 						t(
 							'keepiq',
-							'Read-only while offline — reconnect to edit, move, share, or delete.',
+							'Read-only while offline. Reconnect to edit, move, share, or delete.',
 						)
 					}}
 				</template>
@@ -2606,7 +2606,7 @@ export default {
 					showError(
 						t(
 							'keepiq',
-							'Could not refresh the list — it may be out of date',
+							'Could not refresh the list. It may be out of date',
 						),
 					)
 				})

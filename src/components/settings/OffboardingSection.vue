@@ -240,8 +240,8 @@ export default {
 			}
 			return this.n(
 				'keepiq',
-				'%n secret was skipped because the successor holds no copy yet — add the successor to the folder and re-run.',
-				'%n secrets were skipped because the successor holds no copy yet — add the successor to the folder and re-run.',
+				'%n secret was skipped because the successor holds no copy yet. Add the successor to the folder and re-run.',
+				'%n secrets were skipped because the successor holds no copy yet. Add the successor to the folder and re-run.',
 				this.summary.skipped.length,
 			)
 		},

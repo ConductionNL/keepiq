@@ -149,7 +149,7 @@ describe('FolderMoveDialog', () => {
 			['sub-1', 'folder refused'],
 		])
 		expect(wrapper.vm.error).toBe(
-			'Failed to move the vault contents — some items may have moved already.',
+			'Failed to move the vault contents. Some items may have moved already.',
 		)
 		expect(wrapper.vm.saving).toBe(false)
 		expect(secretStore.fetchSecrets).toHaveBeenCalledTimes(1)

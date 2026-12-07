@@ -37,7 +37,7 @@
 				{{
 					t(
 						'keepiq',
-						'A placeholder is created and stays empty until the recipient fills it in — you never have to invent a value.',
+						'A placeholder is created and stays empty until the recipient fills it in, so you never have to invent a value.',
 					)
 				}}
 			</NcNoteCard>

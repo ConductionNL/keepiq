@@ -47,7 +47,7 @@
 					isEmpty
 						? t(
 								'keepiq',
-								'This vault is empty — there is nothing to move.',
+								'This vault is empty. There is nothing to move.',
 							)
 						: t(
 								'keepiq',
@@ -412,7 +412,7 @@ export default {
 					this.failures = failures
 					this.error = t(
 						'keepiq',
-						'Failed to move the vault contents — some items may have moved already.',
+						'Failed to move the vault contents. Some items may have moved already.',
 					)
 					return
 				}
@@ -427,7 +427,7 @@ export default {
 					e?.response?.data?.message
 					|| t(
 						'keepiq',
-						'Failed to move the vault contents — some items may have moved already.',
+						'Failed to move the vault contents. Some items may have moved already.',
 					)
 			} finally {
 				// The full-vault fetch replaced the shared list state; restore

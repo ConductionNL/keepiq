@@ -69,7 +69,7 @@ describe('EphemeralSendAccess.onOpen', () => {
 			}),
 		).toMatchObject({
 			gone: false,
-			error: 'Wrong password — {count} attempts left before the message is destroyed. {"count":2}',
+			error: 'Wrong password. {count} attempts left before the message is destroyed. {"count":2}',
 		})
 	})
 
@@ -80,7 +80,7 @@ describe('EphemeralSendAccess.onOpen', () => {
 			}),
 		).toMatchObject({
 			gone: false,
-			error: 'Wrong password — {count} attempt left before the message is destroyed. {"count":1}',
+			error: 'Wrong password. {count} attempt left before the message is destroyed. {"count":1}',
 		})
 	})
 
@@ -91,7 +91,7 @@ describe('EphemeralSendAccess.onOpen', () => {
 			}),
 		).toMatchObject({
 			gone: true,
-			error: 'Too many wrong passwords — the message has been destroyed.',
+			error: 'Too many wrong passwords. The message has been destroyed.',
 		})
 	})
 

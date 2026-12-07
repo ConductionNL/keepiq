@@ -87,7 +87,7 @@ function labelError(label, { seen, t }) {
 	if (RESERVED_MEMBER_NAMES.includes(label.toLowerCase())) {
 		return t(
 			'keepiq',
-			'“{name}” is a built-in field, not an additional one — choose a different name.',
+			'“{name}” is a built-in field, not an additional one. Choose a different name.',
 			{ name: label.toLowerCase() },
 		)
 	}

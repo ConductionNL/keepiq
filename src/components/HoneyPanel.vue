@@ -27,7 +27,7 @@
 			{{
 				t(
 					'keepiq',
-					'Honey tripwire — page me when anyone accesses this secret',
+					'Honey tripwire: page me when anyone accesses this secret',
 				)
 			}}
 		</NcCheckboxRadioSwitch>

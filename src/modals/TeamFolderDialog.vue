@@ -27,7 +27,7 @@
 					{{
 						t(
 							'keepiq',
-							'Share the folder "{name}" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.',
+							'Share the folder "{name}" and every secret in it with your team. Members receive their own encrypted copies; no plaintext ever reaches the server.',
 							{ name: folderName },
 						)
 					}}
