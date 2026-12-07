@@ -1,0 +1,8080 @@
+{
+	"info": {
+		"_postman_id": "057f802a-bf36-5f6d-92c8-5f9df6cb05f2",
+		"name": "Keepiq API: seeded success paths",
+		"description": "Creates its own folders, secret types, expiry policies, a SIEM sink, two applications, dashboard settings and a preference; reads each back after every write, changes it, and removes it again, asserting the stored state and the non-admin (428 forbidden, Keepiq's OCS refusal) and anonymous refusals on the real objects. Leaves the instance as it found it. Vault writes that need the in-browser RSA flow are not here (see README-newman.md). 00 setup creates its own user and app passwords; 99 teardown revokes them. Nothing depends on demo data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create the non-admin test user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{user_name}}\", \"password\": \"{{user_password}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the non-admin user exists (created now or by an earlier run)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+									"    const meta = pm.response.json().ocs.meta;",
+									"    pm.expect([100, 200, 102]).to.include(meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for {{admin_user}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('admin_token', pw);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "app password for {{user_name}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued for {{user_name}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('user_token', pw);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "10 folders: nest, rename, resolve on delete",
+			"item": [
+				{
+					"name": "POST folders refuses a blank name",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Folder name is required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST folders (anonymous) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-anon\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 401, 403\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"no data is returned\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('newman-');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST folders creates a top-level folder",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-parent-{{run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('run', String(Date.now() % 100000000));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"a top-level folder owned by the caller\", function () {",
+									"    const f = pm.response.json();",
+									"    pm.expect(f.id).to.be.a('string').and.not.empty;",
+									"    pm.expect(f.name).to.eql('newman-parent-' + pm.collectionVariables.get('run'));",
+									"    pm.expect(f.parentId).to.eql(null);",
+									"    pm.expect(f.ownerType).to.eql('user');",
+									"    pm.expect(f.ownerId).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.collectionVariables.set('folder_parent', f.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST folders creates a subfolder",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-child\", \"parentId\": \"{{folder_parent}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"nested under the parent\", function () {",
+									"    const f = pm.response.json();",
+									"    pm.expect(f.parentId).to.eql(pm.collectionVariables.get('folder_parent'));",
+									"    pm.collectionVariables.set('folder_child', f.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST folders with a sibling name already used is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-child\", \"parentId\": \"{{folder_parent}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"already exists\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET folders/{id}/children lists the subfolder",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}/children",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}",
+								"children"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"one empty subfolder\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.directSecretCount).to.eql(0);",
+									"    pm.expect(b.subfolders).to.have.lengthOf(1);",
+									"    pm.expect(b.subfolders[0]).to.include({id: pm.collectionVariables.get('folder_child'), name: 'newman-child', secretCount: 0, subfolderCount: 0});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET folders/{id}/children (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}/children",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}",
+								"children"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET folders (non-admin) does not list another user's folders",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"not listed\", function () {",
+									"    pm.expect(pm.response.json().map(f => f.id)).to.not.include(pm.collectionVariables.get('folder_parent'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT folders/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"hijack\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT folders/{id} renames it and sets icon and colour",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-parent-{{run}}-renamed\", \"customIcon\": \"key\", \"customColor\": \"blue\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the new name, icon and colour\", function () {",
+									"    const f = pm.response.json();",
+									"    pm.expect(f.name).to.eql('newman-parent-' + pm.collectionVariables.get('run') + '-renamed');",
+									"    pm.expect(f.customIcon).to.eql('key');",
+									"    pm.expect(f.customColor).to.eql('blue');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET folders shows the rename",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    const f = pm.response.json().find(x => x.id === pm.collectionVariables.get('folder_parent'));",
+									"    pm.expect(f, 'folder').to.be.an('object');",
+									"    pm.expect(f.name).to.eql('newman-parent-' + pm.collectionVariables.get('run') + '-renamed');",
+									"    pm.expect(f.customIcon).to.eql('key');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} with subfolders and no plan is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"resolution required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} with a plan missing the subfolder is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subfolders\": {}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"missing one or more subfolders\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} with an unknown action is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subfolders\": {\"{{folder_child}}\": \"shred\"}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Unknown subfolder action\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} keeping the subfolder",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"subfolders\": {\"{{folder_child}}\": \"keep\"}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"deleted\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({status: 'deleted'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET folders: parent gone, kept subfolder moved to the top",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the subfolder now sits where its parent was\", function () {",
+									"    const all = pm.response.json();",
+									"    pm.expect(all.map(f => f.id)).to.not.include(pm.collectionVariables.get('folder_parent'));",
+									"    const c = all.find(f => f.id === pm.collectionVariables.get('folder_child'));",
+									"    pm.expect(c, 'kept subfolder').to.be.an('object');",
+									"    pm.expect(c.parentId).to.eql(null);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET folders/{id}/children of the deleted parent is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_parent}}/children",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_parent}}",
+								"children"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} removes the kept folder",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_child}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_child}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE folders/{id} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/folders/{{folder_child}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"folders",
+								"{{folder_child}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Folder not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "20 secret types: own and global",
+			"item": [
+				{
+					"name": "POST secret-types refuses a bad field key",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-bad\", \"label\": \"Bad\", \"fields\": [{\"key\": \"Not OK\", \"label\": \"X\", \"kind\": \"text\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"field key\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST secret-types refuses an unknown scope",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-bad\", \"label\": \"Bad\", \"scope\": \"team\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Scope must be user or global\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST secret-types (non-admin) cannot create a global type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-nope\", \"label\": \"Nope\", \"scope\": \"global\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST secret-types creates an own type with fields",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-type-{{run}}\", \"label\": \"Newman type\", \"fields\": [{\"key\": \"host\", \"label\": \"Host\", \"kind\": \"url\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"a user type owned by the caller\", function () {",
+									"    const ty = pm.response.json();",
+									"    pm.expect(ty.name).to.eql('newman-type-' + pm.collectionVariables.get('run'));",
+									"    pm.expect(ty.scope).to.eql('user');",
+									"    pm.expect(ty.ownerId).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.expect(ty.fields).to.eql([{key: 'host', label: 'Host', kind: 'url', required: false}]);",
+									"    pm.collectionVariables.set('type_own', ty.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST secret-types with the same name is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-type-{{run}}\", \"label\": \"Again\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"already exists\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST secret-types creates a global type (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-global-{{run}}\", \"label\": \"Newman global\", \"scope\": \"global\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"global, no owner\", function () {",
+									"    const ty = pm.response.json();",
+									"    pm.expect(ty.scope).to.eql('global');",
+									"    pm.expect(ty.ownerId).to.eql(null);",
+									"    pm.collectionVariables.set('type_global', ty.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET secret-types (non-admin) sees the global type but not the admin's own",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"visibility by scope\", function () {",
+									"    const ids = pm.response.json().map(x => x.id);",
+									"    pm.expect(ids).to.include(pm.collectionVariables.get('type_global'));",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('type_own'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT secret-types/{id} (non-admin) on another user's type is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_own}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_own}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"label\": \"hijack\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT secret-types/{id} refuses a blank label",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_own}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_own}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"label\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Label is required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT secret-types/{id} changes label and fields",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_own}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_own}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"label\": \"Newman type 2\", \"fields\": [{\"key\": \"host\", \"label\": \"Host\", \"kind\": \"url\"}, {\"key\": \"pin\", \"label\": \"PIN\", \"kind\": \"hidden\"}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the new label and both fields\", function () {",
+									"    const ty = pm.response.json();",
+									"    pm.expect(ty.label).to.eql('Newman type 2');",
+									"    pm.expect(ty.fields.map(f => f.key)).to.eql(['host', 'pin']);",
+									"    pm.expect(ty.fields[1].kind).to.eql('hidden');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET secret-types shows the change",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    const ty = pm.response.json().find(x => x.id === pm.collectionVariables.get('type_own'));",
+									"    pm.expect(ty.label).to.eql('Newman type 2');",
+									"    pm.expect(ty.fields).to.have.lengthOf(2);",
+									"    const sys = pm.response.json().find(x => x.scope === 'system');",
+									"    pm.collectionVariables.set('type_system', sys.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT secret-types/{id} on a system type is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_system}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_system}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"label\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});",
+									"pm.test(\"system types are fixed\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('System secret types');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE secret-types/{id} (non-admin) on a global type is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_global}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_global}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE secret-types/{id} removes the global type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_global}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_global}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"deleted\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({status: 'deleted'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE secret-types/{id} removes the own type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_own}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_own}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET secret-types no longer lists either",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"gone\", function () {",
+									"    const ids = pm.response.json().map(x => x.id);",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('type_own'));",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('type_global'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE secret-types/{id} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_own}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_own}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Secret type not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT secret-types/{id} after delete is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/secret-types/{{type_own}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"secret-types",
+								"{{type_own}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"label\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Secret type not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "30 expiry policies: per owner, upsert, delete",
+			"item": [
+				{
+					"name": "POST expiry-policies refuses an unknown scope",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"bogus\", \"scopeId\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"scope must be type or folder\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST expiry-policies refuses a negative age",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"type\", \"scopeId\": \"{{type_system}}\", \"maxAgeDays\": -1}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"maxAgeDays must be positive\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST expiry-policies (anonymous) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"type\", \"scopeId\": \"{{type_system}}\", \"maxAgeDays\": 30}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 401, 403\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"no data is returned\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('newman-');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST expiry-policies sets a policy on a type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"type\", \"scopeId\": \"{{type_system}}\", \"maxAgeDays\": 90, \"reminderDays\": [14, 7]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the policy as sent, owned by the caller\", function () {",
+									"    const p = pm.response.json();",
+									"    pm.expect(p).to.include({scope: 'type', scopeId: pm.collectionVariables.get('type_system'), maxAgeDays: 90});",
+									"    pm.expect(p.reminderDays).to.eql([14, 7]);",
+									"    pm.expect(p.ownerId).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.collectionVariables.set('policy_admin', p.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST expiry-policies on the same scope updates it in place",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"type\", \"scopeId\": \"{{type_system}}\", \"maxAgeDays\": 60}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"same id, new age\", function () {",
+									"    const p = pm.response.json();",
+									"    pm.expect(p.id).to.eql(pm.collectionVariables.get('policy_admin'));",
+									"    pm.expect(p.maxAgeDays).to.eql(60);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST expiry-policies (non-admin) sets the user's own policy on the same type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"type\", \"scopeId\": \"{{type_system}}\", \"maxAgeDays\": 30}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"a separate policy for that user\", function () {",
+									"    const p = pm.response.json();",
+									"    pm.expect(p.id).to.not.eql(pm.collectionVariables.get('policy_admin'));",
+									"    pm.expect(p.ownerId).to.eql(pm.collectionVariables.get('user_name'));",
+									"    pm.expect(p.maxAgeDays).to.eql(30);",
+									"    pm.collectionVariables.set('policy_user', p.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET expiry-policies lists only the admin's policy",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"own policy only\", function () {",
+									"    const ids = pm.response.json().map(p => p.id);",
+									"    pm.expect(ids).to.include(pm.collectionVariables.get('policy_admin'));",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('policy_user'));",
+									"    pm.expect(pm.response.json().find(p => p.id === pm.collectionVariables.get('policy_admin')).maxAgeDays).to.eql(60);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE expiry-policies/{id} (non-admin) on the admin's policy is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies/{{policy_admin}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies",
+								"{{policy_admin}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Policy not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE expiry-policies/{id} removes the admin's policy",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies/{{policy_admin}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies",
+								"{{policy_admin}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"deleted\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({deleted: true});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE expiry-policies/{id} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies/{{policy_admin}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies",
+								"{{policy_admin}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Policy not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE expiry-policies/{id} (non-admin) removes the user's policy",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies/{{policy_user}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies",
+								"{{policy_user}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET expiry-policies (non-admin) is empty of it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"gone\", function () {",
+									"    pm.expect(pm.response.json().map(p => p.id)).to.not.include(pm.collectionVariables.get('policy_user'));",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "40 SIEM sink: create, update, test, delete",
+			"item": [
+				{
+					"name": "POST siem/sinks refuses an unknown type",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"type\": \"nope\", \"endpoint\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"type must be one of\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST siem/sinks refuses a plain-http webhook",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"type\": \"webhook\", \"endpoint\": \"http://siem.invalid/hook\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"must be https://\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST siem/sinks (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"type\": \"syslog\", \"endpoint\": \"udp://siem.invalid:514\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST siem/sinks creates a webhook sink",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-sink-{{run}}\", \"type\": \"webhook\", \"endpoint\": \"https://siem.invalid/hook\", \"hmacSecret\": \"newman-hmac\", \"categoryFilter\": [\"secret\"], \"queueCap\": 50}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"the sink as sent, the HMAC secret write-only\", function () {",
+									"    const s = pm.response.json();",
+									"    pm.expect(s).to.include({name: 'newman-sink-' + pm.collectionVariables.get('run'), type: 'webhook', enabled: true, endpoint: 'https://siem.invalid/hook', format: 'json', queueCap: 50, hasHmacSecret: true, hasCredential: false});",
+									"    pm.expect(s.categoryFilter).to.eql(['secret']);",
+									"    pm.expect(s).to.not.have.property('hmacSecret');",
+									"    pm.expect(pm.response.text()).to.not.include('newman-hmac');",
+									"    pm.collectionVariables.set('sink_id', s.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT siem/sinks/{id} refuses cef on a webhook",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"format\": \"cef\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"cef is only for syslog\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT siem/sinks/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT siem/sinks/{id} disables it and changes the cap",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": false, \"queueCap\": 75}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"changed, secret kept\", function () {",
+									"    const s = pm.response.json();",
+									"    pm.expect(s).to.include({enabled: false, queueCap: 75, hasHmacSecret: true, endpoint: 'https://siem.invalid/hook'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET admin/siem/sinks shows the change",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/admin/siem/sinks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"admin",
+								"siem",
+								"sinks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    const s = pm.response.json().find(x => x.id === pm.collectionVariables.get('sink_id'));",
+									"    pm.expect(s, 'sink').to.be.an('object');",
+									"    pm.expect(s.enabled).to.eql(false);",
+									"    pm.expect(s.queueCap).to.eql(75);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET siem/sinks (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST siem/sinks/{id}/test reports the unreachable endpoint",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}/test",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}",
+								"test"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"not ok, with the reason\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ok).to.eql(false);",
+									"    pm.expect(b.error).to.include('siem.invalid');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST siem/sinks/{id}/test (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}/test",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}",
+								"test"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE siem/sinks/{id} (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE siem/sinks/{id} removes it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"deleted\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({deleted: true});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT siem/sinks/{id} after delete is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Sink not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST siem/sinks/{id}/test after delete is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}/test",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}",
+								"test"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Sink not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE siem/sinks/{id} again is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/siem/sinks/{{sink_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"siem",
+								"sinks",
+								"{{sink_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Sink not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "50 applications: register, approve, lease policy, delete",
+			"item": [
+				{
+					"name": "POST applications refuses a blank name",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 429) {",
+									"    const tries = Number(pm.collectionVariables.get('throttle_tries') || 0);",
+									"    if (tries < 6) {",
+									"        pm.collectionVariables.set('throttle_tries', String(tries + 1));",
+									"        postman.setNextRequest(pm.info.requestName);",
+									"        setTimeout(function () {}, 15000);",
+									"        return;",
+									"    }",
+									"}",
+									"pm.collectionVariables.set('throttle_tries', '0');",
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"name is required\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications (anonymous) is refused while anonymous registration is off",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-anon\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 401, 403, 429\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403, 429]);",
+									"});",
+									"pm.test(\"no data is returned\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('newman-');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications (non-admin) registers a pending application",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-app-{{run}}\", \"description\": \"registered by the flows collection\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 429) {",
+									"    const tries = Number(pm.collectionVariables.get('throttle_tries') || 0);",
+									"    if (tries < 6) {",
+									"        pm.collectionVariables.set('throttle_tries', String(tries + 1));",
+									"        postman.setNextRequest(pm.info.requestName);",
+									"        setTimeout(function () {}, 15000);",
+									"        return;",
+									"    }",
+									"}",
+									"pm.collectionVariables.set('throttle_tries', '0');",
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"pending, registered by the user\", function () {",
+									"    const a = pm.response.json();",
+									"    pm.expect(a).to.include({name: 'newman-app-' + pm.collectionVariables.get('run'), type: 'external', status: 'pending', registeredBy: pm.collectionVariables.get('user_name'), approvedBy: null});",
+									"    pm.collectionVariables.set('app_user', a.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications (admin) registers an active application",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman-app-admin-{{run}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 429) {",
+									"    const tries = Number(pm.collectionVariables.get('throttle_tries') || 0);",
+									"    if (tries < 6) {",
+									"        pm.collectionVariables.set('throttle_tries', String(tries + 1));",
+									"        postman.setNextRequest(pm.info.requestName);",
+									"        setTimeout(function () {}, 15000);",
+									"        return;",
+									"    }",
+									"}",
+									"pm.collectionVariables.set('throttle_tries', '0');",
+									"pm.test(\"answers 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"pm.test(\"approved at once by the admin\", function () {",
+									"    const a = pm.response.json();",
+									"    pm.expect(a).to.include({status: 'active', registeredBy: pm.collectionVariables.get('admin_user'), approvedBy: pm.collectionVariables.get('admin_user')});",
+									"    pm.collectionVariables.set('app_admin', a.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/pending lists the user's registration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"pending"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"pending only\", function () {",
+									"    const ids = pm.response.json().map(a => a.id);",
+									"    pm.expect(ids).to.include(pm.collectionVariables.get('app_user'));",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('app_admin'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/pending (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"pending"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id} (non-admin) shows the user's own registration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"still pending\", function () {",
+									"    pm.expect(pm.response.json().status).to.eql('pending');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications/{id}/approve (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/approve",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"approve"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications/{id}/approve activates it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/approve",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"approve"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"active, approved by the admin\", function () {",
+									"    const a = pm.response.json();",
+									"    pm.expect(a.status).to.eql('active');",
+									"    pm.expect(a.approvedBy).to.eql(pm.collectionVariables.get('admin_user'));",
+									"    pm.expect(a.approvedAt).to.be.a('string');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications/{id}/approve again is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/approve",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"approve"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"not pending\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST applications/{id}/reject on an active application is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_admin}}/reject",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_admin}}",
+								"reject"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Only pending applications\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id}/lease-policy: instance defaults, no override",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"effective = instance\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.override).to.eql({defaultTtl: null, maxTtl: null, renewable: null});",
+									"    pm.expect(b.effective.defaultTtl).to.eql(b.instance.defaultTtl);",
+									"    pm.expect(b.effective.maxTtl).to.eql(b.instance.maxTtl);",
+									"    pm.expect(b.canEdit).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT applications/{id}/lease-policy refuses a TTL under 60 seconds",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"defaultTtl\": 30}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"at least 60 seconds\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT applications/{id}/lease-policy (non-admin) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"defaultTtl\": 300}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT applications/{id}/lease-policy sets an override",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"defaultTtl\": 300, \"maxTtl\": 600, \"renewable\": false}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the effective policy\", function () {",
+									"    pm.expect(pm.response.json()).to.include({defaultTtl: 300, maxTtl: 600, renewable: false});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id}/lease-policy shows the override",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.override).to.eql({defaultTtl: 300, maxTtl: 600, renewable: false});",
+									"    pm.expect(b.effective).to.include({defaultTtl: 300, maxTtl: 600, renewable: false});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id}/lease-policy (registrant) reads it but may not edit",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"read-only for the registrant\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.effective.maxTtl).to.eql(600);",
+									"    pm.expect(b.canEdit).to.eql(false);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET admin/applications/{id} shows the application",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/admin/applications/{{app_user}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"admin",
+								"applications",
+								"{{app_user}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"active, no certificate yet\", function () {",
+									"    const a = pm.response.json();",
+									"    pm.expect(a.id).to.eql(pm.collectionVariables.get('app_user'));",
+									"    pm.expect(a.status).to.eql('active');",
+									"    pm.expect(a.certificate).to.eql(null);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id}/leases: none yet",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/leases",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"leases"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"empty list\", function () {",
+									"    pm.expect(pm.response.json()).to.eql([]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE applications/{id} (non-admin, the registrant) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
+									"});",
+									"pm.test(\"the refusal says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('forbidden');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE applications/{id} removes the user's application",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"deleted\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({status: 'deleted', id: pm.collectionVariables.get('app_user')});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE applications/{id} removes the admin's application",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_admin}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_admin}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id} after delete is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Application not found\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications/{id}/lease-policy after delete is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET applications no longer lists either",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"gone\", function () {",
+									"    const ids = pm.response.json().map(a => a.id);",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('app_user'));",
+									"    pm.expect(ids).to.not.include(pm.collectionVariables.get('app_admin'));",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "60 dashboard settings and preferences per user",
+			"item": [
+				{
+					"name": "DELETE dashboard-settings starts clean",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT dashboard-settings refuses an unknown key",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"key\": \"newman\", \"value\": \"x\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Unknown dashboard setting key\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT dashboard-settings stores one key",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"key\": \"default_view\", \"value\": \"favourites\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the stored settings\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({default_view: 'favourites'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT dashboard-settings stores several keys",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"settings\": {\"layout\": \"grid\", \"visible_widgets\": [\"recent\", \"expiring\"]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"merged with the earlier key\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({default_view: 'favourites', layout: 'grid', visible_widgets: ['recent', 'expiring']});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET dashboard-settings/{key} reads one",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings/layout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings",
+								"layout"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the value\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({key: 'layout', value: 'grid'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET dashboard-settings/{key} refuses an unknown key",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings/newman",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings",
+								"newman"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Unknown dashboard setting key\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET dashboard-settings (non-admin) does not see the admin's settings",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"nothing of the admin's\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('favourites');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET dashboard-settings (anonymous) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 401, 403\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"no data is returned\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('newman-');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE dashboard-settings resets them",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"deleted\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({status: 'deleted'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET dashboard-settings is empty again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/dashboard-settings",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"dashboard-settings"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"empty\", function () {",
+									"    pm.expect(Object.keys(pm.response.json())).to.have.lengthOf(0);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT preferences/{key} stores a value",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"value\": \"on\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the value\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({value: 'on'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET preferences/{key} reads it back",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({value: 'on'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET preferences/{key} (non-admin) has its own, unset value",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"not the admin's\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({value: null});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT preferences/{key} refuses a value over 4 KB",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"value\": \"{{big_value}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('big_value', 'a'.repeat(5000));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Value too large\");",
+									"});",
+									"pm.test(\"the stored value is unchanged\", function () {",
+									"    // checked by the next request",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET preferences/{key} still reads the earlier value",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"unchanged\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({value: 'on'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET preferences/{key} refuses a blank key",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/%20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"%20"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"Invalid key\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET preferences/{key} (anonymous) is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 401, 403\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"no data is returned\", function () {",
+									"    pm.expect(pm.response.text()).to.not.include('newman-');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT preferences/{key} with an empty value deletes it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"value\": \"\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"cleared\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({value: null});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET preferences/{key} is unset again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/preferences/newman-pref",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"preferences",
+								"newman-pref"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"unset\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({value: null});",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "revoke the app password of {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "revoke the app password of {{user_name}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/apppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"apppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the app password is revoked', function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "user_name",
+			"value": "newman-reach-user"
+		},
+		{
+			"key": "user_password",
+			"value": "Newman-Reach-User-2026!"
+		},
+		{
+			"key": "missing_id",
+			"value": "00000000-0000-4000-8000-000000000000"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "user_token",
+			"value": ""
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "folder_parent",
+			"value": ""
+		},
+		{
+			"key": "folder_child",
+			"value": ""
+		},
+		{
+			"key": "type_own",
+			"value": ""
+		},
+		{
+			"key": "type_global",
+			"value": ""
+		},
+		{
+			"key": "type_system",
+			"value": ""
+		},
+		{
+			"key": "policy_admin",
+			"value": ""
+		},
+		{
+			"key": "policy_user",
+			"value": ""
+		},
+		{
+			"key": "sink_id",
+			"value": ""
+		},
+		{
+			"key": "app_user",
+			"value": ""
+		},
+		{
+			"key": "app_admin",
+			"value": ""
+		},
+		{
+			"key": "big_value",
+			"value": ""
+		},
+		{
+			"key": "throttle_tries",
+			"value": ""
+		}
+	]
+}

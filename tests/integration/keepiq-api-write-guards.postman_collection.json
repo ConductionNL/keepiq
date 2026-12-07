@@ -7006,14 +7006,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"DELETE /api/v1/secret-types/{id} as admin answers 428\", function () {",
-									"    pm.response.to.have.status(428);",
+									"pm.test(\"DELETE /api/v1/secret-types/{id} as admin answers 404 for an unknown id\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON error object', function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(b).to.have.property(\"message\");",
-									"    pm.expect(b).to.have.property(\"error\");",
+									"    pm.expect(b).to.not.have.property(\"error\");",
 									"});"
 								]
 							}
@@ -7082,14 +7082,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"DELETE /api/v1/secret-types/{id} as non-admin answers 428\", function () {",
-									"    pm.response.to.have.status(428);",
+									"pm.test(\"DELETE /api/v1/secret-types/{id} as non-admin answers 404 for an unknown id\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('body is a JSON error object', function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(b).to.have.property(\"message\");",
-									"    pm.expect(b).to.have.property(\"error\");",
+									"    pm.expect(b).to.not.have.property(\"error\");",
 									"});"
 								]
 							}
