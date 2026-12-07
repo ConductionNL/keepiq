@@ -16,19 +16,19 @@
         "Nothing was saved: a partner organisation this secret is shared with cannot be reached ({partners}). Try again later, or save without them, which stops sharing this secret with them until you share it with them again.": "Rien n'a été enregistré : une organisation partenaire avec laquelle ce secret est partagé est injoignable ({partners}). Réessayez plus tard, ou enregistrez sans elle, ce qui arrête le partage de ce secret avec elle jusqu'à ce que vous le partagiez à nouveau avec elle.",
         "Nothing was saved: a partner organisation this secret is shared with cannot be reached. Try again later, or save without them, which stops sharing this secret with them until you share it with them again.": "Rien n'a été enregistré : une organisation partenaire avec laquelle ce secret est partagé est injoignable. Réessayez plus tard, ou enregistrez sans elle, ce qui arrête le partage de ce secret avec elle jusqu'à ce que vous le partagiez à nouveau avec elle.",
         "You are not allowed to save this change for everyone this secret is shared with. Nothing was saved.": "Vous n'êtes pas autorisé à enregistrer cette modification pour toutes les personnes avec qui ce secret est partagé. Rien n'a été enregistré.",
-        "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.": "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.",
-        "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault.": "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault.",
-        "Revoke and delete emergency access": "Revoke and delete emergency access",
-        "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.",
-        "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.",
-        "Abort and keep my old key": "Abort and keep my old key",
+        "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.": "L'accès d'urgence de %n contact n'a pas pu être transféré et a été supprimé. Rétablissez-le pour que ce contact puisse toujours récupérer votre coffre.",
+        "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault.": "L'accès d'urgence de %n contacts n'a pas pu être transféré et a été supprimé. Rétablissez-le pour que ces contacts puissent toujours récupérer votre coffre.",
+        "Revoke and delete emergency access": "Révoquer et supprimer l'accès d'urgence",
+        "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "Cela supprime aussi définitivement l'accès d'urgence de %n contact. Si une personne dispose d'un accès d'urgence, elle doit d'abord récupérer les secrets, tant que cette suite est encore active.",
+        "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.": "Cela supprime aussi définitivement l'accès d'urgence de %n contacts. Si une personne dispose d'un accès d'urgence, elle doit d'abord récupérer les secrets, tant que cette suite est encore active.",
+        "Abort and keep my old key": "Annuler et garder mon ancienne clé",
         "Aborting…": "Aborting…",
-        "Could not abort the rotation.": "Could not abort the rotation.",
-        "Could not revoke. Check your master password.": "Could not revoke. Check your master password.",
-        "Discards the new key and unlocks your vault under the old one. Only possible while nothing has been re-encrypted yet.": "Discards the new key and unlocks your vault under the old one. Only possible while nothing has been re-encrypted yet.",
-        "Re-enter your previous master password to finish": "Re-enter your previous master password to finish",
-        "Revoke emergency access": "Revoke emergency access",
-        "This deletes the recovery envelope for this contact. They will no longer be able to break glass unless you re-establish them.": "This deletes the recovery envelope for this contact. They will no longer be able to break glass unless you re-establish them.",
+        "Could not abort the rotation.": "Impossible d'annuler la rotation.",
+        "Could not revoke. Check your master password.": "Révocation impossible. Vérifiez votre mot de passe maître.",
+        "Discards the new key and unlocks your vault under the old one. Only possible while nothing has been re-encrypted yet.": "Abandonne la nouvelle clé et déverrouille votre coffre avec l'ancienne. Possible uniquement tant que rien n'a encore été rechiffré.",
+        "Re-enter your previous master password to finish": "Saisissez à nouveau votre ancien mot de passe maître pour terminer",
+        "Revoke emergency access": "Révoquer l'accès d'urgence",
+        "This deletes the recovery envelope for this contact. They will no longer be able to break glass unless you re-establish them.": "Cela supprime l'enveloppe de récupération de ce contact. Il ne pourra plus utiliser l'accès d'urgence, sauf si vous le désignez à nouveau.",
         "Take over as vault administrator": "Reprendre en tant qu'administrateur du coffre",
         "Select {name}": "Sélectionner {name}",
         "Could not load the password policy.": "Impossible de charger la politique de mots de passe.",
@@ -1415,13 +1415,13 @@
         "Your organisation keeps these secrets in a team folder. Move each one into a team folder.": "Votre organisation garde ces secrets dans un dossier d'équipe. Déplacez chacun vers un dossier d'équipe.",
         "Your organisation keeps this type of secret in a team folder. Pick one of your team folders, or one you can write to.": "Votre organisation garde ce type de secret dans un dossier d'équipe. Choisissez un de vos dossiers d'équipe, ou un où vous pouvez écrire.",
         "Your organisation requires two-factor login before you can open your vault.": "Votre organisation exige la connexion à deux facteurs avant que vous puissiez ouvrir votre coffre.",
-        "Allow passphrases made of words": "Allow passphrases made of words",
-        "Capitalise each word": "Capitalise each word",
-        "Include a number": "Include a number",
-        "Kind of key": "Kind of key",
-        "Number of words": "Number of words",
+        "Allow passphrases made of words": "Autoriser les phrases secrètes composées de mots",
+        "Capitalise each word": "Mettre une majuscule à chaque mot",
+        "Include a number": "Inclure un chiffre",
+        "Kind of key": "Type de clé",
+        "Number of words": "Nombre de mots",
         "Passphrase": "Passphrase",
-        "Set a minimum quality for secret values. The browser checks it before encryption, so the server never sees a value.": "Set a minimum quality for secret values. The browser checks it before encryption, so the server never sees a value.",
+        "Set a minimum quality for secret values. The browser checks it before encryption, so the server never sees a value.": "Définissez une qualité minimale pour les valeurs secrètes. Le navigateur la vérifie avant le chiffrement, le serveur ne voit donc jamais aucune valeur.",
         "Separator": "Separator",
         "Users pick how long the extension stays unlocked while idle. You set the longest they may pick.": "Les utilisateurs choisissent combien de temps l'extension reste déverrouillée en cas d'inactivité. Vous fixez la durée maximale qu'ils peuvent choisir.",
         "Longest idle time before the extension locks": "Durée d'inactivité maximale avant le verrouillage de l'extension",
@@ -1520,8 +1520,8 @@
             "%n utilisateurs concernés n'ont pas encore de connexion à deux facteurs et ne peuvent pas ouvrir le coffre tant que ceci est actif."
         ],
         "_Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault._::_Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault._": [
-            "Emergency access for %n contact could not be carried across and was removed. Re-establish it so they can still recover your vault.",
-            "Emergency access for %n contacts could not be carried across and was removed. Re-establish them so they can still recover your vault."
+            "L'accès d'urgence de %n contact n'a pas pu être transféré et a été supprimé. Rétablissez-le pour que ce contact puisse toujours récupérer votre coffre.",
+            "L'accès d'urgence de %n contacts n'a pas pu être transféré et a été supprimé. Rétablissez-le pour que ces contacts puissent toujours récupérer votre coffre."
         ],
         "_Finish anyway, losing access to %n secret_::_Finish anyway, losing access to %n secrets_": [
             "Terminer quand même, en perdant l'accès à %n secret",
@@ -1552,8 +1552,8 @@
             "partagé avec %n secrets"
         ],
         "_This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active._::_This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active._": [
-            "This also permanently deletes emergency access for %n contact. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active.",
-            "This also permanently deletes emergency access for %n contacts. If an emergency accessor exists, they must retrieve the secrets first, while this suite is still active."
+            "Cela supprime aussi définitivement l'accès d'urgence de %n contact. Si une personne dispose d'un accès d'urgence, elle doit d'abord récupérer les secrets, tant que cette suite est encore active.",
+            "Cela supprime aussi définitivement l'accès d'urgence de %n contacts. Si une personne dispose d'un accès d'urgence, elle doit d'abord récupérer les secrets, tant que cette suite est encore active."
         ],
         "_This folder contains %n secret directly._::_This folder contains %n secrets directly._": [
             "Ce dossier contient directement %n secret.",
