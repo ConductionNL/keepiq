@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(OfflineEditGuard::class)]
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(PrivilegedAccessRequiredException::class)]
+#[UsesClass(\OCA\Keepiq\Db\PendingAdditionalFields::class)]
 class PrivilegedCopyReadPathsTest extends TestCase {
 
 	/**

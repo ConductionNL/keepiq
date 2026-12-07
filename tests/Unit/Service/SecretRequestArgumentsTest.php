@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for refusing a new secret request that misses an argument.
  *
  * @covers \OCA\Keepiq\Service\SecretRequestArguments
+ * @uses \OCA\Keepiq\Service\RequestedFields
  */
 class SecretRequestArgumentsTest extends TestCase {
 	public function testCompleteArgumentsPass(): void {

@@ -38,6 +38,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Keepiq\Listener\RootRenewedListener
+ * @uses \OCA\Keepiq\Listener\FederationEventRegistrar
  */
 class RootRenewedListenerTest extends TestCase {
 	/**
