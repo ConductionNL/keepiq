@@ -148,6 +148,82 @@ class MigrationServiceTest extends TestCase {
 	}//end testUnresolvableOwnerRefusesTerminationRatherThanFailingOpen()
 
 	/**
+	 * A suite whose owner is the empty string resolves no owner either, so
+	 * completion is refused before anything is marked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySuiteOwnerRefusesTermination(): void {
+		$migration = new SuiteMigration();
+		$migration->setId('migration-1');
+		$migration->setOldSuiteId('old-suite');
+		$migration->setNewSuiteId('new-suite');
+		$migration->setStatus('in_progress');
+		$suite = new EncryptionSuite();
+		$suite->setId('old-suite');
+		$suite->setOwnerId('');
+
+		$this->migrationMapper->method('findById')->willReturn($migration);
+		$this->suiteMapper->expects($this->once())->method('findById')->with('old-suite')->willReturn($suite);
+		$this->suiteService->expects($this->never())->method('markCompromised');
+		$this->workService->expects($this->never())->method('dropVersionsBeyondWindow');
+
+		$this->expectException(MigrationIncompleteException::class);
+
+		$this->service->completeMigration('migration-1');
+	}//end testAnEmptySuiteOwnerRefusesTermination()
+
+	/**
+	 * The in-progress migration of an owner is found through the first of
+	 * their suites that has one.
+	 *
+	 * @return void
+	 */
+	public function testGetInProgressMigrationFindsItThroughTheOwnersSuites(): void {
+		$first = new EncryptionSuite();
+		$first->setId('suite-a');
+		$second = new EncryptionSuite();
+		$second->setId('suite-b');
+		$open = new SuiteMigration();
+		$open->setId('migration-9');
+
+		$this->suiteMapper->method('findByOwner')->with('user', 'alice')->willReturn([$first, $second]);
+		$this->migrationMapper->method('hasInProgress')->willReturnCallback(static fn (string $id): bool => $id === 'suite-b');
+		$this->migrationMapper->expects($this->once())->method('findInProgressByOldSuiteId')->with('suite-b')->willReturn($open);
+
+		$this->assertSame($open, $this->service->getInProgressMigration('user', 'alice'));
+	}//end testGetInProgressMigrationFindsItThroughTheOwnersSuites()
+
+	/**
+	 * Without an open migration on any suite the lookup throws.
+	 *
+	 * @return void
+	 */
+	public function testGetInProgressMigrationThrowsWhenNoneIsOpen(): void {
+		$suite = new EncryptionSuite();
+		$suite->setId('suite-a');
+		$this->suiteMapper->method('findByOwner')->willReturn([$suite]);
+		$this->migrationMapper->method('hasInProgress')->willReturn(false);
+
+		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+
+		$this->service->getInProgressMigration('user', 'alice');
+	}//end testGetInProgressMigrationThrowsWhenNoneIsOpen()
+
+	/**
+	 * A migration is fetched by id from the mapper.
+	 *
+	 * @return void
+	 */
+	public function testGetMigrationReadsTheMapper(): void {
+		$migration = new SuiteMigration();
+		$migration->setId('migration-3');
+		$this->migrationMapper->method('findById')->with('migration-3')->willReturn($migration);
+
+		$this->assertSame($migration, $this->service->getMigration('migration-3'));
+	}//end testGetMigrationReadsTheMapper()
+
+	/**
 	 * Completion is idempotent: the destructive cascade is not replayable.
 	 *
 	 * Replaying complete() with a retained migration id used to re-run
