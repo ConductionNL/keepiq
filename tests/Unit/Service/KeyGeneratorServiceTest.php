@@ -407,4 +407,65 @@ class KeyGeneratorServiceTest extends TestCase {
 		$generated = $service->generate(length: 8);
 		$this->assertSame(8, strlen($generated));
 	}//end testPolicyOffLeavesGeneratorUnchanged()
+	/**
+	 * A length above the maximum is rejected.
+	 *
+	 * @return void
+	 */
+	public function testLengthTooLongRejected(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Length must not exceed 128 characters');
+
+		$this->service->generate(length: 129);
+	}//end testLengthTooLongRejected()
+
+	/**
+	 * A regex the parser accepts but no candidate from its charset can match
+	 * (a lookahead for a character outside the class) fails after its attempts.
+	 *
+	 * @return void
+	 */
+	public function testRegexThatNoCandidateMatchesFails(): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Unable to generate a value matching the supplied regex');
+
+		$this->service->generate(regex: '(?=.*Z)[a-z]{8}');
+	}//end testRegexThatNoCandidateMatchesFails()
+
+	/**
+	 * §2.2: under a policy requiring upper and lower case, a compliant regex
+	 * whose range starts below the floor is generated at or above the floor.
+	 *
+	 * @return void
+	 */
+	public function testPolicyRaisesRegexLengthToTheFloor(): void {
+		$service = $this->policyService(
+			[
+				'policy_enabled' => true,
+				'generator_min_length' => 18,
+				'generator_require_upper' => true,
+				'generator_require_lower' => true,
+			]
+		);
+
+		for ($i = 0; $i < 10; $i++) {
+			$generated = $service->generate(regex: '[A-Za-z]{10,20}');
+			$this->assertGreaterThanOrEqual(18, strlen($generated));
+			$this->assertLessThanOrEqual(20, strlen($generated));
+		}
+
+		try {
+			$service->generate(regex: '[a-z]{18,20}');
+			$this->fail('Upper-less regex must be rejected under require_upper');
+		} catch (InvalidArgumentException $exception) {
+			$this->assertStringContainsString('uppercase', $exception->getMessage());
+		}
+
+		try {
+			$service->generate(regex: '[A-Z]{18,20}');
+			$this->fail('Lower-less regex must be rejected under require_lower');
+		} catch (InvalidArgumentException $exception) {
+			$this->assertStringContainsString('lowercase', $exception->getMessage());
+		}
+	}//end testPolicyRaisesRegexLengthToTheFloor()
 }//end class
