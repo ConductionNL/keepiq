@@ -122,6 +122,32 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	}//end testStoredCountsStayZeroWithoutTheCertificateType()
 
 	/**
+	 * Marking the CA healthy or degraded writes that ca_status to app config.
+	 *
+	 * @return void
+	 */
+	public function testMarksTheStoredStatus(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$written = [];
+		$appConfig->expects($this->exactly(2))->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$written): bool {
+				$written[] = [$app, $key, $value];
+				return true;
+			}
+		);
+		$service = new CertificateAuthorityStatusService(
+			$this->createMock(CACertificateMapper::class),
+			$this->createMock(EncryptionSuiteMapper::class),
+			$appConfig
+		);
+
+		$service->markDegraded();
+		$service->markHealthy();
+
+		self::assertSame([['keepiq', 'ca_status', 'degraded'], ['keepiq', 'ca_status', 'healthy']], $written);
+	}//end testMarksTheStoredStatus()
+
+	/**
 	 * The service over stubbed mappers.
 	 *
 	 * @param string             $caStatus     The stored ca_status
