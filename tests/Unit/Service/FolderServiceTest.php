@@ -725,4 +725,15 @@ class FolderServiceTest extends TestCase {
 		$this->expectException(ConflictException::class);
 		$this->service->delete(id: 'f-1', cascade: 'bogus', resolution: null, userId: 'alice');
 	}//end testDeleteLeafWithoutCascadeWritesNothing()
+	/**
+	 * A user's folders are the user-owned folders the mapper finds.
+	 *
+	 * @return void
+	 */
+	public function testListForUserReadsTheUsersOwnFolders(): void {
+		$folders = [new Folder()];
+		$this->mapper->expects($this->once())->method('findByOwner')->with('user', 'alice')->willReturn($folders);
+
+		$this->assertSame($folders, $this->service->listForUser('alice'));
+	}//end testListForUserReadsTheUsersOwnFolders()
 }//end class

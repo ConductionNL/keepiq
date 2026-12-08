@@ -347,4 +347,39 @@ class AuditServiceTest extends TestCase {
 		$this->assertSame(50, $result['limit']);
 		$this->assertCount(1, $result['entries']);
 	}//end testAdminQueryReturnsEntriesAndTotal()
+	/**
+	 * record() cuts an object name longer than its 255-character column.
+	 *
+	 * @return void
+	 */
+	public function testRecordTruncatesALongObjectName(): void {
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$entry = $this->service->record(
+			AuditEvent::forUser(
+				actorId: 'alice',
+				eventType: AuditEventTypes::SECRET_UPDATED,
+				objectType: 'secret',
+				objectId: 'sec-1',
+				objectName: str_repeat('é', 300),
+			)
+		);
+
+		$this->assertSame(str_repeat('é', 255), $entry->getObjectName());
+	}//end testRecordTruncatesALongObjectName()
+
+	/**
+	 * The object and actor listings pass their paging through to the mapper.
+	 *
+	 * @return void
+	 */
+	public function testListForObjectAndActorDelegateToTheMapper(): void {
+		$byObject = [new AuditEntry()];
+		$byActor = [new AuditEntry(), new AuditEntry()];
+		$this->mapper->expects($this->once())->method('findByObject')->with('secret', 'sec-1', 10, 20)->willReturn($byObject);
+		$this->mapper->expects($this->once())->method('findByActor')->with('alice', 5, 0)->willReturn($byActor);
+
+		$this->assertSame($byObject, $this->service->listForObject('secret', 'sec-1', 10, 20));
+		$this->assertSame($byActor, $this->service->listForActor('alice', 5));
+	}//end testListForObjectAndActorDelegateToTheMapper()
 }//end class
