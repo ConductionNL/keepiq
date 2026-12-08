@@ -659,4 +659,169 @@ class PasskeyServiceTest extends TestCase {
 			dto: self::enrolment(credentialId: 'c', extra: ['rpId' => 'evil.test']),
 		);
 	}//end testEnrollBindsAWebCredentialToTheServerHost()
+	/**
+	 * The owner's credentials are listed straight from the mapper.
+	 *
+	 * @return void
+	 */
+	public function testListForOwnerReturnsTheMapperRows(): void {
+		$rows = [$this->makeCredential(id: 'p1'), $this->makeCredential(id: 'p2')];
+		$this->mapper->expects($this->once())->method('findByOwner')->with('alice')->willReturn($rows);
+
+		$this->assertSame($rows, $this->service->listForOwner(uid: 'alice'));
+	}//end testListForOwnerReturnsTheMapperRows()
+
+	/**
+	 * The extension's enrolment challenge is issued server-side, bound to
+	 * the request's app password, with the relying party and a user handle.
+	 *
+	 * @return void
+	 */
+	public function testEnrolmentChallengeForTheExtensionIsBoundToTheAppPassword(): void {
+		$this->tokenId = 7;
+		$extensionChallenges = $this->createMock(originalClassName: ExtensionChallengeStore::class);
+		$extensionChallenges->expects($this->once())->method('issue')->with('alice', 7, 'enrol')
+			->willReturn(['challenge' => "\xfb\xff", 'assertionChallenge' => "\x00\x01"]);
+		$this->extensionChallenges = $extensionChallenges;
+		$service = $this->service(challenges: $this->challenges, verifier: $this->verifier);
+
+		$issued = $service->enrolmentChallenge(uid: 'alice', client: 'extension');
+
+		$this->assertSame('-_8', $issued['challenge']);
+		$this->assertSame('AAE', $issued['assertionChallenge']);
+		$this->assertSame('cloud.example.com', $issued['rpId']);
+		$this->assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/', $issued['userHandle']);
+	}//end testEnrolmentChallengeForTheExtensionIsBoundToTheAppPassword()
+
+	/**
+	 * A verified web unlock releases the answering credential's envelope
+	 * and stores its new counter and last-used stamp.
+	 *
+	 * @return void
+	 */
+	public function testUnlockReleasesTheEnvelopeOfTheAnsweringCredential(): void {
+		$other = $this->makeCredential(id: 'p0');
+		$credential = $this->makeCredential(id: 'p1');
+		$credential->setClientKind('web');
+		$credential->setSignCount(4);
+		$this->mapper->method('findActiveByOwner')->with('alice')->willReturn([$other, $credential]);
+		$this->challenges->expects($this->once())->method('takeUnlock')->with('alice')->willReturn('U-raw');
+		$assertion = ['rawId' => 'cred-p1'];
+		$this->verifier->expects($this->once())->method('verifyUnlock')
+			->with('alice', 'cloud.example.com', 'U-raw', $assertion, 'cred-p1', 'PK', 4)
+			->willReturn(9);
+		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($credential));
+
+		$released = $this->service->unlock(uid: 'alice', assertion: $assertion);
+
+		$this->assertSame(['id' => 'p1', 'credentialId' => 'cred-p1', 'wrappedUnlockKey' => 'envelope', 'unlockKeyEpoch' => 3], $released);
+		$this->assertSame(9, $credential->getSignCount());
+		$this->assertNotNull($credential->getLastUsedAt());
+	}//end testUnlockReleasesTheEnvelopeOfTheAnsweringCredential()
+
+	/**
+	 * An assertion naming no offered credential (or no credential at all) is
+	 * refused before the verifier runs, and nothing is written; an empty id
+	 * never matches a credential stored without one.
+	 *
+	 * @return void
+	 */
+	public function testUnlockRefusesAnAssertionNamingNoOfferedCredential(): void {
+		$blank = $this->makeCredential(id: 'p2');
+		$blank->setCredentialId('');
+		$this->mapper->method('findActiveByOwner')->willReturn([$this->makeCredential(id: 'p1'), $blank]);
+		$this->challenges->method('takeUnlock')->willReturn('U-raw');
+		$this->verifier->expects($this->never())->method('verifyUnlock');
+		$this->mapper->expects($this->never())->method('update');
+
+		foreach ([['rawId' => 'cred-other'], ['rawId' => ''], []] as $assertion) {
+			try {
+				$this->service->unlock(uid: 'alice', assertion: $assertion);
+				$this->fail('An assertion naming no offered credential must be refused');
+			} catch (InvalidArgumentException $exception) {
+				$this->assertNotSame('', $exception->getMessage());
+			}
+		}
+	}//end testUnlockRefusesAnAssertionNamingNoOfferedCredential()
+
+	/**
+	 * The extension unlock takes the challenge of the request's app
+	 * password, offers only that app password's credentials and verifies
+	 * with the extension step list under the credential's user handle.
+	 *
+	 * @return void
+	 */
+	public function testUnlockByTheExtensionVerifiesTheAppPasswordCredential(): void {
+		$this->tokenId = 7;
+		$extensionChallenges = $this->createMock(originalClassName: ExtensionChallengeStore::class);
+		$extensionChallenges->expects($this->once())->method('take')->with('alice', 7, 'unlock')
+			->willReturn(['challenge' => 'X1', 'assertionChallenge' => null]);
+		$this->extensionChallenges = $extensionChallenges;
+
+		$web = $this->makeCredential(id: 'p1');
+		$credential = $this->makeCredential(id: 'e1');
+		$credential->setClientKind('extension');
+		$credential->setTokenId(7);
+		$credential->setRpId('cloud.example.com');
+		$credential->setUserHandle('handle');
+		$credential->setSignCount(5);
+		$this->mapper->method('findActiveByOwner')->willReturn([$web, $credential]);
+		$assertion = ['rawId' => 'cred-e1'];
+		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier->expects($this->once())->method('verifyUnlock')
+			->with('handle', 'cloud.example.com', 'X1', $assertion, 'cred-e1', 'PK', 5, true)
+			->willReturn(6);
+		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($credential));
+
+		$released = $this->service(challenges: $this->challenges, verifier: $verifier)
+			->unlock(uid: 'alice', assertion: $assertion, client: 'extension');
+
+		$this->assertSame('e1', $released['id']);
+		$this->assertSame('envelope', $released['wrappedUnlockKey']);
+		$this->assertSame(6, $credential->getSignCount());
+	}//end testUnlockByTheExtensionVerifiesTheAppPasswordCredential()
+
+	/**
+	 * Recording a use stamps the owner's credential; a missing or foreign
+	 * credential is ignored without a write.
+	 *
+	 * @return void
+	 */
+	public function testRecordUseStampsOnlyAnOwnedCredential(): void {
+		$owned = $this->makeCredential(id: 'p1');
+		$foreign = $this->makeCredential(id: 'p2');
+		$foreign->setOwnerId('bob');
+		$this->mapper->method('findById')->willReturnCallback(
+			static fn (string $id): PasskeyCredential => match ($id) {
+				'p1' => $owned,
+				'p2' => $foreign,
+				default => throw new DoesNotExistException('missing'),
+			}
+		);
+		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($owned));
+
+		$this->service->recordUse(uid: 'alice', id: 'missing');
+		$this->service->recordUse(uid: 'alice', id: 'p2');
+		$this->service->recordUse(uid: 'alice', id: 'p1');
+
+		$this->assertNotNull($owned->getLastUsedAt());
+		$this->assertNull($foreign->getLastUsedAt());
+	}//end testRecordUseStampsOnlyAnOwnedCredential()
+
+	/**
+	 * Without an active suite the epoch defaults to 1.
+	 *
+	 * @return void
+	 */
+	public function testLoginOptionsDefaultToEpochOneWithoutASuite(): void {
+		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$this->suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException('none'));
+		$this->mapper->method('findActiveByOwner')->willReturn([$this->makeCredential(id: 'p1', epoch: 1)]);
+
+		$options = $this->service(challenges: $this->challenges, verifier: $this->verifier)->loginOptions(uid: 'alice');
+
+		$this->assertSame(1, $options['unlockKeyEpoch']);
+		$this->assertCount(1, $options['credentials']);
+		$this->assertSame(1, $options['credentials'][0]['unlockKeyEpoch']);
+	}//end testLoginOptionsDefaultToEpochOneWithoutASuite()
 }//end class
