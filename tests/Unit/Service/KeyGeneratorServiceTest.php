@@ -367,6 +367,30 @@ class KeyGeneratorServiceTest extends TestCase {
 	}//end testPolicyRestoresExcludedRequiredClass()
 
 	/**
+	 * §2.1: a required class the random draw left out is written into the
+	 * output. With one digit left in a 53-character set, most 12-character
+	 * draws miss it, so over 40 draws the forcing step runs many times.
+	 *
+	 * @return void
+	 */
+	public function testPolicyForcesAMissingClassIntoTheOutput(): void {
+		$service = $this->policyService(
+			[
+				'policy_enabled' => true,
+				'generator_min_length' => 12,
+				'generator_require_digit' => true,
+			]
+		);
+
+		for ($i = 0; $i < 40; $i++) {
+			$generated = $service->generate(length: 12, includeSpecialCharacters: false, excludedCharacters: '012345689');
+			$this->assertSame(12, strlen($generated));
+			$this->assertStringContainsString('7', $generated);
+			$this->assertMatchesRegularExpression('/^[A-Za-z7]{12}$/', $generated);
+		}
+	}//end testPolicyForcesAMissingClassIntoTheOutput()
+
+	/**
 	 * §2.2: a regex whose provable maximum is below the floor, or that
 	 * excludes a required class, is rejected — never silently weakened.
 	 *
