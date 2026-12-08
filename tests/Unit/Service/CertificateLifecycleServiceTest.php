@@ -393,4 +393,28 @@ class CertificateLifecycleServiceTest extends TestCase {
 		$this->assertSame('externally_issued', $checklist['reason']);
 		$this->assertNotEmpty($checklist['steps']);
 	}//end testRenewalChecklistIsHonest()
+	/**
+	 * A DSA certificate reports DSA, and a DN attribute that occurs twice is
+	 * joined with a plus instead of dropped.
+	 *
+	 * @return void
+	 */
+	public function testParseCaCertificateReadsADsaKeyAndAMultiValuedDn(): void {
+		$key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_DSA, 'private_key_bits' => 2048]);
+		$csr = openssl_csr_new(
+			['commonName' => 'dsa.keepiq', 'organizationalUnitName' => ['ops', 'sec']],
+			$key,
+			['digest_alg' => 'sha256']
+		);
+		$x509 = openssl_csr_sign($csr, null, $key, 30, ['digest_alg' => 'sha256']);
+		openssl_x509_export(certificate: $x509, output: $dsaPem);
+
+		$parsed = $this->service->parseCaCertificate(pem: $dsaPem);
+
+		$this->assertNotNull(actual: $parsed);
+		$this->assertSame(expected: 'DSA', actual: $parsed['keyType']);
+		$this->assertSame(expected: 2048, actual: $parsed['keyBits']);
+		$this->assertStringContainsString(needle: 'OU=ops+sec', haystack: $parsed['subject']);
+		$this->assertStringContainsString(needle: 'OU=ops+sec', haystack: $parsed['issuer']);
+	}//end testParseCaCertificateReadsADsaKeyAndAMultiValuedDn()
 }//end class
