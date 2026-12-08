@@ -172,7 +172,9 @@ class FederatedRemoteChangeTest extends TestCase {
 		);
 
 		$crypto = $this->createMock(ICrypto::class);
-		$crypto->method('decrypt')->willReturnCallback(static fn (string $c): string => substr($c, 4, -1));
+		$crypto->method('decrypt')->willReturnCallback(
+			static fn (string $c): string => ($c === 'undecryptable') ? throw new \RuntimeException('bad key') : substr($c, 4, -1)
+		);
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$partnerMapper = $this->partnerMapper([$this->partner('cloud.city.example', true, true), $this->partner('cloud.other.example', true, true)]);
@@ -233,6 +235,38 @@ class FederatedRemoteChangeTest extends TestCase {
 		$this->assertSame('alice@cloud.city.example', $provider->getFederationIdFromSharedSecret(hash('sha256', self::SHARED_SECRET), $this->notification()));
 		$this->assertSame('', $provider->getFederationIdFromSharedSecret(hash('sha256', 'guess'), $this->notification('guess')));
 		$this->assertSame('', $provider->getFederationIdFromSharedSecret(hash('sha256', self::SHARED_SECRET), ['providerId' => 'other']));
+	}
+
+	/**
+	 * A blank share id, or a held shared secret that cannot be decrypted,
+	 * names no sender.
+	 */
+	public function testABlankShareIdOrAnUndecryptableSecretNamesNoSender(): void {
+		$provider = $this->bob('cloud.city.example');
+
+		$this->assertSame('', $provider->getFederationIdFromSharedSecret(hash('sha256', self::SHARED_SECRET), ['providerId' => '']));
+
+		$this->row->setSharedSecretEnc('undecryptable');
+		$this->assertSame('', $provider->getFederationIdFromSharedSecret(hash('sha256', self::SHARED_SECRET), $this->notification()));
+	}
+
+	/**
+	 * An update whose pull fails (the copy is gone) answers ShareNotFound so
+	 * the sender retries, and records nothing.
+	 */
+	public function testAnUpdateWhosePullFailsIsRefusedForARetry(): void {
+		$this->copy = null;
+
+		try {
+			$this->bob('cloud.city.example')->notificationReceived('SHARE_UPDATED', self::REMOTE_ID, $this->notification());
+			$this->fail('the failed pull was taken');
+		} catch (ShareNotFound) {
+			// The sender retries.
+		}
+
+		$this->assertSame(0, $this->writes);
+		$this->assertSame([], $this->audit);
+		$this->assertSame(FederatedInbound::STATUS_ACCEPTED, $this->row->getStatus());
 	}
 
 	public function testAnUpdatePullsAgainAndReplacesTheCopy(): void {
