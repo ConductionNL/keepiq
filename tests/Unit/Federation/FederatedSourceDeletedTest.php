@@ -133,6 +133,9 @@ class FederatedSourceDeletedTest extends TestCase {
 	/** @var string|null A declined share its recipient accepts back just before it would be deleted */
 	private ?string $acceptedBackBeforeDelete = null;
 
+	/** The share the recipient removes while the secret is being deleted. */
+	private ?string $removedBeforeDelete = null;
+
 	private FederatedNotificationDelivery $delivery;
 
 	private SecretTrashService $trash;
@@ -185,6 +188,11 @@ class FederatedSourceDeletedTest extends TestCase {
 			function (FederatedShare $row, string $status): int {
 				if ($this->acceptedBackBeforeDelete === $row->getId()) {
 					$this->rows[$row->getId()]->setStatus(FederatedShare::STATUS_ACTIVE);
+				}
+
+				if ($this->removedBeforeDelete === $row->getId()) {
+					unset($this->rows[$row->getId()]);
+					return 0;
 				}
 
 				return $this->deleteWhen(id: $row->getId(), when: static fn (FederatedShare $r): bool => $r->getStatus() === $status);
@@ -690,6 +698,22 @@ class FederatedSourceDeletedTest extends TestCase {
 		$this->assertCount(1, $this->revocations());
 		$this->delivery->retryDue(new DateTime());
 		$this->assertSame(['fs-1'], $this->unsharesSent());
+		$this->assertSame([], $this->rows);
+	}
+
+	/**
+	 * A declined share that is removed by someone else while the secret is being deleted is left gone: no revoke, no unshare.
+	 */
+	#[DataProvider('everyPath')]
+	public function testADeclinedShareRemovedMeanwhileIsLeftGone(string $path): void {
+		$this->share(id: 'fs-1', sourceSecretId: 'src', status: FederatedShare::STATUS_DECLINED);
+		$this->removedBeforeDelete = 'fs-1';
+
+		$this->deleteForGood(path: $path);
+
+		$this->assertSame([], $this->revocations());
+		$this->delivery->retryDue(new DateTime());
+		$this->assertSame([], $this->unsharesSent());
 		$this->assertSame([], $this->rows);
 	}
 

@@ -79,6 +79,21 @@ class CACertificateControllerTest extends TestCase {
 	}//end testGetStatusReturnsCaStatus()
 
 	/**
+	 * The lifecycle health route returns the same status payload.
+	 *
+	 * @return void
+	 */
+	public function testHealthReturnsTheCaStatus(): void {
+		$statusData = ['status' => 'expiring_soon', 'issued' => ['user' => 3]];
+		$this->caService->expects($this->once())->method('getStatus')->willReturn($statusData);
+
+		$response = $this->controller->health();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($statusData, $response->getData());
+	}//end testHealthReturnsTheCaStatus()
+
+	/**
 	 * Test retryBootstrap delegates and returns status.
 	 *
 	 * @return void

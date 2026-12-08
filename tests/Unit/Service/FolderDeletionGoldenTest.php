@@ -94,6 +94,9 @@ final class FolderDeletionGoldenTest extends TestCase {
 			'subfolders without resolution' => ['bob', 0, ['s-1'], 'delete', null, [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'OCA\Keepiq\Exception\ConflictException'],
 			]],
+			'subfolders, a plan not a list' => ['bob', 0, ['s-1'], null, ['subfolders' => 'keep'], [
+				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'InvalidArgumentException'],
+			]],
 			'subfolders, a missing entry'   => ['bob', 0, ['s-1', 's-2'], null, ['subfolders' => ['s-1' => 'move']], [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'InvalidArgumentException'],
 			]],

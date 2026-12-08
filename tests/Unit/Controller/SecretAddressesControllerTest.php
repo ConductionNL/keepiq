@@ -29,6 +29,7 @@ use OCA\Keepiq\Controller\SecretUpdateController;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
+use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretUrlService;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Service\SecretUrlService
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Exception\ForbiddenException
+ * @uses   \OCA\Keepiq\Exception\PrivilegedAccessRequiredException
  * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
 class SecretAddressesControllerTest extends TestCase {
@@ -128,6 +130,69 @@ class SecretAddressesControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame(['https://login.example.net'], $response->getData()['additionalUrls']);
 	}//end testACreateStoresAndAnswersTheExtraAddresses()
+
+	/**
+	 * A privileged copy outside its window is refused with the code the
+	 * client reads to offer an access request.
+	 *
+	 * @return void
+	 */
+	public function testAShowOutsideThePrivilegedWindowCarriesTheCode(): void {
+		$this->secretService->method('get')->with('s1', 'alice')
+			->willThrowException(new PrivilegedAccessRequiredException('Outside the approved window'));
+		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
+
+		$response = $controller->show(id: 's1');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(['message' => 'Outside the approved window', 'code' => 'privileged_access_required'], $response->getData());
+	}//end testAShowOutsideThePrivilegedWindowCarriesTheCode()
+
+	/**
+	 * A flagged create asks the service to store the re-prompt flag.
+	 *
+	 * @return void
+	 */
+	public function testAFlaggedCreateCarriesTheReprompt(): void {
+		$this->secretService->expects($this->once())->method('create')
+			->with($this->callback(static fn (array $data): bool => ($data['reprompt'] ?? null) === true && $data['name'] === 'Example'), 'alice')
+			->willReturn($this->secret());
+		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
+
+		$response = $controller->create(name: 'Example', key: 'blob', reprompt: true);
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}//end testAFlaggedCreateCarriesTheReprompt()
+
+	/**
+	 * An unflagged create carries no re-prompt key at all.
+	 *
+	 * @return void
+	 */
+	public function testAnUnflaggedCreateCarriesNoReprompt(): void {
+		$this->secretService->expects($this->once())->method('create')
+			->with($this->callback(static fn (array $data): bool => array_key_exists('reprompt', $data) === false), 'alice')
+			->willReturn($this->secret());
+		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
+
+		$this->assertSame(Http::STATUS_CREATED, $controller->create(name: 'Example', key: 'blob')->getStatus());
+	}//end testAnUnflaggedCreateCarriesNoReprompt()
+
+	/**
+	 * Extra addresses on an application-owned secret are refused before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testAddressesForAnApplicationSecretAreRefused(): void {
+		$this->secretService->expects($this->never())->method('createForApplication');
+		$this->urlMapper->expects($this->never())->method('replaceForSecret');
+		$controller = new SecretController(request: $this->request(), secretService: $this->secretService, userSession: $this->session(), urls: new SecretUrlService($this->urlMapper));
+
+		$response = $controller->create(name: 'Example', key: 'blob', ownerType: 'application', ownerId: 'app-1', additionalUrls: ['https://login.example.net']);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('additionalUrls is not accepted for an application-owned secret', $response->getData()['message']);
+	}//end testAddressesForAnApplicationSecretAreRefused()
 
 	/**
 	 * Twenty-one addresses are refused before the login is created.
