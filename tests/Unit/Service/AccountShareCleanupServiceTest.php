@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\DeletionReport;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -171,6 +172,23 @@ class AccountShareCleanupServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A share whose copy is already gone is still tombstoned and reported:
+	 * there is no other holder to protect.
+	 *
+	 * @return void
+	 */
+	public function testTombstonesTheCopyOfAShareWhoseCopyIsGone(): void {
+		$this->shareMapper->method('findBySourceSecret')->willReturn([$this->share('copy-gone', 'bob')]);
+		$this->secretMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
+		$this->secretMapper->expects($this->once())->method('tombstone')
+			->with('copy-gone', AccountShareCleanupService::TOMBSTONE_REASON);
+
+		$report = new DeletionReport();
+		$this->service->detachGrantedShares('alice', [$this->secret('src-1', 'user', 'alice')], $report, []);
+		$this->assertSame(1, $report->sharesDetached);
+	}//end testTombstonesTheCopyOfAShareWhoseCopyIsGone()
+
 	public function testReportsEveryReceivedShareRowDeleted(): void {
 		$this->shareMapper->method('findByTargetUser')->willReturn([$this->share('copy-1', 'bob')]);
 		$this->shareMapper->expects($this->once())->method('deleteByTargetUser')->with('bob')->willReturn(2);

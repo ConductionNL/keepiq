@@ -111,6 +111,19 @@ class GdprControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Without a session user nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testDeleteUnauthorized(): void {
+		[$controller, , , $deletion] = $this->build(null);
+		$deletion->expects($this->never())->method('deleteAllFor');
+
+		$response = $controller->deleteAccountData();
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testDeleteUnauthorized()
+
 	public function testDeleteRunsCascadeWithCorrectPhrase(): void {
 		[$controller, $request, , $deletion] = $this->build('alice');
 		$request->method('getParam')->with('confirmation', '')->willReturn(GdprController::CONFIRMATION_PHRASE);
