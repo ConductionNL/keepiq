@@ -176,6 +176,27 @@ class SecretRequestServiceTest extends TestCase {
 	}//end testCreateGeneratesTokenAndPersists()
 
 	/**
+	 * Field names that cannot be written as JSON are stored as an empty list
+	 * rather than failing the request.
+	 *
+	 * @return void
+	 */
+	public function testCreateStoresAnEmptyListForFieldNamesThatAreNotJson(): void {
+		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$result = $this->service->create(
+			secretId: 'sec-1',
+			encryptionSuiteId: 'suite-1',
+			requestedFields: new RequestedFields(names: ["\xff\xfe"]),
+			isReRequest: false,
+			expiresAt: null,
+			userId: 'alice'
+		);
+
+		$this->assertSame('[]', $result->getRequestedFields());
+	}//end testCreateStoresAnEmptyListForFieldNamesThatAreNotJson()
+
+	/**
 	 * Test create rejects empty requestedFields.
 	 *
 	 * @return void
@@ -740,6 +761,26 @@ class SecretRequestServiceTest extends TestCase {
 			$this->assertSame(['The secret this request writes to no longer exists', 404], [$exception->getMessage(), $exception->getCode()]);
 		}
 	}//end testFillOfAVanishedSecretIsNotFound()
+
+	/**
+	 * A request that asked for no field is fulfilled by an empty fill
+	 * without the target secret being read or written.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyFillOfARequestForNoFieldsTouchesNoSecret(): void {
+		$entity = $this->buildPending();
+		$entity->setRequestedFields(json_encode([]));
+		$this->mapper->method('findByToken')->willReturn($entity);
+		$this->mapper->method('findById')->willReturn($entity);
+		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->secretMapper->expects($this->never())->method('findById');
+		$this->secretMapper->expects($this->never())->method('update');
+
+		$result = $this->makeFillService()->fill(token: 'tok-good', encryptedFields: [], plainFields: []);
+
+		$this->assertSame(SecretRequest::STATUS_FULFILLED, $result->getStatus());
+	}//end testAnEmptyFillOfARequestForNoFieldsTouchesNoSecret()
 
 	/**
 	 * Every field a Secret supports is requestable, each in its own bucket.
