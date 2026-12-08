@@ -207,6 +207,28 @@ class ExtensionControllerTest extends TestCase {
 	}//end testMatchStripsSchemeAndPath()
 
 	/**
+	 * A single-label host is searched as given; under a multi-label public
+	 * suffix the match term keeps three labels.
+	 *
+	 * @return void
+	 */
+	public function testMatchTermOfASingleLabelHostAndAMultiLabelSuffix(): void {
+		[$controller, $mapper] = $this->build('alice');
+		$terms = [];
+		$mapper->expects($this->exactly(2))
+			->method('searchByNameOrUrl')
+			->willReturnCallback(static function (string $type, string $owner, string $term) use (&$terms): array {
+				$terms[] = $term;
+				return [];
+			});
+
+		$controller->match('intranet');
+		$controller->match('login.shop.example.co.uk');
+
+		$this->assertSame(['intranet', 'example.co.uk'], $terms);
+	}//end testMatchTermOfASingleLabelHostAndAMultiLabelSuffix()
+
+	/**
 	 * Without an administrator setting the maximum is 240 minutes.
 	 *
 	 * @return void
