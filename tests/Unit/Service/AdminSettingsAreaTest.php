@@ -240,4 +240,61 @@ class AdminSettingsAreaTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->updateAreaSettings(area: 'people', data: []);
 	}//end testAnUnknownAreaIsRefused()
+	/**
+	 * General stores the site-directory switch.
+	 *
+	 * @return void
+	 */
+	public function testGeneralWritesTheSiteDirectorySwitch(): void {
+		$this->service->updateAreaSettings(area: 'general', data: ['site_directory_enabled' => true]);
+
+		$this->assertTrue($this->written['site_directory_enabled']);
+	}//end testGeneralWritesTheSiteDirectorySwitch()
+
+	/**
+	 * Policies stores an offered extension idle maximum and refuses any other.
+	 *
+	 * @return void
+	 */
+	public function testPoliciesStoresOnlyAnOfferedExtensionIdleMaximum(): void {
+		$this->service->updateAreaSettings(area: 'policies', data: ['extension_max_idle_minutes' => '15']);
+		$this->assertSame(15, $this->written['extension_max_idle_minutes']);
+
+		$this->written = [];
+		try {
+			$this->service->updateAreaSettings(area: 'policies', data: ['extension_max_idle_minutes' => 7]);
+			$this->fail('saved an idle maximum that is not offered');
+		} catch (InvalidArgumentException $exception) {
+			$this->assertSame('extension_max_idle_minutes must be one of 1, 5, 15, 30, 60 or 240', $exception->getMessage());
+		}
+
+		$this->assertArrayNotHasKey('extension_max_idle_minutes', $this->written);
+	}//end testPoliciesStoresOnlyAnOfferedExtensionIdleMaximum()
+
+	/**
+	 * The extension passkey switch must be a real boolean.
+	 *
+	 * @return void
+	 */
+	public function testPoliciesRefusesANonBooleanPasskeySwitch(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('extension_passkeys_enabled must be true or false');
+
+		$this->service->updateAreaSettings(area: 'policies', data: ['extension_passkeys_enabled' => 'yes']);
+	}//end testPoliciesRefusesANonBooleanPasskeySwitch()
+	/**
+	 * Policies stores the strength floor and the exempt types, dropping
+	 * blank type entries.
+	 *
+	 * @return void
+	 */
+	public function testPoliciesStoresTheStrengthFloorAndExemptTypes(): void {
+		$this->service->updateAreaSettings(
+			area: 'policies',
+			data: ['min_zxcvbn_score' => '3', 'policy_exempt_types' => ['type-a', '', 'type-b']],
+		);
+
+		$this->assertSame(3, $this->written['min_zxcvbn_score']);
+		$this->assertSame('["type-a","type-b"]', $this->written['policy_exempt_types']);
+	}//end testPoliciesStoresTheStrengthFloorAndExemptTypes()
 }//end class
