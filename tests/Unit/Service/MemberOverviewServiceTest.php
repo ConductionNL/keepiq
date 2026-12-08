@@ -188,6 +188,23 @@ class MemberOverviewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A search that matches nobody answers an empty page without querying a
+	 * single data source.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPageQueriesNoDataSource(): void {
+		$this->userManager->method('searchDisplayName')->willReturn([]);
+		$this->suiteMapper->expects($this->never())->method('findActiveByOwners');
+		$this->secretMapper->expects($this->never())->method('countByUserOwners');
+
+		$page = $this->service->list(status: '', search: 'nobody', limit: 2, offset: 0);
+
+		$this->assertSame([], $page['results']);
+		$this->assertFalse($page['hasMore']);
+	}//end testAnEmptyPageQueriesNoDataSource()
+
 	public function testPagingReportsHasMore(): void {
 		$this->userManager->method('searchDisplayName')->with('', 3, 2)->willReturn(
 			[$this->user('bob'), $this->user('carol'), $this->user('dave')]

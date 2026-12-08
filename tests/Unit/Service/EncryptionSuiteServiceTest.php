@@ -838,4 +838,16 @@ class EncryptionSuiteServiceTest extends TestCase {
 
 		$this->assertTrue($dispatched[0]->getMetadata()['migrationEndFailed']);
 	}//end testAFailedMigrationEndIsRecorded()
+	/**
+	 * updateSuite() persists the suite through the mapper and returns the stored row.
+	 *
+	 * @return void
+	 */
+	public function testUpdateSuitePersistsThroughTheMapper(): void {
+		$suite  = new EncryptionSuite();
+		$stored = new EncryptionSuite();
+		$this->mapper->expects($this->once())->method('update')->with($suite)->willReturn($stored);
+
+		$this->assertSame($stored, $this->service->updateSuite(suite: $suite));
+	}//end testUpdateSuitePersistsThroughTheMapper()
 }//end class
