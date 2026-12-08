@@ -16,6 +16,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/keepiq (read-only; work and issues on GitHub)
+
 > [!WARNING]
 > **Early development** — Doriath is in an early stage of development. Versions
 > published to the app store at this time are **not ready for production use**,
