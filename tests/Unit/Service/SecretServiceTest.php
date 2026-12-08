@@ -1173,12 +1173,14 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([
 			$this->makeNamedSecret(id: 'a', name: 'GitHub'),
 			$this->makeNamedSecret(id: 'b', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'd', name: 'GitHub'),
 		]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
 		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 2, limit: 1);
 
-		$this->assertSame(2, $result['total']);
+		$this->assertSame(4, $result['total']);
 		$this->assertCount(1, $result['items']);
 		$this->assertSame('b', $result['items'][0]['id']);
 	}//end testSearchStopsScanningOnceTheWindowIsFilledWithMargin()
