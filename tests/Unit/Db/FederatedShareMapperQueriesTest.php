@@ -294,4 +294,62 @@ class FederatedShareMapperQueriesTest extends TestCase {
 		$this->assertSame(expected: [':p0' => 'f9', ':p1' => 'revoke'], actual: $this->paramsOf(index: 0));
 		$this->assertSame(expected: 'statement', actual: $this->ranOf(index: 0));
 	}//end testDeleteIfPending()
+	/**
+	 * The shares of the secrets a user owns, joined on the secret's owner.
+	 *
+	 * @return void
+	 */
+	public function testFindBySourceOwnerUser(): void {
+		$this->queueRows(rows: [['id' => 'f1'], ['id' => 'f2']]);
+
+		$shares = $this->mapper()->findBySourceOwnerUser(ownerId: 'alice');
+
+		$this->assertSame(expected: ['f1', 'f2'], actual: array_map(static fn (FederatedShare $s): string => $s->getId(), $shares));
+		$this->assertSame(
+			expected: [
+				'select(f.*)', 'from(keepiq_federated_shares, f)', 'innerJoin(f, keepiq_secrets, s, eq(s.id, f.source_secret_id))',
+				'where(eq(s.owner_type, :p0))', 'andWhere(eq(s.owner_id, :p1))', 'orderBy(f.created_at, ASC)',
+			],
+			actual: $this->opsOf(index: 0)
+		);
+		$this->assertSame(expected: [':p0' => 'user', ':p1' => 'alice'], actual: $this->paramsOf(index: 0));
+	}//end testFindBySourceOwnerUser()
+
+	/**
+	 * Active shares are counted per chunk of unique source ids and summed.
+	 *
+	 * @return void
+	 */
+	public function testCountActiveBySourceSecrets(): void {
+		$this->queueRows(rows: [['shares' => '3']]);
+		$this->queueRows(rows: [['shares' => '2']]);
+		$ids = array_map(static fn (int $i): string => 's' . $i, range(1, 1001));
+		$ids[] = 's1';
+
+		$this->assertSame(expected: 5, actual: $this->mapper()->countActiveBySourceSecrets(sourceSecretIds: $ids));
+		$this->assertSame(
+			expected: ['select(count(id, shares))', 'from(keepiq_federated_shares)', 'where(in(source_secret_id, :p0))', 'andWhere(eq(status, :p1))'],
+			actual: $this->opsOf(index: 0)
+		);
+		$this->assertCount(expectedCount: 1000, haystack: $this->paramsOf(index: 0)[':p0']);
+		$this->assertSame(expected: [':p2' => ['s1001'], ':p3' => 'active'], actual: $this->paramsOf(index: 1));
+		$this->assertSame(expected: 'query', actual: $this->ranOf(index: 1));
+		$this->assertSame(expected: 0, actual: $this->mapper()->countActiveBySourceSecrets(sourceSecretIds: []));
+	}//end testCountActiveBySourceSecrets()
+
+	/**
+	 * Delete only while the share still has the status it was read with.
+	 *
+	 * @return void
+	 */
+	public function testDeleteIfStatus(): void {
+		$share = new FederatedShare();
+		$share->setId('f4');
+		$this->affected = [0];
+
+		$this->assertSame(expected: 0, actual: $this->mapper()->deleteIfStatus(share: $share, status: 'active'));
+		$this->assertSame(expected: ['delete(keepiq_federated_shares)', 'where(eq(id, :p0))', 'andWhere(eq(status, :p1))'], actual: $this->opsOf(index: 0));
+		$this->assertSame(expected: [':p0' => 'f4', ':p1' => 'active'], actual: $this->paramsOf(index: 0));
+		$this->assertSame(expected: 'statement', actual: $this->ranOf(index: 0));
+	}//end testDeleteIfStatus()
 }//end class
