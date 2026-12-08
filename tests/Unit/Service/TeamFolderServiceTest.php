@@ -2535,4 +2535,17 @@ class TeamFolderServiceTest extends TestCase {
 
 		$this->assertSame(1, $this->service->handleGroupMemberJoin(userId: 'bob', groupId: 'devops'));
 	}//end testGroupJoinSkipsAVanishedFolderAndTheOwnersOwnJoin()
+	/**
+	 * Offboarding a user onto themself is refused before anything moves.
+	 *
+	 * @return void
+	 */
+	public function testOffboardRefusesTheLeaverAsTheirOwnSuccessor(): void {
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->memberMapper->expects($this->never())->method('findUserMemberships');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Successor must differ from the leaving user');
+		$this->service->offboard(leavingUserId: 'dave', successorUserId: 'dave', adminId: 'admin');
+	}//end testOffboardRefusesTheLeaverAsTheirOwnSuccessor()
 }//end class

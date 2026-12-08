@@ -208,4 +208,16 @@ class JwtAssertionVerifierTest extends TestCase {
 			jwk: JWKFactory::createECKey('P-256')->toPublic()
 		);
 	}//end testAnotherKeysSignatureIsRefused()
+	/**
+	 * A compact JWS with a detached (empty) payload carries no claims and is refused.
+	 *
+	 * @return void
+	 */
+	public function testADetachedPayloadIsRefused(): void {
+		$header = rtrim(strtr(base64_encode('{"alg":"ES256"}'), '+/', '-_'), '=');
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Assertion has no payload');
+		$this->verifier()->readAcceptableClaims(assertion: $header . '..c2ln');
+	}//end testADetachedPayloadIsRefused()
 }//end class
