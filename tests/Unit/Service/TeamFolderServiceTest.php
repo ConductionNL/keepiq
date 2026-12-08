@@ -2216,6 +2216,37 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAManagerDoesNotApproveTheirOwnJoin()
 
 	/**
+	 * A user no membership of the folder covers cannot be approved.
+	 *
+	 * @return void
+	 */
+	public function testApprovingAnUncoveredUserIsRefused(): void {
+		$this->managedFolderWithRestrictions();
+		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('User is not covered by this team folder\'s membership');
+
+		$this->service->approveJoin(teamFolderId: 'tf-1', newMemberId: 'stranger', userId: 'alice');
+	}//end testApprovingAnUncoveredUserIsRefused()
+
+	/**
+	 * The owner lists the folder's memberships.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerListsTheMembers(): void {
+		$members = $this->managedFolderWithRestrictions();
+
+		$ids = array_map(static fn (TeamFolderMember $m): string => $m->getMemberId(), $this->service->listMembers(teamFolderId: 'tf-1', userId: 'alice'));
+
+		$this->assertContains('ops', $ids);
+		$this->assertContains('crew', $ids);
+		$this->assertSame([], $this->service->listMembers(teamFolderId: 'tf-1', userId: 'stranger'));
+		$this->assertNotEmpty($members);
+	}//end testTheOwnerListsTheMembers()
+
+	/**
 	 * Member added by a manager is audited with the manager as actor.
 	 *
 	 * @return void
