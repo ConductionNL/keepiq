@@ -110,6 +110,13 @@ class ShareSaveServiceTest extends TestCase {
 	/** Who owns the source when it is read again under the lock, when that changed */
 	private ?string $sourceOwnerUnderLock = null;
 
+	/**
+	 * A row deleted once its version lock was refused: read again, it is gone.
+	 *
+	 * @var string|null
+	 */
+	private ?string $goneAfterLock = null;
+
 	/** Whether the caller left the `admin` group before the lock */
 	private bool $leftGroupUnderLock = false;
 
@@ -199,6 +206,10 @@ class ShareSaveServiceTest extends TestCase {
 	private function wireMappers(): void {
 		$this->secretMapper->method('findById')->willReturnCallback(
 			function (string $id): Secret {
+				if ($id === $this->goneAfterLock && in_array('lock '.$id, $this->log, true) === true) {
+					throw new DoesNotExistException('deleted meanwhile');
+				}
+
 				$row = isset($this->rows[$id]) ? clone $this->rows[$id] : throw new DoesNotExistException('none');
 				if ($id === 'src' && $this->sourceOwnerUnderLock !== null && in_array('begin', $this->log, true) === true) {
 					$row->setOwnerId($this->sourceOwnerUnderLock);
@@ -1144,6 +1155,18 @@ class ShareSaveServiceTest extends TestCase {
 		$this->assertSame(['begin', 'lock src', 'rollback'], $this->log);
 	}
 
+	public function testASourceDeletedBeforeTheLockIsNotFound(): void {
+		$this->bobWritesOnAGrade();
+		$this->versions['src']++;
+		$this->goneAfterLock = 'src';
+
+		$refusal = $this->refusal(fn () => $this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob'));
+
+		$this->assertInstanceOf(NotFoundException::class, $refusal);
+		$this->assertSame('Secret not found', $refusal->getMessage());
+		$this->assertSame(['begin', 'lock src', 'rollback'], $this->log);
+	}
+
 	public function testALargeSaveIsStagedAndCommittedWithTheFinalCall(): void {
 		$this->delivery->method('deliver')->willReturn(true);
 		$service = $this->service();
@@ -1302,6 +1325,19 @@ class ShareSaveServiceTest extends TestCase {
 
 		$this->assertInstanceOf(IncompleteShareSaveException::class, $refusal);
 		$this->assertSame(['fs-1'], $refusal->getBody()['federated']['unexpected']);
+		$this->assertSame(['begin', 'lock src', 'copy c-bob', 'copy c-carol', 'rollback'], $this->log);
+	}
+
+	public function testAPartnerWriteNotFoundWhileTheListsStayCompleteIsRethrown(): void {
+		$this->federated = $this->createMock(FederatedShareService::class);
+		$gone = new NotFoundException('Partner not found');
+		// The share is still active: only its partner row went away.
+		$this->federated->method('writeCiphertext')->willThrowException($gone);
+		$this->delivery->expects($this->never())->method('deliver');
+
+		$refusal = $this->refusal(fn () => $this->service()->save(id: 'src', request: $this->ownerRequest(), userId: 'alice'));
+
+		$this->assertSame($gone, $refusal);
 		$this->assertSame(['begin', 'lock src', 'copy c-bob', 'copy c-carol', 'rollback'], $this->log);
 	}
 

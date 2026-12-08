@@ -368,4 +368,55 @@ class SecretTrashServiceTest extends TestCase {
 
 		$this->assertNotNull($secret->getTrashedAt());
 	}//end testTrashWithAMatchingBaseTrashes()
+	/**
+	 * Trashing a secret already in the trash changes nothing and records nothing.
+	 *
+	 * @return void
+	 */
+	public function testTrashingATrashedSecretChangesNothing(): void {
+		$when = new DateTime('2026-01-01');
+		$secret = $this->secret(trashedAt: $when);
+		$this->shares->expects($this->never())->method('revokeAllForSecret');
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->assertSame($secret, $this->service->trash('s-1', 'alice'));
+		$this->assertSame($when, $secret->getTrashedAt());
+		$this->assertSame([], $this->recorded);
+	}//end testTrashingATrashedSecretChangesNothing()
+
+	/**
+	 * An audit entry that cannot be recorded is logged; the trash still goes through.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAuditEntryIsLoggedAndTheTrashStands(): void {
+		$secret = $this->secret();
+		$audit = $this->createMock(AuditService::class);
+		$failure = new \RuntimeException('audit table locked');
+		$audit->method('record')->willThrowException($failure);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Keepiq: audit entry could not be recorded: audit table locked',
+			['exception' => $failure]
+		);
+		$this->mapper->expects($this->once())->method('update')->with($secret);
+		$service = new SecretTrashService(
+			mapper: $this->mapper,
+			secretService: $this->secretService,
+			sharingRevoker: new SecretSharingRevoker(
+				linkShareService: $this->linkShares,
+				secretRequestService: $this->requests,
+				shareService: $this->shares,
+				groupShareMapper: $this->groupShares,
+				delegationMapper: $this->delegations,
+			),
+			auditService: $audit,
+			logger: $logger,
+		);
+
+		$service->trash('s-1', 'alice');
+
+		$this->assertNotNull($secret->getTrashedAt());
+	}//end testAFailedAuditEntryIsLoggedAndTheTrashStands()
 }//end class
