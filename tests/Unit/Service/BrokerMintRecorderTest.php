@@ -134,6 +134,38 @@ class BrokerMintRecorderTest extends TestCase {
 	}//end testANotAfterThatIsNotADateIsRefused()
 
 	/**
+	 * A notAfter that is not a string, such as a timestamp number, is refused.
+	 *
+	 * @return void
+	 */
+	public function testANotAfterThatIsNotAStringIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('notAfter must be an ISO 8601 date');
+		$this->recorder->applyExpiry(secret: self::secret(), data: ['notAfter' => 1796083199]);
+	}//end testANotAfterThatIsNotAStringIsRefused()
+
+	/**
+	 * A blank or non-string organisation or consumer is recorded as null.
+	 *
+	 * @return void
+	 */
+	public function testABlankOrNonStringNameIsRecordedAsNull(): void {
+		$stored = null;
+		$this->mints->expects($this->once())->method('insert')->willReturnCallback(
+			static function (BrokerMint $mint) use (&$stored): BrokerMint {
+				$stored = $mint;
+				return $mint;
+			}
+		);
+
+		$this->recorder->record(secret: self::secret(), data: ['organisation' => '   ', 'consumer' => 42]);
+
+		$this->assertInstanceOf(BrokerMint::class, $stored);
+		$this->assertNull($stored->getOrganisationId());
+		$this->assertNull($stored->getConsumer());
+	}//end testABlankOrNonStringNameIsRecordedAsNull()
+
+	/**
 	 * The organisation and consumer replace the secret's earlier mint record.
 	 *
 	 * @return void

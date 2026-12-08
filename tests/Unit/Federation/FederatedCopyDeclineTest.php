@@ -163,7 +163,9 @@ class FederatedCopyDeclineTest extends TestCase {
 
 	private function crypto(): ICrypto {
 		$crypto = $this->createMock(ICrypto::class);
-		$crypto->method('decrypt')->willReturnCallback(static fn (string $c): string => substr($c, 4, -1));
+		$crypto->method('decrypt')->willReturnCallback(
+			static fn (string $c): string => ($c === 'undecryptable') ? throw new \RuntimeException('bad key') : substr($c, 4, -1)
+		);
 
 		return $crypto;
 	}
@@ -197,7 +199,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		);
 	}
 
-	private function declines(): FederatedCopyDeclineService {
+	private function declines(?FederatedCopyService $copies = null): FederatedCopyDeclineService {
 		$factory = $this->createMock(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
 
@@ -208,6 +210,7 @@ class FederatedCopyDeclineTest extends TestCase {
 			factory: $factory,
 			cloudIdManager: $this->cloudIdManager(),
 			audit: $this->auditTrail(),
+			copies: $copies,
 		);
 	}
 
@@ -459,6 +462,61 @@ class FederatedCopyDeclineTest extends TestCase {
 		$this->assertSame(FederatedInbound::STATUS_DECLINED, $this->inbound->getStatus());
 		$this->assertNull($this->inbound->getSecretId());
 		$this->assertOneDeclineSent();
+	}
+
+	public function testPurgingAnOrdinarySecretLeavesEveryShareLinked(): void {
+		$this->copy->setReadOnly(false);
+
+		$this->declines()->copyPurged($this->copy, 'bob');
+
+		$this->assertSame('copy-1', $this->inbound->getSecretId());
+		$this->assertSame(FederatedInbound::STATUS_ACCEPTED, $this->inbound->getStatus());
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testPurgingLeavesAnotherUsersShareLinked(): void {
+		$this->inbound->setRecipientUid('carol');
+
+		$this->declines()->copyPurged($this->copy, 'bob');
+
+		$this->assertSame('copy-1', $this->inbound->getSecretId());
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testRestoringACopyOfAnotherUsersShareEndsNothingAndSendsNothing(): void {
+		$this->inbound->setRecipientUid('carol');
+		$this->inbound->setStatus(FederatedInbound::STATUS_DECLINED);
+
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_ENDED, $this->declines()->copyRestored($this->copy, 'bob'));
+		$this->assertSame(FederatedInbound::STATUS_DECLINED, $this->inbound->getStatus());
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testRestoringACopyOfAStillAcceptedShareResumesWithoutTellingTheOwner(): void {
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_RESUMED, $this->declines()->copyRestored($this->copy, 'bob'));
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testATakenBackShareResumesEvenWhenItsPullFails(): void {
+		$this->inbound->setStatus(FederatedInbound::STATUS_DECLINED);
+		$copies = $this->createMock(FederatedCopyService::class);
+		$copies->expects($this->once())->method('refresh')->with(row: $this->inbound)->willThrowException(new \RuntimeException('pull failed'));
+
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_RESUMED, $this->declines($copies)->copyRestored($this->copy, 'bob'));
+		$this->assertSame(FederatedInbound::STATUS_ACCEPTED, $this->inbound->getStatus());
+		$this->assertCount(1, $this->sent);
+		$this->assertSame(AuditEventTypes::FEDERATED_SHARE_ACCEPTED, $this->audit[0]->getEventType());
+	}
+
+	public function testAnOwnerThatCannotBeAddressedIsUnreachable(): void {
+		$this->inbound->setStatus(FederatedInbound::STATUS_DECLINED);
+		$this->inbound->setSharedSecretEnc('undecryptable');
+
+		$declines = $this->declines();
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_UNREACHABLE, $declines->copyRestored($this->copy, 'bob'));
+		$this->assertFalse($declines->tellOwner($this->inbound));
+		$this->assertSame(FederatedInbound::STATUS_DECLINED, $this->inbound->getStatus());
+		$this->assertSame([], $this->sent);
 	}
 
 	public function testTrashingAnOrdinarySecretTellsNoOne(): void {
