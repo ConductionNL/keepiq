@@ -390,4 +390,49 @@ class ImportServiceTest extends TestCase {
 		$result = $service->commitChunk([$this->item('Root')], 'alice');
 		$this->assertSame([], $result['foldersCreated']);
 	}//end testRootLevelItemCreatesNoFolders()
+	/**
+	 * A suite that goes away mid-chunk fails the whole request instead of
+	 * being reported against the one item.
+	 *
+	 * @return void
+	 */
+	public function testSuiteBlockedWhileCreatingAnItemFailsTheChunk(): void {
+		$secretService = $this->createMock(SecretService::class);
+		$secretService->method('create')->willThrowException(new SuiteBlockedException('Suite revoked'));
+		$service = new ImportService($secretService, $this->createMock(FolderService::class), $this->createMock(LoggerInterface::class));
+
+		$this->expectException(SuiteBlockedException::class);
+		$this->expectExceptionMessage('Suite revoked');
+		$service->commitChunk([$this->item('Root')], 'alice');
+	}//end testSuiteBlockedWhileCreatingAnItemFailsTheChunk()
+
+	/**
+	 * Oversized names, URLs and ciphertexts, and a missing key, fail their own item with a
+	 * specific message, and nothing is created for them.
+	 *
+	 * @return void
+	 */
+	public function testOversizedFieldsFailTheirItem(): void {
+		$secretService = $this->createMock(SecretService::class);
+		$secretService->expects($this->never())->method('create');
+		$service = new ImportService($secretService, $this->createMock(FolderService::class), $this->createMock(LoggerInterface::class));
+
+		$items = [
+			$this->item(str_repeat('n', ImportService::MAX_NAME_LENGTH + 1)),
+			$this->item('Url') + ['url' => str_repeat('u', ImportService::MAX_FIELD_LENGTH + 1)],
+			['name' => 'Blob', 'key' => str_repeat('A', ImportService::MAX_BLOB_LENGTH + 1)],
+			['name' => 'Keyless', 'key' => ''],
+		];
+		$results = $service->commitChunk($items, 'alice')['results'];
+
+		$this->assertSame(
+			[
+				'Name exceeds the maximum length of 255 characters',
+				'URL exceeds the maximum length',
+				'key ciphertext exceeds the maximum length',
+				'Missing encrypted key',
+			],
+			array_column($results, 'error')
+		);
+	}//end testOversizedFieldsFailTheirItem()
 }//end class

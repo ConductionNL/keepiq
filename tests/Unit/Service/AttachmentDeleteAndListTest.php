@@ -117,10 +117,11 @@ final class AttachmentDeleteAndListTest extends TestCase {
 	 *
 	 * @param int  $grantsLeft  What countByAttachment answers.
 	 * @param bool $blobMissing Whether the blob is already gone from both namespaces.
+	 * @param bool $folderMissing Whether the blob folder still has to be created.
 	 *
 	 * @return AttachmentService
 	 */
-	private function service(int $grantsLeft = 0, bool $blobMissing = false): AttachmentService {
+	private function service(int $grantsLeft = 0, bool $blobMissing = false, bool $folderMissing = false): AttachmentService {
 		$mapper = $this->createMock(originalClassName: AttachmentMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			fn (string $id): Attachment => $id === 'att-1' ? $this->attachment : throw new DoesNotExistException('none')
@@ -159,6 +160,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		);
 
 		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file->method('getContent')->willReturn('ciphertext');
 		$file->method('delete')->willReturnCallback(
 			function (): void {
 				$this->trace[] = 'blob';
@@ -172,7 +174,17 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		}
 
 		$appData = $this->createMock(originalClassName: IAppData::class);
-		$appData->method('getFolder')->willReturn($folder);
+		if ($folderMissing === true) {
+			$appData->method('getFolder')->willThrowException(new NotFoundException('no folder yet'));
+			$appData->method('newFolder')->willReturnCallback(
+				function (string $name) use ($folder): ISimpleFolder {
+					$this->trace[] = 'newFolder:'.$name;
+					return $folder;
+				}
+			);
+		} else {
+			$appData->method('getFolder')->willReturn($folder);
+		}
 		$appDataFactory = $this->createMock(originalClassName: IAppDataFactory::class);
 		$appDataFactory->method('get')->willReturn($appData);
 
@@ -255,4 +267,30 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$this->assertSame(expected: 2048, actual: $rows[0]['sizeBytes']);
 		$this->assertSame(expected: [], actual: $this->service()->listForSecret(secretId: 'sec-1', userId: 'carol'));
 	}//end testTheListingAnswersOnlyGrantedAttachments()
+	/**
+	 * A grant holder downloads the blob; a blob folder that does not exist yet is created first.
+	 *
+	 * @return void
+	 */
+	public function testDownloadCreatesAMissingBlobFolder(): void {
+		$this->assertSame('ciphertext', $this->service(folderMissing: true)->downloadBlob(attachmentId: 'att-1', userId: 'bob'));
+		$this->assertSame('newFolder:attachments', $this->trace[0]);
+	}//end testDownloadCreatesAMissingBlobFolder()
+
+	/**
+	 * A grant holder whose blob is gone gets a refusal, not an audit of a download.
+	 *
+	 * @return void
+	 */
+	public function testDownloadOfAMissingBlobIsRefused(): void {
+		$service = $this->service(blobMissing: true);
+		try {
+			$service->downloadBlob(attachmentId: 'att-1', userId: 'bob');
+			$this->fail('A missing blob must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('Attachment blob is missing', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->trace);
+	}//end testDownloadOfAMissingBlobIsRefused()
 }//end class
