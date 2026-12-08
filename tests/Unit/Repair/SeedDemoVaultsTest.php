@@ -114,6 +114,18 @@ class SeedDemoVaultsTest extends TestCase {
 	}//end step()
 
 	/**
+	 * The step names itself for the repair output.
+	 *
+	 * @return void
+	 */
+	public function testNamesItself(): void {
+		$this->assertSame(
+			'Seed Keepiq demo vaults for the named demo accounts',
+			$this->step(owners: '', password: '')->getName()
+		);
+	}//end testNamesItself()
+
+	/**
 	 * Without both owners and a password nothing is minted.
 	 *
 	 * @return void

@@ -23,10 +23,12 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\RemoveLegacyRegisterRows;
+use OCA\Keepiq\Repair\ReownTransferredLinkShares;
 use OCA\Keepiq\Repair\ReownTransferredPartnerShares;
 use OCA\Keepiq\Repair\SeedDevelopmentApplications;
 use OCA\Keepiq\Repair\SeedDevelopmentSecretDelegations;
 use OCA\Keepiq\Repair\SeedDevelopmentSecrets;
+use OCA\Keepiq\Repair\SeedDevelopmentShares;
 use OCA\Keepiq\Repair\SeedSecretTypes;
 use OCP\Migration\IRepairStep;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,10 +41,12 @@ use ReflectionClass;
  * constructors.
  *
  * @covers \OCA\Keepiq\Repair\RemoveLegacyRegisterRows
+ * @covers \OCA\Keepiq\Repair\ReownTransferredLinkShares
  * @covers \OCA\Keepiq\Repair\ReownTransferredPartnerShares
  * @covers \OCA\Keepiq\Repair\SeedDevelopmentApplications
  * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecretDelegations
  * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecrets
+ * @covers \OCA\Keepiq\Repair\SeedDevelopmentShares
  * @covers \OCA\Keepiq\Repair\SeedSecretTypes
  */
 class RepairStepNamesTest extends TestCase {
@@ -59,6 +63,8 @@ class RepairStepNamesTest extends TestCase {
 			'dev applications'  => [SeedDevelopmentApplications::class, 'Seed Keepiq development applications (debug only)'],
 			'reown shares'      => [ReownTransferredPartnerShares::class, 'Hand partner shares to the current owner of their secret'],
 			'legacy register'   => [RemoveLegacyRegisterRows::class, 'Remove the empty register Keepiq used to create in OpenRegister'],
+			'dev shares'        => [SeedDevelopmentShares::class, 'Seed Keepiq development user shares (debug only)'],
+			'reown links'       => [ReownTransferredLinkShares::class, 'Hand a former owner\'s link shares to the current owner of their secret'],
 		];
 	}//end steps()
 
