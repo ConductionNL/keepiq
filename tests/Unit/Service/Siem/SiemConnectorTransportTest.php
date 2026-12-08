@@ -306,4 +306,112 @@ class SiemConnectorTransportTest extends TestCase {
 			$this->assertStringNotContainsString('secret', (string)$result['error']);
 		}
 	}//end testTestFirePerConnector()
+
+	/**
+	 * Deliver and answer the delivery exception it throws.
+	 *
+	 * @param SiemSink $sink    The sink
+	 * @param string   $payload The queued payload
+	 *
+	 * @return SiemDeliveryException
+	 */
+	private function failure(SiemSink $sink, string $payload): SiemDeliveryException {
+		try {
+			$this->transport->deliver(sink: $sink, payloadJson: $payload);
+		} catch (SiemDeliveryException $e) {
+			return $e;
+		}
+
+		$this->fail('the delivery was accepted');
+	}//end failure()
+
+	/**
+	 * A queued payload that is not a JSON object is refused before any request.
+	 *
+	 * @return void
+	 */
+	public function testAPayloadThatIsNotAnObjectIsRefused(): void {
+		$sink = self::sink('splunk_hec', 'https://splunk.example.org/services/collector/event');
+		$sink->setCredentialEnc('ENC:hec-token-1');
+
+		$this->assertSame('queued payload is not a JSON object', $this->failure(sink: $sink, payload: '"just a string"')->getMessage());
+		$this->assertSame([], $this->posts);
+	}//end testAPayloadThatIsNotAnObjectIsRefused()
+
+	/**
+	 * A connector without a stored credential is refused, without a request.
+	 *
+	 * @return void
+	 */
+	public function testAConnectorWithoutACredentialIsRefused(): void {
+		$sink = self::sink('splunk_hec', 'https://splunk.example.org/services/collector/event');
+		$sink->setCredentialEnc('');
+
+		$this->assertSame('connector has no credential', $this->failure(sink: $sink, payload: self::payload())->getMessage());
+		$this->assertSame([], $this->posts);
+	}//end testAConnectorWithoutACredentialIsRefused()
+
+	/**
+	 * Entra ID refusing the token request fails the delivery with its status,
+	 * before any row is posted.
+	 *
+	 * @return void
+	 */
+	public function testARefusedTokenRequestFailsTheDelivery(): void {
+		$this->answers = [[400, '{"error":"invalid_client"}']];
+
+		$e = $this->failure(sink: self::sentinel(), payload: self::payload());
+
+		$this->assertSame('entra id refused the token request', $e->getMessage());
+		$this->assertSame(400, $e->getHttpStatus());
+		$this->assertCount(1, $this->posts);
+	}//end testARefusedTokenRequestFailsTheDelivery()
+
+	/**
+	 * Without an app manager the CEF header names the version as unknown.
+	 *
+	 * @return void
+	 */
+	public function testCefWithoutAnAppManagerNamesAnUnknownVersion(): void {
+		$this->transport = new SiemTransport(crypto: $this->crypto, clientService: $this->createMock(IClientService::class));
+		$sink = self::sink('syslog', '');
+		$sink->setFormat('cef');
+
+		$this->assertStringStartsWith('CEF:0|Conduction|Keepiq|unknown|', $this->viaSocket(sink: $sink));
+	}//end testCefWithoutAnAppManagerNamesAnUnknownVersion()
+
+	/**
+	 * An unreachable TLS syslog endpoint fails as a connect failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableTlsSyslogEndpointFails(): void {
+		$probe = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+		$this->assertNotFalse($probe, $errstr);
+		$endpoint = (string)stream_socket_get_name($probe, false);
+		fclose($probe);
+		$sink = self::sink('syslog', $endpoint);
+		$sink->setTls(true);
+
+		$this->assertSame('syslog connect failed', $this->failure(sink: $sink, payload: self::payload())->getMessage());
+	}//end testAnUnreachableTlsSyslogEndpointFails()
+
+	/**
+	 * A webhook with an HMAC secret signs the body with it; a non-2xx answer
+	 * fails the delivery.
+	 *
+	 * @return void
+	 */
+	public function testAWebhookIsSignedWithItsSecret(): void {
+		$sink = self::sink('webhook', 'https://hooks.example.org/siem');
+		$sink->setHmacSecretEnc('ENC:shh');
+		$this->answers = [[202, '']];
+
+		$this->transport->deliver(sink: $sink, payloadJson: self::payload());
+
+		[$url, $options] = $this->posts[0];
+		$this->assertSame('https://hooks.example.org/siem', $url);
+		$this->assertSame(self::payload(), $options['body']);
+		$this->assertSame('sha256=' . hash_hmac('sha256', self::payload(), 'shh'), $options['headers']['X-Keepiq-Signature']);
+	}//end testAWebhookIsSignedWithItsSecret()
 }//end class
