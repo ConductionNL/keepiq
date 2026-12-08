@@ -117,6 +117,16 @@ class TrustedExtensionOriginsTest extends TestCase {
 	}//end testRefusesAnOriginNotOnTheList()
 
 	/**
+	 * An unreadable stored admin list reads as no admin origins.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAdminListReadsAsEmpty(): void {
+		$this->assertSame([], $this->origins(origins: '{')->adminOrigins());
+		$this->assertSame([], $this->origins(origins: '["https://evil.test"]')->adminOrigins());
+	}//end testAnUnreadableAdminListReadsAsEmpty()
+
+	/**
 	 * Only exact extension origins can be saved; the refusal names the entry.
 	 *
 	 * @return array<string,array{0: mixed, 1: string}>
