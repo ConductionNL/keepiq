@@ -76,13 +76,42 @@ class SuiteCertificateGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSignReturnsNullWhenTheKeyCannotSign(): void {
-		$x25519 = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_X25519]);
+		if (defined('OPENSSL_KEYTYPE_X25519') === false) {
+			$this->markTestSkipped('OPENSSL_KEYTYPE_X25519 needs PHP 8.4; the public-key case below covers the same path');
+		}
+
+		$x25519 = openssl_pkey_new(['private_key_type' => constant('OPENSSL_KEYTYPE_X25519')]);
 		$this->assertInstanceOf(OpenSSLAsymmetricKey::class, $x25519);
 		$signer = new RootRenewalSignature();
 
 		$this->assertNull($signer->sign(newRootPem: self::certificatePem(), previousKey: $x25519));
 		$this->assertIsString($signer->sign(newRootPem: self::certificatePem(), previousKey: self::ecKey()));
 	}//end testSignReturnsNullWhenTheKeyCannotSign()
+
+	/**
+	 * A public key cannot sign: openssl_sign refuses it, so there is no
+	 * signature, on every PHP version.
+	 *
+	 * @return void
+	 */
+	public function testSignReturnsNullForAPublicKey(): void {
+		$details = openssl_pkey_get_details(self::ecKey());
+		$this->assertIsArray($details);
+		$public = openssl_pkey_get_public($details['key']);
+		$this->assertInstanceOf(OpenSSLAsymmetricKey::class, $public);
+		$signer = new RootRenewalSignature();
+
+		// openssl_sign warns about the public key before it returns false; the false return is what is checked.
+		set_error_handler(static fn (): bool => true, E_WARNING);
+		try {
+			$signature = $signer->sign(newRootPem: self::certificatePem(), previousKey: $public);
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertNull($signature);
+		$this->assertIsString($signer->sign(newRootPem: self::certificatePem(), previousKey: self::ecKey()));
+	}//end testSignReturnsNullForAPublicKey()
 
 	/**
 	 * Without a suite service there is no certificate to offer.
