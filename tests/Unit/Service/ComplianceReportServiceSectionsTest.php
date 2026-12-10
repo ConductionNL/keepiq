@@ -347,4 +347,29 @@ class ComplianceReportServiceSectionsTest extends TestCase {
 		$this->assertSame(AuditEventTypes::COMPLIANCE_REPORT_GENERATED, $this->events[0]->getEventType());
 		$this->assertSame(['reportId' => $report->getId()], $this->events[0]->getMetadata());
 	}//end testGenerateAuditsAndRecordsAnUnknownVersion()
+
+	/**
+	 * The allowlist is closed: a section it does not name, or a key it does
+	 * not list under a known section, is refused before the aggregate leaves
+	 * the service, and a fully allowlisted aggregate passes.
+	 *
+	 * @return void
+	 */
+	public function testTheAllowlistRefusesAnUnknownSectionOrKey(): void {
+		$guard = new \ReflectionMethod(ComplianceReportService::class, 'assertAllowlisted');
+		$service = $this->service();
+
+		$guard->invoke($service, ['adoption' => ['usersWithSecrets' => 1], 'auditIntegrity' => ['appendOnly' => true]]);
+
+		try {
+			$guard->invoke($service, ['secretNames' => ['a' => 1]]);
+			$this->fail('An unknown section passed the allowlist');
+		} catch (RuntimeException $e) {
+			$this->assertSame('Unexpected compliance section: secretNames', $e->getMessage());
+		}
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Unexpected compliance key: adoption.ownerIds');
+		$guard->invoke($service, ['adoption' => ['usersWithSecrets' => 1, 'ownerIds' => ['alice']]]);
+	}//end testTheAllowlistRefusesAnUnknownSectionOrKey()
 }//end class
