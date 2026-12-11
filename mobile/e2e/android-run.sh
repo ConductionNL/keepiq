@@ -151,6 +151,97 @@ if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 34 ]; then
 	cat "$OUT/e2e-shots/a11y-findings.txt" 2>/dev/null || echo "::warning::no a11y-findings.txt"
 fi
 
+# Biometric unlock (task 2.3) with a fake fingerprint. The emulator console
+# (`adb emu finger touch <id>`) stands in for the finger; the instrumentation
+# cannot reach it, so the test leaves a request file and the loop below
+# touches the finger for it. Enrolment needs a screen lock, which also makes
+# the keyguard secure, so these classes run after every other class and the
+# lock is removed again at the end (removing it deletes the fingerprints).
+SCREEN_PIN=1357
+FINGER_REQUEST=/data/local/tmp/keepiq-e2e-finger
+
+# Taps the first node whose text matches the extended regex $1; returns 1 when none shows.
+tap_text() {
+	local xml bounds
+	xml="$(adb exec-out uiautomator dump /dev/tty 2>/dev/null || true)"
+	bounds="$(printf '%s' "$xml" | tr '>' '\n' | grep -Ei "text=\"($1)\"" | head -n 1 \
+		| sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p')"
+	[ -n "$bounds" ] || return 1
+	set -- $bounds
+	adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+
+# How many fingerprints the emulator has enrolled for user 0.
+finger_count() {
+	adb shell dumpsys fingerprint 2>/dev/null | tr -d '\r' | grep -oE '"count":[0-9]+' | head -n 1 | cut -d: -f2 || true
+}
+
+# Enrols fingerprint $1 through the Settings app: confirm the screen PIN,
+# click through the intro, and touch the finger until Settings says done.
+enrol_finger() {
+	local id="$1" before after
+	before="$(finger_count)"; before="${before:-0}"
+	adb shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null 2>&1 \
+		|| adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null
+	for _ in $(seq 1 60); do
+		after="$(finger_count)"; after="${after:-0}"
+		[ "$after" -gt "$before" ] && break
+		if adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'password_entry\|Re-enter your PIN\|Confirm your PIN\|Enter your PIN'; then
+			adb shell input text "$SCREEN_PIN"
+			adb shell input keyevent KEYCODE_ENTER
+			sleep 2
+			continue
+		fi
+		tap_text 'I agree|Agree|More|Next|Start|Got it|Continue' && { sleep 2; continue; }
+		adb emu finger touch "$id" >/dev/null 2>&1 || true
+		sleep 1
+	done
+	tap_text 'Done|DONE' || true
+	adb shell input keyevent KEYCODE_HOME
+	after="$(finger_count)"; after="${after:-0}"
+	[ "$after" -gt "$before" ]
+}
+
+# Answers the test's touch requests until killed.
+finger_loop() {
+	while :; do
+		if adb shell "[ -f $FINGER_REQUEST ] && echo yes" 2>/dev/null | grep -q yes; then
+			sleep 1
+			adb emu finger touch 1 >/dev/null 2>&1 || true
+			adb shell rm -f "$FINGER_REQUEST" >/dev/null 2>&1 || true
+		fi
+		sleep 1
+	done
+}
+
+adb shell pm clear "$PKG" >/dev/null
+adb shell rm -f "$FINGER_REQUEST" >/dev/null 2>&1 || true
+if adb shell locksettings set-pin "$SCREEN_PIN" >/dev/null && enrol_finger 1; then
+	adb exec-out screencap -p > "$OUT/biometric-enrolled-1.png" || true
+	adb shell input keyevent KEYCODE_WAKEUP
+	finger_loop & FINGER_LOOP=$!
+	video_start keepiq-android-biometric
+	run_class BiometricUnlockTest -e keepiqAppPassword "$APP_PASSWORD" || status=1
+	video_stop keepiq-android-biometric
+	kill "$FINGER_LOOP" 2>/dev/null || true
+	# A second finger: the AndroidKeyStore key of the first class is invalidated.
+	if enrol_finger 2; then
+		adb shell input keyevent KEYCODE_WAKEUP
+		run_class BiometricEnrolmentTest -e keepiqAppPassword "$APP_PASSWORD" || status=1
+	else
+		adb exec-out screencap -p > "$OUT/biometric-enrol-2-failed.png" || true
+		echo "::error::the emulator did not enrol a second fingerprint; see biometric-enrol-2-failed.png"
+		status=1
+	fi
+else
+	adb exec-out screencap -p > "$OUT/biometric-enrol-1-failed.png" || true
+	echo "::error::the emulator did not enrol a fingerprint; see biometric-enrol-1-failed.png"
+	status=1
+fi
+adb shell locksettings clear --old "$SCREEN_PIN" >/dev/null 2>&1 || true
+adb shell rm -f "$FINGER_REQUEST" >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_WAKEUP
+
 # The R8 release build (API 34 job only): it starts, shows its first screen
 # and stays up while another app asks it for autofill. R8 removes code that only
 # reflection or JNI reaches; the e2e build above is not shrunk, so this is
