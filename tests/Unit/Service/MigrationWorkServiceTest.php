@@ -612,6 +612,66 @@ class MigrationWorkServiceTest extends TestCase {
 	}//end testCommitGrantRewrapsAndRepoints()
 
 	/**
+	 * A grant whose owning secret is gone is still committed; there is just
+	 * no secret to flag.
+	 *
+	 * @return void
+	 */
+	public function testCommitGrantOfAVanishedSecretFlagsNothing(): void {
+		$grant = new AttachmentGrant();
+		$grant->setId('grant-1');
+		$grant->setSecretId('secret-gone');
+		$grant->setRecipientType('user');
+		$grant->setRecipientId('alice');
+		$grant->setEncryptionSuiteId('old-suite');
+		$grant->setWrappedFileKey('OLD-WRAPPED-KEY');
+
+		$this->grantMapper->method('findById')->willReturn($grant);
+		$this->grantMapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->secretMapper->method('findById')->with('secret-gone')->willThrowException(new DoesNotExistException('gone'));
+		$this->secretMapper->expects($this->never())->method('update');
+
+		$result = $this->service->commitAttachmentGrant(
+			migration: $this->makeMigration(),
+			ownerId: 'alice',
+			grantId: 'grant-1',
+			wrappedFileKey: 'NEW-WRAPPED-KEY'
+		);
+
+		$this->assertSame('new-suite', $result->getEncryptionSuiteId());
+	}//end testCommitGrantOfAVanishedSecretFlagsNothing()
+
+	/**
+	 * A grant failure is recorded against the grant, naming its owning secret.
+	 *
+	 * @return void
+	 */
+	public function testGrantFailureIsRecordedAgainstTheGrant(): void {
+		$grant = new AttachmentGrant();
+		$grant->setId('grant-1');
+		$grant->setSecretId('secret-1');
+		$grant->setRecipientType('user');
+		$grant->setRecipientId('alice');
+		$grant->setEncryptionSuiteId('old-suite');
+
+		$this->grantMapper->method('findById')->willReturn($grant);
+		$this->failureMapper->expects($this->once())
+			->method('record')
+			->with('migration-1', 'attachmentGrants', 'grant-1', 'secret-1', 'unwrap failed')
+			->willReturn(new MigrationFailure());
+
+		$secretId = $this->service->recordFailure(
+			migration: $this->makeMigration(),
+			ownerId: 'alice',
+			store: 'attachmentGrants',
+			recordId: 'grant-1',
+			message: 'unwrap failed'
+		);
+
+		$this->assertSame('secret-1', $secretId);
+	}//end testGrantFailureIsRecordedAgainstTheGrant()
+
+	/**
 	 * Test an unknown store is refused rather than guessed at.
 	 *
 	 * @return void

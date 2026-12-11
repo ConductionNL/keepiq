@@ -7,7 +7,7 @@
   sensitive fields client-side before the POST (zero-knowledge, ADR-003).
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'New secret')"
 		:open="open"
 		size="normal"
@@ -154,15 +154,15 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -265,7 +265,7 @@ export default {
 		SecretPayloadFields,
 		SecretTagsField,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,

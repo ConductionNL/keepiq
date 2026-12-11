@@ -81,7 +81,7 @@ describe('CertificateInventoryView', () => {
 
 			expect(vm.store.parseAndSubmit).toHaveBeenCalledWith('c1')
 			expect(dialogs.showSuccess).toHaveBeenCalledWith(
-				'Certificate parsed — expiry reminder set.',
+				'Certificate parsed. Expiry reminder set.',
 			)
 			expect(vm.busy).toBe(false)
 		})

@@ -42,6 +42,7 @@ use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -1143,6 +1144,101 @@ class SecretServiceTest extends TestCase {
 	}//end testSearchEmptyTerm()
 
 	/**
+	 * A search with a non-positive limit pages with the default limit, and an
+	 * empty scan page ends the Levenshtein stage at once.
+	 *
+	 * @return void
+	 */
+	public function testSearchClampsTheLimitAndStopsOnAnEmptyPage(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$this->makeSecret()]);
+		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: ' GitHub ', page: 0, limit: 0);
+
+		$this->assertSame(1, $result['total']);
+		$this->assertSame(1, $result['page']);
+		$this->assertSame(50, $result['limit']);
+		$this->assertSame('s-1', $result['items'][0]['id']);
+		$this->assertSame([], $result['items'][0]['tags']);
+	}//end testSearchClampsTheLimitAndStopsOnAnEmptyPage()
+
+	/**
+	 * The scan stops once the requested window is filled twice over, and the
+	 * page returned is sliced from the matches.
+	 *
+	 * @return void
+	 */
+	public function testSearchStopsScanningOnceTheWindowIsFilledWithMargin(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([
+			$this->makeNamedSecret(id: 'a', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'b', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'd', name: 'GitHub'),
+		]);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 2, limit: 1);
+
+		$this->assertSame(4, $result['total']);
+		$this->assertCount(1, $result['items']);
+		$this->assertSame('b', $result['items'][0]['id']);
+	}//end testSearchStopsScanningOnceTheWindowIsFilledWithMargin()
+
+	/**
+	 * A typo matches a single word of a longer name, skipping the empty words
+	 * that leading separators split off.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyMatchesASingleWordOfTheName(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->method('findByOwner')->willReturn([$this->makeNamedSecret(id: 'w', name: '/ My GitHub account')]);
+
+		$matched = $this->service->fuzzyMatch(userId: 'alice', term: 'Githb');
+
+		$this->assertSame(['w'], array_map(static fn (Secret $s): string => $s->getId(), $matched));
+	}//end testFuzzyMatchesASingleWordOfTheName()
+
+	/**
+	 * A listed secret whose suite row is gone is served blocked, without its
+	 * ciphertext.
+	 *
+	 * @return void
+	 */
+	public function testListServesASecretWithAMissingSuiteBlocked(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$this->makeSecret()]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
+
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10)['items'][0];
+
+		$this->assertTrue($item['blocked']);
+		$this->assertSame('Encryption suite not found', $item['blockedReason']);
+		$this->assertArrayNotHasKey('key', $item);
+	}//end testListServesASecretWithAMissingSuiteBlocked()
+
+	/**
+	 * A secret that failed to migrate off a compromised suite says so instead
+	 * of the generic suite reason.
+	 *
+	 * @return void
+	 */
+	public function testListExplainsAFailedCompromiseMigration(): void {
+		$secret = $this->makeSecret();
+		$secret->setMigrationError('decrypt failed');
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$secret]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'compromised'));
+
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10)['items'][0];
+
+		$this->assertTrue($item['blocked']);
+		$this->assertStringContainsString('did not migrate', $item['blockedReason']);
+	}//end testListExplainsAFailedCompromiseMigration()
+
+	/**
 	 * createForApplication resolves the application's active suite and persists
 	 * the row with owner_type=application.
 	 *
@@ -1648,4 +1744,28 @@ class SecretServiceTest extends TestCase {
 		$service->update(id: 's-1', data: ['name' => 'Renamed', 'passkeys' => 'NEW-PASSKEYS'], userId: 'alice');
 		$service->update(id: 's-1', data: ['name' => 'Renamed'], userId: 'alice');
 	}//end testARenameWithANewTotpOrPasskeysSendsNoDetailsNotice()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A name that cannot be split into words is only compared as a whole: the per-word typo match is skipped.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyWithoutWordSplitComparesOnlyTheWholeName(): void {
+		$secret = $this->makeSecret();
+		$secret->setName('Work GitHub Token');
+		$secret->setUrl(null);
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->method('countByOwner')->willReturn(1);
+		$this->mapper->method('findByOwner')->willReturn([$secret]);
+		$this->assertCount(1, $this->service->fuzzyMatch(userId: 'alice', term: 'Githb'), 'the word "github" is one typo away');
+
+		FunctionShadow::override('preg_split', static fn (): bool => false);
+
+		$this->assertCount(0, $this->service->fuzzyMatch(userId: 'alice', term: 'Githb'));
+	}//end testFuzzyWithoutWordSplitComparesOnlyTheWholeName()
 }//end class

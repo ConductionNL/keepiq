@@ -13,7 +13,7 @@
   keys as untouched.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="isVaultLevel ? t('keepiq', 'Edit vault') : t('keepiq', 'Edit folder')"
 		:open="open"
 		size="normal"
@@ -45,12 +45,11 @@
 				@cancel="onUpdateOpen(false)"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions, CnIconColorPicker } from '@conduction/nextcloud-vue'
-import { NcDialog } from '@nextcloud/vue'
+import { CnDialog, CnDialogActions, CnIconColorPicker } from '@conduction/nextcloud-vue'
 import FolderNameField from '../components/FolderNameField.vue'
 import folderDialog from '../mixins/folderDialog.js'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -67,7 +66,7 @@ export default {
 		CnDialogActions,
 		CnIconColorPicker,
 		FolderNameField,
-		NcDialog,
+		CnDialog,
 	},
 
 	mixins: [folderDialog],

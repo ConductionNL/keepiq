@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(FederatedShare::class)]
+#[UsesClass(\OCA\Keepiq\Service\ShareSave\ShareSavePartners::class)]
 class ShareSaveScopeCompletenessTest extends TestCase {
 	use ShareRowJudgeFixture;
 

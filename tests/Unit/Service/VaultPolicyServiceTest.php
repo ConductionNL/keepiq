@@ -121,6 +121,19 @@ class VaultPolicyServiceTest extends TestCase {
 	}//end testOffByDefault()
 
 	/**
+	 * A stored group list that is not a JSON list reads as the default, so
+	 * a corrupt value scopes nothing instead of breaking the settings page.
+	 *
+	 * @return void
+	 */
+	public function testACorruptGroupListReadsAsTheDefault(): void {
+		$key = VaultPolicyService::POLICIES[0] . '_groups';
+		$this->store[$key] = '"not a list"';
+
+		$this->assertSame([], $this->service->read()[$key]);
+	}//end testACorruptGroupListReadsAsTheDefault()
+
+	/**
 	 * Scenario "Administrator scopes the export ban to a group": the ban
 	 * applies to a staff member only, and one audit carries before and after.
 	 *

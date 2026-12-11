@@ -17,7 +17,7 @@
   @spec openspec/specs/bulk-actions/spec.md#requirement-the-four-bulk-operations
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -33,7 +33,7 @@
 				data-testid="bulk-team-folder-select" />
 			<p v-if="fanOut.running" data-testid="bulk-tf-fanout">
 				{{
-					t('keepiq', 'Fanning out to members — {done} / {total}', {
+					t('keepiq', 'Fanning out to members: {done} / {total}', {
 						done: fanOut.done,
 						total: fanOut.total,
 					})
@@ -72,11 +72,12 @@
 				{{ t('keepiq', 'Add to team folder') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import BulkRunPanel from '../components/BulkRunPanel.vue'
 import bulkRunDialog from '../mixins/bulkRunDialog.js'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -87,7 +88,7 @@ export default {
 	name: 'BulkTeamFolderDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		BulkRunPanel,
@@ -147,9 +148,13 @@ export default {
 					this.reportCounts,
 				)
 			}
-			return this.t('keepiq', 'Add {count} secrets to a team folder', {
-				count: this.bulk.selectionCount,
-			})
+			return this.n(
+				'keepiq',
+				'Add {count} secret to a team folder',
+				'Add {count} secrets to a team folder',
+				this.bulk.selectionCount,
+				{ count: this.bulk.selectionCount },
+			)
 		},
 
 		/**

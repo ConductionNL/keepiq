@@ -14,7 +14,7 @@
   @spec openspec/changes/implement-application-mgmt/tasks.md#task-10.6
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="dialogName"
 		:open="open"
 		size="normal"
@@ -78,13 +78,13 @@
 				{{ submitLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcPasswordField,
 	NcTextArea,
@@ -98,7 +98,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcPasswordField,
 		NcTextArea,

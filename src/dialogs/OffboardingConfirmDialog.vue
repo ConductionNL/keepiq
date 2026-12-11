@@ -16,7 +16,7 @@
   @spec openspec/specs/team-folder-sharing/spec.md#requirement-admin-offboarding
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Confirm offboarding')"
 		:open="open"
 		size="small"
@@ -42,18 +42,19 @@
 				{{ t('keepiq', 'Offboard') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'OffboardingConfirmDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

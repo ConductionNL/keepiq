@@ -15,7 +15,7 @@
   @spec openspec/specs/gdpr-compliance/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Delete my Keepiq data')"
 		:open="open"
 		size="normal"
@@ -90,13 +90,13 @@
 				{{ t('keepiq', 'Delete everything') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcPasswordField,
 	NcTextField,
@@ -110,7 +110,7 @@ const CONFIRMATION_PHRASE = 'DELETE MY KEEPIQ DATA'
 export default {
 	name: 'AccountDeletionDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcTextField,

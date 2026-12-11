@@ -242,6 +242,18 @@ class SiteDirectoryServiceTest extends TestCase {
 	}//end testNoCopyBeforeTheFirstRefresh()
 
 	/**
+	 * An empty stored file counts as no copy at all.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyCopyCountsAsNone(): void {
+		$this->stored = '';
+		$this->appData->method('getFolder')->willReturn($this->fakeFolder());
+
+		$this->assertNull($this->service->current());
+	}//end testAnEmptyCopyCountsAsNone()
+
+	/**
 	 * The first refresh creates the folder.
 	 *
 	 * @return void

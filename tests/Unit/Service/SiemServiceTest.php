@@ -322,4 +322,43 @@ class SiemServiceTest extends TestCase {
 		$this->assertTrue($updated->jsonSerialize()['hasHmacSecret']);
 		$this->assertArrayNotHasKey('hmacSecretEnc', $updated->jsonSerialize());
 	}//end testUpdateSinkBlankSecretPreservesStored()
+	/**
+	 * With no oldest row to drop the cap loop stops rather than spinning,
+	 * and the new row is still queued.
+	 *
+	 * @return void
+	 */
+	public function testEnqueueStopsDroppingWhenNoOldestRowIsFound(): void {
+		$sink = $this->makeSink();
+		$this->sinkMapper->method('findEnabled')->willReturn([$sink]);
+		$this->queueMapper->method('countPending')->willReturn(3);
+		$this->queueMapper->method('oldestPending')->willReturn(null);
+		$this->queueMapper->expects($this->never())->method('delete');
+		$this->queueMapper->expects($this->once())->method('insert');
+
+		$this->assertSame(1, $this->service->enqueue(payload: ['category' => 'secret', 'eventType' => 'secret.created']));
+		$this->assertSame(0, (int)$sink->getDroppedCount());
+	}//end testEnqueueStopsDroppingWhenNoOldestRowIsFound()
+
+	/**
+	 * Listing, deleting and test-firing a sink go through the sink service.
+	 *
+	 * @return void
+	 */
+	public function testSinkAdministrationDelegatesToTheSinkService(): void {
+		$sink = $this->makeSink();
+		$this->sinkMapper->method('findAll')->willReturn([$sink]);
+		$this->sinkMapper->method('findById')->with('sink-1')->willReturn($sink);
+		$this->queueMapper->expects($this->once())->method('deleteBySink')->with('sink-1');
+		$this->sinkMapper->expects($this->once())->method('delete')->with($sink);
+		$this->clientService->method('newClient')->willThrowException(new \RuntimeException('unreachable'));
+
+		$this->assertSame([$sink], $this->service->listSinks());
+
+		$result = $this->service->testSink(adminUid: 'admin', sinkId: 'sink-1');
+		$this->assertFalse($result['ok']);
+		$this->assertIsString($result['error']);
+
+		$this->service->deleteSink(adminUid: 'admin', sinkId: 'sink-1');
+	}//end testSinkAdministrationDelegatesToTheSinkService()
 }//end class

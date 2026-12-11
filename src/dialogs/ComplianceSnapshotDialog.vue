@@ -23,7 +23,7 @@
   @spec openspec/specs/compliance-reporting/spec.md#requirement-csv-and-pdf-export
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Compliance snapshot')"
 		:open="report !== null"
 		size="large"
@@ -106,13 +106,14 @@
 				{{ t('keepiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { localDateTime } from '../utils/dateTime.js'
 
 export default {
@@ -120,7 +121,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

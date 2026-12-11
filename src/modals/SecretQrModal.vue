@@ -12,7 +12,7 @@
   @spec openspec/specs/secret-item-actions/spec.md#requirement-print-a-login-or-show-its-password-as-a-qr-code
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Show as QR code')"
 		:open="open"
 		size="normal"
@@ -71,12 +71,13 @@
 				{{ t('keepiq', 'Show QR code') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 import masterPasswordCheck from '../mixins/masterPasswordCheck.js'
 import { useSessionStore } from '../store/modules/session.js'
 import { qrMatrix, qrPath, QUIET_ZONE } from '../utils/qrCode.js'
@@ -90,7 +91,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcPasswordField,
 	},

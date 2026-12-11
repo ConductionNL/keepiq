@@ -59,6 +59,22 @@ class ShareRestrictionTest extends TestCase {
 	}
 
 	/**
+	 * An end date that is not a string (a number, an array) is refused.
+	 *
+	 * @return void
+	 */
+	public function testANonStringEndDateIsRefused(): void {
+		foreach ([1767225600, ['2099-01-01']] as $value) {
+			try {
+				(new ShareRestrictionRules())->fromRequest(useOnly: false, expiresAt: $value, now: $this->now());
+				$this->fail('A non-string end date must be refused');
+			} catch (InvalidArgumentException $exception) {
+				$this->assertSame('expiresAt must be a date', $exception->getMessage());
+			}
+		}
+	}
+
+	/**
 	 * A future date and the flag are carried; empty means no end.
 	 *
 	 * @return void

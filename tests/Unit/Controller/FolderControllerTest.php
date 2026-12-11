@@ -266,6 +266,23 @@ class FolderControllerTest extends TestCase {
 	}//end testAFullUpdateRenamesMovesAndRestyles()
 
 	/**
+	 * An icon in the request body is passed on as an attribute change.
+	 *
+	 * @return void
+	 */
+	public function testAnIconInTheBodyIsChanged(): void {
+		$this->signIn(uid: 'alice');
+		$this->request->method('getParams')->willReturn(['customIcon' => 'icon-lock']);
+		$this->folderService->expects($this->once())->method('updateAttributes')
+			->with('f1', ['customIcon' => 'icon-lock'], 'alice')
+			->willReturn($this->folder(name: 'Iconed'));
+
+		$response = $this->controller->update(id: 'f1', customIcon: 'icon-lock');
+
+		$this->assertSame(expected: 'Iconed', actual: $response->getData()['name']);
+	}//end testAnIconInTheBodyIsChanged()
+
+	/**
 	 * Service refusals on update and delete, with the status each maps to.
 	 *
 	 * @return array<string, array{0: Throwable, 1: int}>

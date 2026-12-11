@@ -1088,4 +1088,34 @@ class DirectShareRegistrarTest extends TestCase {
 			$notified
 		);
 	}//end testAMixedBatchReportsEveryRowAndStoresTheShareRows()
+	/**
+	 * Recipient certificates come from the copy factory.
+	 *
+	 * @return void
+	 */
+	public function testRecipientCertificatesComeFromTheCopyFactory(): void {
+		$this->copyFactory->expects($this->once())->method('certificateFor')->with('bob')->willReturn('PEM-bob');
+		$this->copyFactory->expects($this->once())->method('certificatesFor')->with(['bob', 'carol'])->willReturn(['bob' => 'PEM-bob']);
+
+		$this->assertSame('PEM-bob', $this->registrar()->recipientCertificate(targetUserId: 'bob'));
+		$this->assertSame(['bob' => 'PEM-bob'], $this->registrar()->recipientCertificates(targetUserIds: ['bob', 'carol']));
+	}//end testRecipientCertificatesComeFromTheCopyFactory()
+
+	/**
+	 * A row whose end date cannot be read is reported invalid and minted nothing.
+	 *
+	 * @return void
+	 */
+	public function testARowWithAnUnreadableEndDateIsInvalid(): void {
+		$this->secretMapper->method('findById')->willReturn($this->ownerSecret('src-1', 'alice'));
+		$this->copyFactory->expects($this->never())->method('create');
+		$this->mapper->expects($this->never())->method('insert');
+
+		$report = $this->registrar()->registerDirectShares(
+			userId: 'alice',
+			shares: [['sourceSecretId' => 'src-1', 'targetUserId' => 'bob', 'encryptedKey' => 'K', 'expiresAt' => 'not a date']]
+		);
+
+		$this->assertSame([['sourceSecretId' => 'src-1', 'targetUserId' => 'bob', 'status' => 'invalid']], $report);
+	}//end testARowWithAnUnreadableEndDateIsInvalid()
 }//end class

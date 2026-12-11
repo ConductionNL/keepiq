@@ -45,7 +45,7 @@
 				{{
 					t(
 						'keepiq',
-						'Revealing counts as a view — the message may burn afterwards.',
+						'Revealing counts as a view. The message may burn afterwards.',
 					)
 				}}
 			</p>
@@ -57,11 +57,11 @@
 					burned
 						? t(
 								'keepiq',
-								'This was the last view — the message has now been destroyed. Save it before leaving this page.',
+								'This was the last view. The message has now been destroyed. Save it before leaving this page.',
 							)
 						: t(
 								'keepiq',
-								'Save this content now — it will not be retrievable once its views run out.',
+								'Save this content now. It will not be retrievable once its views run out.',
 							)
 				}}
 			</NcNoteCard>
@@ -209,11 +209,13 @@ export default {
 			this.error = e.burned
 				? this.t(
 						'keepiq',
-						'Too many wrong passwords — the message has been destroyed.',
+						'Too many wrong passwords. The message has been destroyed.',
 					)
-				: this.t(
+				: this.n(
 						'keepiq',
-						'Wrong password — {count} attempt(s) left before the message is destroyed.',
+						'Wrong password. {count} attempt left before the message is destroyed.',
+						'Wrong password. {count} attempts left before the message is destroyed.',
+						e.attemptsLeft,
 						{ count: e.attemptsLeft },
 					)
 			if (e.burned) {

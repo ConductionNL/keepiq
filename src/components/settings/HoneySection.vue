@@ -15,7 +15,7 @@
 		:description="
 			t(
 				'keepiq',
-				'Decoy tripwires: instance-wide alerts raised when anyone accesses a honey-flagged secret. Deception is detection — an alert never blocks the access.',
+				'Decoy tripwires: instance-wide alerts raised when anyone accesses a honey-flagged secret. Deception is detection: an alert never blocks the access.',
 			)
 		">
 		<div class="honey-admin" data-testid="honey-section">

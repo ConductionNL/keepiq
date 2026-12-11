@@ -35,6 +35,7 @@ use RuntimeException;
  * Federation being switched off is a 409, other partner failures a 502; status needs a session.
  */
 #[CoversClass(FederationController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Service\PartnerCertificateBatchService::class)]
 class FederationControllerStatusMappingTest extends TestCase {
 	/** @var FederatedCertificateServiceInterface&MockObject */
 	private FederatedCertificateServiceInterface $certificates;

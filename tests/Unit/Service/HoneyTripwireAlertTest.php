@@ -35,7 +35,9 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * Every call one honey access makes, new and collapsed.
@@ -156,4 +158,91 @@ class HoneyTripwireAlertTest extends TestCase {
 		$this->assertSame(['returned', true], $calls[5]);
 		$this->assertCount(6, $calls);
 	}//end testARepeatCollapsesWithoutPaging()
+	/**
+	 * A tripwire over a fresh flag and no prior alert, with the given pager.
+	 *
+	 * @param NotificationService|null $notifications The pager, or none
+	 * @param LoggerInterface          $logger        The logger
+	 * @param IEventDispatcher         $events        The audit dispatcher
+	 *
+	 * @return HoneyTripwireService
+	 */
+	private function tripwire(?NotificationService $notifications, LoggerInterface $logger, IEventDispatcher $events): HoneyTripwireService {
+		$flag = new HoneyFlag();
+		$flag->setId('flag-1');
+		$flag->setSecretId('secret-1');
+		$flag->setOwnerId('alice');
+		$flags = $this->createMock(HoneyFlagMapper::class);
+		$flags->method('findBySecretId')->willReturn($flag);
+		$alerts = $this->createMock(HoneyAlertMapper::class);
+		$alerts->method('findLatestForAccessor')->willReturn(null);
+		$alerts->method('insert')->willReturnArgument(0);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueInt')->willReturnArgument(2);
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('root');
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn([$admin]);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('get')->with('admin')->willReturn($group);
+
+		return new HoneyTripwireService(
+			flagMapper: $flags,
+			alertRecorder: new HoneyAlertRecorder(alertMapper: $alerts, appConfig: $config),
+			groupManager: $groups,
+			notificationService: $notifications,
+			logger: $logger,
+			eventDispatcher: $events,
+		);
+	}//end tripwire()
+
+	/**
+	 * Without a notification service nobody is paged, yet the access is still audited.
+	 *
+	 * @return void
+	 */
+	public function testWithoutANotificationServiceTheAccessIsOnlyAudited(): void {
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->once())->method('dispatchTyped');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->never())->method('error');
+
+		$raised = $this->tripwire(notifications: null, logger: $logger, events: $events)
+			->raiseAlert(new HoneyAccess('secret-1', 'link_visitor', null, 'link', '198.51.100.4', 'Agent/2'));
+
+		$this->assertTrue($raised);
+	}//end testWithoutANotificationServiceTheAccessIsOnlyAudited()
+
+	/**
+	 * A page that fails for the owner is logged, and the admin is still paged.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPageIsLoggedAndTheNextRecipientIsStillPaged(): void {
+		$paged = [];
+		$notifications = $this->createMock(NotificationService::class);
+		$notifications->method('notify')->willReturnCallback(
+			static function (string $subject, string $recipientId) use (&$paged): bool {
+				if ($recipientId === 'alice') {
+					throw new RuntimeException('push down');
+				}
+
+				$paged[] = $recipientId;
+				return true;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Keepiq: honey page failed for alice: push down',
+			['app' => 'keepiq']
+		);
+		$logger->expects($this->never())->method('error');
+
+		$raised = $this->tripwire(notifications: $notifications, logger: $logger, events: $this->createMock(IEventDispatcher::class))
+			->raiseAlert(new HoneyAccess('secret-1', 'link_visitor', null, 'link', '198.51.100.4', 'Agent/2'));
+
+		$this->assertTrue($raised);
+		$this->assertSame(['root'], $paged);
+	}//end testAFailedPageIsLoggedAndTheNextRecipientIsStillPaged()
 }//end class

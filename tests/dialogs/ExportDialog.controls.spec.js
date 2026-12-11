@@ -157,7 +157,7 @@ describe('ExportDialog controls', () => {
 		await field.setValue('abc')
 		expect(wrapper.vm.passphraseScore).toBeLessThan(3)
 		expect(wrapper.find('.export-dialog__strength').text()).toBe(
-			'Passphrase too weak — choose a longer, less predictable passphrase',
+			'Passphrase too weak. Choose a longer, less predictable passphrase',
 		)
 		expect(wrapper.vm.canSubmit).toBe(false)
 

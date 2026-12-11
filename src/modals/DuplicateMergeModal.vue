@@ -11,7 +11,7 @@
   @spec openspec/specs/vault-duplicates/spec.md#requirement-merge-a-duplicate-group
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Merge duplicates')"
 		:open="open"
 		size="normal"
@@ -87,14 +87,14 @@
 				{{ t('keepiq', 'Merge') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import {
@@ -107,7 +107,7 @@ import { fieldsOf } from '../utils/fieldSchema.js'
 
 export default {
 	name: 'DuplicateMergeModal',
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcLoadingIcon },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcLoadingIcon },
 	props: {
 		/** Whether the dialog is open. */
 		open: {

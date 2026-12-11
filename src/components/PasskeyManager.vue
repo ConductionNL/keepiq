@@ -22,7 +22,7 @@
 			{{
 				t(
 					'keepiq',
-					'Unlock your vault with a passkey (Touch ID, Windows Hello, or a security key). Your master password always keeps working — losing an authenticator loses no data.',
+					'Unlock your vault with a passkey (Touch ID, Windows Hello, or a security key). Your master password always keeps working, so losing an authenticator loses no data.',
 				)
 			}}
 		</p>
@@ -34,7 +34,7 @@
 			{{
 				t(
 					'keepiq',
-					'Your master password changed — re-enroll your passkeys to unlock with them again.',
+					'Your master password changed. Re-enroll your passkeys to unlock with them again.',
 				)
 			}}
 		</NcNoteCard>

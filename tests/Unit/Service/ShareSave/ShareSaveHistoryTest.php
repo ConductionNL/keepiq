@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretVersion;
+use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuditTrail;
 use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
@@ -114,6 +115,19 @@ class ShareSaveHistoryTest extends TestCase {
 			$this->assertSame('version_refused', $refusal->getError());
 			$this->assertSame('Version not readable', $refusal->getMessage());
 			$this->assertSame(400, $refusal->getStatus());
+		}
+	}
+
+	public function testAPrivilegedCopyOutsideItsWindowIsRefusedAsForbidden(): void {
+		$this->versions->method('getVersion')->willThrowException(new PrivilegedAccessRequiredException('Outside the approved window'));
+
+		try {
+			$this->history->versionToRestore('v-1', self::secret('row-1'), 'bob');
+			$this->fail('A privileged version outside its window was accepted');
+		} catch (ShareSaveRefusal $refusal) {
+			$this->assertSame('privileged_access_required', $refusal->getError());
+			$this->assertSame('Outside the approved window', $refusal->getMessage());
+			$this->assertSame(403, $refusal->getStatus());
 		}
 	}
 

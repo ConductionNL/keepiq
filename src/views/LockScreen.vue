@@ -172,7 +172,7 @@
 					{{
 						t(
 							'keepiq',
-							'Key rotation is unfinished and your vault is read-only. Unlock to continue — you will then be asked for your previous master password to resume it.',
+							'Key rotation is unfinished and your vault is read-only. Unlock to continue; you will then be asked for your previous master password to resume it.',
 						)
 					}}
 				</NcNoteCard>
@@ -817,7 +817,7 @@ export default {
 					e?.message
 					|| t(
 						'keepiq',
-						'Passkey unlock failed — use your master password',
+						'Passkey unlock failed. Use your master password',
 					)
 				// Same signal for a refused passkey: the lock is still shut,
 				// and the fallback is the same password field below it.

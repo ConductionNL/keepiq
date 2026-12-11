@@ -59,6 +59,7 @@ class SafePatternTest extends TestCase {
 			'fixed counts are no choice points' => ['^\d{2}\d{2,2}[a-z]+[a-z]*\d?$'],
 			'300 characters outside the BMP' => [str_repeat("\u{1F600}", 300)],
 			'a counted group within the written-out cap' => ['^(?:\d\d-){400}$'],
+			'a lazy quantifier' => ['^a+?b$'],
 		];
 	}//end safe()
 

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * anonymous caller 401; status reports whether any outbound partner exists.
  */
 #[CoversClass(FederationController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Service\PartnerCertificateBatchService::class)]
 class FederationControllerLookupTest extends TestCase {
 	/** @var FederatedCertificateServiceInterface&MockObject */
 	private FederatedCertificateServiceInterface $certificates;

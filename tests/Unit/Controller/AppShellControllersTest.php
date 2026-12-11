@@ -163,6 +163,18 @@ final class AppShellControllersTest extends TestCase {
 	}//end testHealthErrorsOnTheDatabaseWithoutLeakingTheMessage()
 
 	/**
+	 * A namespaced exception is named by its short class only.
+	 *
+	 * @return void
+	 */
+	public function testHealthNamesANamespacedFailureByItsShortClass(): void {
+		$db = $this->db(failure: new \OCP\DB\Exception('SECRET-DSN'));
+		$data = $this->health(db: $db, tempDir: sys_get_temp_dir())->index()->getData();
+
+		self::assertSame('failed: Exception', $data['checks']['database']);
+	}//end testHealthNamesANamespacedFailureByItsShortClass()
+
+	/**
 	 * Metrics: the three series, the active-only count and the content type.
 	 *
 	 * @return void

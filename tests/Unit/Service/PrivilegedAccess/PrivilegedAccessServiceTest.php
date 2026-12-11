@@ -67,6 +67,7 @@ use RuntimeException;
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
 class PrivilegedAccessServiceTest extends TestCase {
 
 	/**

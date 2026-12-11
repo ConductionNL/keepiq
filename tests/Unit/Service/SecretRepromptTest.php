@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Service\OfflineEditGuard
  * @uses   \OCA\Keepiq\Service\SecretPlacement
  * @uses   \OCA\Keepiq\Service\SecretUpdateRun
+ * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
 class SecretRepromptTest extends TestCase {
 

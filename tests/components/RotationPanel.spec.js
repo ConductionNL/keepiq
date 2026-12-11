@@ -167,8 +167,8 @@ describe('RotationPanel', () => {
 	describe('flag label', () => {
 		it.each([
 			['user_flagged', 'Rotation requested'],
-			['policy_expiry', 'Rotation due — expired'],
-			['suite_compromise', 'Rotation due — possible compromise'],
+			['policy_expiry', 'Rotation due: expired'],
+			['suite_compromise', 'Rotation due: possible compromise'],
 			['something_else', 'Rotation due'],
 		])('labels a %s flag as "%s"', async (reason, label) => {
 			store.flags = [{ id: 'f1', secretId: 's1', reason }]
@@ -393,7 +393,7 @@ describe('RotationPanel', () => {
 
 			const note = wrapper.find('[data-testid="rotation-required-note"]')
 			expect(note.exists()).toBe(true)
-			expect(note.text()).toContain('update the secret value first')
+			expect(note.text()).toContain('Update the secret value first')
 		})
 
 		it('shows the error on failure, with a fixed fallback', async () => {

@@ -8,7 +8,7 @@
   edits skip encryption (zero-knowledge, ADR-003).
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Edit secret')"
 		:open="open"
 		size="normal"
@@ -163,13 +163,13 @@
 				{{ savedSecret ? t('keepiq', 'Retry upload') : t('keepiq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -236,7 +236,7 @@ export default {
 		TypedFieldsForm,
 		ContentSave,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextField,

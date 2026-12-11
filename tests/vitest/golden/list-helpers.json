@@ -22,13 +22,13 @@
 			[
 				"Key"
 			],
-			"[keepiq] “{name}” is a built-in field, not an additional one — choose a different name. {\"name\":\"key\"}"
+			"[keepiq] “{name}” is a built-in field, not an additional one. Choose a different name. {\"name\":\"key\"}"
 		],
 		[
 			[
 				" URL "
 			],
-			"[keepiq] “{name}” is a built-in field, not an additional one — choose a different name. {\"name\":\"url\"}"
+			"[keepiq] “{name}” is a built-in field, not an additional one. Choose a different name. {\"name\":\"url\"}"
 		],
 		[
 			[
@@ -107,7 +107,7 @@
 					"label": "Key"
 				}
 			],
-			"(keepiq) “{name}” is a built-in field, not an additional one — choose a different name. {\"name\":\"key\"}"
+			"(keepiq) “{name}” is a built-in field, not an additional one. Choose a different name. {\"name\":\"key\"}"
 		],
 		[
 			[
@@ -115,7 +115,7 @@
 					"label": " URL "
 				}
 			],
-			"(keepiq) “{name}” is a built-in field, not an additional one — choose a different name. {\"name\":\"url\"}"
+			"(keepiq) “{name}” is a built-in field, not an additional one. Choose a different name. {\"name\":\"url\"}"
 		],
 		[
 			[

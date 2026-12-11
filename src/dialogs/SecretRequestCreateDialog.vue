@@ -1,5 +1,5 @@
 <template>
-	<NcDialog :open="open" :name="title" size="normal" @update:open="onClose">
+	<CnDialog :open="open" :name="title" size="normal" @update:open="onClose">
 		<!--
 		  ONE COLUMN of labelled controls, in the order the requester thinks:
 		  what the credential is, where it is filed, which fields the recipient
@@ -37,7 +37,7 @@
 				{{
 					t(
 						'keepiq',
-						'A placeholder is created and stays empty until the recipient fills it in — you never have to invent a value.',
+						'A placeholder is created and stays empty until the recipient fills it in, so you never have to invent a value.',
 					)
 				}}
 			</NcNoteCard>
@@ -126,7 +126,7 @@
 						<span
 							v-if="field.filled && !isReRequest"
 							class="secret-request-create-dialog__filled">
-							{{ t('keepiq', '— already has a value') }}
+							{{ t('keepiq', '(already has a value)') }}
 						</span>
 					</NcCheckboxRadioSwitch>
 
@@ -235,7 +235,7 @@
 
 		<!-- A name typed under "Also ask for another field" but never added
 		     would silently be left out of the request: ask first. -->
-		<NcDialog
+		<CnDialog
 			:open="unaddedOpen"
 			:name="t('keepiq', 'Field not added')"
 			size="small"
@@ -270,7 +270,7 @@
 					{{ t('keepiq', 'Add and create') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 
 		<template #actions>
 			<NcButton variant="tertiary" @click="onClose">
@@ -292,14 +292,14 @@
 				{{ t('keepiq', 'Done') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -400,7 +400,7 @@ export default {
 		Delete,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextField,

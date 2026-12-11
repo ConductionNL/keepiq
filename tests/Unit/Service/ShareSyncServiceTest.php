@@ -572,4 +572,25 @@ class ShareSyncServiceTest extends TestCase {
 
 		$this->assertSame(0, $count);
 	}
-}
+
+	/**
+	 * The write context is the one ShareWriteContext builds for the caller, handed back unchanged.
+	 *
+	 * @return void
+	 */
+	public function testWriteContextIsTheShareWriteContexts(): void {
+		$contexts = $this->createMock(ShareWriteContext::class);
+		$contexts->expects($this->once())->method('writeContext')->with('s-1', 'bob')->willReturn(['recipients' => ['carol']]);
+		$sync = new ShareSyncService(
+			rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
+			secretMapper: $this->secretMapper,
+			db: $this->createMock(IDBConnection::class),
+			auth: $this->createMock(ShareAuthorizationService::class),
+			versionService: $this->createMock(SecretVersionService::class),
+			guards: $this->createMock(ShareSyncGuards::class),
+			contexts: $contexts,
+		);
+
+		$this->assertSame(['recipients' => ['carol']], $sync->writeContext(secretId: 's-1', userId: 'bob'));
+	}//end testWriteContextIsTheShareWriteContexts()
+}//end class

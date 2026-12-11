@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Kernel\Contracts\SecretTypeServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -236,6 +237,7 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 *
 	 * @return SecretType
 	 *
+	 * @throws NotFoundException When no type has this id
 	 * @throws ForbiddenException When the type is a system type or not owned
 	 * @throws InvalidArgumentException When the label or the field list is invalid
 	 *
@@ -356,6 +358,7 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws NotFoundException When no type has this id
 	 * @throws ForbiddenException When the type is a system type or not owned
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
@@ -381,13 +384,15 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 *
 	 * @return SecretType
 	 *
+	 * @throws NotFoundException When no type has this id
 	 * @throws ForbiddenException When the requester may not manage the type
 	 */
 	private function loadManageable(string $id, string $userId, bool $isAdmin): SecretType {
 		try {
 			$type = $this->mapper->findById($id);
 		} catch (DoesNotExistException) {
-			throw new ForbiddenException(message: 'Secret type not found');
+			// An unknown id is a 404, not a refusal: the client can tell "gone" from "not yours".
+			throw new NotFoundException('Secret type not found');
 		}
 
 		if ($type->getScope() === 'system') {

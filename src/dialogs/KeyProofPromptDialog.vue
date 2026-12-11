@@ -15,7 +15,7 @@
   @spec openspec/specs/user-sharing/spec.md#requirement-sharing-with-a-new-party-requires-a-verified-key-proof
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="prompt.open"
 		:name="t('keepiq', 'Confirm with your master password')"
 		:open="prompt.open"
@@ -49,11 +49,12 @@
 				{{ t('keepiq', 'Confirm') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 import masterPasswordPrompt from '../mixins/masterPasswordPrompt.js'
 import { useKeyProofPromptStore } from '../store/modules/keyProofPrompt.js'
 
@@ -65,7 +66,7 @@ import { useKeyProofPromptStore } from '../store/modules/keyProofPrompt.js'
 export default {
 	name: 'KeyProofPromptDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcPasswordField },
+	components: { NcButton, CnDialog, NcNoteCard, NcPasswordField },
 
 	mixins: [masterPasswordPrompt],
 

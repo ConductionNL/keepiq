@@ -15,7 +15,7 @@
 		:description="
 			t(
 				'keepiq',
-				'Instance-wide credential-age defaults. Expiry is resolved from server-visible metadata only — no secret values are ever read.',
+				'Instance-wide credential-age defaults. Expiry is resolved from server-visible metadata only; no secret values are ever read.',
 			)
 		">
 		<div class="rotation-policy" data-testid="rotation-policy-section">
