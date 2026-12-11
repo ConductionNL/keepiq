@@ -133,3 +133,6 @@ foreach (['ConnectionStatusReportedEvent', 'ConnectionRefreshRequestedEvent'] as
 		require_once __DIR__ . '/stubs/Integriq/Event/' . $integriqStubEvent . '.php';
 	}
 }
+
+// Namespaced pass-through shadows, as in bootstrap-unit.php.
+\OCA\Keepiq\Tests\Support\FunctionShadow::loadShadows();

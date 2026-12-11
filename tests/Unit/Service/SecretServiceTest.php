@@ -42,6 +42,7 @@ use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -1743,4 +1744,28 @@ class SecretServiceTest extends TestCase {
 		$service->update(id: 's-1', data: ['name' => 'Renamed', 'passkeys' => 'NEW-PASSKEYS'], userId: 'alice');
 		$service->update(id: 's-1', data: ['name' => 'Renamed'], userId: 'alice');
 	}//end testARenameWithANewTotpOrPasskeysSendsNoDetailsNotice()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A name that cannot be split into words is only compared as a whole: the per-word typo match is skipped.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyWithoutWordSplitComparesOnlyTheWholeName(): void {
+		$secret = $this->makeSecret();
+		$secret->setName('Work GitHub Token');
+		$secret->setUrl(null);
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->method('countByOwner')->willReturn(1);
+		$this->mapper->method('findByOwner')->willReturn([$secret]);
+		$this->assertCount(1, $this->service->fuzzyMatch(userId: 'alice', term: 'Githb'), 'the word "github" is one typo away');
+
+		FunctionShadow::override('preg_split', static fn (): bool => false);
+
+		$this->assertCount(0, $this->service->fuzzyMatch(userId: 'alice', term: 'Githb'));
+	}//end testFuzzyWithoutWordSplitComparesOnlyTheWholeName()
 }//end class

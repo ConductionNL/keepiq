@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\CertificatePem;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -49,4 +50,29 @@ class CertificatePemGapsTest extends TestCase {
 		$this->assertSame(expected: hash('sha256', $der), actual: $pem->fingerprint());
 		$this->assertNull(actual: $pem->publicKey());
 	}//end testUnreadablePublicKeyIsNull()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A certificate OpenSSL cannot parse into fields is never a valid CA.
+	 *
+	 * @return void
+	 */
+	public function testUnparseableCertificateIsNoValidCa(): void {
+		$key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		$csr = openssl_csr_new(['commonName' => 'root'], $key, ['digest_alg' => 'sha256']);
+		openssl_x509_export(openssl_csr_sign($csr, null, $key, 30, ['digest_alg' => 'sha256']), $valid);
+		$pem = new CertificatePem(pem: $valid);
+		$asked = 0;
+		FunctionShadow::override('openssl_x509_parse', static function () use (&$asked): bool {
+			$asked++;
+			return false;
+		});
+
+		$this->assertFalse(condition: $pem->isCaValidAt(now: time()));
+		$this->assertSame(expected: 1, actual: $asked);
+	}//end testUnparseableCertificateIsNoValidCa()
 }//end class

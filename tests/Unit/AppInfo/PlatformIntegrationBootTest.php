@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Tests\Unit\AppInfo;
 
 use OCA\Keepiq\AppInfo\PlatformIntegrationRegistrar;
 use OCA\Keepiq\Listener\FederationEventRegistrar;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\OCM\Events\OCMEndpointRequestEvent;
 use PHPUnit\Framework\TestCase;
@@ -48,19 +49,24 @@ class PlatformIntegrationBootTest extends TestCase {
 	}//end testBootWiresTheFederationProviderOnlyWithOcm()
 
 	/**
-	 * Below Nextcloud 33 the federation registrar boots nothing.
+	 * Below Nextcloud 33 (no OCM endpoint event class) the federation registrar boots nothing, on any server.
 	 *
 	 * @return void
 	 */
 	public function testFederationBootsNothingWithoutOcm(): void {
-		if (class_exists(OCMEndpointRequestEvent::class) === true) {
-			$this->markTestSkipped('This server has the OCM endpoint API; FederatedShareReceiveTest covers the boot.');
-		}
-
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ltrim((string)$args[0], '\\') === OCMEndpointRequestEvent::class ? false : $real(...$args)
+		);
 		$context = $this->createMock(IBootContext::class);
 		$context->expects($this->never())->method('injectFn');
 		$context->expects($this->never())->method('getAppContainer');
 
 		(new FederationEventRegistrar())->boot(context: $context);
 	}//end testFederationBootsNothingWithoutOcm()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 }//end class

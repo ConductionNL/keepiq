@@ -28,6 +28,7 @@ use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Repair\SeedDevelopmentSecretRequests;
 use OCA\Keepiq\Repair\SeedVersionGate;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -264,4 +265,28 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 
 		$this->assertSame($firstIds, $looked);
 	}//end testIdsAreDeterministicAndExistingRequestsAreSkipped()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A request whose field list cannot be encoded is still seeded, asking for no fields.
+	 *
+	 * @return void
+	 */
+	public function testUnencodableFieldListFallsBackToNoFields(): void {
+		$this->devVault(['s-1']);
+		$this->nothingSeededYet();
+		FunctionShadow::override(
+			'json_encode',
+			static fn (array $args, callable $real): string|false => $args[0] === ['key', 'login'] ? false : $real(...$args)
+		);
+
+		$this->step()->run($this->output);
+
+		$this->assertCount(1, $this->inserted);
+		$this->assertSame('[]', $this->inserted[0]->getRequestedFields());
+	}//end testUnencodableFieldListFallsBackToNoFields()
 }//end class

@@ -30,6 +30,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -850,4 +851,27 @@ class EncryptionSuiteServiceTest extends TestCase {
 
 		$this->assertSame($stored, $this->service->updateSuite(suite: $suite));
 	}//end testUpdateSuitePersistsThroughTheMapper()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * provisionForApplication refuses a CSR whose public-key details OpenSSL cannot read, and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testProvisionForApplicationRejectsUnreadableKeyDetails(): void {
+		$csr = (string)file_get_contents(__DIR__ . '/../fixtures/csr-4096.pem');
+		FunctionShadow::override('openssl_pkey_get_details', static fn (): bool => false);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Public key details unreadable from CSR');
+		$this->service->provisionForApplication(
+			applicationId: 'app-42',
+			csrPem: $csr,
+		);
+	}//end testProvisionForApplicationRejectsUnreadableKeyDetails()
 }//end class

@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\ComplianceReportMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\ComplianceReportService;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\DB\IResult;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -372,4 +373,24 @@ class ComplianceReportServiceSectionsTest extends TestCase {
 		$this->expectExceptionMessage('Unexpected compliance key: adoption.ownerIds');
 		$guard->invoke($service, ['adoption' => ['usersWithSecrets' => 1, 'ownerIds' => ['alice']]]);
 	}//end testTheAllowlistRefusesAnUnknownSectionOrKey()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Without the rotation capability the rotation posture is reported unavailable, and its tables are not read.
+	 *
+	 * @return void
+	 */
+	public function testRotationPostureIsUnavailableWithoutTheRotationCapability(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ltrim((string)$args[0], '\\') === 'OCA\\Keepiq\\Service\\RotationPolicyService' ? false : $real(...$args)
+		);
+		$this->rows['SELECT reason, COUNT(*) AS c'] = [['reason' => 'expired', 'c' => '2']];
+
+		$this->assertSame(['available' => false], $this->service()->aggregate()['rotationPosture']);
+	}//end testRotationPostureIsUnavailableWithoutTheRotationCapability()
 }//end class
