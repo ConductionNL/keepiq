@@ -25,6 +25,7 @@ use OCA\Keepiq\Repair\DevSuiteIntegrityGuard;
 use OCA\Keepiq\Repair\SeedDevelopmentData;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\EncryptService;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -149,4 +150,23 @@ final class SeedDevelopmentDataMintTest extends TestCase {
 
 		return $output;
 	}//end recordingOutput()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * When OpenSSL cannot make a key pair nothing is signed or stored, and the reason is reported.
+	 *
+	 * @return void
+	 */
+	public function testStoresNothingWhenNoKeyPairCanBeMade(): void {
+		FunctionShadow::override('openssl_pkey_new', static fn (): bool => false);
+
+		$suite = $this->seed(caFails: false)->mintSuite(userId: 'bob', masterPassword: 'pw', output: $this->recordingOutput());
+
+		self::assertNull($suite);
+		self::assertSame([['warning', 'Failed to generate RSA key pair for dev seed']], $this->calls);
+	}//end testStoresNothingWhenNoKeyPairCanBeMade()
 }//end class

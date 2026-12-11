@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\CertificateIssuanceService;
 use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -154,4 +155,25 @@ class CertificateLifecycleGapsTest extends TestCase {
 		$this->assertNull(actual: $parsed['keyType']);
 		$this->assertSame(expected: 256, actual: $parsed['keyBits']);
 	}//end testUnnamedKeyTypeHasNoKeyType()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A loaded public key whose details OpenSSL cannot read yields no key facts, the certificate still parses.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableKeyDetailsYieldNoKeyFacts(): void {
+		FunctionShadow::override('openssl_pkey_get_details', static fn (): bool => false);
+
+		$parsed = $this->service()->parseCaCertificate(pem: self::ED25519_CERT);
+
+		$this->assertIsArray(actual: $parsed);
+		$this->assertStringContainsString(needle: 'ed', haystack: $parsed['subject']);
+		$this->assertNull(actual: $parsed['keyType']);
+		$this->assertNull(actual: $parsed['keyBits']);
+	}//end testUnreadableKeyDetailsYieldNoKeyFacts()
 }//end class

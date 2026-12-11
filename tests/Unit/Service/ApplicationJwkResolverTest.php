@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Service\ApplicationJwkResolver;
 use OCA\Keepiq\Support\JwkFactoryAdapter;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -100,4 +101,29 @@ class ApplicationJwkResolverTest extends TestCase {
 
 		$this->resolver(certificate: $pem, factory: $factory)->forApplication(application: $this->application());
 	}//end testAPublicKeyTheFactoryRefusesIsUnsupported()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A certificate whose public-key details OpenSSL cannot read is refused before the factory runs.
+	 *
+	 * @return void
+	 */
+	public function testUnreadablePublicKeyDetailsAreRefused(): void {
+		$key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		$csr = openssl_csr_new(['commonName' => 'app-1.keepiq'], $key, ['digest_alg' => 'sha256']);
+		$x509 = openssl_csr_sign($csr, null, $key, 30, ['digest_alg' => 'sha256']);
+		openssl_x509_export(certificate: $x509, output: $pem);
+		FunctionShadow::override('openssl_pkey_get_details', static fn (): bool => false);
+		$factory = $this->createMock(JwkFactoryAdapter::class);
+		$factory->expects($this->never())->method('createFromKey');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Unable to read public-key details');
+
+		$this->resolver(certificate: $pem, factory: $factory)->forApplication(application: $this->application());
+	}//end testUnreadablePublicKeyDetailsAreRefused()
 }//end class

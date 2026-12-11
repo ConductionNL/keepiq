@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Repair\DevSuiteIntegrityGuard;
 use OCA\Keepiq\Service\DecryptService;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -228,4 +229,28 @@ class DevSuiteIntegrityGuardTest extends TestCase {
 
 		$this->assertFalse($this->guard()->ensureReusableSuite('dev', 'pw', $this->output));
 	}//end testANonRsaPairIsDiscarded()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A key pair whose details OpenSSL cannot read is discarded, not compared.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableKeyDetailsAreDiscarded(): void {
+		$this->activeSuite(self::$pairs[0][1]);
+		$this->decrypt->method('decryptPrivateKey')->willReturn(self::$pairs[0][0]);
+		$asked = 0;
+		FunctionShadow::override('openssl_pkey_get_details', static function () use (&$asked): bool {
+			$asked++;
+			return false;
+		});
+		$this->expectDiscard();
+
+		$this->assertFalse($this->guard()->ensureReusableSuite('dev', 'pw', $this->output));
+		$this->assertSame(2, $asked);
+	}//end testUnreadableKeyDetailsAreDiscarded()
 }//end class
