@@ -22,7 +22,7 @@
 			{{
 				t(
 					'keepiq',
-					'No leases yet — a lease appears when the application fetches a secret.',
+					'No leases yet. A lease appears when the application fetches a secret.',
 				)
 			}}
 		</p>

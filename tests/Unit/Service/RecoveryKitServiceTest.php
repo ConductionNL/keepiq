@@ -170,6 +170,19 @@ class RecoveryKitServiceTest extends TestCase {
 	}//end testAKitForAnOldSuiteIsNotOffered()
 
 	/**
+	 * A user without an active suite has no kit, whatever kits are stored.
+	 *
+	 * @return void
+	 */
+	public function testAUserWithoutASuiteHasNoKit(): void {
+		$this->service()->create(userId: 'bob', wrappedKey: 'wrapped-1', kdf: 'kdf-1');
+		unset($this->suites['bob']);
+
+		$this->assertSame(['kit' => null], $this->service()->status(userId: 'bob'));
+		$this->assertCount(1, $this->kits);
+	}//end testAUserWithoutASuiteHasNoKit()
+
+	/**
 	 * After a recovery the spent copy is deleted and its use audited; a
 	 * second spend finds nothing.
 	 *

@@ -11,7 +11,7 @@
   @spec openspec/changes/team-folder-sharing/tasks.md#5.1
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Team folder sharing')"
 		:open="open"
 		size="normal"
@@ -27,7 +27,7 @@
 					{{
 						t(
 							'keepiq',
-							'Share the folder "{name}" and every secret in it with your team. Members receive their own encrypted copies — no plaintext ever reaches the server.',
+							'Share the folder "{name}" and every secret in it with your team. Members receive their own encrypted copies; no plaintext ever reaches the server.',
 							{ name: folderName },
 						)
 					}}
@@ -143,7 +143,7 @@
 					</li>
 				</ul>
 				<p v-else class="team-folder-dialog__empty">
-					{{ t('keepiq', 'No members yet — add a user or group below.') }}
+					{{ t('keepiq', 'No members yet. Add a user or group below.') }}
 				</p>
 
 				<!-- Automatic confirmation (admin-auto-confirm-members §3.3):
@@ -330,14 +330,14 @@
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcProgressBar,
 	NcSelect,
@@ -372,7 +372,7 @@ export default {
 	name: 'TeamFolderDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcProgressBar,
 		NcSelect,

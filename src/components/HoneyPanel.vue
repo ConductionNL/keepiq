@@ -27,7 +27,7 @@
 			{{
 				t(
 					'keepiq',
-					'Honey tripwire — page me when anyone accesses this secret',
+					'Honey tripwire: page me when anyone accesses this secret',
 				)
 			}}
 		</NcCheckboxRadioSwitch>
@@ -109,7 +109,7 @@
 				</tbody>
 			</table>
 			<p v-else class="honey-panel__muted" data-testid="honey-no-alerts">
-				{{ t('keepiq', 'No accesses recorded — the tripwire is armed.') }}
+				{{ t('keepiq', 'No accesses recorded. The tripwire is armed.') }}
 			</p>
 		</template>
 	</div>

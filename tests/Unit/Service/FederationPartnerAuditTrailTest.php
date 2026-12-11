@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Keepiq\Service\FederationPartnerAuditTrail
  * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
+ * @uses   \OCA\Keepiq\Db\BrokerMint
+ * @uses   \OCA\Keepiq\Db\FederationPartner
  */
 class FederationPartnerAuditTrailTest extends TestCase {
 	public function testARepinIsActoredByTheAdminWithThePartnerAndBothFingerprints(): void {

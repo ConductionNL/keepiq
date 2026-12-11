@@ -311,7 +311,7 @@ describe('header actions', () => {
 		expect(useSecretStore().fetchSecret).toHaveBeenCalledTimes(2)
 		expect(fetchSecrets).toHaveBeenCalledWith()
 		expect(showError).toHaveBeenCalledWith(
-			'Could not refresh the list — it may be out of date',
+			'Could not refresh the list. It may be out of date',
 		)
 	})
 })

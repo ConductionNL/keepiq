@@ -66,14 +66,14 @@ export function memberNameError(name, taken = []) {
 		// them looking for something that is not there.
 		return t(
 			'keepiq',
-			'“{name}” is a built-in field, not an additional one — choose a different name.',
+			'“{name}” is a built-in field, not an additional one. Choose a different name.',
 			{ name: trimmed.toLowerCase() },
 		)
 	}
 
 	// The member that holds the field schemas is not a field.
 	if (trimmed === SCHEMA_MEMBER) {
-		return t('keepiq', '“{name}” is reserved — choose a different name.', {
+		return t('keepiq', '“{name}” is reserved. Choose a different name.', {
 			name: SCHEMA_MEMBER,
 		})
 	}

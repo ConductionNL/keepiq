@@ -176,6 +176,27 @@ class SecretRequestServiceTest extends TestCase {
 	}//end testCreateGeneratesTokenAndPersists()
 
 	/**
+	 * Field names that cannot be written as JSON are stored as an empty list
+	 * rather than failing the request.
+	 *
+	 * @return void
+	 */
+	public function testCreateStoresAnEmptyListForFieldNamesThatAreNotJson(): void {
+		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$result = $this->service->create(
+			secretId: 'sec-1',
+			encryptionSuiteId: 'suite-1',
+			requestedFields: new RequestedFields(names: ["\xff\xfe"]),
+			isReRequest: false,
+			expiresAt: null,
+			userId: 'alice'
+		);
+
+		$this->assertSame('[]', $result->getRequestedFields());
+	}//end testCreateStoresAnEmptyListForFieldNamesThatAreNotJson()
+
+	/**
 	 * Test create rejects empty requestedFields.
 	 *
 	 * @return void
@@ -740,6 +761,26 @@ class SecretRequestServiceTest extends TestCase {
 			$this->assertSame(['The secret this request writes to no longer exists', 404], [$exception->getMessage(), $exception->getCode()]);
 		}
 	}//end testFillOfAVanishedSecretIsNotFound()
+
+	/**
+	 * A request that asked for no field is fulfilled by an empty fill
+	 * without the target secret being read or written.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyFillOfARequestForNoFieldsTouchesNoSecret(): void {
+		$entity = $this->buildPending();
+		$entity->setRequestedFields(json_encode([]));
+		$this->mapper->method('findByToken')->willReturn($entity);
+		$this->mapper->method('findById')->willReturn($entity);
+		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$this->secretMapper->expects($this->never())->method('findById');
+		$this->secretMapper->expects($this->never())->method('update');
+
+		$result = $this->makeFillService()->fill(token: 'tok-good', encryptedFields: [], plainFields: []);
+
+		$this->assertSame(SecretRequest::STATUS_FULFILLED, $result->getStatus());
+	}//end testAnEmptyFillOfARequestForNoFieldsTouchesNoSecret()
 
 	/**
 	 * Every field a Secret supports is requestable, each in its own bucket.
@@ -1329,6 +1370,34 @@ class SecretRequestServiceTest extends TestCase {
 			newEncryptionSuiteId: 'suite-x',
 		);
 	}//end testUnlockAndUpdateSuiteRejectsSameSuite()
+
+	/**
+	 * The suite-lock operations refuse a blank suite id without touching the mapper.
+	 *
+	 * @return void
+	 */
+	public function testSuiteLockOperationsRejectABlankSuiteId(): void {
+		$this->mapper->expects($this->never())->method('lockByEncryptionSuiteId');
+		$this->mapper->expects($this->never())->method('unlockByEncryptionSuiteId');
+		$this->mapper->expects($this->never())->method('unlockAndUpdateSuite');
+		$calls = [
+			'encryptionSuiteId is required' => fn () => $this->suiteLockService->lockByEncryptionSuiteId(encryptionSuiteId: ''),
+			'A suite ID is required' => fn () => $this->suiteLockService->unlockInPlace(encryptionSuiteId: ''),
+			'Both suite IDs are required' => fn () => $this->suiteLockService->unlockAndUpdateSuite(
+				oldEncryptionSuiteId: 'suite-old',
+				newEncryptionSuiteId: '',
+			),
+		];
+
+		foreach ($calls as $message => $call) {
+			try {
+				$call();
+				$this->fail('A blank suite id must be refused: ' . $message);
+			} catch (\InvalidArgumentException $exception) {
+				$this->assertSame($message, $exception->getMessage());
+			}
+		}
+	}//end testSuiteLockOperationsRejectABlankSuiteId()
 
 	/**
 	 * listBySecret returns all requests when the caller owns the secret.
@@ -2911,4 +2980,76 @@ class SecretRequestServiceTest extends TestCase {
 		);
 		return $types;
 	}//end namedTypes()
+	/**
+	 * A healthy token has no refusal to explain, and a request whose Secret is
+	 * gone is still openable by its link (no type to refuse).
+	 *
+	 * @return void
+	 */
+	public function testRefusalReasonOfAnOpenRequestWhoseSecretIsGone(): void {
+		$this->mapper->method('findByToken')->with('tok-good')->willReturn($this->buildPending());
+		$this->secretMapper->method('findById')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$this->assertSame(SecretRequestPolicy::REASON_UNKNOWN, $this->service->refusalReason(token: 'tok-good'));
+	}//end testRefusalReasonOfAnOpenRequestWhoseSecretIsGone()
+
+	/**
+	 * Without a Secret mapper the policy cannot name the type.
+	 *
+	 * @return void
+	 */
+	public function testSecretTypeNameIsNullWhenThePolicyCannotResolveIt(): void {
+		$this->assertNull($this->service->secretTypeName(request: $this->buildPending()));
+	}//end testSecretTypeNameIsNullWhenThePolicyCannotResolveIt()
+
+	/**
+	 * A request for a Secret that does not exist (yet) skips the ownership check.
+	 *
+	 * @return void
+	 */
+	public function testCreateForAMissingSecretSkipsTheOwnershipCheck(): void {
+		$this->secretMapper->method('findById')->willThrowException(new \OCP\AppFramework\Db\MultipleObjectsReturnedException('twice'));
+		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$result = $this->service->create(
+			secretId: 'sec-new',
+			encryptionSuiteId: 'suite-1',
+			requestedFields: new RequestedFields(names: ['password']),
+			isReRequest: false,
+			expiresAt: null,
+			userId: 'alice'
+		);
+
+		$this->assertSame('sec-new', $result->getSecretId());
+		$this->assertSame('alice', $result->getCreatedBy());
+	}//end testCreateForAMissingSecretSkipsTheOwnershipCheck()
+
+	/**
+	 * Only a pending request can be declined.
+	 *
+	 * @return void
+	 */
+	public function testDeclineRejectsARequestThatIsNotPending(): void {
+		$entity = $this->buildPending();
+		$entity->setStatus(SecretRequest::STATUS_FULFILLED);
+		$entity->setCreatedBy('alice');
+		$this->mapper->method('findById')->willReturn($entity);
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Request is not pending');
+
+		$this->service->decline(requestId: 'req-1', userId: 'alice');
+	}//end testDeclineRejectsARequestThatIsNotPending()
+
+	/**
+	 * Deleting a Secret's requests is one mapper call.
+	 *
+	 * @return void
+	 */
+	public function testDeleteAllForSecretDelegatesToTheMapper(): void {
+		$this->mapper->expects($this->once())->method('deleteBySecretId')->with('sec-1');
+
+		$this->service->deleteAllForSecret(secretId: 'sec-1');
+	}//end testDeleteAllForSecretDelegatesToTheMapper()
 }//end class

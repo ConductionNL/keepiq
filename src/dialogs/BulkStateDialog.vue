@@ -12,7 +12,7 @@
   @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -65,11 +65,12 @@
 				{{ command }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import BulkRunPanel from '../components/BulkRunPanel.vue'
 import bulkRunDialog, { skippingGone } from '../mixins/bulkRunDialog.js'
 import { useSecretStore } from '../store/modules/secret.js'
@@ -78,7 +79,7 @@ export default {
 	name: 'BulkStateDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		BulkRunPanel,
 	},
@@ -116,12 +117,10 @@ export default {
 		command() {
 			const count = this.bulk.selectionCount
 			return {
-				archive: this.t('keepiq', 'Archive {count} secrets', { count }),
-				unarchive: this.t('keepiq', 'Unarchive {count} secrets', { count }),
-				restore: this.t('keepiq', 'Restore {count} secrets', { count }),
-				purge: this.t('keepiq', 'Delete {count} secrets for good', {
-					count,
-				}),
+				archive: this.n('keepiq', 'Archive {count} secret', 'Archive {count} secrets', count, { count }),
+				unarchive: this.n('keepiq', 'Unarchive {count} secret', 'Unarchive {count} secrets', count, { count }),
+				restore: this.n('keepiq', 'Restore {count} secret', 'Restore {count} secrets', count, { count }),
+				purge: this.n('keepiq', 'Delete {count} secret for good', 'Delete {count} secrets for good', count, { count }),
 			}[this.action]
 		},
 

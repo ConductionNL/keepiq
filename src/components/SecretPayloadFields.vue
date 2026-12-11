@@ -310,7 +310,7 @@ export default {
 			}
 			return t(
 				'keepiq',
-				'This number does not pass the card checksum — double-check it (saving is not blocked).',
+				'This number does not pass the card checksum. Double-check it (saving is not blocked).',
 			)
 		},
 

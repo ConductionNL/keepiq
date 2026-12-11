@@ -17,7 +17,7 @@
 		:description="
 			t(
 				'keepiq',
-				'BIO2/NIS2-oriented posture snapshots from server-visible metadata only — no secret value, name, or ciphertext is ever read.',
+				'BIO2/NIS2-oriented posture snapshots from server-visible metadata only. No secret value, name, or ciphertext is ever read.',
 			)
 		">
 		<div class="compliance" data-testid="compliance-section">

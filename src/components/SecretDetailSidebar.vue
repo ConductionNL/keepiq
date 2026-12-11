@@ -58,7 +58,7 @@
 					{{
 						t(
 							'keepiq',
-							'Read-only while offline — reconnect to edit, move, share, or delete.',
+							'Read-only while offline. Reconnect to edit, move, share, or delete.',
 						)
 					}}
 				</template>
@@ -295,7 +295,7 @@
 				v-if="teamWritable"
 				class="secret-detail__team-badge"
 				data-testid="team-writable-badge">
-				{{ t('keepiq', 'Editable — changes sync to the whole team') }}
+				{{ t('keepiq', 'Editable: changes sync to the whole team') }}
 			</p>
 
 			<!--
@@ -2606,7 +2606,7 @@ export default {
 					showError(
 						t(
 							'keepiq',
-							'Could not refresh the list — it may be out of date',
+							'Could not refresh the list. It may be out of date',
 						),
 					)
 				})

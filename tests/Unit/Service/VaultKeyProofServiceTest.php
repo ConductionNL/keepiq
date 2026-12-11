@@ -146,6 +146,70 @@ class VaultKeyProofServiceTest extends TestCase {
 	}//end testAMissingProofIsRefused()
 
 	/**
+	 * A challenge string signed with the instance secret, as the service signs one.
+	 *
+	 * @param string $payload The payload part
+	 *
+	 * @return string
+	 */
+	private function signedChallenge(string $payload): string {
+		$mac = rtrim(strtr(base64_encode(hash_hmac('sha256', $payload, 'the-instance-secret', true)), '+/', '-_'), '=');
+		return $payload . '.' . $mac;
+	}//end signedChallenge()
+
+	/**
+	 * The refusal message verify() throws for a challenge.
+	 *
+	 * @param string $nonce The challenge
+	 *
+	 * @return string
+	 */
+	private function refusalFor(string $nonce): string {
+		try {
+			$this->service->verify($nonce, 'sig', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		} catch (KeyProofRequiredException $e) {
+			return $e->getMessage();
+		}
+
+		$this->fail('the challenge was accepted');
+	}//end refusalFor()
+
+	/**
+	 * A challenge that is not payload.mac is malformed; an authentic payload
+	 * that is not base64 or not a JSON object is unreadable.
+	 *
+	 * @return void
+	 */
+	public function testMalformedAndUnreadableChallengesAreRefused(): void {
+		$this->assertSame('Malformed challenge', $this->refusalFor(nonce: 'a.b.c'));
+		$this->assertSame('Unreadable challenge', $this->refusalFor(nonce: $this->signedChallenge(payload: 'not*base64')));
+		$this->assertSame('Unreadable challenge', $this->refusalFor(nonce: $this->signedChallenge(payload: rtrim(base64_encode('"text"'), '='))));
+	}//end testMalformedAndUnreadableChallengesAreRefused()
+
+	/**
+	 * Without an instance secret no challenge is authenticated: the MAC
+	 * refuses loudly instead of using an empty key.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsetInstanceSecretRefusesToComputeAMac(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('');
+		$service = new VaultKeyProofService(
+			config: $config,
+			secureRandom: $this->createMock(ISecureRandom::class),
+			timeFactory: $this->createMock(ITimeFactory::class),
+			usedNonces: $this->usedNonces(),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('instance secret is unset');
+
+		$service->verify('payload.mac', 'sig', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+	}//end testAnUnsetInstanceSecretRefusesToComputeAMac()
+
+	/**
 	 * Sign a message with RSASSA-PKCS1-v1_5 SHA-256, the same scheme WebCrypto
 	 * produces, and return it base64-encoded as the client would send it.
 	 *

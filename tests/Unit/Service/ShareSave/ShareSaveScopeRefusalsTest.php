@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\ShareTarget
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePartners
  */
 final class ShareSaveScopeRefusalsTest extends TestCase {
 
@@ -315,6 +316,54 @@ final class ShareSaveScopeRefusalsTest extends TestCase {
 		$secret->setId($id);
 		return $secret;
 	}//end secret()
+
+	/**
+	 * An owner saving the source itself, with no copies, has no partner
+	 * shares left unreached and the partner table is not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerSavingTheSourceReachesEveryPartner(): void {
+		$this->source->setOwnerType('user');
+		$this->source->setOwnerId('alice');
+		$federated = $this->createMock(FederatedShareMapper::class);
+		$federated->expects($this->never())->method('countActiveBySourceSecrets');
+		$scope = new ShareSaveScope(
+			rowJudge: $this->judge,
+			secrets: $this->secrets,
+			partners: new ShareSavePartners(federatedShares: $federated),
+			sync: $this->sync,
+			guards: $this->guards,
+		);
+
+		$path = new ShareSavePath(row: $this->source, source: $this->source);
+
+		$this->assertSame(0, $scope->partnersNotReached(path: $path, copyIds: [], userId: 'alice'));
+	}//end testAnOwnerSavingTheSourceReachesEveryPartner()
+
+	/**
+	 * A non-owner's copies are left out: only the row itself is counted.
+	 *
+	 * @return void
+	 */
+	public function testACopyEditorCountsOnlyTheirOwnRow(): void {
+		$this->source->setOwnerType('user');
+		$this->source->setOwnerId('alice');
+		$federated = $this->createMock(FederatedShareMapper::class);
+		$federated->expects($this->once())->method('countActiveBySourceSecrets')
+			->with(['copy-bob'])->willReturn(2);
+		$scope = new ShareSaveScope(
+			rowJudge: $this->judge,
+			secrets: $this->secrets,
+			partners: new ShareSavePartners(federatedShares: $federated),
+			sync: $this->sync,
+			guards: $this->guards,
+		);
+
+		$path = new ShareSavePath(row: $this->copy, source: $this->source);
+
+		$this->assertSame(2, $scope->partnersNotReached(path: $path, copyIds: ['copy-carol'], userId: 'bob'));
+	}//end testACopyEditorCountsOnlyTheirOwnRow()
 
 	/**
 	 * The scope under test.

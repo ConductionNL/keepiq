@@ -14,7 +14,7 @@
   @spec openspec/specs/secret-version-history/spec.md#requirement-compare-two-versions-side-by-side
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Compare versions')"
 		:open="comparison !== null"
 		size="large"
@@ -65,11 +65,12 @@
 				{{ revealed ? t('keepiq', 'Hide') : t('keepiq', 'Reveal') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 import { anyChanged, compareStates } from '../utils/versionCompare.js'
 
 const MASK = '••••••••••'
@@ -79,7 +80,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

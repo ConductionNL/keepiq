@@ -514,4 +514,70 @@ class X509CertificateAssemblerTest extends TestCase {
 			)
 		);
 	}//end testResignWithAPublicKeyAsTheSigningKeyIsNull()
+
+	/**
+	 * An EC key pair in PEM: the private key and a self-signed certificate over it.
+	 *
+	 * @return array{0:string,1:string}
+	 */
+	private function ecKeyAndCertificate(): array {
+		$key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+		$csr = openssl_csr_new(['commonName' => 'ec@example.com'], $key, ['digest_alg' => 'sha256']);
+		$cert = openssl_csr_sign($csr, null, $key, 30, ['digest_alg' => 'sha256'], 2);
+		openssl_pkey_export($key, $keyPem);
+		openssl_x509_export($cert, $certPem);
+
+		return [$keyPem, $certPem];
+	}//end ecKeyAndCertificate()
+
+	/**
+	 * An intermediate "private key" that loads as a public key refuses issuance.
+	 *
+	 * @return void
+	 */
+	public function testAPublicKeyAsTheIntermediateKeyRefusesIssuance(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Intermediate private key could not be loaded for issuance');
+
+		$this->assembler->issueForPublicKey(
+			$this->publicKeyPem(2048),
+			['id-at-commonName' => 'pubca@example.com'],
+			$this->intermediateCertPem,
+			$this->publicKeyPem(2048),
+		);
+	}//end testAPublicKeyAsTheIntermediateKeyRefusesIssuance()
+
+	/**
+	 * A certificate over a non-RSA key is not renewed.
+	 *
+	 * @return void
+	 */
+	public function testResignOfANonRsaCertificateIsNull(): void {
+		[, $ecCert] = $this->ecKeyAndCertificate();
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$assembler = new X509CertificateAssembler($logger);
+
+		$this->assertNull($assembler->resignPreservingSubject($ecCert, $this->intermediateCertPem, $this->intermediatePrivPem));
+	}//end testResignOfANonRsaCertificateIsNull()
+
+	/**
+	 * A non-RSA intermediate private key renews nothing.
+	 *
+	 * @return void
+	 */
+	public function testResignWithANonRsaSigningKeyIsNull(): void {
+		$original = $this->assembler->issueForPublicKey(
+			$this->publicKeyPem(2048),
+			['id-at-commonName' => 'eckey@example.com'],
+			$this->intermediateCertPem,
+			$this->intermediatePrivPem,
+		);
+		[$ecKey] = $this->ecKeyAndCertificate();
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$assembler = new X509CertificateAssembler($logger);
+
+		$this->assertNull($assembler->resignPreservingSubject($original, $this->intermediateCertPem, $ecKey));
+	}//end testResignWithANonRsaSigningKeyIsNull()
 }//end class

@@ -302,6 +302,33 @@ class UseOnlyShareRefusalTest extends TestCase {
 	}
 
 	/**
+	 * Without a signed-in user a use is refused as unauthorized, unrecorded.
+	 *
+	 * @return void
+	 */
+	public function testAUseWithoutASessionIsUnauthorized(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+		$this->secrets->expects($this->never())->method('markUsed');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$controller = new UseOnlyController(
+			$this->createMock(IRequest::class),
+			new UseOnlyUseRecorder(
+				secretMapper: $this->secrets,
+				rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
+				eventDispatcher: $dispatcher
+			),
+			$session,
+		);
+
+		$response = $controller->used('copy');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['message' => 'Unauthorized'], $response->getData());
+	}
+
+	/**
 	 * Bob's use lands in the owner's activity of the source, identifiers only.
 	 *
 	 * @return void

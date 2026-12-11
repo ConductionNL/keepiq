@@ -190,6 +190,22 @@ class ShareTargetMapperQueriesTest extends TestCase {
 	}//end testDeletesAreScopedAndUnfiltered()
 
 	/**
+	 * The keep-one delete scopes to the source secret and spares the kept row.
+	 *
+	 * @return void
+	 */
+	public function testDeleteExceptSparesTheKeptRow(): void {
+		$this->mapper()->deleteBySourceSecretExcept(sourceSecretId: 's1', keepId: 't9');
+
+		$this->assertSame(
+			['delete(keepiq_share_targets)', 'where(eq(source_secret_id, :p0))', 'andWhere(neq(id, :p1))'],
+			$this->opsOf(0)
+		);
+		$this->assertSame([':p0' => 's1', ':p1' => 't9'], $this->paramsOf(0));
+		$this->assertSame('statement', $this->ranOf(0));
+	}//end testDeleteExceptSparesTheKeptRow()
+
+	/**
 	 * The suite delete narrows to the suite's secrets through a subquery.
 	 *
 	 * @return void

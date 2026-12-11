@@ -42,6 +42,46 @@ use PHPUnit\Framework\TestCase;
  * Tests for CertificateLifecycleService.
  */
 class CertificateLifecycleServiceTest extends TestCase {
+
+	/**
+	 * A self-signed DSA-2048 certificate whose subject (and so issuer) is
+	 * CN=dsa.keepiq with OU given twice (ops, sec). Made once with
+	 * `openssl req -x509 -subj "/CN=dsa.keepiq/OU=ops/OU=sec"`: PHP's
+	 * openssl_csr_new() cannot repeat a DN attribute on every build (some
+	 * write the literal "Array"), so the fixture is fixed text.
+	 *
+	 * @var string
+	 */
+	private const DSA_MULTI_OU_PEM = <<<'PEM'
+-----BEGIN CERTIFICATE-----
+MIIEnzCCBE2gAwIBAgIUX54iGkytVDYlgI7RenusMhdhnCswCwYJYIZIAWUDBAMC
+MDExEzARBgNVBAMMCmRzYS5rZWVwaXExDDAKBgNVBAsMA29wczEMMAoGA1UECwwD
+c2VjMCAXDTI2MTIxMDE1MzAyOFoYDzIxMjYxMTE2MTUzMDI4WjAxMRMwEQYDVQQD
+DApkc2Eua2VlcGlxMQwwCgYDVQQLDANvcHMxDDAKBgNVBAsMA3NlYzCCA0QwggI2
+BgcqhkjOOAQBMIICKQKCAQEAn9FNfoxv4kviPXwaD0DtuNdqh+Ez19cKuFZ5Z5wb
+t17k1E4N5nkl9pkJjnCHSYKzW/bd9teIiwzf6fGjP6Vw3vCbHDFQGLz/Ofcob0jJ
+8A1Kni33LU+vDW84DMxLo8f4ob6vI+t58GcUuMrdy9KT/Ck1iTDOlPiTWlwGYUuE
+C1DF1xxlyNtzlsAiSTixNdGlKmFD6F2Ac/n3XSYj75CnMxktL2UbEY6QIhE5r5c0
+YLLecE2dnqdSG/03j8A0PqMz72H4EO4MtqHCbRscPdIaYy+suSlXJ/FhB5GxnK7i
+3qB5oYgFjMfGjiVM7I6wmt16rUmADaXEpa9btqfLOKiruQIdAJTbVhFP6wVGzDJM
+VxvYoDy4jATbiG6JtLKzkp0CggEBAIvFvqtKoOf82YV27au7S/9bYzG1FEJGMfUD
+H9AI4tgv3wP6T5U/mM2yJAit72wCqThboKcPLSEUgG0rMYn1ICPGN0lGi3zunjMH
+k/Vu/odOXtenQ5/ypP3d4c55O6jLVfzfJwD19FdOHeTmI3Pe8gGmcRAo04NHgEwy
+wgCf2Exd+0T6owrxh1BZmUVxaRSCQtAtOZxcTkJMAJ6QVp0jJZBlzfCA3IEyvqqz
++LdaN3NB62bLF84gUh6v++ohcfcnoBiJDcB/sEPSKuRDtzHj1kT0Jy/22HNFWzxJ
+3k7Uo2yhCqR1/DcV/e5i35GlDdOFS6Z7NfHBzM44Cxcpr0boSp8DggEGAAKCAQEA
+ibZfWxgUEOAspIFvhAgH5CJbmgk6IGyifoW/Eq6qwlyq+fEzKVEKtZohDYWWWxP1
+FIiVvyYaLmua/L4xyiqNbx81qVLOpjp9tTrB9a55KR9fJ3uVLWF3cF61wrGU/Rr0
+y7rfjKInFNi3Mb9BzcPXqvXrkjXJp1ukMzVIP+yiuzSoi3bBk/k4C6R5D11abr6u
+UyHwL2pIRLWnb63ieaTN/AF9FaW+D+pmPrrDJBlqlMbVJL6pJD/5nw5k1fLV+xYF
+Y1+aMLP4y2HlLfamnutL7tNoSsQ+IAegPAVesuys6C+pe2+xjcXRjVLIhUSHckXK
+/KBYDeNidlNiuiMviEozGKNTMFEwHQYDVR0OBBYEFDiRQtjttqtzWFJhUk1VBRnL
+jNhhMB8GA1UdIwQYMBaAFDiRQtjttqtzWFJhUk1VBRnLjNhhMA8GA1UdEwEB/wQF
+MAMBAf8wCwYJYIZIAWUDBAMCAz8AMDwCHC1QOZQsAzXmnzTM7jS/IH0TduiKvPXw
+SdOAGAsCHCCwIbX2AL4n3AEAmQmJ4J7l6aRDkgJ+AP9+2lI=
+-----END CERTIFICATE-----
+PEM;
+
 	private CertificateLifecycleService $service;
 
 	private CertificateMetadataMapper&MockObject $metadataMapper;
@@ -393,4 +433,34 @@ class CertificateLifecycleServiceTest extends TestCase {
 		$this->assertSame('externally_issued', $checklist['reason']);
 		$this->assertNotEmpty($checklist['steps']);
 	}//end testRenewalChecklistIsHonest()
+	/**
+	 * A DSA certificate reports DSA, and a DN attribute that occurs twice is
+	 * joined with a plus instead of dropped.
+	 *
+	 * @return void
+	 */
+	public function testParseCaCertificateReadsADsaKeyAndAMultiValuedDn(): void {
+		$dsaPem = self::DSA_MULTI_OU_PEM;
+
+		$parsed = $this->service->parseCaCertificate(pem: $dsaPem);
+
+		$this->assertNotNull(actual: $parsed);
+		$this->assertSame(expected: 'DSA', actual: $parsed['keyType']);
+		$this->assertSame(expected: 2048, actual: $parsed['keyBits']);
+		$this->assertStringContainsString(needle: 'OU=ops+sec', haystack: $parsed['subject']);
+		$this->assertStringContainsString(needle: 'OU=ops+sec', haystack: $parsed['issuer']);
+	}//end testParseCaCertificateReadsADsaKeyAndAMultiValuedDn()
+
+	/**
+	 * A parsed certificate without a signature type, long or short, reports
+	 * no signature algorithm rather than an empty string.
+	 *
+	 * @return void
+	 */
+	public function testSignatureAlgorithmIsNullWithoutASignatureType(): void {
+		$read = new \ReflectionMethod(CertificateLifecycleService::class, 'signatureAlgorithm');
+
+		$this->assertNull($read->invoke($this->service, ['signatureTypeLN' => '', 'signatureTypeSN' => 42]));
+		$this->assertSame('RSA-SHA256', $read->invoke($this->service, ['signatureTypeLN' => '', 'signatureTypeSN' => 'RSA-SHA256']));
+	}//end testSignatureAlgorithmIsNullWithoutASignatureType()
 }//end class

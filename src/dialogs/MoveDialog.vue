@@ -23,7 +23,7 @@
   interleaved routine: they share a picker and a frame, not a mechanism.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -47,7 +47,7 @@
 					isEmpty
 						? t(
 								'keepiq',
-								'This vault is empty — there is nothing to move.',
+								'This vault is empty. There is nothing to move.',
 							)
 						: t(
 								'keepiq',
@@ -80,11 +80,12 @@
 				{{ t('keepiq', 'Move') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import FolderMove from 'vue-material-design-icons/FolderMove.vue'
 import DestinationSelect from '../components/DestinationSelect.vue'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -101,7 +102,7 @@ export default {
 		DestinationSelect,
 		FolderMove,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 	},
@@ -411,7 +412,7 @@ export default {
 					this.failures = failures
 					this.error = t(
 						'keepiq',
-						'Failed to move the vault contents — some items may have moved already.',
+						'Failed to move the vault contents. Some items may have moved already.',
 					)
 					return
 				}
@@ -426,7 +427,7 @@ export default {
 					e?.response?.data?.message
 					|| t(
 						'keepiq',
-						'Failed to move the vault contents — some items may have moved already.',
+						'Failed to move the vault contents. Some items may have moved already.',
 					)
 			} finally {
 				// The full-vault fetch replaced the shared list state; restore

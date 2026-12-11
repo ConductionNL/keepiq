@@ -19,7 +19,7 @@
   @spec openspec/specs/secret-export/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Export vault')"
 		:open="open"
 		size="normal"
@@ -161,7 +161,7 @@
 						{{
 							t(
 								'keepiq',
-								'Choose a strong passphrase and write it down. A backup is the one thing that survives a lost master password — but only if you remember its passphrase.',
+								'Choose a strong passphrase and write it down. A backup is the one thing that survives a lost master password, but only if you remember its passphrase.',
 							)
 						}}
 					</p>
@@ -222,14 +222,14 @@
 				{{ t('keepiq', 'Export') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcPasswordField,
 	NcSelect,
@@ -252,7 +252,7 @@ export default {
 	components: {
 		RecoveryKitPanel,
 		SkippedSecretsNotice,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcSelect,
@@ -402,7 +402,7 @@ export default {
 			}
 			return this.t(
 				'keepiq',
-				'Passphrase too weak — choose a longer, less predictable passphrase',
+				'Passphrase too weak. Choose a longer, less predictable passphrase',
 			)
 		},
 

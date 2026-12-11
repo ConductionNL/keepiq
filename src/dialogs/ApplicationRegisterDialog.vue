@@ -18,7 +18,7 @@
   @spec openspec/changes/implement-application-mgmt/tasks.md#task-10.3
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Register application')"
 		:open="open"
 		size="normal"
@@ -105,14 +105,14 @@
 				{{ busy ? t('keepiq', 'Submitting…') : t('keepiq', 'Register') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -127,7 +127,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextArea,

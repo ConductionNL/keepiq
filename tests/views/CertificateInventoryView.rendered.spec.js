@@ -221,7 +221,7 @@ describe('CertificateInventoryView rendered', () => {
 		await wrapper.find('[data-testid="cert-parse-s1"]').trigger('click')
 		await flushPromises()
 		expect(toasts.showSuccess).toHaveBeenCalledWith(
-			'Certificate parsed — expiry reminder set.',
+			'Certificate parsed. Expiry reminder set.',
 		)
 	})
 

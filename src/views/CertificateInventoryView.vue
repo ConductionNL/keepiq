@@ -29,7 +29,7 @@
 					{{
 						t(
 							'keepiq',
-							'These live encrypted in your vault. Metadata is parsed in your browser after unlocking — the certificate itself never leaves it.',
+							'These live encrypted in your vault. Metadata is parsed in your browser after unlocking; the certificate itself never leaves it.',
 						)
 					}}
 				</p>
@@ -116,7 +116,7 @@
 					{{
 						t(
 							'keepiq',
-							'Issued by the built-in certificate authority. Re-issuing keeps your existing key pair — nothing becomes unreadable.',
+							'Issued by the built-in certificate authority. Re-issuing keeps your existing key pair, so nothing becomes unreadable.',
 						)
 					}}
 				</p>
@@ -298,7 +298,7 @@ export default {
 				const result = await this.store.parseAndSubmit(row.id)
 				if (result) {
 					showSuccess(
-						t('keepiq', 'Certificate parsed — expiry reminder set.'),
+						t('keepiq', 'Certificate parsed. Expiry reminder set.'),
 					)
 				}
 			} finally {

@@ -324,4 +324,41 @@ class WebAuthnVerifierTest extends TestCase {
 			counter: 2,
 		);
 	}//end testACounterThatDidNotIncreaseIsToldApart()
+	/**
+	 * A get() response handed in as the attestation is refused before any check runs.
+	 *
+	 * @return void
+	 */
+	public function testRefusesAnAssertionInPlaceOfTheAttestation(): void {
+		$this->expectException(PasskeyVerificationException::class);
+		$this->expectExceptionMessage('Not an attestation response');
+
+		$this->verifier->verifyEnrolment(
+			uid: self::UID,
+			rpId: WebAuthnFixture::RP_ID,
+			challenge: $this->challenge,
+			assertionChallenge: $this->assertionChallenge,
+			attestation: $this->passkey->assertion($this->assertionChallenge, self::UID),
+			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID),
+		);
+	}//end testRefusesAnAssertionInPlaceOfTheAttestation()
+
+	/**
+	 * A create() response handed in as the assertion is refused.
+	 *
+	 * @return void
+	 */
+	public function testRefusesAnAttestationInPlaceOfTheAssertion(): void {
+		$this->expectException(PasskeyVerificationException::class);
+		$this->expectExceptionMessage('Not an assertion response');
+
+		$this->verifier->verifyEnrolment(
+			uid: self::UID,
+			rpId: WebAuthnFixture::RP_ID,
+			challenge: $this->challenge,
+			assertionChallenge: $this->assertionChallenge,
+			attestation: $this->passkey->attestation($this->challenge),
+			assertion: $this->passkey->attestation($this->assertionChallenge),
+		);
+	}//end testRefusesAnAttestationInPlaceOfTheAssertion()
 }//end class

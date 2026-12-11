@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Keepiq\Controller\FederationPartnerController
+ * @uses \OCA\Keepiq\Service\FederationPartnerChanges
  */
 class FederationPartnerControllerTest extends TestCase {
 

@@ -38,6 +38,8 @@ use RuntimeException;
  * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-looks-up-their-partner-shares-certificates-in-one-request
  */
 #[CoversClass(PartnerCertificateBatchService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Db\BrokerMint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Keepiq\Db\FederatedShare::class)]
 class PartnerCertificateBatchServiceTest extends TestCase {
 	/** @var FederatedShareMapper&MockObject */
 	private FederatedShareMapper $mapper;

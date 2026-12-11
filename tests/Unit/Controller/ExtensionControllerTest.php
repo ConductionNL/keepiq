@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Service\PasswordPolicyService
  * @uses   \OCA\Keepiq\Service\SiteImageSettings
  * @uses   \OCA\Keepiq\Service\TrustedExtensionOrigins
+ * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
 class ExtensionControllerTest extends TestCase {
 	/**
@@ -204,6 +205,28 @@ class ExtensionControllerTest extends TestCase {
 		$response = $controller->match('https://www.example.com/login?x=1');
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testMatchStripsSchemeAndPath()
+
+	/**
+	 * A single-label host is searched as given; under a multi-label public
+	 * suffix the match term keeps three labels.
+	 *
+	 * @return void
+	 */
+	public function testMatchTermOfASingleLabelHostAndAMultiLabelSuffix(): void {
+		[$controller, $mapper] = $this->build('alice');
+		$terms = [];
+		$mapper->expects($this->exactly(2))
+			->method('searchByNameOrUrl')
+			->willReturnCallback(static function (string $type, string $owner, string $term) use (&$terms): array {
+				$terms[] = $term;
+				return [];
+			});
+
+		$controller->match('intranet');
+		$controller->match('login.shop.example.co.uk');
+
+		$this->assertSame(['intranet', 'example.co.uk'], $terms);
+	}//end testMatchTermOfASingleLabelHostAndAMultiLabelSuffix()
 
 	/**
 	 * Without an administrator setting the maximum is 240 minutes.

@@ -547,7 +547,7 @@ describe('LockScreen — passkey and alternate unlock paths', () => {
 		await wrapper.vm.handlePasskeyUnlock()
 
 		expect(wrapper.vm.error).toBe(
-			'Passkey unlock failed — use your master password',
+			'Passkey unlock failed. Use your master password',
 		)
 	})
 

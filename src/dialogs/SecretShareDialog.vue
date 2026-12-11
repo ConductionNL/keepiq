@@ -12,7 +12,7 @@
   implement-user-sharing backend is unbuilt, so there is nothing to drive yet.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Share secret')"
 		:open="open"
 		size="normal"
@@ -28,7 +28,7 @@
 					{{
 						t(
 							'keepiq',
-							'Link created. Copy the link and password now — the password is shown only once.',
+							'Link created. Copy the link and password now: the password is shown only once.',
 						)
 					}}
 				</NcNoteCard>
@@ -153,13 +153,13 @@
 				{{ t('keepiq', 'Create link') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -217,7 +217,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
