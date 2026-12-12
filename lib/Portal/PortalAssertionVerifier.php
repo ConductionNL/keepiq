@@ -1,0 +1,220 @@
+<?php
+
+/**
+ * Keepiq PortalAssertionVerifier
+ *
+ * @category Portal
+ * @package  OCA\Keepiq\Portal
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Portal;
+
+use OCP\IAppConfig;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Verifies portaliq's `X-Portal-Subject` HS256 assertion, the only identity
+ * of a portal-driven request to keepiq. Same wire format and secret
+ * derivation as the fleet's other receivers (filinq, openregister): HS256
+ * only, portaliq's dedicated `jwt_signing_secret` read through IAppConfig
+ * (it is stored sensitive), issuer `portaliq`, use `assertion`, `exp` in
+ * the future and a lifetime of at most 60 seconds. Self-contained: no
+ * portaliq import.
+ *
+ * verify() returns the claims only when every check passes and null
+ * otherwise; it never throws and never tells the caller which check failed.
+ *
+ * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-portal-endpoints-accept-only-a-verified-portal-assertion-req-pho-005
+ */
+class PortalAssertionVerifier {
+	public const HEADER = 'X-Portal-Subject';
+
+	private const ALG = 'HS256';
+	private const ISSUER = 'portaliq';
+	private const USE_ASSERTION = 'assertion';
+	private const PORTALIQ_APP_ID = 'portaliq';
+	private const SECRET_KEY = 'jwt_signing_secret';
+	private const MIN_SECRET_LENGTH = 16;
+	private const IAT_LEEWAY = 60;
+	private const MAX_LIFETIME = 60;
+
+	/**
+	 * Constructor. Tests pass a plain secret and a clock.
+	 *
+	 * @param IAppConfig|null      $appConfig      Reads portaliq's sensitive signing secret (decrypted)
+	 * @param LoggerInterface|null $logger         Rejection reasons at debug level only
+	 * @param string|null          $secretOverride A plain signing secret for tests
+	 * @param integer|null         $now            A fixed clock for tests
+	 *
+	 * @spec exclude Constructor wiring only.
+	 */
+	public function __construct(
+		private readonly ?IAppConfig $appConfig = null,
+		private readonly ?LoggerInterface $logger = null,
+		private readonly ?string $secretOverride = null,
+		private readonly ?int $now = null,
+	) {
+	}//end __construct()
+
+	/**
+	 * Verify an assertion and return its claims, or null.
+	 *
+	 * @param string $jwt The raw header value
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-portal-endpoints-accept-only-a-verified-portal-assertion-req-pho-005
+	 */
+	public function verify(string $jwt): ?array {
+		$secret = $this->secret();
+		if ($secret === null) {
+			return $this->reject(reason: 'no usable signing secret');
+		}
+
+		$claims = $this->signedClaims(jwt: $jwt, secret: $secret);
+		if (is_string($claims) === true) {
+			return $this->reject(reason: $claims);
+		}
+
+		$refusal = $this->claimsRefusal(claims: $claims);
+		if ($refusal !== null) {
+			return $this->reject(reason: $refusal);
+		}
+
+		return $claims;
+	}//end verify()
+
+	/**
+	 * Structure, algorithm, HMAC signature and JSON claims.
+	 *
+	 * @param string $jwt    The compact JWT
+	 * @param string $secret The signing secret
+	 *
+	 * @return array<string, mixed>|string The claims, or the refusal reason
+	 */
+	private function signedClaims(string $jwt, string $secret): array|string {
+		$parts = explode('.', $jwt);
+		if (count($parts) !== 3 || in_array('', $parts, true) === true) {
+			return 'malformed structure';
+		}
+
+		[$head, $body, $signature] = $parts;
+		$header = json_decode($this->b64UrlDecode(encoded: $head), true);
+		if (is_array($header) === false || ($header['alg'] ?? '') !== self::ALG) {
+			return 'unexpected algorithm';
+		}
+
+		$expected = $this->b64UrlEncode(bytes: hash_hmac('sha256', $head . '.' . $body, $secret, true));
+		if (hash_equals($expected, $signature) === false) {
+			return 'signature mismatch';
+		}
+
+		$claims = json_decode($this->b64UrlDecode(encoded: $body), true);
+		if (is_array($claims) === false) {
+			return 'malformed claims';
+		}
+
+		return $claims;
+	}//end signedClaims()
+
+	/**
+	 * Use, issuer, lifetime and subject.
+	 *
+	 * @param array<string, mixed> $claims The signed claims
+	 *
+	 * @return string|null The refusal reason, or null
+	 */
+	private function claimsRefusal(array $claims): ?string {
+		if (($claims['use'] ?? '') !== self::USE_ASSERTION) {
+			return 'not an assertion';
+		}
+
+		if (($claims['iss'] ?? '') !== self::ISSUER) {
+			return 'unexpected issuer';
+		}
+
+		$now = ($this->now ?? time());
+		$exp = ($claims['exp'] ?? null);
+		$iat = ($claims['iat'] ?? null);
+		if (is_int($exp) === false || $exp <= $now) {
+			return 'expired or missing exp';
+		}
+
+		if (is_int($iat) === false || $iat > ($now + self::IAT_LEEWAY) || $iat > $exp || ($exp - $iat) > self::MAX_LIFETIME) {
+			return 'implausible iat or lifetime';
+		}
+
+		if (is_string($claims['sub'] ?? null) === false || $claims['sub'] === '') {
+			return 'missing subject';
+		}
+
+		return null;
+	}//end claimsRefusal()
+
+	/**
+	 * Portaliq's dedicated secret, or null when it is missing or short.
+	 *
+	 * @return string|null
+	 */
+	private function secret(): ?string {
+		$secret = $this->secretOverride;
+		if ($secret === null && $this->appConfig !== null) {
+			$secret = $this->appConfig->getValueString(self::PORTALIQ_APP_ID, self::SECRET_KEY, '', lazy: false);
+		}
+
+		if ($secret === null || strlen($secret) < self::MIN_SECRET_LENGTH) {
+			return null;
+		}
+
+		return $secret;
+	}//end secret()
+
+	/**
+	 * Fail closed with the reason in the debug log only.
+	 *
+	 * @param string $reason The rejection reason
+	 *
+	 * @return null
+	 */
+	private function reject(string $reason): null {
+		$this->logger?->debug('Keepiq: portal assertion rejected', ['reason' => $reason, 'app' => 'keepiq']);
+		return null;
+	}//end reject()
+
+	/**
+	 * Base64-url encode without padding.
+	 *
+	 * @param string $bytes Raw bytes
+	 *
+	 * @return string
+	 */
+	private function b64UrlEncode(string $bytes): string {
+		return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+	}//end b64UrlEncode()
+
+	/**
+	 * Base64-url decode.
+	 *
+	 * @param string $encoded Encoded text
+	 *
+	 * @return string Raw bytes
+	 */
+	private function b64UrlDecode(string $encoded): string {
+		$pad = (4 - (strlen($encoded) % 4));
+		if ($pad < 4) {
+			$encoded .= str_repeat('=', $pad);
+		}
+
+		return (string)base64_decode(strtr($encoded, '-_', '+/'));
+	}//end b64UrlDecode()
+}//end class
