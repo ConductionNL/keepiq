@@ -48,7 +48,7 @@
 			{{
 				t(
 					'keepiq',
-					'The credential has not changed since it was flagged — update the secret value first, then mark it rotated.',
+					'The credential has not changed since it was flagged. Update the secret value first, then mark it rotated.',
 				)
 			}}
 		</NcNoteCard>
@@ -158,10 +158,10 @@ export default {
 		flagLabel() {
 			const reasons = {
 				user_flagged: this.t('keepiq', 'Rotation requested'),
-				policy_expiry: this.t('keepiq', 'Rotation due — expired'),
+				policy_expiry: this.t('keepiq', 'Rotation due: expired'),
 				suite_compromise: this.t(
 					'keepiq',
-					'Rotation due — possible compromise',
+					'Rotation due: possible compromise',
 				),
 			}
 			return reasons[this.openFlag?.reason] || this.t('keepiq', 'Rotation due')

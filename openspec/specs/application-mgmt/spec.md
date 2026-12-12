@@ -8,8 +8,6 @@
 
 ## Purpose
 
-@e2e exclude No application-management UI is built in v0.1; all scenarios exercise registration, CSR/key-pair handling, and JWT-auth API flows — covered by integration tests, not Playwright UI flows.
-
 External and internal applications can be registered in Keepiq so that secrets can be attributed to them. An application gets its own EncryptionSuite, allowing secrets to be encrypted specifically for that application. The application can then retrieve and decrypt its own secrets via the API.
 
 Registration is open (anyone can register, even anonymously), but non-admin registrations go into a pending queue for approval by the vault administrator. Secrets cannot be attributed to a pending application.
@@ -139,7 +137,6 @@ Visibility MUST be scoped to administrators, not to whoever registered the appli
 The listing MUST NOT render a request's full token, and MUST NOT expose any submitted value — write-without-read is unaffected by who is looking.
 
 #### Scenario: An administrator sees what an application is asking for
-@e2e exclude No Playwright coverage of the admin application page yet; driven by ApplicationRequestAdminControllerTest::testAnAdministratorSeesTheApplicationsRequests, SecretRequestServiceTest::testListForApplicationReturnsThatApplicationsRequestsNewestFirst and the SecretRequestList vitest "renders the application rows". Verified live on 2026-08-19: the endpoint returned each application's own two requests with their status and requested field names.
 - **GIVEN** an application has created pending secret requests
 - **WHEN** an administrator opens that application
 - **THEN** those requests MUST be listed with their status, requested field names and expiry
@@ -150,7 +147,6 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **THEN** the system MUST refuse, regardless of whether that user registered the application
 
 #### Scenario: The user's own listing is unchanged
-@e2e exclude Regression guard on a query, not a UI flow; driven by SecretRequestServiceTest::testListByUserStillQueriesTheRawUid, which pins that the uid is passed with no application prefix — the reason a user listing can never match an application's rows.
 - **GIVEN** an instance with both user-created and application-created requests
 - **WHEN** a user lists their own requests
 - **THEN** only requests they created MUST be returned, exactly as before
@@ -163,10 +159,26 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **AND** the unfilled placeholder Secret MUST be deleted, per the Revoke Request requirement
 
 #### Scenario: The listing does not leak the token or the values
-@e2e exclude Driven by the vitest "never renders a full token", which asserts the truncated form is shown and neither full token appears anywhere in the rendered output. The API deliberately still returns the token — the copy-link action needs it — so truncation is the view's job, exactly as on the user side. No submitted value is readable from a listing because the response carries only metadata (write-without-read, ADR-003).
 - **WHEN** an application's requests are listed for an administrator
 - **THEN** each row MUST show the token truncated
 - **AND** no submitted value MUST be readable from the listing
+
+### Requirement: The application page lists the secrets in its vault
+
+The application detail page MUST list the secrets in the application's vault with their name, type and creation date, for the administrators and the registrant who may manage the application. The list MUST be served from `GET /api/v1/secrets` filtered on the application as owner, and MUST return metadata only: no `key`, `login`, `additional_fields`, `totp` or `passkeys`, encrypted or not. A user who may not manage the application MUST get the same empty answer as for an application without secrets, so the list reveals nothing about another application's vault.
+
+#### Scenario: An administrator sees what an application holds
+
+- **GIVEN** an active application `zgw-connector` with the secrets `zgw-api-token` and `db-password` in its vault
+- **WHEN** an administrator opens the application detail page at /applications/{id}
+- **THEN** the Secrets panel lists both secrets with their type and creation date
+- **AND** no value of either secret is shown or sent to the browser
+
+#### Scenario: A user who may not manage the application sees nothing
+
+- **GIVEN** a regular user who is neither an administrator nor the registrant of `zgw-connector`
+- **WHEN** the user requests the secrets of that application
+- **THEN** the answer is an empty list
 
 ## User Stories
 

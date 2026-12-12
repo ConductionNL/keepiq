@@ -38,7 +38,6 @@ The system MUST score each password-bearing secret's decrypted value with zxcvbn
 - **THEN** the secret MUST NOT receive a strength score or appear among weak findings
 
 #### Scenario: Badge updates after edit
-@e2e exclude In-session recompute contract — asserting the score changes after an edit without reload is the engine's incremental re-score, covered by vitest (engine "clears the reuse flag once one of the pair changes" + scoreById getter); the DOM badge binding to scoreById is component-trivial.
 - **WHEN** the user replaces a weak password with a generated strong one
 - **THEN** the badge MUST update to the new score within the same session without a page reload
 
@@ -51,7 +50,6 @@ The system MUST detect byte-identical decrypted values across the user's unlocke
 - **THEN** both secrets MUST be flagged as reused, each finding listing how many secrets share the value
 
 #### Scenario: Fix clears the flag
-@e2e exclude In-session recompute contract — asserting the reuse flag clears on both after one changes is the engine's rebuild, covered by vitest (engine "clears the reuse flag once one of the pair changes").
 - **WHEN** the user changes one of two secrets sharing a value
 - **THEN** the reuse flag MUST be removed from both within the same session
 
@@ -64,7 +62,6 @@ The system MUST track when each secret's encrypted `key` ciphertext last changed
 - **THEN** `key_updated_at` MUST remain unchanged
 
 #### Scenario: Stale password flagged
-@e2e exclude Staleness-logic contract — asserting an over-threshold key is listed stale is the engine's age comparison, covered by vitest (engine "flags a key older than the threshold" + ageInDays/staleCutoffDays helpers).
 - **WHEN** a secret's `key_updated_at` is older than the user's staleness threshold
 - **THEN** the health report MUST list the secret as stale
 
@@ -78,7 +75,6 @@ The system MUST provide a vault health report view showing an overall health sco
 - **AND** clicking a finding MUST navigate to that secret's detail view
 
 #### Scenario: Suite-compromise findings included
-@e2e exclude Data-dependent server-flag surfacing — requires a secret carrying possibly_compromised_at from a compromise-recovery migration (not in dev seed); the engine's compromised-count is covered by vitest (engine "counts possibly-compromised secrets").
 - **WHEN** a secret carries `possibly_compromised_at` after a compromise-recovery migration
 - **THEN** the health report MUST list it under possibly-compromised with a rotate-this-value call to action
 
@@ -103,13 +99,12 @@ The system MUST support checking password-bearing values against the Have I Been
 - **AND** no request to the breach proxy or to HIBP is made by any flow
 
 #### Scenario: Upstream failure degrades softly
-@e2e exclude Soft-degrade contract — asserting the breach category shows unavailable while other findings still produce is covered by vitest (hibp "soft-fails to unavailable when the fetcher throws") + PHPUnit (BreachProxyController 503 soft-degrade).
 - **WHEN** the HIBP range API is unreachable
 - **THEN** the breach category MUST show as unavailable
 - **AND** weak, reused, and stale findings MUST still be produced
 
 ### Requirement: No Server-Side Health Knowledge
-The server MUST hold no health information about any secret: no endpoint accepts scores, digests, hashes (beyond the 5-character range prefix), reuse data, or breach verdicts, and none are derivable from stored data beyond `key_updated_at` (ciphertext age) and the pre-existing `possibly_compromised_at` flag. A database dump MUST reveal nothing about the strength, reuse, or breach status of any secret value.
+The server MUST hold no health information about any secret: no endpoint accepts scores, digests, hashes (beyond the 5-character range prefix), reuse data, or breach verdicts, and none are derivable from stored data beyond `key_updated_at` (ciphertext age), `totp_updated_at` and `passkeys_updated_at` (when those two ciphertexts last changed, which never feed the password's age) and the pre-existing `possibly_compromised_at` flag. A database dump MUST reveal nothing about the strength, reuse, or breach status of any secret value.
 
 #### Scenario: No health write surface exists
 @e2e exclude Route-enumeration contract — asserting no endpoint accepts strength/digest/reuse/breach data is a static routes.php / controller-surface assertion, not a DOM flow; the only health-related endpoint (the breach proxy) accepts a 5-char prefix only, covered by PHPUnit (BreachProxyController prefix-validation tests).

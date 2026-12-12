@@ -15,7 +15,8 @@
  */
 import { expect, test } from '@playwright/test'
 
-const ADMIN_SETTINGS = '/index.php/settings/admin/keepiq'
+// The SIEM export sits on the Audit tab (admin-settings-tabs): the fragment opens it.
+const ADMIN_SETTINGS = '/index.php/settings/admin/keepiq#audit'
 const ENDPOINT = 'https://splunk.invalid:8088/services/collector/event'
 
 /**

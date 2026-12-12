@@ -38,6 +38,7 @@ use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Authentication\Token\IProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -46,6 +47,7 @@ use RuntimeException;
  * Tests for CompromiseContainmentService.
  */
 class CompromiseContainmentServiceTest extends TestCase {
+	use ShareRowJudgeFixture;
 
 	/**
 	 * @var SecretMapper&MockObject
@@ -138,7 +140,7 @@ class CompromiseContainmentServiceTest extends TestCase {
 
 		$this->service = new CompromiseContainmentService(
 			secretMapper: $this->secretMapper,
-			shareTargetMapper: $this->shareTargetMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 			contactMapper: $this->emergencyContactMapper,
 			notificationService: $this->notificationService,
 			migrationService: $this->migrationService,
@@ -229,7 +231,7 @@ class CompromiseContainmentServiceTest extends TestCase {
 		);
 		$service = new CompromiseContainmentService(
 			secretMapper: $this->secretMapper,
-			shareTargetMapper: $this->shareTargetMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 			contactMapper: $this->emergencyContactMapper,
 			notificationService: $notificationService,
 			migrationService: $this->migrationService,
@@ -403,7 +405,7 @@ class CompromiseContainmentServiceTest extends TestCase {
 		$emergencyContactMapper->method('findByGranteeSuite')->with('suite-a')->willReturn([$approved, $merelyGranted]);
 		$service = new CompromiseContainmentService(
 			secretMapper: $this->secretMapper,
-			shareTargetMapper: $this->shareTargetMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
 			contactMapper: $emergencyContactMapper,
 			notificationService: $this->notificationService,
 			migrationService: $this->migrationService,
@@ -522,4 +524,106 @@ class CompromiseContainmentServiceTest extends TestCase {
 
 		$this->assertSame(['alice' => ['count' => 3]], $this->sentFor('emergency_access_cleared'));
 	}//end testTheOwnerIsToldTheirEmergencyAccessWasCleared()
+	/**
+	 * Outbound rows to the owner themself or to nobody are skipped, a copy its
+	 * target no longer holds is left out, and a copy that cannot be loaded is a
+	 * counted, logged failure.
+	 *
+	 * @return void
+	 */
+	public function testOutboundRowsThatAreNotAHeldCopyAreLeftOutAndAFailedLoadIsCounted(): void {
+		$secretMapper = $this->createMock(SecretMapper::class);
+		$targets = $this->createMock(ShareTargetMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$own = $this->secret('own-1', 'alice');
+		$moved = $this->secret('copy-carol', 'someone-else', 'suite-carol');
+		$secretMapper->method('findByEncryptionSuiteId')->willReturn([$own]);
+		$secretMapper->method('findById')->willReturnCallback(
+			static function (string $id) use ($moved): Secret {
+				if ($id === 'copy-carol') {
+					return $moved;
+				}
+
+				throw new RuntimeException('row gone');
+			}
+		);
+		$targets->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not shared'));
+		$rows = [];
+		foreach ([['', 'copy-x'], ['alice', 'copy-self'], ['carol', 'copy-carol'], ['bob', 'copy-bob']] as [$userId, $copyId]) {
+			$row = new ShareTarget();
+			$row->setSourceSecretId('own-1');
+			$row->setTargetUserId($userId);
+			$row->setSecretId($copyId);
+			$rows[] = $row;
+		}
+
+		$targets->method('findBySourceSecret')->with('own-1')->willReturn($rows);
+		$logger->expects($this->once())->method('warning')->with(
+			'Keepiq: could not list the copies of secret own-1: row gone',
+			['app' => 'keepiq']
+		);
+		$service = new CompromiseContainmentService(
+			secretMapper: $secretMapper,
+			rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secretMapper),
+			contactMapper: $this->emergencyContactMapper,
+			notificationService: $this->notificationService,
+			migrationService: $this->migrationService,
+			tokenProvider: $this->tokenProvider,
+			logger: $logger,
+		);
+
+		$radius = $service->collect(['suite-a']);
+
+		$this->assertSame(1, $radius->getFailures());
+		$this->assertSame([], $radius->getOutbound());
+	}//end testOutboundRowsThatAreNotAHeldCopyAreLeftOutAndAFailedLoadIsCounted()
+
+	/**
+	 * A secret that cannot be stamped is counted as failed, not stamped.
+	 *
+	 * @return void
+	 */
+	public function testASecretThatCannotBeStampedIsCountedAsFailed(): void {
+		$secretMapper = $this->createMock(SecretMapper::class);
+		$targets = $this->createMock(ShareTargetMapper::class);
+		$secret = $this->secret('secret-1', 'alice');
+		$secretMapper->method('findByEncryptionSuiteId')->willReturn([$secret]);
+		$secretMapper->method('update')->willThrowException(new RuntimeException('read-only'));
+		$targets->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not shared'));
+		$targets->method('findBySourceSecret')->willReturn([]);
+		$service = new CompromiseContainmentService(
+			secretMapper: $secretMapper,
+			rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secretMapper),
+			contactMapper: $this->emergencyContactMapper,
+			notificationService: $this->notificationService,
+			migrationService: $this->migrationService,
+			tokenProvider: $this->tokenProvider,
+			logger: $this->createMock(LoggerInterface::class),
+			rotationService: $this->rotationService,
+		);
+
+		$tally = $service->contain($service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$this->assertSame(0, $tally['stamped']);
+		$this->assertSame(1, $tally['failed']);
+		$this->assertSame([], $this->flagged);
+	}//end testASecretThatCannotBeStampedIsCountedAsFailed()
+
+	/**
+	 * A sealed secret without an owner has nobody to warn.
+	 *
+	 * @return void
+	 */
+	public function testASecretWithoutAnOwnerWarnsNobody(): void {
+		$orphan = $this->secret('orphan-1', '');
+		$this->secretMapper->method('findByEncryptionSuiteId')->willReturn([$orphan]);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not shared'));
+		$this->shareTargetMapper->method('findBySourceSecret')->willReturn([]);
+
+		$tally = $this->service->contain($this->service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$this->assertSame([], $this->sentFor('secret_compromised'));
+		$this->assertSame(1, $tally['stamped']);
+		$this->assertSame(0, $tally['notified']);
+	}//end testASecretWithoutAnOwnerWarnsNobody()
 }//end class

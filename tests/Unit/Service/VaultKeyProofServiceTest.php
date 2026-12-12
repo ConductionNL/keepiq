@@ -146,6 +146,70 @@ class VaultKeyProofServiceTest extends TestCase {
 	}//end testAMissingProofIsRefused()
 
 	/**
+	 * A challenge string signed with the instance secret, as the service signs one.
+	 *
+	 * @param string $payload The payload part
+	 *
+	 * @return string
+	 */
+	private function signedChallenge(string $payload): string {
+		$mac = rtrim(strtr(base64_encode(hash_hmac('sha256', $payload, 'the-instance-secret', true)), '+/', '-_'), '=');
+		return $payload . '.' . $mac;
+	}//end signedChallenge()
+
+	/**
+	 * The refusal message verify() throws for a challenge.
+	 *
+	 * @param string $nonce The challenge
+	 *
+	 * @return string
+	 */
+	private function refusalFor(string $nonce): string {
+		try {
+			$this->service->verify($nonce, 'sig', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		} catch (KeyProofRequiredException $e) {
+			return $e->getMessage();
+		}
+
+		$this->fail('the challenge was accepted');
+	}//end refusalFor()
+
+	/**
+	 * A challenge that is not payload.mac is malformed; an authentic payload
+	 * that is not base64 or not a JSON object is unreadable.
+	 *
+	 * @return void
+	 */
+	public function testMalformedAndUnreadableChallengesAreRefused(): void {
+		$this->assertSame('Malformed challenge', $this->refusalFor(nonce: 'a.b.c'));
+		$this->assertSame('Unreadable challenge', $this->refusalFor(nonce: $this->signedChallenge(payload: 'not*base64')));
+		$this->assertSame('Unreadable challenge', $this->refusalFor(nonce: $this->signedChallenge(payload: rtrim(base64_encode('"text"'), '='))));
+	}//end testMalformedAndUnreadableChallengesAreRefused()
+
+	/**
+	 * Without an instance secret no challenge is authenticated: the MAC
+	 * refuses loudly instead of using an empty key.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsetInstanceSecretRefusesToComputeAMac(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('');
+		$service = new VaultKeyProofService(
+			config: $config,
+			secureRandom: $this->createMock(ISecureRandom::class),
+			timeFactory: $this->createMock(ITimeFactory::class),
+			usedNonces: $this->usedNonces(),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('instance secret is unset');
+
+		$service->verify('payload.mac', 'sig', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+	}//end testAnUnsetInstanceSecretRefusesToComputeAMac()
+
+	/**
 	 * Sign a message with RSASSA-PKCS1-v1_5 SHA-256, the same scheme WebCrypto
 	 * produces, and return it base64-encoded as the client would send it.
 	 *
@@ -328,4 +392,53 @@ class VaultKeyProofServiceTest extends TestCase {
 
 		return $store;
 	}//end usedNonces()
+
+	/**
+	 * Golden: each refusal of an otherwise valid proof, in check order, with
+	 * its message, and none of them burns the nonce.
+	 *
+	 * @return void
+	 */
+	public function testEachRefusalNamesItsCheckAndKeepsTheNonce(): void {
+		$cases = [
+			'another user' => [['mallory', self::PURPOSE, null, null], 'Challenge does not match this operation'],
+			'another purpose' => [['alice', 'other', null, null], 'Challenge does not match this operation'],
+			'unreadable key' => [['alice', self::PURPOSE, 'not a pem', null], 'Subject public key unreadable'],
+			'malformed proof' => [['alice', self::PURPOSE, null, '%%%'], 'Malformed proof'],
+			'wrong key' => [['alice', self::PURPOSE, 'other', null], 'Proof does not verify'],
+		];
+		$nonce = $this->service->issueChallenge('alice', self::PURPOSE)['nonce'];
+		$sig = $this->sign($this->service->signedMessage($nonce, ['v']), $this->privateKeyPem);
+		foreach ($cases as $name => [[$user, $purpose, $pem, $signature], $message]) {
+			$pem = match ($pem) {
+				null => $this->publicKeyPem,
+				'other' => $this->otherPublicKeyPem,
+				default => $pem,
+			};
+			try {
+				$this->service->verify($nonce, $signature ?? $sig, $pem, $user, $purpose, ['v']);
+				$this->fail($name . ' verified');
+			} catch (KeyProofRequiredException $exception) {
+				$this->assertSame($message, $exception->getMessage(), $name);
+			}
+		}
+
+		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['v']);
+		$this->expectException(KeyProofRequiredException::class);
+		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['v']);
+	}//end testEachRefusalNamesItsCheckAndKeepsTheNonce()
+
+	/**
+	 * Golden: an expired challenge is refused with its own message.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredChallengeNamesTheExpiry(): void {
+		$nonce = $this->service->issueChallenge('alice', self::PURPOSE)['nonce'];
+		$sig = $this->sign($this->service->signedMessage($nonce, []), $this->privateKeyPem);
+		$this->now += 10000;
+
+		$this->expectExceptionMessage('Challenge has expired');
+		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+	}//end testAnExpiredChallengeNamesTheExpiry()
 }//end class

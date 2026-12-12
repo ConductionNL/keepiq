@@ -238,6 +238,48 @@ class DashboardControllerTest extends TestCase {
 		$this->assertArrayHasKey('breachCheckEnabled', $provided);
 	}//end testPageProvidesTheAppVersionAsInitialState()
 
+	/**
+	 * The history-mode fallback renders the same page.
+	 *
+	 * @return void
+	 */
+	public function testCatchAllRendersThePage(): void {
+		$this->appManager->method('getAppVersion')->willReturn('0.1.6');
+		$provided = [];
+		$this->initialState->method('provideInitialState')
+			->willReturnCallback(
+				function (string $key, mixed $data) use (&$provided): void {
+					$provided[$key] = $data;
+				}
+			);
+
+		$response = $this->controller()->catchAll();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('0.1.6', $provided['appVersion'] ?? null);
+	}//end testCatchAllRendersThePage()
+
+
+	/**
+	 * The web app reads whether a login's one-time code and passkeys are stored, and the release that
+	 * first stored them, from the server, so the page holds no version number of its own.
+	 *
+	 * @return void
+	 */
+	public function testPageDeclaresTheLoginValueFields(): void {
+		$provided = [];
+		$this->initialState->method('provideInitialState')
+			->willReturnCallback(
+				function (string $key, mixed $data) use (&$provided): void {
+					$provided[$key] = $data;
+				}
+			);
+
+		$this->controller()->page();
+
+		$this->assertSame(['since' => Application::TOTP_PASSKEYS_FIELDS_SINCE], $provided['loginValueFields'] ?? null);
+	}//end testPageDeclaresTheLoginValueFields()
+
 
 	/**
 	 * A holder of the Applications area gets the pending-applications

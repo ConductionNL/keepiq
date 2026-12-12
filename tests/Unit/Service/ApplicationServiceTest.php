@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -732,4 +733,31 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectExceptionMessage('Application is not active');
 		$service->getCertificate('app-1');
 	}//end testGetCertificateRejectsInactiveApplication()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * Admin registration with a CSR whose public-key details OpenSSL cannot read is rejected.
+	 *
+	 * @return void
+	 */
+	public function testRegisterAdminRejectsUnreadableCsrKey(): void {
+		$csr = (string)file_get_contents(__DIR__ . '/../fixtures/csr-2048.pem');
+		FunctionShadow::override('openssl_pkey_get_details', static fn (): bool => false);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Invalid CSR: public key not readable');
+		$this->service->register(
+			name: 'Unreadable',
+			description: null,
+			type: Application::TYPE_INTERNAL,
+			csr: $csr,
+			userId: 'admin',
+			isAdmin: true
+		);
+	}//end testRegisterAdminRejectsUnreadableCsrKey()
 }//end class

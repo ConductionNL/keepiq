@@ -35,6 +35,7 @@ use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Repair\SeedDevelopmentLinkShares;
+use OCA\Keepiq\Repair\SeedVersionGate;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -115,8 +116,7 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			linkShareMapper: $linkShareMapper,
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
-			config: $config,
-			appConfig: $this->unseededAppConfig(),
+			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -142,8 +142,7 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			linkShareMapper: $linkShareMapper,
 			secretMapper: $this->createMock(SecretMapper::class),
 			suiteMapper: $suiteMapper,
-			config: $config,
-			appConfig: $this->unseededAppConfig(),
+			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -172,8 +171,7 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			linkShareMapper: $linkShareMapper,
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
-			config: $config,
-			appConfig: $this->unseededAppConfig(),
+			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -216,8 +214,7 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			linkShareMapper: $linkShareMapper,
 			secretMapper: $this->createMock(SecretMapper::class),
 			suiteMapper: $suiteMapper,
-			config: $config,
-			appConfig: $appConfig,
+			seedGate: new SeedVersionGate(config: $config, appConfig: $appConfig),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -251,8 +248,7 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			linkShareMapper: $linkShareMapper,
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
-			config: $config,
-			appConfig: $this->unseededAppConfig(),
+			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -301,8 +297,7 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 			linkShareMapper: $linkShareMapper,
 			secretMapper: $secretMapper,
 			suiteMapper: $suiteMapper,
-			config: $config,
-			appConfig: $this->unseededAppConfig(),
+			seedGate: new SeedVersionGate(config: $config, appConfig: $this->unseededAppConfig()),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -341,4 +336,20 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 
 		$this->assertCount(3, array_unique($tokens));
 	}//end testSeedsThreeLinkSharesOnHappyPath()
+	/**
+	 * The repair step names itself as a debug-only seed.
+	 *
+	 * @return void
+	 */
+	public function testNameSaysItIsADebugOnlySeed(): void {
+		$step = new SeedDevelopmentLinkShares(
+			linkShareMapper: $this->createMock(LinkShareMapper::class),
+			secretMapper: $this->createMock(SecretMapper::class),
+			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			seedGate: new SeedVersionGate(config: $this->createMock(IConfig::class), appConfig: $this->unseededAppConfig()),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->assertSame('Seed Keepiq development link shares (debug only)', $step->getName());
+	}//end testNameSaysItIsADebugOnlySeed()
 }//end class

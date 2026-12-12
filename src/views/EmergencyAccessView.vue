@@ -8,7 +8,7 @@
 			{{
 				t(
 					'keepiq',
-					"Designate a trusted person who can gain read access to your vault after a wait period — unless you decline. Your vault stays end-to-end encrypted: your key is escrowed only to the contact's certificate, never to the server.",
+					"Designate a trusted person who can gain read access to your vault after a wait period, unless you decline. Your vault stays end-to-end encrypted: your key is escrowed only to the contact's certificate, never to the server.",
 				)
 			}}
 		</p>

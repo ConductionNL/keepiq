@@ -12,7 +12,7 @@
   implement-user-sharing backend is unbuilt, so there is nothing to drive yet.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Share secret')"
 		:open="open"
 		size="normal"
@@ -28,7 +28,7 @@
 					{{
 						t(
 							'keepiq',
-							'Link created. Copy the link and password now — the password is shown only once.',
+							'Link created. Copy the link and password now: the password is shown only once.',
 						)
 					}}
 				</NcNoteCard>
@@ -153,13 +153,13 @@
 				{{ t('keepiq', 'Create link') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -194,12 +194,30 @@ export function expiryTimestamp(date) {
 	return Number.isNaN(end.getTime()) ? null : end.toISOString()
 }
 
+/**
+ * The part of a decrypted secret a link share carries: never a login's
+ * one-time-code seed or passkeys, which anyone with the link could open.
+ *
+ * @param {object} secret The decrypted secret.
+ * @return {{name: string, url: (string|null), login: (string|null), key: string, additionalFields: (object|null)}}
+ * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
+ */
+function linkSnapshot(secret) {
+	return {
+		name: secret.name,
+		url: secret.url || null,
+		login: secret.login || null,
+		key: secret.key || '',
+		additionalFields: secret.additionalFields || null,
+	}
+}
+
 export default {
 	name: 'SecretShareDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
@@ -337,23 +355,24 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/secrets-write-ui/spec.md#requirement-share-a-secret-via-a-public-link
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
+		 * @spec openspec/changes/archive/2026-11-17-capability-requirements-from-the-matrix/tasks.md#task-2.2
 		 */
 		async createLink() {
-			this.creating = true
 			this.error = ''
+			// The date input's `min` is only a hint: a typed or pasted date can
+			// still lie before it, so the dialog refuses it before anything is
+			// decrypted or sent (the server refuses it too).
+			if (this.expiryDate !== '' && this.expiryDate < this.minExpiryDate) {
+				this.error = t('keepiq', 'The end date must lie in the future.')
+				return
+			}
+			this.creating = true
 			try {
 				const secret = await useSecretStore().fetchSecret(this.secretId)
-				const snapshot = {
-					name: secret.name,
-					url: secret.url || null,
-					login: secret.login || null,
-					key: secret.key || '',
-					additionalFields: secret.additionalFields || null,
-				}
 				const linkStore = useLinkShareStore()
 				await linkStore.createLinkShare(
 					this.secretId,
-					snapshot,
+					linkSnapshot(secret),
 					this.usageLimit,
 					expiryTimestamp(this.expiryDate),
 				)

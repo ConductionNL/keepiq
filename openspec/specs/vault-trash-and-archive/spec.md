@@ -12,11 +12,10 @@ A deleted secret goes to a trash bin the owner can restore it from until the ret
 
 ### Requirement: Deleting a secret moves it to the trash
 
-The system MUST move a user-owned secret to the trash when its owner deletes it (`DELETE /api/v1/secrets/{id}`), by setting `trashed_at`, instead of removing the row. The response MUST keep `status: deleted` for existing clients and add `trashed: true`. At that moment the system MUST revoke every link share, secret request, user share, group share and delegation of the secret. The ciphertext, attachments, version history and rotation flags MUST be kept until the secret is purged. A trashed secret MUST NOT appear in the default vault list, in-app search, Nextcloud unified search, the dashboard count, the offline cache or the browser extension's match results. Deleting a folder with its contents keeps its immediate delete; placeholder cleanup keeps its hard delete.
+The system MUST move a user-owned secret to the trash when its owner deletes it (`DELETE /api/v1/secrets/{id}`), by setting `trashed_at`, instead of removing the row. The response MUST keep `status: deleted` for existing clients and add `trashed: true`. At that moment the system MUST revoke every link share, secret request, user share, group share and delegation of the secret. While the share quarantine scan (user-sharing) is pending and one of the secret's user shares cannot be judged, the delete MUST answer `409` with `error: share_scan_pending` and change nothing. The ciphertext, attachments, version history and rotation flags MUST be kept until the secret is purged. A trashed secret MUST NOT appear in the default vault list, in-app search, Nextcloud unified search, the dashboard count, the offline cache or the browser extension's match results. Deleting a folder with its contents keeps its immediate delete; placeholder cleanup keeps its hard delete.
 
 #### Scenario: A vault owner deletes a shared secret
 
-@e2e exclude The Playwright browser service is not available to this lane; covered by PHPUnit tests/Unit/Service/SecretTrashServiceTest.php testTrashRevokesSharingAndKeepsTheSecret, tests/Unit/Controller/SecretTrashControllerTest.php testDeleteTrashes and tests/Unit/Db/SecretStateFilterTest.php testEachStateMeansItsConditions.
 
 - **GIVEN** a vault owner with a secret shared with a colleague
 - **WHEN** the owner deletes the secret from the secret detail sidebar on the secret list at /secrets
@@ -26,7 +25,6 @@ The system MUST move a user-owned secret to the trash when its owner deletes it 
 
 #### Scenario: The delete dialog tells the truth
 
-@e2e exclude Covered by vitest tests/dialogs/TrashDeleteCopy.spec.js 'says one secret goes to the trash and its shares end now' and 'says a selection goes to the trash'.
 
 - **GIVEN** a vault owner who opens the delete dialog for a secret
 - **WHEN** the dialog is shown
@@ -39,7 +37,6 @@ The system MUST let the owner restore a trashed secret through `POST /api/v1/sec
 
 #### Scenario: A vault owner restores a secret from the trash
 
-@e2e exclude The Playwright browser service is not available to this lane; covered by PHPUnit tests/Unit/Service/SecretTrashServiceTest.php testRestoreClearsTheTrashMark, vitest tests/dialogs/BulkStateDialog.spec.js 'restores every selected secret' and tests/store/secretTrashState.spec.js.
 
 - **GIVEN** a vault owner with a secret in the trash for 3 days
 - **WHEN** the owner opens the Trash view, selects that secret and chooses Restore
@@ -69,7 +66,6 @@ The system MUST let the owner archive a live secret through `POST /api/v1/secret
 
 #### Scenario: A vault owner archives a login for a retired system
 
-@e2e exclude The Playwright browser service is not available to this lane; covered by PHPUnit tests/Unit/Service/SecretTrashServiceTest.php testArchiveAndUnarchiveKeepShares, tests/Unit/Db/SecretStateFilterTest.php and vitest tests/store/secretTrashState.spec.js.
 
 - **GIVEN** a vault owner with a login for a system that was switched off
 - **WHEN** the owner chooses Archive in the secret detail sidebar
@@ -78,7 +74,6 @@ The system MUST let the owner archive a live secret through `POST /api/v1/secret
 
 #### Scenario: A vault owner unarchives a login
 
-@e2e exclude Covered by PHPUnit tests/Unit/Service/SecretTrashServiceTest.php testArchiveAndUnarchiveKeepShares and vitest tests/vitest/detail-route.spec.js 'opens and closes the sidebar over the Archive view'.
 
 - **GIVEN** an archived login
 - **WHEN** the owner chooses Unarchive in the Archive view

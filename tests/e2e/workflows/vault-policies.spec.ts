@@ -14,9 +14,9 @@
  * Policies, users and the group are put back afterwards, so the rest of the
  * suite (which runs as admin, outside the group) is unaffected.
  *
- * @e2e openspec/changes/admin-vault-policies/specs/vault-policies/spec.md#administrator-scopes-the-export-ban-to-a-group
- * @e2e openspec/changes/admin-vault-policies/specs/vault-policies/spec.md#blocked-user-gets-no-backup-file
- * @e2e openspec/changes/admin-vault-policies/specs/vault-policies/spec.md#personal-login-refused
+ * @e2e vault-policies::administrator-scopes-the-export-ban-to-a-group
+ * @e2e vault-policies::blocked-user-gets-no-backup-file
+ * @e2e vault-policies::personal-login-refused
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
@@ -251,7 +251,8 @@ test.describe.serial('Workflow: vault policies for one group', () => {
 		await expect(adminPage).not.toHaveURL(/\/login(\?|$|\/)/, {
 			timeout: 40_000,
 		})
-		await adminPage.goto('/index.php/settings/admin/keepiq', {
+		// The policies sit on their own tab (admin-settings-tabs): the fragment opens it.
+		await adminPage.goto('/index.php/settings/admin/keepiq#policies', {
 			waitUntil: 'domcontentloaded',
 		})
 		const section = adminPage.getByTestId('vault-policy-section')

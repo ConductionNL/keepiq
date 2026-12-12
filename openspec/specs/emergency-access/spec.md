@@ -155,7 +155,6 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** B MUST be invalidated at completion, and A MUST be warned about B rather than prompted to re-establish B
 
 #### Scenario: An unconfirmed contact is not carried
-@e2e exclude The confirmation list is component state; covered by vitest on CompromiseRecoveryForm and the store.
 - **GIVEN** A has emergency contacts B and C, both `granted` with active suites
 - **WHEN** A performs compromise recovery and confirms only B
 - **THEN** only B MUST receive an envelope escrowing A's new private key
@@ -163,7 +162,6 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST NOT offer to re-establish C afterwards
 
 #### Scenario: The Emergency Access view warns about an in-flight contact
-@e2e exclude The view renders server-recorded reasons; covered by vitest on EmergencyAccessView and PHPUnit on the completion sweep.
 - **GIVEN** A's contact B was invalidated at completion because its break-glass was in flight
 - **WHEN** A opens the Emergency Access view
 - **THEN** B MUST be shown with a warning and without a Re-establish action
@@ -179,14 +177,12 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST NOT offer to re-establish C afterwards
 
 #### Scenario: Retrying from the recovery form keeps the grantor's choices
-@e2e exclude The residual list is component state; covered by vitest on CompromiseRecoveryForm.
 - **GIVEN** A started compromise recovery from the recovery form, left contact C unticked, and a record failed
 - **WHEN** A retries from the form and the rotation completes
 - **THEN** the completion screen MUST name C as not confirmed, without a prompt to re-establish C
 - **AND** MUST NOT describe the rotation as resumed
 
 #### Scenario: A resumed rotation names the contacts it removed
-@e2e exclude Client-side read-back after completion; covered by vitest on the store, CompromiseRecoveryForm, MigrationResumeBanner and EmergencyAccessView.
 - **GIVEN** A's rotation was interrupted before any emergency contact was carried, and A has contact B, `granted`, on the old suite
 - **WHEN** A resumes the rotation and it completes
 - **THEN** B MUST be invalidated at completion
@@ -195,7 +191,6 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST show that a key rotation removed B, with no re-establish action
 
 #### Scenario: A resumed rotation finished by accepting a loss names the contacts it removed
-@e2e exclude Client-side read-back after the loss acknowledgement; covered by vitest on the store and CompromiseRecoveryForm.
 - **GIVEN** A resumed an interrupted rotation, a record still failed, and A has contact B, `granted`, on the old suite
 - **WHEN** A accepts the loss and the rotation completes
 - **THEN** B MUST be invalidated at completion

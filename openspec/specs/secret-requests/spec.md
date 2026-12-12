@@ -9,8 +9,6 @@
 
 ## Purpose
 
-@e2e exclude No secret-request UI is built in v0.1; all scenarios exercise fill-in-link crypto flows and write-without-read API semantics — covered by integration tests, not Playwright UI flows.
-
 A user or application can request that a secret be filled in by an external party. Keepiq creates an unfilled Secret (a placeholder with no key value) and generates a fill-in link. Anyone with the link can submit the secret values; the data is encrypted immediately on receipt using the requester's public certificate.
 
 Critically, the requester cannot read the submitted values after they have been stored. This is by design: it prevents the requester from becoming a point of leakage (e.g., an administrator requesting application secrets from a vendor — the vendor fills them in, and the administrator cannot see them).
@@ -65,6 +63,21 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - GIVEN a user creates two fresh requests in succession
 - WHEN both are created
 - THEN each MUST have its own unfilled Secret, and neither MUST write into a Secret created for the other
+
+#### Scenario: A fresh request files its Secret as the chosen type
+@e2e exclude Service-level routing with no visual surface of its own; driven by SecretRequestServiceTest::testFreshRequestFilesThePlaceholderAsTheChosenType and ::testFreshRequestWithoutATypeLeavesTheDefault, and SecretRequestControllerTest::testCreateForwardsTheChosenTypeToTheFreshPath.
+- GIVEN a user creates a fresh request and names a secret type
+- WHEN the system creates the unfilled Secret
+- THEN that Secret MUST have the named type, validated and subject to the team folder rule exactly as for a Secret the user creates directly
+- AND without a named type the Secret MUST get the default type
+
+#### Scenario: A fresh request is asked by type
+@e2e exclude Dialog state with no server round-trip of its own; driven by the SecretRequestCreateDialog spec (type select lists the creatable types, the field list follows the type, only a required field is pre-ticked, creation needs one ticked field, the type travels with the request).
+- GIVEN a user opens the dialog to ask for a new credential
+- WHEN they pick a type
+- THEN the requested fields MUST list that type's fields, with only the fields the type requires ticked (`builtin-type-fields`)
+- AND the request MUST NOT be creatable until at least one field is ticked
+- AND the chosen type MUST be sent with the request
 
 #### Scenario: Create request for application secret
 - GIVEN a user has an active EncryptionSuite and an application exists with an active EncryptionSuite
@@ -144,6 +157,15 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - WHEN storing them on the linked Secret fails
 - THEN the SecretRequest MUST remain `pending` so the link can be used again
 - AND it MUST NOT be reported as `fulfilled`
+
+#### Scenario: A fill onto a secret its owner may not change is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
+- GIVEN a pending request whose linked Secret is a copy its owner may not change: shared with them to view only (user-sharing, "View-Only Copies"), use-only, a read-only copy from another organisation, or a copy whose source can no longer be found
+- WHEN an external party submits values via the token link
+- THEN the system MUST store nothing and answer 428 with `error` `forbidden` and the message "The secret this request writes to cannot be changed", which says nothing about the owner's access
+- AND the SecretRequest MUST remain `pending`
 
 #### Scenario: Requester cannot read after submission
 - GIVEN a SecretRequest has been fulfilled
@@ -285,7 +307,6 @@ Revocation MAY also be performed by the system when a request expires, per the O
 The system MUST provide a session-less way for a registered application to create a `SecretRequest` in its OWN vault, keyed to the application identity and NOT to a Nextcloud user. The operation MUST authenticate the application by a **signed cryptographic proof verified against the application's registered EncryptionSuite certificate** (a JWT assertion or challenge signature, reusing the `JwtAuthService` verification path via `ApplicationSecretRequestService::createForApplicationBySignedProof`) — it MUST NOT accept a `userId`, and MUST NOT accept an `applicationId` alone as sufficient authority. On a valid proof, the operation MUST create the application-owned Secret shell as needed, mint the fill-link `token`, store the `requestedFields`, and return the request together with its token and the derived public fill-link URL. The submitted values MUST later be encrypted under the application's own certificate (write-without-read preserved).
 
 #### Scenario: DI seam creates a request given a valid signed proof
-@e2e exclude In-process service seam with no UI surface; covered by ApplicationSecretRequestService application-create unit tests (valid proof → request + token + fill-link).
 - **GIVEN** an approved application with an active EncryptionSuite and a valid signed proof over that suite's certificate
 - **WHEN** a same-instance caller invokes the DI seam with the proof and a non-empty `requestedFields`
 - **THEN** the system MUST create an application-owned Secret shell and a pending `SecretRequest` with a unique token
@@ -330,7 +351,6 @@ A RE-REQUEST is exempt: overwriting existing values in place is that flow's stat
 - **AND** the requester MUST be able to select it anyway if they intend to replace it
 
 #### Scenario: Filled-ness is never disclosed to the recipient
-@e2e exclude An assertion about a JSON payload, not a rendered page; driven by SecretRequestFillControllerTest::testShowNeverDisclosesWhichFieldsAreAlreadyFilled, which asserts the response as a CLOSED set so a future field cannot leak in unnoticed.
 - **GIVEN** a fresh request was created against a Secret with existing values
 - **WHEN** the recipient opens the fill-in link
 - **THEN** the response MUST NOT indicate which fields of the Secret already hold values
@@ -357,13 +377,11 @@ The indicator MUST distinguish a Secret that is waiting for its first values fro
 The indicator MUST NOT expose the fill token. Anyone who can see the vault listing can already retrieve the token through the request itself; putting it in a list row spreads a credential-bearing URL into screenshots and shoulder-surfing range for no benefit.
 
 #### Scenario: A placeholder awaiting its first fill
-@e2e exclude Row rendering asserted at component level; driven by SecretListItem.spec.js "marks a placeholder as awaiting its first fill".
 - **GIVEN** a Secret created by a fresh request whose values have not been submitted
 - **WHEN** the owner views their secret list
 - **THEN** the Secret MUST be marked as awaiting a fill rather than appearing to be an ordinary empty Secret
 
 #### Scenario: A filled Secret with a re-request outstanding
-@e2e exclude Row rendering asserted at component level; driven by SecretListItem.spec.js "distinguishes a re-request from an empty placeholder".
 - **WHEN** the owner views a Secret that holds values and has a pending re-request
 - **THEN** it MUST be marked as having a request outstanding, and MUST remain distinguishable from a Secret that has no values yet
 
@@ -423,6 +441,36 @@ This is in addition to the existing fill-in refusals (see Requirement: Fill In v
 - **GIVEN** a compromise force-revoke terminated a migration, and the termination unlocked the request back to `pending` on the old suite
 - **WHEN** someone opens or submits its fill-in link
 - **THEN** the system MUST refuse with `410` and reason `unavailable`
+
+### Requirement: Item Types That Cannot Be Requested
+The system MUST refuse any SecretRequest for a payment card, an identity, an authenticator (TOTP) key or a passkey, whether it is a fresh request asked as one of those types or a fill-in or re-request on an existing Secret of one. Asking someone for their card or identity details through a fill link has no legitimate use this flow needs to serve; it is what fraud looks like. An authenticator key is the seed of that person's one-time codes, and a passkey holds the private key of that person's credential, so whoever is handed either can sign in as them; a one-time code itself expires within a minute, before a requester could use it. A holder MUST still be able to store, edit and share these types themselves: only requesting them is refused. The interface MUST NOT offer a request for them, and the server MUST refuse one regardless of the interface: also when the Secret's type is changed to one of them after the request was made, so opening or filling the link MUST be refused then. The rule is about the Secret's type: custom fields on another type that happen to be named like card or identity fields are out of its scope.
+
+#### Scenario: A fresh request asked as a type that cannot be requested
+@e2e exclude Server-side refusal with no visual surface beyond the type list; driven by SecretRequestPolicyTest (the four types refused, other types and the default allowed) and SecretRequestServiceTest::testFreshRequestRefusesANotRequestableTypeWithoutAPlaceholder.
+- GIVEN a user creates a fresh request naming the payment card, identity, authenticator or passkey type
+- WHEN the request is submitted
+- THEN the system MUST refuse it with an authorization error
+- AND MUST NOT create a placeholder Secret
+
+#### Scenario: A fill-in or re-request on an existing Secret of such a type
+@e2e exclude Server-side refusal; driven by SecretRequestServiceTest::testRequestOnACardSecretIsRefused, and the sidebar spec for the hidden request action.
+- GIVEN a user owns a Secret of the payment card, identity, authenticator or passkey type
+- WHEN they ask someone to fill it in, or ask for new values
+- THEN the system MUST refuse the request with an authorization error
+- AND the Secret's detail view MUST NOT offer either action
+
+#### Scenario: The Secret's type changes after the request was made
+@e2e exclude Server-side refusal; driven by SecretRequestServiceTest::testALinkIsRefusedOnceItsSecretBecameACard and ::testAFillIsRefusedOnceItsSecretBecameACard.
+- GIVEN a pending request on a Login Secret
+- WHEN its owner changes the Secret to the payment card type
+- THEN opening the fill link MUST be refused as a link that is no longer available, with the same status and reason as any other, so the recipient is not told the type
+- AND a fill MUST be refused the same way with nothing written, leaving the request pending
+
+#### Scenario: SSH keys stay requestable
+@e2e exclude Server-side rule; driven by SecretRequestPolicyTest::testOtherTypesAndTheDefaultCanBeRequested.
+- GIVEN a user needs a vendor's SSH key to reach a system the vendor runs
+- WHEN they create a request asked as the SSH Key type
+- THEN the system MUST accept it, so the key travels encrypted instead of in a plain email
 
 ## User Stories
 

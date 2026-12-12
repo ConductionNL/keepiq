@@ -27,7 +27,7 @@
 			{{
 				t(
 					'keepiq',
-					'Honey tripwire — page me when anyone accesses this secret',
+					'Honey tripwire: page me when anyone accesses this secret',
 				)
 			}}
 		</NcCheckboxRadioSwitch>
@@ -109,7 +109,7 @@
 				</tbody>
 			</table>
 			<p v-else class="honey-panel__muted" data-testid="honey-no-alerts">
-				{{ t('keepiq', 'No accesses recorded — the tripwire is armed.') }}
+				{{ t('keepiq', 'No accesses recorded. The tripwire is armed.') }}
 			</p>
 		</template>
 	</div>
@@ -123,6 +123,8 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { useHoneyStore } from '../store/modules/honey.js'
+import { dateTimeOrDash } from '../utils/dateTime.js'
+import { isSnoozed } from '../utils/honeyAlerts.js'
 
 export default {
 	name: 'HoneyPanel',
@@ -208,35 +210,10 @@ export default {
 			}
 		},
 
-		/**
-		 * Whether the alert's accessor is currently snoozed.
-		 *
-		 * @param {object} alert The alert row.
-		 * @return {boolean}
-		 *
-		 * @spec openspec/specs/honey-credentials/spec.md#requirement-alert-storms-are-rate-limited-and-per-accessor-snoozable
-		 */
-		isSnoozed(alert) {
-			return (
-				!!alert.snoozedUntil
-				&& new Date(alert.snoozedUntil).getTime() > Date.now()
-			)
-		},
+		isSnoozed,
 
-		/**
-		 * Render an ISO date briefly.
-		 *
-		 * @param {string|null} iso The ISO timestamp.
-		 * @return {string}
-		 *
-		 * @spec exclude Presentation-only formatter: renders an ISO timestamp as a locale string.
-		 */
-		formatDate(iso) {
-			if (!iso) {
-				return '—'
-			}
-			return new Date(iso).toLocaleString()
-		},
+		/** The shown timestamp (see `dateTimeOrDash` in utils/dateTime.js). */
+		formatDate: dateTimeOrDash,
 	},
 }
 </script>

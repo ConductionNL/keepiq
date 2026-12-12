@@ -45,6 +45,8 @@ use OCP\AppFramework\Db\Entity;
  */
 class SecretType extends Entity implements JsonSerializable {
 
+	use StringPrimaryKey;
+
 	/**
 	 * The unique type name (lowercase machine identifier).
 	 *
@@ -96,26 +98,6 @@ class SecretType extends Entity implements JsonSerializable {
 	public $id = '';
 
 	/**
-	 * Get the UUID primary key.
-	 *
-	 * @return string
-	 */
-	public function getId(): string {
-		return (string)$this->id;
-	}//end getId()
-
-	/**
-	 * Set the UUID primary key.
-	 *
-	 * @param string $id The UUID
-	 *
-	 * @return void
-	 */
-	public function setId($id): void {
-		$this->setter(name: 'id', args: [$id]);
-	}//end setId()
-
-	/**
 	 * Constructor for SecretType.
 	 *
 	 * @return void
@@ -128,6 +110,9 @@ class SecretType extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'ownerId', type: 'string');
 		$this->addType(fieldName: 'fields', type: 'string');
 		$this->addType(fieldName: 'createdAt', type: 'datetime');
+		// The column has no database default, and the setter skips a value equal to the
+		// default, so setScope('user') alone would insert NULL. Rows read back are reset.
+		$this->markFieldUpdated(attribute: 'scope');
 	}//end __construct()
 
 	/**
