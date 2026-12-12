@@ -162,7 +162,6 @@ entry (ADR-036). Affordances MUST open dialogs through the injected
 target secret / folder context as props.
 
 #### Scenario: Modal opened via registry dispatcher
-@e2e exclude Had NO coverage until now, and the gap was invisible by construction: `cnOpenModal` is an inject whose default is a NO-OP so the view still mounts in isolation, so a regression to local dialog state looks identical in every other test while the dialog silently never opens in the real app. Driven by SecretList.registryDispatch — the key and props each affordance dispatches, that those keys exist in src/registry.js as `kind: "modal"`, and that the no-op default does not throw. A one-character key typo fails it; verified by injecting one.
 - **WHEN** the user clicks a write affordance
 - **THEN** the corresponding registry-registered modal MUST mount via `cnOpenModal`
 - **THEN** closing the dialog MUST emit `close` and unmount it

@@ -31,7 +31,6 @@ The dashboard MUST show a Recently used widget that lists the signed-in user's m
 
 #### Scenario: A deleted secret is not listed
 
-@e2e exclude Covered by PHPUnit tests/Unit/Service/RecentlyUsedServiceTest.php testSecretsNoLongerHeldAreDropped.
 
 - **GIVEN** a user who read a secret that has since been deleted
 - **WHEN** the user opens the dashboard

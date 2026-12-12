@@ -147,7 +147,6 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **THEN** the system MUST refuse, regardless of whether that user registered the application
 
 #### Scenario: The user's own listing is unchanged
-@e2e exclude Regression guard on a query, not a UI flow; driven by SecretRequestServiceTest::testListByUserStillQueriesTheRawUid, which pins that the uid is passed with no application prefix — the reason a user listing can never match an application's rows.
 - **GIVEN** an instance with both user-created and application-created requests
 - **WHEN** a user lists their own requests
 - **THEN** only requests they created MUST be returned, exactly as before
