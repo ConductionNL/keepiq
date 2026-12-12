@@ -15,7 +15,6 @@ The backup passphrase MUST meet a zxcvbn ≥ 3 strength floor with live feedback
 - **AND** no HTTP request issued by the flow contains plaintext secret values, the passphrase, or the derived key
 
 #### Scenario: Weak backup passphrase rejected
-@e2e exclude Strength-floor gating is unit-tested at the component level (ExportDialog.spec.js asserts canSubmit is false below the zxcvbn floor) and the meter logic in the dialog; not driven as a separate DOM flow.
 - **WHEN** the user enters a backup passphrase below the strength floor
 - **THEN** the export MUST be blocked with live feedback explaining why
 
@@ -34,7 +33,6 @@ The backup envelope MUST be versioned and self-describing: it MUST record the fo
 - **AND** the standard duplicate-detection step MUST apply
 
 #### Scenario: Wrong restore passphrase
-@e2e exclude Client-side decrypt-failure contract — a wrong passphrase throws an AES-GCM tag mismatch and yields no rows; covered by vitest (import-backupParser.spec.js wrong-passphrase test), not a DOM flow.
 - **WHEN** a user restores a backup with an incorrect passphrase
 - **THEN** decryption MUST fail client-side (AES-GCM tag mismatch) with an error message
 - **AND** no rows enter the import pipeline

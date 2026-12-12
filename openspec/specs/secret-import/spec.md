@@ -47,7 +47,6 @@ KDBX (`.kdbx` binary KeePass container) import is OUT OF SCOPE for v1: KDBX is a
 - **AND** MUST display instructions for producing a KeePass XML export instead
 
 #### Scenario: File does not match selected format
-@e2e exclude Parse-step failure on a wrong-format file covered by the per-parser vitest (each parser throws on a non-matching structure) + the store surfaces the error.
 - **WHEN** the file content cannot be parsed as the selected format (e.g. invalid JSON, wrong structure)
 - **THEN** the system MUST fail at the parse step with a format-specific error message
 - **AND** MUST NOT create any secrets or folders
@@ -58,7 +57,6 @@ The system MUST provide a dedicated migration path for the Nextcloud Passwords a
 Migration is file-based only: the system MUST NOT read the Passwords app's database or API, because a server-side migration would decrypt credentials on the server, violating the always-E2E architecture (ADR-003).
 
 #### Scenario: Passwords app backup imported with folders
-@e2e exclude Passwords-app field mapping + folder-hierarchy resolution covered by the ncPasswords import-parsers vitest.
 - **WHEN** a user imports a Nextcloud Passwords JSON backup containing passwords organised in folders
 - **THEN** each password MUST become a Keepiq secret with its custom fields and notes preserved as encrypted additional fields
 - **AND** the folder hierarchy MUST be recreated per the folder mapping step
@@ -130,13 +128,11 @@ The system MUST provide an authenticated batch endpoint that accepts arrays of a
 A malformed row MUST NOT abort the import. Rows that fail at parse time (unparseable structure, missing required name, oversized field), mapping time, or commit time MUST be collected into a rejected list carrying the source row number and a human-readable reason. The user MUST be able to download the rejected rows as a client-side-generated CSV for correction and re-import; this file MUST be generated in the browser and never uploaded.
 
 #### Scenario: Mixed valid and malformed rows
-@e2e exclude Per-row fault isolation (missing-name rejected, others proceed) covered by the csv import-parsers vitest.
 - **WHEN** a CSV with 100 rows contains 3 rows without a name value
 - **THEN** 97 rows MUST proceed through the wizard
 - **AND** the 3 rejected rows MUST be listed with their row numbers and reason
 
 #### Scenario: Rejected rows downloadable
-@e2e exclude Client-side Blob CSV generation covered by the import-store rejectedCsv() vitest; the Blob download is local-only.
 - **WHEN** the summary reports rejected rows
 - **THEN** the user MUST be able to download them as a CSV generated locally in the browser
 

@@ -411,13 +411,11 @@ Recovery MUST NOT widen who can see the token: it is offered to the requester on
 - **THEN** the system MUST provide the same anonymous fill URL the dialog offered
 
 #### Scenario: No recovery offered for a request that cannot be filled
-@e2e exclude Row-level affordance; driven by SecretRequestList.spec.js "offers no link for a fulfilled or lapsed request".
 - **GIVEN** a request that is fulfilled, declined, or whose `expires_at` has passed
 - **WHEN** the requester views it in the list
 - **THEN** no fill link MUST be offered for it
 
 #### Scenario: The full token is still never rendered
-@e2e exclude Assertion about rendered output; driven by SecretRequestList.spec.js "never renders the full token".
 - **WHEN** a request is listed with link recovery available
 - **THEN** the row MUST still show the token truncated, and the full token MUST reach the clipboard only on an explicit request
 

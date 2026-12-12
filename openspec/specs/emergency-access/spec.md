@@ -205,7 +205,6 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** MUST NOT disclose the contact's identity
 
 #### Scenario: Revocation proceeds with an explicit override and warns
-@e2e exclude Server-side guard plus the destructive clear; covered by PHPUnit on the revoke path with the override flag. The warning copy is asserted in the settings-dialog component test.
 - **GIVEN** A has a usable emergency contact and the administrator has been shown the destruction warning
 - **WHEN** the administrator revokes A's suite with the explicit override
 - **THEN** the suite MUST be revoked and the recovery envelopes cleared
