@@ -11,7 +11,6 @@ The system MUST parse import files entirely in the browser. The plaintext conten
 An import MUST only be possible while the vault is unlocked (the owner's CryptoKey is in the browser session per the encryption-suites Session Mechanism requirement). Parsed plaintext rows MUST be held only in JavaScript memory — never written to `localStorage`, `sessionStorage`, or IndexedDB — and MUST be discarded when the import wizard closes.
 
 #### Scenario: Plaintext never sent to server
-@e2e exclude Covered by the import-store vitest plaintext-never-in-request-body assertion + the ImportService envelope-validation PHPUnit; a Playwright DOM check cannot prove ciphertext-only payloads.
 - **WHEN** a user imports a file containing plaintext credentials
 - **THEN** every HTTP request issued by the import flow MUST contain only encrypted blobs for key, login, additional_fields, totp, and passkeys
 - **AND** the plaintext-permitted fields in any request MUST be limited to name, url, type, and folder path — the same fields the secrets spec stores unencrypted
@@ -31,14 +30,12 @@ The system MUST support importing from: generic CSV, Bitwarden JSON export, Bitw
 KDBX (`.kdbx` binary KeePass container) import is OUT OF SCOPE for v1: KDBX is an encrypted container, not an interchange format — supporting it would require shipping a second full crypto stack in the browser and prompting users for a foreign master password inside Keepiq. When a KDBX file is detected (magic bytes), the system MUST reject it with guidance to use KeePass's `File → Export → KeePass XML (2.x)` function and import the resulting XML.
 
 #### Scenario: Bitwarden JSON import
-@e2e exclude Format parsing (login items, TOTP, passkeys, collections) covered exhaustively by the import-parsers and passkey vitest with fixtures; the e2e drives the generic-CSV path end-to-end.
 - **WHEN** a user selects Bitwarden JSON and provides a valid Bitwarden export file
 - **THEN** the system MUST parse login items into rows with name, url, login, key, and additional fields (including notes)
 - **AND** a login's TOTP seed and passkeys MUST go on that login's own `totp` and `passkeys` fields, never into separate items; a seed that is not an authenticator key (such as a Steam code) MUST stay an additional field
 - **AND** Bitwarden folder/collection names MUST be captured as folder paths
 
 #### Scenario: KeePass XML import
-@e2e exclude Nested-group + History-ignored parsing covered by the import-parsers vitest with a KeePass XML fixture.
 - **WHEN** a user selects KeePass XML and provides a KeePass 2.x XML export
 - **THEN** the system MUST parse entries with their group hierarchy as folder paths
 - **AND** an entry's `otp` string, or its `TimeOtp-Secret-Base32` folded with `TimeOtp-Period`, `TimeOtp-Length` and `TimeOtp-Algorithm`, MUST go on that entry's own `totp` field

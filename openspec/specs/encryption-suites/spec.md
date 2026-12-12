@@ -300,7 +300,6 @@ Owner and suite scoping MUST be enforced server-side on every re-encryption writ
 
 #### Scenario: Secret requests are locked and re-pointed, not stranded
 
-@e2e exclude The lock/re-point transition is server-side request state; the fill-in page's "temporarily unavailable" surface belongs to the secret-requests spec. Covered by PHPUnit on the request lifecycle.
 - **GIVEN** a user has pending SecretRequests when they declare their master password compromised
 - **WHEN** the migration starts
 - **THEN** those requests MUST be set to `locked` and the fill-in link MUST report the request as temporarily unavailable

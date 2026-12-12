@@ -62,7 +62,6 @@ The system MUST track when each secret's encrypted `key` ciphertext last changed
 - **THEN** `key_updated_at` MUST remain unchanged
 
 #### Scenario: Stale password flagged
-@e2e exclude Staleness-logic contract — asserting an over-threshold key is listed stale is the engine's age comparison, covered by vitest (engine "flags a key older than the threshold" + ageInDays/staleCutoffDays helpers).
 - **WHEN** a secret's `key_updated_at` is older than the user's staleness threshold
 - **THEN** the health report MUST list the secret as stale
 

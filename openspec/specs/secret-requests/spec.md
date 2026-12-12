@@ -307,7 +307,6 @@ Revocation MAY also be performed by the system when a request expires, per the O
 The system MUST provide a session-less way for a registered application to create a `SecretRequest` in its OWN vault, keyed to the application identity and NOT to a Nextcloud user. The operation MUST authenticate the application by a **signed cryptographic proof verified against the application's registered EncryptionSuite certificate** (a JWT assertion or challenge signature, reusing the `JwtAuthService` verification path via `ApplicationSecretRequestService::createForApplicationBySignedProof`) — it MUST NOT accept a `userId`, and MUST NOT accept an `applicationId` alone as sufficient authority. On a valid proof, the operation MUST create the application-owned Secret shell as needed, mint the fill-link `token`, store the `requestedFields`, and return the request together with its token and the derived public fill-link URL. The submitted values MUST later be encrypted under the application's own certificate (write-without-read preserved).
 
 #### Scenario: DI seam creates a request given a valid signed proof
-@e2e exclude In-process service seam with no UI surface; covered by ApplicationSecretRequestService application-create unit tests (valid proof → request + token + fill-link).
 - **GIVEN** an approved application with an active EncryptionSuite and a valid signed proof over that suite's certificate
 - **WHEN** a same-instance caller invokes the DI seam with the proof and a non-empty `requestedFields`
 - **THEN** the system MUST create an application-owned Secret shell and a pending `SecretRequest` with a unique token
@@ -352,7 +351,6 @@ A RE-REQUEST is exempt: overwriting existing values in place is that flow's stat
 - **AND** the requester MUST be able to select it anyway if they intend to replace it
 
 #### Scenario: Filled-ness is never disclosed to the recipient
-@e2e exclude An assertion about a JSON payload, not a rendered page; driven by SecretRequestFillControllerTest::testShowNeverDisclosesWhichFieldsAreAlreadyFilled, which asserts the response as a CLOSED set so a future field cannot leak in unnoticed.
 - **GIVEN** a fresh request was created against a Secret with existing values
 - **WHEN** the recipient opens the fill-in link
 - **THEN** the response MUST NOT indicate which fields of the Secret already hold values
