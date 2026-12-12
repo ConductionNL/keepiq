@@ -289,6 +289,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/settings/admin/general as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -426,6 +433,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/settings/admin/policies as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -563,6 +577,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/settings/admin/applications as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -700,6 +721,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/settings/admin/audit as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -837,6 +865,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/v1/admin/policies as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -979,6 +1014,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/settings/admin/backups as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1117,6 +1159,13 @@
 								"exec": [
 									"pm.test(\"POST /api/settings/admin/backups/run as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1324,6 +1373,13 @@
 								"exec": [
 									"pm.test(\"POST /api/settings as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1457,6 +1513,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/settings as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1597,6 +1660,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/admin/offboarding as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -1739,6 +1809,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/admin/applications as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2771,6 +2848,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/admin/compliance/reports as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -2910,6 +2994,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/admin/siem/sinks as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -6665,6 +6756,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/secret-types as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -6801,6 +6896,10 @@
 								"exec": [
 									"pm.test(\"PUT /api/v1/secret-types/{id} as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -6871,6 +6970,10 @@
 								"exec": [
 									"pm.test(\"PUT /api/v1/secret-types/{id} as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -7231,6 +7334,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/folders as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -10313,6 +10420,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/secrets/{secretId}/link-shares as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -10384,6 +10495,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/secrets/{secretId}/link-shares as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -11850,6 +11965,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/shares/recipient-certificates as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -12730,6 +12849,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/secrets/{secretId}/group-shares as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -12801,6 +12924,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/secrets/{secretId}/group-shares as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -13159,6 +13286,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/group-shares/{id}/deny-new-member as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -13230,6 +13361,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/group-shares/{id}/deny-new-member as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -13372,6 +13507,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/share-requests as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -13508,6 +13647,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/share-requests/approve as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -13645,6 +13788,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/share-requests/deny as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -18898,6 +19045,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/v1/recovery/admin as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -19267,6 +19421,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/recovery/officer/keys as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -20307,6 +20468,13 @@
 								"exec": [
 									"pm.test(\"PUT /api/v1/recovery/enrolment as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -24574,6 +24742,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/federation/partners/preview as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -24712,6 +24887,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/federation/partners as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -28915,6 +29097,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/expiry-policies as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -30440,6 +30626,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -30576,6 +30766,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/offboard as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -30714,6 +30908,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/{id}/shares as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -30785,6 +30983,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/{id}/shares as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -31146,6 +31348,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/{id}/members as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -31217,6 +31423,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/{id}/members as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -31802,6 +32012,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/{id}/approve-join as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -31873,6 +32087,10 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/team-folders/{id}/approve-join as non-admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 400) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
 									"});"
 								]
 							}
@@ -32241,6 +32459,13 @@
 								"exec": [
 									"pm.test(\"POST /api/v1/breach-check/range as non-admin (admin-only route) answers 403\", function () {",
 									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 403) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
 									"});"
 								]
 							}
@@ -33030,6 +33255,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}
@@ -33095,6 +33329,15 @@
 								"exec": [
 									"pm.test('the app password is revoked', function () {",
 									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
 									"});"
 								]
 							}

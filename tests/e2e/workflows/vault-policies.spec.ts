@@ -14,9 +14,9 @@
  * Policies, users and the group are put back afterwards, so the rest of the
  * suite (which runs as admin, outside the group) is unaffected.
  *
- * @e2e openspec/changes/admin-vault-policies/specs/vault-policies/spec.md#administrator-scopes-the-export-ban-to-a-group
- * @e2e openspec/changes/admin-vault-policies/specs/vault-policies/spec.md#blocked-user-gets-no-backup-file
- * @e2e openspec/changes/admin-vault-policies/specs/vault-policies/spec.md#personal-login-refused
+ * @e2e vault-policies::administrator-scopes-the-export-ban-to-a-group
+ * @e2e vault-policies::blocked-user-gets-no-backup-file
+ * @e2e vault-policies::personal-login-refused
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

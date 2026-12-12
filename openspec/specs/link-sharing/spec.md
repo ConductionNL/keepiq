@@ -50,13 +50,11 @@ A public link widens the audience beyond what the owner chose, so only the secre
 - THEN the link share MUST be created
 
 #### Scenario: A delegate creates a link share from their copy
-@e2e exclude Needs two vault users and a delegation; covered by PHPUnit LinkShareServiceTest.
 - GIVEN user B holds a copy of A's secret S and an active delegation for S
 - WHEN B creates a link share for their copy
 - THEN the link share MUST be created
 
 #### Scenario: A plain recipient or a stranger is refused
-@e2e exclude Needs two vault users; covered by PHPUnit LinkShareServiceTest and LinkShareControllerTest.
 - GIVEN user C holds a copy of S without a delegation, and user D holds nothing of S
 - WHEN C creates a link share for their copy, or D for S
 - THEN the request MUST be refused with `404` and no link share MUST be written

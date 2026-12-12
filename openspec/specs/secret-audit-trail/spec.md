@@ -26,7 +26,6 @@ List and search calls are not per-secret reads and MUST NOT produce `secret.read
 - **AND** none of the entries MUST contain the recovery envelope, the grantor's private key, or any secret value
 
 #### Scenario: Failed link-share access attempt is logged
-@e2e exclude Server-side dispatch contract — asserting the recorded actor type, missing actor id, and absence of the attempted password is a DB/payload assertion, not a DOM flow; covered by PHPUnit (LinkShareService dispatch + AuditService whitelist tests).
 - **WHEN** an anonymous visitor enters a wrong password on a link share
 - **THEN** an audit entry MUST be recorded with event type `link_share.access_failed`, actor type `link_visitor`, and no actor id
 - **AND** the entry MUST NOT contain the attempted password

@@ -16,7 +16,6 @@ The system MUST let an administrator create a global item type with a name, a la
 
 #### Scenario: An administrator creates a type
 
-@e2e exclude The Playwright browser service is not available to this lane; covered by vitest tests/dialogs/SecretTypeEditorDialog.spec.js 'creates Server access as a global type with its fields in order', tests/components/ItemTypesSection.spec.js and PHPUnit SecretTypeControllerTest::testAdminCreatesTypeWithFields.
 
 - **GIVEN** an administrator on the Item types admin page
 - **WHEN** the administrator creates Server access with fields Host (url, required), Port (text) and Root password (hidden) and saves
@@ -24,7 +23,6 @@ The system MUST let an administrator create a global item type with a name, a la
 
 #### Scenario: A user fills a typed item
 
-@e2e exclude Covered by vitest tests/dialogs/SecretCreateDialog.typedFields.spec.js 'blocks the save and marks Host when a required field is empty' and tests/dialogs/SecretEditDialog.typedFields.spec.js 'blocks the save while a required field is empty'.
 
 - **GIVEN** a user choosing Server access in the create dialog
 - **WHEN** the user leaves Host empty and saves

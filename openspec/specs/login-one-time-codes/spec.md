@@ -483,7 +483,6 @@ Cloning a login MUST NOT copy its `totp` seed or its `passkeys` into the new sec
 When the vault list is filtered on the built-in Passkey type, the list and its total MUST also hold the logins whose `passkeys` field holds ciphertext. The server MUST decide this from the presence of ciphertext only, as the vault list marker does, without decrypting it and without storing a new plaintext flag. Every other type filter keeps matching on the type alone.
 
 #### Scenario: Filtering on Passkey
-@e2e exclude Server-side query shape, covered by tests/Unit/Db/SecretListFilterTest.php and tests/Unit/Db/SecretMapperQueriesTest.php; the list UI is unchanged.
 - **GIVEN** a standalone Passkey item and a login with one passkey
 - **WHEN** the user filters the vault on Passkey
 - **THEN** both are listed and the total is 2

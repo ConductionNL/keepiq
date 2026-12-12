@@ -504,7 +504,6 @@ TOTP seeds MUST be excluded from password-health strength, reuse, and breach ana
 - **THEN** all seeds, derived keys, generated codes, and countdown timers MUST be discarded from memory
 
 #### Scenario: Invalid seed shows an error, never a fabricated code
-@e2e exclude Parser contract over decrypted in-memory value — asserting the invalid-seed branch renders no code is covered by vitest (parser + component test with a malformed seed).
 - **GIVEN** a `totp` secret whose decrypted `key` is not a valid `otpauth://totp` URI or base32 secret
 - **WHEN** the secret is viewed with the vault unlocked
 - **THEN** the UI MUST show an explicit "not a valid authenticator secret" state

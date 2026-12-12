@@ -314,7 +314,6 @@ A user who already holds a copy of the secret when they join, for example throug
 
 #### Scenario: A copy holder who joins a shared group can now change the secret
 
-@e2e exclude Needs a group membership change on the test instance after the share; covered by PHPUnit GroupMemberWritesForEveryoneTest::testACopyHolderWhoJoinsASharedGroupLaterSavesForEveryone.
 
 - GIVEN group G has a full GroupShare for a secret owned by A, and A shared the secret directly with X
 - WHEN user X joins group G
@@ -323,7 +322,6 @@ A user who already holds a copy of the secret when they join, for example throug
 
 #### Scenario: A copy holder who already saves through another group joins a second shared group
 
-@e2e exclude Needs a group membership change on the test instance after the share; covered by PHPUnit GroupMemberWritesForEveryoneTest::testACopyHolderWhoAlreadySavesThroughAnotherGroupTellsTheOwner and ::testACopyHolderAddedToTwoSharedGroupsInOneSyncTellsTheOwnerForEach.
 
 - GIVEN groups G and H both have a full GroupShare for a secret owned by A, and X holds a copy and is in group H
 - WHEN user X joins group G
@@ -331,7 +329,6 @@ A user who already holds a copy of the secret when they join, for example throug
 
 #### Scenario: A team-folder writer or delegate who holds a copy joins a shared group
 
-@e2e exclude Needs a group membership change on the test instance after the share; covered by PHPUnit GroupMemberWritesForEveryoneTest::testATeamFolderWriterWithACopyWhoJoinsASharedGroupTellsTheOwnerNothing, ::testADelegateWithACopyWhoJoinsASharedGroupTellsTheOwnerNothing and ::testATeamFolderReaderWithACopyWhoJoinsASharedGroupTellsTheOwner.
 
 - GIVEN group G has a full GroupShare for a secret owned by A, and X holds a copy and is a delegate of A or holds a team-folder write grade on the secret
 - WHEN user X joins group G

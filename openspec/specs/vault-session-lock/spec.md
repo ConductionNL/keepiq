@@ -44,7 +44,6 @@ The system MUST let a user choose a timeout in personal settings, MUST persist i
 
 #### Scenario: The choice survives a reload
 
-@e2e exclude Needs a vault with a master password on the test instance to unlock after the reload; covered by vitest tests/store/session.timeout.spec.js 'loads the saved choice' and 'saves a choice through PUT', and PHPUnit SettingsServiceSessionTimeoutTest.
 
 - **GIVEN** a user who picked 30 minutes in personal settings
 - **WHEN** the user reloads the page and unlocks
