@@ -1,0 +1,3 @@
+{
+  "masterKeyOptions": "pbkdf:sha256:300000:64:SyntheticSaltForKeepiqTests2026x"
+}
