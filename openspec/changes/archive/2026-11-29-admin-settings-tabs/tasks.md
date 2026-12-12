@@ -1,0 +1,6 @@
+# Tasks: admin-settings-tabs
+
+- [x] 1.1 `src/views/settings/AdminRoot.vue`: one `CnAdminSettingsShell` (`look="board"`, `tabs`, `tabsVariant="underline"`, `lazyTabs`, `tabInFragment`), a tab per held area, version card only with General; `src/views/settings/adminAreas.js` `heldAreas`, `mountAdminPage`, `adminTabs`; `src/settings.js` mounts the page once; nextcloud-vue `^2.259.0`
+- [x] 1.2 A section link opens its area's tab and scrolls to the section (`SECTION_AREAS`, `sectionFromAddress`, `scrollToPendingSection`)
+- [x] 1.3 Tests: `tests/views/AdminRoot.spec.js` (shell props, a tab per held area, first area on the first tab, no version card without General, no strip for one area, a section link), `tests/views/AdminAreaSettings.spec.js` (held areas, one mount, tab list, section links), `tests/bootstrap/settings.spec.js` (one app with the held areas)
+- [x] 1.4 e2e `tests/e2e/workflows/admin-settings-tabs.spec.ts` (`#policies` opens Policies, a click writes `#audit`, `#section-siem` lands on Audit), and the admin e2e specs that open a section on another tab now open its fragment (vault-policies, audit-trail, siem-connectors, member-overview-offboarding, spec-coverage admin-settings): written, runs in nightly

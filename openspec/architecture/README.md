@@ -18,6 +18,7 @@ ADRs are created and refined during `/opsx:app-explore` sessions.
 | [ADR-004](adr-004-secrets-in-app-local-encrypted-tables.md) | Secrets in app-local encrypted tables, not OpenRegister | accepted |
 | [ADR-005](adr-005-admin-suite-force-revocation-and-compromise-signalling.md) | Administrator suite force-revocation and compromise signalling | accepted |
 | [ADR-006](adr-006-keepiq-is-independently-usable.md) | Keepiq is independently usable and runs its own app shell | accepted |
+| [ADR-007](adr-007-local-tables-for-the-vault.md) | Local tables for the vault, an exception to the OpenRegister data rule | proposed |
 
 ## Naming Convention
 

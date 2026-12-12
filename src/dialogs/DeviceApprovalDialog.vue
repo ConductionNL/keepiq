@@ -11,7 +11,7 @@
   @spec openspec/specs/new-device-approval/spec.md#requirement-approval-seals-the-unlock-key-and-needs-proof-of-the-master-password
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="current"
 		:name="t('keepiq', 'Approve a new device')"
 		:open="true"
@@ -81,12 +81,13 @@
 				{{ t('keepiq', 'Approve') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 import { useDeviceApprovalStore } from '../store/modules/deviceApproval.js'
 
 /** How often an unlocked vault looks for new requests, in milliseconds. */
@@ -94,7 +95,7 @@ export const PENDING_POLL_MS = 30000
 
 export default {
 	name: 'DeviceApprovalDialog',
-	components: { NcButton, NcDialog, NcNoteCard, NcPasswordField },
+	components: { NcButton, CnDialog, NcNoteCard, NcPasswordField },
 	props: {
 		/** Whether the vault is unlocked, so requests can be approved. */
 		active: {

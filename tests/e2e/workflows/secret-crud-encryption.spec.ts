@@ -375,6 +375,10 @@ test.describe('Workflow: secret CRUD + encryption — secrets/spec.md', () => {
 		// @e2e secrets-write-ui::edit-a-secrets-value
 		//   the Edit dialog changes the value, saves, and re-revealing returns
 		//   the NEW value.
+		// @e2e secrets::create-with-required-fields
+		// @e2e secrets::create-in-a-folder
+		// @e2e secrets::read-own-secret
+		// @e2e secrets::owner-updates-a-secret
 		const NAME = `__e2e_rt_${Date.now()}`
 		const VALUE = 'S3cr3t-roundtrip-Æ-✓-1234567890'
 		const NEW_VALUE = 'edited-value-Ø-9876543210'

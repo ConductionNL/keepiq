@@ -71,7 +71,8 @@ test.describe('audit trail', () => {
 		// ADR-074 rule 4: `networkidle` cannot settle on Nextcloud, and the
 		// readiness signal this test needs is the audit section below, not a
 		// quiet network.
-		await page.goto('/index.php/settings/admin/keepiq', {
+		// The audit trail sits on the Audit tab (admin-settings-tabs): the fragment opens it.
+		await page.goto('/index.php/settings/admin/keepiq#audit', {
 			waitUntil: 'domcontentloaded',
 		})
 

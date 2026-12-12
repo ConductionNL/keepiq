@@ -15,7 +15,7 @@
   @spec openspec/specs/gdpr-compliance/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Delete my Keepiq data')"
 		:open="open"
 		size="normal"
@@ -90,20 +90,19 @@
 				{{ t('keepiq', 'Delete everything') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcPasswordField,
 	NcTextField,
 } from '@nextcloud/vue'
-import { verifyMasterPassword } from '../crypto/reauth.js'
-import { useExportStore } from '../store/modules/export.js'
-import { useSessionStore } from '../store/modules/session.js'
+import exportStoreDialog from '../mixins/exportStoreDialog.js'
+import masterPasswordCheck from '../mixins/masterPasswordCheck.js'
 
 /** The exact phrase the user must type (mirrors GdprController). */
 const CONFIRMATION_PHRASE = 'DELETE MY KEEPIQ DATA'
@@ -111,12 +110,14 @@ const CONFIRMATION_PHRASE = 'DELETE MY KEEPIQ DATA'
 export default {
 	name: 'AccountDeletionDialog',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcTextField,
 		NcPasswordField,
 	},
+
+	mixins: [exportStoreDialog, masterPasswordCheck],
 
 	props: {
 		open: {
@@ -126,19 +127,6 @@ export default {
 	},
 
 	emits: ['update:open', 'export-first'],
-	/**
-	 * Provide the export + session Pinia stores to the component.
-	 *
-	 * @return {object}
-	 * @spec openspec/specs/gdpr-compliance/spec.md
-	 */
-	setup() {
-		return {
-			exportStore: useExportStore(),
-			sessionStore: useSessionStore(),
-		}
-	},
-
 	data() {
 		return {
 			masterPassword: '',
@@ -149,16 +137,6 @@ export default {
 	},
 
 	computed: {
-		/**
-		 * Whether a deletion is in flight (from the store).
-		 *
-		 * @return {boolean}
-		 * @spec openspec/specs/gdpr-compliance/spec.md
-		 */
-		loading() {
-			return this.exportStore.loading
-		},
-
 		/**
 		 * The confirmation-field label including the exact required phrase.
 		 *
@@ -196,12 +174,7 @@ export default {
 		 */
 		async onDelete() {
 			this.error = null
-			const ok = await verifyMasterPassword(
-				this.sessionStore.encryptedPrivateKey,
-				this.masterPassword,
-			)
-			if (!ok) {
-				this.error = this.t('keepiq', 'Incorrect master password')
+			if (!(await this.masterPasswordVerified())) {
 				return
 			}
 			try {
@@ -230,20 +203,6 @@ export default {
 			this.confirmation = ''
 			this.report = null
 			this.error = null
-		},
-
-		/**
-		 * Handle open-state changes, clearing state on close.
-		 *
-		 * @param {boolean} value The new open state.
-		 * @return {void}
-		 * @spec openspec/specs/gdpr-compliance/spec.md
-		 */
-		onUpdateOpen(value) {
-			if (!value) {
-				this.reset()
-			}
-			this.$emit('update:open', value)
 		},
 	},
 }

@@ -27,7 +27,9 @@ use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\SecretRequestService;
@@ -35,6 +37,8 @@ use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretSharingRevoker;
 use OCA\Keepiq\Service\SecretTrashService;
 use OCA\Keepiq\Service\ShareService;
+use OCA\Keepiq\Service\ShareSaveRequiredGuard;
+use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -138,7 +142,7 @@ class SecretTrashServiceTest extends TestCase {
 		$secret = $this->secret(archivedAt: new DateTime());
 		$this->linkShares->expects($this->once())->method('deleteBySecretId')->with('s-1');
 		$this->requests->expects($this->once())->method('deleteAllForSecret')->with('s-1');
-		$this->shares->expects($this->once())->method('deleteAllForSecret')->with('s-1');
+		$this->shares->expects($this->once())->method('revokeAllForSecret')->with('s-1');
 		$this->groupShares->expects($this->once())->method('deleteBySecret')->with('s-1');
 		$this->delegations->expects($this->once())->method('deleteBySecret')->with('s-1');
 		$this->secretService->expects($this->never())->method('delete');
@@ -150,6 +154,30 @@ class SecretTrashServiceTest extends TestCase {
 		$this->assertNull($secret->getArchivedAt(), 'a trashed item is never also archived');
 		$this->assertSame(AuditEventTypes::SECRET_TRASHED, $this->recorded[0]->getEventType());
 	}//end testTrashRevokesSharingAndKeepsTheSecret()
+
+	/**
+	 * A trash refused because a share of the secret waits for the share
+	 * quarantine scan changes nothing: no link share, request, group share or
+	 * delegation goes, and the secret stays out of the trash.
+	 *
+	 * @return void
+	 */
+	public function testATrashTheShareScanRefusesChangesNothing(): void {
+		$secret = $this->secret();
+		$this->shares->method('revokeAllForSecret')->willThrowException(new ShareScanPendingException('waits for the share quarantine scan'));
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$this->requests->expects($this->never())->method('deleteAllForSecret');
+		$this->groupShares->expects($this->never())->method('deleteBySecret');
+		$this->delegations->expects($this->never())->method('deleteBySecret');
+		$this->mapper->expects($this->never())->method('update');
+
+		try {
+			$this->service->trash('s-1', 'alice');
+			$this->fail('the trash went through');
+		} catch (ShareScanPendingException) {
+			$this->assertNull($secret->getTrashedAt());
+		}
+	}//end testATrashTheShareScanRefusesChangesNothing()
 
 	/**
 	 * Another user's secret is refused before anything is revoked.
@@ -245,10 +273,10 @@ class SecretTrashServiceTest extends TestCase {
 	 */
 	public function testEventTypesAreWhitelisted(): void {
 		foreach (['secret.trashed', 'secret.restored', 'secret.purged', 'secret.archived', 'secret.unarchived'] as $type) {
-			$this->assertTrue(AuditEventTypes::isKnown($type), $type);
+			$this->assertTrue(AuditMetadataPolicy::isKnown($type), $type);
 		}
 
-		$this->assertSame(['reason'], AuditEventTypes::WHITELIST[AuditEventTypes::SECRET_PURGED]);
+		$this->assertSame(['reason'], AuditMetadataPolicy::WHITELIST[AuditEventTypes::SECRET_PURGED]);
 	}//end testEventTypesAreWhitelisted()
 
 	/**
@@ -269,6 +297,9 @@ class SecretTrashServiceTest extends TestCase {
 			migrationService: $this->createMock(\OCA\Keepiq\Service\MigrationService::class),
 			linkShareService: $this->linkShares,
 			logger: $this->createMock(LoggerInterface::class),
+			db: $this->createMock(\OCP\IDBConnection::class),
+			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
 
 		return new SecretTrashService(
@@ -337,4 +368,55 @@ class SecretTrashServiceTest extends TestCase {
 
 		$this->assertNotNull($secret->getTrashedAt());
 	}//end testTrashWithAMatchingBaseTrashes()
+	/**
+	 * Trashing a secret already in the trash changes nothing and records nothing.
+	 *
+	 * @return void
+	 */
+	public function testTrashingATrashedSecretChangesNothing(): void {
+		$when = new DateTime('2026-01-01');
+		$secret = $this->secret(trashedAt: $when);
+		$this->shares->expects($this->never())->method('revokeAllForSecret');
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->assertSame($secret, $this->service->trash('s-1', 'alice'));
+		$this->assertSame($when, $secret->getTrashedAt());
+		$this->assertSame([], $this->recorded);
+	}//end testTrashingATrashedSecretChangesNothing()
+
+	/**
+	 * An audit entry that cannot be recorded is logged; the trash still goes through.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAuditEntryIsLoggedAndTheTrashStands(): void {
+		$secret = $this->secret();
+		$audit = $this->createMock(AuditService::class);
+		$failure = new \RuntimeException('audit table locked');
+		$audit->method('record')->willThrowException($failure);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Keepiq: audit entry could not be recorded: audit table locked',
+			['exception' => $failure]
+		);
+		$this->mapper->expects($this->once())->method('update')->with($secret);
+		$service = new SecretTrashService(
+			mapper: $this->mapper,
+			secretService: $this->secretService,
+			sharingRevoker: new SecretSharingRevoker(
+				linkShareService: $this->linkShares,
+				secretRequestService: $this->requests,
+				shareService: $this->shares,
+				groupShareMapper: $this->groupShares,
+				delegationMapper: $this->delegations,
+			),
+			auditService: $audit,
+			logger: $logger,
+		);
+
+		$service->trash('s-1', 'alice');
+
+		$this->assertNotNull($secret->getTrashedAt());
+	}//end testAFailedAuditEntryIsLoggedAndTheTrashStands()
 }//end class
