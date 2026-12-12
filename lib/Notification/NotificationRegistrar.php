@@ -43,5 +43,6 @@ final class NotificationRegistrar {
 		// The notifier responsible for rendering sharing, secret-request and
 		// application-management notification subjects.
 		$context->registerNotifierService(KeepiqNotifier::class);
+		$context->registerNotifierService(HandoverNotifier::class);
 	}//end register()
 }//end class
