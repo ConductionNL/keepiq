@@ -8,11 +8,11 @@ name: Kubernetes operator
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["integrations/kubernetes/**", "sdk/go/**", "sdk/testdata/**", "cli/**", ".github/workflows/integrations-kubernetes.yml"]
     tags: ["k8s-v*"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["integrations/kubernetes/**", "sdk/go/**", "sdk/testdata/**", "cli/**", ".github/workflows/integrations-kubernetes.yml"]
   workflow_dispatch:
 

@@ -16,7 +16,7 @@ name: Mobile e2e
 
 on:
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - "browser-extension/capture/compose.yaml"

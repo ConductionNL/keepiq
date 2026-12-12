@@ -8,11 +8,11 @@ name: Rotation and sync runner
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["integrations/runner/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations-runner.yml"]
     tags: ["runner-v*"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["integrations/runner/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations-runner.yml"]
   workflow_dispatch:
 

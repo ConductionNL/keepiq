@@ -20,11 +20,11 @@ name: Extension release
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     tags: ["extension-v*"]
     paths: ["browser-extension/**", "src/crypto/**", "src/totp/**", "src/policy/**", "src/health/**", ".github/workflows/extension-release.yml"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["browser-extension/**", "src/crypto/**", "src/totp/**", "src/policy/**", "src/health/**", ".github/workflows/extension-release.yml"]
   schedule:
     # Daily check for Firefox Add-ons approvals of released versions.
