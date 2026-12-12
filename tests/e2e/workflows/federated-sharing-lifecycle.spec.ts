@@ -28,18 +28,20 @@
  * Serial: the partner pair, Alice and Bob are set up once; every scenario
  * makes its own secret, so one failing does not take the others with it.
  */
-import type { BrowserContext, Page } from '@playwright/test'
+import type { Side } from './_federation.ts'
 
 import { expect, test } from '@playwright/test'
 import {
 	addPartner,
 	ADMIN,
+	closeBulkDialog,
 	cloudIdOf,
+	DECLINED,
+	deleteFromDetail,
 	HERE,
 	incomingRow,
 	login,
 	openDetail,
-	openEdit,
 	openList,
 	openPartners,
 	openShareDialog,
@@ -49,9 +51,14 @@ import {
 	partnerShareRow,
 	removeAllPartners,
 	rowsNamed,
+	runOnTrashed,
 	saveEdit,
+	setOutbound,
+	sharedAndAccepted as shareAndAccept,
 	shareWithPartnerUser,
 	storeLogin,
+	SUSPENDED,
+	typeNewPassword,
 } from './_federation.ts'
 import { readSecretValue } from './_vault-actions.ts'
 import {
@@ -62,89 +69,6 @@ import {
 	newVaultUser,
 	setUpVault,
 } from './_vault-users.ts'
-import { gotoVaultRoute } from './_workflow-helpers.ts'
-
-type Side = { context: BrowserContext; page: Page }
-
-const DECLINED = /Declined: they removed their copy/
-const SUSPENDED = /Stopped: their organisation could not be reached/
-
-/** Change the password of an owner's secret through the edit dialog. */
-async function typeNewPassword(
-	page: Page,
-	id: string,
-	value: string,
-): Promise<void> {
-	await openEdit(page, id)
-	await page
-		.locator('.secret-form input[type="password"]')
-		.first()
-		.fill(value, { force: true })
-}
-
-/** Delete a secret from its detail sidebar (it goes to the trash). */
-async function deleteFromDetail(page: Page, id: string): Promise<void> {
-	await openDetail(page, id)
-	await page.getByTestId('secret-detail-more').locator('button').first().click()
-	await page.getByTestId('secret-detail-delete').locator('button').click()
-	const dialog = page.getByTestId('secret-delete-dialog')
-	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	await dialog.getByTestId('secret-delete-confirm').click()
-	await expect(dialog).toHaveCount(0, { timeout: 30_000 })
-}
-
-/**
- * Run Restore or Delete for good on one row of the trash, through the
- * selection strip and its confirmation dialog. Leaves the dialog open on its
- * result so the caller can read what it says.
- */
-async function runOnTrashed(
-	page: Page,
-	name: string,
-	action: 'restore' | 'purge',
-): Promise<void> {
-	await gotoVaultRoute(page, 'password-health')
-	await gotoVaultRoute(page, 'trash')
-	const row = page.locator('.secret-list-item').filter({ hasText: name }).first()
-	await expect(row).toBeVisible({ timeout: 30_000 })
-	const box = page.getByRole('checkbox', { name: `Select ${name}`, exact: true })
-	await box.evaluate((el: HTMLInputElement) => el.click())
-	await expect(box).toBeChecked()
-	await page.getByTestId(`bulk-open-${action}`).click()
-	const dialog = page.getByTestId('bulk-state-dialog')
-	await expect(dialog).toBeVisible({ timeout: 15_000 })
-	await dialog.getByTestId('bulk-state-run').click()
-	await expect(dialog.getByTestId('bulk-state-run')).toHaveCount(0, {
-		timeout: 60_000,
-	})
-}
-
-/** Close the bulk dialog left open by runOnTrashed. */
-async function closeBulkDialog(page: Page): Promise<void> {
-	await page.getByTestId('bulk-state-close').click()
-	await expect(page.getByTestId('bulk-state-dialog')).toHaveCount(0, {
-		timeout: 15_000,
-	})
-}
-
-/** Turn a partner's outbound switch on the open admin page on or off. */
-async function setOutbound(page: Page, base: string, on: boolean): Promise<void> {
-	await openPartners(page)
-	const box = partnerRow(page, base).locator('input[type="checkbox"]').nth(0)
-	if ((await box.isChecked()) !== on) {
-		const saved = page.waitForResponse(
-			(r) =>
-				r.url().includes('/federation/partners/')
-				&& r.request().method() !== 'GET',
-		)
-		await box.evaluate((el: HTMLInputElement) => el.click())
-		expect((await saved).status()).toBeLessThan(300)
-	}
-	await openPartners(page)
-	await expect(
-		partnerRow(page, base).locator('input[type="checkbox"]').nth(0),
-	).toBeChecked({ checked: on })
-}
 
 test.describe.configure({ mode: 'serial' })
 
@@ -165,33 +89,14 @@ test.describe('the life of a federated share', () => {
 	let bobCloudId = ''
 
 	/** Alice stores a login and shares it with Bob; Bob accepts. Returns both ids. */
-	async function sharedAndAccepted(
-		name: string,
-		value: string,
-	): Promise<{ sourceId: string; copyId: string }> {
-		const sourceId = await storeLogin(aliceSide.page, name, value)
-		await shareWithPartnerUser(
-			aliceSide.page,
-			name,
-			bobCloudId,
-			alice.masterPassword,
-		)
-		const row = await incomingRow(bobSide.page, name)
-		await row.getByTestId('incoming-share-accept').click()
-		await expect(row.getByTestId('incoming-share-open')).toBeVisible({
-			timeout: 60_000,
-		})
-		await expect
-			.poll(async () => (await rowsNamed(bobSide.page, name)).length, {
-				timeout: 30_000,
-			})
-			.toBe(1)
-		const copyId = (await rowsNamed(bobSide.page, name))[0].id
-		expect(await readSecretValue(bobSide.page, copyId)).toBe(value)
-		return { sourceId, copyId }
+	function sharedAndAccepted(name: string, value: string) {
+		return shareAndAccept(aliceSide, bobSide, alice, bobCloudId, name, value)
 	}
 
 	test.beforeAll(async ({ browser }) => {
+		// Two instances, two partner records and two or three vaults: a cold
+		// pair needs more than one test's time for this.
+		test.setTimeout(480_000)
 		const apiHere = await adminApi(HERE)
 		const apiThere = await adminApi(PARTNER)
 		await createUsers(apiHere, [alice])
