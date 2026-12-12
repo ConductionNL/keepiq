@@ -26,6 +26,7 @@ test.describe('key generator', () => {
 	}) => {
 		// @e2e key-generator::generate-in-the-browser
 		// @e2e passphrase-generator::a-vault-user-generates-a-passphrase-for-a-new-secret
+		// @e2e key-generator::generate-from-the-secret-creation-ui
 		const serverGeneration: string[] = []
 		page.on('request', (request) => {
 			if (request.url().includes('/api/v1/generate-key')) {
