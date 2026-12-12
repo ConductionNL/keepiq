@@ -182,7 +182,7 @@ test.describe('secret item actions', () => {
 	})
 
 	test('an image attachment previews without a download', async () => {
-		// @e2e secret-item-actions::preview-an-attachment-in-the-browser
+		// @e2e secret-item-actions::a-vault-user-previews-a-scanned-recovery-sheet
 		const downloads: string[] = []
 		page.on('download', (download) =>
 			downloads.push(download.suggestedFilename()),
