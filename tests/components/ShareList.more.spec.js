@@ -25,10 +25,10 @@ describe('ShareList secret switch', () => {
 		get = vi.spyOn(axios, 'get').mockImplementation(async (url) => ({
 			data: url.includes('sec-2')
 				? [
-						{ id: 's2', target_user_id: 'bob', group_share_id: 'g1' },
-						{ id: 's3', target_user_id: 'carol' },
+						{ id: 's2', targetUserId: 'bob', groupShareId: 'g1' },
+						{ id: 's3', targetUserId: 'carol' },
 					]
-				: [{ id: 's1', target_user_id: 'alice' }],
+				: [{ id: 's1', targetUserId: 'alice' }],
 		}))
 	})
 

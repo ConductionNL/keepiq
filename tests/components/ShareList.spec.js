@@ -31,8 +31,8 @@ describe('ShareList', () => {
 	it('renders one row per share', async () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({
 			data: [
-				{ id: 's1', target_user_id: 'alice' },
-				{ id: 's2', target_user_id: 'bob', group_share_id: 'g1' },
+				{ id: 's1', targetUserId: 'alice' },
+				{ id: 's2', targetUserId: 'bob', groupShareId: 'g1' },
 			],
 		})
 		const wrapper = mount(ShareList, {
@@ -45,7 +45,7 @@ describe('ShareList', () => {
 
 	it('hides the revoke button when canRevoke is false', async () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({
-			data: [{ id: 's1', target_user_id: 'alice' }],
+			data: [{ id: 's1', targetUserId: 'alice' }],
 		})
 		const wrapper = mount(ShareList, {
 			propsData: { secretId: 'sec-1', canRevoke: false },
@@ -56,7 +56,7 @@ describe('ShareList', () => {
 
 	it('dispatches the revoke action when the revoke button is clicked', async () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({
-			data: [{ id: 's1', target_user_id: 'alice' }],
+			data: [{ id: 's1', targetUserId: 'alice' }],
 		})
 		const del = vi.spyOn(axios, 'delete').mockResolvedValue({ data: {} })
 		const wrapper = mount(ShareList, {
