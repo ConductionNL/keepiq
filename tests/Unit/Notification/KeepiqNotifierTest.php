@@ -591,6 +591,30 @@ class KeepiqNotifierTest extends TestCase {
 	}//end testShareRequestResultApproved()
 
 	/**
+	 * share_request_result: the service sends camelCase keys
+	 * (ShareRequestService::notifyRequester), and the requester still reads
+	 * the secret's name rather than "a secret".
+	 *
+	 * @return void
+	 */
+	public function testShareRequestResultReadsTheServicesCamelCaseName(): void {
+		$recorded = $this->prepareSubject(
+			subject: 'share_request_result',
+			params: [
+				'sourceSecretId' => 'src-1',
+				'secretName' => 'SSH key',
+				'targetUserId' => 'carol',
+				'result' => 'approved',
+			]
+		);
+
+		$this->assertSame(
+			expected: 'Your share request for "SSH key" was approved.',
+			actual: $recorded['parsedMessage']
+		);
+	}//end testShareRequestResultReadsTheServicesCamelCaseName()
+
+	/**
 	 * share_request_result: an explicit denial reads as denied.
 	 *
 	 * @return void
