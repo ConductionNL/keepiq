@@ -62,7 +62,7 @@ class PreferencesController extends Controller {
 	 *
 	 * @var int
 	 */
-	private const MAX_KEY_LENGTH = 64;
+	private const MAX_KEY_LENGTH = 59;
 
 	/**
 	 * Constructor for PreferencesController.
@@ -146,7 +146,7 @@ class PreferencesController extends Controller {
 	}//end setPreference()
 
 	/**
-	 * Lower-case the key, keep only `[a-z0-9-]` and cut it to 64 characters.
+	 * Lower-case the key, keep only `[a-z0-9-]` and cut it to 59 characters (64 with `pref_`, Nextcloud's key limit).
 	 *
 	 * The same rule the AppHost controller applied, so
 	 * `walkthrough_completed_version` keeps mapping to the stored key
