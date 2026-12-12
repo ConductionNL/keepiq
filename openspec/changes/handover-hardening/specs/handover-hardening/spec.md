@@ -2,7 +2,7 @@
 
 ### Requirement: Handovers stay off until the release gate has evidence (REQ-HHD-001)
 
-The system MUST keep the admin setting `client_handover_enabled` off by default, MUST refuse to turn it on while any gate item of design D2 has no recorded evidence, and MUST stop every reveal at once when it is turned off, leaving pending items sealed until they expire. Board: conduction/CnKqHandover ("Overdragen via het portaal").
+The system MUST keep the admin setting `client_handover_enabled` off by default, MUST refuse to turn it on while any gate item of design D2 has no recorded evidence or Ruben's acceptance of the gate is not recorded, and MUST stop every reveal at once when it is turned off, leaving pending items sealed until they expire. Board: conduction/CnKqHandover ("Overdragen via het portaal").
 
 #### Scenario: The switch refuses without evidence (conduction/CnKqHandover)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
@@ -74,7 +74,7 @@ The system MUST compare every handover item's recorded state changes with its au
 
 ### Requirement: Handover data is kept no longer than stated (REQ-HHD-007)
 
-The system MUST delete sealed material at reveal, revoke or expiry, MUST purge handover and item rows after the audit retention window, MUST anonymise recipient and revealer names when their portal account is deleted, and the gate MUST hold a written statement of the backup retention on each platform that runs handovers. Board: conduction/PtCredentialDone ("De sleutel staat niet meer in het portaal").
+The system MUST delete sealed material at reveal, revoke or expiry, MUST purge handover and item rows after the audit retention window, MUST anonymise recipient and revealer names when their portal account is deleted, and the gate MUST hold a written statement per platform that runs handovers of its backup retention and of the fact that pending items stay readable in backups for that retention. Board: conduction/PtCredentialDone ("De sleutel staat niet meer in het portaal").
 
 #### Scenario: A year-old handover is purged (conduction/CnKqHandovers)
 @e2e exclude spec first: needs time to pass; covered in HandoverRetentionJobTest
@@ -94,7 +94,7 @@ The project MUST keep a test that performs a handover and a reveal through porta
 
 ### Requirement: The sealing and release code is reviewed from outside (REQ-HHD-009)
 
-The project MUST have the sealing, wrapping, release and assertion verification code reviewed by an external reviewer and the reveal path penetration tested before the gate passes, and MUST record each finding as fixed or as accepted by Ruben with a reason. Board: conduction/CnKqHandover.
+The project MUST have the sealing, wrapping, release and assertion verification code reviewed and the reveal path penetration tested by an external party before the gate passes, and MUST record each finding as fixed or as accepted by Ruben with a reason. Board: conduction/CnKqHandover.
 
 #### Scenario: An open finding blocks the gate (conduction/CnKqHandover)
 @e2e exclude spec first: a process gate; checked at gate time

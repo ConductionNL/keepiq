@@ -44,15 +44,15 @@ This is not end to end encryption. Said plainly:
 
 ### Alternatives considered
 
-- **A. Device key for the recipient (true E2E).** On first sign-in the portal makes a non-extractable RSA-OAEP or ECDH key in the browser (IndexedDB) and registers its public key; staff seal to every recipient's public key. Protects against passive server compromise. Rejected for now: the key is bound to one browser on one device, so Fatima on her laptop and Joris on his phone each need an enrolled device before a handover can be sent; clearing site data loses every pending item; the boards promise "log in, read, show" without setup. It also does not help against an active server. Kept as a later upgrade (Ruben decision Q2).
+- **A. Device key for the recipient (true E2E). The planned upgrade path.** On first sign-in the portal makes a non-extractable RSA-OAEP or ECDH key in the browser (IndexedDB) and registers its public key; staff seal to every recipient's public key. Protects against passive server compromise. Rejected for now: the key is bound to one browser on one device, so Fatima on her laptop and Joris on his phone each need an enrolled device before a handover can be sent; clearing site data loses every pending item; the boards promise "log in, read, show" without setup. It also does not help against an active server. Ruben decided (12 Dec 2026) to plan it as a later change: recipients enrol a device key, staff seal to every enrolled recipient's public key, and this release stays only as the fallback for recipients without one (ADR-008, Planned upgrade path).
 - **B. Argon2id with a one-time code over a second channel.** Needs SMS or another channel the boards do not have; a code by mail brings the secret's key back into mail.
 - **C. Key fragment in the mail link.** The mail would carry half the key. Breaks "the mail only says something is waiting" and "whoever opens first", and makes mailbox plus server enough to read it.
 - **D. `ICredentialsManager`.** It stores per Nextcloud user credentials encrypted with `ICrypto`. Recipients are portal accounts, not Nextcloud users, and keepiq owns its tables (ADR-001). We use the same primitive, `ICrypto`, directly.
 - **E. Reuse link shares.** A link share needs a password beside the link and is anonymous. The boards want the reveal behind the client's own login.
 
-### Why this is acceptable
+### Accepted (Ruben, 12 Dec 2026)
 
-Ruben's rule is to build on Nextcloud security primitives and never a parallel mechanism: `ICrypto` for the key, the portal's own authenticated session (portaliq) for who may reveal, `IThrottler` for rate limits, `IEventDispatcher` for audit. The exception to ADR-003 is narrow: one payload, chosen fields only, one reveal, at most 30 days, server-held only while pending. ADR-003 gets an amendment that names it (task 0.1).
+Ruben's rule is to build on Nextcloud security primitives and never a parallel mechanism: `ICrypto` for the key, the portal's own authenticated session (portaliq) for who may reveal, `IThrottler` for rate limits, `IEventDispatcher` for audit. The exception to ADR-003 is narrow: one payload, chosen fields only, one reveal, at most 30 days, server-held only while pending. [ADR-008](../../architecture/adr-008-server-mediated-handover-release.md) records the decision and amends ADR-003 with this one exception (task 0.1, done in this change's PR).
 
 ## D2. Data model
 
@@ -63,11 +63,10 @@ All in keepiq's own tables (ADR-001). Nothing in OpenRegister.
 | Field | Type | Encrypted | Notes |
 | --- | --- | --- | --- |
 | `id` | UUID | No | |
-| `client_organisation_id` | string | No | from the client directory |
+| `client_organisation_id` | string | No | the pipelinq `client` uuid (client-organisation-scope D7) |
 | `client_organisation_name` | string | No | name at handover time, for the log |
-| `environment_ref` | string | No | null when typed by staff |
-| `environment_label` | string | No | |
-| `environment_verified` | bool | No | false when typed |
+| `environment_ref` | string | No | the stackiq installation reference; required |
+| `environment_label` | string | No | label as stackiq answered it |
 | `recipients` | JSON | No | list of `{subjectRef, name}` |
 | `note` | text | No | shown to the client before reveal; never a secret (hardening scans it) |
 | `expires_at` | datetime | No | 24 h, 7 d or 30 d after create |
@@ -86,7 +85,7 @@ All in keepiq's own tables (ADR-001). Nothing in OpenRegister.
 | `secret_id` | FK | No | the vault item, for staff only; never sent to the portal |
 | `secret_version` | int | No | the version sealed |
 | `label` | string | No | client-facing name, defaults to the secret's name, staff may edit |
-| `type` | enum | No | `api_key`, `client_secret`, `password`, `login`, `other` |
+| `type` | enum | No | `api_key`, `client_secret`, `password`, `login` (V1; nothing else) |
 | `field_labels` | JSON | No | the labels of the sealed fields, in order, no values |
 | `ciphertext` | blob | Yes (AES-256-GCM) | null after reveal, revoke or expiry |
 | `nonce` | binary | No | |
@@ -104,7 +103,7 @@ keepiq serves these under `/apps/keepiq/api/portal/`, each `#[PublicPage]` and `
 1. the `clientOrganisation` claim must be present (client-organisation-scope D2);
 2. the subject must be an administrator of that client now (REQ-COS-004);
 3. the item must belong to a handover of that client and name the subject as recipient;
-4. the assertion's `trust` must meet the admin setting `handover_min_trust` (default `substantial`).
+4. the assertion's `trust` must be `substantial` or higher (a second step at sign-in). The admin setting `handover_min_trust` can raise this to `high`, never lower it.
 
 Any failure answers 404 with the same body, so a guess cannot tell a missing item from a foreign one. Every endpoint is throttled with `IThrottler` per subject and IP.
 
@@ -128,14 +127,15 @@ Revoke is possible while the item is `sent`; afterwards only rotation helps. Res
 
 ## Risks
 
-- **The exception to always end to end.** Mitigated by D1's limits and by `handover-hardening`. Ruben decides (Q1).
+- **The exception to always end to end.** Accepted by Ruben (ADR-008), bounded by D1's limits and by `handover-hardening`.
 - **portaliq relays the plaintext answer.** portaliq must not log, cache or store that body. The contract marks the action as sensitive.
 - **A lost answer after commit.** The item counts as shown. The client asks for a new one; staff see that it was shown and resend.
 - **Clock skew** between portaliq and keepiq. Same instance, same clock.
 
-## Open questions (for Ruben)
+## Decisions (Ruben, 12 Dec 2026)
 
-- Q1. Accept a server-mediated release (D1) as a named exception to ADR-003?
-- Q2. Plan the device-key upgrade (alternative A) now, or only when a client asks for it?
-- Q3. Minimum portal trust for a reveal: `substantial` (password plus second step, if portaliq maps it so; portaliq COU Q5) or `low`?
-- Q4. Which secret types may be handed over in V1? Proposed: API key, client secret, password, login. Not: private keys, recovery codes, the environment's admin account.
+- D1's server-mediated one-time release is accepted as a named exception to ADR-003 (ADR-008).
+- True end to end to the recipient's device (alternative A) is the planned upgrade path, as a later change.
+- Reveal, confirm and rotation request need portal trust `substantial` (a second step). portaliq must map a password plus second-step sign-in to `substantial` (portaliq COU Q5); until it does, no client can reveal.
+- V1 item types: API key, client secret, password, login. Never private keys, recovery codes or an environment's admin account.
+- Backups keep pending items for their normal retention; this is documented, not prevented (handover-hardening D4).

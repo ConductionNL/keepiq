@@ -74,7 +74,7 @@ The system MUST return an item's fields exactly once, to the first recipient who
 
 ### Requirement: The portal endpoints accept only a verified, organisation-scoped recipient (REQ-PHO-005)
 
-The system MUST serve the portal endpoints only to a request carrying an `X-Portal-Subject` assertion that verifies (HS256 with portaliq's signing secret, issuer `portaliq`, use `assertion`, unexpired, lifetime at most 60 seconds), carries a `clientOrganisation` claim, names a subject who is an administrator of that client now and a recipient of the item, and meets the admin setting `handover_min_trust` (default `substantial`); every other request MUST get the same 404. A reveal MUST also take the assertion's `jti` once. Board: conduction/PtCredentialReveal ("Alleen contactpersonen met de rol beheer").
+The system MUST serve the portal endpoints only to a request carrying an `X-Portal-Subject` assertion that verifies (HS256 with portaliq's signing secret, issuer `portaliq`, use `assertion`, unexpired, lifetime at most 60 seconds), carries a `clientOrganisation` claim, names a subject who is an administrator of that client now and a recipient of the item, and carries trust `substantial` or higher for a reveal, confirm or rotation request (the admin setting `handover_min_trust` MAY raise this to `high` and MUST NOT lower it); every other request MUST get the same 404. A reveal MUST also take the assertion's `jti` once. Board: conduction/PtCredentialReveal ("Alleen contactpersonen met de rol beheer").
 
 #### Scenario: An assertion presented twice reveals nothing the second time (conduction/PtCredentialReveal)
 @e2e exclude spec first: a replay; covered in PortalAssertionVerifierTest
@@ -90,7 +90,7 @@ The system MUST serve the portal endpoints only to a request carrying an `X-Port
 
 #### Scenario: A password-only session cannot reveal (conduction/PtCredentialReveal)
 @e2e exclude spec first: depends on portaliq's trust mapping; covered in PortalHandoverControllerTest
-- **GIVEN** `handover_min_trust` is `substantial` and Fatima signed in at trust `low`
+- **GIVEN** Fatima signed in with a password only, at trust `low`
 - **WHEN** she presses Tonen
 - **THEN** keepiq answers 404 and the item stays `sent`
 
@@ -171,3 +171,19 @@ The system MUST show the staff note to the client before the reveal as plain tex
 - **GIVEN** the SMTP password is one of the items
 - **WHEN** Noor's note contains that password
 - **THEN** the form refuses to hand over until the note no longer contains it
+
+### Requirement: V1 hands over only API keys, client secrets, passwords and logins (REQ-PHO-012)
+
+The system MUST accept a handover item only of type `api_key`, `client_secret`, `password` or `login`, MUST refuse a private key, a recovery code or an environment's administrator account, and the handover form MUST offer no other type. Board: conduction/CnKqHandover ("Soort"), conduction/CnKqHandovers (API-sleutel, Client secret, Wachtwoord, Inlog).
+
+#### Scenario: A private key is refused (conduction/CnKqHandover)
+@e2e exclude spec first: an API-level refusal the form never sends; covered in HandoverServiceTest
+- **GIVEN** a create request with an item of type private key
+- **WHEN** keepiq validates it
+- **THEN** it is refused with 422 and nothing is written
+
+#### Scenario: The form offers the four types (conduction/CnKqHandover)
+@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+- **GIVEN** Noor adds a secret to a handover
+- **WHEN** she opens "Voeg een geheim toe"
+- **THEN** she can pick only secrets whose type is API-sleutel, Client secret, Wachtwoord or Inlog

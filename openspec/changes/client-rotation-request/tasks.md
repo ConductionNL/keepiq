@@ -1,6 +1,6 @@
 # Tasks: client rotation request
 
-Starts after `handover-receipt-and-status` is built and Q1 in design.md is answered.
+Starts after `handover-receipt-and-status` is built. Q1 in design.md (owner of the support agreement) is still open; without an answer requests have no deadline.
 
 ## 1. keepiq
 

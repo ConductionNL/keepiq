@@ -47,9 +47,13 @@ Reason `suspected_misuse` raises the risky-event alert (secret-audit-trail) for 
 
 ## D5. Who may request
 
-A current administrator of the client (client-organisation-scope) who is a recipient of the item, on an item in `shown` or `confirmed` whose handover allowed rotation, or in `shown` with reason `viewed_too_late` from the reveal page. One open request per item; a second one adds to the open one's log instead.
+A current administrator of the client (client-organisation-scope) who is a recipient of the item, at portal trust `substantial`, on an item in `shown` or `confirmed` whose handover allowed rotation, or with reason `viewed_too_late` on an item in `shown` (from the reveal page) or `expired` ("Vraag opnieuw aan"). For an expired item the old value was never seen, so steps 1 and 2 may be skipped: staff record that, and step 3 hands over the current version. One open request per item; a second one adds to the open one's log instead.
 
 ## Open questions (for Ruben)
 
 - Q1. Which app owns the support agreement and the maintenance windows that set the deadline (portaliq CSP Q1)?
-- Q2. Should an expired item's "Vraag opnieuw aan" be a rotation request with reason `viewed_too_late`, or stay a portal ticket as the board links it (conduction/PtCredentials links to PtTicket)?
+
+## Decisions (Ruben, 12 Dec 2026)
+
+- An expired item's "Vraag opnieuw aan" is a rotation request with reason `viewed_too_late` ("Te laat bekeken of verlopen"), not a portal ticket (D5). The board's link to PtTicket is to be pointed at PtCredentialRotate.
+- The gate is the client administrator role, at portal trust `substantial`.

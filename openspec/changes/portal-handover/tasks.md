@@ -1,10 +1,10 @@
 # Tasks: portal handover
 
-Nothing here starts before Ruben approved design D1 (Q1) and `client-organisation-scope` is built. `handover-hardening` must pass before real client secrets go in.
+Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client-organisation-scope` is built. `handover-hardening` must pass before real client secrets go in.
 
 ## 0. Before building
 
-- [ ] 0.1 Write the ADR-003 amendment (`openspec/architecture/adr-008-server-mediated-handover-release.md`): the one exception to always end to end, its limits (chosen fields, one reveal, at most 30 days, ICrypto-wrapped while pending, deleted on every end) and the trade-off of design D1.
+- [x] 0.1 Write the ADR-003 amendment (`openspec/architecture/adr-008-server-mediated-handover-release.md`): the one exception to always end to end, its limits (chosen fields, one reveal, at most 30 days, ICrypto-wrapped while pending, deleted on every end), the trade-off of design D1 and the planned device-key upgrade. ADR-003 and the ADR index link to it.
 - [ ] 0.2 Agree the contract in `portaliq-contract.md` with the portaliq lane; note any change in both repos.
 
 ## 1. Storage and sealing
@@ -15,7 +15,7 @@ Nothing here starts before Ruben approved design D1 (Q1) and `client-organisatio
 
 ## 2. Staff side
 
-- [ ] 2.1 `HandoverService::create` with recipient and permission checks from `client-organisation-scope`, fixed reveal count, expiry choices (REQ-PHO-001, 002). Verify: `HandoverServiceTest`.
+- [ ] 2.1 `HandoverService::create` with recipient and permission checks from `client-organisation-scope`, fixed reveal count, expiry choices, V1 item types only (REQ-PHO-001, 002, 012). Verify: `HandoverServiceTest`.
 - [ ] 2.2 Revoke, resend, remind with the 24-hour limit (REQ-PHO-007, 009). Verify: `HandoverServiceTest`.
 - [ ] 2.3 Handover form after conduction/CnKqHandover (CnDetailPage layout, NcSelect with `inputLabel`), entry from the vault item and from a Klanten menu entry. Verify: the Playwright test for REQ-PHO-001 replaces its `@e2e exclude` line.
 

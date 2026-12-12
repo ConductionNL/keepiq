@@ -25,10 +25,10 @@ The assertion's `organisation` is the operator on both portals. The client organ
 | Question | Event | Expected owner | Answer keepiq accepts |
 | --- | --- | --- | --- |
 | Which clients may this staff member hand over to | `ClientOrganisationsRequestedEvent` (staff uid) | pipelinq (clients) | list of `{id, name}` |
-| Which environments does this client have | `ClientEnvironmentsRequestedEvent` (client id) | open, see Q below | list of `{ref, label}` |
+| Which environments does this client have | `ClientEnvironmentsRequestedEvent` (client id) | stackiq (installations, fed by integriq from the Argo platform and AIO) | list of `{ref, label}` |
 | Which contacts of this client have which portal role | `ClientContactsRequestedEvent` (client id, optional subject refs) | portaliq (portal accounts, client administrator role) | list of `{subjectRef, name, role, isAdministrator, lastActive?}` |
 
-The environment owner is the same open question as portaliq `client-environment-status` Q1 (Argo platform, stackiq installations or a new register). Until it is answered the handover form accepts a free environment label typed by staff, flagged in the audit as unverified.
+Ruben decided (12 Dec 2026) that stackiq owns a client's environments, as installations that integriq feeds from the Argo platform and from AIO. stackiq has no installation schema yet: today its nearest record is `usage` (a consumer organisation using a module), and its consumer is a stackiq `organization`, not a pipelinq client. So stackiq needs an installation record (address, test address, consumer) that carries the pipelinq client id, or a stored link from its `organization` to that id; its listener answers by that id. Until stackiq answers, keepiq offers no environment and no handover can be created (fail closed). Staff cannot type an environment.
 
 ### D4. The role is checked twice
 
@@ -47,8 +47,22 @@ Handing over is widening the audience of a secret, so the rule of link sharing a
 - A listener in another app decides who can receive a secret. A bug there widens the audience. Mitigation: keepiq validates shape, re-checks at reveal, and every recipient set is in the audit with the names as they were.
 - Pipelinq client ids and portaliq organisation references must be the same identifier. To verify with both apps before building (task 0.2).
 
-## Open questions (for Ruben)
+### D7. One client identifier from pipelinq to the portal
 
-- Q1. Who owns a client's environments (same as portaliq CES Q1)?
-- Q2. Is the client administrator role the right gate, or does credentials need its own portal permission (for example a technical contact who is not an administrator)?
-- Q3. Do commonground.nu clients get their own pipelinq organisation, or do both portals share Conduction's client list (portaliq ledger question)?
+Both portals share Conduction's client list in pipelinq; there is no separate commonground.nu organisation (Ruben, 12 Dec 2026). The client organisation id keepiq stores, compares and answers is the OpenRegister uuid of the pipelinq `client` object.
+
+What exists today, checked on 12 Dec 2026: pipelinq's `contact` schema holds `client` (a reference to the `client` object). portaliq's `portalAccount` carries a server-managed `claims` map, and a declared scope claim is resolved from it (portal-contribution-contract). No portaliq spec yet links a portal account to a pipelinq contact or stamps a client claim.
+
+The mapping that is needed, and is the portaliq lane's to build:
+
+1. A client contact's portal account is linked to its pipelinq `contact` (the open COU Q4 link).
+2. portaliq stamps `claims.clientOrganisation` on that account, server-side, with the `client` uuid of that contact, when the account is linked and again when the contact's `client` changes. Never from client input.
+3. The keepiq actions declare `scopeClaim: "clientOrganisation"`; an account without the claim gets no rows and no forward (fail closed).
+
+With that, the pipelinq client id is the `clientOrganisation` identifier, without a translation table.
+
+## Decisions (Ruben, 12 Dec 2026)
+
+- Environments: stackiq installations, fed by integriq (D3). keepiq stays fail closed without an answer.
+- One client list for both portals, in pipelinq (D7).
+- The gate for receiving, revealing, confirming and requesting rotation is the client administrator role (D4).

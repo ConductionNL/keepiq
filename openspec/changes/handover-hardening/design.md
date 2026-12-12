@@ -26,7 +26,7 @@ The full model goes in `docs/security/handover-threat-model.md`. Its spine:
 
 ## D2. The gate
 
-`client_handover_enabled` is off by default. The admin page lists the gate items with their evidence link and who recorded it. The switch refuses to turn on while an item has no evidence. Turning it off is always possible and stops reveals at once (pending items stay sealed until they expire).
+`client_handover_enabled` is off by default. The admin page lists the gate items with their evidence link and who recorded it. The switch refuses to turn on while an item has no evidence, and until Ruben's acceptance of the gate is recorded (who and when). Turning it off is always possible and stops reveals at once (pending items stay sealed until they expire).
 
 Gate items: threat model reviewed; CSP evidence on both portals; key handling tests green; rate limits in place; audit reconciliation green for 7 days on a test instance; retention and backup statement written; log scan test green; external review done with findings closed or accepted; penetration test of the reveal path done.
 
@@ -49,10 +49,10 @@ All through `IThrottler` or a keepiq counter on `ICacheFactory`; portaliq's own 
 | handover and item rows (labels, statuses, names) | the audit retention window (`audit_retention_days`, default 365), then purged |
 | recipient and revealer names | anonymised when the portal account is deleted |
 | audit entries | `secret-audit-trail` retention |
-| backups | the platform's backup retention; stated per platform in the gate evidence |
+| backups | the platform's normal backup retention. Pending items stay in backups taken while they were pending, readable with the backed-up instance secret, until those backups age out. Accepted by Ruben (12 Dec 2026), documented per platform in the gate evidence, not prevented |
 
-## Open questions (for Ruben)
+## Decisions (Ruben, 12 Dec 2026)
 
-- Q1. Who does the external review and the penetration test, and is Ruben's acceptance enough for a finding that is not fixed?
-- Q2. Accept the residual risk that a full backup holds pending items for the backup retention, or exclude `keepiq_handover_items` from backups (pending items would then be lost on restore and must be resent)?
-- Q3. Does the gate need a second person to turn the switch on (four eyes), or is one admin enough?
+- The external code review and the penetration test are done by an external party, not by Conduction staff.
+- Turning the gate on needs Ruben's recorded acceptance. An unfixed finding passes only when Ruben accepts it with a reason.
+- Backups keep pending items for their normal retention; documented, not prevented (D4).

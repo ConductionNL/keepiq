@@ -18,19 +18,19 @@ The system MUST obtain the client organisations a staff member may hand over to 
 
 ### Requirement: keepiq resolves the environments of a client organisation (REQ-COS-002)
 
-The system MUST obtain the environments of one client organisation by dispatching `ClientEnvironmentsRequestedEvent` with the client organisation id, and MUST accept only rows with a non-empty `ref` and `label`. When no app answers, the system MUST let staff type an environment label and MUST record that label as unverified in the audit. Board: conduction/CnKqHandover ("Omgeving", "De geheimen komen in het portaal bij deze omgeving te staan").
+The system MUST obtain the environments of one client organisation by dispatching `ClientEnvironmentsRequestedEvent` with the client organisation id, answered by stackiq from its installations, and MUST accept only rows with a non-empty `ref` and `label`. When no app answers, the system MUST offer no environment and MUST refuse to create a handover; staff MUST NOT be able to type an environment. Board: conduction/CnKqHandover ("Omgeving", "De geheimen komen in het portaal bij deze omgeving te staan").
 
-#### Scenario: The environment comes from its owner (conduction/CnKqHandover)
+#### Scenario: The environment comes from stackiq (conduction/CnKqHandover)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
-- **GIVEN** the environment owner answers `zuiddrecht.conduction.cloud` for Gemeente Zuiddrecht
+- **GIVEN** stackiq answers the installation `zuiddrecht.conduction.cloud` for Gemeente Zuiddrecht
 - **WHEN** Noor has chosen Gemeente Zuiddrecht
 - **THEN** the environment field offers `zuiddrecht.conduction.cloud`
 
-#### Scenario: No owner answers (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
-- **GIVEN** no app answers environments
-- **WHEN** Noor types `zuiddrecht.conduction.cloud`
-- **THEN** the handover is created with that label and its audit entry marks the environment as unverified
+#### Scenario: stackiq does not answer (conduction/CnKqHandover)
+@e2e exclude spec first: an instance without stackiq; the build change covers it in ClientDirectoryTest
+- **GIVEN** no app answers environments for Gemeente Zuiddrecht
+- **WHEN** Noor has chosen Gemeente Zuiddrecht
+- **THEN** the environment field says no environments are available and the handover cannot be sent
 
 ### Requirement: Only contacts with the client administrator role can be recipients (REQ-COS-003)
 
@@ -69,6 +69,22 @@ The system MUST ask `ClientContactsRequestedEvent` for the acting subject at eve
 - **GIVEN** an assertion whose `clientOrganisation` is Gemeente Zuiddrecht
 - **WHEN** the body names Gemeente Noorderwaard
 - **THEN** keepiq uses Gemeente Zuiddrecht and reads nothing of Noorderwaard
+
+### Requirement: One client identifier from pipelinq reaches keepiq through the portal (REQ-COS-007)
+
+The system MUST use the OpenRegister uuid of the pipelinq `client` object as the client organisation id on every handover, and MUST match it against the `clientOrganisation` claim that portaliq stamps server-side on the portal account of that client's contacts; both portals MUST share this one client list. Board: conduction/PtCredentials, commonground/PtCredentials.
+
+#### Scenario: A commonground.nu client is a pipelinq client too (commonground/PtCredentials)
+@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+- **GIVEN** Gemeente Noorderwaard is a client in Conduction's pipelinq, and Sanne's portal account on mijn.commonground.nu carries `clientOrganisation` with that client's uuid
+- **WHEN** Sanne opens Toegangsgegevens
+- **THEN** she sees the items handed over to Gemeente Noorderwaard
+
+#### Scenario: An account without the claim sees nothing (conduction/PtCredentials)
+@e2e exclude spec first: a fail-closed contract; covered in PortalHandoverControllerTest
+- **GIVEN** a portal account that is not linked to a pipelinq contact
+- **WHEN** it opens Toegangsgegevens
+- **THEN** the list is empty and no forward reaches keepiq
 
 ### Requirement: Without an answer there is no client scope (REQ-COS-005)
 

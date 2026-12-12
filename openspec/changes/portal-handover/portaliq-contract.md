@@ -11,12 +11,12 @@ keepiq ships a `PortalContributionProvider` (audience `client`) with endpoint ac
 | Action id | Endpoint | Method | `scopeClaim` | `subjectField` | `fields` | `minTrust` | Sensitive |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `listCredentialHandovers` | `/apps/keepiq/api/portal/handovers` | POST | `clientOrganisation` | none | `environmentRef` | `low` | no |
-| `revealCredential` | `/apps/keepiq/api/portal/handovers/reveal` | POST | `clientOrganisation` | none | `itemId` | admin setting, default `substantial` | **yes** |
+| `revealCredential` | `/apps/keepiq/api/portal/handovers/reveal` | POST | `clientOrganisation` | none | `itemId` | `substantial` (keepiq may require `high`) | **yes** |
 | `credentialLog` | `/apps/keepiq/api/portal/handovers/log` | POST | `clientOrganisation` | none | `itemId` | `low` | no |
 | `confirmCredential` | `/apps/keepiq/api/portal/handovers/confirm` | POST | `clientOrganisation` | none | `itemId`, `statement` | as reveal | no |
 | `requestCredentialRotation` | `/apps/keepiq/api/portal/rotation-requests` | POST | `clientOrganisation` | none | `itemId`, `reason`, `urgency`, `note`, `notify` | as reveal | no |
 
-The assertion keepiq verifies is the frozen nine claims plus `clientOrganisation`. keepiq takes the subject from `sub`, never from the body.
+The assertion keepiq verifies is the frozen nine claims plus `clientOrganisation`. keepiq takes the subject from `sub`, never from the body. `clientOrganisation` is the pipelinq `client` uuid that portaliq stamps on the portal account of each of that client's contacts (client-organisation-scope D7); both portals share this one client list. A password plus second-step sign-in must reach trust `substantial`, or no client can reveal.
 
 ## 2. What portaliq must add (generic, not keepiq-specific)
 
@@ -26,6 +26,7 @@ The assertion keepiq verifies is the frozen nine claims plus `clientOrganisation
 4. **A count in a tab label** from the endpoint collection's waiting rows (rows with status `sent`).
 5. **A listener for `PortalHandoverNoticeEvent`** that mails the named recipients under their notification preferences: "Er staat iets voor je klaar" with a link to the credentials tab. No item name, no value.
 6. **Role resolution**: answer keepiq's `ClientContactsRequestedEvent` with the client's portal accounts and the client administrator role (client-organisation-users).
+7. **The client claim**: link a client contact's portal account to its pipelinq `contact` and stamp `claims.clientOrganisation` with that contact's `client` uuid, server-side.
 
 ## 3. Pages and blocks (manifest config)
 
@@ -33,7 +34,7 @@ The assertion keepiq verifies is the frozen nine claims plus `clientOrganisation
 | --- | --- | --- |
 | Environment, tab Toegangsgegevens with a count | conduction/PtEnvironment, commonground/PtEnvironment | tab label with count of waiting items; a credentials card in the side column ("Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat."), conduction: a line in the change log |
 | Toegangsgegevens list | conduction/PtCredentials, commonground/PtCredentials | three cards (één keer bekijken, wat Conduction / het platform ziet, kwijt of twijfel); the list per item: label, line, type, sent by and when, status, expiry or detail, action; admin account note; "Staat klaar" highlight with the reveal call to action; log (`credentialLog` merged per environment); "Wie mag bekijken" |
-| Reveal | conduction/PtCredentialReveal, commonground/PtCredentialReveal | steps Lezen, Tonen, Bevestigen; the staff note; the warning with countdown; the reveal block; "Verberg nu"; the confirm checkbox and "Ik heb het opgeslagen"; "Het lukte niet, help me" opens Rotate with reason `viewed_too_late`; side notes |
+| Reveal | conduction/PtCredentialReveal, commonground/PtCredentialReveal | steps Lezen, Tonen, Bevestigen; the staff note; the warning with countdown; the reveal block; "Verberg nu"; the confirm checkbox and "Ik heb het opgeslagen"; "Het lukte niet, help me" opens Rotate with reason `viewed_too_late`; side notes. On an expired item, "Vraag opnieuw aan" also opens Rotate with reason `viewed_too_late` ("Te laat bekeken of verlopen") |
 | Done | conduction/PtCredentialDone, commonground/PtCredentialDone | confirmed state with who and when and "Conduction ziet deze twee regels, niets meer"; what happens now; the item log; good to know |
 | Rotate | conduction/PtCredentialRotate, commonground/PtCredentialRotate | which item; reason cards; urgency; note with the warning not to type a secret; who is notified (administrators only); the four steps; the old password; misuse right now |
 

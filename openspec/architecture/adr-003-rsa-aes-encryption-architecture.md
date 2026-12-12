@@ -2,6 +2,8 @@
 
 **Status**: accepted (revised 2026-03-30 — always E2E, DecryptService for internal apps)
 
+**Amended by**: [ADR-008](adr-008-server-mediated-handover-release.md) (2026-12-12), one named exception for portal handovers.
+
 **Date**: 2026-03-23 (original), 2026-03-30 (revised)
 
 ## Context
@@ -147,6 +149,10 @@ $connector->setApiKey($plaintext);
 ```
 
 The calling app stores its private key and passphrase in `OCP\Security\ICredentialsManager` under its own app namespace. Keepiq's `DecryptService` never knows which app is calling or what the secret represents.
+
+### Exception: portal handovers (ADR-008)
+
+A portal handover to a client contact without a vault is released once by the server, from a payload sealed in the staff browser and a key wrapped with `ICrypto`, and deleted at the reveal. This is the only server-side decrypt path. Its limits and trade-off are in [ADR-008](adr-008-server-mediated-handover-release.md).
 
 ### Link shares and secret requests — always client-side
 

@@ -50,7 +50,7 @@ The system MUST send the handover's creator a Nextcloud notification at once whe
 
 ### Requirement: Unconfirmed and unseen items are reminded once (REQ-HST-004)
 
-The system MUST remind the recipients once when an item is `sent` and two days remain before its expiry, and MUST remind the creator once when an item with confirmation required has been `shown` for 48 hours without confirmation. Board: conduction/CnKqHandover ("De klant krijgt op dag 5 een herinnering", "Zonder bevestiging na 48 uur krijg jij een herinnering").
+The system MUST remind the recipients once when an item is `sent` and two days remain before its expiry, and MUST remind the creator once when an item with confirmation required has been `shown` for 48 hours (the default for every client) without confirmation. Board: conduction/CnKqHandover ("De klant krijgt op dag 5 een herinnering", "Zonder bevestiging na 48 uur krijg jij een herinnering").
 
 #### Scenario: Day 5 of 7 (conduction/CnKqHandover)
 @e2e exclude spec first: needs time to pass; covered in HandoverReminderJobTest

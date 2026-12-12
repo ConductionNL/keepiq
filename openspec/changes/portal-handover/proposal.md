@@ -19,8 +19,8 @@ keepiq already has the parts closest to this: link shares (Argon2id snapshot, us
 
 ## What changes
 
-- **A handover object** in keepiq's own tables: one handover per client organisation and environment, holding one handover item per secret, each with its own status. Expiry 24 hours, 7 days (default) or 30 days. Reveals fixed at one per item. Confirmation required and rotation allowed as choices. A note for the client.
-- **Sealed for the portal, released once.** The staff browser decrypts the vault item version (as today, end to end) and seals the chosen fields for the portal with a fresh content key. keepiq wraps that key with Nextcloud's `ICrypto` and releases the plaintext exactly once, to the first recipient who reveals it in an authenticated, organisation-scoped portal session, then deletes ciphertext and key in the same transaction. This is a deliberate, bounded exception to keepiq's always end to end rule. design.md D1 states the trade-off plainly.
+- **A handover object** in keepiq's own tables, for V1 item types API key, client secret, password and login: one handover per client organisation and environment, holding one handover item per secret, each with its own status. Expiry 24 hours, 7 days (default) or 30 days. Reveals fixed at one per item. Confirmation required and rotation allowed as choices. A note for the client.
+- **Sealed for the portal, released once.** The staff browser decrypts the vault item version (as today, end to end) and seals the chosen fields for the portal with a fresh content key. keepiq wraps that key with Nextcloud's `ICrypto` and releases the plaintext exactly once, to the first recipient who reveals it in an authenticated, organisation-scoped portal session, then deletes ciphertext and key in the same transaction. This is a deliberate, bounded exception to keepiq's always end to end rule, accepted by Ruben on 12 Dec 2026 and recorded in ADR-008. design.md D1 states the trade-off plainly. True end to end to the recipient's device is the planned upgrade path, as a later change.
 - **Portal endpoints keepiq serves**: list the handover items of the subject's client and environment, reveal one, and read one item's log. Each is called by portaliq as a forwarded endpoint action and authenticated by the `X-Portal-Subject` assertion.
 - **Staff actions**: create, revoke (only before reveal), remind, resend (a new handover from the vault, the old one stays in the log).
 - **Notices without secrets**: keepiq tells portaliq that something is waiting; the notice carries no secret, no item name and no field.
@@ -46,7 +46,7 @@ keepiq already has the parts closest to this: link shares (Argon2id snapshot, us
 - **portaliq**: an endpoint-read collection, a one-time reveal block, the credentials tab under the environment page, a credentials card, notices. See `portaliq-contract.md`.
 - **Security**: the server can decrypt a pending handover until it is revealed, revoked or expired. Nothing decryptable remains after that. `handover-hardening` lists what must hold before real client secrets go in.
 - **Nextcloud**: `ICrypto`, `IDBConnection` transactions, `ITimeFactory`, `ISecureRandom`, `IThrottler`, `IEventDispatcher`, `IJobList`, `INotificationManager` (staff side).
-- **ADR**: needs an amendment to ADR-003 (always end to end) naming this one exception (task 0.1).
+- **ADR**: ADR-008 (accepted) amends ADR-003 (always end to end) with this one exception; ADR-003 links to it.
 - **openwoo-app-config**: `webgui/burnstore.py` and its reveal flow can be removed once the commonground Start flow creates the admin account (task 5.1, its own repo).
 - **Feature tier**: V1.
 - **Not in this change**: receipt confirmation and the status lists (`handover-receipt-and-status`), client rotation requests (`client-rotation-request`), the hardening gate (`handover-hardening`), file or certificate handovers.

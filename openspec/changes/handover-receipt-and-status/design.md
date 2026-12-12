@@ -14,7 +14,7 @@
 | `shown` | `confirmed` | the recipient who revealed | confirm |
 | `shown`, `confirmed` | `rotation_requested` | recipient | rotation request (client-rotation-request), when the handover allowed rotation |
 | `shown` | `rotation_requested` | recipient | "Het lukte niet": a rotation request with reason `viewed_too_late` |
-| `expired` | (none) | | staff resend makes a new item |
+| `expired` | `rotation_requested` | recipient | "Vraag opnieuw aan": a rotation request with reason `viewed_too_late` |
 | `rotation_requested` | `confirmed` | system | the follow-up item was confirmed, or staff declined the request (the item returns to the status it had) |
 
 Any other transition is refused. When confirmation is not required, `shown` is the end state and the confirm step is not offered.
@@ -28,7 +28,7 @@ Only the contact who revealed the item. Another recipient did not see the value 
 ## D3. Reminders
 
 - Client: when an item is `sent` and two days remain before expiry, once. With the default of 7 days that is day 5, as the board says. With 24 hours there is no reminder.
-- Staff: when an item with confirmation required is `shown` for 48 hours without confirmation, once, to the creator.
+- Staff: when an item with confirmation required is `shown` for 48 hours without confirmation, once, to the creator. 48 hours is the default for every client; making it configurable (per client or per SLA) is a later change.
 - Staff are notified at once when an item is shown (the "opened" notification keepiq lacks today) and when it is confirmed.
 
 ## D4. One log
@@ -39,7 +39,8 @@ The item log is built from the audit entries of the item and of its handover, pl
 
 Over the last 90 days, per staff member's visible handovers: count per status, the number of clients, and the median time from `sent` to `confirmed`. Items without confirmation do not count toward the median.
 
-## Open questions (for Ruben)
+## Decisions (Ruben, 12 Dec 2026)
 
-- Q1. Should a recipient other than the one who revealed be able to confirm (for example when Fatima stored it in the shared team vault and Joris checks)?
-- Q2. Is a staff reminder after 48 hours right for every client, or should it follow the client's SLA?
+- Only the contact who revealed an item confirms it (D2).
+- The staff reminder after 48 hours is the default for every client, configurable later (D3).
+- An expired item's "Vraag opnieuw aan" is a rotation request with reason `viewed_too_late` (D1).

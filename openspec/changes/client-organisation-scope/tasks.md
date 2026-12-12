@@ -1,11 +1,11 @@
 # Tasks: client organisation scope
 
-Nothing here starts before Ruben approved the design and answered Q1 to Q3 in design.md.
+Ruben decided the open questions on 12 Dec 2026 (design.md, Decisions).
 
 ## 0. Before building
 
 - [ ] 0.1 Agree the three event classes and their answer shapes with the pipelinq and portaliq lanes; record the agreed shapes in `docs/integration-client-directory.md`.
-- [ ] 0.2 Verify that a pipelinq client id and the `clientOrganisation` claim portaliq resolves for a portal account are the same identifier. If not, define the mapping and who owns it.
+- [x] 0.2 Establish the client identifier: the pipelinq `client` uuid, carried as the portaliq claim `clientOrganisation` (design D7, checked 12 Dec 2026). The stamping is portaliq task 2.2.
 
 ## 1. keepiq
 
@@ -18,8 +18,8 @@ Nothing here starts before Ruben approved the design and answered Q1 to Q3 in de
 ## 2. Other apps (their own lanes)
 
 - [ ] 2.1 pipelinq: listener answering `ClientOrganisationsRequestedEvent` with the clients the staff member may see.
-- [ ] 2.2 portaliq: listener answering `ClientContactsRequestedEvent` with portal accounts of the client and the client administrator role (portaliq `client-organisation-users`).
-- [ ] 2.3 Environment owner (after Q1): listener answering `ClientEnvironmentsRequestedEvent`.
+- [ ] 2.2 portaliq: link a client contact's portal account to its pipelinq `contact`, stamp `claims.clientOrganisation` with that contact's `client` uuid server-side (design D7), and answer `ClientContactsRequestedEvent` with the client's portal accounts and the client administrator role (portaliq `client-organisation-users`).
+- [ ] 2.3 stackiq: an installation record carrying the pipelinq client id (fed by integriq from the platform and AIO) and a listener answering `ClientEnvironmentsRequestedEvent`.
 
 ## 3. Verify
 
