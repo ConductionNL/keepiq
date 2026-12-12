@@ -16,7 +16,7 @@ name: Standalone (no other app)
 
 on:
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths:
       - "lib/**"
       - "src/**"
@@ -25,7 +25,7 @@ on:
       - "browser-extension/capture/**"
       - ".github/workflows/standalone.yml"
   push:
-    branches: [development]
+    branches: [main]
     paths:
       - "lib/**"
       - "src/**"

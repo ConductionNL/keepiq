@@ -8,7 +8,7 @@ name: Mobile
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - "tests/vectors/**"
@@ -25,7 +25,7 @@ on:
       - "browser-extension/src/lib/capture.js"
       - ".github/workflows/mobile.yml"
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - "tests/vectors/**"

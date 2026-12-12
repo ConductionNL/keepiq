@@ -10,11 +10,11 @@ name: CLI Release
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/cli-release.yml"]
     tags: ["cli-v*"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/cli-release.yml"]
   workflow_dispatch:
 

@@ -13,7 +13,7 @@ name: CLI on macOS
 
 on:
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/cli-macos.yml"]
   workflow_dispatch:
 
