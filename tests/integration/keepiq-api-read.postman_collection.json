@@ -219,6 +219,173 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "count the admin's active encryption suites",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// GET /api/v1/offline/manifest answers 404 'No active encryption suite' until the caller has one;",
+									"// a fresh CI instance has none, so the next request creates it when this count is 0.",
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('an array of suites', () => pm.expect(b).to.be.an('array'));",
+									"pm.collectionVariables.set('activeSuiteCount', String((b || []).filter((s) => s.status === 'active').length));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/suites",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"suites"
+							]
+						}
+					}
+				},
+				{
+					"name": "create an encryption suite for the admin when there is none (201)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Run ONLY when the caller has no active suite. Two active suites are as",
+									"// unusable as zero: SecretService::getActiveSuiteOrBlock() resolves exactly",
+									"// one and blocks with 403 otherwise, so an unconditional create would brick",
+									"// every secret write on the second local run.",
+									"const count = Number(pm.collectionVariables.get('activeSuiteCount') || 0);",
+									"if (count > 0) { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// WHY THIS REQUEST EXISTS",
+									"// The collection's description used to say the secret CRUD round-trip is",
+									"// drivable 'because the dev vault already has an unlocked suite'. That held",
+									"// while this suite ran against a long-lived dev instance. The CI job installs",
+									"// a FRESH Nextcloud, where admin has no suite at all, so every secret write",
+									"// hit SecretService::getActiveSuiteOrBlock() and was refused.",
+									"//",
+									"// The refusal is invisible from the status line: these are OCSController",
+									"// routes, and Nextcloud's OCSMiddleware rewrites a 403 from an OCSController",
+									"// into an OCS v1 envelope, which is served as HTTP *200* with the real code",
+									"// in ocs.meta.statuscode. Measured on NC 32.0.12 against a suite-less user:",
+									"//   POST /api/v1/secrets -> HTTP 200, 181 bytes,",
+									"//   {\"ocs\":{\"meta\":{\"status\":\"failure\",\"statuscode\":403,",
+									"//    \"message\":\"No active encryption suite — it may be revoked or not yet",
+									"//    created\"},\"data\":[]}}",
+									"// which is exactly the '200 OK, 864B' that run 31083918823 recorded, and why",
+									"// b.id came back undefined and the follow-up requests addressed /secrets/null.",
+									"//",
+									"// The key material below is a real, committed RSA-4096 public key (test-only,",
+									"// never used for a real vault). It has to be real: EncryptionSuiteController",
+									"// hands it to CaService::signPublicKey, which parses it and mints a",
+									"// certificate. encryptedPrivateKey is opaque client-side ciphertext to the",
+									"// server, so a placeholder is honest there.",
+									"pm.test('suite created (201)', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.test('returns an id', () => pm.expect(b.id).to.be.a('string').and.not.empty);",
+									"pm.test('ownerType is user', () => pm.expect(b.ownerType).to.eql('user'));",
+									"pm.test('server minted a certificate for the uploaded key', () => pm.expect(b.certificate).to.be.a('string').and.include('BEGIN CERTIFICATE'));",
+									"if (b.id) { pm.collectionVariables.set('reqSuiteId', b.id); pm.collectionVariables.set('activeSuiteCount', '1'); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"publicKey\": \"-----BEGIN PUBLIC KEY-----\\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA5nI971jVJMdGEkzRKJwm\\nOJ8koLePTXiLF//ymL8SIAD+7+oohFsUejkNQttwCRfMdJjMIttmrK4brMoHKded\\nlFgr3athyG3Ad8dvVNOqw1qpPG3i0zRsO/VPZU2MrHFjvbYxGoEgSJUXGJEPG3CM\\nCm8ta6GHwSQ8IksE9ocNu9GHyJYPkcG3/rPxmOGG0644tzBxSrIgrW9ElQJPwrLk\\n5GF+QJnDq08vWOW/14m1FmZhzEILDVdfz/GQYlGKWCapq9EiaS2Q4jZkyMChuJP8\\ny3O+v/Shgk9WZ0werHYz45E0j5pnQN5D1aGMG6G/ygbMJmKS3umzBJw8Wa44RxfF\\n+2dsP2uExrd9fcFN1t5w8xocRX7w7FAiR3dNjAfb/+ldFBQ6VITWwwakmFmh3CbJ\\n96Bbi6i8XtWwyTGtOBKNFb2lqw5wuPcQNvpwo/f/X0251IprMaTHsXZ5i8oPvCcK\\nFe7W7rpB6anp4AvSVjp/fcSxnQpQuxWVSc8sUshv/ReXkBTHO3DNB6tQht2DmbX8\\nREUMNIgOK8GMh0+ucRX5sJGdtmuePmoMqViW+GXMh6kqQ6gZyOzFpjluVuy1Y9nt\\nZcLKDvzasoYOaTfEE7GRuj+5d8gDh+agjLQqprF73HHwefXiKYO+MFhSj5mhmIig\\nD0x5Bm6KbHUJDW0OXOk3FSkCAwEAAQ==\\n-----END PUBLIC KEY-----\",\n  \"encryptedPrivateKey\": \"NEWMAN-placeholder-encrypted-private-key\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/suites",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"suites"
+							]
+						}
+					}
 				}
 			]
 		},
