@@ -54,6 +54,15 @@ function hostOf(base: string): string {
 }
 
 /**
+ * The cloud id of a user on an instance. Nextcloud resolves a cloud id
+ * without a scheme to https, so a partner served over plain http (a local
+ * test pair) has to be named with its scheme.
+ */
+function cloudIdOf(uid: string, base: string): string {
+	return base.startsWith('http://') ? `${uid}@${base}` : `${uid}@${hostOf(base)}`
+}
+
+/**
  * Sign a user in on one of the two instances in a fresh context.
  *
  * @param browser The browser
@@ -189,6 +198,50 @@ async function openIncoming(page: Page): Promise<void> {
 	await expect(page.getByTestId('incoming-shares-view')).toBeVisible({ timeout: 30_000 })
 }
 
+
+/** Open a row's detail view by id, inside the unlocked app. */
+async function openDetail(page: Page, id: string): Promise<void> {
+	await openList(page)
+	await gotoVaultRoute(page, `secrets/${id}`)
+	await expect(page.locator('.secret-detail__card')).toBeVisible({ timeout: 30_000 })
+}
+
+/** Reveal the password on an open detail view and return what it shows. */
+async function shownPassword(page: Page): Promise<string> {
+	await page
+		.locator('.secret-detail button[aria-label="Show"]')
+		.first()
+		.evaluate((el: HTMLElement) => el.click())
+	const field = page.locator('.secret-detail .keepiq-password-field input').first()
+	await expect(field).not.toHaveValue('', { timeout: 15_000 })
+	return field.inputValue()
+}
+
+/** Open the edit dialog of a row. */
+async function openEdit(page: Page, id: string): Promise<void> {
+	await openDetail(page, id)
+	await page.getByTestId('secret-detail-edit').evaluate((el: HTMLElement) => el.click())
+	await expect(page.locator('.secret-form')).toBeVisible({ timeout: 20_000 })
+	await expect(page.locator('.secret-form input[type="password"]').first()).not.toHaveValue('', {
+		timeout: 20_000,
+	})
+}
+
+/** Press Save in the open edit dialog and wait for it to close. */
+async function saveEdit(page: Page): Promise<void> {
+	const save = page.getByRole('button', { name: 'Save', exact: true })
+	await expect(save).toBeEnabled()
+	await save.evaluate((el: HTMLElement) => el.click())
+	await expect(page.locator('.secret-form')).toHaveCount(0, { timeout: 60_000 })
+}
+
+/** Bob's rows with this name, as his server lists them. */
+async function rowsNamed(page: Page, name: string): Promise<Array<Record<string, any>>> {
+	const list = await api(page, 'GET', '/secrets?limit=200')
+	const rows = Array.isArray(list.body) ? list.body : (list.body?.items ?? [])
+	return (rows as Array<Record<string, any>>).filter((r) => r.name === name)
+}
+
 test.describe.configure({ mode: 'serial' })
 
 test.describe('federated sharing between two Keepiq instances', () => {
@@ -203,6 +256,8 @@ test.describe('federated sharing between two Keepiq instances', () => {
 	let there: { context: BrowserContext; page: Page }
 	let aliceSide: { context: BrowserContext; page: Page }
 	let bobSide: { context: BrowserContext; page: Page }
+	let secretId = ''
+	let bobCopyId = ''
 	let bobCloudId = ''
 	let carolCloudId = ''
 
@@ -213,8 +268,8 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await createUsers(apiThere, [bob, carol])
 		await apiHere.dispose()
 		await apiThere.dispose()
-		bobCloudId = `${bob.uid}@${hostOf(PARTNER)}`
-		carolCloudId = `${carol.uid}@${hostOf(PARTNER)}`
+		bobCloudId = cloudIdOf(bob.uid, PARTNER)
+		carolCloudId = cloudIdOf(carol.uid, PARTNER)
 
 		here = await login(browser, HERE, ADMIN)
 		there = await login(browser, PARTNER, ADMIN)
@@ -253,7 +308,7 @@ test.describe('federated sharing between two Keepiq instances', () => {
 
 	test('with no partner the share dialog offers no recipient at another organisation', async () => {
 		// @e2e federated-sharing::no-partner-no-federation
-		await storeLogin(aliceSide.page, secretName, 'first-Pa55word!')
+		secretId = await storeLogin(aliceSide.page, secretName, 'first-Pa55word!')
 		await openShareDialog(aliceSide.page, secretName)
 		// The dialog itself is there (user and link sharing) ...
 		await expect(aliceSide.page.locator('.share-dialog')).toContainText(/link/i)
@@ -323,6 +378,8 @@ test.describe('federated sharing between two Keepiq instances', () => {
 			}
 		})
 		await expect(toggle).toBeChecked()
+		await bobSide.page.keyboard.press('Escape')
+		await expect(bobSide.page.locator('.app-settings.modal-mask')).toHaveCount(0, { timeout: 10_000 })
 		const saved = await api(bobSide.page, 'GET', '/../settings/user')
 		expect(['1', true]).toContain(saved.body?.federation_receive)
 
@@ -332,10 +389,102 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await form.getByTestId('federated-share-check').click()
 		const verified = form.getByTestId('federated-share-verified')
 		await expect(verified).toBeVisible({ timeout: 30_000 })
-		await expect(verified).toContainText(bobCloudId)
+		await expect(verified).toContainText(bob.uid)
 		await expect(form.getByTestId('federated-share-fingerprint')).toHaveText(
 			/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/i,
 		)
 		await expect(form.getByTestId('federated-share-error')).toHaveCount(0)
+	})
+	test('Bob accepts the share and his browser decrypts a read-only copy from Alice', async () => {
+		// @e2e federated-sharing::bob-accepts-a-shared-login
+		// Alice shares to Bob (the form is still open with Bob verified).
+		const form = aliceSide.page.getByTestId('federated-share-form')
+		await form.getByTestId('federated-share-submit').click()
+		// Sharing with someone new asks for the master password (keepiq#818).
+		const prompt = aliceSide.page.getByTestId('key-proof-prompt')
+		await expect(prompt).toBeVisible({ timeout: 30_000 })
+		await prompt.getByLabel('Your master password').fill(alice.masterPassword)
+		await aliceSide.page.getByTestId('key-proof-prompt-confirm').click()
+		await expect(form.getByTestId('federated-share-done')).toContainText(bob.uid, {
+			timeout: 60_000,
+		})
+		await expect(form.getByTestId('federated-share-list')).toContainText(bob.uid)
+
+		// Bob finds it under "Incoming from other organisations", pending.
+		await openIncoming(bobSide.page)
+		const incoming = bobSide.page
+			.locator('[data-testid^="incoming-share-"]')
+			.filter({ hasText: secretName })
+		await expect(incoming).toHaveCount(1, { timeout: 60_000 })
+		await expect(incoming).toContainText(`${alice.uid}@`)
+		await expect(incoming).toContainText(hostOf(HERE))
+		await incoming.getByTestId('incoming-share-accept').click()
+		await expect(incoming.getByTestId('incoming-share-open')).toBeVisible({ timeout: 60_000 })
+
+		// The copy is in Bob's vault and his own key decrypts it.
+		await expect
+			.poll(async () => (await rowsNamed(bobSide.page, secretName)).length, { timeout: 30_000 })
+			.toBe(1)
+		bobCopyId = (await rowsNamed(bobSide.page, secretName))[0].id
+		expect(await readSecretValue(bobSide.page, bobCopyId)).toBe('first-Pa55word!')
+		await openDetail(bobSide.page, bobCopyId)
+		expect(await shownPassword(bobSide.page)).toBe('first-Pa55word!')
+		// Read-only: no edit and no share on Bob's copy.
+		await expect(bobSide.page.getByTestId('secret-detail-edit')).toHaveCount(0)
+		await expect(bobSide.page.getByTestId('secret-detail-share')).toHaveCount(0)
+	})
+
+	test('a password Alice changes reaches Bob\'s copy', async () => {
+		// @e2e federated-sharing::a-password-change-reaches-bob
+		await openEdit(aliceSide.page, secretId)
+		await aliceSide.page
+			.locator('.secret-form input[type="password"]')
+			.first()
+			.fill('second-Pa55word!', { force: true })
+		await saveEdit(aliceSide.page)
+
+		await expect
+			.poll(async () => readSecretValue(bobSide.page, bobCopyId), { timeout: 60_000 })
+			.toBe('second-Pa55word!')
+		await openDetail(bobSide.page, bobCopyId)
+		expect(await shownPassword(bobSide.page)).toBe('second-Pa55word!')
+	})
+
+	test('a new name Alice gives the secret reaches Bob\'s copy', async () => {
+		// @e2e federated-sharing::a-new-name-reaches-bob
+		const renamed = `${secretName} renamed`
+		await openEdit(aliceSide.page, secretId)
+		await aliceSide.page.locator('.secret-form').getByLabel('Name', { exact: true }).fill(renamed, { force: true })
+		await saveEdit(aliceSide.page)
+
+		await expect
+			.poll(async () => (await rowsNamed(bobSide.page, renamed)).length, { timeout: 60_000 })
+			.toBe(1)
+		await openDetail(bobSide.page, bobCopyId)
+		await expect(bobSide.page.locator('.secret-detail').first()).toContainText(renamed)
+		// The value did not change with the name.
+		expect(await readSecretValue(bobSide.page, bobCopyId)).toBe('second-Pa55word!')
+	})
+
+	test('when Alice revokes the share Bob\'s copy is removed', async () => {
+		// @e2e federated-sharing::revocation-removes-bobs-copy
+		await openShareDialog(aliceSide.page, `${secretName} renamed`)
+		const list = aliceSide.page.getByTestId('federated-share-list')
+		await expect(list).toContainText(bob.uid, { timeout: 20_000 })
+		await list.getByTestId('federated-share-revoke').first().click()
+		// The revoked share leaves Alice's list of active partner shares.
+		await expect(
+			aliceSide.page.getByTestId('federated-share-form').getByText(bob.uid),
+		).toHaveCount(0, { timeout: 60_000 })
+
+		await expect
+			.poll(async () => (await rowsNamed(bobSide.page, `${secretName} renamed`)).length, {
+				timeout: 60_000,
+			})
+			.toBe(0)
+		await openList(bobSide.page)
+		await expect(
+			bobSide.page.locator('.secret-list-item').filter({ hasText: `${secretName} renamed` }),
+		).toHaveCount(0)
 	})
 })
