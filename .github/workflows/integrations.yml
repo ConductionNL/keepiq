@@ -8,10 +8,10 @@ name: CI integrations
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["integrations/**", "cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations.yml"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["integrations/**", "cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations.yml"]
   workflow_dispatch:
 

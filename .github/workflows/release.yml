@@ -17,8 +17,14 @@ name: Release
 
 on:
   push:
-    branches: [main, beta, development]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      release-type:
+        description: "beta (main or stableX.Y), rc or stable (stableX.Y only)"
+        required: true
+        type: choice
+        options: [beta, rc, stable]
 
 # Releases publish artifacts. A cancelled release is neither a success nor a
 # rollback — it is a half-published version — so queued runs wait rather than
@@ -38,47 +44,29 @@ permissions:
 # the `doriath` entry is retired.
 jobs:
   unstable:
-    if: github.ref == 'refs/heads/development'
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
-    # What the shared release job declares: it commits the version bump,
-    # tags it and opens the bump pull request.
+    if: github.event_name == 'push'
     permissions:
       contents: write
       pull-requests: write
+    uses: ConductionNL/.github/.github/workflows/release.yml@main
     with:
       release-type: unstable
+      branch-model: main
       app-name: keepiq
       previous-app-id: doriath
       # Dev-only tool installs (vendor-bin/psalm) are not part of the app.
       extra-rsync-excludes: --exclude='/vendor-bin'
     secrets: inherit
 
-  beta:
-    if: github.ref == 'refs/heads/beta'
-    uses: ConductionNL/.github/.github/workflows/release.yml@main
-    # What the shared release job declares: it commits the version bump,
-    # tags it and opens the bump pull request.
+  release:
+    if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
       pull-requests: write
-    with:
-      release-type: beta
-      app-name: keepiq
-      previous-app-id: doriath
-      # Dev-only tool installs (vendor-bin/psalm) are not part of the app.
-      extra-rsync-excludes: --exclude='/vendor-bin'
-    secrets: inherit
-
-  stable:
-    if: github.ref == 'refs/heads/main'
     uses: ConductionNL/.github/.github/workflows/release.yml@main
-    # What the shared release job declares: it commits the version bump,
-    # tags it and opens the bump pull request.
-    permissions:
-      contents: write
-      pull-requests: write
     with:
-      release-type: stable
+      release-type: ${{ inputs.release-type }}
+      branch-model: main
       app-name: keepiq
       previous-app-id: doriath
       # Dev-only tool installs (vendor-bin/psalm) are not part of the app.
