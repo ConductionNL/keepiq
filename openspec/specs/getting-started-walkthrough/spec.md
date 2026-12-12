@@ -45,7 +45,6 @@ Keepiq SHALL withhold the `walkthrough` block from the manifest it passes to the
 
 #### Scenario: The lock screen shows no tour
 
-@e2e exclude Covered by vitest tests/router/guards.spec.js 'withholds the walkthrough while the vault is locked' and by tests/e2e/workflows/vault-unlock.spec.ts, which fails on any preference request behind the lock screen.
 
 - **WHEN** a user opens Keepiq and the vault is locked
 - **THEN** the manifest passed to the shell SHALL have no `walkthrough` block
