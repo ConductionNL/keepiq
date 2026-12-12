@@ -21,6 +21,7 @@
  * @e2e user-sharing::owner-views-share-list
  * @e2e user-sharing::recipient-views-shared-secret
  * @e2e user-sharing::revoke-share
+ * @e2e user-sharing::secret-shared-with-user
  *
  * And a share request: a recipient asks the owner to share the secret with a
  * third colleague from their copy's sidebar; the owner is notified, opens the
@@ -191,6 +192,15 @@ test.describe('sharing a secret with colleagues', () => {
 				owner.masterPassword,
 			)
 			await shareWith(a.page, sourceId, carol.uid, owner.masterPassword)
+
+			// Bob hears of it in Nextcloud's notifications, by the secret's name.
+			const bell = await b.context.newPage()
+			await bell.goto('/index.php/apps/dashboard/')
+			await bell.getByRole('button', { name: 'Notifications' }).click()
+			await expect(
+				bell.getByText(`${owner.uid} shared the secret "${name}" with you.`),
+			).toBeVisible({ timeout: 30_000 })
+			await bell.close()
 
 			// Bob finds his copy in his own vault, and it opens to the owner's value.
 			await gotoVaultRoute(b.page, 'secrets')
