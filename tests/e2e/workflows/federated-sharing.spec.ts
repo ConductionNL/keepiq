@@ -19,14 +19,20 @@
  *   npx playwright test --config tests/e2e/playwright.config.ts \
  *     tests/e2e/workflows/federated-sharing.spec.ts
  *
+ * Nextcloud's OCM endpoint rate-limits anonymous share posts per address (a
+ * handful an hour), so rerunning this file many times in a row against the
+ * same pair ends in a 429 ("The other organisation did not answer") until the
+ * window passes or `oc_ratelimit_entries` on the partner is emptied.
+ *
  * The file is serial: the partner pair, Alice and Bob are set up once and the
  * scenarios follow one share through its life. afterAll removes both partner
  * records and the users again, so a rerun starts from "no partner".
  */
 import type { Browser, BrowserContext, Page } from '@playwright/test'
+import type { VaultUser } from './_vault-users.ts'
 
 import { expect, test } from '@playwright/test'
-import { DEV_MASTER_PASSWORD, gotoVaultRoute, openVault } from './_workflow-helpers.ts'
+import { readSecretValue, withStore } from './_vault-actions.ts'
 import {
 	adminApi,
 	api,
@@ -35,11 +41,17 @@ import {
 	newVaultUser,
 	setUpVault,
 	unlockAs,
-	type VaultUser,
 } from './_vault-users.ts'
-import { readSecretValue, withStore } from './_vault-actions.ts'
+import {
+	DEV_MASTER_PASSWORD,
+	gotoVaultRoute,
+	openVault,
+} from './_workflow-helpers.ts'
 
-const HERE = (process.env.PLAYWRIGHT_BASE_URL ?? process.env.BASE_URL ?? '').replace(/\/+$/, '')
+const HERE = (process.env.PLAYWRIGHT_BASE_URL ?? process.env.BASE_URL ?? '').replace(
+	/\/+$/,
+	'',
+)
 const PARTNER = (process.env.KEEPIQ_PARTNER_URL ?? '').replace(/\/+$/, '')
 const ADMIN_SETTINGS = '/index.php/settings/admin/keepiq'
 const ADMIN: VaultUser = {
@@ -131,7 +143,9 @@ async function addPartner(page: Page, base: string): Promise<string> {
 	await expect(preview).toBeVisible({ timeout: 30_000 })
 	const shown = (await preview.locator('code').innerText()).trim()
 	await expect(page.getByTestId('federation-add')).toBeDisabled()
-	await preview.getByText("I compared this fingerprint with the partner's administrator").click()
+	await preview
+		.getByText("I compared this fingerprint with the partner's administrator")
+		.click()
 	await expect(page.getByTestId('federation-add')).toBeEnabled()
 	await page.getByTestId('federation-add').click()
 	await expect(partnerRow(page, base)).toBeVisible({ timeout: 30_000 })
@@ -163,18 +177,26 @@ async function openSecret(page: Page, name: string): Promise<void> {
 	const row = page.locator('.secret-list-item').filter({ hasText: name }).first()
 	await expect(row).toBeVisible({ timeout: 30_000 })
 	await row.click()
-	await expect(page.getByTestId('secret-detail-share')).toBeVisible({ timeout: 20_000 })
+	await expect(page.getByTestId('secret-detail-share')).toBeVisible({
+		timeout: 20_000,
+	})
 }
 
 /** Open the share dialog of a secret. */
 async function openShareDialog(page: Page, name: string): Promise<void> {
 	await openSecret(page, name)
-	await page.getByTestId('secret-detail-share').evaluate((el: HTMLElement) => el.click())
+	await page
+		.getByTestId('secret-detail-share')
+		.evaluate((el: HTMLElement) => el.click())
 	await expect(page.locator('.share-dialog')).toBeVisible({ timeout: 15_000 })
 }
 
 /** Store a login secret in the unlocked vault; returns its id. */
-async function storeLogin(page: Page, name: string, password: string): Promise<string> {
+async function storeLogin(
+	page: Page,
+	name: string,
+	password: string,
+): Promise<string> {
 	await openList(page)
 	const types = await api(page, 'GET', '/secret-types')
 	const login = (types.body as Array<{ id: string; name: string }>).find(
@@ -195,15 +217,18 @@ async function storeLogin(page: Page, name: string, password: string): Promise<s
 /** The incoming row on Bob's "Incoming from other organisations" page. */
 async function openIncoming(page: Page): Promise<void> {
 	await gotoVaultRoute(page, 'incoming')
-	await expect(page.getByTestId('incoming-shares-view')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('incoming-shares-view')).toBeVisible({
+		timeout: 30_000,
+	})
 }
-
 
 /** Open a row's detail view by id, inside the unlocked app. */
 async function openDetail(page: Page, id: string): Promise<void> {
 	await openList(page)
 	await gotoVaultRoute(page, `secrets/${id}`)
-	await expect(page.locator('.secret-detail__card')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.secret-detail__card')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /** Reveal the password on an open detail view and return what it shows. */
@@ -220,9 +245,13 @@ async function shownPassword(page: Page): Promise<string> {
 /** Open the edit dialog of a row. */
 async function openEdit(page: Page, id: string): Promise<void> {
 	await openDetail(page, id)
-	await page.getByTestId('secret-detail-edit').evaluate((el: HTMLElement) => el.click())
+	await page
+		.getByTestId('secret-detail-edit')
+		.evaluate((el: HTMLElement) => el.click())
 	await expect(page.locator('.secret-form')).toBeVisible({ timeout: 20_000 })
-	await expect(page.locator('.secret-form input[type="password"]').first()).not.toHaveValue('', {
+	await expect(
+		page.locator('.secret-form input[type="password"]').first(),
+	).not.toHaveValue('', {
 		timeout: 20_000,
 	})
 }
@@ -236,7 +265,10 @@ async function saveEdit(page: Page): Promise<void> {
 }
 
 /** Bob's rows with this name, as his server lists them. */
-async function rowsNamed(page: Page, name: string): Promise<Array<Record<string, any>>> {
+async function rowsNamed(
+	page: Page,
+	name: string,
+): Promise<Array<Record<string, any>>> {
 	const list = await api(page, 'GET', '/secrets?limit=200')
 	const rows = Array.isArray(list.body) ? list.body : (list.body?.items ?? [])
 	return (rows as Array<Record<string, any>>).filter((r) => r.name === name)
@@ -245,7 +277,10 @@ async function rowsNamed(page: Page, name: string): Promise<Array<Record<string,
 test.describe.configure({ mode: 'serial' })
 
 test.describe('federated sharing between two Keepiq instances', () => {
-	test.skip(PARTNER === '' || HERE === '', 'needs KEEPIQ_PARTNER_URL: a second Keepiq to federate with')
+	test.skip(
+		PARTNER === '' || HERE === '',
+		'needs KEEPIQ_PARTNER_URL: a second Keepiq to federate with',
+	)
 	test.setTimeout(180_000)
 
 	const alice = newVaultUser('fedalice')
@@ -313,7 +348,9 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		// The dialog itself is there (user and link sharing) ...
 		await expect(aliceSide.page.locator('.share-dialog')).toContainText(/link/i)
 		// ... but nothing to share to another organisation.
-		await expect(aliceSide.page.getByTestId('federated-share-form')).toHaveCount(0)
+		await expect(aliceSide.page.getByTestId('federated-share-form')).toHaveCount(
+			0,
+		)
 	})
 
 	test('an administrator adds the partner after comparing its root fingerprint', async () => {
@@ -342,9 +379,9 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await row.getByTestId('federation-repin').click()
 		const preview = here.page.getByTestId('federation-repin-preview')
 		await expect(preview).toBeVisible({ timeout: 30_000 })
-		await expect(preview.getByTestId('federation-repin-unchanged')).toContainText(
-			/still publishes the pinned root/,
-		)
+		await expect(
+			preview.getByTestId('federation-repin-unchanged'),
+		).toContainText(/still publishes the pinned root/)
 		await expect(preview.getByTestId('federation-repin-confirm')).toHaveCount(0)
 		await expect(preview.getByTestId('federation-repin-warning')).toHaveCount(0)
 	})
@@ -355,9 +392,13 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await openShareDialog(aliceSide.page, secretName)
 		const form = aliceSide.page.getByTestId('federated-share-form')
 		await expect(form).toBeVisible({ timeout: 20_000 })
-		await form.getByLabel('Their account at the other organisation').fill(carolCloudId)
+		await form
+			.getByLabel('Their account at the other organisation')
+			.fill(carolCloudId)
 		await form.getByTestId('federated-share-check').click()
-		await expect(form.getByTestId('federated-share-error')).toBeVisible({ timeout: 30_000 })
+		await expect(form.getByTestId('federated-share-error')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(form.getByTestId('federated-share-verified')).toHaveCount(0)
 	})
 
@@ -379,13 +420,18 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		})
 		await expect(toggle).toBeChecked()
 		await bobSide.page.keyboard.press('Escape')
-		await expect(bobSide.page.locator('.app-settings.modal-mask')).toHaveCount(0, { timeout: 10_000 })
+		await expect(bobSide.page.locator('.app-settings.modal-mask')).toHaveCount(
+			0,
+			{ timeout: 10_000 },
+		)
 		const saved = await api(bobSide.page, 'GET', '/../settings/user')
 		expect(['1', true]).toContain(saved.body?.federation_receive)
 
 		await openShareDialog(aliceSide.page, secretName)
 		const form = aliceSide.page.getByTestId('federated-share-form')
-		await form.getByLabel('Their account at the other organisation').fill(bobCloudId)
+		await form
+			.getByLabel('Their account at the other organisation')
+			.fill(bobCloudId)
 		await form.getByTestId('federated-share-check').click()
 		const verified = form.getByTestId('federated-share-verified')
 		await expect(verified).toBeVisible({ timeout: 30_000 })
@@ -405,9 +451,12 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await expect(prompt).toBeVisible({ timeout: 30_000 })
 		await prompt.getByLabel('Your master password').fill(alice.masterPassword)
 		await aliceSide.page.getByTestId('key-proof-prompt-confirm').click()
-		await expect(form.getByTestId('federated-share-done')).toContainText(bob.uid, {
-			timeout: 60_000,
-		})
+		await expect(form.getByTestId('federated-share-done')).toContainText(
+			bob.uid,
+			{
+				timeout: 60_000,
+			},
+		)
 		await expect(form.getByTestId('federated-share-list')).toContainText(bob.uid)
 
 		// Bob finds it under "Incoming from other organisations", pending.
@@ -419,14 +468,20 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await expect(incoming).toContainText(`${alice.uid}@`)
 		await expect(incoming).toContainText(hostOf(HERE))
 		await incoming.getByTestId('incoming-share-accept').click()
-		await expect(incoming.getByTestId('incoming-share-open')).toBeVisible({ timeout: 60_000 })
+		await expect(incoming.getByTestId('incoming-share-open')).toBeVisible({
+			timeout: 60_000,
+		})
 
 		// The copy is in Bob's vault and his own key decrypts it.
 		await expect
-			.poll(async () => (await rowsNamed(bobSide.page, secretName)).length, { timeout: 30_000 })
+			.poll(async () => (await rowsNamed(bobSide.page, secretName)).length, {
+				timeout: 30_000,
+			})
 			.toBe(1)
 		bobCopyId = (await rowsNamed(bobSide.page, secretName))[0].id
-		expect(await readSecretValue(bobSide.page, bobCopyId)).toBe('first-Pa55word!')
+		expect(await readSecretValue(bobSide.page, bobCopyId)).toBe(
+			'first-Pa55word!',
+		)
 		await openDetail(bobSide.page, bobCopyId)
 		expect(await shownPassword(bobSide.page)).toBe('first-Pa55word!')
 		// Read-only: no edit and no share on Bob's copy.
@@ -434,7 +489,7 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await expect(bobSide.page.getByTestId('secret-detail-share')).toHaveCount(0)
 	})
 
-	test('a password Alice changes reaches Bob\'s copy', async () => {
+	test("a password Alice changes reaches Bob's copy", async () => {
 		// @e2e federated-sharing::a-password-change-reaches-bob
 		await openEdit(aliceSide.page, secretId)
 		await aliceSide.page
@@ -444,29 +499,40 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		await saveEdit(aliceSide.page)
 
 		await expect
-			.poll(async () => readSecretValue(bobSide.page, bobCopyId), { timeout: 60_000 })
+			.poll(async () => readSecretValue(bobSide.page, bobCopyId), {
+				timeout: 60_000,
+			})
 			.toBe('second-Pa55word!')
 		await openDetail(bobSide.page, bobCopyId)
 		expect(await shownPassword(bobSide.page)).toBe('second-Pa55word!')
 	})
 
-	test('a new name Alice gives the secret reaches Bob\'s copy', async () => {
+	test("a new name Alice gives the secret reaches Bob's copy", async () => {
 		// @e2e federated-sharing::a-new-name-reaches-bob
 		const renamed = `${secretName} renamed`
 		await openEdit(aliceSide.page, secretId)
-		await aliceSide.page.locator('.secret-form').getByLabel('Name', { exact: true }).fill(renamed, { force: true })
+		await aliceSide.page
+			.locator('.secret-form')
+			.getByLabel('Name', { exact: true })
+			.fill(renamed, { force: true })
 		await saveEdit(aliceSide.page)
 
 		await expect
-			.poll(async () => (await rowsNamed(bobSide.page, renamed)).length, { timeout: 60_000 })
+			.poll(async () => (await rowsNamed(bobSide.page, renamed)).length, {
+				timeout: 60_000,
+			})
 			.toBe(1)
 		await openDetail(bobSide.page, bobCopyId)
-		await expect(bobSide.page.locator('.secret-detail').first()).toContainText(renamed)
+		await expect(bobSide.page.locator('.secret-detail').first()).toContainText(
+			renamed,
+		)
 		// The value did not change with the name.
-		expect(await readSecretValue(bobSide.page, bobCopyId)).toBe('second-Pa55word!')
+		expect(await readSecretValue(bobSide.page, bobCopyId)).toBe(
+			'second-Pa55word!',
+		)
 	})
 
-	test('when Alice revokes the share Bob\'s copy is removed', async () => {
+	test("when Alice revokes the share Bob's copy is removed", async () => {
 		// @e2e federated-sharing::revocation-removes-bobs-copy
 		await openShareDialog(aliceSide.page, `${secretName} renamed`)
 		const list = aliceSide.page.getByTestId('federated-share-list')
@@ -478,13 +544,19 @@ test.describe('federated sharing between two Keepiq instances', () => {
 		).toHaveCount(0, { timeout: 60_000 })
 
 		await expect
-			.poll(async () => (await rowsNamed(bobSide.page, `${secretName} renamed`)).length, {
-				timeout: 60_000,
-			})
+			.poll(
+				async () =>
+					(await rowsNamed(bobSide.page, `${secretName} renamed`)).length,
+				{
+					timeout: 60_000,
+				},
+			)
 			.toBe(0)
 		await openList(bobSide.page)
 		await expect(
-			bobSide.page.locator('.secret-list-item').filter({ hasText: `${secretName} renamed` }),
+			bobSide.page
+				.locator('.secret-list-item')
+				.filter({ hasText: `${secretName} renamed` }),
 		).toHaveCount(0)
 	})
 })
