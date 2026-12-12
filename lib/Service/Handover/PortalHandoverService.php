@@ -1,0 +1,250 @@
+<?php
+
+/**
+ * Keepiq PortalHandoverService
+ *
+ * @category Service
+ * @package  OCA\Keepiq\Service\Handover
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Service\Handover;
+
+use DateTime;
+use OCA\Keepiq\Db\Handover;
+use OCA\Keepiq\Db\HandoverItem;
+use OCA\Keepiq\Db\HandoverItemMapper;
+use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
+use OCA\Keepiq\Exception\HandoverException;
+use OCA\Keepiq\Portal\PortalSubject;
+
+/**
+ * The client's writes through the portal: reveal once, confirm receipt, and
+ * the record of a throttled reveal.
+ *
+ * A reveal opens the sealed fields and then claims the item with one
+ * conditional statement that sets it to shown, records who and when, and
+ * nulls the ciphertext, nonce and wrapped key. Only the request whose claim
+ * changed the row gets the fields; a parallel reveal gets 404.
+ *
+ * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-a-recipient-reveals-an-item-once-in-the-portal-without-a-vault-req-pho-004
+ */
+class PortalHandoverService {
+	/**
+	 * Seconds the portal shows a revealed value.
+	 */
+	public const HIDE_AFTER_SECONDS = 60;
+
+	/**
+	 * Throttled reveal attempts on one item before its creator is alerted.
+	 */
+	public const THROTTLE_ALERT_AT = 3;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param PortalItemScope        $scope    Finds items within a subject's scope
+	 * @param HandoverItemMapper     $items    The item mapper
+	 * @param HandoverSealer         $sealer   Opens sealed items
+	 * @param HandoverExpiry         $expiry   Ends expired items
+	 * @param HandoverAudit          $audit    The audit writer
+	 * @param HandoverNotices        $notices  The notices
+	 * @param RotationRequestService $rotation Closes a request on a confirmed follow-up
+	 *
+	 * @spec exclude Constructor wiring only.
+	 */
+	public function __construct(
+		private PortalItemScope $scope,
+		private HandoverItemMapper $items,
+		private HandoverSealer $sealer,
+		private HandoverExpiry $expiry,
+		private HandoverAudit $audit,
+		private HandoverNotices $notices,
+		private RotationRequestService $rotation,
+	) {
+	}//end __construct()
+
+	/**
+	 * Reveal an item's fields once.
+	 *
+	 * @param PortalSubject $subject The verified subject
+	 * @param string        $itemId  The item
+	 *
+	 * @return array{fields: array<int, array{label: string, value: string}>, shownAt: string, hideAfterSeconds: int}
+	 *
+	 * @throws HandoverException 404 on any failure
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-a-recipient-reveals-an-item-once-in-the-portal-without-a-vault-req-pho-004
+	 */
+	public function reveal(PortalSubject $subject, string $itemId): array {
+		$now = new DateTime();
+		[$item, $handover] = $this->scope->find(subject: $subject, itemId: $itemId);
+		if ($item->getStatus() !== HandoverStatus::SENT) {
+			throw new HandoverException(message: 'Not found', check: 'status');
+		}
+
+		if ($item->getExpiresAt() !== null && $item->getExpiresAt() <= $now) {
+			$this->expiry->expire(item: $item, handover: $handover, reason: HandoverExpiry::REASON_UNSEEN, now: $now);
+			throw new HandoverException(message: 'Not found', check: 'expired');
+		}
+
+		$actor  = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
+		$fields = $this->open(item: $item, handover: $handover, actor: $actor, now: $now);
+
+		$claimed = $this->items->updateWhereStatus(
+			id: $item->getId(),
+			from: [HandoverStatus::SENT],
+			set: [
+				'status' => HandoverStatus::SHOWN,
+				'ciphertext' => null,
+				'wrapped_key' => null,
+				'nonce' => null,
+				'revealed_by' => $subject->subjectRef,
+				'revealed_by_name' => $subject->name,
+				'revealed_at' => $now,
+			]
+		);
+		if ($claimed !== 1) {
+			throw new HandoverException(message: 'Not found', check: 'race');
+		}
+
+		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, item: $item, handover: $handover, actor: $actor);
+		$this->notices->staff(
+			uid: $handover->getCreatedBy(),
+			subject: 'handover_shown',
+			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName(), 'contact' => $subject->name, 'at' => $now->format(DATE_ATOM)],
+			objectId: $item->getId()
+		);
+
+		return ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
+	}//end reveal()
+
+	/**
+	 * Confirm receipt: only the recipient who revealed it, statement ticked,
+	 * and only when the handover asked for confirmation.
+	 *
+	 * @param PortalSubject $subject   The verified subject
+	 * @param string        $itemId    The item
+	 * @param mixed         $statement The ticked statement (must be true)
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws HandoverException 404 on any refusal, 422 without the statement
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-the-contact-who-revealed-an-item-confirms-its-receipt-req-hst-002
+	 */
+	public function confirm(PortalSubject $subject, string $itemId, mixed $statement): array {
+		[$item, $handover] = $this->scope->find(subject: $subject, itemId: $itemId);
+		if ($item->getStatus() !== HandoverStatus::SHOWN
+			|| $item->getRevealedBy() !== $subject->subjectRef
+			|| $handover->getConfirmationRequired() !== true
+		) {
+			throw new HandoverException(message: 'Not found', check: 'confirm');
+		}
+
+		if ($statement !== true) {
+			throw new HandoverException(message: 'Tick the statement first', status: 422, check: 'statement');
+		}
+
+		$now     = new DateTime();
+		$changed = $this->items->updateWhereStatus(
+			id: $item->getId(),
+			from: [HandoverStatus::SHOWN],
+			set: ['status' => HandoverStatus::CONFIRMED, 'confirmed_by' => $subject->subjectRef, 'confirmed_by_name' => $subject->name, 'confirmed_at' => $now]
+		);
+		if ($changed !== 1) {
+			throw new HandoverException(message: 'Not found', check: 'race');
+		}
+
+		$actor = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
+		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED, item: $item, handover: $handover, actor: $actor, extra: ['statement' => true]);
+		$this->notices->staff(
+			uid: $handover->getCreatedBy(),
+			subject: 'handover_confirmed',
+			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName(), 'contact' => $subject->name, 'at' => $now->format(DATE_ATOM)],
+			objectId: $item->getId()
+		);
+		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
+		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
+
+		return ['itemId' => $item->getId(), 'status' => HandoverStatus::CONFIRMED, 'confirmedByName' => $subject->name, 'confirmedAt' => $now->format(DATE_ATOM)];
+	}//end confirm()
+
+	/**
+	 * Record a throttled reveal on an item and alert its creator at the third.
+	 *
+	 * @param string $itemId The item the throttled request named
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-every-handover-endpoint-is-rate-limited-req-hhd-005
+	 */
+	public function recordThrottledReveal(string $itemId): void {
+		try {
+			[$item, $handover] = $this->scope->load(itemId: $itemId);
+		} catch (HandoverException) {
+			return;
+		}
+
+		$attempts = ($item->getThrottledAttempts() + 1);
+		$item->setThrottledAttempts($attempts);
+		$this->items->update($item);
+		$this->audit->item(
+			eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_THROTTLED,
+			item: $item,
+			handover: $handover,
+			actor: ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''],
+			extra: ['attempts' => $attempts]
+		);
+		if ($attempts === self::THROTTLE_ALERT_AT) {
+			$this->notices->staff(
+				uid: $handover->getCreatedBy(),
+				subject: 'handover_reveal_throttled',
+				params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
+				objectId: $item->getId()
+			);
+		}
+	}//end recordThrottledReveal()
+
+	/**
+	 * Open the sealed fields. An unwrappable key expires the item with reason
+	 * key_unavailable; any failure is audited by its check and answered 404.
+	 *
+	 * @param HandoverItem         $item     The item
+	 * @param Handover             $handover Its handover
+	 * @param array<string, mixed> $actor    The acting subject
+	 * @param DateTime             $now      The current time
+	 *
+	 * @return array<int, array{label: string, value: string}>
+	 *
+	 * @throws HandoverException 404
+	 */
+	private function open(HandoverItem $item, Handover $handover, array $actor, DateTime $now): array {
+		try {
+			return $this->sealer->open(item: $item, clientOrganisationId: $handover->getClientOrganisationId());
+		} catch (HandoverException $failure) {
+			$this->audit->item(
+				eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
+				item: $item,
+				handover: $handover,
+				actor: $actor,
+				extra: ['check' => $failure->getCheck()]
+			);
+			if ($failure->getCheck() === 'key_unavailable') {
+				$this->expiry->expire(item: $item, handover: $handover, reason: HandoverExpiry::REASON_KEY_UNAVAILABLE, now: $now);
+			}
+
+			throw new HandoverException(message: 'Not found', check: $failure->getCheck());
+		}
+	}//end open()
+}//end class
