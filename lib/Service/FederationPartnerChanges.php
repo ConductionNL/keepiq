@@ -39,6 +39,7 @@ class FederationPartnerChanges {
 	 * @param FederatedShareServiceInterface $federatedShares Suspends shares to a removed partner
 	 * @param PartnerRootRenewalService $renewals Accepts an offered root renewal
 	 * @param PartnerRootRenewalNotifier $renewalNotices Removes the notifications of an offer a re-pin cleared
+	 * @param PartnerShareAdoption|null $adoption Hands a re-added partner the shares of its removed record
 	 *
 	 * @return void
 	 *
@@ -49,6 +50,7 @@ class FederationPartnerChanges {
 		private FederatedShareServiceInterface $federatedShares,
 		private PartnerRootRenewalService $renewals,
 		private PartnerRootRenewalNotifier $renewalNotices,
+		private ?PartnerShareAdoption $adoption = null,
 	) {
 	}//end __construct()
 
@@ -69,6 +71,24 @@ class FederationPartnerChanges {
 		$this->federatedShares->suspendForPartner(partnerId: $id);
 		$this->renewalNotices->dismiss(partnerId: $id);
 	}//end remove()
+
+	/**
+	 * After a partner is added: the shares of an earlier record for the same organisation, removed meanwhile, name it again,
+	 * so the partner's calls about them are taken and their owners can resume them.
+	 *
+	 * @param FederationPartner $partner The partner just added
+	 *
+	 * @return int How many shares it took back
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-re-added-partner-takes-its-shares-back
+	 */
+	public function added(FederationPartner $partner): int {
+		if ($this->adoption === null) {
+			return 0;
+		}
+
+		return $this->adoption->adopt(partner: $partner);
+	}//end added()
 
 	/**
 	 * Pin the root fingerprint the partner publishes now, or, with `$acceptRenewal`, accept the offered renewal with
