@@ -64,7 +64,6 @@ The dashboard MUST display a prominent banner when a suite migration is in progr
 The dashboard MUST display a pending application counter to vault administrators. Non-administrators MUST NOT see this counter.
 
 #### Scenario: Pending applications exist
-@e2e exclude Pending application counter requires seeding an Application row with status=pending via an unbuilt registration UI; the application-mgmt UI is not built in v0.1 and there is no public seed API.
 - GIVEN one or more applications are in `pending` status
 - WHEN a vault administrator views the dashboard
 - THEN the counter MUST show the number of pending registrations

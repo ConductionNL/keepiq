@@ -515,7 +515,6 @@ The system MUST allow a user or administrator to revoke an EncryptionSuite. Revo
 The system MUST allow an administrator to reinstate a revoked EncryptionSuite. Because revocation does not assume key compromise, reinstatement re-signs the existing public key with the active CA intermediate — no new key pair is generated and no migration is required. The user's secrets become accessible again immediately after reinstatement, requiring only their master password.
 
 #### Scenario: Reinstate revoked suite
-@e2e exclude No suite-reinstatement UI is built in v0.1; reinstatement is an API-only action (POST /api/v1/suites/{id}/reinstate) verified by PHPUnit, not a Playwright flow.
 - GIVEN an EncryptionSuite has status `revoked`
 - WHEN an administrator reinstates it
 - THEN the system MUST sign a new certificate for the existing public key using the active CA intermediate

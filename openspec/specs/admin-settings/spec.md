@@ -103,7 +103,6 @@ The admin settings MUST provide access to the application approval queue.
 - THEN the applications section MUST list pending applications with approve/reject actions
 
 #### Scenario: No pending applications
-@e2e exclude Application section rendering depends on the approval-queue UI sub-component not yet built in v0.1; the empty state is not rendered at the admin settings page in this version.
 - GIVEN no applications are pending
 - WHEN admin views settings
 - THEN the applications section MUST show an empty state
