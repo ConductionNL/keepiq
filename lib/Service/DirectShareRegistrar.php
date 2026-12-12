@@ -132,21 +132,49 @@ class DirectShareRegistrar {
 			$entry = $this->registerDirectShare(userId: $userId, row: $row);
 			$report[] = $entry;
 			if ($entry['status'] === 'created') {
-				$newRecipients[$entry['targetUserId']] = true;
+				$newRecipients[$entry['targetUserId']][] = $entry;
 			}
 		}
 
-		// One notification per recipient per run — not per secret.
-		foreach (array_keys($newRecipients) as $recipientId) {
+		// One notification per recipient per run — not per secret. A recipient
+		// who got one secret reads its name and opens their copy from it.
+		foreach ($newRecipients as $recipientId => $entries) {
 			$this->notificationService->notify(
 				subject: 'secret_shared',
 				recipientId: (string)$recipientId,
-				params: ['shared_by' => $userId],
+				params: $this->sharedNotificationParams(userId: $userId, entries: $entries),
 			);
 		}
 
 		return $report;
 	}//end registerDirectShares()
+
+	/**
+	 * The parameters of a recipient's "shared with you" notification: the
+	 * sharer, and when this run gave them one secret, its name and their copy.
+	 *
+	 * @param string $userId The sharing owner
+	 * @param array<int,array<string,string>> $entries The recipient's created report entries
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-notification-on-share-received
+	 */
+	private function sharedNotificationParams(string $userId, array $entries): array {
+		$params = ['shared_by' => $userId];
+		if (count($entries) !== 1) {
+			return $params;
+		}
+
+		try {
+			$params['secret_name'] = $this->secretMapper->findById($entries[0]['sourceSecretId'])->getName();
+		} catch (\Throwable) {
+			return $params;
+		}
+
+		$params['secret_id'] = (string)($entries[0]['recipientSecretId'] ?? '');
+		return $params;
+	}//end sharedNotificationParams()
 
 	/**
 	 * The active-suite PEM certificate of a share recipient — public key

@@ -1084,10 +1084,45 @@ class DirectShareRegistrarTest extends TestCase {
 			$stored
 		);
 		$this->assertSame(
-			[['secret_shared', 'bob', ['shared_by' => 'alice']], ['secret_shared', 'carol', ['shared_by' => 'alice']]],
+			[
+				['secret_shared', 'bob', ['shared_by' => 'alice', 'secret_name' => 'demo', 'secret_id' => 'copy-src-1-bob']],
+				['secret_shared', 'carol', ['shared_by' => 'alice', 'secret_name' => 'demo', 'secret_id' => 'copy-src-3-carol']],
+			],
 			$notified
 		);
 	}//end testAMixedBatchReportsEveryRowAndStoresTheShareRows()
+
+	/**
+	 * A recipient who got two secrets in one run gets one notification that
+	 * names no single secret.
+	 *
+	 * @return void
+	 */
+	public function testTwoSecretsForOneRecipientGiveOneUnnamedNotification(): void {
+		$this->secrets(['src-1' => $this->ownerSecret('src-1', 'alice'), 'src-2' => $this->ownerSecret('src-2', 'alice')]);
+		$this->mapper->method('findBySourceSecretAndTargetUser')->willThrowException(new DoesNotExistException('none'));
+		$this->copyFactory->method('create')->willReturnCallback(
+			fn (Secret $source, string $targetUserId): ?Secret => $this->recipientCopy('copy-' . $source->getId() . '-' . $targetUserId, $targetUserId)
+		);
+		$this->mapper->method('insert')->willReturnArgument(0);
+		$notified = [];
+		$this->notificationService->method('notify')->willReturnCallback(
+			static function (string $subject, string $recipientId, array $params) use (&$notified): bool {
+				$notified[] = [$subject, $recipientId, $params];
+				return true;
+			}
+		);
+
+		$this->registrar()->registerDirectShares(
+			userId: 'alice',
+			shares: [
+				['sourceSecretId' => 'src-1', 'targetUserId' => 'bob', 'encryptedKey' => 'K'],
+				['sourceSecretId' => 'src-2', 'targetUserId' => 'bob', 'encryptedKey' => 'K'],
+			]
+		);
+
+		$this->assertSame([['secret_shared', 'bob', ['shared_by' => 'alice']]], $notified);
+	}//end testTwoSecretsForOneRecipientGiveOneUnnamedNotification()
 	/**
 	 * Recipient certificates come from the copy factory.
 	 *
