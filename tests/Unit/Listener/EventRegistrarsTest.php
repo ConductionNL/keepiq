@@ -173,6 +173,7 @@ class EventRegistrarsTest extends TestCase {
 				'OcsRefusalMiddleware',
 				'ShareScanPendingMiddleware',
 				'ApiVersionMiddleware',
+				'ParameterRangeMiddleware',
 			],
 			actual: $names
 		);
