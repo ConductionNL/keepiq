@@ -208,6 +208,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **THEN** Alice's lookup MUST answer `not_a_partner` with 403
 - **AND** the save MUST go through with Bob's share suspended
 
+#### Scenario: A re-added partner takes its shares back
+
+- **GIVEN** Alice's share with Bob is suspended because an administrator removed `cloud.partner.example`
+- **WHEN** an administrator adds `cloud.partner.example` as a partner again and Alice resumes the share
+- **THEN** the share MUST name the new partner record, so Bob's server takes the `SHARE_UPDATED` and pulls the current value
+- **AND** on Bob's side, an inbound share from a removed partner MUST name that partner again once it is re-added, so its updates are taken
+- **AND** a share stays suspended until its owner resumes it
+
 ### Requirement: Remote copies are read-only
 
 Read-only covers the value and the sharing, not where the recipient files the copy. The system MUST refuse, for its owner, any change of a read-only secret's value, login, additional fields, name, URL or type, a sync, onward sharing and link-share creation. The system MUST allow a change of only its folder. When the recipient declines a pending share, or moves an accepted copy to the trash or deletes it for good, the receiving server MUST mark the inbound share declined and send OCM `SHARE_DECLINED` to the owner's instance. The owner's share MUST then show as declined, and the sending server MUST NOT serve it or send further notifications for it. Two cases differ: a suspended share MUST stay suspended, and a share whose revocation is still waiting to reach the recipient, or was given up, MUST be removed, because the decline completes that revocation. When the recipient restores a copy whose share they declined by deleting it, the receiving server MUST send OCM `SHARE_ACCEPTED` to the owner's instance. When the owner's instance takes it, the inbound share MUST be accepted again, the owner's share MUST be live again, the copy MUST pull the value the share last received, and the owner's next save MUST reach it. When the owner revoked the share, suspended it, removed it, or shared the secret with the recipient again in the meantime, the copy MUST stay read-only with its last value, the restore MUST say that the share has ended, and the system MUST NOT give the recipient any access the owner did not grant.
