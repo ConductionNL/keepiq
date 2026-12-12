@@ -489,7 +489,6 @@ When the vault list is filtered on the built-in Passkey type, the list and its t
 - **THEN** both are listed and the total is 2
 
 #### Scenario: Filtering on another type
-@e2e exclude Covered by tests/Unit/Db/SecretListFilterTest.php.
 - **GIVEN** a login with one passkey
 - **WHEN** the user filters the vault on Login
 - **THEN** the login is listed because of its type, and no other row is added for holding passkeys

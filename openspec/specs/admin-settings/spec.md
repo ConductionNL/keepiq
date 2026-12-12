@@ -98,7 +98,6 @@ The admin MUST be able to perform CA management actions.
 The admin settings MUST provide access to the application approval queue.
 
 #### Scenario: Pending applications exist
-@e2e exclude Requires seeding an Application row with status=pending — no registration UI built in v0.1 and no public test-seed API; covered by PHPUnit.
 - GIVEN one or more applications have `status = pending`
 - WHEN admin views settings
 - THEN the applications section MUST list pending applications with approve/reject actions

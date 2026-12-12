@@ -7,8 +7,6 @@
 
 ## Purpose
 
-@e2e exclude No link-sharing UI is built in v0.1; all scenarios exercise Argon2id snapshot encryption and brute-force-protection logic at the API layer — covered by integration tests, not Playwright UI flows.
-
 A user can share a secret with an external party via a one-time or limited-use link. The link recipient enters a password to decrypt the secret. The sharing user sets how many times the link can be used; when the limit is reached, the share is automatically removed.
 
 This allows secrets to be securely handed off to parties without Nextcloud accounts.
@@ -154,6 +152,8 @@ The link share dialog MUST let the owner set an optional end date on a new link 
 - **AND** the link share and its snapshot no longer exist
 
 #### Scenario: A past end date is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - **GIVEN** an owner in the link share dialog
 - **WHEN** the owner submits an end date in the past

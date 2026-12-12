@@ -7,8 +7,6 @@
 
 ## Purpose
 
-@e2e exclude No user-sharing UI is built in v0.1; all sharing scenarios require the encrypted secret CRUD surface (itself unbuilt) — covered by integration tests, not Playwright UI flows.
-
 A user can share a secret with another Nextcloud user or with a Nextcloud user group. Because encryption is asymmetric, sharing works by creating an encrypted copy of the secret using the recipient's public certificate. Both the original and all shared copies stay in sync: when the owner, a delegate or a recipient who holds a write grade on it updates the secret, the change is written back to all copies. Any other recipient's copy is view-only.
 
 Group sharing expands statically to individual shares at share time. When new members join a group, the owner is notified and asked to approve adding those who don't hold a copy yet. When members leave a group, their group-derived shares are automatically revoked. A direct share is never created or removed by a change in group membership. What its holder may do with their copy does follow membership, though: a holder who is in a group the secret is shared with in full saves for everyone, also when they joined that group after their copy was made. The owner is then told, with nothing to approve (see `sharing-group`).
@@ -628,6 +626,9 @@ An admin manages quarantined rows with `occ keepiq:share-quarantine list|release
 - THEN the release MUST be refused and the row MUST stay quarantined
 
 #### Scenario: A release that would let the expiry job delete the copy needs --force
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - GIVEN a quarantined row whose share, linked group share or copy carries an access end date
 - WHEN an admin releases it without `--force`
 - THEN the release MUST be refused with a message that names the date and points at `drop --clear-restrictions`
@@ -780,12 +781,16 @@ The owner of a login MUST be able to mark it as privileged. A recipient of a pri
 
 #### Scenario: Use outside the window is refused
 
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - **GIVEN** an approved window that ended an hour ago
 - **WHEN** the colleague opens the login in the web app
 - **THEN** the server returns no ciphertext and the detail panel offers to ask for access again
 - **AND** the audit trail records the refusal
 
 #### Scenario: Use from another address is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - **GIVEN** an approved window limited to `192.0.2.0/24`
 - **WHEN** the colleague fills the login from the browser extension at home, outside that range
@@ -805,6 +810,9 @@ The owner of a login MUST be able to mark it as privileged. A recipient of a pri
 - THEN no copy and no partner share MUST have changed
 
 #### Scenario: A save from an older version is refused
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - GIVEN a shared secret that another browser saved after this editor opened it
 - WHEN this editor sends a share-save with the older `baseUpdatedAt`
 - THEN the server MUST answer 409 `stale` with the current row and change nothing
@@ -815,6 +823,9 @@ The owner of a login MUST be able to mark it as privileged. A recipient of a pri
 - THEN the server MUST answer 409 `stale` with the copy as `current` and the edit's own `sourceBaseUpdatedAt` as `sourceUpdatedAt`, and change nothing
 
 #### Scenario: A copy holder without a write grade is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a recipient whose copy is shared with a read grade
 - WHEN that recipient sends a share-save for their copy
 - THEN the server MUST refuse it and change nothing
@@ -829,6 +840,9 @@ The server MUST answer 409 `incomplete` with the required lists, and change noth
 - AND the browser MUST encrypt for that copy and send the save again
 
 #### Scenario: A skipped holder who has a vault key is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a recipient with an active vault key
 - WHEN the share-save lists that recipient's copy as skipped with `no_vault_key`
 - THEN the server MUST answer 409 `incomplete` with that copy under `skipRefused`
@@ -854,11 +868,17 @@ A call MUST carry at most 100 entries in `copies` plus `skipped` and at most 100
 - AND either all 250 copies and the owner's row MUST hold the new password, or none
 
 #### Scenario: A stage of empty chunks is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a secret shared with 3 users
 - WHEN the owner sends a chunk without entries, or a second chunk for a save that needs only one
 - THEN the server MUST answer 400 and store nothing
 
 #### Scenario: Another user's stage is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a stage created by user A
 - WHEN user B sends a chunk or a final call with that stage id
 - THEN the server MUST refuse it and change nothing

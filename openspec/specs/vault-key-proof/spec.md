@@ -91,7 +91,6 @@ A challenge MUST additionally be bound to a single purpose, so that a proof obta
 
 #### Scenario: A proof does not transfer to different parameters
 
-@e2e exclude As above. Covered by PHPUnit on the middleware.
 - **GIVEN** a valid proof bound to a set of request parameters
 - **WHEN** the same proof is presented with any bound parameter altered
 - **THEN** the system MUST refuse it
