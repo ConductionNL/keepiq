@@ -258,10 +258,16 @@ class ShareController extends OCSController {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-recipient-shareability-lookup
 	 */
 	#[NoAdminRequired]
-	public function recipientCertificate(string $userId): JSONResponse {
+	public function recipientCertificate(string $userId = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		// Optional in the signature so a call without it reaches this line: a required parameter the
+		// request lacks is refused by the framework with an empty HTML 400 the client cannot read.
+		if (trim($userId) === '') {
+			return new JSONResponse(data: ['message' => 'userId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		// Goes through the batch lookup so both endpoints resolve a recipient

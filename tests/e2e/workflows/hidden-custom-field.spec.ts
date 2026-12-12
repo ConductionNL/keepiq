@@ -9,7 +9,7 @@
  * this flow proves the same in a real browser, on a secret the app itself
  * encrypted, with the real clipboard.
  *
- * @e2e openspec/specs/vault-custom-fields/spec.md#requirement-any-custom-field-can-be-hidden
+ * @e2e vault-custom-fields::a-hidden-service-account
  */
 import { expect, test } from '@playwright/test'
 import { withStore } from './_vault-actions.ts'

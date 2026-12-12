@@ -339,6 +339,25 @@ class ShareControllerTest extends TestCase {
 	}//end testRecipientCertificateAnswers404WhenTheRecipientHasNoActiveSuite()
 
 	/**
+	 * A call without a user id is a readable 400 naming the parameter, and
+	 * never reaches the service (the framework's own refusal is an empty
+	 * HTML page).
+	 *
+	 * @return void
+	 */
+	public function testRecipientCertificateWithoutAUserIdIsAJson400(): void {
+		$this->shareService->expects($this->never())->method('recipientCertificates');
+
+		foreach (['', '  '] as $userId) {
+			$response = $this->controller('alice')->recipientCertificate(userId: $userId);
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			$this->assertSame(['message' => 'userId is required'], $response->getData());
+		}
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller('alice')->recipientCertificate()->getStatus());
+	}//end testRecipientCertificateWithoutAUserIdIsAJson400()
+
+	/**
 	 * The certificate directory is not open to anonymous callers.
 	 *
 	 * @return void
