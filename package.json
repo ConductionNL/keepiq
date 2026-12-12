@@ -41,7 +41,7 @@
     }
   },
   "dependencies": {
-    "@conduction/nextcloud-vue": "^2.312.0-dev.65",
+    "@conduction/nextcloud-vue": "^2.312.0-dev.116",
     "@nextcloud/auth": "^2.6.0",
     "@nextcloud/axios": "~2.5.2",
     "@nextcloud/capabilities": "^1.2.1",
