@@ -16,21 +16,17 @@ The dashboard MUST show a Recently used widget that lists the signed-in user's m
 
 #### Scenario: A user sees what they opened last
 
-
 - **GIVEN** a user who opened three different secrets and one of them twice
 - **WHEN** the user opens the dashboard
 - **THEN** the widget lists three rows, the twice-opened secret once, newest first
 
 #### Scenario: A row opens the secret
 
-@e2e exclude The row route is the widget's rowRoute SecretList with params {id}, the same location secretDetailLocation() builds; a live click needs a vault on the test instance.
-
 - **GIVEN** the Recently used widget with rows
 - **WHEN** the user clicks a row
 - **THEN** the secret list opens with that secret selected in the sidebar
 
 #### Scenario: A deleted secret is not listed
-
 
 - **GIVEN** a user who read a secret that has since been deleted
 - **WHEN** the user opens the dashboard

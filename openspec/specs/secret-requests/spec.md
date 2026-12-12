@@ -386,7 +386,6 @@ The indicator MUST NOT expose the fill token. Anyone who can see the vault listi
 - **THEN** it MUST be marked as having a request outstanding, and MUST remain distinguishable from a Secret that has no values yet
 
 #### Scenario: The indicator clears when the request ends
-@e2e exclude Driven by SecretListItem.spec.js "shows no indicator when there is no outstanding request"; the clearing itself is SecretList.requestStateFor() returning null once the request is no longer pending, which the badge is bound to.
 - **GIVEN** a Secret marked as awaiting a fill
 - **WHEN** the request is fulfilled, revoked or expires
 - **THEN** the marking MUST no longer be shown
@@ -407,7 +406,6 @@ Recovery MUST be offered only where the link would actually work. A fulfilled, d
 Recovery MUST NOT widen who can see the token: it is offered to the requester on their own request, and the listing itself still MUST NOT render the token in full.
 
 #### Scenario: Recovering the link after the dialog is closed
-@e2e exclude Clipboard interaction in a component; driven by SecretRequestList.spec.js "copies the fill link for a pending request".
 - **GIVEN** a pending request whose creation dialog was closed without copying the link
 - **WHEN** the requester asks for the link again from the request list
 - **THEN** the system MUST provide the same anonymous fill URL the dialog offered
