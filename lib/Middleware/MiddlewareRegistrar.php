@@ -78,5 +78,9 @@ final class MiddlewareRegistrar {
 		// Every API response names the Keepiq version that answered it
 		// (NL API Design Rules /core/version-header).
 		$context->registerMiddleware(ApiVersionMiddleware::class);
+
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(ParameterRangeMiddleware::class);
 	}//end registerPlatformMiddleware()
 }//end class

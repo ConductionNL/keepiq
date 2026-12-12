@@ -128,7 +128,7 @@ final class StandaloneBootstrapTest extends TestCase {
 		self::assertCount(1, $this->callsOf(method: 'registerSearchProvider'), 'PlatformIntegrationRegistrar');
 		self::assertCount(1, $this->callsOf(method: 'registerNotifierService'), 'PlatformIntegrationRegistrar');
 		// Five from PlatformIntegrationRegistrar, plus ApiContractMiddleware, which register() adds first.
-		self::assertCount(6, $this->callsOf(method: 'registerMiddleware'), 'PlatformIntegrationRegistrar');
+		self::assertCount(7, $this->callsOf(method: 'registerMiddleware'), 'PlatformIntegrationRegistrar');
 		self::assertSame(
 			[ShareQuarantineScanPending::class],
 			array_column($this->callsOf(method: 'registerSetupCheck'), 1),

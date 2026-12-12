@@ -25,6 +25,7 @@ use OCA\Keepiq\Middleware\ApiVersionMiddleware;
 use OCA\Keepiq\Middleware\JwtAuthMiddleware;
 use OCA\Keepiq\Middleware\MiddlewareRegistrar;
 use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
+use OCA\Keepiq\Middleware\ParameterRangeMiddleware;
 use OCA\Keepiq\Middleware\ShareScanPendingMiddleware;
 use OCA\Keepiq\Middleware\VaultKeyProofMiddleware;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -91,6 +92,7 @@ class MiddlewareRegistrarTest extends TestCase {
 				OcsRefusalMiddleware::class,
 				ShareScanPendingMiddleware::class,
 				ApiVersionMiddleware::class,
+				ParameterRangeMiddleware::class,
 			],
 			actual: $this->registered
 		);
