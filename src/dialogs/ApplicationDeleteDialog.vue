@@ -19,7 +19,8 @@
 	<CnDialog
 		:name="t('keepiq', 'Delete application')"
 		:open="open"
-		size="normal"
+		width="confirm"
+		variant="danger"
 		data-testid="application-delete-dialog"
 		@update:open="$emit('close')">
 		<NcNoteCard type="warning" data-testid="application-delete-warning">
@@ -30,6 +31,7 @@
 		<template #actions>
 			<NcButton
 				variant="tertiary"
+				data-cn-dialog-cancel
 				data-testid="application-delete-cancel"
 				@click="$emit('close')">
 				{{ t('keepiq', 'Cancel') }}
