@@ -150,6 +150,8 @@ class FederationPartnerController extends Controller {
 			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		$this->changes->added(partner: $partner);
+
 		return new JSONResponse(data: $partner->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
 
