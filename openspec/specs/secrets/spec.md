@@ -9,8 +9,6 @@
 
 ## Purpose
 
-@e2e exclude No secrets CRUD UI is built in v0.1; all scenarios exercise the encrypted REST API or WebCrypto client logic — covered by integration tests (Postman/PHPUnit), not Playwright UI flows.
-
 Secrets are the core data entity in Keepiq. A secret holds sensitive information (passwords, API keys, tokens, etc.) for a user or application. All sensitive fields are encrypted at rest using the owner's EncryptionSuite public certificate. Only the secret's name and URL are stored in plain text to allow listing and searching without decryption. Secrets can be organised into a folder hierarchy per user.
 
 ## Data Model
@@ -102,6 +100,9 @@ The system MUST decrypt and return secret fields when the user has their master 
 - THEN the system MUST return all decrypted fields
 
 #### Scenario: API list without master password
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a user does NOT have their master password in session
 - WHEN they call the list secrets API directly
 - THEN the system MUST return only name, url, and folder_id (no decrypted values)
@@ -132,6 +133,9 @@ The system MUST allow a user to update any field of a secret they own, including
 - AND any updated encrypted fields MUST be re-encrypted before storage
 
 #### Scenario: A new value for a view-only copy is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a copy shared with Bob to view only
 - WHEN Bob sends `PUT /api/v1/secrets/{id}` with a new `key` and a new `folderId`
 - THEN the system MUST answer 428 with `code` and `error` `view_only` and the message "Shared with you to view only. Ask its owner for edit rights to change it."
@@ -252,12 +256,18 @@ System types are built-in and cannot be modified or deleted. Users may create th
 - THEN the secret MUST default to the `login` system type
 
 #### Scenario: TOTP is a seeded system type
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - GIVEN the app's secret-type seeding has run
 - WHEN the system secret types are listed
 - THEN `totp` ("Authenticator (TOTP)") MUST be present as a system type alongside the other six
 - AND it MUST be a system type that cannot be modified or deleted
 
 #### Scenario: TOTP secret stores its seed as ciphertext in the existing key field
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - GIVEN a user creates a secret of type `totp` with an `otpauth://totp` seed
 - WHEN the secret is stored
 - THEN the seed MUST be persisted in the existing encrypted `key` field as ciphertext
@@ -341,6 +351,9 @@ The three subfolder actions have recursive semantics:
 - **`keep`** — re-parent the subfolder to the deleted folder's parent (or root); all contents remain inside it unchanged
 
 #### Scenario: Delete folder with subfolders — API contract
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a folder has subfolders
 - WHEN the user sends `DELETE /folders/{id}` with a JSON body
 - THEN the body MUST have this shape:

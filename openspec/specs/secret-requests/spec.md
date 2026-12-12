@@ -9,8 +9,6 @@
 
 ## Purpose
 
-@e2e exclude No secret-request UI is built in v0.1; all scenarios exercise fill-in-link crypto flows and write-without-read API semantics — covered by integration tests, not Playwright UI flows.
-
 A user or application can request that a secret be filled in by an external party. Keepiq creates an unfilled Secret (a placeholder with no key value) and generates a fill-in link. Anyone with the link can submit the secret values; the data is encrypted immediately on receipt using the requester's public certificate.
 
 Critically, the requester cannot read the submitted values after they have been stored. This is by design: it prevents the requester from becoming a point of leakage (e.g., an administrator requesting application secrets from a vendor — the vendor fills them in, and the administrator cannot see them).
@@ -161,6 +159,8 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - AND it MUST NOT be reported as `fulfilled`
 
 #### Scenario: A fill onto a secret its owner may not change is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
 
 - GIVEN a pending request whose linked Secret is a copy its owner may not change: shared with them to view only (user-sharing, "View-Only Copies"), use-only, a read-only copy from another organisation, or a copy whose source can no longer be found
 - WHEN an external party submits values via the token link
