@@ -32,8 +32,6 @@ The system MUST lock the web vault after the configured period without user acti
 
 #### Scenario: Manual lock still works
 
-@e2e exclude The menu action calls sessionStore.lock(), covered with the lock transition by tests/components/appLockWiring.spec.js.
-
 - **GIVEN** an unlocked user
 - **WHEN** the user chooses Lock vault from the menu
 - **THEN** the lock screen is shown at once
