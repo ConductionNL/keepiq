@@ -25,6 +25,7 @@ use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Service\Handover\HandoverPermission;
 use OCA\Keepiq\Service\Handover\RotationApprovalService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -136,7 +137,7 @@ class RotationRequestController extends Controller {
 		}
 
 		if ($statement !== true) {
-			return new JSONResponse(data: ['message' => 'Tick that the old value no longer works and the test passed'], statusCode: 422);
+			return new JSONResponse(data: ['message' => 'Tick that the old value no longer works and the test passed'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		try {
@@ -224,7 +225,7 @@ class RotationRequestController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function notFound(): JSONResponse {
-		return new JSONResponse(data: ['message' => 'Not found'], statusCode: 404);
+		return new JSONResponse(data: ['message' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 	}//end notFound()
 
 	/**

@@ -26,6 +26,7 @@ use OCA\Keepiq\Service\Handover\PortalHandoverList;
 use OCA\Keepiq\Service\Handover\PortalHandoverService;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
@@ -109,7 +110,7 @@ class PortalHandoverController extends Controller {
 			$subject = $this->gate->admit(request: $this->request, action: PortalRequestGate::ACTION_REVEAL);
 			return $this->answer(data: $this->service->reveal(subject: $subject, itemId: $itemId));
 		} catch (HandoverException $refusal) {
-			if ($refusal->getStatus() === 429) {
+			if ($refusal->getStatus() === Http::STATUS_TOO_MANY_REQUESTS) {
 				$this->service->recordThrottledReveal(itemId: $itemId);
 			}
 
@@ -219,12 +220,12 @@ class PortalHandoverController extends Controller {
 		$this->logger->debug('Keepiq: portal handover request refused', ['check' => $refusal->getCheck(), 'app' => 'keepiq']);
 		$status = $refusal->getStatus();
 		$body   = self::NOT_FOUND;
-		if ($status === 429 || $status === 422) {
+		if ($status === Http::STATUS_TOO_MANY_REQUESTS || $status === Http::STATUS_UNPROCESSABLE_ENTITY) {
 			$body = ['message' => $refusal->getMessage()];
 		}
 
-		if (in_array($status, [404, 422, 429], true) === false) {
-			$status = 404;
+		if (in_array($status, [Http::STATUS_NOT_FOUND, Http::STATUS_UNPROCESSABLE_ENTITY, Http::STATUS_TOO_MANY_REQUESTS], true) === false) {
+			$status = Http::STATUS_NOT_FOUND;
 		}
 
 		$response = new JSONResponse(data: $body, statusCode: $status);

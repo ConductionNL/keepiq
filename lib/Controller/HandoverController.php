@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\Handover\HandoverService;
 use OCA\Keepiq\Service\Handover\HandoverSettings;
 use OCA\Keepiq\Service\Handover\PortalItemScope;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -162,7 +163,7 @@ class HandoverController extends Controller {
 				'expiresAt' => $created['handover']->getExpiresAt()?->format(DATE_ATOM),
 				'items' => array_map(static fn ($item): array => ['id' => $item->getId(), 'label' => $item->getLabel(), 'status' => $item->getStatus()], $created['items']),
 			],
-			statusCode: 201
+			statusCode: Http::STATUS_CREATED
 		);
 	}//end create()
 
@@ -317,7 +318,7 @@ class HandoverController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function notFound(): JSONResponse {
-		return new JSONResponse(data: ['message' => 'Not found'], statusCode: 404);
+		return new JSONResponse(data: ['message' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 	}//end notFound()
 
 	/**

@@ -126,7 +126,7 @@ final class StandaloneBootstrapTest extends TestCase {
 		self::assertContains(AdminSettings::class, $services, 'AdminAreaRegistrar');
 		self::assertGreaterThanOrEqual(16, count($this->callsOf(method: 'registerEventListener')), 'the three event registrars');
 		self::assertCount(1, $this->callsOf(method: 'registerSearchProvider'), 'PlatformIntegrationRegistrar');
-		self::assertCount(1, $this->callsOf(method: 'registerNotifierService'), 'PlatformIntegrationRegistrar');
+		self::assertCount(2, $this->callsOf(method: 'registerNotifierService'), 'PlatformIntegrationRegistrar: keepiq and client handovers');
 		// Five from PlatformIntegrationRegistrar, plus ApiContractMiddleware, which register() adds first.
 		self::assertCount(7, $this->callsOf(method: 'registerMiddleware'), 'PlatformIntegrationRegistrar');
 		self::assertSame(
