@@ -8,10 +8,10 @@ name: Browser extension
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["browser-extension/**", "tests/vectors/crypto/**", ".github/workflows/browser-extension.yml"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["browser-extension/**", "tests/vectors/crypto/**", ".github/workflows/browser-extension.yml"]
   workflow_dispatch:
 
