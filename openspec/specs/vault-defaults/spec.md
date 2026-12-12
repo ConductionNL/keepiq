@@ -16,7 +16,6 @@ The system MUST let a user choose a default item type and a default list view in
 
 #### Scenario: A user sets SSH Key as the default type
 
-@e2e exclude Needs the personal settings dialog and a create dialog on a live instance with a vault; covered by vitest tests/components/DefaultsSection.spec.js 'saves the picked default type' and tests/dialogs/SecretCreateDialog.defaultType.spec.js 'opens with the saved default type selected'.
 
 - **GIVEN** a signed-in user on personal settings
 - **WHEN** the user picks SSH Key as the default item type and saves, then clicks New secret
@@ -24,7 +23,6 @@ The system MUST let a user choose a default item type and a default list view in
 
 #### Scenario: The list opens in the saved view
 
-@e2e exclude Covered by vitest tests/views/SecretList.defaultView.spec.js 'opens in the saved view' and 'loads the saved preferences when the list mounts'; the Playwright browser service is not available to this lane.
 
 - **GIVEN** a user who saved the cards view
 - **WHEN** the user opens /secrets in a new session
@@ -32,7 +30,6 @@ The system MUST let a user choose a default item type and a default list view in
 
 #### Scenario: A deleted type falls back
 
-@e2e exclude Needs an administrator to delete a type on a live instance; covered by vitest tests/dialogs/SecretCreateDialog.defaultType.spec.js 'preselects Login when the saved type was deleted'.
 
 - **GIVEN** a user whose saved default type was deleted by an administrator
 - **WHEN** the user clicks New secret

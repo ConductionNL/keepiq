@@ -72,7 +72,6 @@ When an admin save writes `breach_check_enabled`, Keepiq SHALL send `ConnectionR
 - **AND** a lookup that fails five minutes after the last report SHALL report `error`
 
 #### Scenario: Without integriq nothing is sent
-@e2e exclude The CI instance installs integriq; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts nothing is sent, read or logged when the class is absent.
 
 - **GIVEN** integriq is not installed
 - **WHEN** an admin saves the breach check switch, a lookup runs or a drain runs
@@ -119,7 +118,6 @@ Keepiq SHALL render an `index` page at `/settings/integrations` over `integriq/a
 - **THEN** the browser SHALL open integriq's Connections overview with `app=keepiq` and `link=1`
 
 #### Scenario: The menu entry hides without integriq and from non-admins
-@e2e exclude The CI instance always installs integriq and the e2e user is an admin; tests/vitest/navEntries.spec.js drives both conditions.
 
 - **GIVEN** the Integrations menu entry
 - **WHEN** integriq is not enabled, or the user is not an instance admin

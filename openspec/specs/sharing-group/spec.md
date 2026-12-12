@@ -16,7 +16,6 @@ The system MUST let the owner of a secret share it with a Nextcloud group from t
 
 #### Scenario: An owner shares with a group
 
-@e2e exclude Needs two users with active vault suites and a shared group on the test instance; covered by vitest tests/store/groupShare.spec.js and tests/components/GroupShareList.spec.js, and PHPUnit GroupShareServiceTest and ShareServiceTest::testRegisterDirectSharesLinksAGroupShareOfTheSameSecret.
 
 - **GIVEN** an owner viewing a secret in the sidebar at /secrets and a group Finance with four members of whom three have an encryption suite
 - **WHEN** the owner picks Share with group, selects Finance and confirms
@@ -24,7 +23,6 @@ The system MUST let the owner of a secret share it with a Nextcloud group from t
 
 #### Scenario: A non-owner cannot share with a group
 
-@e2e exclude Needs a second user holding a shared copy; covered by vitest tests/components/SecretDetailSidebar.sharing.spec.js (a recipient gets no group share list).
 
 - **GIVEN** a recipient who holds a shared copy
 - **WHEN** the recipient opens the sidebar
@@ -32,7 +30,6 @@ The system MUST let the owner of a secret share it with a Nextcloud group from t
 
 #### Scenario: The owner revokes a group share
 
-@e2e exclude Needs group members with vault suites; covered by vitest tests/components/GroupShareList.spec.js and PHPUnit GroupShareServiceTest::testRevokeGroupShareCascades.
 
 - **GIVEN** a secret shared with Finance
 - **WHEN** the owner revokes the Finance share in the sidebar
@@ -84,7 +81,6 @@ The e2e test keeps the copy through a direct share, which leaving the group does
 
 #### Scenario: A copy holder who joins a shared group later saves for everyone
 
-@e2e exclude Needs a group membership change on the test instance after the share; covered by PHPUnit GroupMemberWritesForEveryoneTest::testACopyHolderWhoJoinsASharedGroupLaterSavesForEveryone.
 
 - **GIVEN** Alice shared the secret directly with Dan and with the group admin, and Dan is not a member of admin
 - **WHEN** Dan is added to admin
