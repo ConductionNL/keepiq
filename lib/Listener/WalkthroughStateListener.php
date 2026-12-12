@@ -110,7 +110,7 @@ class WalkthroughStateListener implements IEventListener {
 		}
 
 		$read = function (string $key) use ($user): ?string {
-			$stored = substr((string) preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 64);
+			$stored = substr((string) preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key)), offset: 0, length: 59);
 			$value  = $this->config->getUserValue(
 				userId: $user->getUID(),
 				appName: AppIdentity::APP_ID,
