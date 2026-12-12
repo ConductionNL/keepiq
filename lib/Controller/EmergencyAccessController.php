@@ -128,10 +128,16 @@ class EmergencyAccessController extends OCSController {
 	 *                    EmergencyAccessServiceTest; live Newman contract test deferred (worktree not deployed).
 	 */
 	#[NoAdminRequired]
-	public function granteeCertificate(string $granteeUserId): JSONResponse {
+	public function granteeCertificate(string $granteeUserId = ''): JSONResponse {
 		$userId = $this->requireUserId();
 		if ($userId === null) {
 			return $this->unauthorized();
+		}
+
+		// Optional in the signature so a call without it reaches this line: a required parameter the
+		// request lacks is refused by the framework with an empty HTML 400 the client cannot read.
+		if (trim($granteeUserId) === '') {
+			return new JSONResponse(data: ['message' => 'granteeUserId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {

@@ -243,6 +243,26 @@ class EmergencyAccessControllerActionsTest extends TestCase {
 	}//end testGranteeCertificate()
 
 	/**
+	 * A call without a grantee is a readable 400 naming the parameter, and
+	 * never reaches the service (the framework's own refusal is an empty
+	 * HTML page).
+	 *
+	 * @return void
+	 */
+	public function testGranteeCertificateWithoutAGranteeIsAJson400(): void {
+		$this->signIn(uid: 'alice');
+		$this->service->expects($this->never())->method('getGranteeCertificate');
+
+		foreach (['', ' '] as $grantee) {
+			$response = $this->controller->granteeCertificate(granteeUserId: $grantee);
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+			$this->assertSame(expected: ['message' => 'granteeUserId is required'], actual: $response->getData());
+		}
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller->granteeCertificate()->getStatus());
+	}//end testGranteeCertificateWithoutAGranteeIsAJson400()
+
+	/**
 	 * Revoke, request and decline act as the session user in their own role.
 	 *
 	 * @return void
