@@ -2141,7 +2141,9 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} of {threshold} approval",
             "{approvals} of {threshold} approvals"
-        ]
+        ],
+        "Ask the owner to share it": "Ask the owner to share it",
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
