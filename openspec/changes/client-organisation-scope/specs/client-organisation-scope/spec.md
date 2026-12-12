@@ -16,15 +16,19 @@ The system MUST obtain the client organisations a staff member may hand over to 
 - **WHEN** keepiq reads the client list
 - **THEN** that row is not offered and a warning naming the event is logged
 
-### Requirement: keepiq resolves the environments of a client organisation (REQ-COS-002)
+### Requirement: keepiq resolves the environments of a client organisation from stackiq (REQ-COS-002)
 
-The system MUST obtain the environments of one client organisation by dispatching `ClientEnvironmentsRequestedEvent` with the client organisation id, answered by stackiq from its installations, and MUST accept only rows with a non-empty `ref` and `label`. When no app answers, the system MUST offer no environment and MUST refuse to create a handover; staff MUST NOT be able to type an environment. Board: conduction/CnKqHandover ("Omgeving", "De geheimen komen in het portaal bij deze omgeving te staan").
+The system MUST obtain the environments of one client organisation by dispatching `ClientEnvironmentsRequestedEvent` with the client organisation id, answered by stackiq from its installations, and MUST accept only rows with a non-empty `ref` and `label`. Board: conduction/CnKqHandover ("Omgeving", "De geheimen komen in het portaal bij deze omgeving te staan").
 
 #### Scenario: The environment comes from stackiq (conduction/CnKqHandover)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** stackiq answers the installation `zuiddrecht.conduction.cloud` for Gemeente Zuiddrecht
 - **WHEN** Noor has chosen Gemeente Zuiddrecht
 - **THEN** the environment field offers `zuiddrecht.conduction.cloud`
+
+### Requirement: Without an environment from stackiq no handover is sent (REQ-COS-002b)
+
+The system MUST offer no environment and MUST refuse to create a handover when no app answers `ClientEnvironmentsRequestedEvent`, and staff MUST NOT be able to type an environment instead. Board: conduction/CnKqHandover.
 
 #### Scenario: stackiq does not answer (conduction/CnKqHandover)
 @e2e exclude spec first: an instance without stackiq; the build change covers it in ClientDirectoryTest
@@ -56,13 +60,17 @@ The system MUST offer as recipients only the contacts that the answer to `Client
 
 ### Requirement: The recipient's role is checked again at every use (REQ-COS-004)
 
-The system MUST ask `ClientContactsRequestedEvent` for the acting subject at every reveal, receipt confirmation and rotation request, and MUST refuse with the answer for an unknown item when the subject is not an administrator of the handover's client organisation at that moment. The client organisation MUST come from the `clientOrganisation` scope claim of a verified portal assertion, never from the request body. Board: conduction/PtCredentialRotate ("De vertrokken collega staat hier niet meer").
+The system MUST ask `ClientContactsRequestedEvent` for the acting subject at every reveal, receipt confirmation and rotation request, and MUST refuse with the answer for an unknown item when the subject is not an administrator of the handover's client organisation at that moment. Board: conduction/PtCredentialReveal, conduction/PtCredentialRotate ("De vertrokken collega staat hier niet meer").
 
 #### Scenario: A colleague who left cannot reveal (conduction/PtCredentialReveal)
 @e2e exclude spec first: needs a role change between handover and reveal; the build change covers it in PortalHandoverControllerTest
 - **GIVEN** a handover to Fatima and a former colleague, whose administrator role was removed on 1 December
 - **WHEN** a valid assertion for the former colleague asks to reveal it
 - **THEN** keepiq answers 404 and the handover stays unrevealed
+
+### Requirement: The client organisation comes only from the verified portal claim (REQ-COS-004b)
+
+The system MUST take the client organisation of a portal request from the `clientOrganisation` claim of a verified portal assertion, and MUST NOT read it from the request body. Board: conduction/PtCredentialReveal.
 
 #### Scenario: A client claim in the body is ignored (conduction/PtCredentialReveal)
 @e2e exclude spec first: a hand-crafted body; the build change covers it in PortalHandoverControllerTest

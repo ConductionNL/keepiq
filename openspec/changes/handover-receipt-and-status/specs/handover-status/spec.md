@@ -66,7 +66,17 @@ The system MUST remind the recipients once when an item is `sent` and two days r
 
 ### Requirement: Staff and client read the same item log (REQ-HST-005)
 
-The system MUST answer the item log to a verified recipient through the portal and to staff in keepiq with the same lines in the same words, built from the item's and its handover's audit entries plus one line for the vault version it was sealed from, and MUST NOT include a value, the vault name or a folder. Board: conduction/PtCredentialDone and commonground/PtCredentialDone ("Logboek van deze sleutel", "Hetzelfde logboek staat bij Conduction"), conduction/PtCredentials ("Dit logboek is hetzelfde als wat Conduction ziet"), conduction/CnKqRotationRequest ("Tijdlijn van dit geheim").
+The system MUST answer the item log to a verified recipient through the portal and to staff in keepiq with the same lines in the same words. Board: conduction/PtCredentials ("Dit logboek is hetzelfde als wat Conduction ziet"), conduction/PtCredentialDone ("Hetzelfde logboek staat bij Conduction"), conduction/CnKqRotationRequest ("Tijdlijn van dit geheim").
+
+#### Scenario: Noor reads what Fatima reads (conduction/CnKqRotationRequest)
+@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+- **GIVEN** the SMTP password was handed over, shown and confirmed on 3 November
+- **WHEN** Noor opens the timeline of RV-2026-018 and Fatima opens the log of the same item
+- **THEN** both read the same lines with the same times
+
+### Requirement: The item log is built from the audit, without values or vault structure (REQ-HST-005b)
+
+The system MUST build the item log from the audit entries of the item and its handover plus one line for the vault version it was sealed from, and MUST NOT include a value, the vault name or a folder. Board: conduction/PtCredentialDone and commonground/PtCredentialDone ("Logboek van deze sleutel").
 
 #### Scenario: Fatima reads four lines (conduction/PtCredentialDone)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
@@ -80,15 +90,29 @@ The system MUST answer the item log to a verified recipient through the portal a
 - **WHEN** Sanne opens the log
 - **THEN** the sender reads as "het platformteam" and no operator or hosting partner is named
 
-### Requirement: Staff see every handover item with its status and what waits on them (REQ-HST-006)
+### Requirement: Staff see every handover item with the action its status allows (REQ-HST-006)
 
-The system MUST give handover staff a list of the handover items they may see, with the label, type, environment, client, recipients, sent time and sender, status with its detail, due line and the action that fits the status (Intrekken for `sent`, Herinner for `shown`, Opnieuw for `expired`, Behandel for `rotation_requested`, Details otherwise), with tabs counting Alle, Niet bevestigd, Rotatie aangevraagd, Verlopen and Afgerond, search, filters on client and type, and paging. Board: conduction/CnKqHandovers.
+The system MUST give handover staff a list of the handover items they may see, with label, type, environment, client, recipients, sent time and sender, status with its detail and due line, and one action per status: Intrekken for `sent`, Herinner for `shown`, Opnieuw for `expired`, Behandel for `rotation_requested`, Details otherwise. Board: conduction/CnKqHandovers.
+
+#### Scenario: Each status offers its action (conduction/CnKqHandovers)
+@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+- **GIVEN** items in `sent`, `shown`, `expired`, `rotation_requested` and `confirmed`
+- **WHEN** Noor opens Overdrachten aan klanten
+- **THEN** they offer Intrekken, Herinner, Opnieuw, Behandel and Details
+
+### Requirement: Staff narrow the list by tab, search and filters (REQ-HST-006b)
+
+The system MUST offer tabs counting Alle, Niet bevestigd, Rotatie aangevraagd, Verlopen and Afgerond, a search, filters on client and type, and paging on the staff list. Board: conduction/CnKqHandovers.
 
 #### Scenario: Noor filters on Gemeente Zuiddrecht (conduction/CnKqHandovers)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** 14 handover items for 6 clients
 - **WHEN** Noor picks "Klant: Gemeente Zuiddrecht"
 - **THEN** she sees the three Zuiddrecht items, the SMTP password with "Behandel" and the two waiting items with "Intrekken"
+
+### Requirement: Staff see what waits on them today (REQ-HST-006c)
+
+The system MUST show beside the staff list the open rotation requests and the expired items that wait on staff, each with a link to handle it. Board: conduction/CnKqHandovers ("Wacht op jou").
 
 #### Scenario: What waits on staff today (conduction/CnKqHandovers)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line

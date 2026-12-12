@@ -72,9 +72,9 @@ The system MUST return an item's fields exactly once, to the first recipient who
 - **WHEN** both requests reach keepiq
 - **THEN** exactly one gets the fields and the other gets 404
 
-### Requirement: The portal endpoints accept only a verified, organisation-scoped recipient (REQ-PHO-005)
+### Requirement: The portal endpoints accept only a verified portal assertion (REQ-PHO-005)
 
-The system MUST serve the portal endpoints only to a request carrying an `X-Portal-Subject` assertion that verifies (HS256 with portaliq's signing secret, issuer `portaliq`, use `assertion`, unexpired, lifetime at most 60 seconds), carries a `clientOrganisation` claim, names a subject who is an administrator of that client now and a recipient of the item, and carries trust `substantial` or higher for a reveal, confirm or rotation request (the admin setting `handover_min_trust` MAY raise this to `high` and MUST NOT lower it); every other request MUST get the same 404. A reveal MUST also take the assertion's `jti` once. Board: conduction/PtCredentialReveal ("Alleen contactpersonen met de rol beheer").
+The system MUST serve the portal endpoints only to a request carrying an `X-Portal-Subject` assertion that verifies (HS256 with portaliq's signing secret, issuer `portaliq`, use `assertion`, unexpired, lifetime at most 60 seconds), MUST take a reveal assertion's `jti` only once, and MUST answer every failure with the same 404. Board: conduction/PtCredentialReveal.
 
 #### Scenario: An assertion presented twice reveals nothing the second time (conduction/PtCredentialReveal)
 @e2e exclude spec first: a replay; covered in PortalAssertionVerifierTest
@@ -82,11 +82,19 @@ The system MUST serve the portal endpoints only to a request carrying an `X-Port
 - **WHEN** it is presented again within its 60 seconds
 - **THEN** keepiq answers 404
 
+### Requirement: A portal request reaches only items of its own client and recipient (REQ-PHO-005b)
+
+The system MUST answer a portal request only for items of a handover to the client organisation in the `clientOrganisation` claim that name the subject as recipient, and MUST answer any other item with the same 404 as an id that does not exist. Board: conduction/PtCredentials ("Alleen contactpersonen met de rol beheer").
+
 #### Scenario: Another client's item is not found (conduction/PtCredentials)
 @e2e exclude spec first: an API-level guess; covered in PortalHandoverControllerTest
 - **GIVEN** Fatima acts for Gemeente Zuiddrecht
 - **WHEN** a forward asks to reveal an item of Gemeente Westerhaven by its id
 - **THEN** the answer is the same 404 as for an id that does not exist, and nothing is logged that names Westerhaven to her
+
+### Requirement: Reveal, confirm and rotation need portal trust substantial (REQ-PHO-005c)
+
+The system MUST refuse a reveal, receipt confirmation or rotation request whose assertion carries trust below `substantial`, and the admin setting `handover_min_trust` MAY raise this floor to `high` but MUST NOT lower it. Board: conduction/PtCredentialReveal.
 
 #### Scenario: A password-only session cannot reveal (conduction/PtCredentialReveal)
 @e2e exclude spec first: depends on portaliq's trust mapping; covered in PortalHandoverControllerTest
@@ -94,9 +102,9 @@ The system MUST serve the portal endpoints only to a request carrying an `X-Port
 - **WHEN** she presses Tonen
 - **THEN** keepiq answers 404 and the item stays `sent`
 
-### Requirement: The client lists the items of their environment without values (REQ-PHO-006)
+### Requirement: The client lists the items of their environment (REQ-PHO-006)
 
-The system MUST answer the portal list with, per item of the subject's client and environment where the subject is a recipient: the item id, the client-facing label, the type, the status, who sent it and when, the expiry, the recipients' names, and who revealed and confirmed it and when; it MUST NOT answer a value, a field value, the vault name, a folder, the secret id or the version. Board: conduction/PtCredentials, commonground/PtCredentials, conduction/PtEnvironment and commonground/PtEnvironment (tab Toegangsgegevens with a count).
+The system MUST answer the portal list with, per item of the subject's client and environment where the subject is a recipient: the item id, the client-facing label, the type, the status, who sent it and when, the expiry, the recipients' names, and who revealed and confirmed it and when. Board: conduction/PtCredentials, commonground/PtCredentials, conduction/PtEnvironment and commonground/PtEnvironment (tab Toegangsgegevens with a count).
 
 #### Scenario: Fatima sees what waits (conduction/PtCredentials)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
@@ -109,6 +117,16 @@ The system MUST answer the portal list with, per item of the subject's client an
 - **GIVEN** two items `sent` for `noorderwaard.commonground.nu`
 - **WHEN** Sanne opens the environment page
 - **THEN** the tab reads "Toegangsgegevens 2" and the side column card says keys and passwords only come here
+
+### Requirement: The client list never carries a value or vault structure (REQ-PHO-006b)
+
+The system MUST NOT answer in the portal list a value, a field value, the vault name, a folder, the secret id or the version of an item. Board: conduction/PtCredentials, commonground/PtCredentials.
+
+#### Scenario: The list holds labels, not values (commonground/PtCredentials)
+@e2e exclude spec first: an answer-shape assertion; covered in PortalHandoverControllerTest
+- **GIVEN** an API key handed over from the vault "Omgevingen klanten", version 3
+- **WHEN** Sanne's list is answered
+- **THEN** the row holds the label "API-sleutel OpenRegister" and its status, and no key, vault name, secret id or version
 
 ### Requirement: Staff revoke before the reveal, and only then (REQ-PHO-007)
 

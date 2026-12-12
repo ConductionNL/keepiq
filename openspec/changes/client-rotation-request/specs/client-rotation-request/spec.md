@@ -2,7 +2,7 @@
 
 ### Requirement: A client administrator requests rotation of a received item (REQ-CRR-001)
 
-The system MUST let a current administrator of the client who is a recipient of a handover item create a rotation request on it through the portal, with a reason (`suspected_misuse`, `person_left`, `lost`, `periodic`, `viewed_too_late`, `other`), an urgency (`today` or `maintenance_window`), a note and the administrators to notify, when the item is `shown` or `confirmed` and its handover allowed rotation, or with reason `viewed_too_late` when the item is `shown` or `expired`, and MUST set the item to `rotation_requested`. Board: conduction/PtCredentialRotate, commonground/PtCredentialRotate.
+The system MUST let a current administrator who is a recipient of an item in `shown` or `confirmed`, whose handover allowed rotation, request its rotation through the portal with a reason (`suspected_misuse`, `person_left`, `lost`, `periodic`, `viewed_too_late`, `other`), an urgency (`today` or `maintenance_window`), a note and the administrators to notify, and MUST set the item to `rotation_requested`. Board: conduction/PtCredentialRotate, commonground/PtCredentialRotate.
 
 #### Scenario: Fatima asks for a new SMTP password because a colleague left (conduction/PtCredentialRotate)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
@@ -16,17 +16,21 @@ The system MUST let a current administrator of the client who is a recipient of 
 - **WHEN** Sanne opens the rotation form
 - **THEN** that colleague is not in "Wie krijgt bericht" and a crafted request naming him is refused
 
-#### Scenario: Fatima asks again for an expired test login (conduction/PtCredentials)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
-- **GIVEN** "Inlog testomgeving" expired unseen after 7 days
-- **WHEN** Fatima presses "Vraag opnieuw aan"
-- **THEN** the rotation form opens with "Te laat bekeken of verlopen" chosen, and sending it opens a request instead of a ticket
-
 #### Scenario: A handover without rotation offers none (conduction/PtCredentials)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** an item whose handover had rotation switched off
 - **WHEN** Fatima opens Toegangsgegevens
 - **THEN** that item offers no rotation request
+
+### Requirement: A recipient asks again for an item seen too late or expired (REQ-CRR-001b)
+
+The system MUST let a current administrator who is a recipient request rotation with reason `viewed_too_late` on an item in `shown` or `expired`, whether or not its handover allowed rotation. Board: conduction/PtCredentials ("Vraag opnieuw aan"), conduction/PtCredentialReveal ("Vraag een nieuwe sleutel").
+
+#### Scenario: Fatima asks again for an expired test login (conduction/PtCredentials)
+@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+- **GIVEN** "Inlog testomgeving" expired unseen after 7 days
+- **WHEN** Fatima presses "Vraag opnieuw aan"
+- **THEN** the rotation form opens with "Te laat bekeken of verlopen" chosen, and sending it opens a request instead of a ticket
 
 ### Requirement: The request never carries a secret (REQ-CRR-002)
 
