@@ -2146,7 +2146,9 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} van {threshold} goedkeuring",
             "{approvals} van {threshold} goedkeuringen"
-        ]
+        ],
+        "Ask the owner to share it": "Vraag de eigenaar om te delen",
+        "Request sent. The owner decides whether {user} gets the secret.": "Verzoek verstuurd. De eigenaar beslist of {user} het geheim krijgt."
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

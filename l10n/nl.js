@@ -2015,7 +2015,9 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Verkeerd wachtwoord: nog {count} poging voordat het bericht wordt vernietigd.","Verkeerd wachtwoord: nog {count} pogingen voordat het bericht wordt vernietigd."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} seconde tot de code vernieuwt","{seconds} seconden tot de code vernieuwt"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Verloopt na {days} dag","Verloopt na {days} dagen"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} van {threshold} goedkeuring","{approvals} van {threshold} goedkeuringen"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} van {threshold} goedkeuring","{approvals} van {threshold} goedkeuringen"],
+        "Ask the owner to share it": "Vraag de eigenaar om te delen",
+        "Request sent. The owner decides whether {user} gets the secret.": "Verzoek verstuurd. De eigenaar beslist of {user} het geheim krijgt."
     },
     "nplurals=2; plural=(n != 1);"
 )
