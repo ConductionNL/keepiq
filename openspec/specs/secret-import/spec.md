@@ -17,12 +17,10 @@ An import MUST only be possible while the vault is unlocked (the owner's CryptoK
 - **AND** the plaintext-permitted fields in any request MUST be limited to name, url, type, and folder path — the same fields the secrets spec stores unencrypted
 
 #### Scenario: Import requires unlocked vault
-@e2e exclude Lock guard covered by the ImportWizardDialog vitest (locked vault blocks the wizard + reads no file); the seeded e2e vault is always unlocked.
 - **WHEN** a user opens the import wizard while the vault is locked (no CryptoKey in session)
 - **THEN** the system MUST redirect to the lock screen and MUST NOT read the file
 
 #### Scenario: Wizard closed mid-import
-@e2e exclude Abandon-resets-and-creates-nothing covered by the ImportWizardDialog vitest (reset releases rows; no POST issued).
 - **WHEN** the user closes the import wizard before committing
 - **THEN** no secrets or folders are created
 - **AND** the parsed plaintext rows MUST be released from memory
@@ -47,7 +45,6 @@ KDBX (`.kdbx` binary KeePass container) import is OUT OF SCOPE for v1: KDBX is a
 - **AND** entry `History` elements MUST be ignored (only current values import)
 
 #### Scenario: KDBX file rejected with guidance
-@e2e exclude KDBX magic-byte detection + guidance covered by the ImportWizardDialog vitest (kdbxDetected set, no parse) + the isKdbx model vitest.
 - **WHEN** a user provides a `.kdbx` file
 - **THEN** the system MUST refuse to parse it
 - **AND** MUST display instructions for producing a KeePass XML export instead
@@ -80,7 +77,6 @@ For known formats (Bitwarden, KeePass XML, Nextcloud Passwords) the mapping is f
 - **AND** the preview MUST update to reflect the corrected mapping before confirmation
 
 #### Scenario: Nothing persisted before confirmation
-@e2e exclude Abandon-before-commit-creates-nothing covered by the ImportWizardDialog vitest (reset, no POST).
 - **WHEN** a user reaches the mapping preview and abandons the import
 - **THEN** no secrets, folders, or server-side records of the import attempt exist
 
@@ -106,7 +102,6 @@ The system MUST detect duplicates client-side before commit by comparing each ca
 - **AND** with the default resolution, zero secrets are created and the summary reports them as skipped
 
 #### Scenario: Duplicate imported as copy
-@e2e exclude Import-as-copy name suffix + existing-secret-untouched covered by the import-store vitest.
 - **WHEN** the user resolves a duplicate row with "import as copy"
 - **THEN** a new secret MUST be created with a distinguishing name suffix
 - **AND** the existing secret MUST remain unchanged

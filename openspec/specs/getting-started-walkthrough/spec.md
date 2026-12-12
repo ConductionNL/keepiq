@@ -15,7 +15,6 @@ Keepiq SHALL declare one tour, `keepiq:getting-started`, in the `walkthrough` bl
 
 #### Scenario: A first visit starts the tour
 
-@e2e exclude The e2e global setup (tests/e2e/global-setup.ts) suppresses the tour for every automated run, so no browser test sees it; the tour logic is CnWalkthrough's, tested in @conduction/nextcloud-vue.
 
 - **WHEN** a user who has never finished the tour opens Keepiq with the vault unlocked
 - **THEN** the welcome step of `keepiq:getting-started` SHALL appear
@@ -52,7 +51,6 @@ Keepiq SHALL withhold the `walkthrough` block from the manifest it passes to the
 
 #### Scenario: Unlocking brings the tour
 
-@e2e exclude Covered by vitest tests/router/guards.spec.js 'offers the walkthrough once the vault is unlocked'; src/main.js:236 reads the lock state in the root render, so the manifest updates on unlock.
 
 - **WHEN** the user unlocks the vault on a first visit
 - **THEN** the shell SHALL receive the manifest with its `walkthrough` block and the tour SHALL start

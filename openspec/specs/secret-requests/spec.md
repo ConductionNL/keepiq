@@ -379,13 +379,11 @@ The indicator MUST distinguish a Secret that is waiting for its first values fro
 The indicator MUST NOT expose the fill token. Anyone who can see the vault listing can already retrieve the token through the request itself; putting it in a list row spreads a credential-bearing URL into screenshots and shoulder-surfing range for no benefit.
 
 #### Scenario: A placeholder awaiting its first fill
-@e2e exclude Row rendering asserted at component level; driven by SecretListItem.spec.js "marks a placeholder as awaiting its first fill".
 - **GIVEN** a Secret created by a fresh request whose values have not been submitted
 - **WHEN** the owner views their secret list
 - **THEN** the Secret MUST be marked as awaiting a fill rather than appearing to be an ordinary empty Secret
 
 #### Scenario: A filled Secret with a re-request outstanding
-@e2e exclude Row rendering asserted at component level; driven by SecretListItem.spec.js "distinguishes a re-request from an empty placeholder".
 - **WHEN** the owner views a Secret that holds values and has a pending re-request
 - **THEN** it MUST be marked as having a request outstanding, and MUST remain distinguishable from a Secret that has no values yet
 
