@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekundė iki kodo atnaujinimo","{seconds} sekundės iki kodo atnaujinimo","{seconds} sekundžių iki kodo atnaujinimo"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Baigia galioti po {days} dienos","Baigia galioti po {days} dienų","Baigia galioti po {days} dienų"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} iš {threshold} patvirtinimo","{approvals} iš {threshold} patvirtinimų","{approvals} iš {threshold} patvirtinimų"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} iš {threshold} patvirtinimo","{approvals} iš {threshold} patvirtinimų","{approvals} iš {threshold} patvirtinimų"],
+        "Handover created": "Perdavimas sukurtas",
+        "Handover item revealed": "Perdavimo elementas atskleistas",
+        "Handover item reveal failed": "Nepavyko atskleisti perdavimo elemento",
+        "Handover item revoked": "Perdavimo elementas atšauktas",
+        "Handover item expired": "Perdavimo elemento galiojimas baigėsi",
+        "Handover reminder sent": "Perdavimo priminimas išsiųstas",
+        "Handover item sent again": "Perdavimo elementas išsiųstas dar kartą"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

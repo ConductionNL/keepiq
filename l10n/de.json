@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} von {threshold} Freigabe",
             "{approvals} von {threshold} Freigaben"
-        ]
+        ],
+        "Handover created": "Übergabe erstellt",
+        "Handover item revealed": "Übergabeelement aufgedeckt",
+        "Handover item reveal failed": "Aufdecken des Übergabeelements fehlgeschlagen",
+        "Handover item revoked": "Übergabeelement widerrufen",
+        "Handover item expired": "Übergabeelement abgelaufen",
+        "Handover reminder sent": "Erinnerung an die Übergabe gesendet",
+        "Handover item sent again": "Übergabeelement erneut gesendet"
     },
     "plurals": null
 }

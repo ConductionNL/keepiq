@@ -2185,7 +2185,14 @@
             "{approvals} z {threshold} schválení",
             "{approvals} z {threshold} schválení",
             "{approvals} z {threshold} schválení"
-        ]
+        ],
+        "Handover created": "Odovzdanie vytvorené",
+        "Handover item revealed": "Položka odovzdania odhalená",
+        "Handover item reveal failed": "Odhalenie položky odovzdania zlyhalo",
+        "Handover item revoked": "Položka odovzdania odvolaná",
+        "Handover item expired": "Platnosť položky odovzdania vypršala",
+        "Handover reminder sent": "Pripomienka odovzdania odoslaná",
+        "Handover item sent again": "Položka odovzdania odoslaná znova"
     },
     "plurals": null
 }

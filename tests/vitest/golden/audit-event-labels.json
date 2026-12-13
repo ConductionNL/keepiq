@@ -93,6 +93,34 @@
    "label": "[keepiq] GDPR data exported"
   },
   {
+   "id": "handover.created",
+   "label": "[keepiq] Handover created"
+  },
+  {
+   "id": "handover_item.expired",
+   "label": "[keepiq] Handover item expired"
+  },
+  {
+   "id": "handover_item.reveal_failed",
+   "label": "[keepiq] Handover item reveal failed"
+  },
+  {
+   "id": "handover_item.revealed",
+   "label": "[keepiq] Handover item revealed"
+  },
+  {
+   "id": "handover_item.revoked",
+   "label": "[keepiq] Handover item revoked"
+  },
+  {
+   "id": "handover_item.resent",
+   "label": "[keepiq] Handover item sent again"
+  },
+  {
+   "id": "handover_item.reminded",
+   "label": "[keepiq] Handover reminder sent"
+  },
+  {
    "id": "suite.migration_terminated",
    "label": "[keepiq] Key rotation ended by a compromise revoke"
   },
@@ -264,6 +292,13 @@
   "federation_partner.repinned": "[keepiq] Another organisation's root re-pinned",
   "federation_partner.value_fields_changed": "[keepiq] Another organisation changed the fields it stores",
   "folder.deleted_cascade": "[keepiq] Folder deleted with contents",
+  "handover.created": "[keepiq] Handover created",
+  "handover_item.expired": "[keepiq] Handover item expired",
+  "handover_item.reminded": "[keepiq] Handover reminder sent",
+  "handover_item.resent": "[keepiq] Handover item sent again",
+  "handover_item.reveal_failed": "[keepiq] Handover item reveal failed",
+  "handover_item.revealed": "[keepiq] Handover item revealed",
+  "handover_item.revoked": "[keepiq] Handover item revoked",
   "key_proof.refused": "[keepiq] Master password proof refused",
   "link_share.access_failed": "[keepiq] Link share access failed",
   "link_share.accessed": "[keepiq] Link share accessed",

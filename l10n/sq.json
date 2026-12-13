@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} nga {threshold} miratim",
             "{approvals} nga {threshold} miratime"
-        ]
+        ],
+        "Handover created": "Dorëzimi u krijua",
+        "Handover item revealed": "Elementi i dorëzimit u zbulua",
+        "Handover item reveal failed": "Zbulimi i elementit të dorëzimit dështoi",
+        "Handover item revoked": "Elementi i dorëzimit u revokua",
+        "Handover item expired": "Elementi i dorëzimit skadoi",
+        "Handover reminder sent": "Kujtesa e dorëzimit u dërgua",
+        "Handover item sent again": "Elementi i dorëzimit u ridërgua"
     },
     "plurals": null
 }

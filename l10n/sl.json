@@ -2229,7 +2229,14 @@
             "{approvals} od {threshold} odobritev",
             "{approvals} od {threshold} odobritev",
             "{approvals} od {threshold} odobritev"
-        ]
+        ],
+        "Handover created": "Predaja ustvarjena",
+        "Handover item revealed": "Element predaje razkrit",
+        "Handover item reveal failed": "Razkritje elementa predaje ni uspelo",
+        "Handover item revoked": "Element predaje preklican",
+        "Handover item expired": "Element predaje je potekel",
+        "Handover reminder sent": "Opomnik za predajo poslan",
+        "Handover item sent again": "Element predaje znova poslan"
     },
     "plurals": null
 }

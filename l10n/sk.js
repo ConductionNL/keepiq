@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí.","Nesprávne heslo — zostávajú {count} pokusy, kým sa správa zničí."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do obnovenia kódu","{seconds} sekundy do obnovenia kódu","{seconds} sekúnd do obnovenia kódu"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dňoch","Vyprší po {days} dňoch"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} schválení","{approvals} z {threshold} schválení","{approvals} z {threshold} schválení"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} schválení","{approvals} z {threshold} schválení","{approvals} z {threshold} schválení"],
+        "Handover created": "Odovzdanie vytvorené",
+        "Handover item revealed": "Položka odovzdania odhalená",
+        "Handover item reveal failed": "Odhalenie položky odovzdania zlyhalo",
+        "Handover item revoked": "Položka odovzdania odvolaná",
+        "Handover item expired": "Platnosť položky odovzdania vypršala",
+        "Handover reminder sent": "Pripomienka odovzdania odoslaná",
+        "Handover item sent again": "Položka odovzdania odoslaná znova"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

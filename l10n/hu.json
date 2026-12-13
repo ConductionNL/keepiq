@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} / {threshold} jóváhagyás",
             "{approvals} / {threshold} jóváhagyás"
-        ]
+        ],
+        "Handover created": "Átadás létrehozva",
+        "Handover item revealed": "Átadási elem felfedve",
+        "Handover item reveal failed": "Az átadási elem felfedése sikertelen",
+        "Handover item revoked": "Átadási elem visszavonva",
+        "Handover item expired": "Átadási elem lejárt",
+        "Handover reminder sent": "Átadási emlékeztető elküldve",
+        "Handover item sent again": "Átadási elem újraküldve"
     },
     "plurals": null
 }

@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} de {threshold} aprovació",
             "{approvals} de {threshold} aprovacions"
-        ]
+        ],
+        "Handover created": "Lliurament creat",
+        "Handover item revealed": "Element del lliurament revelat",
+        "Handover item reveal failed": "No s'ha pogut revelar l'element del lliurament",
+        "Handover item revoked": "Element del lliurament revocat",
+        "Handover item expired": "Element del lliurament caducat",
+        "Handover reminder sent": "Recordatori del lliurament enviat",
+        "Handover item sent again": "Element del lliurament enviat de nou"
     },
     "plurals": null
 }

@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} од {threshold} одобрување",
             "{approvals} од {threshold} одобрувања"
-        ]
+        ],
+        "Handover created": "Предавањето е создадено",
+        "Handover item revealed": "Ставката за предавање е откриена",
+        "Handover item reveal failed": "Откривањето на ставката за предавање не успеа",
+        "Handover item revoked": "Ставката за предавање е укината",
+        "Handover item expired": "Ставката за предавање истече",
+        "Handover reminder sent": "Потсетникот за предавање е испратен",
+        "Handover item sent again": "Ставката за предавање е повторно испратена"
     },
     "plurals": null
 }

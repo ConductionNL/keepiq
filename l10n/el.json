@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} από {threshold} έγκριση",
             "{approvals} από {threshold} εγκρίσεις"
-        ]
+        ],
+        "Handover created": "Η παράδοση δημιουργήθηκε",
+        "Handover item revealed": "Το στοιχείο παράδοσης αποκαλύφθηκε",
+        "Handover item reveal failed": "Η αποκάλυψη του στοιχείου παράδοσης απέτυχε",
+        "Handover item revoked": "Το στοιχείο παράδοσης ανακλήθηκε",
+        "Handover item expired": "Το στοιχείο παράδοσης έληξε",
+        "Handover reminder sent": "Η υπενθύμιση παράδοσης στάλθηκε",
+        "Handover item sent again": "Το στοιχείο παράδοσης στάλθηκε ξανά"
     },
     "plurals": null
 }

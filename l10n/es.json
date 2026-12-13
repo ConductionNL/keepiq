@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} de {threshold} aprobación",
             "{approvals} de {threshold} aprobaciones"
-        ]
+        ],
+        "Handover created": "Entrega creada",
+        "Handover item revealed": "Elemento de la entrega revelado",
+        "Handover item reveal failed": "No se pudo revelar el elemento de la entrega",
+        "Handover item revoked": "Elemento de la entrega revocado",
+        "Handover item expired": "Elemento de la entrega caducado",
+        "Handover reminder sent": "Recordatorio de la entrega enviado",
+        "Handover item sent again": "Elemento de la entrega enviado de nuevo"
     },
     "plurals": null
 }

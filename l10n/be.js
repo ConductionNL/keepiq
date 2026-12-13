@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана.","Няправільны пароль — засталося спроб: {count}, пасля чаго паведамленне будзе знішчана."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда да абнаўлення кода","{seconds} секунды да абнаўлення кода","{seconds} секунд да абнаўлення кода"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Тэрмін мінае праз {days} дзень","Тэрмін мінае праз {days} дні","Тэрмін мінае праз {days} дзён"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} з {threshold} пацвярджэння","{approvals} з {threshold} пацвярджэнняў","{approvals} з {threshold} пацвярджэнняў"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} з {threshold} пацвярджэння","{approvals} з {threshold} пацвярджэнняў","{approvals} з {threshold} пацвярджэнняў"],
+        "Handover created": "Перадача створана",
+        "Handover item revealed": "Элемент перадачы раскрыты",
+        "Handover item reveal failed": "Не ўдалося раскрыць элемент перадачы",
+        "Handover item revoked": "Элемент перадачы адкліканы",
+        "Handover item expired": "Тэрмін дзеяння элемента перадачы скончыўся",
+        "Handover reminder sent": "Напамін пра перадачу адпраўлены",
+        "Handover item sent again": "Элемент перадачы адпраўлены паўторна"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

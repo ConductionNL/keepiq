@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} vun {threshold} Fräigab",
             "{approvals} vun {threshold} Fräigaben"
-        ]
+        ],
+        "Handover created": "Iwwergab erstallt",
+        "Handover item revealed": "Iwwergab-Element opgedeckt",
+        "Handover item reveal failed": "Opdecke vum Iwwergab-Element ass feelgeschloen",
+        "Handover item revoked": "Iwwergab-Element zréckgezunn",
+        "Handover item expired": "Iwwergab-Element ofgelaf",
+        "Handover reminder sent": "Erënnerung un d'Iwwergab geschéckt",
+        "Handover item sent again": "Iwwergab-Element nach eng Kéier geschéckt"
     },
     "plurals": null
 }

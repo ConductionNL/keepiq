@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Погрешна лозинка — преостануваат {count} обиди пред пораката да се уништи.","Погрешна лозинка — преостануваат {count} обиди пред пораката да се уништи."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до освежување на кодот","{seconds} секунди до освежување на кодот"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Истекува по {days} ден","Истекува по {days} дена"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} од {threshold} одобрување","{approvals} од {threshold} одобрувања"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} од {threshold} одобрување","{approvals} од {threshold} одобрувања"],
+        "Handover created": "Предавањето е создадено",
+        "Handover item revealed": "Ставката за предавање е откриена",
+        "Handover item reveal failed": "Откривањето на ставката за предавање не успеа",
+        "Handover item revoked": "Ставката за предавање е укината",
+        "Handover item expired": "Ставката за предавање истече",
+        "Handover reminder sent": "Потсетникот за предавање е испратен",
+        "Handover item sent again": "Ставката за предавање е повторно испратена"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

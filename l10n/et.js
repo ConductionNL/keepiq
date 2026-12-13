@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Vale parool — enne sõnumi hävitamist on jäänud {count} katset.","Vale parool — enne sõnumi hävitamist on jäänud {count} katset."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund koodi uuenemiseni","{seconds} sekundit koodi uuenemiseni"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Aegub {days} päeva pärast","Aegub {days} päeva pärast"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} kinnitust","{approvals} / {threshold} kinnitust"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} kinnitust","{approvals} / {threshold} kinnitust"],
+        "Handover created": "Üleandmine loodud",
+        "Handover item revealed": "Üleandmise üksus avalikustatud",
+        "Handover item reveal failed": "Üleandmise üksuse avalikustamine ebaõnnestus",
+        "Handover item revoked": "Üleandmise üksus tühistatud",
+        "Handover item expired": "Üleandmise üksus aegunud",
+        "Handover reminder sent": "Üleandmise meeldetuletus saadetud",
+        "Handover item sent again": "Üleandmise üksus uuesti saadetud"
     },
     "nplurals=2; plural=(n != 1);"
 )

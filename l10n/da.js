@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres.","Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund til koden fornyes","{seconds} sekunder til koden fornyes"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Udløber efter {days} dag","Udløber efter {days} dage"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} godkendelse","{approvals} af {threshold} godkendelser"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} godkendelse","{approvals} af {threshold} godkendelser"],
+        "Handover created": "Overdragelse oprettet",
+        "Handover item revealed": "Overdragelseselement vist",
+        "Handover item reveal failed": "Visning af overdragelseselement mislykkedes",
+        "Handover item revoked": "Overdragelseselement tilbagekaldt",
+        "Handover item expired": "Overdragelseselement udløbet",
+        "Handover reminder sent": "Påmindelse om overdragelse sendt",
+        "Handover item sent again": "Overdragelseselement sendt igen"
     },
     "nplurals=2; plural=(n != 1);"
 )

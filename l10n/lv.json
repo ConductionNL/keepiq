@@ -2185,7 +2185,14 @@
             "{approvals} no {threshold} apstiprinājumiem",
             "{approvals} no {threshold} apstiprinājuma",
             "{approvals} no {threshold} apstiprinājumiem"
-        ]
+        ],
+        "Handover created": "Nodošana izveidota",
+        "Handover item revealed": "Nodošanas vienums atklāts",
+        "Handover item reveal failed": "Nodošanas vienumu neizdevās atklāt",
+        "Handover item revoked": "Nodošanas vienums atsaukts",
+        "Handover item expired": "Nodošanas vienumam beidzies derīgums",
+        "Handover reminder sent": "Nodošanas atgādinājums nosūtīts",
+        "Handover item sent again": "Nodošanas vienums nosūtīts vēlreiz"
     },
     "plurals": null
 }

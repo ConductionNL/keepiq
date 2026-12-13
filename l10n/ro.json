@@ -2185,7 +2185,14 @@
             "{approvals} din {threshold} aprobare",
             "{approvals} din {threshold} aprobări",
             "{approvals} din {threshold} de aprobări"
-        ]
+        ],
+        "Handover created": "Predare creată",
+        "Handover item revealed": "Element de predare dezvăluit",
+        "Handover item reveal failed": "Dezvăluirea elementului de predare a eșuat",
+        "Handover item revoked": "Element de predare revocat",
+        "Handover item expired": "Element de predare expirat",
+        "Handover reminder sent": "Memento de predare trimis",
+        "Handover item sent again": "Element de predare retrimis"
     },
     "plurals": null
 }

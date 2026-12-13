@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Грешна парола — остават {count} опита, преди съобщението да бъде унищожено.","Грешна парола — остават {count} опита, преди съобщението да бъде унищожено."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до обновяване на кода","{seconds} секунди до обновяване на кода"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Изтича след {days} ден","Изтича след {days} дни"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} от {threshold} одобрение","{approvals} от {threshold} одобрения"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} от {threshold} одобрение","{approvals} от {threshold} одобрения"],
+        "Handover created": "Предаването е създадено",
+        "Handover item revealed": "Елементът за предаване е разкрит",
+        "Handover item reveal failed": "Разкриването на елемента за предаване е неуспешно",
+        "Handover item revoked": "Елементът за предаване е отменен",
+        "Handover item expired": "Елементът за предаване е изтекъл",
+        "Handover reminder sent": "Напомнянето за предаване е изпратено",
+        "Handover item sent again": "Елементът за предаване е изпратен отново"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} af {threshold} samþykki",
             "{approvals} af {threshold} samþykktum"
-        ]
+        ],
+        "Handover created": "Afhending stofnuð",
+        "Handover item revealed": "Afhendingaratriði birt",
+        "Handover item reveal failed": "Ekki tókst að birta afhendingaratriði",
+        "Handover item revoked": "Afhendingaratriði afturkallað",
+        "Handover item expired": "Afhendingaratriði útrunnið",
+        "Handover reminder sent": "Áminning um afhendingu send",
+        "Handover item sent again": "Afhendingaratriði sent aftur"
     },
     "plurals": null
 }

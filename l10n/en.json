@@ -2143,7 +2143,14 @@
             "{approvals} of {threshold} approvals"
         ],
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Handover created",
+        "Handover item revealed": "Handover item revealed",
+        "Handover item reveal failed": "Handover item reveal failed",
+        "Handover item revoked": "Handover item revoked",
+        "Handover item expired": "Handover item expired",
+        "Handover reminder sent": "Handover reminder sent",
+        "Handover item sent again": "Handover item sent again"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

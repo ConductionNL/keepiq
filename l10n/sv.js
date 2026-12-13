@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Felaktigt lösenord — {count} försök kvar innan meddelandet förstörs.","Felaktigt lösenord — {count} försök kvar innan meddelandet förstörs."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund till koden uppdateras","{seconds} sekunder till koden uppdateras"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Upphör efter {days} dag","Upphör efter {days} dagar"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkännande","{approvals} av {threshold} godkännanden"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkännande","{approvals} av {threshold} godkännanden"],
+        "Handover created": "Överlämning skapad",
+        "Handover item revealed": "Överlämningsobjekt visat",
+        "Handover item reveal failed": "Det gick inte att visa överlämningsobjektet",
+        "Handover item revoked": "Överlämningsobjekt återkallat",
+        "Handover item expired": "Överlämningsobjekt har gått ut",
+        "Handover reminder sent": "Påminnelse om överlämning skickad",
+        "Handover item sent again": "Överlämningsobjekt skickat igen"
     },
     "nplurals=2; plural=(n != 1);"
 )

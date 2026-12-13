@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Yanlış parola — ileti yok edilmeden önce {count} deneme kaldı."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["Kod yenilenene kadar {seconds} saniye"],
         "_Expires after {days} day_::_Expires after {days} days_": ["{days} gün sonra sona erer"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} onay"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} onay"],
+        "Handover created": "Teslim oluşturuldu",
+        "Handover item revealed": "Teslim öğesi gösterildi",
+        "Handover item reveal failed": "Teslim öğesi gösterilemedi",
+        "Handover item revoked": "Teslim öğesi iptal edildi",
+        "Handover item expired": "Teslim öğesinin süresi doldu",
+        "Handover reminder sent": "Teslim anımsatıcısı gönderildi",
+        "Handover item sent again": "Teslim öğesi yeniden gönderildi"
     },
     "nplurals=1; plural=0;"
 )

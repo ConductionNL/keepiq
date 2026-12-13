@@ -2097,7 +2097,14 @@
         ],
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals}/{threshold} onay"
-        ]
+        ],
+        "Handover created": "Teslim oluşturuldu",
+        "Handover item revealed": "Teslim öğesi gösterildi",
+        "Handover item reveal failed": "Teslim öğesi gösterilemedi",
+        "Handover item revoked": "Teslim öğesi iptal edildi",
+        "Handover item expired": "Teslim öğesinin süresi doldu",
+        "Handover reminder sent": "Teslim anımsatıcısı gönderildi",
+        "Handover item sent again": "Teslim öğesi yeniden gönderildi"
     },
     "plurals": null
 }

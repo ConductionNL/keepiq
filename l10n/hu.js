@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt.","Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} másodperc a kód frissüléséig","{seconds} másodperc a kód frissüléséig"],
         "_Expires after {days} day_::_Expires after {days} days_": ["{days} nap után lejár","{days} nap után lejár"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} jóváhagyás","{approvals} / {threshold} jóváhagyás"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} jóváhagyás","{approvals} / {threshold} jóváhagyás"],
+        "Handover created": "Átadás létrehozva",
+        "Handover item revealed": "Átadási elem felfedve",
+        "Handover item reveal failed": "Az átadási elem felfedése sikertelen",
+        "Handover item revoked": "Átadási elem visszavonva",
+        "Handover item expired": "Átadási elem lejárt",
+        "Handover reminder sent": "Átadási emlékeztető elküldve",
+        "Handover item sent again": "Átadási elem újraküldve"
     },
     "nplurals=2; plural=(n != 1);"
 )

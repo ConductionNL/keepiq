@@ -2002,7 +2002,14 @@ OC.L10N.register(
         "Wrong password. {count} attempts left before the message is destroyed.": "Pled-clav fauss — anc {count} emprovas avant che il messadi vegn destruì.",
         "{seconds} second until the code refreshes": "{seconds} secunda fin che il code vegn actualisà",
         "Expires after {days} day": "Scada suenter {days} di",
-        "{approvals} of {threshold} approval": "{approvals} da {threshold} approvaziun"
+        "{approvals} of {threshold} approval": "{approvals} da {threshold} approvaziun",
+        "Handover created": "Surdada creada",
+        "Handover item revealed": "Element da la surdada revelà",
+        "Handover item reveal failed": "La revelaziun da l'element da la surdada n'è betg reussida",
+        "Handover item revoked": "Element da la surdada revocà",
+        "Handover item expired": "Element da la surdada scadì",
+        "Handover reminder sent": "Promemoria da la surdada tramess",
+        "Handover item sent again": "Element da la surdada tramess anc ina giada"
     },
     "nplurals=1; plural=0;"
 )

@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke.","Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke.","Pogrešna lozinka — preostalo je {count} pokušaja prije uništenja poruke."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do osvježavanja koda","{seconds} sekunde do osvježavanja koda","{seconds} sekundi do osvježavanja koda"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Istječe nakon {days} dan","Istječe nakon {days} dana","Istječe nakon {days} dana"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobrenja","{approvals} od {threshold} odobrenja","{approvals} od {threshold} odobrenja"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobrenja","{approvals} od {threshold} odobrenja","{approvals} od {threshold} odobrenja"],
+        "Handover created": "Primopredaja stvorena",
+        "Handover item revealed": "Stavka primopredaje otkrivena",
+        "Handover item reveal failed": "Otkrivanje stavke primopredaje nije uspjelo",
+        "Handover item revoked": "Stavka primopredaje ukinuta",
+        "Handover item expired": "Stavka primopredaje istekla",
+        "Handover reminder sent": "Podsjetnik za primopredaju poslan",
+        "Handover item sent again": "Stavka primopredaje ponovno poslana"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

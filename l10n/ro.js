@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} de încercări înainte de distrugerea mesajului."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secundă până la reînnoirea codului","{seconds} secunde până la reînnoirea codului","{seconds} de secunde până la reînnoirea codului"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Expiră după {days} zi","Expiră după {days} zile","Expiră după {days} de zile"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} din {threshold} aprobare","{approvals} din {threshold} aprobări","{approvals} din {threshold} de aprobări"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} din {threshold} aprobare","{approvals} din {threshold} aprobări","{approvals} din {threshold} de aprobări"],
+        "Handover created": "Predare creată",
+        "Handover item revealed": "Element de predare dezvăluit",
+        "Handover item reveal failed": "Dezvăluirea elementului de predare a eșuat",
+        "Handover item revoked": "Element de predare revocat",
+        "Handover item expired": "Element de predare expirat",
+        "Handover reminder sent": "Memento de predare trimis",
+        "Handover item sent again": "Element de predare retrimis"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

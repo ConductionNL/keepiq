@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} av {threshold} godkjenning",
             "{approvals} av {threshold} godkjenninger"
-        ]
+        ],
+        "Handover created": "Overlevering opprettet",
+        "Handover item revealed": "Overleveringselement vist",
+        "Handover item reveal failed": "Visning av overleveringselement mislyktes",
+        "Handover item revoked": "Overleveringselement tilbakekalt",
+        "Handover item expired": "Overleveringselement utløpt",
+        "Handover reminder sent": "Påminnelse om overlevering sendt",
+        "Handover item sent again": "Overleveringselement sendt på nytt"
     },
     "plurals": null
 }

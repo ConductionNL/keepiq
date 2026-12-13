@@ -2229,7 +2229,14 @@
             "{approvals} minn {threshold} approvazzjonijiet",
             "{approvals} minn {threshold} approvazzjoni",
             "{approvals} minn {threshold} approvazzjoni"
-        ]
+        ],
+        "Handover created": "Ġiet maħluqa konsenja",
+        "Handover item revealed": "Oġġett tal-konsenja ġie żvelat",
+        "Handover item reveal failed": "Ir-rivelazzjoni tal-oġġett tal-konsenja ma rnexxietx",
+        "Handover item revoked": "Oġġett tal-konsenja ġie rrevokat",
+        "Handover item expired": "Oġġett tal-konsenja skada",
+        "Handover reminder sent": "Tfakkira tal-konsenja ntbagħtet",
+        "Handover item sent again": "Oġġett tal-konsenja ntbagħat mill-ġdid"
     },
     "plurals": null
 }

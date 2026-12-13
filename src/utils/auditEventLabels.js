@@ -16,6 +16,7 @@ export function auditEventLabel(eventType) {
 		...federatedCopyEventLabels(),
 		...requestAndSuiteEventLabels(),
 		...applicationAndVaultEventLabels(),
+		...handoverEventLabels(),
 	}
 	return labels[eventType] || eventType
 }
@@ -296,6 +297,24 @@ function applicationAndVaultEventLabels() {
 }
 
 /**
+ * The labels of portal handover events (portal-handover 3.5).
+ *
+ * @return {object} Event type to localized label.
+ * @spec openspec/changes/portal-handover/tasks.md#task-3.5
+ */
+function handoverEventLabels() {
+	return {
+		'handover.created': t('keepiq', 'Handover created'),
+		'handover_item.revealed': t('keepiq', 'Handover item revealed'),
+		'handover_item.reveal_failed': t('keepiq', 'Handover item reveal failed'),
+		'handover_item.revoked': t('keepiq', 'Handover item revoked'),
+		'handover_item.expired': t('keepiq', 'Handover item expired'),
+		'handover_item.reminded': t('keepiq', 'Handover reminder sent'),
+		'handover_item.resent': t('keepiq', 'Handover item sent again'),
+	}
+}
+
+/**
  * Every audit event type the admin filter offers.
  */
 const AUDIT_EVENT_TYPES = [
@@ -358,6 +377,13 @@ const AUDIT_EVENT_TYPES = [
 	'vault.exported',
 	'vault.gdpr_exported',
 	'vault.account_deleted',
+	'handover.created',
+	'handover_item.revealed',
+	'handover_item.reveal_failed',
+	'handover_item.revoked',
+	'handover_item.expired',
+	'handover_item.reminded',
+	'handover_item.resent',
 ]
 
 /**

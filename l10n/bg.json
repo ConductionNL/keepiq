@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} от {threshold} одобрение",
             "{approvals} от {threshold} одобрения"
-        ]
+        ],
+        "Handover created": "Предаването е създадено",
+        "Handover item revealed": "Елементът за предаване е разкрит",
+        "Handover item reveal failed": "Разкриването на елемента за предаване е неуспешно",
+        "Handover item revoked": "Елементът за предаване е отменен",
+        "Handover item expired": "Елементът за предаване е изтекъл",
+        "Handover reminder sent": "Напомнянето за предаване е изпратено",
+        "Handover item sent again": "Елементът за предаване е изпратен отново"
     },
     "plurals": null
 }

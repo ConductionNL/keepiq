@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено.","Неверный пароль — осталось попыток: {count}, после чего сообщение будет уничтожено."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до обновления кода","{seconds} секунды до обновления кода","{seconds} секунд до обновления кода"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Истекает через {days} день","Истекает через {days} дня","Истекает через {days} дней"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} из {threshold} подтверждения","{approvals} из {threshold} подтверждений","{approvals} из {threshold} подтверждений"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} из {threshold} подтверждения","{approvals} из {threshold} подтверждений","{approvals} из {threshold} подтверждений"],
+        "Handover created": "Передача создана",
+        "Handover item revealed": "Элемент передачи раскрыт",
+        "Handover item reveal failed": "Не удалось раскрыть элемент передачи",
+        "Handover item revoked": "Элемент передачи отозван",
+        "Handover item expired": "Срок действия элемента передачи истёк",
+        "Handover reminder sent": "Напоминание о передаче отправлено",
+        "Handover item sent again": "Элемент передачи отправлен повторно"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

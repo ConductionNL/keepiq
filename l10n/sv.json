@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} av {threshold} godkännande",
             "{approvals} av {threshold} godkännanden"
-        ]
+        ],
+        "Handover created": "Överlämning skapad",
+        "Handover item revealed": "Överlämningsobjekt visat",
+        "Handover item reveal failed": "Det gick inte att visa överlämningsobjektet",
+        "Handover item revoked": "Överlämningsobjekt återkallat",
+        "Handover item expired": "Överlämningsobjekt har gått ut",
+        "Handover reminder sent": "Påminnelse om överlämning skickad",
+        "Handover item sent again": "Överlämningsobjekt skickat igen"
     },
     "plurals": null
 }

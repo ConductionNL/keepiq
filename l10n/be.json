@@ -2185,7 +2185,14 @@
             "{approvals} з {threshold} пацвярджэння",
             "{approvals} з {threshold} пацвярджэнняў",
             "{approvals} з {threshold} пацвярджэнняў"
-        ]
+        ],
+        "Handover created": "Перадача створана",
+        "Handover item revealed": "Элемент перадачы раскрыты",
+        "Handover item reveal failed": "Не ўдалося раскрыць элемент перадачы",
+        "Handover item revoked": "Элемент перадачы адкліканы",
+        "Handover item expired": "Тэрмін дзеяння элемента перадачы скончыўся",
+        "Handover reminder sent": "Напамін пра перадачу адпраўлены",
+        "Handover item sent again": "Элемент перадачы адпраўлены паўторна"
     },
     "plurals": null
 }

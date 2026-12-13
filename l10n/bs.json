@@ -2185,7 +2185,14 @@
             "{approvals} od {threshold} odobrenja",
             "{approvals} od {threshold} odobrenja",
             "{approvals} od {threshold} odobrenja"
-        ]
+        ],
+        "Handover created": "Primopredaja kreirana",
+        "Handover item revealed": "Stavka primopredaje otkrivena",
+        "Handover item reveal failed": "Otkrivanje stavke primopredaje nije uspjelo",
+        "Handover item revoked": "Stavka primopredaje ukinuta",
+        "Handover item expired": "Stavka primopredaje istekla",
+        "Handover reminder sent": "Podsjetnik za primopredaju poslan",
+        "Handover item sent again": "Stavka primopredaje ponovo poslana"
     },
     "plurals": null
 }

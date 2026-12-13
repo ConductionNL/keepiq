@@ -2017,7 +2017,14 @@ OC.L10N.register(
         "_Expires after {days} day_::_Expires after {days} days_": ["Verloopt na {days} dag","Verloopt na {days} dagen"],
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} van {threshold} goedkeuring","{approvals} van {threshold} goedkeuringen"],
         "Ask the owner to share it": "Vraag de eigenaar om te delen",
-        "Request sent. The owner decides whether {user} gets the secret.": "Verzoek verstuurd. De eigenaar beslist of {user} het geheim krijgt."
+        "Request sent. The owner decides whether {user} gets the secret.": "Verzoek verstuurd. De eigenaar beslist of {user} het geheim krijgt.",
+        "Handover created": "Overdracht aangemaakt",
+        "Handover item revealed": "Overdrachtsitem getoond",
+        "Handover item reveal failed": "Tonen van overdrachtsitem mislukt",
+        "Handover item revoked": "Overdrachtsitem ingetrokken",
+        "Handover item expired": "Overdrachtsitem verlopen",
+        "Handover reminder sent": "Herinnering voor overdracht verstuurd",
+        "Handover item sent again": "Overdrachtsitem opnieuw verstuurd"
     },
     "nplurals=2; plural=(n != 1);"
 )

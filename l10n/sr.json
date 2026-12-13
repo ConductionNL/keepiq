@@ -2185,7 +2185,14 @@
             "{approvals} од {threshold} одобрења",
             "{approvals} од {threshold} одобрења",
             "{approvals} од {threshold} одобрења"
-        ]
+        ],
+        "Handover created": "Примопредаја креирана",
+        "Handover item revealed": "Ставка примопредаје откривена",
+        "Handover item reveal failed": "Откривање ставке примопредаје није успело",
+        "Handover item revoked": "Ставка примопредаје укинута",
+        "Handover item expired": "Ставка примопредаје истекла",
+        "Handover reminder sent": "Подсетник за примопредају послат",
+        "Handover item sent again": "Ставка примопредаје поново послата"
     },
     "plurals": null
 }

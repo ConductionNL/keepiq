@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do osvežitve kode","{seconds} sekundi do osvežitve kode","{seconds} sekunde do osvežitve kode","{seconds} sekund do osvežitve kode"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Poteče po {days} dnevu","Poteče po {days} dnevih","Poteče po {days} dneh","Poteče po {days} dneh"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobritve","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobritve","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev"],
+        "Handover created": "Predaja ustvarjena",
+        "Handover item revealed": "Element predaje razkrit",
+        "Handover item reveal failed": "Razkritje elementa predaje ni uspelo",
+        "Handover item revoked": "Element predaje preklican",
+        "Handover item expired": "Element predaje je potekel",
+        "Handover reminder sent": "Opomnik za predajo poslan",
+        "Handover item sent again": "Element predaje znova poslan"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

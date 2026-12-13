@@ -2141,7 +2141,14 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} / {threshold} kinnitust",
             "{approvals} / {threshold} kinnitust"
-        ]
+        ],
+        "Handover created": "Üleandmine loodud",
+        "Handover item revealed": "Üleandmise üksus avalikustatud",
+        "Handover item reveal failed": "Üleandmise üksuse avalikustamine ebaõnnestus",
+        "Handover item revoked": "Üleandmise üksus tühistatud",
+        "Handover item expired": "Üleandmise üksus aegunud",
+        "Handover reminder sent": "Üleandmise meeldetuletus saadetud",
+        "Handover item sent again": "Üleandmise üksus uuesti saadetud"
     },
     "plurals": null
 }

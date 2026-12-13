@@ -2185,7 +2185,14 @@
             "{approvals} iš {threshold} patvirtinimo",
             "{approvals} iš {threshold} patvirtinimų",
             "{approvals} iš {threshold} patvirtinimų"
-        ]
+        ],
+        "Handover created": "Perdavimas sukurtas",
+        "Handover item revealed": "Perdavimo elementas atskleistas",
+        "Handover item reveal failed": "Nepavyko atskleisti perdavimo elemento",
+        "Handover item revoked": "Perdavimo elementas atšauktas",
+        "Handover item expired": "Perdavimo elemento galiojimas baigėsi",
+        "Handover reminder sent": "Perdavimo priminimas išsiųstas",
+        "Handover item sent again": "Perdavimo elementas išsiųstas dar kartą"
     },
     "plurals": null
 }

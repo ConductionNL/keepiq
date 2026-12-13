@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ.","Password żbaljata — fadal {count} tentattivi qabel ma jinqered il-messaġġ."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekonda sakemm jiġġedded il-kodiċi","{seconds} sekondi sakemm jiġġedded il-kodiċi","{seconds} sekonda sakemm jiġġedded il-kodiċi","{seconds} sekonda sakemm jiġġedded il-kodiċi"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Jiskadi wara {days} jum","Jiskadi wara {days} jiem","Jiskadi wara {days} jum","Jiskadi wara {days} jum"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} minn {threshold} approvazzjoni","{approvals} minn {threshold} approvazzjonijiet","{approvals} minn {threshold} approvazzjoni","{approvals} minn {threshold} approvazzjoni"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} minn {threshold} approvazzjoni","{approvals} minn {threshold} approvazzjonijiet","{approvals} minn {threshold} approvazzjoni","{approvals} minn {threshold} approvazzjoni"],
+        "Handover created": "Ġiet maħluqa konsenja",
+        "Handover item revealed": "Oġġett tal-konsenja ġie żvelat",
+        "Handover item reveal failed": "Ir-rivelazzjoni tal-oġġett tal-konsenja ma rnexxietx",
+        "Handover item revoked": "Oġġett tal-konsenja ġie rrevokat",
+        "Handover item expired": "Oġġett tal-konsenja skada",
+        "Handover reminder sent": "Tfakkira tal-konsenja ntbagħtet",
+        "Handover item sent again": "Oġġett tal-konsenja ntbagħat mill-ġdid"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

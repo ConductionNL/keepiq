@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Falsches Passwort — {count} Versuch übrig, bevor die Nachricht vernichtet wird.","Falsches Passwort — {count} Versuche übrig, bevor die Nachricht vernichtet wird."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekunde, bis der Code erneuert wird","{seconds} Sekunden, bis der Code erneuert wird"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Läuft nach {days} Tag ab","Läuft nach {days} Tagen ab"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} von {threshold} Freigabe","{approvals} von {threshold} Freigaben"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} von {threshold} Freigabe","{approvals} von {threshold} Freigaben"],
+        "Handover created": "Übergabe erstellt",
+        "Handover item revealed": "Übergabeelement aufgedeckt",
+        "Handover item reveal failed": "Aufdecken des Übergabeelements fehlgeschlagen",
+        "Handover item revoked": "Übergabeelement widerrufen",
+        "Handover item expired": "Übergabeelement abgelaufen",
+        "Handover reminder sent": "Erinnerung an die Übergabe gesendet",
+        "Handover item sent again": "Übergabeelement erneut gesendet"
     },
     "nplurals=2; plural=(n != 1);"
 )

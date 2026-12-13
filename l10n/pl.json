@@ -2185,7 +2185,14 @@
             "{approvals} z {threshold} zatwierdzenia",
             "{approvals} z {threshold} zatwierdzeń",
             "{approvals} z {threshold} zatwierdzeń"
-        ]
+        ],
+        "Handover created": "Przekazanie utworzone",
+        "Handover item revealed": "Element przekazania odsłonięty",
+        "Handover item reveal failed": "Odsłonięcie elementu przekazania nie powiodło się",
+        "Handover item revoked": "Element przekazania odwołany",
+        "Handover item expired": "Element przekazania wygasł",
+        "Handover reminder sent": "Przypomnienie o przekazaniu wysłane",
+        "Handover item sent again": "Element przekazania wysłany ponownie"
     },
     "plurals": null
 }

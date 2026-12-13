@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Password errata: {count} tentativo rimasto prima che il messaggio venga distrutto.","Password errata: {count} tentativi rimasti prima che il messaggio venga distrutto."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secondo al rinnovo del codice","{seconds} secondi al rinnovo del codice"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Scade dopo {days} giorno","Scade dopo {days} giorni"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} di {threshold} approvazione","{approvals} di {threshold} approvazioni"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} di {threshold} approvazione","{approvals} di {threshold} approvazioni"],
+        "Handover created": "Consegna creata",
+        "Handover item revealed": "Elemento della consegna rivelato",
+        "Handover item reveal failed": "Rivelazione dell'elemento della consegna non riuscita",
+        "Handover item revoked": "Elemento della consegna revocato",
+        "Handover item expired": "Elemento della consegna scaduto",
+        "Handover reminder sent": "Promemoria della consegna inviato",
+        "Handover item sent again": "Elemento della consegna inviato di nuovo"
     },
     "nplurals=2; plural=(n != 1);"
 )

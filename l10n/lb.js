@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt.","Falscht Passwuert — nach {count} Versuch(er), ier de Message zerstéiert gëtt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekonn bis de Code erneiert gëtt","{seconds} Sekonnen bis de Code erneiert gëtt"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Leeft no {days} Dag of","Leeft no {days} Deeg of"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} vun {threshold} Fräigab","{approvals} vun {threshold} Fräigaben"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} vun {threshold} Fräigab","{approvals} vun {threshold} Fräigaben"],
+        "Handover created": "Iwwergab erstallt",
+        "Handover item revealed": "Iwwergab-Element opgedeckt",
+        "Handover item reveal failed": "Opdecke vum Iwwergab-Element ass feelgeschloen",
+        "Handover item revoked": "Iwwergab-Element zréckgezunn",
+        "Handover item expired": "Iwwergab-Element ofgelaf",
+        "Handover reminder sent": "Erënnerung un d'Iwwergab geschéckt",
+        "Handover item sent again": "Iwwergab-Element nach eng Kéier geschéckt"
     },
     "nplurals=2; plural=(n != 1);"
 )

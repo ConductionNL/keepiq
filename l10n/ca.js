@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi.","Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} segon fins que es refresqui el codi","{seconds} segons fins que es refresqui el codi"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Caduca al cap de {days} dia","Caduca al cap de {days} dies"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} de {threshold} aprovació","{approvals} de {threshold} aprovacions"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} de {threshold} aprovació","{approvals} de {threshold} aprovacions"],
+        "Handover created": "Lliurament creat",
+        "Handover item revealed": "Element del lliurament revelat",
+        "Handover item reveal failed": "No s'ha pogut revelar l'element del lliurament",
+        "Handover item revoked": "Element del lliurament revocat",
+        "Handover item expired": "Element del lliurament caducat",
+        "Handover reminder sent": "Recordatori del lliurament enviat",
+        "Handover item sent again": "Element del lliurament enviat de nou"
     },
     "nplurals=2; plural=(n != 1);"
 )

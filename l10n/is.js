@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt.","Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekúnda þar til kóðinn endurnýjast","{seconds} sekúndur þar til kóðinn endurnýjast"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Rennur út eftir {days} dag","Rennur út eftir {days} daga"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} samþykki","{approvals} af {threshold} samþykktum"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} samþykki","{approvals} af {threshold} samþykktum"],
+        "Handover created": "Afhending stofnuð",
+        "Handover item revealed": "Afhendingaratriði birt",
+        "Handover item reveal failed": "Ekki tókst að birta afhendingaratriði",
+        "Handover item revoked": "Afhendingaratriði afturkallað",
+        "Handover item expired": "Afhendingaratriði útrunnið",
+        "Handover reminder sent": "Áminning um afhendingu send",
+        "Handover item sent again": "Afhendingaratriði sent aftur"
     },
     "nplurals=2; plural=(n != 1);"
 )

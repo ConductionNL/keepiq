@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan.","Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunti koodin uusiutumiseen","{seconds} sekuntia koodin uusiutumiseen"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Vanhenee {days} päivän kuluttua","Vanhenee {days} päivän kuluttua"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} hyväksyntää","{approvals}/{threshold} hyväksyntää"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} hyväksyntää","{approvals}/{threshold} hyväksyntää"],
+        "Handover created": "Luovutus luotu",
+        "Handover item revealed": "Luovutuksen kohde paljastettu",
+        "Handover item reveal failed": "Luovutuksen kohteen paljastaminen epäonnistui",
+        "Handover item revoked": "Luovutuksen kohde peruutettu",
+        "Handover item expired": "Luovutuksen kohde vanhentunut",
+        "Handover reminder sent": "Luovutuksen muistutus lähetetty",
+        "Handover item sent again": "Luovutuksen kohde lähetetty uudelleen"
     },
     "nplurals=2; plural=(n != 1);"
 )

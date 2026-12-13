@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh"],
+        "Handover created": "Cruthaíodh aistriú",
+        "Handover item revealed": "Nochtadh mír aistrithe",
+        "Handover item reveal failed": "Theip ar mhír aistrithe a nochtadh",
+        "Handover item revoked": "Cúlghaireadh mír aistrithe",
+        "Handover item expired": "Chuaigh mír aistrithe in éag",
+        "Handover reminder sent": "Seoladh meabhrúchán aistrithe",
+        "Handover item sent again": "Seoladh mír aistrithe arís"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

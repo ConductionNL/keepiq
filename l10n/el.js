@@ -2010,7 +2010,14 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα.","Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} δευτερόλεπτο έως την ανανέωση του κωδικού","{seconds} δευτερόλεπτα έως την ανανέωση του κωδικού"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Λήγει μετά από {days} ημέρα","Λήγει μετά από {days} ημέρες"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} από {threshold} έγκριση","{approvals} από {threshold} εγκρίσεις"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} από {threshold} έγκριση","{approvals} από {threshold} εγκρίσεις"],
+        "Handover created": "Η παράδοση δημιουργήθηκε",
+        "Handover item revealed": "Το στοιχείο παράδοσης αποκαλύφθηκε",
+        "Handover item reveal failed": "Η αποκάλυψη του στοιχείου παράδοσης απέτυχε",
+        "Handover item revoked": "Το στοιχείο παράδοσης ανακλήθηκε",
+        "Handover item expired": "Το στοιχείο παράδοσης έληξε",
+        "Handover reminder sent": "Η υπενθύμιση παράδοσης στάλθηκε",
+        "Handover item sent again": "Το στοιχείο παράδοσης στάλθηκε ξανά"
     },
     "nplurals=2; plural=(n != 1);"
 )

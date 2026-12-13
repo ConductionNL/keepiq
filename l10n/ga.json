@@ -2185,7 +2185,14 @@
             "{approvals} as {threshold} faomhadh",
             "{approvals} as {threshold} faomhadh",
             "{approvals} as {threshold} faomhadh"
-        ]
+        ],
+        "Handover created": "Cruthaíodh aistriú",
+        "Handover item revealed": "Nochtadh mír aistrithe",
+        "Handover item reveal failed": "Theip ar mhír aistrithe a nochtadh",
+        "Handover item revoked": "Cúlghaireadh mír aistrithe",
+        "Handover item expired": "Chuaigh mír aistrithe in éag",
+        "Handover reminder sent": "Seoladh meabhrúchán aistrithe",
+        "Handover item sent again": "Seoladh mír aistrithe arís"
     },
     "plurals": null
 }
