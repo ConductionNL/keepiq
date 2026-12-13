@@ -164,6 +164,7 @@ class Handover extends Entity {
 	 * @spec exclude Entity type registration only.
 	 */
 	public function __construct() {
+		$this->addType(fieldName: 'id', type: 'string');
 		$this->addType(fieldName: 'clientOrganisationId', type: 'string');
 		$this->addType(fieldName: 'clientOrganisationName', type: 'string');
 		$this->addType(fieldName: 'environmentRef', type: 'string');

@@ -263,6 +263,7 @@ class RotationRequest extends Entity {
 	 * @spec exclude Entity type registration only.
 	 */
 	public function __construct() {
+		$this->addType(fieldName: 'id', type: 'string');
 		$this->addType(fieldName: 'reference', type: 'string');
 		$this->addType(fieldName: 'itemId', type: 'string');
 		$this->addType(fieldName: 'secretId', type: 'string');

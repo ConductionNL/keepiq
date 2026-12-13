@@ -299,6 +299,7 @@ class HandoverItem extends Entity {
 	 * @spec exclude Entity type registration only.
 	 */
 	public function __construct() {
+		$this->addType(fieldName: 'id', type: 'string');
 		$this->addType(fieldName: 'handoverId', type: 'string');
 		$this->addType(fieldName: 'secretId', type: 'string');
 		$this->addType(fieldName: 'secretVersion', type: 'integer');
