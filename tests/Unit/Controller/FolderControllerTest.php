@@ -195,6 +195,7 @@ class FolderControllerTest extends TestCase {
 	 */
 	public static function createRefusals(): array {
 		return [
+			'unknown parent'       => [new NotFoundException(message: 'Folder not found'), Http::STATUS_NOT_FOUND],
 			'not the parent owner' => [new ForbiddenException(message: 'Not yours'), Http::STATUS_FORBIDDEN],
 			'name taken'           => [new ConflictException(message: 'Exists'), Http::STATUS_CONFLICT],
 			'invalid name'         => [new InvalidArgumentException(message: 'Empty name'), Http::STATUS_BAD_REQUEST],

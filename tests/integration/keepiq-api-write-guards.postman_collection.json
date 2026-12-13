@@ -6745,7 +6745,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"name\": \"newman_global_type\", \"label\": \"Newman global type\", \"scope\": \"global\"}"
 						}
 					},
 					"event": [
@@ -6754,12 +6754,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/secret-types as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/secret-types (non-admin) answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"error\", \"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Only administrators can create global types\");",
+									"    pm.expect(b.error).to.eql(\"forbidden\");",
 									"});"
 								]
 							}
@@ -6885,7 +6890,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"label\": \"Newman relabel\"}"
 						}
 					},
 					"event": [
@@ -6894,12 +6899,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"PUT /api/v1/secret-types/{id} as admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"PUT /api/v1/secret-types/{id} (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret type not found\");",
 									"});"
 								]
 							}
@@ -6959,7 +6968,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"label\": \"Newman relabel\"}"
 						}
 					},
 					"event": [
@@ -6968,12 +6977,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"PUT /api/v1/secret-types/{id} as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"PUT /api/v1/secret-types/{id} (non-admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret type not found\");",
 									"});"
 								]
 							}
@@ -7323,7 +7336,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"name\": \"Newman folder\", \"parentId\": \"newman-missing-0000\"}"
 						}
 					},
 					"event": [
@@ -7332,12 +7345,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/folders as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/folders (non-admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Folder not found\");",
 									"});"
 								]
 							}
@@ -10409,7 +10426,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"encryptedSecretSnapshot\": \"bmV3bWFu\", \"argon2idSalt\": \"c2FsdHNhbHRzYWx0c2FsdA==\"}"
 						}
 					},
 					"event": [
@@ -10418,12 +10435,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/secrets/{secretId}/link-shares as admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/secrets/{secretId}/link-shares (admin) answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret not found\");",
 									"});"
 								]
 							}
@@ -10484,7 +10505,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"encryptedSecretSnapshot\": \"bmV3bWFu\", \"argon2idSalt\": \"c2FsdHNhbHRzYWx0c2FsdA==\"}"
 						}
 					},
 					"event": [
@@ -10493,12 +10514,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/secrets/{secretId}/link-shares as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/secrets/{secretId}/link-shares (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"No active encryption suite for the current user\");",
 									"});"
 								]
 							}
@@ -11954,7 +11979,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"userIds\": [\"admin\"]}"
 						}
 					},
 					"event": [
@@ -11963,12 +11988,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/shares/recipient-certificates as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/shares/recipient-certificates (non-admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"recipients\"]);",
+									"    pm.expect(b.recipients).to.be.an('array');",
+									"    b.recipients.forEach(function (r) { pm.expect(r.userId).to.be.a('string'); pm.expect(r).to.not.have.property('privateKey'); });",
 									"});"
 								]
 							}
@@ -12838,7 +12868,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"groupId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -12847,12 +12877,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/secrets/{secretId}/group-shares as admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/secrets/{secretId}/group-shares (admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret not found\");",
 									"});"
 								]
 							}
@@ -12913,7 +12947,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"groupId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -12922,12 +12956,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/secrets/{secretId}/group-shares as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/secrets/{secretId}/group-shares (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret not found\");",
 									"});"
 								]
 							}
@@ -13275,7 +13313,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"newMemberId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -13284,12 +13322,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/group-shares/{id}/deny-new-member as admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/group-shares/{id}/deny-new-member (admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"status\"]);",
+									"    pm.expect(b.status).to.eql(\"denied\");",
 									"});"
 								]
 							}
@@ -13350,7 +13392,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"newMemberId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -13359,12 +13401,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/group-shares/{id}/deny-new-member as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/group-shares/{id}/deny-new-member (non-admin) answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"status\"]);",
+									"    pm.expect(b.status).to.eql(\"denied\");",
 									"});"
 								]
 							}
@@ -13496,7 +13542,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"sourceSecretId\": \"newman-missing-0000\", \"targetUserId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -13505,12 +13551,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/share-requests as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/share-requests (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret not found\");",
 									"});"
 								]
 							}
@@ -13636,7 +13686,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"sourceSecretId\": \"newman-missing-0000\", \"requesterId\": \"admin\", \"targetUserId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -13645,12 +13695,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/share-requests/approve as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/share-requests/approve (non-admin) answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"error\", \"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret not found\");",
+									"    pm.expect(b.error).to.eql(\"forbidden\");",
 									"});"
 								]
 							}
@@ -13777,7 +13832,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"sourceSecretId\": \"newman-missing-0000\", \"requesterId\": \"admin\", \"targetUserId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -13786,12 +13841,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/share-requests/deny as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/share-requests/deny (non-admin) answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"error\", \"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Secret not found\");",
+									"    pm.expect(b.error).to.eql(\"forbidden\");",
 									"});"
 								]
 							}
@@ -29086,7 +29146,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"scope\": \"global\", \"scopeId\": \"global\", \"maxAgeDays\": 90}"
 						}
 					},
 					"event": [
@@ -29095,12 +29155,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/expiry-policies as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/expiry-policies (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"scope must be type or folder\");",
 									"});"
 								]
 							}
@@ -30615,7 +30679,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"folderId\": \"newman-missing-0000\"}"
 						}
 					},
 					"event": [
@@ -30624,12 +30688,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Folder not found\");",
 									"});"
 								]
 							}
@@ -30755,7 +30823,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"leavingUserId\": \"newman-nobody\", \"successorUserId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -30764,12 +30832,17 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/offboard as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/offboard (non-admin) answers 428\", function () {",
+									"    pm.response.to.have.status(428);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"error\", \"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Offboarding requires the People and offboarding admin area\");",
+									"    pm.expect(b.error).to.eql(\"forbidden\");",
 									"});"
 								]
 							}
@@ -30897,7 +30970,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"shares\": []}"
 						}
 					},
 					"event": [
@@ -30906,12 +30979,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/{id}/shares as admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/{id}/shares (admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Team folder not found\");",
 									"});"
 								]
 							}
@@ -30972,7 +31049,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"shares\": []}"
 						}
 					},
 					"event": [
@@ -30981,12 +31058,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/{id}/shares as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/{id}/shares (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Team folder not found\");",
 									"});"
 								]
 							}
@@ -31337,7 +31418,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"memberType\": \"user\", \"memberId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -31346,12 +31427,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/{id}/members as admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/{id}/members (admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Team folder not found\");",
 									"});"
 								]
 							}
@@ -31412,7 +31497,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"memberType\": \"user\", \"memberId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -31421,12 +31506,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/{id}/members as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/{id}/members (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Team folder not found\");",
 									"});"
 								]
 							}
@@ -32001,7 +32090,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"newMemberId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -32010,12 +32099,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/{id}/approve-join as admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/{id}/approve-join (admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Team folder not found\");",
 									"});"
 								]
 							}
@@ -32076,7 +32169,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"newMemberId\": \"admin\"}"
 						}
 					},
 					"event": [
@@ -32085,12 +32178,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/v1/team-folders/{id}/approve-join as non-admin answers 400\", function () {",
+									"// Recorded on NC34 + PG16 + OpenRegister main with a body that carries every required parameter,",
+									"// so the controller runs (an empty body is refused by the framework with a bare 400 first).",
+									"pm.test(\"POST /api/v1/team-folders/{id}/approve-join (non-admin) answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the answer is the controller's JSON, with the recorded keys\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(Object.keys(b)).to.include.members([\"message\"]);",
+									"    pm.expect(b.message).to.eql(\"Team folder not found\");",
 									"});"
 								]
 							}
