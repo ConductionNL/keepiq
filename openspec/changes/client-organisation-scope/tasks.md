@@ -9,9 +9,9 @@ Ruben decided the open questions on 12 Dec 2026 (design.md, Decisions).
 
 ## 1. keepiq
 
-- [ ] 1.1 Add `ClientOrganisationsRequestedEvent`, `ClientEnvironmentsRequestedEvent` and `ClientContactsRequestedEvent` under `lib/Event/` with typed answer setters that refuse malformed rows (REQ-COS-001, 002, 003). Verify: `ClientDirectoryEventTest`.
-- [ ] 1.2 Add `ClientDirectory` that dispatches the events, catches listener failures, logs a warning per failure and returns empty lists (REQ-COS-005). Verify: `ClientDirectoryTest` (no listener, throwing listener, malformed row, good answer).
-- [ ] 1.3 Add `ClientDirectory::assertAdministrator(clientId, subjectRef)` used by every portal endpoint (REQ-COS-004). Verify: `ClientDirectoryTest` (role removed, unknown subject, other client).
+- [x] 1.1 Add `ClientOrganisationsRequestedEvent`, `ClientEnvironmentsRequestedEvent` and `ClientContactsRequestedEvent` under `lib/Event/` with typed answer setters that refuse malformed rows (REQ-COS-001, 002, 003). Verify: `ClientDirectoryEventTest`.
+- [x] 1.2 Add `ClientDirectory` that dispatches the events, catches listener failures, logs a warning per failure and returns empty lists (REQ-COS-005). Verify: `ClientDirectoryTest` (no listener, throwing listener, malformed row, good answer).
+- [x] 1.3 Add `ClientDirectory::assertAdministrator(clientId, subjectRef)` used by every portal endpoint (REQ-COS-004). Verify: `ClientDirectoryTest` (role removed, unknown subject, other client).
 - [ ] 1.4 Add the admin setting `handover_staff_groups` to `AdminSettingsService` and the admin settings page, guarded by the People and offboarding area (REQ-COS-006). Verify: `AdminSettingsServiceTest`.
 - [ ] 1.5 Add `HandoverPermission::canHandOver(uid, secretId)` reusing `LinkShareService`'s who-may-share rule plus the group check (REQ-COS-006). Verify: `HandoverPermissionTest`.
 
