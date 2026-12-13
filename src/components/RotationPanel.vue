@@ -163,6 +163,11 @@ export default {
 					'keepiq',
 					'Rotation due: possible compromise',
 				),
+
+				client_requested: this.t(
+					'keepiq',
+					'Rotation requested by the client',
+				),
 			}
 			return reasons[this.openFlag?.reason] || this.t('keepiq', 'Rotation due')
 		},

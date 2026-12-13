@@ -140,6 +140,13 @@
 			"order": 26
 		},
 		{
+			"id": "HandoversMenu",
+			"label": "Client handovers",
+			"icon": "AccountArrowRightOutline",
+			"route": "Handovers",
+			"order": 28
+		},
+		{
 			"id": "ApplicationsMenu",
 			"label": "Applications",
 			"icon": "ApplicationOutline",
@@ -613,6 +620,30 @@
 			"title": "Incoming from other organisations",
 			"component": "IncomingSharesView",
 			"_note": "Secrets that users of partner instances shared with this user (sharing-federated-recipients task 3.2). type:\"custom\" because accepting asks the server to pull ciphertext from the partner over OCM, which no built-in page type does."
+		},
+		{
+			"id": "Handovers",
+			"route": "/handovers",
+			"type": "custom",
+			"title": "Client handovers",
+			"component": "HandoversView",
+			"_note": "Client credential handovers (portal-handover, handover-receipt-and-status). type:\"custom\": the staff list with one action per status, tabs, filters, what waits on staff and the key figures. It never holds a value."
+		},
+		{
+			"id": "HandoverNew",
+			"route": "/handovers/new",
+			"type": "custom",
+			"title": "New handover",
+			"component": "HandoverFormView",
+			"_note": "The handover form (portal-handover). type:\"custom\": vault secrets are decrypted and sealed with AES-256-GCM in this browser (ADR-008); only ciphertext, nonce and the content key reach the server. Query: resendOf, rotationRequestId, clientId, secretId, note."
+		},
+		{
+			"id": "HandoverRotation",
+			"route": "/handovers/rotation/:id",
+			"type": "custom",
+			"title": "Rotation request",
+			"component": "RotationRequestView",
+			"_note": "A client's rotation request (client-rotation-request): three recorded approval steps, decline with a reason, and the item's timeline."
 		},
 		{
 			"id": "ApplicationRegister",

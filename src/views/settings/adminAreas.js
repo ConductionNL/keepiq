@@ -69,6 +69,7 @@ export const ADMIN_AREAS = [
 			'OffboardingSection',
 			'AdminSuiteSection',
 			'AccountRecoverySection',
+			'HandoverGateSection',
 		],
 	},
 	{
