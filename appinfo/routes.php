@@ -585,6 +585,9 @@ $extra = [
     ['name' => 'handoverGate#acceptance', 'url' => '/api/admin/handover-gate/acceptance', 'verb' => 'POST'],
     ['name' => 'handoverGate#enable', 'url' => '/api/admin/handover-gate/enable', 'verb' => 'POST'],
     ['name' => 'handoverGate#disable', 'url' => '/api/admin/handover-gate/disable', 'verb' => 'POST'],
+    ['name' => 'passworkSyncAdmin#show', 'url' => '/api/admin/passwork-sync', 'verb' => 'GET'],
+    ['name' => 'passworkSyncAdmin#update', 'url' => '/api/admin/passwork-sync', 'verb' => 'PUT'],
+    ['name' => 'passworkSyncAdmin#stop', 'url' => '/api/admin/passwork-sync/stop', 'verb' => 'POST'],
     // Portal side (portaliq-contract.md §1): portaliq forwards server to server
     // with an X-Portal-Subject assertion; one 404 for every refusal.
     ['name' => 'portalHandover#index', 'url' => '/api/portal/handovers', 'verb' => 'POST'],
