@@ -17,6 +17,11 @@
  * - An additional field named totp stays an additional field, no code row.
  * - The version details show "Authenticator key set", never the seed, and a
  *   restored version brings the seed back.
+ * - A login's passkeys decrypt to a JSON array of credentials and no dialog
+ *   offers a passkey field; locking the vault drops the code, and neither the
+ *   seed nor the code was sent or left in browser storage.
+ * - The Passkey type filter lists a standalone passkey and a login with a
+ *   passkey; the Login filter lists such a login once.
  */
 import type { Locator, Page } from '@playwright/test'
 
@@ -177,6 +182,7 @@ test.describe('Workflow: a login\'s one-time code and passkeys, more — login-o
 	test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
 	const made: string[] = []
+	const folders: string[] = []
 
 	test.beforeEach(async ({ page }) => {
 		await unlockVault(page)
@@ -188,6 +194,9 @@ test.describe('Workflow: a login\'s one-time code and passkeys, more — login-o
 		await unlockVault(page)
 		for (const id of made) {
 			await api(page, 'DELETE', `/secrets/${id}`)
+		}
+		for (const id of folders) {
+			await api(page, 'DELETE', `/folders/${id}`)
 		}
 		await page.close()
 	})
@@ -350,6 +359,143 @@ test.describe('Workflow: a login\'s one-time code and passkeys, more — login-o
 		await expect(sidebar.locator('.secret-detail__extra-item', { hasText: 'totp' })).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByTestId('secret-detail-login-totp')).toHaveCount(0)
 		await expect(page.getByTestId('totp-code')).toHaveCount(0)
+	})
+
+	// @e2e login-one-time-codes::the-passkeys-field-of-a-login
+	test('a login\'s passkeys field decrypts to a JSON array of credentials; the dialogs offer no passkey field', async ({ page }) => {
+		const id = await storeLogin(page, { name: `__e2e_pk_field_${RUN}`, passkeys: JSON.stringify([BANK]) })
+		made.push(id)
+		const plain = JSON.parse(String((await readBack(page, id)).passkeys)) as Array<Record<string, unknown>>
+		expect(Array.isArray(plain)).toBe(true)
+		expect(plain).toHaveLength(1)
+		expect(plain[0]).toMatchObject({ credentialId: BANK.credentialId, rpId: BANK.rpId, userName: BANK.userName, privateKey: BANK.privateKey })
+
+		const edit = await openEdit(page, id)
+		await expect(edit.getByLabel(/passkey/i)).toHaveCount(0)
+		await expect(edit.locator('textarea, input').filter({ hasText: /passkey/i })).toHaveCount(0)
+		await edit.getByTestId('secret-edit-cancel').click()
+		await expect(edit).toBeHidden()
+
+		const create = await openCreate(page)
+		await expect(create.getByLabel(/passkey/i)).toHaveCount(0)
+	})
+
+	// @e2e login-one-time-codes::locking-the-vault-while-a-code-is-shown
+	test('locking the vault drops the code; neither seed nor code was sent or stored in the browser', async ({ page }) => {
+		const id = await storeLogin(page, { name: `__e2e_totp_lock_${RUN}`, totp: URI })
+		made.push(id)
+		const bodies: string[] = []
+		page.on('request', (r) => {
+			bodies.push(`${r.url()} ${r.postData() ?? ''}`)
+		})
+		await gotoVaultRoute(page, `secrets/${id}`)
+		const code = page.getByTestId('secret-detail-login-totp').getByTestId('totp-code')
+		await expect(code).toHaveText(/^\s*\d{3}\s?\d{3}\s*$/, { timeout: 30_000 })
+		const shown = (await code.innerText()).replace(/\s/g, '')
+
+		await gotoVaultRoute(page, 'lock')
+		await expect(page.locator('.lock-screen')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('totp-code')).toHaveCount(0)
+		const locked = await withStore<boolean>(page, 'session', 'async (store) => store.isLocked')
+		expect(locked).toBe(true)
+
+		const stored = await page.evaluate(async () => {
+			const out: string[] = []
+			for (const area of [localStorage, sessionStorage]) {
+				for (let i = 0; i < area.length; i++) {
+					const k = area.key(i) as string
+					out.push(`${k}=${area.getItem(k)}`)
+				}
+			}
+			const dbs = (await indexedDB.databases?.()) ?? []
+			for (const info of dbs) {
+				if (!info.name) {
+					continue
+				}
+				const db = await new Promise<IDBDatabase>((resolve, reject) => {
+					const req = indexedDB.open(info.name as string)
+					req.onsuccess = () => resolve(req.result)
+					req.onerror = () => reject(req.error)
+				})
+				for (const name of Array.from(db.objectStoreNames)) {
+					const all = await new Promise<unknown[]>((resolve) => {
+						const req = db.transaction(name, 'readonly').objectStore(name).getAll()
+						req.onsuccess = () => resolve(req.result)
+						req.onerror = () => resolve([])
+					})
+					out.push(JSON.stringify(all))
+				}
+				db.close()
+			}
+			return out.join('\n')
+		})
+		expect(stored).not.toContain(SEED)
+		expect(stored).not.toContain('otpauth')
+		const sent = bodies.join('\n')
+		expect(sent).not.toContain(SEED)
+		expect(sent).not.toContain(shown)
+	})
+
+	/**
+	 * Narrow the vault list to one type from the filter menu.
+	 *
+	 * @param page The page, on the vault list.
+	 * @param label The type's label.
+	 * @return Nothing.
+	 */
+	async function filterOn(page: Page, label: string): Promise<void> {
+		await page.getByTestId('secret-type-filter-menu').getByRole('button').first().click()
+		await page.getByRole('menuitemradio', { name: label, exact: true }).click()
+	}
+
+	/**
+	 * A folder of its own, so the list holds only this test's items.
+	 *
+	 * @param page An unlocked page.
+	 * @param name The folder's name.
+	 * @return The folder's id.
+	 */
+	async function newFolder(page: Page, name: string): Promise<string> {
+		const folder = await api(page, 'POST', '/folders', { name })
+		expect(folder.status, JSON.stringify(folder.body)).toBeLessThan(300)
+		folders.push((folder.body as { id: string }).id)
+		return (folder.body as { id: string }).id
+	}
+
+	// @e2e login-one-time-codes::filtering-on-passkey
+	test('filtering on Passkey lists a standalone passkey and a login with a passkey', async ({ page }) => {
+		// In a folder of its own and without a search term: a search answers
+		// from the fuzzy matcher, which does not apply the type filter.
+		const prefix = `__e2e_pkf_${RUN}`
+		const folderId = await newFolder(page, prefix)
+		made.push(await storeLogin(page, { name: `${prefix}_item`, key: JSON.stringify(MAIL), folderId }, 'passkey'))
+		made.push(await storeLogin(page, { name: `${prefix}_login`, passkeys: JSON.stringify([BANK]), folderId }))
+		made.push(await storeLogin(page, { name: `${prefix}_plain`, folderId }))
+		await gotoVaultRoute(page, `folders/${folderId}`)
+		await page.getByRole('button', { name: /^list/i }).first().click()
+		const rows = page.locator('.secret-list-item').filter({ hasText: prefix })
+		await expect(rows).toHaveCount(3, { timeout: 30_000 })
+		await filterOn(page, 'Passkey')
+		await expect(rows).toHaveCount(2, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: `${prefix}_item` })).toHaveCount(1)
+		await expect(rows.filter({ hasText: `${prefix}_login` })).toHaveCount(1)
+		await expect(rows.filter({ hasText: `${prefix}_plain` })).toHaveCount(0)
+	})
+
+	// @e2e login-one-time-codes::filtering-on-another-type
+	test('filtering on Login lists a login with a passkey once, as a login', async ({ page }) => {
+		const prefix = `__e2e_pkl_${RUN}`
+		const folderId = await newFolder(page, prefix)
+		made.push(await storeLogin(page, { name: `${prefix}_login`, passkeys: JSON.stringify([BANK]), folderId }))
+		made.push(await storeLogin(page, { name: `${prefix}_item`, key: JSON.stringify(MAIL), folderId }, 'passkey'))
+		await gotoVaultRoute(page, `folders/${folderId}`)
+		await page.getByRole('button', { name: /^list/i }).first().click()
+		const rows = page.locator('.secret-list-item').filter({ hasText: prefix })
+		await expect(rows).toHaveCount(2, { timeout: 30_000 })
+		await filterOn(page, 'Login')
+		await expect(rows.filter({ hasText: `${prefix}_item` })).toHaveCount(0, { timeout: 30_000 })
+		await expect(rows).toHaveCount(1)
+		await expect(rows.filter({ hasText: `${prefix}_login` })).toHaveCount(1)
 	})
 
 	/**
