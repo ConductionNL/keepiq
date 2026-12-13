@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grupy przekazania",
         "Choose groups": "Wybierz grupy",
         "The handover groups could not be loaded.": "Nie udało się wczytać grup przekazania.",
-        "The handover groups could not be saved.": "Nie udało się zapisać grup przekazania."
+        "The handover groups could not be saved.": "Nie udało się zapisać grup przekazania.",
+        "Ask the owner to share it": "Poproś właściciela o udostępnienie",
+        "Request sent. The owner decides whether {user} gets the secret.": "Prośba wysłana. Właściciel zdecyduje, czy {user} otrzyma sekret."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

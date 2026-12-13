@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Skupine za predajo",
         "Choose groups": "Izberite skupine",
         "The handover groups could not be loaded.": "Skupin za predajo ni bilo mogoče naložiti.",
-        "The handover groups could not be saved.": "Skupin za predajo ni bilo mogoče shraniti."
+        "The handover groups could not be saved.": "Skupin za predajo ni bilo mogoče shraniti.",
+        "Ask the owner to share it": "Prosite lastnika, naj ga deli",
+        "Request sent. The owner decides whether {user} gets the secret.": "Zahteva poslana. Lastnik odloči, ali {user} dobi skrivnost."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

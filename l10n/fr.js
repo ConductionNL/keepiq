@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Groupes de transmission",
         "Choose groups": "Choisir des groupes",
         "The handover groups could not be loaded.": "Les groupes de transmission n'ont pas pu être chargés.",
-        "The handover groups could not be saved.": "Les groupes de transmission n'ont pas pu être enregistrés."
+        "The handover groups could not be saved.": "Les groupes de transmission n'ont pas pu être enregistrés.",
+        "Ask the owner to share it": "Demander au propriétaire de le partager",
+        "Request sent. The owner decides whether {user} gets the secret.": "Demande envoyée. Le propriétaire décide si {user} reçoit le secret."
     },
     "nplurals=2; plural=(n > 1);"
 )

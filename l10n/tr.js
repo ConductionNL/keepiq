@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Teslim grupları",
         "Choose groups": "Grupları seçin",
         "The handover groups could not be loaded.": "Teslim grupları yüklenemedi.",
-        "The handover groups could not be saved.": "Teslim grupları kaydedilemedi."
+        "The handover groups could not be saved.": "Teslim grupları kaydedilemedi.",
+        "Ask the owner to share it": "Sahibinden paylaşmasını isteyin",
+        "Request sent. The owner decides whether {user} gets the secret.": "İstek gönderildi. {user} kullanıcısının sırrı alıp almayacağına sahibi karar verir."
     },
     "nplurals=1; plural=0;"
 )

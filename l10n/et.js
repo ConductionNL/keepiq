@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Üleandmise grupid",
         "Choose groups": "Valige grupid",
         "The handover groups could not be loaded.": "Üleandmise gruppe ei õnnestunud laadida.",
-        "The handover groups could not be saved.": "Üleandmise gruppe ei õnnestunud salvestada."
+        "The handover groups could not be saved.": "Üleandmise gruppe ei õnnestunud salvestada.",
+        "Ask the owner to share it": "Paluge omanikul seda jagada",
+        "Request sent. The owner decides whether {user} gets the secret.": "Taotlus saadetud. Omanik otsustab, kas {user} saab saladuse."
     },
     "nplurals=2; plural=(n != 1);"
 )

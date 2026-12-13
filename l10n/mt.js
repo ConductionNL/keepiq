@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Gruppi tal-għoti",
         "Choose groups": "Agħżel gruppi",
         "The handover groups could not be loaded.": "Il-gruppi tal-għoti ma setgħux jitgħabbew.",
-        "The handover groups could not be saved.": "Il-gruppi tal-għoti ma setgħux jiġu ssejvjati."
+        "The handover groups could not be saved.": "Il-gruppi tal-għoti ma setgħux jiġu ssejvjati.",
+        "Ask the owner to share it": "Itlob lis-sid biex jaqsmu",
+        "Request sent. The owner decides whether {user} gets the secret.": "It-talba ntbagħtet. Is-sid jiddeċiedi jekk {user} jirċievix is-sigriet."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

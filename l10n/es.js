@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grupos de entrega",
         "Choose groups": "Elegir grupos",
         "The handover groups could not be loaded.": "No se pudieron cargar los grupos de entrega.",
-        "The handover groups could not be saved.": "No se pudieron guardar los grupos de entrega."
+        "The handover groups could not be saved.": "No se pudieron guardar los grupos de entrega.",
+        "Ask the owner to share it": "Pedir al propietario que lo comparta",
+        "Request sent. The owner decides whether {user} gets the secret.": "Solicitud enviada. El propietario decide si {user} recibe el secreto."
     },
     "nplurals=2; plural=(n != 1);"
 )

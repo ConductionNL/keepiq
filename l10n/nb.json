@@ -2147,7 +2147,9 @@
         "Handover staff groups": "Grupper for overlevering",
         "Choose groups": "Velg grupper",
         "The handover groups could not be loaded.": "Gruppene for overlevering kunne ikke lastes inn.",
-        "The handover groups could not be saved.": "Gruppene for overlevering kunne ikke lagres."
+        "The handover groups could not be saved.": "Gruppene for overlevering kunne ikke lagres.",
+        "Ask the owner to share it": "Be eieren om å dele den",
+        "Request sent. The owner decides whether {user} gets the secret.": "Forespørsel sendt. Eieren avgjør om {user} får hemmeligheten."
     },
     "plurals": null
 }

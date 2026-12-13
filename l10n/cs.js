@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Skupiny pro předání",
         "Choose groups": "Zvolte skupiny",
         "The handover groups could not be loaded.": "Skupiny pro předání se nepodařilo načíst.",
-        "The handover groups could not be saved.": "Skupiny pro předání se nepodařilo uložit."
+        "The handover groups could not be saved.": "Skupiny pro předání se nepodařilo uložit.",
+        "Ask the owner to share it": "Požádat vlastníka o sdílení",
+        "Request sent. The owner decides whether {user} gets the secret.": "Žádost odeslána. Vlastník rozhodne, zda {user} tajemství dostane."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Ομάδες παράδοσης",
         "Choose groups": "Επιλέξτε ομάδες",
         "The handover groups could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των ομάδων παράδοσης.",
-        "The handover groups could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των ομάδων παράδοσης."
+        "The handover groups could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των ομάδων παράδοσης.",
+        "Ask the owner to share it": "Ζητήστε από τον κάτοχο να το μοιραστεί",
+        "Request sent. The owner decides whether {user} gets the secret.": "Το αίτημα στάλθηκε. Ο κάτοχος αποφασίζει αν ο/η {user} θα λάβει το μυστικό."
     },
     "nplurals=2; plural=(n != 1);"
 )

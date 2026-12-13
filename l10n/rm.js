@@ -2008,7 +2008,9 @@ OC.L10N.register(
         "Handover staff groups": "Gruppas per la surdada",
         "Choose groups": "Tscherner gruppas",
         "The handover groups could not be loaded.": "Las gruppas per la surdada n'han betg pudì vegnir chargiadas.",
-        "The handover groups could not be saved.": "Las gruppas per la surdada n'han betg pudì vegnir memorisadas."
+        "The handover groups could not be saved.": "Las gruppas per la surdada n'han betg pudì vegnir memorisadas.",
+        "Ask the owner to share it": "Dumandar il possessur da parter el",
+        "Request sent. The owner decides whether {user} gets the secret.": "Dumonda tramessa. Il possessur decida sche {user} survegn il secret."
     },
     "nplurals=1; plural=0;"
 )

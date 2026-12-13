@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Nodošanas grupas",
         "Choose groups": "Izvēlieties grupas",
         "The handover groups could not be loaded.": "Nodošanas grupas neizdevās ielādēt.",
-        "The handover groups could not be saved.": "Nodošanas grupas neizdevās saglabāt."
+        "The handover groups could not be saved.": "Nodošanas grupas neizdevās saglabāt.",
+        "Ask the owner to share it": "Lūgt īpašniekam to kopīgot",
+        "Request sent. The owner decides whether {user} gets the secret.": "Pieprasījums nosūtīts. Īpašnieks izlemj, vai {user} saņems noslēpumu."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

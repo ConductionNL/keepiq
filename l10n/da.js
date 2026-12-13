@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grupper til overdragelse",
         "Choose groups": "Vælg grupper",
         "The handover groups could not be loaded.": "Grupperne til overdragelse kunne ikke indlæses.",
-        "The handover groups could not be saved.": "Grupperne til overdragelse kunne ikke gemmes."
+        "The handover groups could not be saved.": "Grupperne til overdragelse kunne ikke gemmes.",
+        "Ask the owner to share it": "Bed ejeren om at dele den",
+        "Request sent. The owner decides whether {user} gets the secret.": "Anmodning sendt. Ejeren beslutter, om {user} får hemmeligheden."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grúpaí tabhartha",
         "Choose groups": "Roghnaigh grúpaí",
         "The handover groups could not be loaded.": "Níorbh fhéidir na grúpaí tabhartha a lódáil.",
-        "The handover groups could not be saved.": "Níorbh fhéidir na grúpaí tabhartha a shábháil."
+        "The handover groups could not be saved.": "Níorbh fhéidir na grúpaí tabhartha a shábháil.",
+        "Ask the owner to share it": "Iarr ar an úinéir é a roinnt",
+        "Request sent. The owner decides whether {user} gets the secret.": "Iarratas seolta. Socraíonn an t-úinéir an bhfaighidh {user} an rún."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

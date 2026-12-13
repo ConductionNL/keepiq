@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Átadási csoportok",
         "Choose groups": "Csoportok kiválasztása",
         "The handover groups could not be loaded.": "Az átadási csoportokat nem sikerült betölteni.",
-        "The handover groups could not be saved.": "Az átadási csoportokat nem sikerült menteni."
+        "The handover groups could not be saved.": "Az átadási csoportokat nem sikerült menteni.",
+        "Ask the owner to share it": "Kérje meg a tulajdonost, hogy ossza meg",
+        "Request sent. The owner decides whether {user} gets the secret.": "Kérés elküldve. A tulajdonos dönti el, hogy {user} megkapja-e a titkot."
     },
     "nplurals=2; plural=(n != 1);"
 )

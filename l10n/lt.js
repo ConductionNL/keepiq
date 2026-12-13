@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Perdavimo grupės",
         "Choose groups": "Pasirinkite grupes",
         "The handover groups could not be loaded.": "Nepavyko įkelti perdavimo grupių.",
-        "The handover groups could not be saved.": "Nepavyko išsaugoti perdavimo grupių."
+        "The handover groups could not be saved.": "Nepavyko išsaugoti perdavimo grupių.",
+        "Ask the owner to share it": "Paprašyti savininko pasidalinti",
+        "Request sent. The owner decides whether {user} gets the secret.": "Užklausa išsiųsta. Savininkas nusprendžia, ar {user} gaus paslaptį."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

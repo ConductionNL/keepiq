@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Групы для перадачы",
         "Choose groups": "Выберыце групы",
         "The handover groups could not be loaded.": "Не ўдалося загрузіць групы для перадачы.",
-        "The handover groups could not be saved.": "Не ўдалося захаваць групы для перадачы."
+        "The handover groups could not be saved.": "Не ўдалося захаваць групы для перадачы.",
+        "Ask the owner to share it": "Папрасіць уладальніка падзяліцца",
+        "Request sent. The owner decides whether {user} gets the secret.": "Запыт адпраўлены. Уладальнік вырашае, ці атрымае {user} сакрэт."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

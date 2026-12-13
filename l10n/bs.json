@@ -2191,7 +2191,9 @@
         "Handover staff groups": "Grupe za predaju",
         "Choose groups": "Odaberite grupe",
         "The handover groups could not be loaded.": "Grupe za predaju nije moguće učitati.",
-        "The handover groups could not be saved.": "Grupe za predaju nije moguće sačuvati."
+        "The handover groups could not be saved.": "Grupe za predaju nije moguće sačuvati.",
+        "Ask the owner to share it": "Zamolite vlasnika da je podijeli",
+        "Request sent. The owner decides whether {user} gets the secret.": "Zahtjev poslan. Vlasnik odlučuje da li {user} dobija tajnu."
     },
     "plurals": null
 }

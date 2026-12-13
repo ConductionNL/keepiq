@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Luovutusryhmät",
         "Choose groups": "Valitse ryhmät",
         "The handover groups could not be loaded.": "Luovutusryhmiä ei voitu ladata.",
-        "The handover groups could not be saved.": "Luovutusryhmiä ei voitu tallentaa."
+        "The handover groups could not be saved.": "Luovutusryhmiä ei voitu tallentaa.",
+        "Ask the owner to share it": "Pyydä omistajaa jakamaan se",
+        "Request sent. The owner decides whether {user} gets the secret.": "Pyyntö lähetetty. Omistaja päättää, saako {user} salaisuuden."
     },
     "nplurals=2; plural=(n != 1);"
 )

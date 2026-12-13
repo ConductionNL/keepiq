@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Gruppe fir d'Iwwergab",
         "Choose groups": "Gruppen auswielen",
         "The handover groups could not be loaded.": "D'Gruppe fir d'Iwwergab konnten net geluede ginn.",
-        "The handover groups could not be saved.": "D'Gruppe fir d'Iwwergab konnten net gespäichert ginn."
+        "The handover groups could not be saved.": "D'Gruppe fir d'Iwwergab konnten net gespäichert ginn.",
+        "Ask the owner to share it": "Frot de Besëtzer, et ze deelen",
+        "Request sent. The owner decides whether {user} gets the secret.": "Ufro geschéckt. De Besëtzer decidéiert, ob {user} d'Geheimnis kritt."
     },
     "nplurals=2; plural=(n != 1);"
 )

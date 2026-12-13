@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grups de lliurament",
         "Choose groups": "Trieu grups",
         "The handover groups could not be loaded.": "No s'han pogut carregar els grups de lliurament.",
-        "The handover groups could not be saved.": "No s'han pogut desar els grups de lliurament."
+        "The handover groups could not be saved.": "No s'han pogut desar els grups de lliurament.",
+        "Ask the owner to share it": "Demaneu al propietari que el comparteixi",
+        "Request sent. The owner decides whether {user} gets the secret.": "Sol·licitud enviada. El propietari decideix si {user} rep el secret."
     },
     "nplurals=2; plural=(n != 1);"
 )

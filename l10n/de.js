@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Gruppen für die Übergabe",
         "Choose groups": "Gruppen wählen",
         "The handover groups could not be loaded.": "Die Gruppen für die Übergabe konnten nicht geladen werden.",
-        "The handover groups could not be saved.": "Die Gruppen für die Übergabe konnten nicht gespeichert werden."
+        "The handover groups could not be saved.": "Die Gruppen für die Übergabe konnten nicht gespeichert werden.",
+        "Ask the owner to share it": "Den Eigentümer bitten, es zu teilen",
+        "Request sent. The owner decides whether {user} gets the secret.": "Anfrage gesendet. Der Eigentümer entscheidet, ob {user} das Geheimnis erhält."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2147,7 +2147,9 @@
         "Handover staff groups": "Hópar fyrir afhendingu",
         "Choose groups": "Veldu hópa",
         "The handover groups could not be loaded.": "Ekki tókst að hlaða inn hópum fyrir afhendingu.",
-        "The handover groups could not be saved.": "Ekki tókst að vista hópa fyrir afhendingu."
+        "The handover groups could not be saved.": "Ekki tókst að vista hópa fyrir afhendingu.",
+        "Ask the owner to share it": "Biddu eigandann að deila því",
+        "Request sent. The owner decides whether {user} gets the secret.": "Beiðni send. Eigandinn ákveður hvort {user} fær leyndarmálið."
     },
     "plurals": null
 }

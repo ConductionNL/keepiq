@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grupuri pentru predare",
         "Choose groups": "Alegeți grupuri",
         "The handover groups could not be loaded.": "Grupurile pentru predare nu au putut fi încărcate.",
-        "The handover groups could not be saved.": "Grupurile pentru predare nu au putut fi salvate."
+        "The handover groups could not be saved.": "Grupurile pentru predare nu au putut fi salvate.",
+        "Ask the owner to share it": "Cereți proprietarului să îl partajeze",
+        "Request sent. The owner decides whether {user} gets the secret.": "Cerere trimisă. Proprietarul decide dacă {user} primește secretul."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

@@ -2235,7 +2235,9 @@
         "Handover staff groups": "Gruppi tal-għoti",
         "Choose groups": "Agħżel gruppi",
         "The handover groups could not be loaded.": "Il-gruppi tal-għoti ma setgħux jitgħabbew.",
-        "The handover groups could not be saved.": "Il-gruppi tal-għoti ma setgħux jiġu ssejvjati."
+        "The handover groups could not be saved.": "Il-gruppi tal-għoti ma setgħux jiġu ssejvjati.",
+        "Ask the owner to share it": "Itlob lis-sid biex jaqsmu",
+        "Request sent. The owner decides whether {user} gets the secret.": "It-talba ntbagħtet. Is-sid jiddeċiedi jekk {user} jirċievix is-sigriet."
     },
     "plurals": null
 }

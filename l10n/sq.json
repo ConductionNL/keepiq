@@ -2147,7 +2147,9 @@
         "Handover staff groups": "Grupet e dorëzimit",
         "Choose groups": "Zgjidhni grupet",
         "The handover groups could not be loaded.": "Grupet e dorëzimit nuk mund të ngarkoheshin.",
-        "The handover groups could not be saved.": "Grupet e dorëzimit nuk mund të ruheshin."
+        "The handover groups could not be saved.": "Grupet e dorëzimit nuk mund të ruheshin.",
+        "Ask the owner to share it": "Kërkojini pronarit ta ndajë",
+        "Request sent. The owner decides whether {user} gets the secret.": "Kërkesa u dërgua. Pronari vendos nëse {user} e merr sekretin."
     },
     "plurals": null
 }

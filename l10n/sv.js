@@ -2016,7 +2016,9 @@ OC.L10N.register(
         "Handover staff groups": "Grupper för överlämning",
         "Choose groups": "Välj grupper",
         "The handover groups could not be loaded.": "Grupperna för överlämning kunde inte läsas in.",
-        "The handover groups could not be saved.": "Grupperna för överlämning kunde inte sparas."
+        "The handover groups could not be saved.": "Grupperna för överlämning kunde inte sparas.",
+        "Ask the owner to share it": "Be ägaren att dela den",
+        "Request sent. The owner decides whether {user} gets the secret.": "Begäran skickad. Ägaren avgör om {user} får hemligheten."
     },
     "nplurals=2; plural=(n != 1);"
 )
