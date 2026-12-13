@@ -563,6 +563,29 @@ test.describe('Workflow: a login\'s one-time code and passkeys, more — login-o
 		await expect(page.getByTestId('secret-detail-login-totp').getByTestId('totp-code')).toHaveText(/\d{3}\s?\d{3}/, { timeout: 30_000 })
 		expect((await readBack(page, id)).totp).toBe(URI)
 	})
+
+	// @e2e login-one-time-codes::restoring-a-version-without-a-seed-takes-the-seed-away
+	test('restoring the version saved before the login had a seed leaves no seed and no code', async ({ page }) => {
+		const id = await storeLogin(page, { name: `__e2e_totp_unseed_${RUN}` })
+		made.push(id)
+		await update(page, id, { key: 'e2e-password-2' })
+		await update(page, id, { totp: URI })
+		expect((await readBack(page, id)).totp).toBe(URI)
+
+		const panel = await openHistory(page, id)
+		await expect(page.getByTestId('secret-detail-login-totp').getByTestId('totp-code')).toHaveText(/\d{3}\s?\d{3}/, { timeout: 30_000 })
+		// The oldest version is the one saved without a seed.
+		const restore = panel.locator('[data-testid^="version-restore-"]').last()
+		await expect(restore).toBeVisible({ timeout: 30_000 })
+		await restore.evaluate((el: HTMLElement) => el.click())
+		const dialog = page.getByTestId('version-restore-dialog')
+		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		await dialog.getByTestId('version-restore-confirm').click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+		await expect(page.getByTestId('secret-detail-login-totp')).toHaveCount(0, { timeout: 30_000 })
+		expect((await readBack(page, id)).totp ?? '').toBe('')
+	})
 })
 
 test.describe('Workflow: a use-only copy of a login — login-one-time-codes/spec.md', () => {
