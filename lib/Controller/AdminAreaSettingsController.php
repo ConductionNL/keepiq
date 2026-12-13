@@ -6,7 +6,7 @@
  * The admin settings, read and written per admin area (admin-scoped-roles
  * D2, decision of 2 Oct). Each area has one GET and one PUT route, guarded by
  * that area's class, and each write touches only that area's keys. People
- * owns no settings keys, so it has no route here.
+ * owns the handover staff groups (client-organisation-scope REQ-COS-006).
  *
  * @category Controller
  * @package  OCA\Keepiq\Controller
@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\SettingsService;
 use OCA\Keepiq\Settings\AdminSettings;
 use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCA\Keepiq\Settings\AuditAdminSettings;
+use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCA\Keepiq\Settings\PolicyAdminSettings;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Controller;
@@ -162,6 +163,35 @@ class AdminAreaSettingsController extends Controller {
 	public function updateApplicationSettings(): JSONResponse {
 		return $this->writeArea(area: 'applications', data: $this->request->getParams());
 	}//end updateApplicationSettings()
+
+	/**
+	 * Read the People area settings: the handover staff groups (REQ-COS-006).
+	 *
+	 * @AuthorizedAdminSetting(PeopleAdminSettings::class)
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
+	 */
+	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
+	public function getPeopleSettings(): JSONResponse {
+		return $this->readArea(area: 'people');
+	}//end getPeopleSettings()
+
+	/**
+	 * Write the People area settings (REQ-COS-006).
+	 *
+	 * @AuthorizedAdminSetting(PeopleAdminSettings::class)
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
+	 */
+	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
+	#[UserRateLimit(limit: 60, period: 60)]
+	public function updatePeopleSettings(): JSONResponse {
+		return $this->writeArea(area: 'people', data: $this->request->getParams());
+	}//end updatePeopleSettings()
 
 	/**
 	 * Read the Audit area settings (admin-scoped-roles D2).

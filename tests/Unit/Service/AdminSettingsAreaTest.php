@@ -25,6 +25,7 @@ use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -230,6 +231,41 @@ class AdminSettingsAreaTest extends TestCase {
 	}//end testPoliciesRefusesAnInexactExtensionOrigin()
 
 	/**
+	 * People stores the handover staff groups as a list of existing groups, and refuses anything else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
+	 */
+	public function testPeopleStoresTheHandoverStaffGroups(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('groupExists')->willReturnCallback(static fn (string $gid): bool => in_array($gid, ['handover-staff', 'beheer'], true));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(IGroupManager::class)->willReturn($groups);
+		$service = new AdminSettingsService(
+			appConfig: $this->appConfig,
+			container: $container,
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$service->updateAreaSettings(area: 'people', data: ['handover_staff_groups' => [' handover-staff', 'beheer', 'handover-staff']]);
+		$this->assertSame('["handover-staff","beheer"]', $this->written['handover_staff_groups']);
+
+		$service->updateAreaSettings(area: 'people', data: ['handover_staff_groups' => []]);
+		$this->assertSame('[]', $this->written['handover_staff_groups'], 'an empty list lets nobody hand over');
+
+		foreach ([['ghost-group'], 'handover-staff', ['a' => 'beheer'], [7]] as $bad) {
+			try {
+				$service->updateAreaSettings(area: 'people', data: ['handover_staff_groups' => $bad]);
+				$this->fail('accepted ' . json_encode($bad));
+			} catch (InvalidArgumentException) {
+				$this->assertSame('[]', $this->written['handover_staff_groups']);
+			}
+		}
+	}//end testPeopleStoresTheHandoverStaffGroups()
+
+	/**
 	 * An unknown area is refused.
 	 *
 	 * @return void
@@ -238,7 +274,7 @@ class AdminSettingsAreaTest extends TestCase {
 	 */
 	public function testAnUnknownAreaIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->service->updateAreaSettings(area: 'people', data: []);
+		$this->service->updateAreaSettings(area: 'nobody', data: []);
 	}//end testAnUnknownAreaIsRefused()
 	/**
 	 * General stores the site-directory switch.

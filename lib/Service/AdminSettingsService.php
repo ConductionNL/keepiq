@@ -35,8 +35,10 @@ use InvalidArgumentException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\Handover\HandoverPermission;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -92,7 +94,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * keys are POLICY_AREA_OWN_KEYS plus the password and vault policy keys
 	 * (admin-scoped-roles, decision of 2 Oct:
 	 * version and trash retention are vault rules, so they are Policies).
-	 * The People area owns no settings keys, so it has no settings route.
+	 * The People area owns the handover staff groups (client-organisation-scope
+	 * REQ-COS-006).
 	 *
 	 * @var array<string,string[]>
 	 */
@@ -115,6 +118,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			'lease_renewable',
 			'lease_revocation_blocks_refetch',
 		],
+		'people' => ['handover_staff_groups'],
 		'audit' => ['audit_retention_days', 'flow_trigger_groups'],
 	];
 
@@ -145,7 +149,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 *
 	 * @var string[]
 	 */
-	public const SETTINGS_AREAS = ['general', 'policies', 'applications', 'audit'];
+	public const SETTINGS_AREAS = ['general', 'policies', 'applications', 'people', 'audit'];
 
 	/**
 	 * The idle lock delays the browser extension offers, in minutes
@@ -226,7 +230,12 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->policyService->readAdminPolicyKeys(),
 			$this->leaseAndDeviceSettings(),
 			$this->offlineSettings(),
-			(new SiteImageSettings(appConfig: $this->appConfig))->read()
+			(new SiteImageSettings(appConfig: $this->appConfig))->read(),
+			[
+				HandoverPermission::CONFIG_KEY => HandoverPermission::parseGroups(
+					stored: $this->appConfig->getValueString(AppIdentity::APP_ID, HandoverPermission::CONFIG_KEY, '[]')
+				),
+			]
 		);
 
 		return $this->withCaStatus(settings: $settings);
@@ -518,6 +527,9 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			case 'applications':
 				$this->updateLeaseSettings(data: $data);
 				return;
+			case 'people':
+				$this->updateHandoverStaffGroups(data: $data);
+				return;
 			case 'audit':
 				$this->updateAuditSettings(data: $data);
 				return;
@@ -649,6 +661,46 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 
 		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'audit_retention_days', $days);
 	}//end updateAuditSettings()
+
+	/**
+	 * The Nextcloud groups whose members may hand a secret over to a client
+	 * (client-organisation-scope REQ-COS-006): a list of existing group ids,
+	 * stored as JSON. An empty list, the default, lets nobody hand over.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the value is not a list of existing groups.
+	 *
+	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
+	 */
+	private function updateHandoverStaffGroups(array $data): void {
+		if (array_key_exists(HandoverPermission::CONFIG_KEY, $data) === false) {
+			return;
+		}
+
+		$groups = $data[HandoverPermission::CONFIG_KEY];
+		if (is_array($groups) === false || array_is_list($groups) === false) {
+			throw new InvalidArgumentException('handover_staff_groups must be a list of group ids');
+		}
+
+		$groupManager = $this->container->get(IGroupManager::class);
+		$valid        = [];
+		foreach ($groups as $group) {
+			if (is_string($group) === false || trim($group) === '' || $groupManager->groupExists(trim($group)) === false) {
+				throw new InvalidArgumentException('Unknown group: ' . (string)json_encode($group));
+			}
+
+			$valid[] = trim($group);
+		}
+
+		$this->appConfig->setValueString(
+			AppIdentity::APP_ID,
+			HandoverPermission::CONFIG_KEY,
+			(string)json_encode(array_values(array_unique($valid)))
+		);
+	}//end updateHandoverStaffGroups()
 
 	/**
 	 * The trigger groups whose vault events may start OpenRegister flows

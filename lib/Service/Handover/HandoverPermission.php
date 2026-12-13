@@ -133,7 +133,20 @@ class HandoverPermission {
 	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
 	 */
 	public function staffGroups(): array {
-		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '[]'), true);
+		return self::parseGroups(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '[]'));
+	}//end staffGroups()
+
+	/**
+	 * Parse the stored value; anything but a list of non-empty strings reads as none.
+	 *
+	 * @param string $stored The stored JSON.
+	 *
+	 * @return string[] The trimmed, unique group ids.
+	 *
+	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
+	 */
+	public static function parseGroups(string $stored): array {
+		$decoded = json_decode($stored, true);
 		if (is_array($decoded) === false || array_is_list($decoded) === false) {
 			return [];
 		}
@@ -146,5 +159,5 @@ class HandoverPermission {
 		}
 
 		return array_values(array_unique($groups));
-	}//end staffGroups()
+	}//end parseGroups()
 }//end class

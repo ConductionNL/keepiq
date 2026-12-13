@@ -19603,6 +19603,80 @@
                 }
             }
         },
+        "/settings/admin/people": {
+            "get": {
+                "operationId": "admin-area-settings-get-people-settings-v1",
+                "summary": "Read the People area settings: the handover staff groups (REQ-COS-006)",
+                "description": "Read the People area settings: the handover staff groups (REQ-COS-006).",
+                "tags": [
+                    "admin-area-settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "operationId": "admin-area-settings-update-people-settings-v1",
+                "summary": "Write the People area settings (REQ-COS-006)",
+                "description": "Write the People area settings (REQ-COS-006).",
+                "tags": [
+                    "admin-area-settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/settings/admin/audit": {
             "get": {
                 "operationId": "admin-area-settings-get-audit-settings-v1",

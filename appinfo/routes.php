@@ -21,13 +21,15 @@ $extra = [
     ['name' => 'dashboard#summary', 'url' => '/api/dashboard/summary', 'verb' => 'GET'],
 
     // Admin settings, one route pair per admin area, each guarded by its own
-    // area class (admin-scoped-roles D2). The People area owns no settings keys.
+    // area class (admin-scoped-roles D2). People owns the handover staff groups.
     ['name' => 'adminAreaSettings#getGeneralSettings',        'url' => '/api/settings/admin/general',      'verb' => 'GET'],
     ['name' => 'adminAreaSettings#updateGeneralSettings',     'url' => '/api/settings/admin/general',      'verb' => 'PUT'],
     ['name' => 'adminAreaSettings#getPolicySettings',         'url' => '/api/settings/admin/policies',     'verb' => 'GET'],
     ['name' => 'adminAreaSettings#updatePolicySettings',      'url' => '/api/settings/admin/policies',     'verb' => 'PUT'],
     ['name' => 'adminAreaSettings#getApplicationSettings',    'url' => '/api/settings/admin/applications', 'verb' => 'GET'],
     ['name' => 'adminAreaSettings#updateApplicationSettings', 'url' => '/api/settings/admin/applications', 'verb' => 'PUT'],
+    ['name' => 'adminAreaSettings#getPeopleSettings',         'url' => '/api/settings/admin/people',       'verb' => 'GET'],
+    ['name' => 'adminAreaSettings#updatePeopleSettings',      'url' => '/api/settings/admin/people',       'verb' => 'PUT'],
     ['name' => 'adminAreaSettings#getAuditSettings',          'url' => '/api/settings/admin/audit',        'verb' => 'GET'],
     ['name' => 'adminAreaSettings#updateAuditSettings',       'url' => '/api/settings/admin/audit',        'verb' => 'PUT'],
     // Two-factor gap count for the vault policy section (admin-vault-policies §1.3).
