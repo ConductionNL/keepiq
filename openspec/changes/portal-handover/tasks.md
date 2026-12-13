@@ -10,7 +10,7 @@ Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client
 ## 1. Storage and sealing
 
 - [ ] 1.1 Migration for `keepiq_handovers` and `keepiq_handover_items` with `ISchemaWrapper` (design D2). Verify: migration test.
-- [ ] 1.2 `HandoverSealer`: wrap with `ICrypto`, unwrap, open AES-256-GCM with the item's additional data, `sodium_memzero`, `#[\SensitiveParameter]` (REQ-PHO-003). Verify: `HandoverSealerTest` and a WebCrypto to PHP round-trip test.
+- [x] 1.2 `HandoverSealer`: wrap with `ICrypto`, unwrap, open AES-256-GCM with the item's additional data, `sodium_memzero`, `#[\SensitiveParameter]` (REQ-PHO-003). Verify: `HandoverSealerTest` and a WebCrypto to PHP round-trip test.
 - [ ] 1.3 Browser sealing in the handover form, reusing ephemeral send's AES-GCM code; field picker; the note check against the item values (REQ-PHO-003, 011). Verify: vitest.
 
 ## 2. Staff side
