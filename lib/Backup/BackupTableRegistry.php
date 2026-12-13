@@ -36,9 +36,14 @@ final class BackupTableRegistry {
 	 * Tables a backup leaves out and a restore leaves alone: short-lived
 	 * working state that is worthless once restored.
 	 *
+	 * The portal handover tables are left out too (portal-handover task 1.1):
+	 * a pending item is ciphertext with a key wrapped by this instance's
+	 * secret, and it ends on reveal, revoke or expiry. A restore that brought
+	 * one back would revive an item that was already shown or had expired.
+	 *
 	 * @var string[]
 	 */
-	public const NOT_BACKED_UP = ['share_save_stages'];
+	public const NOT_BACKED_UP = ['share_save_stages', 'handovers', 'handover_items'];
 
 	/**
 	 * Every other Keepiq table, unprefixed, in a stable order.

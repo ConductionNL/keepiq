@@ -476,6 +476,8 @@ class Version001000Date20260908000000 extends SimpleMigrationStep {
 			],
 			'uniqueIndexes' => [],
 		],
+		'handover_items' => Version001024Date20261213180000::ITEMS_DEFINITION,
+		'handovers' => Version001024Date20261213180000::HANDOVERS_DEFINITION,
 		'honey_alerts' => [
 			'columns' => [
 				['id', Types::STRING, ['notnull' => true, 'length' => 36]],
