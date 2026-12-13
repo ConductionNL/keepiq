@@ -213,6 +213,8 @@ class RotationController extends OCSController {
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new MessageResponse(error: $exception, status: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException $exception) {
+			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $policy->jsonSerialize());

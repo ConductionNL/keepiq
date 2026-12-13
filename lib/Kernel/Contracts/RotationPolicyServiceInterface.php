@@ -172,6 +172,7 @@ interface RotationPolicyServiceInterface {
 	 * @return ExpiryPolicy
 	 *
 	 * @throws InvalidArgumentException On invalid input
+	 * @throws \OCA\Keepiq\Exception\NotFoundException When a folder policy names a folder the caller does not own
 	 *
 	 * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies
 	 */

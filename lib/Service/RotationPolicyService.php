@@ -34,6 +34,8 @@ use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\RotationPolicyServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -61,6 +63,7 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * @param IEventDispatcher|null $eventDispatcher The audit event dispatcher
 	 * @param IConfig|null $config The NC config (user max-age override)
 	 * @param AuditEventFactory $auditEvents The audit-event factory
+	 * @param FolderOwnershipGuard|null $folderOwnership Checks a folder policy names a folder the caller owns
 	 *
 	 * @return void
 	 */
@@ -71,6 +74,7 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 		private ?IEventDispatcher $eventDispatcher = null,
 		private ?IConfig $config = null,
 		private AuditEventFactory $auditEvents = new AuditEventFactory(),
+		private ?FolderOwnershipGuard $folderOwnership = null,
 	) {
 	}//end __construct()
 
@@ -238,6 +242,7 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * @return ExpiryPolicy
 	 *
 	 * @throws InvalidArgumentException On invalid input
+	 * @throws NotFoundException When a folder policy names a folder the caller does not own
 	 *
 	 * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies
 	 */
@@ -249,6 +254,9 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 		array $reminderDays = [],
 	): ExpiryPolicy {
 		$this->assertPolicyInput(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAgeDays);
+		if ($scope === 'folder') {
+			$this->assertOwnFolder(folderId: $scopeId, userId: $userId);
+		}
 
 		$encodedReminders = $this->encodeReminderDays(reminderDays: $reminderDays);
 		$policy = $this->findScopedPolicy(userId: $userId, scope: $scope, scopeId: $scopeId);
@@ -273,6 +281,33 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 
 		return $policy;
 	}//end upsertPolicy()
+
+	/**
+	 * Refuse a folder policy on a folder the caller does not own.
+	 *
+	 * A folder that does not exist and a folder of another user read the
+	 * same, so the answer does not reveal which folder ids exist.
+	 *
+	 * @param string $folderId The folder UUID the policy is scoped to
+	 * @param string $userId   The caller
+	 *
+	 * @return void
+	 *
+	 * @throws NotFoundException When the folder does not exist, is not the caller's, or cannot be checked
+	 *
+	 * @spec openspec/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies-with-admin-default-and-user-override
+	 */
+	private function assertOwnFolder(string $folderId, string $userId): void {
+		if ($this->folderOwnership === null) {
+			throw new NotFoundException(message: 'Folder not found');
+		}
+
+		try {
+			$this->folderOwnership->requireOwned(id: $folderId, userId: $userId);
+		} catch (ForbiddenException) {
+			throw new NotFoundException(message: 'Folder not found');
+		}
+	}//end assertOwnFolder()
 
 	/**
 	 * Insert a new policy, or update the one found for its scope.
