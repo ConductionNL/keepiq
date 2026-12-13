@@ -268,4 +268,14 @@ final class AuditEventTypes {
 	public const FEDERATION_PARTNER_VALUE_FIELDS_CHANGED = 'federation_partner.value_fields_changed';
 	// An administrator pinned the root fingerprint a partner publishes now; the actor is that administrator.
 	public const FEDERATION_PARTNER_REPINNED = 'federation_partner.repinned';
+
+	// Portal handover (portal-handover 3.5): the handover and each item's end.
+	// Names, labels and the failed check only: never a value, a key or the assertion.
+	public const HANDOVER_CREATED = 'handover.created';
+	public const HANDOVER_ITEM_REVEALED = 'handover_item.revealed';
+	public const HANDOVER_ITEM_REVEAL_FAILED = 'handover_item.reveal_failed';
+	public const HANDOVER_ITEM_REVOKED = 'handover_item.revoked';
+	public const HANDOVER_ITEM_EXPIRED = 'handover_item.expired';
+	public const HANDOVER_ITEM_REMINDED = 'handover_item.reminded';
+	public const HANDOVER_ITEM_RESENT = 'handover_item.resent';
 }//end class

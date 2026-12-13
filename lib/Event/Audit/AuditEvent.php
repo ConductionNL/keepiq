@@ -41,6 +41,8 @@ class AuditEvent extends Event {
 	public const ACTOR_SYSTEM = 'system';
 	public const ACTOR_LINK_VISITOR = 'link_visitor';
 	public const ACTOR_MCP = 'mcp';
+	// A client contact on the portal (portal-handover); the actor id is its subject reference.
+	public const ACTOR_PORTAL_SUBJECT = 'portal_subject';
 
 	/**
 	 * Constructor for AuditEvent.
@@ -180,6 +182,34 @@ class AuditEvent extends Event {
 	): self {
 		return new self(self::ACTOR_MCP, $actorId, $eventType, $objectType, $objectId, $objectName, $metadata);
 	}//end forMcp()
+
+	/**
+	 * Build an event actored by a portal subject: a client contact who reveals
+	 * or acts on a handover item through portaliq (portal-handover). The actor
+	 * id is the subject reference; its name goes in the metadata as
+	 * `subjectName`. Never the assertion.
+	 *
+	 * @param string $subjectRef The portal subject reference
+	 * @param string $eventType The event type
+	 * @param string $objectType The object type
+	 * @param string|null $objectId The object id
+	 * @param string|null $objectName The object name
+	 * @param array<string,mixed> $metadata The metadata
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
+	 */
+	public static function forPortalSubject(
+		string $subjectRef,
+		string $eventType,
+		string $objectType,
+		?string $objectId = null,
+		?string $objectName = null,
+		array $metadata = [],
+	): self {
+		return new self(self::ACTOR_PORTAL_SUBJECT, $subjectRef, $eventType, $objectType, $objectId, $objectName, $metadata);
+	}//end forPortalSubject()
 
 	/**
 	 * Get the actor type.

@@ -48,7 +48,7 @@ class AuditMetadataPolicyTest extends TestCase {
 	 */
 	public function testForbiddenAndUserReferencingKeys(): void {
 		$this->assertSame(
-			['key', 'login', 'password', 'value', 'additionalFields', 'totp', 'passkeys', 'ciphertext', 'payload'],
+			['key', 'login', 'password', 'value', 'additionalFields', 'totp', 'passkeys', 'ciphertext', 'payload', 'wrappedKey', 'contentKey', 'assertion'],
 			AuditMetadataPolicy::FORBIDDEN_KEYS
 		);
 		$this->assertContains('recipientId', AuditMetadataPolicy::USER_REFERENCING_METADATA_KEYS);

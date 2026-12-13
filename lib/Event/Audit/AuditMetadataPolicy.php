@@ -47,6 +47,10 @@ final class AuditMetadataPolicy {
 		'passkeys',
 		'ciphertext',
 		'payload',
+		// Portal handover: the content key, its wrapped form and the portal assertion.
+		'wrappedKey',
+		'contentKey',
+		'assertion',
 	];
 
 	/**
@@ -180,6 +184,23 @@ final class AuditMetadataPolicy {
 		AuditEventTypes::CERTIFICATE_RENEWAL_MARKED => [],
 		// Honey tripwire — the access channel only (§D6).
 		AuditEventTypes::HONEY_ACCESSED => ['channel'],
+		// Portal handover (portal-handover 3.5): client, environment, names and
+		// labels; the failed check and the revoke reason. Never a value.
+		AuditEventTypes::HANDOVER_CREATED => [
+			'clientOrganisationId',
+			'clientOrganisationName',
+			'environmentRef',
+			'environmentLabel',
+			'recipientNames',
+			'itemLabels',
+			'expiresAt',
+		],
+		AuditEventTypes::HANDOVER_ITEM_REVEALED => ['handoverId', 'label', 'clientOrganisationName', 'environmentLabel', 'subjectName'],
+		AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED => ['handoverId', 'failedCheck', 'subjectName'],
+		AuditEventTypes::HANDOVER_ITEM_REVOKED => ['handoverId', 'label', 'reason'],
+		AuditEventTypes::HANDOVER_ITEM_EXPIRED => ['handoverId', 'label'],
+		AuditEventTypes::HANDOVER_ITEM_REMINDED => ['handoverId', 'label'],
+		AuditEventTypes::HANDOVER_ITEM_RESENT => ['handoverId', 'label', 'resendOf'],
 		AuditEventTypes::DEVICE_APPROVAL_REQUESTED => ['clientKind'],
 		AuditEventTypes::DEVICE_APPROVAL_APPROVED => [],
 		AuditEventTypes::DEVICE_APPROVAL_DENIED => [],

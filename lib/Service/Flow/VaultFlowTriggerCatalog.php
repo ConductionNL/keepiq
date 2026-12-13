@@ -111,6 +111,9 @@ class VaultFlowTriggerCatalog {
 		'certificate'        => 'keys',
 		'device_approval'    => 'keys',
 		'privileged_access'  => 'sharing',
+		// Portal handover: a secret handed to a client's portal (portal-handover 3.5).
+		'handover'           => 'sharing',
+		'handover_item'      => 'sharing',
 	];
 
 	/**
@@ -147,6 +150,8 @@ class VaultFlowTriggerCatalog {
 		'device_approval'    => 'A device approval',
 		'privileged_access'  => 'Access to a privileged login',
 		'honey'              => 'A honey item',
+		'handover'           => 'A handover',
+		'handover_item'      => 'A handed-over item',
 	];
 
 	/**
