@@ -30,11 +30,14 @@ const RUN = Date.now().toString(36)
  * @param page A page of the app.
  * @param format The label of the source format in the picker.
  * @param file The file to upload.
+ * @param expected How many secrets the summary reports imported, and the
+ *   reasons the summary's rejected list must show.
  */
 async function importFile(
 	page: Page,
 	format: string,
 	file: { name: string; mimeType: string; buffer: Buffer },
+	expected: { imported: number; rejected?: RegExp[] } = { imported: 1 },
 ): Promise<void> {
 	await gotoLockSettled(page)
 	await unlockVault(page, DEV_MASTER_PASSWORD)
@@ -49,7 +52,12 @@ async function importFile(
 	await wizard.getByRole('button', { name: /^Next$/ }).click()
 	await wizard.getByRole('button', { name: /^Next$/ }).click()
 	await wizard.getByRole('button', { name: /^Import$/ }).click()
-	await expect(page.getByText(/Imported:\s*1/)).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(new RegExp(`Imported:\\s*${expected.imported}\\b`))).toBeVisible({ timeout: 30_000 })
+	const reasons = expected.rejected ?? []
+	await expect(page.getByText(new RegExp(`Rejected:\\s*${reasons.length}\\b`))).toBeVisible()
+	for (const reason of reasons) {
+		await expect(page.locator('.import-wizard__preview td', { hasText: reason })).toBeVisible()
+	}
 	await page.keyboard.press('Escape')
 }
 
@@ -63,7 +71,7 @@ async function importFile(
 async function readLogin(
 	page: Page,
 	name: string,
-): Promise<{ totp: string | null; fields: Record<string, unknown>; count: number }> {
+): Promise<{ totp: string | null; key: string | null; passkeys: unknown; fields: Record<string, unknown>; count: number }> {
 	return withStore(
 		page,
 		'secret',
@@ -72,7 +80,7 @@ async function readLogin(
 			const list = (store.secrets || []).filter((s) => s.name === name)
 			if (list.length === 0) throw new Error('no secret named ' + name)
 			const s = await store.fetchSecret(list[0].id)
-			return { totp: s.totp ?? null, fields: s.additionalFields ?? {}, count: list.length }
+			return { totp: s.totp ?? null, key: s.key ?? null, passkeys: s.passkeys ?? null, fields: s.additionalFields ?? {}, count: list.length }
 		}`,
 		name,
 	)
@@ -98,6 +106,25 @@ function keepassFile(title: string, strings: Record<string, string>) {
 ${extra}
 </Entry></Group></Root></KeePassFile>`
 	return { name: 'keepass.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) }
+}
+
+const BASIC_AUTH = {
+	type: 'basic-auth',
+	urls: ['https://bank.example'],
+	username: { value: 'alice' },
+	password: { value: 'pw-e2e' },
+}
+
+/**
+ * A CXF document with one item holding the credentials.
+ *
+ * @param title The item's title.
+ * @param credentials The item's credentials.
+ * @return The file payload.
+ */
+function cxfFile(title: string, credentials: Array<Record<string, unknown>>) {
+	const doc = { version: { major: 1, minor: 0 }, accounts: [{ id: 'acc-1', userName: 'alice', items: [{ id: 'it-1', title, credentials }] }] }
+	return { name: 'export.cxf', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(doc)) }
 }
 
 test.describe('login one-time code import', () => {
@@ -148,5 +175,67 @@ test.describe('login one-time code import', () => {
 		const login = await readLogin(page, name)
 		expect(login.totp).toContain(`secret=${SEED}`)
 		expect(JSON.stringify(login.fields)).not.toContain('otpauth')
+	})
+
+	// @e2e login-one-time-codes::a-cxf-totp-with-an-unknown-algorithm
+	test('a CXF TOTP with an unknown algorithm is rejected with a reason and the login imports', async ({ page }) => {
+		const name = `__e2e_cxf_algo_${RUN}`
+		await importFile(
+			page,
+			'FIDO',
+			cxfFile(name, [BASIC_AUTH, { type: 'totp', secret: SEED, algorithm: 'md5' }]),
+			{ imported: 1, rejected: [/Unsupported TOTP algorithm/] },
+		)
+		const login = await readLogin(page, name)
+		expect(login.totp || null, 'the login has no code').toBeNull()
+	})
+
+	// @e2e login-one-time-codes::a-cxf-item-with-only-a-totp
+	test('a CXF item with only a TOTP becomes a login with an empty password and the seed', async ({ page }) => {
+		const name = `__e2e_cxf_only_${RUN}`
+		await importFile(page, 'FIDO', cxfFile(name, [{ type: 'totp', secret: SEED }]))
+		const login = await readLogin(page, name)
+		expect(login.totp).toContain(SEED)
+		expect(login.key).toBe('')
+	})
+
+	// @e2e login-one-time-codes::a-cxf-note-carrying-a-code
+	test('a CXF note with a code is one note that holds the seed', async ({ page }) => {
+		const name = `__e2e_cxf_note_${RUN}`
+		await importFile(
+			page,
+			'FIDO',
+			cxfFile(name, [{ type: 'note', content: 'recovery steps' }, { type: 'totp', secret: SEED }]),
+		)
+		const note = await readLogin(page, name)
+		expect(note.count).toBe(1)
+		expect(note.totp).toContain(SEED)
+	})
+
+	// @e2e login-one-time-codes::a-cxf-item-with-two-different-totps
+	test('a CXF item with two different TOTPs keeps the first and rejects the second', async ({ page }) => {
+		const name = `__e2e_cxf_two_${RUN}`
+		await importFile(
+			page,
+			'FIDO',
+			cxfFile(name, [BASIC_AUTH, { type: 'totp', secret: SEED }, { type: 'totp', secret: 'GEZDGNBVGY3TQOJQ' }]),
+			{ imported: 1, rejected: [/second, different one-time code/] },
+		)
+		const login = await readLogin(page, name)
+		expect(login.totp).toContain(SEED)
+		expect(login.totp).not.toContain('GEZDGNBVGY3TQOJQ')
+	})
+
+	// @e2e login-one-time-codes::a-cxf-passkey-without-an-rp-id
+	test('a CXF passkey without an RP id is rejected with a reason and the login imports', async ({ page }) => {
+		const name = `__e2e_cxf_rp_${RUN}`
+		await importFile(
+			page,
+			'FIDO',
+			cxfFile(name, [BASIC_AUTH, { type: 'passkey', credentialId: 'Y3JlZC0x', key: 'S0VZ' }]),
+			{ imported: 1, rejected: [/Incomplete CXF passkey/] },
+		)
+		const login = await readLogin(page, name)
+		expect(login.passkeys || null, 'the login has no passkey').toBeNull()
 	})
 })
