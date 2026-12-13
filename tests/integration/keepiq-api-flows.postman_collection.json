@@ -3068,6 +3068,80 @@
 					]
 				},
 				{
+					"name": "POST expiry-policies on a folder that does not exist is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"folder\", \"scopeId\": \"00000000-0000-4000-8000-0000000000f0\", \"maxAgeDays\": 30}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message names the folder, and no policy is returned\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body.message).to.eql(\"Folder not found\");",
+									"    pm.expect(body).to.not.have.property(\"id\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST expiry-policies (anonymous) is refused",
 					"protocolProfileBehavior": {
 						"disableCookies": true

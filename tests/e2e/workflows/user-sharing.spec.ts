@@ -31,6 +31,19 @@
  * @e2e user-sharing::recipient-requests-a-share
  * @e2e user-sharing::owner-approves-share-request
  * @e2e user-sharing::owner-denies-share-request
+ *
+ * And a group share from the sidebar's group-share form: members with a
+ * vault get a copy, a member without one is counted as skipped, a
+ * recipient is not offered the form, a member who joins later is put to
+ * the owner for approval, a member who leaves loses the copy, and the
+ * owner's revoke takes every group copy back while a direct share stays.
+ *
+ * @e2e user-sharing::share-with-group
+ * @e2e user-sharing::new-member-joins-group
+ * @e2e user-sharing::member-leaves-group
+ * @e2e user-sharing::owner-revokes-group-share
+ * @e2e sharing-group::an-owner-shares-with-a-group
+ * @e2e sharing-group::a-non-owner-cannot-share-with-a-group
  */
 import type { Browser, Page } from '@playwright/test'
 import type { VaultUser } from './_vault-users.ts'
@@ -428,6 +441,275 @@ test.describe('sharing a secret with colleagues', () => {
 			await deleteUsers(admin, [owner, bob, carol, dave])
 		}
 	})
+
+	test('a group share: members get copies, a later member is approved, a leaver loses the copy, and the revoke takes the group copies back', async ({
+		browser,
+		baseURL,
+	}) => {
+		test.setTimeout(420_000)
+		const admin = await adminApi(baseURL)
+		const owner = newVaultUser('anna')
+		const bob = newVaultUser('bob')
+		const carol = newVaultUser('carol')
+		const dave = newVaultUser('dave')
+		const erin = newVaultUser('erin')
+		const frank = newVaultUser('frank')
+		const all = [owner, bob, carol, dave, erin, frank]
+		await createUsers(admin, all)
+		const groupId = `finance-${owner.uid}`
+		const join = async (user: VaultUser): Promise<void> => {
+			const res = await admin.post(
+				`/ocs/v2.php/cloud/users/${encodeURIComponent(user.uid)}/groups?format=json`,
+				{ form: { groupid: groupId } },
+			)
+			expect(res.status(), await res.text()).toBe(200)
+		}
+		const listedIds = async (page: Page): Promise<string[]> => {
+			const res = await api(page, 'GET', '/secrets?limit=100')
+			expect(res.status).toBe(200)
+			return (res.body.items as Array<{ id: string }>).map((s) => s.id)
+		}
+
+		try {
+			const created = await admin.post(
+				'/ocs/v2.php/cloud/groups?format=json',
+				{
+					form: { groupid: groupId },
+				},
+			)
+			expect(created.status(), await created.text()).toBe(200)
+
+			// Bob and Carol have a vault; Dave never opened Keepiq. Erin gets
+			// a direct share and is not in the group. Frank joins later.
+			const b = await quietContext(browser, bob)
+			await setUpVault(b.page, bob)
+			const c = await quietContext(browser, carol)
+			await setUpVault(c.page, carol)
+			const e = await quietContext(browser, erin)
+			await setUpVault(e.page, erin)
+			const f = await quietContext(browser, frank)
+			await setUpVault(f.page, frank)
+			for (const member of [bob, carol, dave]) {
+				await join(member)
+			}
+
+			const a = await quietContext(browser, owner)
+			await setUpVault(a.page, owner)
+			await gotoVaultRoute(a.page, 'secrets')
+			await expect(a.page.locator('.secret-list-view')).toBeVisible({
+				timeout: 30_000,
+			})
+			const types = await api(a.page, 'GET', '/secret-types')
+			const loginType = (
+				types.body as Array<{ id: string; name: string }>
+			).find((t) => t.name === 'login')
+			const name = `Payroll ${owner.uid}`
+			const value = `Payroll-value-${owner.uid}`
+			const sourceId = await withStore<string>(
+				a.page,
+				'secret',
+				`async (store, data) => (await store.createSecret({
+					name: data.name, url: 'https://payroll.example', login: 'pay',
+					key: data.value, typeId: data.typeId,
+				})).id`,
+				{ name, value, typeId: loginType?.id },
+			)
+			await openDetail(a.page, sourceId, owner)
+			const erinCopy = await shareWith(
+				a.page,
+				sourceId,
+				erin.uid,
+				owner.masterPassword,
+			)
+
+			// share-with-group / an-owner-shares-with-a-group: the owner picks
+			// Share with group, selects the group and confirms.
+			await openDetail(a.page, sourceId, owner)
+			const groups = a.page.locator(
+				'[data-testid="secret-detail-group-share-list"]',
+			)
+			await expect(
+				groups.locator('[data-testid="group-share-list-empty"]'),
+			).toBeVisible({ timeout: 30_000 })
+			await groups.locator('[data-testid="group-share-open-form"]').click()
+			const form = groups.locator('[data-testid="group-share-form"]')
+			const box = form.getByRole('combobox')
+			await box.click()
+			await box.fill(groupId)
+			await a.page
+				.getByRole('option')
+				.filter({ hasText: groupId })
+				.first()
+				.click()
+			await form.locator('[data-testid="group-share-form-submit"]').click()
+			const prompt = a.page.getByTestId('key-proof-prompt')
+			await expect(prompt).toBeVisible({ timeout: 20_000 })
+			await prompt
+				.getByLabel('Your master password')
+				.fill(owner.masterPassword)
+			await a.page.getByTestId('key-proof-prompt-confirm').click()
+			await expect(
+				groups.locator('[data-testid="group-share-result"]'),
+			).toContainText(
+				`Shared with ${groupId}: 2 members received it, 1 did not because they have no encryption set up yet.`,
+				{ timeout: 60_000 },
+			)
+			await expect(
+				groups.locator('[data-testid="group-share-row"]'),
+			).toHaveCount(1)
+			await expect(
+				groups.locator('[data-testid="group-share-row"]').first(),
+			).toContainText(groupId)
+
+			// Bob and Carol each have their own copy that opens to the value.
+			const copyOf = async (page: Page): Promise<string> => {
+				let id = ''
+				await expect
+					.poll(
+						async () => {
+							id =
+								(await listedIds(page)).find((x) => x !== sourceId)
+								?? ''
+							return id
+						},
+						{ timeout: 30_000 },
+					)
+					.not.toBe('')
+				return id
+			}
+			await unlockAs(b.page, bob)
+			const bobCopy = await copyOf(b.page)
+			expect(await readSecretValue(b.page, bobCopy)).toBe(value)
+			await unlockAs(c.page, carol)
+			const carolCopy = await copyOf(c.page)
+			expect(await readSecretValue(c.page, carolCopy)).toBe(value)
+
+			// a-non-owner-cannot-share-with-a-group: Bob's sidebar offers no
+			// Share with group.
+			await openDetail(b.page, bobCopy, bob)
+			await expect(b.page.locator('.secret-detail')).toContainText(name)
+			await expect(
+				b.page.locator('[data-testid="secret-detail-share-request-open"]'),
+			).toBeVisible({ timeout: 30_000 })
+			await expect(
+				b.page.locator('[data-testid="group-share-open-form"]'),
+			).toHaveCount(0)
+
+			// new-member-joins-group: Frank joins; the owner is asked, approves,
+			// and Frank gets a copy and a notification.
+			await join(frank)
+			let approve = ''
+			await expect
+				.poll(
+					async () => {
+						const found = (await notificationsOf(a.page)).find(
+							(n) =>
+								n.app === 'keepiq'
+								&& n.actions?.some(
+									(x) =>
+										x.link?.includes('approvals/group-member')
+										&& x.link.includes(
+											encodeURIComponent(frank.uid),
+										),
+								),
+						)
+						approve =
+							found?.actions.find((x) =>
+								x.link.includes('approvals/group-member'),
+							)?.link ?? ''
+						return approve
+					},
+					{ timeout: 30_000 },
+				)
+				.not.toBe('')
+			await openApproval(a.page, owner, approve)
+			const view = a.page.locator('[data-testid="share-approval-view"]')
+			await expect(
+				view.locator('[data-testid="share-approval-question"]'),
+			).toContainText(frank.uid, { timeout: 30_000 })
+			await view.locator('[data-testid="share-approval-approve"]').click()
+			const confirm = a.page.getByRole('dialog', {
+				name: 'Confirm with your master password',
+			})
+			await confirm
+				.getByLabel('Your master password')
+				.fill(owner.masterPassword)
+			await confirm.getByRole('button', { name: 'Confirm' }).click()
+			await expect(
+				view.locator('[data-testid="share-approval-outcome"]'),
+			).toBeVisible({ timeout: 30_000 })
+			await unlockAs(f.page, frank)
+			const frankCopy = await copyOf(f.page)
+			expect(await readSecretValue(f.page, frankCopy)).toBe(value)
+			await expect
+				.poll(
+					async () =>
+						(await notificationsOf(f.page)).some(
+							(n) =>
+								n.app === 'keepiq'
+								&& n.message
+									=== `${owner.uid} shared the secret "${name}" with you.`,
+						),
+					{ timeout: 30_000 },
+				)
+				.toBe(true)
+
+			// member-leaves-group: Carol leaves and her copy is gone.
+			const left = await admin.delete(
+				`/ocs/v2.php/cloud/users/${encodeURIComponent(carol.uid)}/groups?format=json&groupid=${groupId}`,
+			)
+			expect(left.status(), await left.text()).toBe(200)
+			await expect
+				.poll(async () => (await listedIds(c.page)).includes(carolCopy), {
+					timeout: 30_000,
+				})
+				.toBe(false)
+			await unlockAs(c.page, carol)
+			await gotoVaultRoute(c.page, 'secrets')
+			await expect(c.page.locator('.secret-list-view')).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(
+				c.page.locator('.secret-list-item', { hasText: name }),
+			).toHaveCount(0)
+
+			// owner-revokes-group-share: the owner revokes the group share in
+			// the sidebar; the group copies go, Erin's direct share stays.
+			await openDetail(a.page, sourceId, owner)
+			await groups
+				.locator('[data-testid="group-share-row"]', { hasText: groupId })
+				.locator('[data-testid="group-share-row-revoke"]')
+				.click()
+			await expect(
+				groups.locator('[data-testid="group-share-row"]'),
+			).toHaveCount(0, { timeout: 30_000 })
+			await expect(
+				groups.locator('[data-testid="group-share-list-empty"]'),
+			).toBeVisible()
+			await expect
+				.poll(async () => (await listedIds(b.page)).includes(bobCopy), {
+					timeout: 30_000,
+				})
+				.toBe(false)
+			expect(await listedIds(f.page)).not.toContain(frankCopy)
+			expect(await listedIds(e.page)).toContain(erinCopy)
+			const shareList = a.page.locator(
+				'[data-testid="secret-detail-share-list"] [data-testid="share-row-target"]',
+			)
+			await openDetail(a.page, sourceId, owner)
+			await expect(shareList).toHaveCount(1, { timeout: 30_000 })
+			await expect(shareList.first()).toHaveText(erin.uid)
+
+			for (const ctx of [a, b, c, e, f]) {
+				await ctx.context.close()
+			}
+		} finally {
+			await deleteUsers(admin, all)
+			await admin
+				.delete(`/ocs/v2.php/cloud/groups/${groupId}?format=json`)
+				.catch(() => undefined)
+		}
+	})
 })
 
 /**
@@ -525,7 +807,7 @@ async function openApproval(
 	link: string,
 ): Promise<void> {
 	const route = link.replace(/^.*\/apps\/keepiq\//, '')
-	expect(route).toMatch(/^approvals\/share-request\?/)
+	expect(route).toMatch(/^approvals\/(share-request|group-member)\?/)
 	await unlockAs(page, user)
 	await gotoVaultRoute(page, route)
 }

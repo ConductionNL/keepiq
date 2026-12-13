@@ -625,6 +625,24 @@ class RotationControllerTest extends TestCase {
 	}//end testUpsertPolicyReportsTheServiceRefusalAsABadRequest()
 
 	/**
+	 * A folder policy on a folder the caller does not own answers 404.
+	 *
+	 * @return void
+	 */
+	public function testUpsertPolicyAnswersNotFoundForAFolderTheCallerDoesNotOwn(): void {
+		$controller = $this->controller('alice');
+
+		$this->rotationService->expects($this->once())
+			->method('upsertPolicy')
+			->willThrowException(new NotFoundException(message: 'Folder not found'));
+
+		$response = $controller->upsertPolicy(scope: 'folder', scopeId: 'b4000000-0000-4000-8000-0000000000b4', maxAgeDays: 30);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Folder not found'], $response->getData());
+	}//end testUpsertPolicyAnswersNotFoundForAFolderTheCallerDoesNotOwn()
+
+	/**
 	 * An anonymous caller gets 401 and no policy is written.
 	 *
 	 * @return void
