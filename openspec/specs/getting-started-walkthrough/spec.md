@@ -33,7 +33,6 @@ Every menu entry that Keepiq renders in its own navigation SHALL carry `data-cn-
 
 #### Scenario: A nav-item step highlights its entry
 
-@e2e exclude Suppressed in e2e runs by tests/e2e/global-setup.ts; the attribute is rendered at src/components/KeepiqAppNav/KeepiqAppNav.vue:52, :179 and :219.
 
 - **WHEN** the tour shows the step that targets `SecretList`
 - **THEN** the step SHALL anchor to the menu entry rendered with `data-cn-route="SecretList"`
