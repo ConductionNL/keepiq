@@ -71,6 +71,29 @@ class PortalContributionTest extends TestCase {
 	}//end testEveryActionIsRouted()
 
 	/**
+	 * Handover code writes to keepiq's own tables only: no OpenRegister object
+	 * service, no portaliq table (integration-boundary delta).
+	 *
+	 * @return void
+	 */
+	public function testHandoverCodeStoresNothingOutsideKeepiq(): void {
+		$root  = __DIR__ . '/../../../lib/';
+		$files = array_merge(
+			glob($root . 'Service/Handover/*.php'),
+			glob($root . 'Portal/*.php'),
+			[$root . 'Controller/PortalHandoverController.php', $root . 'Controller/HandoverController.php'],
+			glob($root . 'Db/Handover*.php'),
+			glob($root . 'Db/RotationRequest*.php')
+		);
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$source = (string)file_get_contents($file);
+			$this->assertDoesNotMatchRegularExpression('/OCA\\\\OpenRegister|ObjectService|OCA\\\\Portaliq/', $source, basename($file) . ' reaches outside keepiq');
+			$this->assertStringNotContainsString("'portaliq_", $source, basename($file) . ' names a portaliq table');
+		}
+	}//end testHandoverCodeStoresNothingOutsideKeepiq()
+
+	/**
 	 * Only the reveal is sensitive, and the writes need substantial.
 	 *
 	 * @return void
