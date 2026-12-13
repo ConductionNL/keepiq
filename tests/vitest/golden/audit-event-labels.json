@@ -93,6 +93,50 @@
    "label": "[keepiq] GDPR data exported"
   },
   {
+   "id": "handover.created",
+   "label": "[keepiq] Handover created"
+  },
+  {
+   "id": "handover_item.expired",
+   "label": "[keepiq] Handover item expired"
+  },
+  {
+   "id": "handover_item.confirmed",
+   "label": "[keepiq] Handover item receipt confirmed"
+  },
+  {
+   "id": "handover_item.replaced",
+   "label": "[keepiq] Handover item replaced"
+  },
+  {
+   "id": "handover_item.reveal_failed",
+   "label": "[keepiq] Handover item reveal failed"
+  },
+  {
+   "id": "handover_item.reveal_throttled",
+   "label": "[keepiq] Handover item reveal throttled"
+  },
+  {
+   "id": "handover_item.revealed",
+   "label": "[keepiq] Handover item revealed"
+  },
+  {
+   "id": "handover_item.revoked",
+   "label": "[keepiq] Handover item revoked"
+  },
+  {
+   "id": "handover_item.resent",
+   "label": "[keepiq] Handover item sent again"
+  },
+  {
+   "id": "handover_gate.changed",
+   "label": "[keepiq] Handover release gate changed"
+  },
+  {
+   "id": "handover_item.reminded",
+   "label": "[keepiq] Handover reminder sent"
+  },
+  {
    "id": "suite.migration_terminated",
    "label": "[keepiq] Key rotation ended by a compromise revoke"
   },
@@ -139,6 +183,30 @@
   {
    "id": "federated_share.recipient_resumed",
    "label": "[keepiq] Recipient at another organisation restored their copy"
+  },
+  {
+   "id": "rotation_request.closed",
+   "label": "[keepiq] Rotation request closed"
+  },
+  {
+   "id": "rotation_request.created",
+   "label": "[keepiq] Rotation request created"
+  },
+  {
+   "id": "rotation_request.declined",
+   "label": "[keepiq] Rotation request declined"
+  },
+  {
+   "id": "rotation_request.handed_over",
+   "label": "[keepiq] Rotation request handed over"
+  },
+  {
+   "id": "rotation_request.step_recorded",
+   "label": "[keepiq] Rotation request step recorded"
+  },
+  {
+   "id": "rotation_request.added",
+   "label": "[keepiq] Secret added to a rotation request"
   },
   {
    "id": "secret.archived",
@@ -264,6 +332,17 @@
   "federation_partner.repinned": "[keepiq] Another organisation's root re-pinned",
   "federation_partner.value_fields_changed": "[keepiq] Another organisation changed the fields it stores",
   "folder.deleted_cascade": "[keepiq] Folder deleted with contents",
+  "handover.created": "[keepiq] Handover created",
+  "handover_gate.changed": "[keepiq] Handover release gate changed",
+  "handover_item.confirmed": "[keepiq] Handover item receipt confirmed",
+  "handover_item.expired": "[keepiq] Handover item expired",
+  "handover_item.reminded": "[keepiq] Handover reminder sent",
+  "handover_item.replaced": "[keepiq] Handover item replaced",
+  "handover_item.resent": "[keepiq] Handover item sent again",
+  "handover_item.reveal_failed": "[keepiq] Handover item reveal failed",
+  "handover_item.reveal_throttled": "[keepiq] Handover item reveal throttled",
+  "handover_item.revealed": "[keepiq] Handover item revealed",
+  "handover_item.revoked": "[keepiq] Handover item revoked",
   "key_proof.refused": "[keepiq] Master password proof refused",
   "link_share.access_failed": "[keepiq] Link share access failed",
   "link_share.accessed": "[keepiq] Link share accessed",
@@ -274,6 +353,12 @@
   "request.fulfilled": "[keepiq] Secret request fulfilled",
   "request.re_requested": "[keepiq] Secret request re-requested",
   "request.revoked": "[keepiq] Secret request revoked",
+  "rotation_request.added": "[keepiq] Secret added to a rotation request",
+  "rotation_request.closed": "[keepiq] Rotation request closed",
+  "rotation_request.created": "[keepiq] Rotation request created",
+  "rotation_request.declined": "[keepiq] Rotation request declined",
+  "rotation_request.handed_over": "[keepiq] Rotation request handed over",
+  "rotation_request.step_recorded": "[keepiq] Rotation request step recorded",
   "secret": "secret",
   "secret.archived": "[keepiq] Secret archived",
   "secret.created": "[keepiq] Secret created",
