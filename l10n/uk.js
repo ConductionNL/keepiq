@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Передачу створено",
+        "Handover item revealed": "Елемент передачі розкрито",
+        "Handover item reveal failed": "Не вдалося розкрити елемент передачі",
+        "Handover item revoked": "Елемент передачі відкликано",
+        "Handover item expired": "Термін дії елемента передачі минув",
+        "Handover reminder sent": "Нагадування про передачу надіслано",
+        "Handover item sent again": "Елемент передачі надіслано повторно",
+        "Handover item reveal throttled": "Розкриття елемента передачі обмежено",
+        "Handover item confirmed": "Елемент передачі підтверджено",
+        "Handover item replaced": "Елемент передачі замінено",
+        "Rotation request created": "Запит на заміну створено",
+        "Secret added to a rotation request": "Секрет додано до запиту на заміну",
+        "Rotation request step recorded": "Крок запиту на заміну записано",
+        "Rotation request handed over": "Запит на заміну передано",
+        "Rotation request declined": "Запит на заміну відхилено",
+        "Rotation request closed": "Запит на заміну закрито",
+        "Handover release gate changed": "Шлюз випуску передач змінено",
+        "Secret flagged for rotation": "Секрет позначено для заміни",
+        "Rotation flag dismissed": "Позначку заміни знято",
+        "Client (portal)": "Клієнт (портал)"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

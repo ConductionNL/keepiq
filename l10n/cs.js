@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Předání vytvořeno",
+        "Handover item revealed": "Položka předání odhalena",
+        "Handover item reveal failed": "Odhalení položky předání se nezdařilo",
+        "Handover item revoked": "Položka předání odvolána",
+        "Handover item expired": "Platnost položky předání vypršela",
+        "Handover reminder sent": "Připomínka předání odeslána",
+        "Handover item sent again": "Položka předání odeslána znovu",
+        "Handover item reveal throttled": "Odhalení položky předání omezeno",
+        "Handover item confirmed": "Položka předání potvrzena",
+        "Handover item replaced": "Položka předání nahrazena",
+        "Rotation request created": "Žádost o výměnu vytvořena",
+        "Secret added to a rotation request": "Tajemství přidáno do žádosti o výměnu",
+        "Rotation request step recorded": "Krok žádosti o výměnu zaznamenán",
+        "Rotation request handed over": "Žádost o výměnu předána",
+        "Rotation request declined": "Žádost o výměnu zamítnuta",
+        "Rotation request closed": "Žádost o výměnu uzavřena",
+        "Handover release gate changed": "Brána pro uvolnění předání změněna",
+        "Secret flagged for rotation": "Tajemství označeno k výměně",
+        "Rotation flag dismissed": "Označení k výměně zrušeno",
+        "Client (portal)": "Klient (portál)"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

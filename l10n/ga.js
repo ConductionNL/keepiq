@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Cruthaíodh aistriú",
+        "Handover item revealed": "Nochtadh mír aistrithe",
+        "Handover item reveal failed": "Theip ar mhír aistrithe a nochtadh",
+        "Handover item revoked": "Cúlghaireadh mír aistrithe",
+        "Handover item expired": "Chuaigh mír aistrithe in éag",
+        "Handover reminder sent": "Seoladh meabhrúchán aistrithe",
+        "Handover item sent again": "Seoladh mír aistrithe arís",
+        "Handover item reveal throttled": "Srianadh ar nochtadh míre aistrithe",
+        "Handover item confirmed": "Deimhníodh mír aistrithe",
+        "Handover item replaced": "Cuireadh mír aistrithe in ionad",
+        "Rotation request created": "Cruthaíodh iarratas rothlaithe",
+        "Secret added to a rotation request": "Cuireadh rún le hiarratas rothlaithe",
+        "Rotation request step recorded": "Taifeadadh céim den iarratas rothlaithe",
+        "Rotation request handed over": "Aistríodh iarratas rothlaithe",
+        "Rotation request declined": "Diúltaíodh iarratas rothlaithe",
+        "Rotation request closed": "Dúnadh iarratas rothlaithe",
+        "Handover release gate changed": "Athraíodh geata scaoilte na n-aistrithe",
+        "Secret flagged for rotation": "Marcáladh rún le haghaidh rothlaithe",
+        "Rotation flag dismissed": "Díbheadh marc rothlaithe",
+        "Client (portal)": "Cliant (tairseach)"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

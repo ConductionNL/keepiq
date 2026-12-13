@@ -2364,7 +2364,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Overdragelse oprettet",
+        "Handover item revealed": "Overdragelseselement vist",
+        "Handover item reveal failed": "Visning af overdragelseselement mislykkedes",
+        "Handover item revoked": "Overdragelseselement tilbagekaldt",
+        "Handover item expired": "Overdragelseselement udløbet",
+        "Handover reminder sent": "Påmindelse om overdragelse sendt",
+        "Handover item sent again": "Overdragelseselement sendt igen",
+        "Handover item reveal throttled": "Visning af overdragelseselement begrænset",
+        "Handover item confirmed": "Overdragelseselement bekræftet",
+        "Handover item replaced": "Overdragelseselement erstattet",
+        "Rotation request created": "Anmodning om udskiftning oprettet",
+        "Secret added to a rotation request": "Hemmelighed føjet til en anmodning om udskiftning",
+        "Rotation request step recorded": "Trin i anmodning om udskiftning registreret",
+        "Rotation request handed over": "Anmodning om udskiftning overdraget",
+        "Rotation request declined": "Anmodning om udskiftning afvist",
+        "Rotation request closed": "Anmodning om udskiftning lukket",
+        "Handover release gate changed": "Frigivelsesgate for overdragelser ændret",
+        "Secret flagged for rotation": "Hemmelighed markeret til udskiftning",
+        "Rotation flag dismissed": "Markering til udskiftning afvist",
+        "Client (portal)": "Klient (portal)"
     },
     "plurals": null
 }

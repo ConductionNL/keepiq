@@ -2364,7 +2364,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "Sie dürfen nicht übergeben. Nur Mitglieder einer Übergabegruppe sehen die Übergaben an Kunden.",
         "Rotation requested by the client": "Rotation vom Kunden angefragt",
         "Ask the owner to share it": "Bitten Sie den Eigentümer, es zu teilen",
-        "Request sent. The owner decides whether {user} gets the secret.": "Anfrage gesendet. Der Eigentümer entscheidet, ob {user} das Geheimnis erhält."
+        "Request sent. The owner decides whether {user} gets the secret.": "Anfrage gesendet. Der Eigentümer entscheidet, ob {user} das Geheimnis erhält.",
+        "Handover created": "Übergabe erstellt",
+        "Handover item revealed": "Übergabeelement aufgedeckt",
+        "Handover item reveal failed": "Aufdecken des Übergabeelements fehlgeschlagen",
+        "Handover item revoked": "Übergabeelement widerrufen",
+        "Handover item expired": "Übergabeelement abgelaufen",
+        "Handover reminder sent": "Erinnerung an die Übergabe gesendet",
+        "Handover item sent again": "Übergabeelement erneut gesendet",
+        "Handover item reveal throttled": "Aufdecken des Übergabeelements gedrosselt",
+        "Handover item confirmed": "Übergabeelement bestätigt",
+        "Handover item replaced": "Übergabeelement ersetzt",
+        "Rotation request created": "Rotationsanfrage erstellt",
+        "Secret added to a rotation request": "Geheimnis zu einer Rotationsanfrage hinzugefügt",
+        "Rotation request step recorded": "Schritt der Rotationsanfrage erfasst",
+        "Rotation request handed over": "Rotationsanfrage übergeben",
+        "Rotation request declined": "Rotationsanfrage abgelehnt",
+        "Rotation request closed": "Rotationsanfrage geschlossen",
+        "Handover release gate changed": "Freigabe-Gate für Übergaben geändert",
+        "Secret flagged for rotation": "Geheimnis zur Rotation markiert",
+        "Rotation flag dismissed": "Rotationsmarkierung verworfen",
+        "Client (portal)": "Kunde (Portal)"
     },
     "plurals": null
 }

@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Перадача створана",
+        "Handover item revealed": "Элемент перадачы раскрыты",
+        "Handover item reveal failed": "Не ўдалося раскрыць элемент перадачы",
+        "Handover item revoked": "Элемент перадачы адкліканы",
+        "Handover item expired": "Тэрмін дзеяння элемента перадачы скончыўся",
+        "Handover reminder sent": "Напамін пра перадачу адпраўлены",
+        "Handover item sent again": "Элемент перадачы адпраўлены паўторна",
+        "Handover item reveal throttled": "Раскрыццё элемента перадачы абмежавана",
+        "Handover item confirmed": "Элемент перадачы пацверджаны",
+        "Handover item replaced": "Элемент перадачы заменены",
+        "Rotation request created": "Запыт на замену створаны",
+        "Secret added to a rotation request": "Сакрэт дададзены да запыту на замену",
+        "Rotation request step recorded": "Крок запыту на замену запісаны",
+        "Rotation request handed over": "Запыт на замену перададзены",
+        "Rotation request declined": "Запыт на замену адхілены",
+        "Rotation request closed": "Запыт на замену закрыты",
+        "Handover release gate changed": "Шлюз выпуску перадач зменены",
+        "Secret flagged for rotation": "Сакрэт пазначаны для замены",
+        "Rotation flag dismissed": "Пазнака замены знята",
+        "Client (portal)": "Кліент (партал)"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

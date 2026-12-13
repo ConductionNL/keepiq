@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Consegna creata",
+        "Handover item revealed": "Elemento della consegna rivelato",
+        "Handover item reveal failed": "Rivelazione dell'elemento della consegna non riuscita",
+        "Handover item revoked": "Elemento della consegna revocato",
+        "Handover item expired": "Elemento della consegna scaduto",
+        "Handover reminder sent": "Promemoria della consegna inviato",
+        "Handover item sent again": "Elemento della consegna inviato di nuovo",
+        "Handover item reveal throttled": "Rivelazione dell'elemento della consegna limitata",
+        "Handover item confirmed": "Elemento della consegna confermato",
+        "Handover item replaced": "Elemento della consegna sostituito",
+        "Rotation request created": "Richiesta di rotazione creata",
+        "Secret added to a rotation request": "Segreto aggiunto a una richiesta di rotazione",
+        "Rotation request step recorded": "Passaggio della richiesta di rotazione registrato",
+        "Rotation request handed over": "Richiesta di rotazione consegnata",
+        "Rotation request declined": "Richiesta di rotazione rifiutata",
+        "Rotation request closed": "Richiesta di rotazione chiusa",
+        "Handover release gate changed": "Cancello di rilascio delle consegne modificato",
+        "Secret flagged for rotation": "Segreto contrassegnato per la rotazione",
+        "Rotation flag dismissed": "Contrassegno di rotazione ignorato",
+        "Client (portal)": "Cliente (portale)"
     },
     "nplurals=2; plural=(n != 1);"
 )

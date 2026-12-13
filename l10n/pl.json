@@ -2408,7 +2408,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Przekazanie utworzone",
+        "Handover item revealed": "Element przekazania odsłonięty",
+        "Handover item reveal failed": "Odsłonięcie elementu przekazania nie powiodło się",
+        "Handover item revoked": "Element przekazania odwołany",
+        "Handover item expired": "Element przekazania wygasł",
+        "Handover reminder sent": "Przypomnienie o przekazaniu wysłane",
+        "Handover item sent again": "Element przekazania wysłany ponownie",
+        "Handover item reveal throttled": "Odsłanianie elementu przekazania ograniczone",
+        "Handover item confirmed": "Element przekazania potwierdzony",
+        "Handover item replaced": "Element przekazania zastąpiony",
+        "Rotation request created": "Prośba o zmianę utworzona",
+        "Secret added to a rotation request": "Sekret dodany do prośby o zmianę",
+        "Rotation request step recorded": "Krok prośby o zmianę zapisany",
+        "Rotation request handed over": "Prośba o zmianę przekazana",
+        "Rotation request declined": "Prośba o zmianę odrzucona",
+        "Rotation request closed": "Prośba o zmianę zamknięta",
+        "Handover release gate changed": "Bramka wydania przekazań zmieniona",
+        "Secret flagged for rotation": "Sekret oznaczony do zmiany",
+        "Rotation flag dismissed": "Oznaczenie do zmiany odrzucone",
+        "Client (portal)": "Klient (portal)"
     },
     "plurals": null
 }

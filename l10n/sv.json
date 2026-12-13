@@ -2364,7 +2364,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Överlämning skapad",
+        "Handover item revealed": "Överlämningsobjekt visat",
+        "Handover item reveal failed": "Det gick inte att visa överlämningsobjektet",
+        "Handover item revoked": "Överlämningsobjekt återkallat",
+        "Handover item expired": "Överlämningsobjekt har gått ut",
+        "Handover reminder sent": "Påminnelse om överlämning skickad",
+        "Handover item sent again": "Överlämningsobjekt skickat igen",
+        "Handover item reveal throttled": "Visning av överlämningsobjekt begränsad",
+        "Handover item confirmed": "Överlämningsobjekt bekräftat",
+        "Handover item replaced": "Överlämningsobjekt ersatt",
+        "Rotation request created": "Begäran om byte skapad",
+        "Secret added to a rotation request": "Hemlighet tillagd i en begäran om byte",
+        "Rotation request step recorded": "Steg i begäran om byte registrerat",
+        "Rotation request handed over": "Begäran om byte överlämnad",
+        "Rotation request declined": "Begäran om byte avvisad",
+        "Rotation request closed": "Begäran om byte stängd",
+        "Handover release gate changed": "Släppgrind för överlämningar ändrad",
+        "Secret flagged for rotation": "Hemlighet markerad för byte",
+        "Rotation flag dismissed": "Markering för byte avfärdad",
+        "Client (portal)": "Klient (portal)"
     },
     "plurals": null
 }

@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Üleandmine loodud",
+        "Handover item revealed": "Üleandmise üksus avalikustatud",
+        "Handover item reveal failed": "Üleandmise üksuse avalikustamine ebaõnnestus",
+        "Handover item revoked": "Üleandmise üksus tühistatud",
+        "Handover item expired": "Üleandmise üksus aegunud",
+        "Handover reminder sent": "Üleandmise meeldetuletus saadetud",
+        "Handover item sent again": "Üleandmise üksus uuesti saadetud",
+        "Handover item reveal throttled": "Üleandmise üksuse avalikustamine piiratud",
+        "Handover item confirmed": "Üleandmise üksus kinnitatud",
+        "Handover item replaced": "Üleandmise üksus asendatud",
+        "Rotation request created": "Vahetamistaotlus loodud",
+        "Secret added to a rotation request": "Saladus lisatud vahetamistaotlusele",
+        "Rotation request step recorded": "Vahetamistaotluse samm salvestatud",
+        "Rotation request handed over": "Vahetamistaotlus üle antud",
+        "Rotation request declined": "Vahetamistaotlus tagasi lükatud",
+        "Rotation request closed": "Vahetamistaotlus suletud",
+        "Handover release gate changed": "Üleandmiste väljalaskevärav muudetud",
+        "Secret flagged for rotation": "Saladus märgitud vahetamiseks",
+        "Rotation flag dismissed": "Vahetamise märge tühistatud",
+        "Client (portal)": "Klient (portaal)"
     },
     "nplurals=2; plural=(n != 1);"
 )

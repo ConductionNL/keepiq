@@ -2225,7 +2225,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Surdada creada",
+        "Handover item revealed": "Element da la surdada revelà",
+        "Handover item reveal failed": "La revelaziun da l'element da la surdada n'è betg reussida",
+        "Handover item revoked": "Element da la surdada revocà",
+        "Handover item expired": "Element da la surdada scadì",
+        "Handover reminder sent": "Promemoria da la surdada tramess",
+        "Handover item sent again": "Element da la surdada tramess anc ina giada",
+        "Handover item reveal throttled": "Revelaziun d'element da la surdada limitada",
+        "Handover item confirmed": "Element da la surdada confermà",
+        "Handover item replaced": "Element da la surdada remplazzà",
+        "Rotation request created": "Dumonda da rotaziun creada",
+        "Secret added to a rotation request": "Secret agiuntà ad ina dumonda da rotaziun",
+        "Rotation request step recorded": "Pass da la dumonda da rotaziun registrà",
+        "Rotation request handed over": "Dumonda da rotaziun surdada",
+        "Rotation request declined": "Dumonda da rotaziun refusada",
+        "Rotation request closed": "Dumonda da rotaziun serrada",
+        "Handover release gate changed": "Porta da liberaziun da las surdadas midada",
+        "Secret flagged for rotation": "Secret marcà per rotaziun",
+        "Rotation flag dismissed": "Marca da rotaziun refusada",
+        "Client (portal)": "Client (portal)"
     },
     "nplurals=1; plural=0;"
 )

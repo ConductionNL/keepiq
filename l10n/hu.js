@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Átadás létrehozva",
+        "Handover item revealed": "Átadási elem felfedve",
+        "Handover item reveal failed": "Az átadási elem felfedése sikertelen",
+        "Handover item revoked": "Átadási elem visszavonva",
+        "Handover item expired": "Átadási elem lejárt",
+        "Handover reminder sent": "Átadási emlékeztető elküldve",
+        "Handover item sent again": "Átadási elem újraküldve",
+        "Handover item reveal throttled": "Átadási elem felfedése korlátozva",
+        "Handover item confirmed": "Átadási elem megerősítve",
+        "Handover item replaced": "Átadási elem lecserélve",
+        "Rotation request created": "Cserekérés létrehozva",
+        "Secret added to a rotation request": "Titok hozzáadva egy cserekéréshez",
+        "Rotation request step recorded": "Cserekérés lépése rögzítve",
+        "Rotation request handed over": "Cserekérés átadva",
+        "Rotation request declined": "Cserekérés elutasítva",
+        "Rotation request closed": "Cserekérés lezárva",
+        "Handover release gate changed": "Átadások kiadási kapuja módosítva",
+        "Secret flagged for rotation": "Titok cserére jelölve",
+        "Rotation flag dismissed": "Cserejelölés elvetve",
+        "Client (portal)": "Ügyfél (portál)"
     },
     "nplurals=2; plural=(n != 1);"
 )

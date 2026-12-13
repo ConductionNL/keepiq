@@ -2408,7 +2408,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Передача создана",
+        "Handover item revealed": "Элемент передачи раскрыт",
+        "Handover item reveal failed": "Не удалось раскрыть элемент передачи",
+        "Handover item revoked": "Элемент передачи отозван",
+        "Handover item expired": "Срок действия элемента передачи истёк",
+        "Handover reminder sent": "Напоминание о передаче отправлено",
+        "Handover item sent again": "Элемент передачи отправлен повторно",
+        "Handover item reveal throttled": "Раскрытие элемента передачи ограничено",
+        "Handover item confirmed": "Элемент передачи подтверждён",
+        "Handover item replaced": "Элемент передачи заменён",
+        "Rotation request created": "Запрос на замену создан",
+        "Secret added to a rotation request": "Секрет добавлен в запрос на замену",
+        "Rotation request step recorded": "Шаг запроса на замену записан",
+        "Rotation request handed over": "Запрос на замену передан",
+        "Rotation request declined": "Запрос на замену отклонён",
+        "Rotation request closed": "Запрос на замену закрыт",
+        "Handover release gate changed": "Шлюз выпуска передач изменён",
+        "Secret flagged for rotation": "Секрет отмечен для замены",
+        "Rotation flag dismissed": "Отметка о замене снята",
+        "Client (portal)": "Клиент (портал)"
     },
     "plurals": null
 }

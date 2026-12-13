@@ -2364,7 +2364,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Η παράδοση δημιουργήθηκε",
+        "Handover item revealed": "Το στοιχείο παράδοσης αποκαλύφθηκε",
+        "Handover item reveal failed": "Η αποκάλυψη του στοιχείου παράδοσης απέτυχε",
+        "Handover item revoked": "Το στοιχείο παράδοσης ανακλήθηκε",
+        "Handover item expired": "Το στοιχείο παράδοσης έληξε",
+        "Handover reminder sent": "Η υπενθύμιση παράδοσης στάλθηκε",
+        "Handover item sent again": "Το στοιχείο παράδοσης στάλθηκε ξανά",
+        "Handover item reveal throttled": "Η αποκάλυψη στοιχείου παράδοσης περιορίστηκε",
+        "Handover item confirmed": "Το στοιχείο παράδοσης επιβεβαιώθηκε",
+        "Handover item replaced": "Το στοιχείο παράδοσης αντικαταστάθηκε",
+        "Rotation request created": "Το αίτημα αντικατάστασης δημιουργήθηκε",
+        "Secret added to a rotation request": "Μυστικό προστέθηκε σε αίτημα αντικατάστασης",
+        "Rotation request step recorded": "Βήμα του αιτήματος αντικατάστασης καταγράφηκε",
+        "Rotation request handed over": "Το αίτημα αντικατάστασης παραδόθηκε",
+        "Rotation request declined": "Το αίτημα αντικατάστασης απορρίφθηκε",
+        "Rotation request closed": "Το αίτημα αντικατάστασης έκλεισε",
+        "Handover release gate changed": "Η πύλη έκδοσης παραδόσεων άλλαξε",
+        "Secret flagged for rotation": "Το μυστικό σημάνθηκε για αντικατάσταση",
+        "Rotation flag dismissed": "Η σήμανση αντικατάστασης απορρίφθηκε",
+        "Client (portal)": "Πελάτης (πύλη)"
     },
     "plurals": null
 }

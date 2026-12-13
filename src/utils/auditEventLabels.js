@@ -16,6 +16,7 @@ export function auditEventLabel(eventType) {
 		...federatedCopyEventLabels(),
 		...requestAndSuiteEventLabels(),
 		...applicationAndVaultEventLabels(),
+		...handoverEventLabels(),
 	}
 	return labels[eventType] || eventType
 }
@@ -49,6 +50,8 @@ function secretEventLabels() {
 		'secret.purged': t('keepiq', 'Secret deleted for good'),
 		'secret.archived': t('keepiq', 'Secret archived'),
 		'secret.unarchived': t('keepiq', 'Secret unarchived'),
+		'secret.rotation_flagged': t('keepiq', 'Secret flagged for rotation'),
+		'secret.rotation_dismissed': t('keepiq', 'Rotation flag dismissed'),
 	}
 }
 
@@ -296,6 +299,56 @@ function applicationAndVaultEventLabels() {
 }
 
 /**
+ * The labels of client handover, rotation request and release gate events.
+ *
+ * @return {object} Event type to localized label.
+ * @spec openspec/changes/portal-handover/tasks.md#task-3.5
+ */
+function handoverEventLabels() {
+	return {
+		...handoverItemEventLabels(),
+		...rotationRequestEventLabels(),
+	}
+}
+
+/**
+ * The labels of handover and handover item events.
+ *
+ * @return {object} Event type to localized label.
+ */
+function handoverItemEventLabels() {
+	return {
+		'handover.created': t('keepiq', 'Handover created'),
+		'handover_item.revealed': t('keepiq', 'Handover item revealed'),
+		'handover_item.reveal_failed': t('keepiq', 'Handover item reveal failed'),
+		'handover_item.reveal_throttled': t('keepiq', 'Handover item reveal throttled'),
+		'handover_item.confirmed': t('keepiq', 'Handover item confirmed'),
+		'handover_item.revoked': t('keepiq', 'Handover item revoked'),
+		'handover_item.expired': t('keepiq', 'Handover item expired'),
+		'handover_item.reminded': t('keepiq', 'Handover reminder sent'),
+		'handover_item.resent': t('keepiq', 'Handover item sent again'),
+		'handover_item.replaced': t('keepiq', 'Handover item replaced'),
+		'handover_gate.changed': t('keepiq', 'Handover release gate changed'),
+	}
+}
+
+/**
+ * The labels of client rotation request events.
+ *
+ * @return {object} Event type to localized label.
+ */
+function rotationRequestEventLabels() {
+	return {
+		'rotation_request.created': t('keepiq', 'Rotation request created'),
+		'rotation_request.added': t('keepiq', 'Secret added to a rotation request'),
+		'rotation_request.step_recorded': t('keepiq', 'Rotation request step recorded'),
+		'rotation_request.handed_over': t('keepiq', 'Rotation request handed over'),
+		'rotation_request.declined': t('keepiq', 'Rotation request declined'),
+		'rotation_request.closed': t('keepiq', 'Rotation request closed'),
+	}
+}
+
+/**
  * Every audit event type the admin filter offers.
  */
 const AUDIT_EVENT_TYPES = [
@@ -308,6 +361,8 @@ const AUDIT_EVENT_TYPES = [
 	'secret.purged',
 	'secret.archived',
 	'secret.unarchived',
+	'secret.rotation_flagged',
+	'secret.rotation_dismissed',
 	'folder.deleted_cascade',
 	'share.granted',
 	'share.revoked',
@@ -358,6 +413,23 @@ const AUDIT_EVENT_TYPES = [
 	'vault.exported',
 	'vault.gdpr_exported',
 	'vault.account_deleted',
+	'handover.created',
+	'handover_item.revealed',
+	'handover_item.reveal_failed',
+	'handover_item.reveal_throttled',
+	'handover_item.confirmed',
+	'handover_item.revoked',
+	'handover_item.expired',
+	'handover_item.reminded',
+	'handover_item.resent',
+	'handover_item.replaced',
+	'handover_gate.changed',
+	'rotation_request.created',
+	'rotation_request.added',
+	'rotation_request.step_recorded',
+	'rotation_request.handed_over',
+	'rotation_request.declined',
+	'rotation_request.closed',
 ]
 
 /**
@@ -385,6 +457,9 @@ export function auditActorLabel(entry) {
 	}
 	if (entry.actorType === 'system') {
 		return t('keepiq', 'System')
+	}
+	if (entry.actorType === 'portal_subject') {
+		return t('keepiq', 'Client (portal)')
 	}
 	if (entry.actorId === 'deleted-account' || entry.actorId === null) {
 		return t('keepiq', 'Deleted account')

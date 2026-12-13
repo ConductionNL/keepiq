@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Overlevering opprettet",
+        "Handover item revealed": "Overleveringselement vist",
+        "Handover item reveal failed": "Visning av overleveringselement mislyktes",
+        "Handover item revoked": "Overleveringselement tilbakekalt",
+        "Handover item expired": "Overleveringselement utløpt",
+        "Handover reminder sent": "Påminnelse om overlevering sendt",
+        "Handover item sent again": "Overleveringselement sendt på nytt",
+        "Handover item reveal throttled": "Visning av overleveringselement begrenset",
+        "Handover item confirmed": "Overleveringselement bekreftet",
+        "Handover item replaced": "Overleveringselement erstattet",
+        "Rotation request created": "Forespørsel om utskifting opprettet",
+        "Secret added to a rotation request": "Hemmelighet lagt til en forespørsel om utskifting",
+        "Rotation request step recorded": "Trinn i forespørsel om utskifting registrert",
+        "Rotation request handed over": "Forespørsel om utskifting overlevert",
+        "Rotation request declined": "Forespørsel om utskifting avvist",
+        "Rotation request closed": "Forespørsel om utskifting lukket",
+        "Handover release gate changed": "Frigivelsesport for overleveringer endret",
+        "Secret flagged for rotation": "Hemmelighet merket for utskifting",
+        "Rotation flag dismissed": "Merking for utskifting avvist",
+        "Client (portal)": "Klient (portal)"
     },
     "nplurals=2; plural=(n != 1);"
 )

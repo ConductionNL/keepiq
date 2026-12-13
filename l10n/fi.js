@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Luovutus luotu",
+        "Handover item revealed": "Luovutuksen kohde paljastettu",
+        "Handover item reveal failed": "Luovutuksen kohteen paljastaminen epäonnistui",
+        "Handover item revoked": "Luovutuksen kohde peruutettu",
+        "Handover item expired": "Luovutuksen kohde vanhentunut",
+        "Handover reminder sent": "Luovutuksen muistutus lähetetty",
+        "Handover item sent again": "Luovutuksen kohde lähetetty uudelleen",
+        "Handover item reveal throttled": "Luovutuksen kohteen paljastamista rajoitettu",
+        "Handover item confirmed": "Luovutuksen kohde vahvistettu",
+        "Handover item replaced": "Luovutuksen kohde korvattu",
+        "Rotation request created": "Vaihtopyyntö luotu",
+        "Secret added to a rotation request": "Salaisuus lisätty vaihtopyyntöön",
+        "Rotation request step recorded": "Vaihtopyynnön vaihe kirjattu",
+        "Rotation request handed over": "Vaihtopyyntö luovutettu",
+        "Rotation request declined": "Vaihtopyyntö hylätty",
+        "Rotation request closed": "Vaihtopyyntö suljettu",
+        "Handover release gate changed": "Luovutusten julkaisuportti muutettu",
+        "Secret flagged for rotation": "Salaisuus merkitty vaihdettavaksi",
+        "Rotation flag dismissed": "Vaihtomerkintä hylätty",
+        "Client (portal)": "Asiakas (portaali)"
     },
     "nplurals=2; plural=(n != 1);"
 )

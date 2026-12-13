@@ -2364,7 +2364,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Iwwergab erstallt",
+        "Handover item revealed": "Iwwergab-Element opgedeckt",
+        "Handover item reveal failed": "Opdecke vum Iwwergab-Element ass feelgeschloen",
+        "Handover item revoked": "Iwwergab-Element zréckgezunn",
+        "Handover item expired": "Iwwergab-Element ofgelaf",
+        "Handover reminder sent": "Erënnerung un d'Iwwergab geschéckt",
+        "Handover item sent again": "Iwwergab-Element nach eng Kéier geschéckt",
+        "Handover item reveal throttled": "Opdecken vum Iwwergab-Element limitéiert",
+        "Handover item confirmed": "Iwwergab-Element confirméiert",
+        "Handover item replaced": "Iwwergab-Element ersat",
+        "Rotation request created": "Rotatiounsufro erstallt",
+        "Secret added to a rotation request": "Geheimnis bei eng Rotatiounsufro bäigesat",
+        "Rotation request step recorded": "Schrëtt vun der Rotatiounsufro registréiert",
+        "Rotation request handed over": "Rotatiounsufro iwwerginn",
+        "Rotation request declined": "Rotatiounsufro ofgeleent",
+        "Rotation request closed": "Rotatiounsufro zougemaach",
+        "Handover release gate changed": "Fräigabepaart fir Iwwergaben geännert",
+        "Secret flagged for rotation": "Geheimnis fir Rotatioun markéiert",
+        "Rotation flag dismissed": "Rotatiounsmarkéierung verworf",
+        "Client (portal)": "Client (Portal)"
     },
     "plurals": null
 }

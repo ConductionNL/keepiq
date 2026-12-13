@@ -2408,7 +2408,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Predare creată",
+        "Handover item revealed": "Element de predare dezvăluit",
+        "Handover item reveal failed": "Dezvăluirea elementului de predare a eșuat",
+        "Handover item revoked": "Element de predare revocat",
+        "Handover item expired": "Element de predare expirat",
+        "Handover reminder sent": "Memento de predare trimis",
+        "Handover item sent again": "Element de predare retrimis",
+        "Handover item reveal throttled": "Dezvăluirea elementului de predare limitată",
+        "Handover item confirmed": "Element de predare confirmat",
+        "Handover item replaced": "Element de predare înlocuit",
+        "Rotation request created": "Cerere de înlocuire creată",
+        "Secret added to a rotation request": "Secret adăugat la o cerere de înlocuire",
+        "Rotation request step recorded": "Pas al cererii de înlocuire înregistrat",
+        "Rotation request handed over": "Cerere de înlocuire predată",
+        "Rotation request declined": "Cerere de înlocuire refuzată",
+        "Rotation request closed": "Cerere de înlocuire închisă",
+        "Handover release gate changed": "Poarta de lansare a predărilor modificată",
+        "Secret flagged for rotation": "Secret marcat pentru înlocuire",
+        "Rotation flag dismissed": "Marcaj de înlocuire respins",
+        "Client (portal)": "Client (portal)"
     },
     "plurals": null
 }

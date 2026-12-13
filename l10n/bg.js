@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Предаването е създадено",
+        "Handover item revealed": "Елементът за предаване е разкрит",
+        "Handover item reveal failed": "Разкриването на елемента за предаване е неуспешно",
+        "Handover item revoked": "Елементът за предаване е отменен",
+        "Handover item expired": "Елементът за предаване е изтекъл",
+        "Handover reminder sent": "Напомнянето за предаване е изпратено",
+        "Handover item sent again": "Елементът за предаване е изпратен отново",
+        "Handover item reveal throttled": "Разкриването на елемент за предаване е ограничено",
+        "Handover item confirmed": "Елементът за предаване е потвърден",
+        "Handover item replaced": "Елементът за предаване е заменен",
+        "Rotation request created": "Заявката за смяна е създадена",
+        "Secret added to a rotation request": "Тайна е добавена към заявка за смяна",
+        "Rotation request step recorded": "Стъпка от заявката за смяна е записана",
+        "Rotation request handed over": "Заявката за смяна е предадена",
+        "Rotation request declined": "Заявката за смяна е отказана",
+        "Rotation request closed": "Заявката за смяна е затворена",
+        "Handover release gate changed": "Портата за пускане на предаванията е променена",
+        "Secret flagged for rotation": "Тайната е отбелязана за смяна",
+        "Rotation flag dismissed": "Отметката за смяна е премахната",
+        "Client (portal)": "Клиент (портал)"
     },
     "nplurals=2; plural=(n != 1);"
 )

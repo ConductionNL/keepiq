@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Predaja ustvarjena",
+        "Handover item revealed": "Element predaje razkrit",
+        "Handover item reveal failed": "Razkritje elementa predaje ni uspelo",
+        "Handover item revoked": "Element predaje preklican",
+        "Handover item expired": "Element predaje je potekel",
+        "Handover reminder sent": "Opomnik za predajo poslan",
+        "Handover item sent again": "Element predaje znova poslan",
+        "Handover item reveal throttled": "Razkrivanje elementa predaje omejeno",
+        "Handover item confirmed": "Element predaje potrjen",
+        "Handover item replaced": "Element predaje zamenjan",
+        "Rotation request created": "Zahteva za zamenjavo ustvarjena",
+        "Secret added to a rotation request": "Skrivnost dodana zahtevi za zamenjavo",
+        "Rotation request step recorded": "Korak zahteve za zamenjavo zabeležen",
+        "Rotation request handed over": "Zahteva za zamenjavo predana",
+        "Rotation request declined": "Zahteva za zamenjavo zavrnjena",
+        "Rotation request closed": "Zahteva za zamenjavo zaprta",
+        "Handover release gate changed": "Vrata za sprostitev predaj spremenjena",
+        "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
+        "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
+        "Client (portal)": "Stranka (portal)"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

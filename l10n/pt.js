@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Entrega criada",
+        "Handover item revealed": "Item da entrega revelado",
+        "Handover item reveal failed": "Falha ao revelar o item da entrega",
+        "Handover item revoked": "Item da entrega revogado",
+        "Handover item expired": "Item da entrega expirado",
+        "Handover reminder sent": "Lembrete da entrega enviado",
+        "Handover item sent again": "Item da entrega enviado novamente",
+        "Handover item reveal throttled": "Revelação de item da entrega limitada",
+        "Handover item confirmed": "Item da entrega confirmado",
+        "Handover item replaced": "Item da entrega substituído",
+        "Rotation request created": "Pedido de rotação criado",
+        "Secret added to a rotation request": "Segredo adicionado a um pedido de rotação",
+        "Rotation request step recorded": "Passo do pedido de rotação registado",
+        "Rotation request handed over": "Pedido de rotação entregue",
+        "Rotation request declined": "Pedido de rotação recusado",
+        "Rotation request closed": "Pedido de rotação fechado",
+        "Handover release gate changed": "Porta de libertação das entregas alterada",
+        "Secret flagged for rotation": "Segredo marcado para rotação",
+        "Rotation flag dismissed": "Marca de rotação descartada",
+        "Client (portal)": "Cliente (portal)"
     },
     "nplurals=2; plural=(n != 1);"
 )

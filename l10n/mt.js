@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Ġiet maħluqa konsenja",
+        "Handover item revealed": "Oġġett tal-konsenja ġie żvelat",
+        "Handover item reveal failed": "Ir-rivelazzjoni tal-oġġett tal-konsenja ma rnexxietx",
+        "Handover item revoked": "Oġġett tal-konsenja ġie rrevokat",
+        "Handover item expired": "Oġġett tal-konsenja skada",
+        "Handover reminder sent": "Tfakkira tal-konsenja ntbagħtet",
+        "Handover item sent again": "Oġġett tal-konsenja ntbagħat mill-ġdid",
+        "Handover item reveal throttled": "Żvelar ta' oġġett tal-konsenja ġie limitat",
+        "Handover item confirmed": "Oġġett tal-konsenja ġie kkonfermat",
+        "Handover item replaced": "Oġġett tal-konsenja ġie sostitwit",
+        "Rotation request created": "Talba għal rotazzjoni ġiet maħluqa",
+        "Secret added to a rotation request": "Sigriet miżjud ma' talba għal rotazzjoni",
+        "Rotation request step recorded": "Pass tat-talba għal rotazzjoni ġie rreġistrat",
+        "Rotation request handed over": "Talba għal rotazzjoni ġiet ikkonsenjata",
+        "Rotation request declined": "Talba għal rotazzjoni ġiet miċħuda",
+        "Rotation request closed": "Talba għal rotazzjoni ġiet magħluqa",
+        "Handover release gate changed": "Il-bieb tar-rilaxx tal-konsenji nbidel",
+        "Secret flagged for rotation": "Sigriet immarkat għal rotazzjoni",
+        "Rotation flag dismissed": "Marka ta' rotazzjoni ġiet imwarrba",
+        "Client (portal)": "Klijent (portal)"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

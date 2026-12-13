@@ -2364,7 +2364,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Dorëzimi u krijua",
+        "Handover item revealed": "Elementi i dorëzimit u zbulua",
+        "Handover item reveal failed": "Zbulimi i elementit të dorëzimit dështoi",
+        "Handover item revoked": "Elementi i dorëzimit u revokua",
+        "Handover item expired": "Elementi i dorëzimit skadoi",
+        "Handover reminder sent": "Kujtesa e dorëzimit u dërgua",
+        "Handover item sent again": "Elementi i dorëzimit u ridërgua",
+        "Handover item reveal throttled": "Zbulimi i elementit të dorëzimit u kufizua",
+        "Handover item confirmed": "Elementi i dorëzimit u konfirmua",
+        "Handover item replaced": "Elementi i dorëzimit u zëvendësua",
+        "Rotation request created": "Kërkesa për rrotullim u krijua",
+        "Secret added to a rotation request": "Sekreti u shtua në një kërkesë për rrotullim",
+        "Rotation request step recorded": "Hapi i kërkesës për rrotullim u regjistrua",
+        "Rotation request handed over": "Kërkesa për rrotullim u dorëzua",
+        "Rotation request declined": "Kërkesa për rrotullim u refuzua",
+        "Rotation request closed": "Kërkesa për rrotullim u mbyll",
+        "Handover release gate changed": "Porta e lëshimit të dorëzimeve u ndryshua",
+        "Secret flagged for rotation": "Sekreti u shënua për rrotullim",
+        "Rotation flag dismissed": "Shënimi për rrotullim u hodh poshtë",
+        "Client (portal)": "Klient (portal)"
     },
     "plurals": null
 }

@@ -2408,7 +2408,27 @@
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Primopredaja kreirana",
+        "Handover item revealed": "Stavka primopredaje otkrivena",
+        "Handover item reveal failed": "Otkrivanje stavke primopredaje nije uspjelo",
+        "Handover item revoked": "Stavka primopredaje ukinuta",
+        "Handover item expired": "Stavka primopredaje istekla",
+        "Handover reminder sent": "Podsjetnik za primopredaju poslan",
+        "Handover item sent again": "Stavka primopredaje ponovo poslana",
+        "Handover item reveal throttled": "Otkrivanje stavke primopredaje ograničeno",
+        "Handover item confirmed": "Stavka primopredaje potvrđena",
+        "Handover item replaced": "Stavka primopredaje zamijenjena",
+        "Rotation request created": "Zahtjev za zamjenu kreiran",
+        "Secret added to a rotation request": "Tajna dodana zahtjevu za zamjenu",
+        "Rotation request step recorded": "Korak zahtjeva za zamjenu zabilježen",
+        "Rotation request handed over": "Zahtjev za zamjenu predat",
+        "Rotation request declined": "Zahtjev za zamjenu odbijen",
+        "Rotation request closed": "Zahtjev za zamjenu zatvoren",
+        "Handover release gate changed": "Kapija za puštanje primopredaja promijenjena",
+        "Secret flagged for rotation": "Tajna označena za zamjenu",
+        "Rotation flag dismissed": "Oznaka za zamjenu uklonjena",
+        "Client (portal)": "Klijent (portal)"
     },
     "plurals": null
 }
