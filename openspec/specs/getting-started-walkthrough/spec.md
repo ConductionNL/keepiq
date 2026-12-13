@@ -68,7 +68,6 @@ Keepiq SHALL serve `GET` and `PUT /api/preferences/{key}` for the signed-in user
 
 #### Scenario: Another user still gets the tour
 
-@e2e exclude Covered by PHPUnit tests/Unit/Controller/AppShellControllersTest.php testPreferencesArePerUser.
 
 - **WHEN** alice has finished the tour and bob opens Keepiq for the first time
 - **THEN** bob's `GET /api/preferences/walkthrough_completed_version` SHALL return `{"value": null}`
