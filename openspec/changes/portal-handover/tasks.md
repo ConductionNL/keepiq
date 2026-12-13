@@ -23,7 +23,7 @@ Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client
 
 - [ ] 3.1 `PortalAssertionVerifier` (HS256, portaliq secret, issuer, use, lifetime, `jti` once for reveals) (REQ-PHO-005). Verify: `PortalAssertionVerifierTest`.
 - [ ] 3.2 `PortalHandoverController` list, reveal, log, all 404 on any failure, `IThrottler` per subject and IP, `Cache-Control: no-store` (REQ-PHO-004, 005, 006). Verify: `PortalHandoverControllerTest` including two parallel reveals.
-- [ ] 3.3 `ExpireHandoversJob` hourly and expiry at access (REQ-PHO-008). Verify: `ExpireHandoversJobTest`.
+- [x] 3.3 `ExpireHandoversJob` hourly and expiry at access (REQ-PHO-008). Verify: `ExpireHandoversJobTest`.
 - [ ] 3.4 `PortalHandoverNoticeEvent` and staff notifications (REQ-PHO-010). Verify: `HandoverServiceTest` payload assertion.
 - [ ] 3.5 Audit event classes and the `portal_subject` actor type (secret-audit-trail delta). Verify: `AuditServiceTest`.
 - [ ] 3.6 Guard test that the portal endpoints write no OpenRegister object (integration-boundary delta).
