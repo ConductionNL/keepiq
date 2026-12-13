@@ -97,12 +97,12 @@
    "label": "[keepiq] Handover created"
   },
   {
-   "id": "handover_item.confirmed",
-   "label": "[keepiq] Handover item confirmed"
-  },
-  {
    "id": "handover_item.expired",
    "label": "[keepiq] Handover item expired"
+  },
+  {
+   "id": "handover_item.confirmed",
+   "label": "[keepiq] Handover item receipt confirmed"
   },
   {
    "id": "handover_item.replaced",
@@ -342,7 +342,7 @@
   "folder.deleted_cascade": "[keepiq] Folder deleted with contents",
   "handover.created": "[keepiq] Handover created",
   "handover_gate.changed": "[keepiq] Handover release gate changed",
-  "handover_item.confirmed": "[keepiq] Handover item confirmed",
+  "handover_item.confirmed": "[keepiq] Handover item receipt confirmed",
   "handover_item.expired": "[keepiq] Handover item expired",
   "handover_item.reminded": "[keepiq] Handover reminder sent",
   "handover_item.replaced": "[keepiq] Handover item replaced",

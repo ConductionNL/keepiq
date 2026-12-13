@@ -142,7 +142,7 @@ class SecretController extends OCSController {
 		}
 
 		if ($state === 'live' && $search !== null && trim($search) !== '') {
-			$result = $this->secretService->search($userId, $search, $page, $limit);
+			$result = $this->secretService->search($userId, $search, $page, $limit, $folderId, $typeId, $onlyFavourites, $tag);
 		}
 
 		return new JSONResponse(data: $this->withExtraUrls(result: $result));

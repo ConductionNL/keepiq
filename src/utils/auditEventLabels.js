@@ -299,52 +299,31 @@ function applicationAndVaultEventLabels() {
 }
 
 /**
- * The labels of client handover, rotation request and release gate events.
+ * The labels of client credential handover events (portal-handover,
+ * handover-receipt-and-status, client-rotation-request, handover-hardening;
+ * lib/Event/Audit/AuditEventTypes.php).
  *
  * @return {object} Event type to localized label.
- * @spec openspec/changes/portal-handover/tasks.md#task-3.5
  */
 function handoverEventLabels() {
-	return {
-		...handoverItemEventLabels(),
-		...rotationRequestEventLabels(),
-	}
-}
-
-/**
- * The labels of handover and handover item events.
- *
- * @return {object} Event type to localized label.
- */
-function handoverItemEventLabels() {
 	return {
 		'handover.created': t('keepiq', 'Handover created'),
 		'handover_item.revealed': t('keepiq', 'Handover item revealed'),
 		'handover_item.reveal_failed': t('keepiq', 'Handover item reveal failed'),
 		'handover_item.reveal_throttled': t('keepiq', 'Handover item reveal throttled'),
-		'handover_item.confirmed': t('keepiq', 'Handover item confirmed'),
+		'handover_item.confirmed': t('keepiq', 'Handover item receipt confirmed'),
 		'handover_item.revoked': t('keepiq', 'Handover item revoked'),
 		'handover_item.expired': t('keepiq', 'Handover item expired'),
 		'handover_item.reminded': t('keepiq', 'Handover reminder sent'),
 		'handover_item.resent': t('keepiq', 'Handover item sent again'),
 		'handover_item.replaced': t('keepiq', 'Handover item replaced'),
-		'handover_gate.changed': t('keepiq', 'Handover release gate changed'),
-	}
-}
-
-/**
- * The labels of client rotation request events.
- *
- * @return {object} Event type to localized label.
- */
-function rotationRequestEventLabels() {
-	return {
 		'rotation_request.created': t('keepiq', 'Rotation request created'),
 		'rotation_request.added': t('keepiq', 'Secret added to a rotation request'),
 		'rotation_request.step_recorded': t('keepiq', 'Rotation request step recorded'),
 		'rotation_request.handed_over': t('keepiq', 'Rotation request handed over'),
 		'rotation_request.declined': t('keepiq', 'Rotation request declined'),
 		'rotation_request.closed': t('keepiq', 'Rotation request closed'),
+		'handover_gate.changed': t('keepiq', 'Handover release gate changed'),
 	}
 }
 
@@ -423,13 +402,13 @@ const AUDIT_EVENT_TYPES = [
 	'handover_item.reminded',
 	'handover_item.resent',
 	'handover_item.replaced',
-	'handover_gate.changed',
 	'rotation_request.created',
 	'rotation_request.added',
 	'rotation_request.step_recorded',
 	'rotation_request.handed_over',
 	'rotation_request.declined',
 	'rotation_request.closed',
+	'handover_gate.changed',
 ]
 
 /**

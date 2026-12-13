@@ -257,12 +257,25 @@ interface SecretServiceInterface {
 	 * @param string $term The search term
 	 * @param int $page The 1-based page number
 	 * @param int $limit The page size
+	 * @param string|null $folderId Only this folder (null = any)
+	 * @param string|null $typeId Only this secret type (null = any)
+	 * @param bool|null $favourite Only the user's starred secrets when true
+	 * @param string|null $tag Only secrets the user tagged with this tag
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function search(string $userId, string $term, int $page, int $limit): array;
+	public function search(
+		string $userId,
+		string $term,
+		int $page,
+		int $limit,
+		?string $folderId = null,
+		?string $typeId = null,
+		?bool $favourite = null,
+		?string $tag = null,
+	): array;
 
 	/**
 	 * Set or clear a secret's per-secret expiry (rotation-expiry-policies
