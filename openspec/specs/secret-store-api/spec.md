@@ -211,17 +211,17 @@ assumed.
 - **WHEN** an assertion presents an `aud` naming neither accepted value
 - **THEN** the exchange MUST be rejected
 
-#### Scenario: Replayed assertion rejected
+#### Scenario: Replayed assertion rejected (assertion Audience)
 @e2e exclude Machine-to-machine API contract with no UI surface; covered by JwtAuthServiceTest (jti replay) and the Newman token negative cases.
 - **WHEN** the same signed assertion (same `jti`) is presented twice within its lifetime
 - **THEN** the second exchange MUST be rejected
 
-#### Scenario: Pending application refused
+#### Scenario: Pending application refused (assertion Audience)
 @e2e exclude Machine-to-machine API contract with no UI surface; covered by JwtAuthServiceTest::testInactiveApplicationRejected (status guard) and the application-mgmt isActive() check.
 - **WHEN** an application with status `pending` presents a validly signed assertion
 - **THEN** the token exchange MUST be refused
 
-#### Scenario: Failed exchanges throttled
+#### Scenario: Failed exchanges throttled (assertion Audience)
 @e2e exclude Machine-to-machine API contract with no UI surface; covered by the BruteForceProtection attribute + throttle() calls on ApplicationTokenController::exchange (verified by the route-auth/semantic-auth gates) and the Newman token-negative group.
 - **WHEN** repeated invalid assertions are presented
 - **THEN** the endpoint MUST apply brute-force throttling to subsequent attempts

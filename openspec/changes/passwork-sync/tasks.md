@@ -3,13 +3,14 @@
 ## 1. Ground truth
 
 - [ ] 1.1 Record real Passwork 7 responses from a test vault: master key options, user keys, vaults, folders, item search, items, batch and one attachment. Use test data only: an item with a `totp` custom, a `password` custom, tags, a nested folder and one attachment. Store them under `tests/fixtures/passwork/` with the test master password in the fixture readme. Verify: a fixture file per endpoint, and a grep for the real company domain finds nothing.
+  - Not done yet: no Passwork test vault. Until it exists, `tests/fixtures/passwork/synthetic/` holds a synthetic vault written and read back by passwork-python (see its README), and `tests/fixtures/passwork/upstream/` holds the responses passwork-python's own tests recorded.
 - [ ] 1.2 Draw boards `keepiq/KqPassworkSync` (sync dialog: link state, vault to team folder mapping, Sync now, run report) and `keepiq/KqAdminPasswork` (admin section: sync owners, stop sync) on identity.conduction.nl/screens. Verify: both boards render.
 
 ## 2. Reader (browser)
 
-- [ ] 2.1 `src/sync/passwork/crypto.js`: PBKDF2 master key, `EVP_BytesToKey` AES-256-CBC with base32 over base64, RSA-OAEP-SHA256 with a PKCS#1 v1.5 fallback, item, custom and attachment decryption. Add `spark-md5` and `node-forge` at the versions in the proposal, after checking the registry again. Verify: vitest decrypts every 1.1 fixture to its known values, and a wrong master password throws at the key step.
-- [ ] 2.2 `src/sync/passwork/client.js`: calls go through the Keepiq proxy, with batches of 50 and the master key hash per call. Verify: vitest with a stubbed proxy.
-- [ ] 2.3 `src/sync/passwork/mapper.js`: the D6 field mapping and the fingerprint. Verify: vitest per row of the D6 table, and an unchanged item keeps its fingerprint.
+- [x] 2.1 `src/sync/passwork/crypto.js`: PBKDF2 master key, `EVP_BytesToKey` AES-256-CBC with base32 over base64, RSA-OAEP-SHA256 with a PKCS#1 v1.5 fallback, item, custom and attachment decryption. Add `spark-md5` and `node-forge` at the versions in the proposal, after checking the registry again. Verify: vitest decrypts every 1.1 fixture to its known values, and a wrong master password throws at the key step.
+- [x] 2.2 `src/sync/passwork/client.js`: calls go through the Keepiq proxy, with batches of 50 and the master key hash per call. Verify: vitest with a stubbed proxy.
+- [x] 2.3 `src/sync/passwork/mapper.js`: the D6 field mapping and the fingerprint. Verify: vitest per row of the D6 table, and an unchanged item keeps its fingerprint.
 
 ## 3. Backend
 
