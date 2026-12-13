@@ -28,7 +28,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import qrcode from 'qrcode-generator'
 import { withStore } from './_vault-actions.ts'
-import { api } from './_vault-users.ts'
+import { adminApi, api, createUsers, deleteUsers, newVaultUser, setUpVault, signedInContext } from './_vault-users.ts'
 import { gotoVaultRoute, openVault, unlockVault } from './_workflow-helpers.ts'
 
 const SEED = 'JBSWY3DPEHPK3PXP'
@@ -562,5 +562,86 @@ test.describe('Workflow: a login\'s one-time code and passkeys, more — login-o
 
 		await expect(page.getByTestId('secret-detail-login-totp').getByTestId('totp-code')).toHaveText(/\d{3}\s?\d{3}/, { timeout: 30_000 })
 		expect((await readBack(page, id)).totp).toBe(URI)
+	})
+})
+
+test.describe('Workflow: a use-only copy of a login — login-one-time-codes/spec.md', () => {
+	// @e2e login-one-time-codes::a-use-only-recipient-copies-the-code
+	test('a use-only recipient sees and copies the code and the passkey, never the seed or a private key', async ({ browser, baseURL }) => {
+		test.setTimeout(300_000)
+		const admin = await adminApi(baseURL)
+		const owner = newVaultUser('olga')
+		const recipient = newVaultUser('bob')
+		await createUsers(admin, [owner, recipient])
+		try {
+			const bob = await signedInContext(browser, recipient)
+			await setUpVault(bob.page, recipient)
+			const olga = await signedInContext(browser, owner)
+			await setUpVault(olga.page, owner)
+			await gotoVaultRoute(olga.page, 'secrets')
+			await expect(olga.page.locator('.secret-list-view')).toBeVisible({ timeout: 30_000 })
+
+			const name = `Bank login ${owner.uid}`
+			const sourceId = await storeLogin(olga.page, { name, totp: URI, passkeys: JSON.stringify([BANK]) })
+			await gotoVaultRoute(olga.page, `secrets/${sourceId}`)
+			await expect(olga.page.locator('.secret-detail__card')).toBeVisible({ timeout: 30_000 })
+
+			// Share it use-only, the seed and passkey encrypted for Bob in the browser.
+			const certificate = await api(olga.page, 'GET', `/shares/recipient-certificate?userId=${encodeURIComponent(recipient.uid)}`)
+			expect(certificate.status).toBe(200)
+			const item = await withStore<{ status: string; recipientSecretId: string }>(
+				olga.page,
+				'share',
+				`async (store, data) => {
+					const secrets = document.querySelector('#keepiq-app').__vue_app__.config.globalProperties.$pinia._s.get('secret')
+					const plain = await secrets.fetchSecret(data.sourceId)
+					const blob = await store.encryptForRecipient(
+						{ key: plain.key ?? '', login: plain.login ?? '', totp: plain.totp ?? '', passkeys: plain.passkeys ?? '' },
+						data.certificate,
+					)
+					const { items } = await store.registerBatch([{
+						sourceSecretId: data.sourceId,
+						targetUserId: data.targetUserId,
+						encryptedKey: blob.key ?? '',
+						encryptedLogin: blob.login ?? null,
+						encryptedAdditionalFields: null,
+						encryptedTotp: blob.totp ?? null,
+						encryptedPasskeys: blob.passkeys ?? null,
+						useOnly: true,
+					}], { masterPassword: data.masterPassword })
+					return items[0]
+				}`,
+				{ sourceId, certificate: certificate.body.certificate, targetUserId: recipient.uid, masterPassword: owner.masterPassword },
+			)
+			expect(item.status).toBe('created')
+
+			// Bob opens his copy from the list at /secrets.
+			await gotoVaultRoute(bob.page, 'secrets')
+			await expect(bob.page.locator('.secret-list-view')).toBeVisible({ timeout: 30_000 })
+			await expect(bob.page.getByText(name).first()).toBeVisible({ timeout: 30_000 })
+			await gotoVaultRoute(bob.page, `secrets/${item.recipientSecretId}`)
+			await expect(bob.page.getByTestId('secret-detail-use-only')).toBeVisible({ timeout: 30_000 })
+
+			const totp = bob.page.getByTestId('secret-detail-login-totp')
+			const code = totp.getByTestId('totp-code')
+			await expect(code).toHaveText(/^\s*\d{3}\s?\d{3}\s*$/, { timeout: 30_000 })
+			await bob.page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+			await bob.page.evaluate(() => navigator.clipboard.writeText(''))
+			await totp.getByRole('button', { name: 'Copy one-time code' }).evaluate((el: HTMLElement) => el.click())
+			await expect.poll(() => bob.page.evaluate(() => navigator.clipboard.readText()), { timeout: 15_000 }).toMatch(/^\d{6}$/)
+
+			const passkeys = bob.page.getByTestId('secret-detail-login-passkeys')
+			await expect(passkeys.getByTestId('passkey-list-item')).toHaveCount(1)
+			await expect(passkeys.getByTestId('passkey-site')).toContainText('bank.example')
+			await expect(passkeys.getByTestId('passkey-account')).toContainText('alice@example.org')
+			await expect(passkeys.getByTestId('passkey-created')).toContainText('2026')
+			await expect(passkeys.getByTestId('passkey-list-delete')).toHaveCount(0)
+			await expect(passkeys.getByTestId('passkey-private-key')).toHaveCount(0)
+			await expect(bob.page.locator('body')).not.toContainText(SEED)
+			await expect(bob.page.locator('body')).not.toContainText('otpauth')
+			await expect(bob.page.locator('body')).not.toContainText('PRIVATE-KEY-')
+		} finally {
+			await deleteUsers(admin, [owner, recipient])
+		}
 	})
 })
