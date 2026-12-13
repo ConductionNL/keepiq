@@ -13,7 +13,8 @@ Ruben decided the open questions on 12 Dec 2026 (design.md, Decisions).
 - [ ] 1.2 Add `ClientDirectory` that dispatches the events, catches listener failures, logs a warning per failure and returns empty lists (REQ-COS-005). Verify: `ClientDirectoryTest` (no listener, throwing listener, malformed row, good answer).
 - [ ] 1.3 Add `ClientDirectory::assertAdministrator(clientId, subjectRef)` used by every portal endpoint (REQ-COS-004). Verify: `ClientDirectoryTest` (role removed, unknown subject, other client).
 - [ ] 1.4 Add the admin setting `handover_staff_groups` to `AdminSettingsService` and the admin settings page, guarded by the People and offboarding area (REQ-COS-006). Verify: `AdminSettingsServiceTest`.
-- [ ] 1.5 Add `HandoverPermission::canHandOver(uid, secretId)` reusing `LinkShareService`'s who-may-share rule plus the group check (REQ-COS-006). Verify: `HandoverPermissionTest`.
+- [x] 1.5 Add `HandoverPermission::canHandOver(uid, secretId)` reusing `LinkShareService`'s who-may-share rule plus the group check (REQ-COS-006). Verify: `HandoverPermissionTest`.
+  Built: `lib/Service/Handover/HandoverPermission.php` (group check first, then `ShareAuthorizationService::assertMayReshare`, every refusal the same false); it reads the JSON list in app config `handover_staff_groups`, so an unset or malformed value means nobody. The writer and the admin page for that key are 1.4.
 
 ## 2. Other apps (their own lanes)
 
