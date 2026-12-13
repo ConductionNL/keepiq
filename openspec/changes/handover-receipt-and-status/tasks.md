@@ -4,7 +4,7 @@ Starts after `portal-handover` tasks 1 to 3 are built.
 
 ## 1. keepiq
 
-- [ ] 1.1 `HandoverStatus` transition table used by every write (REQ-HST-001). Verify: `HandoverStatusTest` covering every allowed and one refused transition per state.
+- [x] 1.1 `HandoverStatus` transition table used by every write (REQ-HST-001). Verify: `HandoverStatusTest` covering every allowed and one refused transition per state.
 - [ ] 1.2 `HandoverService::confirm` and the portal `confirm` endpoint: revealer only, statement required, closes a linked rotation request (REQ-HST-002). Verify: `HandoverServiceTest`, `PortalHandoverControllerTest`.
 - [ ] 1.3 Staff notifications for shown and confirmed through `INotificationManager` with a `Notifier` (REQ-HST-003). Verify: `HandoverNotifierTest`.
 - [ ] 1.4 `HandoverReminderJob` for the two reminders, each once (REQ-HST-004). Verify: `HandoverReminderJobTest`.
