@@ -62,7 +62,7 @@ class HandoverAuditReconcileJob extends TimedJob {
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 86400);
-		$this->setTimeSensitivity(IJob::TIME_INSENSITIVE);
+		$this->setTimeSensitivity(sensitivity: IJob::TIME_INSENSITIVE);
 	}//end __construct()
 
 	/**

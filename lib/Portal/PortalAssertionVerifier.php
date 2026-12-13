@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  * the future and a lifetime of at most 60 seconds. Self-contained: no
  * portaliq import.
  *
- * verify() returns the claims only when every check passes and null
+ * The method verify() returns the claims only when every check passes and null
  * otherwise; it never throws and never tells the caller which check failed.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-portal-endpoints-accept-only-a-verified-portal-assertion-req-pho-005

@@ -46,7 +46,18 @@ final class HandoverDraft {
 	public const MAX_ITEMS = 20;
 	public const MAX_NOTE = 2000;
 
+	/**
+	 * The client organisation id (the pipelinq client uuid).
+	 *
+	 * @var string
+	 */
 	public readonly string $clientOrganisationId;
+
+	/**
+	 * The environment reference stackiq answered.
+	 *
+	 * @var string
+	 */
 	public readonly string $environmentRef;
 
 	/**
@@ -63,11 +74,46 @@ final class HandoverDraft {
 	 */
 	public readonly array $items;
 
+	/**
+	 * Hours until the items expire: 24, 168 or 720.
+	 *
+	 * @var integer
+	 */
 	public readonly int $expiryHours;
+
+	/**
+	 * Whether the recipient confirms receipt.
+	 *
+	 * @var boolean
+	 */
 	public readonly bool $confirmationRequired;
+
+	/**
+	 * Whether the client may request rotation.
+	 *
+	 * @var boolean
+	 */
 	public readonly bool $rotationAllowed;
+
+	/**
+	 * The note for the client; never a secret.
+	 *
+	 * @var string
+	 */
 	public readonly string $note;
+
+	/**
+	 * The item this handover replaces, if any.
+	 *
+	 * @var string|null
+	 */
 	public readonly ?string $resendOf;
+
+	/**
+	 * The rotation request this handover follows up, if any.
+	 *
+	 * @var string|null
+	 */
 	public readonly ?string $rotationRequestId;
 
 	/**

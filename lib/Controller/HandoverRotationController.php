@@ -61,10 +61,12 @@ class HandoverRotationController extends Controller {
 	 * The open rotation requests.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		return $this->guarded(fn (): array => ['results' => $this->approval->listOpen()]);
+		return $this->guarded(action: fn (): array => ['results' => $this->approval->listOpen()]);
 	}//end index()
 
 	/**
@@ -73,10 +75,12 @@ class HandoverRotationController extends Controller {
 	 * @param string $requestId The request id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
 	public function show(string $requestId): JSONResponse {
-		return $this->guarded(fn (): array => $this->approval->detail(requestId: $requestId));
+		return $this->guarded(action: fn (): array => $this->approval->detail(requestId: $requestId));
 	}//end show()
 
 	/**
@@ -85,11 +89,13 @@ class HandoverRotationController extends Controller {
 	 * @param string $requestId The request id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
 	public function vault(string $requestId): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($requestId): array {
+			action: function (IUser $staff) use ($requestId): array {
 				$this->approval->markVault(requestId: $requestId, uid: $staff->getUID());
 				return $this->approval->detail(requestId: $requestId);
 			}
@@ -102,11 +108,13 @@ class HandoverRotationController extends Controller {
 	 * @param string $requestId The request id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
 	public function target(string $requestId): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($requestId): array {
+			action: function (IUser $staff) use ($requestId): array {
 				$this->approval->markTarget(requestId: $requestId, uid: $staff->getUID());
 				return $this->approval->detail(requestId: $requestId);
 			}
@@ -119,11 +127,13 @@ class HandoverRotationController extends Controller {
 	 * @param string $requestId The request id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
 	public function skip(string $requestId): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($requestId): array {
+			action: function (IUser $staff) use ($requestId): array {
 				$this->approval->skipSteps(requestId: $requestId, uid: $staff->getUID());
 				return $this->approval->detail(requestId: $requestId);
 			}
@@ -143,7 +153,7 @@ class HandoverRotationController extends Controller {
 	#[NoAdminRequired]
 	public function decline(string $requestId, string $reason=''): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($requestId, $reason): array {
+			action: function (IUser $staff) use ($requestId, $reason): array {
 				$this->approval->decline(requestId: $requestId, uid: $staff->getUID(), name: $staff->getDisplayName(), reason: $reason);
 				return $this->approval->detail(requestId: $requestId);
 			}

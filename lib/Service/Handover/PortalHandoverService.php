@@ -122,7 +122,12 @@ class PortalHandoverService {
 		$this->notices->staff(
 			uid: $handover->getCreatedBy(),
 			subject: 'handover_shown',
-			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName(), 'contact' => $subject->name, 'at' => $now->format(DATE_ATOM)],
+			params: [
+				'label' => $item->getLabel(),
+				'client' => $handover->getClientOrganisationName(),
+				'contact' => $subject->name,
+				'at' => $now->format(DATE_ATOM)
+			],
 			objectId: $item->getId()
 		);
 
@@ -160,24 +165,45 @@ class PortalHandoverService {
 		$changed = $this->items->updateWhereStatus(
 			id: $item->getId(),
 			from: [HandoverStatus::SHOWN],
-			set: ['status' => HandoverStatus::CONFIRMED, 'confirmed_by' => $subject->subjectRef, 'confirmed_by_name' => $subject->name, 'confirmed_at' => $now]
+			set: [
+				'status' => HandoverStatus::CONFIRMED,
+				'confirmed_by' => $subject->subjectRef,
+				'confirmed_by_name' => $subject->name,
+				'confirmed_at' => $now
+			]
 		);
 		if ($changed !== 1) {
 			throw new HandoverException(message: 'Not found', check: 'race');
 		}
 
 		$actor = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
-		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED, item: $item, handover: $handover, actor: $actor, extra: ['statement' => true]);
+		$this->audit->item(
+			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
+			item: $item,
+			handover: $handover,
+			actor: $actor,
+			extra: ['statement' => true]
+		);
 		$this->notices->staff(
 			uid: $handover->getCreatedBy(),
 			subject: 'handover_confirmed',
-			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName(), 'contact' => $subject->name, 'at' => $now->format(DATE_ATOM)],
+			params: [
+				'label' => $item->getLabel(),
+				'client' => $handover->getClientOrganisationName(),
+				'contact' => $subject->name,
+				'at' => $now->format(DATE_ATOM)
+			],
 			objectId: $item->getId()
 		);
 		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
 		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
 
-		return ['itemId' => $item->getId(), 'status' => HandoverStatus::CONFIRMED, 'confirmedByName' => $subject->name, 'confirmedAt' => $now->format(DATE_ATOM)];
+		return [
+			'itemId' => $item->getId(),
+			'status' => HandoverStatus::CONFIRMED,
+			'confirmedByName' => $subject->name,
+			'confirmedAt' => $now->format(DATE_ATOM)
+		];
 	}//end confirm()
 
 	/**

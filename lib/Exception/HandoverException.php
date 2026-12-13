@@ -78,6 +78,8 @@ class HandoverException extends RuntimeException {
 	 * verified; never the assertion itself. Used only to audit the refusal.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-events-are-captured
 	 */
 	public function getContext(): array {
 		return $this->context;

@@ -165,8 +165,20 @@ class RotationRequestService {
 		}
 
 		$system = ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''];
-		$this->audit->item(eventType: AuditEventTypes::ROTATION_REQUEST_CLOSED, item: $item, handover: $handover, actor: $system, extra: $this->requestMeta(request: $request));
-		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REPLACED, item: $item, handover: $handover, actor: $system, extra: ['reference' => $request->getReference()]);
+		$this->audit->item(
+			eventType: AuditEventTypes::ROTATION_REQUEST_CLOSED,
+			item: $item,
+			handover: $handover,
+			actor: $system,
+			extra: $this->requestMeta(request: $request)
+		);
+		$this->audit->item(
+			eventType: AuditEventTypes::HANDOVER_ITEM_REPLACED,
+			item: $item,
+			handover: $handover,
+			actor: $system,
+			extra: ['reference' => $request->getReference()]
+		);
 		$this->alerts->progress(request: $request, handover: $handover, kind: PortalHandoverNoticeEvent::KIND_ROTATION_PROGRESS);
 
 		return $request;

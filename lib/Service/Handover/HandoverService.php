@@ -128,9 +128,24 @@ class HandoverService {
 		$this->expiry->expireDue(now: $now);
 		[$item, $handover] = $this->scope->load(itemId: $itemId);
 		$reason  = mb_substr(trim($reason), 0, 500);
-		$changed = $this->writerUpdate(item: $item, set: ['status' => HandoverStatus::REVOKED, 'ciphertext' => null, 'wrapped_key' => null, 'nonce' => null, 'revoked_by' => $staff->getUID(), 'revoked_at' => $now, 'revoke_reason' => $reason]);
+		$changed = $this->writerUpdate(
+			item: $item,
+			set: [
+				'status' => HandoverStatus::REVOKED,
+				'ciphertext' => null,
+				'wrapped_key' => null,
+				'nonce' => null,
+				'revoked_by' => $staff->getUID(),
+				'revoked_at' => $now,
+				'revoke_reason' => $reason
+			]
+		);
 		if ($changed === false) {
-			throw new HandoverException(message: 'Revoking is possible until the item is shown. Only rotation helps now.', status: 409, check: 'revoke');
+			throw new HandoverException(
+				message: 'Revoking is possible until the item is shown. Only rotation helps now.',
+				status: 409,
+				check: 'revoke'
+			);
 		}
 
 		$item->setStatus(HandoverStatus::REVOKED);

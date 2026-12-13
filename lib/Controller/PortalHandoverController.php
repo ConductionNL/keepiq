@@ -142,7 +142,11 @@ class PortalHandoverController extends Controller {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_CONFIRM,
 			itemId: $itemId,
-			run: fn (PortalSubject $subject): array => $this->service->confirm(subject: $subject, itemId: $itemId, statement: ($statement === true || $statement === 'true'))
+			run: fn (PortalSubject $subject): array => $this->service->confirm(
+				subject: $subject,
+				itemId: $itemId,
+				statement: ($statement === true || $statement === 'true')
+			)
 		);
 	}//end confirm()
 

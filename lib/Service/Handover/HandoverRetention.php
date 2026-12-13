@@ -88,6 +88,8 @@ class HandoverRetention {
 	 * The retention window in days: audit_retention_days, at least 30.
 	 *
 	 * @return integer
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handover-data-is-kept-no-longer-than-stated-req-hhd-007
 	 */
 	public function days(): int {
 		$days = $this->appConfig->getValueInt(AppIdentity::APP_ID, 'audit_retention_days', self::DEFAULT_DAYS);
@@ -101,6 +103,8 @@ class HandoverRetention {
 	 * @param DateTime $now The current time
 	 *
 	 * @return integer The number of handovers purged
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handover-data-is-kept-no-longer-than-stated-req-hhd-007
 	 */
 	public function purge(DateTime $now): int {
 		$this->expiry->expireDue(now: $now);
@@ -138,6 +142,8 @@ class HandoverRetention {
 	 * @param string $subjectRef The portal subject reference
 	 *
 	 * @return integer The number of rows changed
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handover-data-is-kept-no-longer-than-stated-req-hhd-007
 	 */
 	public function anonymise(string $subjectRef): int {
 		if ($subjectRef === '') {

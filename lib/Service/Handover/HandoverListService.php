@@ -76,6 +76,7 @@ class HandoverListService {
 	 * @param HandoverItemMapper    $items     The item mapper
 	 * @param RotationRequestMapper $requests  The rotation request mapper
 	 * @param HandoverExpiry        $expiry    Ends expired items at access
+	 * @param HandoverLog           $log       The item log, as the client reads it
 	 *
 	 * @spec exclude Constructor wiring only.
 	 */
@@ -164,14 +165,41 @@ class HandoverListService {
 	 */
 	public function csv(): string {
 		$out = fopen('php://temp', 'r+');
-		fputcsv($out, ['item', 'type', 'client', 'environment', 'recipients', 'sent_at', 'sent_by', 'status', 'shown_by', 'shown_at', 'confirmed_by', 'confirmed_at', 'expires_at'], ',', '"', '\\');
+		fputcsv(
+			$out,
+			[
+				'item',
+				'type',
+				'client',
+				'environment',
+				'recipients',
+				'sent_at',
+				'sent_by',
+				'status',
+				'shown_by',
+				'shown_at',
+				'confirmed_by',
+				'confirmed_at',
+				'expires_at'
+			],
+			',',
+			'"',
+			'\\'
+		);
 		foreach ($this->rows(now: new DateTime()) as $row) {
 			fputcsv(
 				$out,
 				[
-					$this->safe(value: $row['label']), $row['type'], $this->safe(value: $row['clientOrganisationName']), $this->safe(value: $row['environmentLabel']),
+					$this->safe(value: $row['label']),
+					$row['type'],
+					$this->safe(value: $row['clientOrganisationName']),
+					$this->safe(value: $row['environmentLabel']),
 					$this->safe(value: implode(', ', $row['recipients'])), $row['sentAt'], $this->safe(value: $row['sentByName']), $row['status'],
-					$this->safe(value: (string)$row['revealedByName']), $row['revealedAt'], $this->safe(value: (string)$row['confirmedByName']), $row['confirmedAt'], $row['expiresAt'],
+					$this->safe(value: (string)$row['revealedByName']),
+					$row['revealedAt'],
+					$this->safe(value: (string)$row['confirmedByName']),
+					$row['confirmedAt'],
+					$row['expiresAt'],
 				],
 				',',
 				'"',

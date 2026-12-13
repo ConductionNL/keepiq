@@ -71,6 +71,8 @@ class HandoverReminders {
 	 * @param DateTime $now The current time
 	 *
 	 * @return integer The number of handovers reminded
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-unconfirmed-and-unseen-items-are-reminded-once-req-hst-004
 	 */
 	public function remindClients(DateTime $now): int {
 		$until   = (clone $now)->add(new DateInterval('PT' . self::CLIENT_LEAD_HOURS . 'H'));
@@ -109,6 +111,8 @@ class HandoverReminders {
 	 * @param DateTime $now The current time
 	 *
 	 * @return integer The number of items reminded
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-unconfirmed-and-unseen-items-are-reminded-once-req-hst-004
 	 */
 	public function remindStaff(DateTime $now): int {
 		$before   = (clone $now)->sub(new DateInterval('PT' . self::STAFF_AFTER_HOURS . 'H'));

@@ -121,7 +121,13 @@ class RotationApprovalService {
 		return $this->summary(request: $request, label: $item->getLabel(), handover: $handover) + [
 			'note' => $request->getNote(),
 			'notify' => $request->getNotifyList(),
-			'item' => ['id' => $item->getId(), 'type' => $item->getType(), 'status' => $item->getStatus(), 'statusBefore' => $item->getStatusBefore(), 'secretVersion' => $item->getSecretVersion()],
+			'item' => [
+				'id' => $item->getId(),
+				'type' => $item->getType(),
+				'status' => $item->getStatus(),
+				'statusBefore' => $item->getStatusBefore(),
+				'secretVersion' => $item->getSecretVersion()
+			],
 			'secret' => $secret,
 			'canSkipSteps' => $item->getStatusBefore() === HandoverStatus::EXPIRED,
 			'timeline' => $this->log->lines(item: $item, handover: $handover),
@@ -144,7 +150,11 @@ class RotationApprovalService {
 		$request = $this->running(requestId: $requestId);
 		if ($this->rotatedSince(request: $request) === false) {
 			$version = $this->versions->nextVersionNumber($request->getSecretId());
-			throw new HandoverException(message: 'The vault still holds version ' . $version . '. Write a new version first.', status: 409, check: 'vault_step');
+			throw new HandoverException(
+				message: 'The vault still holds version ' . $version . '. Write a new version first.',
+				status: 409,
+				check: 'vault_step'
+			);
 		}
 
 		$request->setStepVaultAt(new DateTime());

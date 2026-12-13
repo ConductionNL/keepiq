@@ -56,6 +56,8 @@ class PortalSubjectForgottenListener implements IEventListener {
 	 * @param Event $event The event
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handover-data-is-kept-no-longer-than-stated-req-hhd-007
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof PortalSubjectForgottenEvent) === false) {

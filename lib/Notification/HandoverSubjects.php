@@ -67,6 +67,8 @@ final class HandoverSubjects {
 	 * @param SubjectRendering $r The notification, its subject, parameters and translator
 	 *
 	 * @return bool True when this renderer recognised the subject
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-are-told-when-an-item-is-shown-and-when-it-is-confirmed-req-hst-003
 	 */
 	public function render(SubjectRendering $r): bool {
 		if (in_array($r->subject, self::SUBJECTS, true) === false) {
@@ -109,12 +111,18 @@ final class HandoverSubjects {
 			],
 			'rotation_incident' => [
 				$r->l->t('Suspected misuse reported'),
-				$r->l->t('%1$s of %2$s suspects misuse of "%3$s" (%4$s). Treat it as an incident.', [$contact, $client, $label, (string)($r->params['reference'] ?? '')]),
+				$r->l->t(
+					'%1$s of %2$s suspects misuse of "%3$s" (%4$s). Treat it as an incident.',
+					[$contact, $client, $label, (string)($r->params['reference'] ?? '')]
+				),
 				'handovers/rotation/' . $r->notification->getObjectId(),
 			],
 			'handover_audit_gap' => [
 				$r->l->t('Handover audit entries are missing'),
-				$r->l->t('%1$s handover item(s) changed without an audit entry: %2$s', [(string)($r->params['count'] ?? ''), (string)($r->params['itemIds'] ?? '')]),
+				$r->l->t(
+					'%1$s handover item(s) changed without an audit entry: %2$s',
+					[(string)($r->params['count'] ?? ''), (string)($r->params['itemIds'] ?? '')]
+				),
 				'handovers',
 			],
 		};

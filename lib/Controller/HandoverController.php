@@ -106,7 +106,7 @@ class HandoverController extends Controller {
 	#[NoAdminRequired]
 	public function organisations(): JSONResponse {
 		return $this->guarded(
-			fn (IUser $staff): JSONResponse => new JSONResponse(data: ['results' => $this->directory->organisations(staffUid: $staff->getUID())])
+			action: fn (IUser $staff): JSONResponse => new JSONResponse(data: ['results' => $this->directory->organisations(staffUid: $staff->getUID())])
 		);
 	}//end organisations()
 
@@ -122,7 +122,7 @@ class HandoverController extends Controller {
 	#[NoAdminRequired]
 	public function environments(string $clientId): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($clientId): JSONResponse {
+			action: function (IUser $staff) use ($clientId): JSONResponse {
 				$this->assertClient(staff: $staff, clientId: $clientId);
 				return new JSONResponse(data: ['results' => $this->directory->environments(clientOrganisationId: $clientId)]);
 			}
@@ -141,7 +141,7 @@ class HandoverController extends Controller {
 	#[NoAdminRequired]
 	public function contacts(string $clientId): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($clientId): JSONResponse {
+			action: function (IUser $staff) use ($clientId): JSONResponse {
 				$this->assertClient(staff: $staff, clientId: $clientId);
 				return new JSONResponse(data: ['results' => $this->directory->contacts(clientOrganisationId: $clientId)]);
 			}
@@ -159,7 +159,7 @@ class HandoverController extends Controller {
 	#[UserRateLimit(limit: 60, period: 3600)]
 	public function create(): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff): JSONResponse {
+			action: function (IUser $staff): JSONResponse {
 				$draft = new HandoverDraft(body: $this->request->getParams());
 				[
 					'handover' => $handover,
@@ -197,7 +197,7 @@ class HandoverController extends Controller {
 	#[NoAdminRequired]
 	public function index(string $tab='all', string $search='', string $client='', string $type='', int $page=1, int $limit=8): JSONResponse {
 		return $this->guarded(
-			fn (): JSONResponse => new JSONResponse(
+			action: fn (): JSONResponse => new JSONResponse(
 				data: $this->list->page(query: ['tab' => $tab, 'search' => $search, 'client' => $client, 'type' => $type, 'page' => $page, 'limit' => $limit])
 			)
 		);
@@ -214,7 +214,7 @@ class HandoverController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(string $itemId): JSONResponse {
-		return $this->guarded(fn (): JSONResponse => new JSONResponse(data: $this->list->detail(itemId: $itemId)));
+		return $this->guarded(action: fn (): JSONResponse => new JSONResponse(data: $this->list->detail(itemId: $itemId)));
 	}//end show()
 
 	/**
@@ -248,7 +248,7 @@ class HandoverController extends Controller {
 	#[NoAdminRequired]
 	public function revoke(string $itemId, string $reason=''): JSONResponse {
 		return $this->guarded(
-			function (IUser $staff) use ($itemId, $reason): JSONResponse {
+			action: function (IUser $staff) use ($itemId, $reason): JSONResponse {
 				$item = $this->service->revoke(itemId: $itemId, reason: $reason, staff: $staff);
 				return new JSONResponse(data: ['status' => $item->getStatus(), 'revokeReason' => $item->getRevokeReason()]);
 			}
@@ -267,7 +267,7 @@ class HandoverController extends Controller {
 	#[NoAdminRequired]
 	public function remind(string $itemId): JSONResponse {
 		return $this->guarded(
-			fn (IUser $staff): JSONResponse => new JSONResponse(data: $this->service->remind(itemId: $itemId, staff: $staff))
+			action: fn (IUser $staff): JSONResponse => new JSONResponse(data: $this->service->remind(itemId: $itemId, staff: $staff))
 		);
 	}//end remind()
 

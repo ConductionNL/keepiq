@@ -67,6 +67,8 @@ class HandoverGateController extends Controller {
 	 * The gate: switch, staff groups, trust floor, items with evidence, acceptance.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function show(): JSONResponse {
@@ -86,8 +88,8 @@ class HandoverGateController extends Controller {
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function update(array $staffGroups=[], string $minTrust='substantial'): JSONResponse {
 		return $this->run(
-			fn () => $this->settings->update(groups: $staffGroups, minTrust: $minTrust),
-			['change' => 'settings']
+			change: fn () => $this->settings->update(groups: $staffGroups, minTrust: $minTrust),
+			metadata: ['change' => 'settings']
 		);
 	}//end update()
 
@@ -99,12 +101,14 @@ class HandoverGateController extends Controller {
 	 * @param string $note A short note
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function evidence(string $item='', string $link='', string $note=''): JSONResponse {
 		return $this->run(
-			fn () => $this->settings->recordEvidence(item: $item, link: $link, note: $note, uid: $this->uid()),
-			['change' => 'evidence', 'gateItem' => $item]
+			change: fn () => $this->settings->recordEvidence(item: $item, link: $link, note: $note, uid: $this->uid()),
+			metadata: ['change' => 'evidence', 'gateItem' => $item]
 		);
 	}//end evidence()
 
@@ -114,12 +118,14 @@ class HandoverGateController extends Controller {
 	 * @param string $item The gate item
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function clearEvidence(string $item): JSONResponse {
 		return $this->run(
-			fn () => $this->settings->clearEvidence(item: $item),
-			['change' => 'evidence_cleared', 'gateItem' => $item]
+			change: fn () => $this->settings->clearEvidence(item: $item),
+			metadata: ['change' => 'evidence_cleared', 'gateItem' => $item]
 		);
 	}//end clearEvidence()
 
@@ -130,12 +136,14 @@ class HandoverGateController extends Controller {
 	 * @param string $statement  The statement, including accepted findings
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function acceptance(string $acceptedBy='', string $statement=''): JSONResponse {
 		return $this->run(
-			fn () => $this->settings->recordAcceptance(acceptedBy: $acceptedBy, statement: $statement, uid: $this->uid()),
-			['change' => 'acceptance']
+			change: fn () => $this->settings->recordAcceptance(acceptedBy: $acceptedBy, statement: $statement, uid: $this->uid()),
+			metadata: ['change' => 'acceptance']
 		);
 	}//end acceptance()
 
@@ -143,20 +151,24 @@ class HandoverGateController extends Controller {
 	 * Turn client handovers on; refused while the gate is open.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function enable(): JSONResponse {
-		return $this->run(fn () => $this->settings->enable(), ['change' => 'enabled']);
+		return $this->run(change: fn () => $this->settings->enable(), metadata: ['change' => 'enabled']);
 	}//end enable()
 
 	/**
 	 * Turn client handovers off; always possible, stops reveals at once.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function disable(): JSONResponse {
-		return $this->run(fn () => $this->settings->disable(), ['change' => 'disabled']);
+		return $this->run(change: fn () => $this->settings->disable(), metadata: ['change' => 'disabled']);
 	}//end disable()
 
 	/**

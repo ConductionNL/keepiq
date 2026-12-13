@@ -67,6 +67,8 @@ class HandoverReconciler {
 	 *
 	 * @return array<string, array<int, string>> Item id (or handover id for a
 	 *                                           missing create) => missing event types
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-the-audit-is-checked-against-the-handover-states-every-night-req-hhd-006
 	 */
 	public function missing(DateTime $now): array {
 		$since     = (clone $now)->sub(new DateInterval('P' . self::WINDOW_DAYS . 'D'));
@@ -104,6 +106,8 @@ class HandoverReconciler {
 	 * @param HandoverItem $item The item
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-the-audit-is-checked-against-the-handover-states-every-night-req-hhd-006
 	 */
 	public function expected(HandoverItem $item): array {
 		$expected = [];

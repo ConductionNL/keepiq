@@ -87,7 +87,12 @@ class PortalHandoverList {
 		$rows     = [];
 		foreach ($items as $item) {
 			$summary[$item->getStatus()]++;
-			$rows[] = $this->row(item: $item, handover: $byId[$item->getHandoverId()], subject: $subject, request: ($requests[$item->getId()] ?? null));
+			$rows[] = $this->row(
+				item: $item,
+				handover: $byId[$item->getHandoverId()],
+				subject: $subject,
+				request: ($requests[$item->getId()] ?? null)
+			);
 		}
 
 		return ['summary' => $summary, 'results' => $rows];
@@ -160,7 +165,9 @@ class PortalHandoverList {
 			'confirmationRequired' => $handover->getConfirmationRequired(),
 			'rotationAllowed' => $handover->getRotationAllowed(),
 			'canReveal' => $status === HandoverStatus::SENT,
-			'canConfirm' => $status === HandoverStatus::SHOWN && $item->getRevealedBy() === $subject->subjectRef && $handover->getConfirmationRequired() === true,
+			'canConfirm' => ($status === HandoverStatus::SHOWN
+				&& $item->getRevealedBy() === $subject->subjectRef
+				&& $handover->getConfirmationRequired() === true),
 			'canRequestRotation' => $this->canRequest(status: $status, handover: $handover),
 			'rotationRequest' => $this->requestRow(request: $request),
 		];
