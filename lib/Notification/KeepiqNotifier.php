@@ -121,6 +121,7 @@ class KeepiqNotifier implements INotifier {
 			fn (): bool => $this->renderDeviceApprovalSubject(r: $rendering),
 			fn (): bool => $this->renderRecoverySubject(r: $rendering),
 			fn (): bool => $this->renderAccessEndSubject(r: $rendering),
+			fn (): bool => (new HandoverSubjects(url: $this->url))->render(r: $rendering),
 		];
 		foreach ($renderers as $render) {
 			if ($render() === true) {

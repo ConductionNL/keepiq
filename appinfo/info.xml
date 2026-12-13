@@ -137,6 +137,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <job>OCA\Keepiq\BackgroundJob\ScanCertificateExpiryJob</job>
         <job>OCA\Keepiq\BackgroundJob\ScheduledVaultBackupJob</job>
         <job>OCA\Keepiq\BackgroundJob\ShareQuarantineScanJob</job>
+        <job>OCA\Keepiq\BackgroundJob\ExpireHandoversJob</job>
+        <job>OCA\Keepiq\BackgroundJob\HandoverAuditReconcileJob</job>
+        <job>OCA\Keepiq\BackgroundJob\HandoverRetentionJob</job>
     </background-jobs>
 
     <!--
