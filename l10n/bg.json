@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} от {threshold} одобрение",
             "{approvals} от {threshold} одобрения"
-        ]
+        ],
+        "Handover to clients": "Предаване на клиенти",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Членовете на тези групи могат да предадат тайна на клиент чрез портала, ако могат и да я споделят с връзка. Никой не може, докато не изберете група.",
+        "Handover staff groups": "Групи за предаване",
+        "Choose groups": "Изберете групи",
+        "The handover groups could not be loaded.": "Групите за предаване не можаха да бъдат заредени.",
+        "The handover groups could not be saved.": "Групите за предаване не можаха да бъдат запазени."
     },
     "plurals": null
 }

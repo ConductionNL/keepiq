@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas.","Neteisingas slaptažodis — liko {count} bandymų, kol pranešimas bus sunaikintas."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekundė iki kodo atnaujinimo","{seconds} sekundės iki kodo atnaujinimo","{seconds} sekundžių iki kodo atnaujinimo"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Baigia galioti po {days} dienos","Baigia galioti po {days} dienų","Baigia galioti po {days} dienų"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} iš {threshold} patvirtinimo","{approvals} iš {threshold} patvirtinimų","{approvals} iš {threshold} patvirtinimų"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} iš {threshold} patvirtinimo","{approvals} iš {threshold} patvirtinimų","{approvals} iš {threshold} patvirtinimų"],
+        "Handover to clients": "Perdavimas klientams",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Šių grupių nariai gali perduoti paslaptį klientui per portalą, jei jie taip pat gali ja bendrinti nuoroda. Niekas negali to daryti, kol nepasirinksite grupės.",
+        "Handover staff groups": "Perdavimo grupės",
+        "Choose groups": "Pasirinkite grupes",
+        "The handover groups could not be loaded.": "Nepavyko įkelti perdavimo grupių.",
+        "The handover groups could not be saved.": "Nepavyko išsaugoti perdavimo grupių."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

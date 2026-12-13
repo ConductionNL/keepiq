@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Falsches Passwort — {count} Versuch übrig, bevor die Nachricht vernichtet wird.","Falsches Passwort — {count} Versuche übrig, bevor die Nachricht vernichtet wird."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} Sekunde, bis der Code erneuert wird","{seconds} Sekunden, bis der Code erneuert wird"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Läuft nach {days} Tag ab","Läuft nach {days} Tagen ab"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} von {threshold} Freigabe","{approvals} von {threshold} Freigaben"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} von {threshold} Freigabe","{approvals} von {threshold} Freigaben"],
+        "Handover to clients": "Übergabe an Kunden",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Mitglieder dieser Gruppen dürfen ein Geheimnis über das Portal an einen Kunden übergeben, wenn sie es auch per Link teilen dürfen. Niemand darf das, bis Sie eine Gruppe wählen.",
+        "Handover staff groups": "Gruppen für die Übergabe",
+        "Choose groups": "Gruppen wählen",
+        "The handover groups could not be loaded.": "Die Gruppen für die Übergabe konnten nicht geladen werden.",
+        "The handover groups could not be saved.": "Die Gruppen für die Übergabe konnten nicht gespeichert werden."
     },
     "nplurals=2; plural=(n != 1);"
 )

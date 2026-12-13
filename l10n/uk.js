@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.","Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено.","Неправильний пароль — залишилося спроб: {count}, після чого повідомлення буде знищено."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до оновлення коду","{seconds} секунди до оновлення коду","{seconds} секунд до оновлення коду"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Спливає через {days} день","Спливає через {days} дні","Спливає через {days} днів"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} з {threshold} підтвердження","{approvals} з {threshold} підтверджень","{approvals} з {threshold} підтверджень"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} з {threshold} підтвердження","{approvals} з {threshold} підтверджень","{approvals} з {threshold} підтверджень"],
+        "Handover to clients": "Передавання клієнтам",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Учасники цих груп можуть передати секрет клієнтові через портал, якщо вони також можуть поділитися ним за посиланням. Ніхто не може цього зробити, доки ви не виберете групу.",
+        "Handover staff groups": "Групи для передавання",
+        "Choose groups": "Виберіть групи",
+        "The handover groups could not be loaded.": "Не вдалося завантажити групи для передавання.",
+        "The handover groups could not be saved.": "Не вдалося зберегти групи для передавання."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

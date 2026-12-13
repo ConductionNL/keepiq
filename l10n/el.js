@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα.","Λανθασμένος κωδικός — απομένουν {count} προσπάθειες πριν καταστραφεί το μήνυμα."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} δευτερόλεπτο έως την ανανέωση του κωδικού","{seconds} δευτερόλεπτα έως την ανανέωση του κωδικού"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Λήγει μετά από {days} ημέρα","Λήγει μετά από {days} ημέρες"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} από {threshold} έγκριση","{approvals} από {threshold} εγκρίσεις"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} από {threshold} έγκριση","{approvals} από {threshold} εγκρίσεις"],
+        "Handover to clients": "Παράδοση σε πελάτες",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Τα μέλη αυτών των ομάδων μπορούν να παραδώσουν ένα μυστικό σε πελάτη μέσω της πύλης, αν μπορούν επίσης να το μοιραστούν με σύνδεσμο. Κανείς δεν μπορεί μέχρι να επιλέξετε ομάδα.",
+        "Handover staff groups": "Ομάδες παράδοσης",
+        "Choose groups": "Επιλέξτε ομάδες",
+        "The handover groups could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των ομάδων παράδοσης.",
+        "The handover groups could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των ομάδων παράδοσης."
     },
     "nplurals=2; plural=(n != 1);"
 )

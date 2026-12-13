@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} av {threshold} godkännande",
             "{approvals} av {threshold} godkännanden"
-        ]
+        ],
+        "Handover to clients": "Överlämning till kunder",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Medlemmar i dessa grupper får lämna över en hemlighet till en kund via portalen, när de också får dela den via länk. Ingen får göra det förrän du väljer en grupp.",
+        "Handover staff groups": "Grupper för överlämning",
+        "Choose groups": "Välj grupper",
+        "The handover groups could not be loaded.": "Grupperna för överlämning kunde inte läsas in.",
+        "The handover groups could not be saved.": "Grupperna för överlämning kunde inte sparas."
     },
     "plurals": null
 }

@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} / {threshold} kinnitust",
             "{approvals} / {threshold} kinnitust"
-        ]
+        ],
+        "Handover to clients": "Üleandmine klientidele",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Nende gruppide liikmed võivad portaali kaudu kliendile saladuse üle anda, kui nad võivad seda ka lingiga jagada. Keegi ei saa seda teha enne, kui valite grupi.",
+        "Handover staff groups": "Üleandmise grupid",
+        "Choose groups": "Valige grupid",
+        "The handover groups could not be loaded.": "Üleandmise gruppe ei õnnestunud laadida.",
+        "The handover groups could not be saved.": "Üleandmise gruppe ei õnnestunud salvestada."
     },
     "plurals": null
 }

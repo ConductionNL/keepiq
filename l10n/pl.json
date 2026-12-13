@@ -2185,7 +2185,13 @@
             "{approvals} z {threshold} zatwierdzenia",
             "{approvals} z {threshold} zatwierdzeń",
             "{approvals} z {threshold} zatwierdzeń"
-        ]
+        ],
+        "Handover to clients": "Przekazanie klientom",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Członkowie tych grup mogą przekazać sekret klientowi przez portal, jeśli mogą go też udostępnić przez link. Nikt nie może tego zrobić, dopóki nie wybierzesz grupy.",
+        "Handover staff groups": "Grupy przekazania",
+        "Choose groups": "Wybierz grupy",
+        "The handover groups could not be loaded.": "Nie udało się wczytać grup przekazania.",
+        "The handover groups could not be saved.": "Nie udało się zapisać grup przekazania."
     },
     "plurals": null
 }

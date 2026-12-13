@@ -2143,7 +2143,13 @@
             "{approvals} of {threshold} approvals"
         ],
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover to clients": "Handover to clients",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.",
+        "Handover staff groups": "Handover staff groups",
+        "Choose groups": "Choose groups",
+        "The handover groups could not be loaded.": "The handover groups could not be loaded.",
+        "The handover groups could not be saved.": "The handover groups could not be saved."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt.","Hibás jelszó — {count} kísérlet maradt az üzenet megsemmisítése előtt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} másodperc a kód frissüléséig","{seconds} másodperc a kód frissüléséig"],
         "_Expires after {days} day_::_Expires after {days} days_": ["{days} nap után lejár","{days} nap után lejár"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} jóváhagyás","{approvals} / {threshold} jóváhagyás"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} / {threshold} jóváhagyás","{approvals} / {threshold} jóváhagyás"],
+        "Handover to clients": "Átadás ügyfeleknek",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Ezeknek a csoportoknak a tagjai a portálon keresztül átadhatnak egy titkot egy ügyfélnek, ha hivatkozással is megoszthatják. Senki sem teheti meg, amíg nem választ csoportot.",
+        "Handover staff groups": "Átadási csoportok",
+        "Choose groups": "Csoportok kiválasztása",
+        "The handover groups could not be loaded.": "Az átadási csoportokat nem sikerült betölteni.",
+        "The handover groups could not be saved.": "Az átadási csoportokat nem sikerült menteni."
     },
     "nplurals=2; plural=(n != 1);"
 )

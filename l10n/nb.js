@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Feil passord — {count} forsøk igjen før meldingen ødelegges.","Feil passord — {count} forsøk igjen før meldingen ødelegges."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund til koden fornyes","{seconds} sekunder til koden fornyes"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Utløper etter {days} dag","Utløper etter {days} dager"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkjenning","{approvals} av {threshold} godkjenninger"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkjenning","{approvals} av {threshold} godkjenninger"],
+        "Handover to clients": "Overlevering til kunder",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Medlemmer av disse gruppene kan overlevere en hemmelighet til en kunde via portalen, når de også kan dele den via lenke. Ingen kan gjøre det før du velger en gruppe.",
+        "Handover staff groups": "Grupper for overlevering",
+        "Choose groups": "Velg grupper",
+        "The handover groups could not be loaded.": "Gruppene for overlevering kunne ikke lastes inn.",
+        "The handover groups could not be saved.": "Gruppene for overlevering kunne ikke lagres."
     },
     "nplurals=2; plural=(n != 1);"
 )

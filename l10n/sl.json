@@ -2229,7 +2229,13 @@
             "{approvals} od {threshold} odobritev",
             "{approvals} od {threshold} odobritev",
             "{approvals} od {threshold} odobritev"
-        ]
+        ],
+        "Handover to clients": "Predaja strankam",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Člani teh skupin lahko predajo skrivnost stranki prek portala, če jo lahko delijo tudi s povezavo. Nihče tega ne more, dokler ne izberete skupine.",
+        "Handover staff groups": "Skupine za predajo",
+        "Choose groups": "Izberite skupine",
+        "The handover groups could not be loaded.": "Skupin za predajo ni bilo mogoče naložiti.",
+        "The handover groups could not be saved.": "Skupin za predajo ni bilo mogoče shraniti."
     },
     "plurals": null
 }

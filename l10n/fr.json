@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} sur {threshold} approbation",
             "{approvals} sur {threshold} approbations"
-        ]
+        ],
+        "Handover to clients": "Transmission aux clients",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Les membres de ces groupes peuvent transmettre un secret à un client via le portail, s'ils peuvent aussi le partager par lien. Personne ne le peut tant que vous n'avez pas choisi de groupe.",
+        "Handover staff groups": "Groupes de transmission",
+        "Choose groups": "Choisir des groupes",
+        "The handover groups could not be loaded.": "Les groupes de transmission n'ont pas pu être chargés.",
+        "The handover groups could not be saved.": "Les groupes de transmission n'ont pas pu être enregistrés."
     },
     "plurals": null
 }

@@ -2002,7 +2002,13 @@ OC.L10N.register(
         "Wrong password. {count} attempts left before the message is destroyed.": "Pled-clav fauss — anc {count} emprovas avant che il messadi vegn destruì.",
         "{seconds} second until the code refreshes": "{seconds} secunda fin che il code vegn actualisà",
         "Expires after {days} day": "Scada suenter {days} di",
-        "{approvals} of {threshold} approval": "{approvals} da {threshold} approvaziun"
+        "{approvals} of {threshold} approval": "{approvals} da {threshold} approvaziun",
+        "Handover to clients": "Surdada a clientas e clients",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Ils commembers da questas gruppas pon surdar in secret a clientas e clients tras il portal, sch'els pon er al parter cun ina colliaziun. Nagin na po far quai fin che Vus tschernis ina gruppa.",
+        "Handover staff groups": "Gruppas per la surdada",
+        "Choose groups": "Tscherner gruppas",
+        "The handover groups could not be loaded.": "Las gruppas per la surdada n'han betg pudì vegnir chargiadas.",
+        "The handover groups could not be saved.": "Las gruppas per la surdada n'han betg pudì vegnir memorisadas."
     },
     "nplurals=1; plural=0;"
 )

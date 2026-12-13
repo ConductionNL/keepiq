@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Felaktigt lösenord — {count} försök kvar innan meddelandet förstörs.","Felaktigt lösenord — {count} försök kvar innan meddelandet förstörs."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund till koden uppdateras","{seconds} sekunder till koden uppdateras"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Upphör efter {days} dag","Upphör efter {days} dagar"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkännande","{approvals} av {threshold} godkännanden"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} av {threshold} godkännande","{approvals} av {threshold} godkännanden"],
+        "Handover to clients": "Överlämning till kunder",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Medlemmar i dessa grupper får lämna över en hemlighet till en kund via portalen, när de också får dela den via länk. Ingen får göra det förrän du väljer en grupp.",
+        "Handover staff groups": "Grupper för överlämning",
+        "Choose groups": "Välj grupper",
+        "The handover groups could not be loaded.": "Grupperna för överlämning kunde inte läsas in.",
+        "The handover groups could not be saved.": "Grupperna för överlämning kunde inte sparas."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2185,7 +2185,13 @@
             "{approvals} из {threshold} подтверждения",
             "{approvals} из {threshold} подтверждений",
             "{approvals} из {threshold} подтверждений"
-        ]
+        ],
+        "Handover to clients": "Передача клиентам",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Участники этих групп могут передать секрет клиенту через портал, если они также могут поделиться им по ссылке. Никто не может этого сделать, пока вы не выберете группу.",
+        "Handover staff groups": "Группы для передачи",
+        "Choose groups": "Выберите группы",
+        "The handover groups could not be loaded.": "Не удалось загрузить группы для передачи.",
+        "The handover groups could not be saved.": "Не удалось сохранить группы для передачи."
     },
     "plurals": null
 }

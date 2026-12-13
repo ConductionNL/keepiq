@@ -2229,7 +2229,13 @@
             "{approvals} minn {threshold} approvazzjonijiet",
             "{approvals} minn {threshold} approvazzjoni",
             "{approvals} minn {threshold} approvazzjoni"
-        ]
+        ],
+        "Handover to clients": "Għoti lill-klijenti",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Il-membri ta' dawn il-gruppi jistgħu jagħtu sigriet lil klijent permezz tal-portal, jekk ikunu jistgħu jaqsmuh ukoll b'link. Ħadd ma jista' jagħmel dan sakemm tagħżel grupp.",
+        "Handover staff groups": "Gruppi tal-għoti",
+        "Choose groups": "Agħżel gruppi",
+        "The handover groups could not be loaded.": "Il-gruppi tal-għoti ma setgħux jitgħabbew.",
+        "The handover groups could not be saved.": "Il-gruppi tal-għoti ma setgħux jiġu ssejvjati."
     },
     "plurals": null
 }

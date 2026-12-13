@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Yanlış parola — ileti yok edilmeden önce {count} deneme kaldı."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["Kod yenilenene kadar {seconds} saniye"],
         "_Expires after {days} day_::_Expires after {days} days_": ["{days} gün sonra sona erer"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} onay"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} onay"],
+        "Handover to clients": "Müşterilere teslim",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Bu grupların üyeleri, bir sırrı bağlantıyla da paylaşabiliyorlarsa portal üzerinden bir müşteriye teslim edebilir. Bir grup seçene kadar kimse bunu yapamaz.",
+        "Handover staff groups": "Teslim grupları",
+        "Choose groups": "Grupları seçin",
+        "The handover groups could not be loaded.": "Teslim grupları yüklenemedi.",
+        "The handover groups could not be saved.": "Teslim grupları kaydedilemedi."
     },
     "nplurals=1; plural=0;"
 )

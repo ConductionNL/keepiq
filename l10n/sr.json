@@ -2185,7 +2185,13 @@
             "{approvals} од {threshold} одобрења",
             "{approvals} од {threshold} одобрења",
             "{approvals} од {threshold} одобрења"
-        ]
+        ],
+        "Handover to clients": "Предаја клијентима",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Чланови ових група могу да предају тајну клијенту преко портала ако могу да је деле и везом. Нико то не може док не изаберете групу.",
+        "Handover staff groups": "Групе за предају",
+        "Choose groups": "Изаберите групе",
+        "The handover groups could not be loaded.": "Групе за предају није могуће учитати.",
+        "The handover groups could not be saved.": "Групе за предају није могуће сачувати."
     },
     "plurals": null
 }

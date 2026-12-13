@@ -67,6 +67,7 @@ export const ADMIN_AREAS = [
 		sections: [
 			'MemberOverviewSection',
 			'OffboardingSection',
+			'HandoverStaffSection',
 			'AdminSuiteSection',
 			'AccountRecoverySection',
 		],
@@ -186,9 +187,9 @@ export function sectionFromAddress(win, areas) {
 }
 
 /**
- * The settings API path of one area. People owns no settings keys.
+ * The settings API path of one area. People owns the handover staff groups.
  *
- * @param {'general'|'policies'|'applications'|'audit'} key The area key
+ * @param {'general'|'policies'|'applications'|'people'|'audit'} key The area key
  * @return {string} The path below /apps/keepiq
  *
  * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.1

@@ -2185,7 +2185,13 @@
             "{approvals} z {threshold} schválení",
             "{approvals} z {threshold} schválení",
             "{approvals} z {threshold} schválení"
-        ]
+        ],
+        "Handover to clients": "Předání klientům",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Členové těchto skupin mohou předat tajemství klientovi přes portál, pokud ho mohou sdílet i odkazem. Nikdo to nemůže, dokud nezvolíte skupinu.",
+        "Handover staff groups": "Skupiny pro předání",
+        "Choose groups": "Zvolte skupiny",
+        "The handover groups could not be loaded.": "Skupiny pro předání se nepodařilo načíst.",
+        "The handover groups could not be saved.": "Skupiny pro předání se nepodařilo uložit."
     },
     "plurals": null
 }

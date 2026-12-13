@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta.","Nepareiza parole — atlikuši {count} mēģinājumi, pirms ziņa tiks iznīcināta."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunžu līdz koda atjaunošanai","{seconds} sekunde līdz koda atjaunošanai","{seconds} sekundes līdz koda atjaunošanai"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Beidzas pēc {days} dienām","Beidzas pēc {days} dienas","Beidzas pēc {days} dienām"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} no {threshold} apstiprinājumiem","{approvals} no {threshold} apstiprinājuma","{approvals} no {threshold} apstiprinājumiem"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} no {threshold} apstiprinājumiem","{approvals} no {threshold} apstiprinājuma","{approvals} no {threshold} apstiprinājumiem"],
+        "Handover to clients": "Nodošana klientiem",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Šo grupu dalībnieki var nodot noslēpumu klientam caur portālu, ja viņi var to kopīgot arī ar saiti. Neviens to nevar, kamēr neizvēlaties grupu.",
+        "Handover staff groups": "Nodošanas grupas",
+        "Choose groups": "Izvēlieties grupas",
+        "The handover groups could not be loaded.": "Nodošanas grupas neizdevās ielādēt.",
+        "The handover groups could not be saved.": "Nodošanas grupas neizdevās saglabāt."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

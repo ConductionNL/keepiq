@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona.","Błędne hasło — pozostało {count} prób, zanim wiadomość zostanie zniszczona."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do odświeżenia kodu","{seconds} sekundy do odświeżenia kodu","{seconds} sekund do odświeżenia kodu"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Wygasa po {days} dniu","Wygasa po {days} dniach","Wygasa po {days} dniach"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} zatwierdzenia","{approvals} z {threshold} zatwierdzeń","{approvals} z {threshold} zatwierdzeń"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} zatwierdzenia","{approvals} z {threshold} zatwierdzeń","{approvals} z {threshold} zatwierdzeń"],
+        "Handover to clients": "Przekazanie klientom",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Członkowie tych grup mogą przekazać sekret klientowi przez portal, jeśli mogą go też udostępnić przez link. Nikt nie może tego zrobić, dopóki nie wybierzesz grupy.",
+        "Handover staff groups": "Grupy przekazania",
+        "Choose groups": "Wybierz grupy",
+        "The handover groups could not be loaded.": "Nie udało się wczytać grup przekazania.",
+        "The handover groups could not be saved.": "Nie udało się zapisać grup przekazania."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

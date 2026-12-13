@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} de {threshold} aprovació",
             "{approvals} de {threshold} aprovacions"
-        ]
+        ],
+        "Handover to clients": "Lliurament a clients",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Els membres d'aquests grups poden lliurar un secret a un client a través del portal, si també el poden compartir per enllaç. Ningú no pot fer-ho fins que no trieu un grup.",
+        "Handover staff groups": "Grups de lliurament",
+        "Choose groups": "Trieu grups",
+        "The handover groups could not be loaded.": "No s'han pogut carregar els grups de lliurament.",
+        "The handover groups could not be saved.": "No s'han pogut desar els grups de lliurament."
     },
     "plurals": null
 }

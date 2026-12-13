@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} di {threshold} approvazione",
             "{approvals} di {threshold} approvazioni"
-        ]
+        ],
+        "Handover to clients": "Consegna ai clienti",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "I membri di questi gruppi possono consegnare un segreto a un cliente tramite il portale, se possono anche condividerlo tramite link. Nessuno può farlo finché non scegli un gruppo.",
+        "Handover staff groups": "Gruppi per la consegna",
+        "Choose groups": "Scegli i gruppi",
+        "The handover groups could not be loaded.": "Impossibile caricare i gruppi per la consegna.",
+        "The handover groups could not be saved.": "Impossibile salvare i gruppi per la consegna."
     },
     "plurals": null
 }

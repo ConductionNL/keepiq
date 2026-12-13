@@ -2185,7 +2185,13 @@
             "{approvals} з {threshold} пацвярджэння",
             "{approvals} з {threshold} пацвярджэнняў",
             "{approvals} з {threshold} пацвярджэнняў"
-        ]
+        ],
+        "Handover to clients": "Перадача кліентам",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Удзельнікі гэтых груп могуць перадаць сакрэт кліенту праз партал, калі яны таксама могуць падзяліцца ім па спасылцы. Ніхто не можа гэтага зрабіць, пакуль вы не выберыце групу.",
+        "Handover staff groups": "Групы для перадачы",
+        "Choose groups": "Выберыце групы",
+        "The handover groups could not be loaded.": "Не ўдалося загрузіць групы для перадачы.",
+        "The handover groups could not be saved.": "Не ўдалося захаваць групы для перадачы."
     },
     "plurals": null
 }

@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan.","Väärä salasana — {count} yritystä jäljellä ennen kuin viesti tuhotaan."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunti koodin uusiutumiseen","{seconds} sekuntia koodin uusiutumiseen"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Vanhenee {days} päivän kuluttua","Vanhenee {days} päivän kuluttua"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} hyväksyntää","{approvals}/{threshold} hyväksyntää"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals}/{threshold} hyväksyntää","{approvals}/{threshold} hyväksyntää"],
+        "Handover to clients": "Luovutus asiakkaille",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Näiden ryhmien jäsenet voivat luovuttaa salaisuuden asiakkaalle portaalin kautta, jos he voivat myös jakaa sen linkillä. Kukaan ei voi tehdä sitä ennen kuin valitset ryhmän.",
+        "Handover staff groups": "Luovutusryhmät",
+        "Choose groups": "Valitse ryhmät",
+        "The handover groups could not be loaded.": "Luovutusryhmiä ei voitu ladata.",
+        "The handover groups could not be saved.": "Luovutusryhmiä ei voitu tallentaa."
     },
     "nplurals=2; plural=(n != 1);"
 )

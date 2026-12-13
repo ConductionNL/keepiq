@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi.","Contrasenya incorrecta: queden {count} intents abans que el missatge es destrueixi."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} segon fins que es refresqui el codi","{seconds} segons fins que es refresqui el codi"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Caduca al cap de {days} dia","Caduca al cap de {days} dies"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} de {threshold} aprovació","{approvals} de {threshold} aprovacions"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} de {threshold} aprovació","{approvals} de {threshold} aprovacions"],
+        "Handover to clients": "Lliurament a clients",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Els membres d'aquests grups poden lliurar un secret a un client a través del portal, si també el poden compartir per enllaç. Ningú no pot fer-ho fins que no trieu un grup.",
+        "Handover staff groups": "Grups de lliurament",
+        "Choose groups": "Trieu grups",
+        "The handover groups could not be loaded.": "No s'han pogut carregar els grups de lliurament.",
+        "The handover groups could not be saved.": "No s'han pogut desar els grups de lliurament."
     },
     "nplurals=2; plural=(n != 1);"
 )

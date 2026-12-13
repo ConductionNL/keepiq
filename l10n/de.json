@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} von {threshold} Freigabe",
             "{approvals} von {threshold} Freigaben"
-        ]
+        ],
+        "Handover to clients": "Übergabe an Kunden",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Mitglieder dieser Gruppen dürfen ein Geheimnis über das Portal an einen Kunden übergeben, wenn sie es auch per Link teilen dürfen. Niemand darf das, bis Sie eine Gruppe wählen.",
+        "Handover staff groups": "Gruppen für die Übergabe",
+        "Choose groups": "Gruppen wählen",
+        "The handover groups could not be loaded.": "Die Gruppen für die Übergabe konnten nicht geladen werden.",
+        "The handover groups could not be saved.": "Die Gruppen für die Übergabe konnten nicht gespeichert werden."
     },
     "plurals": null
 }

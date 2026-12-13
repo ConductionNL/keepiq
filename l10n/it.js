@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Password errata: {count} tentativo rimasto prima che il messaggio venga distrutto.","Password errata: {count} tentativi rimasti prima che il messaggio venga distrutto."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secondo al rinnovo del codice","{seconds} secondi al rinnovo del codice"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Scade dopo {days} giorno","Scade dopo {days} giorni"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} di {threshold} approvazione","{approvals} di {threshold} approvazioni"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} di {threshold} approvazione","{approvals} di {threshold} approvazioni"],
+        "Handover to clients": "Consegna ai clienti",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "I membri di questi gruppi possono consegnare un segreto a un cliente tramite il portale, se possono anche condividerlo tramite link. Nessuno può farlo finché non scegli un gruppo.",
+        "Handover staff groups": "Gruppi per la consegna",
+        "Choose groups": "Scegli i gruppi",
+        "The handover groups could not be loaded.": "Impossibile caricare i gruppi per la consegna.",
+        "The handover groups could not be saved.": "Impossibile salvare i gruppi per la consegna."
     },
     "nplurals=2; plural=(n != 1);"
 )

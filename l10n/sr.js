@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.","Погрешна лозинка — преостало је {count} покушаја пре уништења поруке.","Погрешна лозинка — преостало је {count} покушаја пре уништења поруке."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до освежавања кода","{seconds} секунде до освежавања кода","{seconds} секунди до освежавања кода"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Истиче након {days} дан","Истиче након {days} дана","Истиче након {days} дана"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} од {threshold} одобрења","{approvals} од {threshold} одобрења","{approvals} од {threshold} одобрења"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} од {threshold} одобрења","{approvals} од {threshold} одобрења","{approvals} од {threshold} одобрења"],
+        "Handover to clients": "Предаја клијентима",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Чланови ових група могу да предају тајну клијенту преко портала ако могу да је деле и везом. Нико то не може док не изаберете групу.",
+        "Handover staff groups": "Групе за предају",
+        "Choose groups": "Изаберите групе",
+        "The handover groups could not be loaded.": "Групе за предају није могуће учитати.",
+        "The handover groups could not be saved.": "Групе за предају није могуће сачувати."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

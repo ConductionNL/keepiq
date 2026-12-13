@@ -2185,7 +2185,13 @@
             "{approvals} no {threshold} apstiprinājumiem",
             "{approvals} no {threshold} apstiprinājuma",
             "{approvals} no {threshold} apstiprinājumiem"
-        ]
+        ],
+        "Handover to clients": "Nodošana klientiem",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Šo grupu dalībnieki var nodot noslēpumu klientam caur portālu, ja viņi var to kopīgot arī ar saiti. Neviens to nevar, kamēr neizvēlaties grupu.",
+        "Handover staff groups": "Nodošanas grupas",
+        "Choose groups": "Izvēlieties grupas",
+        "The handover groups could not be loaded.": "Nodošanas grupas neizdevās ielādēt.",
+        "The handover groups could not be saved.": "Nodošanas grupas neizdevās saglabāt."
     },
     "plurals": null
 }

@@ -2185,7 +2185,13 @@
             "{approvals} iš {threshold} patvirtinimo",
             "{approvals} iš {threshold} patvirtinimų",
             "{approvals} iš {threshold} patvirtinimų"
-        ]
+        ],
+        "Handover to clients": "Perdavimas klientams",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Šių grupių nariai gali perduoti paslaptį klientui per portalą, jei jie taip pat gali ja bendrinti nuoroda. Niekas negali to daryti, kol nepasirinksite grupės.",
+        "Handover staff groups": "Perdavimo grupės",
+        "Choose groups": "Pasirinkite grupes",
+        "The handover groups could not be loaded.": "Nepavyko įkelti perdavimo grupių.",
+        "The handover groups could not be saved.": "Nepavyko išsaugoti perdavimo grupių."
     },
     "plurals": null
 }

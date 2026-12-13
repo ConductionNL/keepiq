@@ -2185,7 +2185,13 @@
             "{approvals} as {threshold} faomhadh",
             "{approvals} as {threshold} faomhadh",
             "{approvals} as {threshold} faomhadh"
-        ]
+        ],
+        "Handover to clients": "Tabhairt do chliaint",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Is féidir le baill na ngrúpaí seo rún a thabhairt do chliant tríd an tairseach, má tá cead acu é a roinnt trí nasc freisin. Ní féidir le duine ar bith é a dhéanamh go dtí go roghnaíonn tú grúpa.",
+        "Handover staff groups": "Grúpaí tabhartha",
+        "Choose groups": "Roghnaigh grúpaí",
+        "The handover groups could not be loaded.": "Níorbh fhéidir na grúpaí tabhartha a lódáil.",
+        "The handover groups could not be saved.": "Níorbh fhéidir na grúpaí tabhartha a shábháil."
     },
     "plurals": null
 }

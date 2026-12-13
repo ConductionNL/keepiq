@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} af {threshold} samþykki",
             "{approvals} af {threshold} samþykktum"
-        ]
+        ],
+        "Handover to clients": "Afhending til viðskiptavina",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Meðlimir þessara hópa mega afhenda viðskiptavini leyndarmál í gegnum gáttina, ef þeir mega líka deila því með tengli. Enginn má það fyrr en þú velur hóp.",
+        "Handover staff groups": "Hópar fyrir afhendingu",
+        "Choose groups": "Veldu hópa",
+        "The handover groups could not be loaded.": "Ekki tókst að hlaða inn hópum fyrir afhendingu.",
+        "The handover groups could not be saved.": "Ekki tókst að vista hópa fyrir afhendingu."
     },
     "plurals": null
 }

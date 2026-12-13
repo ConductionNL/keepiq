@@ -2141,7 +2141,13 @@
         "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": [
             "{approvals} από {threshold} έγκριση",
             "{approvals} από {threshold} εγκρίσεις"
-        ]
+        ],
+        "Handover to clients": "Παράδοση σε πελάτες",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Τα μέλη αυτών των ομάδων μπορούν να παραδώσουν ένα μυστικό σε πελάτη μέσω της πύλης, αν μπορούν επίσης να το μοιραστούν με σύνδεσμο. Κανείς δεν μπορεί μέχρι να επιλέξετε ομάδα.",
+        "Handover staff groups": "Ομάδες παράδοσης",
+        "Choose groups": "Επιλέξτε ομάδες",
+        "The handover groups could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των ομάδων παράδοσης.",
+        "The handover groups could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των ομάδων παράδοσης."
     },
     "plurals": null
 }

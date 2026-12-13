@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt.","Rangt lykilorð — {count} tilraunir eftir áður en skeytinu er eytt."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekúnda þar til kóðinn endurnýjast","{seconds} sekúndur þar til kóðinn endurnýjast"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Rennur út eftir {days} dag","Rennur út eftir {days} daga"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} samþykki","{approvals} af {threshold} samþykktum"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} samþykki","{approvals} af {threshold} samþykktum"],
+        "Handover to clients": "Afhending til viðskiptavina",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Meðlimir þessara hópa mega afhenda viðskiptavini leyndarmál í gegnum gáttina, ef þeir mega líka deila því með tengli. Enginn má það fyrr en þú velur hóp.",
+        "Handover staff groups": "Hópar fyrir afhendingu",
+        "Choose groups": "Veldu hópa",
+        "The handover groups could not be loaded.": "Ekki tókst að hlaða inn hópum fyrir afhendingu.",
+        "The handover groups could not be saved.": "Ekki tókst að vista hópa fyrir afhendingu."
     },
     "nplurals=2; plural=(n != 1);"
 )

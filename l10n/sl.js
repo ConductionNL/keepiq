@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov.","Napačno geslo — pred uničenjem sporočila je še {count} poskusov."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do osvežitve kode","{seconds} sekundi do osvežitve kode","{seconds} sekunde do osvežitve kode","{seconds} sekund do osvežitve kode"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Poteče po {days} dnevu","Poteče po {days} dnevih","Poteče po {days} dneh","Poteče po {days} dneh"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobritve","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} od {threshold} odobritve","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev","{approvals} od {threshold} odobritev"],
+        "Handover to clients": "Predaja strankam",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Člani teh skupin lahko predajo skrivnost stranki prek portala, če jo lahko delijo tudi s povezavo. Nihče tega ne more, dokler ne izberete skupine.",
+        "Handover staff groups": "Skupine za predajo",
+        "Choose groups": "Izberite skupine",
+        "The handover groups could not be loaded.": "Skupin za predajo ni bilo mogoče naložiti.",
+        "The handover groups could not be saved.": "Skupin za predajo ni bilo mogoče shraniti."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

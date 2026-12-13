@@ -2185,7 +2185,13 @@
             "{approvals} din {threshold} aprobare",
             "{approvals} din {threshold} aprobări",
             "{approvals} din {threshold} de aprobări"
-        ]
+        ],
+        "Handover to clients": "Predare către clienți",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Membrii acestor grupuri pot preda un secret unui client prin portal, dacă îl pot partaja și prin link. Nimeni nu poate face asta până nu alegeți un grup.",
+        "Handover staff groups": "Grupuri pentru predare",
+        "Choose groups": "Alegeți grupuri",
+        "The handover groups could not be loaded.": "Grupurile pentru predare nu au putut fi încărcate.",
+        "The handover groups could not be saved.": "Grupurile pentru predare nu au putut fi salvate."
     },
     "plurals": null
 }

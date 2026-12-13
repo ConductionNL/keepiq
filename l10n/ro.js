@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} încercări înainte de distrugerea mesajului.","Parolă greșită — au rămas {count} de încercări înainte de distrugerea mesajului."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} secundă până la reînnoirea codului","{seconds} secunde până la reînnoirea codului","{seconds} de secunde până la reînnoirea codului"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Expiră după {days} zi","Expiră după {days} zile","Expiră după {days} de zile"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} din {threshold} aprobare","{approvals} din {threshold} aprobări","{approvals} din {threshold} de aprobări"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} din {threshold} aprobare","{approvals} din {threshold} aprobări","{approvals} din {threshold} de aprobări"],
+        "Handover to clients": "Predare către clienți",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Membrii acestor grupuri pot preda un secret unui client prin portal, dacă îl pot partaja și prin link. Nimeni nu poate face asta până nu alegeți un grup.",
+        "Handover staff groups": "Grupuri pentru predare",
+        "Choose groups": "Alegeți grupuri",
+        "The handover groups could not be loaded.": "Grupurile pentru predare nu au putut fi încărcate.",
+        "The handover groups could not be saved.": "Grupurile pentru predare nu au putut fi salvate."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

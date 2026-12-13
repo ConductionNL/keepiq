@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí.","Nesprávné heslo — zbývají {count} pokusy, než se zpráva zničí."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekunda do obnovení kódu","{seconds} sekundy do obnovení kódu","{seconds} sekund do obnovení kódu"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Vyprší po {days} dni","Vyprší po {days} dnech","Vyprší po {days} dnech"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} schválení","{approvals} z {threshold} schválení","{approvals} z {threshold} schválení"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} z {threshold} schválení","{approvals} z {threshold} schválení","{approvals} z {threshold} schválení"],
+        "Handover to clients": "Předání klientům",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Členové těchto skupin mohou předat tajemství klientovi přes portál, pokud ho mohou sdílet i odkazem. Nikdo to nemůže, dokud nezvolíte skupinu.",
+        "Handover staff groups": "Skupiny pro předání",
+        "Choose groups": "Zvolte skupiny",
+        "The handover groups could not be loaded.": "Skupiny pro předání se nepodařilo načíst.",
+        "The handover groups could not be saved.": "Skupiny pro předání se nepodařilo uložit."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

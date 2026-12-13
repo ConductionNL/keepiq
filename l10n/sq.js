@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet.","Fjalëkalim i gabuar — {count} përpjekje të mbetura para se mesazhi të shkatërrohet."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekondë deri sa të rifreskohet kodi","{seconds} sekonda deri sa të rifreskohet kodi"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Skadon pas {days} dite","Skadon pas {days} ditësh"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} nga {threshold} miratim","{approvals} nga {threshold} miratime"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} nga {threshold} miratim","{approvals} nga {threshold} miratime"],
+        "Handover to clients": "Dorëzim te klientët",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Anëtarët e këtyre grupeve mund t'i dorëzojnë një sekret një klienti përmes portalit, nëse mund ta ndajnë edhe me lidhje. Askush nuk mund ta bëjë këtë derisa të zgjidhni një grup.",
+        "Handover staff groups": "Grupet e dorëzimit",
+        "Choose groups": "Zgjidhni grupet",
+        "The handover groups could not be loaded.": "Grupet e dorëzimit nuk mund të ngarkoheshin.",
+        "The handover groups could not be saved.": "Grupet e dorëzimit nuk mund të ruheshin."
     },
     "nplurals=2; plural=(n != 1);"
 )

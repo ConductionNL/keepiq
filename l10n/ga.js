@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht.","Pasfhocal mícheart — {count} iarracht fágtha sula scriosfar an teachtaireacht."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód","{seconds} soicind go dtí go n-athnuafar an cód"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá","Rachaidh in éag tar éis {days} lá"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh","{approvals} as {threshold} faomhadh"],
+        "Handover to clients": "Tabhairt do chliaint",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Is féidir le baill na ngrúpaí seo rún a thabhairt do chliant tríd an tairseach, má tá cead acu é a roinnt trí nasc freisin. Ní féidir le duine ar bith é a dhéanamh go dtí go roghnaíonn tú grúpa.",
+        "Handover staff groups": "Grúpaí tabhartha",
+        "Choose groups": "Roghnaigh grúpaí",
+        "The handover groups could not be loaded.": "Níorbh fhéidir na grúpaí tabhartha a lódáil.",
+        "The handover groups could not be saved.": "Níorbh fhéidir na grúpaí tabhartha a shábháil."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Грешна парола — остават {count} опита, преди съобщението да бъде унищожено.","Грешна парола — остават {count} опита, преди съобщението да бъде унищожено."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} секунда до обновяване на кода","{seconds} секунди до обновяване на кода"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Изтича след {days} ден","Изтича след {days} дни"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} от {threshold} одобрение","{approvals} от {threshold} одобрения"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} от {threshold} одобрение","{approvals} от {threshold} одобрения"],
+        "Handover to clients": "Предаване на клиенти",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Членовете на тези групи могат да предадат тайна на клиент чрез портала, ако могат и да я споделят с връзка. Никой не може, докато не изберете група.",
+        "Handover staff groups": "Групи за предаване",
+        "Choose groups": "Изберете групи",
+        "The handover groups could not be loaded.": "Групите за предаване не можаха да бъдат заредени.",
+        "The handover groups could not be saved.": "Групите за предаване не можаха да бъдат запазени."
     },
     "nplurals=2; plural=(n != 1);"
 )

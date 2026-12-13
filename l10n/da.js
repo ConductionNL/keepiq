@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres.","Forkert adgangskode — {count} forsøg tilbage, før beskeden destrueres."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} sekund til koden fornyes","{seconds} sekunder til koden fornyes"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Udløber efter {days} dag","Udløber efter {days} dage"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} godkendelse","{approvals} af {threshold} godkendelser"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} af {threshold} godkendelse","{approvals} af {threshold} godkendelser"],
+        "Handover to clients": "Overdragelse til kunder",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Medlemmer af disse grupper må overdrage en hemmelighed til en kunde via portalen, når de også må dele den via link. Ingen må, før du vælger en gruppe.",
+        "Handover staff groups": "Grupper til overdragelse",
+        "Choose groups": "Vælg grupper",
+        "The handover groups could not be loaded.": "Grupperne til overdragelse kunne ikke indlæses.",
+        "The handover groups could not be saved.": "Grupperne til overdragelse kunne ikke gemmes."
     },
     "nplurals=2; plural=(n != 1);"
 )

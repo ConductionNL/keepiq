@@ -2010,7 +2010,13 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Mot de passe erroné — {count} tentative restante avant la destruction du message.","Mot de passe erroné — {count} tentatives restantes avant la destruction du message."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} seconde avant le renouvellement du code","{seconds} secondes avant le renouvellement du code"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Expire après {days} jour","Expire après {days} jours"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} sur {threshold} approbation","{approvals} sur {threshold} approbations"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} sur {threshold} approbation","{approvals} sur {threshold} approbations"],
+        "Handover to clients": "Transmission aux clients",
+        "Members of these groups may hand a secret over to a client through the portal, when they may also share it by link. Nobody may until you choose a group.": "Les membres de ces groupes peuvent transmettre un secret à un client via le portail, s'ils peuvent aussi le partager par lien. Personne ne le peut tant que vous n'avez pas choisi de groupe.",
+        "Handover staff groups": "Groupes de transmission",
+        "Choose groups": "Choisir des groupes",
+        "The handover groups could not be loaded.": "Les groupes de transmission n'ont pas pu être chargés.",
+        "The handover groups could not be saved.": "Les groupes de transmission n'ont pas pu être enregistrés."
     },
     "nplurals=2; plural=(n > 1);"
 )
