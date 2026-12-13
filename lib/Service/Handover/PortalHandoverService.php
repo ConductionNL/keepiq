@@ -181,6 +181,52 @@ class PortalHandoverService {
 	}//end confirm()
 
 	/**
+	 * Audit a reveal refused by the portal gate (trust, role, replay) on an
+	 * item of the subject's own client that names the subject. Nothing is
+	 * recorded for any other item, so a guess leaves no trace on a foreign one.
+	 *
+	 * @param string                $itemId  The item the refused request named
+	 * @param array<string, string> $context The verified subject and client
+	 * @param string                $check   The failed check
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-events-are-captured
+	 */
+	public function recordRefusedReveal(string $itemId, array $context, string $check): void {
+		$subjectRef = (string)($context['subjectRef'] ?? '');
+		$client     = (string)($context['clientOrganisationId'] ?? '');
+		if ($subjectRef === '' || $client === '') {
+			return;
+		}
+
+		try {
+			[$item, $handover] = $this->scope->load(itemId: $itemId);
+		} catch (HandoverException) {
+			return;
+		}
+
+		if ($handover->getClientOrganisationId() !== $client || $this->scope->names(handover: $handover, subjectRef: $subjectRef) === false) {
+			return;
+		}
+
+		$name = '';
+		foreach ($handover->getRecipientsList() as $recipient) {
+			if (($recipient['subjectRef'] ?? null) === $subjectRef) {
+				$name = (string)($recipient['name'] ?? '');
+			}
+		}
+
+		$this->audit->item(
+			eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
+			item: $item,
+			handover: $handover,
+			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subjectRef, 'name' => $name],
+			extra: ['check' => $check]
+		);
+	}//end recordRefusedReveal()
+
+	/**
 	 * Record a throttled reveal on an item and alert its creator at the third.
 	 *
 	 * @param string $itemId The item the throttled request named

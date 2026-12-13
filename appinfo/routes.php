@@ -556,6 +556,42 @@ $extra = [
     ['name' => 'extension#policy', 'url' => '/api/v1/extension/policy', 'verb' => 'GET'],
     // A fill from the extension counts as a use (vault-favourites-tags-and-last-used); 404 for a row the caller does not hold.
     ['name' => 'secretOrganisation#used', 'url' => '/api/v1/extension/used/{id}', 'verb' => 'POST'],
+
+    // Client credential handovers (portal-handover, handover-receipt-and-status,
+    // client-rotation-request, handover-hardening; ADR-008). Staff side: the
+    // client directory asked from pipelinq, stackiq and portaliq, create from
+    // items sealed in the staff browser, the list, revoke, remind, log, export.
+    ['name' => 'handover#context', 'url' => '/api/handovers/context', 'verb' => 'GET'],
+    ['name' => 'handover#organisations', 'url' => '/api/handovers/organisations', 'verb' => 'GET'],
+    ['name' => 'handover#environments', 'url' => '/api/handovers/organisations/{clientId}/environments', 'verb' => 'GET'],
+    ['name' => 'handover#contacts', 'url' => '/api/handovers/organisations/{clientId}/contacts', 'verb' => 'GET'],
+    ['name' => 'handover#create', 'url' => '/api/handovers', 'verb' => 'POST'],
+    ['name' => 'handover#index', 'url' => '/api/handovers/items', 'verb' => 'GET'],
+    ['name' => 'handover#export', 'url' => '/api/handovers/export', 'verb' => 'GET'],
+    ['name' => 'handover#show', 'url' => '/api/handovers/items/{itemId}', 'verb' => 'GET'],
+    ['name' => 'handover#revoke', 'url' => '/api/handovers/items/{itemId}/revoke', 'verb' => 'POST'],
+    ['name' => 'handover#remind', 'url' => '/api/handovers/items/{itemId}/remind', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#index', 'url' => '/api/handovers/rotation-requests', 'verb' => 'GET'],
+    ['name' => 'handoverRotation#show', 'url' => '/api/handovers/rotation-requests/{requestId}', 'verb' => 'GET'],
+    ['name' => 'handoverRotation#vault', 'url' => '/api/handovers/rotation-requests/{requestId}/vault', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#target', 'url' => '/api/handovers/rotation-requests/{requestId}/target', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#skip', 'url' => '/api/handovers/rotation-requests/{requestId}/skip', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#decline', 'url' => '/api/handovers/rotation-requests/{requestId}/decline', 'verb' => 'POST'],
+    // The release gate (handover-hardening D2), People and offboarding area.
+    ['name' => 'handoverGate#show', 'url' => '/api/admin/handover-gate', 'verb' => 'GET'],
+    ['name' => 'handoverGate#update', 'url' => '/api/admin/handover-gate', 'verb' => 'PUT'],
+    ['name' => 'handoverGate#evidence', 'url' => '/api/admin/handover-gate/evidence', 'verb' => 'POST'],
+    ['name' => 'handoverGate#clearEvidence', 'url' => '/api/admin/handover-gate/evidence/{item}', 'verb' => 'DELETE'],
+    ['name' => 'handoverGate#acceptance', 'url' => '/api/admin/handover-gate/acceptance', 'verb' => 'POST'],
+    ['name' => 'handoverGate#enable', 'url' => '/api/admin/handover-gate/enable', 'verb' => 'POST'],
+    ['name' => 'handoverGate#disable', 'url' => '/api/admin/handover-gate/disable', 'verb' => 'POST'],
+    // Portal side (portaliq-contract.md §1): portaliq forwards server to server
+    // with an X-Portal-Subject assertion; one 404 for every refusal.
+    ['name' => 'portalHandover#index', 'url' => '/api/portal/handovers', 'verb' => 'POST'],
+    ['name' => 'portalHandover#reveal', 'url' => '/api/portal/handovers/reveal', 'verb' => 'POST'],
+    ['name' => 'portalHandover#log', 'url' => '/api/portal/handovers/log', 'verb' => 'POST'],
+    ['name' => 'portalHandover#confirm', 'url' => '/api/portal/handovers/confirm', 'verb' => 'POST'],
+    ['name' => 'portalHandover#rotation', 'url' => '/api/portal/rotation-requests', 'verb' => 'POST'],
 ];
 
 // Every unversioned API route is also served under /api/v1/; see ApiPathAliases.

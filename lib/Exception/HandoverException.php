@@ -33,10 +33,11 @@ class HandoverException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *
-	 * @param string         $message  A message safe to show
-	 * @param integer        $status   The HTTP status
-	 * @param string         $check    The failed check, for the audit and debug log
-	 * @param Throwable|null $previous The cause
+	 * @param string                $message  A message safe to show
+	 * @param integer               $status   The HTTP status
+	 * @param string                $check    The failed check, for the audit and debug log
+	 * @param Throwable|null        $previous The cause
+	 * @param array<string, string> $context  The verified subject and client of a portal refusal
 	 *
 	 * @spec exclude Constructor wiring only.
 	 */
@@ -45,6 +46,7 @@ class HandoverException extends RuntimeException {
 		private int $status = 404,
 		private string $check = '',
 		?Throwable $previous = null,
+		private array $context = [],
 	) {
 		parent::__construct(message: $message, code: $status, previous: $previous);
 	}//end __construct()
@@ -70,4 +72,14 @@ class HandoverException extends RuntimeException {
 	public function getCheck(): string {
 		return $this->check;
 	}//end getCheck()
+
+	/**
+	 * The verified subject and client of a portal refusal, when the assertion
+	 * verified; never the assertion itself. Used only to audit the refusal.
+	 *
+	 * @return array<string, string>
+	 */
+	public function getContext(): array {
+		return $this->context;
+	}//end getContext()
 }//end class

@@ -148,15 +148,20 @@ class PortalRequestGate {
 			throw new HandoverException(message: 'Not found', check: 'client_claim');
 		}
 
-		$trust = (string)($claims['trust'] ?? '');
-		if (in_array($action, self::WRITES, true) === true) {
-			$this->assertTrust(trust: $trust);
-			$this->claimOnce(claims: $claims);
-		}
+		$trust   = (string)($claims['trust'] ?? '');
+		$context = ['subjectRef' => $subjectRef, 'clientOrganisationId' => $client];
+		try {
+			if (in_array($action, self::WRITES, true) === true) {
+				$this->assertTrust(trust: $trust);
+				$this->claimOnce(claims: $claims);
+			}
 
-		$contact = $this->directory->administrator(clientOrganisationId: $client, subjectRef: $subjectRef);
-		if ($contact === null) {
-			throw new HandoverException(message: 'Not found', check: 'role');
+			$contact = $this->directory->administrator(clientOrganisationId: $client, subjectRef: $subjectRef);
+			if ($contact === null) {
+				throw new HandoverException(message: 'Not found', check: 'role');
+			}
+		} catch (HandoverException $refused) {
+			throw new HandoverException(message: 'Not found', check: $refused->getCheck(), context: $context);
 		}
 
 		return new PortalSubject(

@@ -27,6 +27,8 @@ use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\HandoverItemMapper;
 use OCA\Keepiq\Db\HandoverMapper;
 use OCA\Keepiq\Db\RotationRequestMapper;
+use OCA\Keepiq\Exception\HandoverException;
+use Throwable;
 
 /**
  * The staff list "Overdrachten aan klanten": every handover item in the audit
@@ -82,8 +84,37 @@ class HandoverListService {
 		private HandoverItemMapper $items,
 		private RotationRequestMapper $requests,
 		private HandoverExpiry $expiry,
+		private HandoverLog $log,
 	) {
 	}//end __construct()
+
+	/**
+	 * One item for staff: its row and the same log lines the client reads.
+	 *
+	 * @param string $itemId The item id
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws HandoverException 404 when the item does not exist
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
+	 */
+	public function detail(string $itemId): array {
+		$this->expiry->expireDue(now: new DateTime());
+		try {
+			$item     = $this->items->findById(id: $itemId);
+			$handover = $this->handovers->findById(id: $item->getHandoverId());
+		} catch (Throwable) {
+			throw new HandoverException(message: 'Not found', check: 'item');
+		}
+
+		$open = $this->requests->findOpenByItemIds(itemIds: [$itemId]);
+
+		return [
+			'item' => $this->row(item: $item, handover: $handover, requestId: (($open[0] ?? null)?->getId())),
+			'log' => $this->log->lines(item: $item, handover: $handover),
+		];
+	}//end detail()
 
 	/**
 	 * One page of the list with counts, waiting work and key figures.
