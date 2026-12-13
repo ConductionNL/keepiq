@@ -123,9 +123,9 @@ class EventRegistrarsTest extends TestCase {
 	public function testTheUserLifecycleListeners(): void {
 		(new UserLifecycleEventRegistrar())->register(context: $this->context());
 		$pairs = $this->listeners();
-		$this->assertCount(expectedCount: 4, haystack: $pairs);
+		$this->assertCount(expectedCount: 5, haystack: $pairs);
 		$this->assertSame(
-			expected: ['UserAddedToGroupListener', 'UserRemovedFromGroupListener', 'UserDeletedListener', 'TokenInvalidatedListener'],
+			expected: ['UserAddedToGroupListener', 'UserRemovedFromGroupListener', 'UserDeletedListener', 'TokenInvalidatedListener', 'PortalSubjectForgottenListener'],
 			actual: array_map(static fn (array $pair): string => substr((string)strrchr((string)$pair[1], '\\'), 1), $pairs)
 		);
 	}//end testTheUserLifecycleListeners()

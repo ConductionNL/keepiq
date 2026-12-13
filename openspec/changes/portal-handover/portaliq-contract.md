@@ -18,6 +18,20 @@ keepiq ships a `PortalContributionProvider` (audience `client`) with endpoint ac
 
 The assertion keepiq verifies is the frozen nine claims plus `clientOrganisation`. keepiq takes the subject from `sub`, never from the body. `clientOrganisation` is the pipelinq `client` uuid that portaliq stamps on the portal account of each of that client's contacts (client-organisation-scope D7); both portals share this one client list. A password plus second-step sign-in must reach trust `substantial`, or no client can reveal.
 
+### 1.1 Answers keepiq gives
+
+Recorded with the build (feat/client-credential-handover). Every answer carries `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and a content security policy that allows nothing (`default-src 'none'`). keepiq declares the table above in `lib/Portal/PortalContribution.php`.
+
+| Action | 200 answer |
+| --- | --- |
+| `listCredentialHandovers` | `{summary: {<status>: count}, results: [row]}`; a row holds `itemId`, `label`, `type`, `fieldLabels`, `status`, `expireReason`, `environmentRef`, `environmentLabel`, `note` (plain text), `sentAt`, `sentByName`, `expiresAt`, `recipients` (names), `revealedByName`, `revealedAt`, `confirmedByName`, `confirmedAt`, `replacedAt`, `confirmationRequired`, `rotationAllowed`, `canReveal`, `canConfirm`, `canRequestRotation` and `rotationRequest` (the open or last request, or null). Never a value, a vault name, a folder, the secret id or the version. |
+| `revealCredential` | `{fields: [{label, value}], shownAt, hideAfterSeconds: 60}`, once; also the header `X-Keepiq-Sensitive: 1`. |
+| `credentialLog` | `{results: [{event, at, actorKind, actorName, text}]}`, the same lines staff read. |
+| `confirmCredential` | `{itemId, status: "confirmed", confirmedByName, confirmedAt}`. `statement` must be `true`. |
+| `requestCredentialRotation` | `{requestId, reference, state, deadlineAt, agreementLabel}`; `deadlineAt` is null when no agreement answers. |
+
+Refusals: every failed check answers `404 {"message": "Not found"}` with no further detail; a limit answers `429 {"message": "Too many requests"}`; a form error of an admitted recipient (statement not ticked, unknown reason or urgency) answers `422 {"message": ...}`.
+
 ## 2. What portaliq must add (generic, not keepiq-specific)
 
 1. **A collection read through an endpoint action.** A collection may declare `source: {action: <id>}`; portaliq lists its rows by forwarding that action and renders them like any collection (columns, status words, row actions, counters). No OpenRegister read. Row actions on such a collection forward the row id under a declared `rowField`; keepiq proves the row itself.

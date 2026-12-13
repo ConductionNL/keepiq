@@ -49,6 +49,9 @@ import CertificateInventoryView from './views/CertificateInventoryView.vue'
 import EmergencyAccessView from './views/EmergencyAccessView.vue'
 import EphemeralSendAccess from './views/EphemeralSendAccess.vue'
 import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
+import HandoverFormView from './views/handover/HandoverFormView.vue'
+import HandoversView from './views/handover/HandoversView.vue'
+import RotationRequestView from './views/handover/RotationRequestView.vue'
 import HealthReportView from './views/HealthReportView.vue'
 import IncomingSharesView from './views/IncomingSharesView.vue'
 import LinkShareAccess from './views/LinkShareAccess.vue'
@@ -78,6 +81,10 @@ export default {
 	HealthReportView: { kind: 'page', component: HealthReportView },
 	EmergencyAccessView: { kind: 'page', component: EmergencyAccessView },
 	CertificateInventoryView: { kind: 'page', component: CertificateInventoryView },
+	// Client credential handovers (portal-handover, ADR-008).
+	HandoversView: { kind: 'page', component: HandoversView },
+	HandoverFormView: { kind: 'page', component: HandoverFormView },
+	RotationRequestView: { kind: 'page', component: RotationRequestView },
 	'secret-create': {
 		kind: 'modal',
 		component: SecretCreateDialog,

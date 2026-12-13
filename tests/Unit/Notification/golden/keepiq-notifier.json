@@ -1497,6 +1497,1323 @@
         ],
         "outcome": "prepared"
     },
+    "handover_audit_gap camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Handover audit entries are missing",
+                []
+            ],
+            [
+                "t",
+                "%1$s handover item(s) changed without an audit entry: %2$s",
+                [
+                    "1",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Handover audit entries are missing][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s handover item(s) changed without an audit entry: %2$s][\"1\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_audit_gap empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Handover audit entries are missing",
+                []
+            ],
+            [
+                "t",
+                "%1$s handover item(s) changed without an audit entry: %2$s",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Handover audit entries are missing][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s handover item(s) changed without an audit entry: %2$s][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_audit_gap full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "Handover audit entries are missing",
+                []
+            ],
+            [
+                "t",
+                "%1$s handover item(s) changed without an audit entry: %2$s",
+                [
+                    "3",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Handover audit entries are missing][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s handover item(s) changed without an audit entry: %2$s][\"3\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_confirmed camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover was confirmed",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s confirmed \"%3$s\".",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover was confirmed][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s confirmed \"%3$s\".][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_confirmed empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover was confirmed",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s confirmed \"%3$s\".",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover was confirmed][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s confirmed \"%3$s\".][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_confirmed full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "A handover was confirmed",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s confirmed \"%3$s\".",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover was confirmed][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s confirmed \"%3$s\".][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_key_unavailable camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover could not be opened",
+                []
+            ],
+            [
+                "t",
+                "\"%1$s\" for %2$s could not be opened and has expired. Send it again from the vault.",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover could not be opened][]"
+            ],
+            [
+                "setParsedMessage",
+                "[\"%1$s\" for %2$s could not be opened and has expired. Send it again from the vault.][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_key_unavailable empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover could not be opened",
+                []
+            ],
+            [
+                "t",
+                "\"%1$s\" for %2$s could not be opened and has expired. Send it again from the vault.",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover could not be opened][]"
+            ],
+            [
+                "setParsedMessage",
+                "[\"%1$s\" for %2$s could not be opened and has expired. Send it again from the vault.][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_key_unavailable full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "A handover could not be opened",
+                []
+            ],
+            [
+                "t",
+                "\"%1$s\" for %2$s could not be opened and has expired. Send it again from the vault.",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover could not be opened][]"
+            ],
+            [
+                "setParsedMessage",
+                "[\"%1$s\" for %2$s could not be opened and has expired. Send it again from the vault.][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_reveal_throttled camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Repeated reveal attempts",
+                []
+            ],
+            [
+                "t",
+                "\"%1$s\" for %2$s was tried too often. Check with the client and revoke it if needed.",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Repeated reveal attempts][]"
+            ],
+            [
+                "setParsedMessage",
+                "[\"%1$s\" for %2$s was tried too often. Check with the client and revoke it if needed.][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_reveal_throttled empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Repeated reveal attempts",
+                []
+            ],
+            [
+                "t",
+                "\"%1$s\" for %2$s was tried too often. Check with the client and revoke it if needed.",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Repeated reveal attempts][]"
+            ],
+            [
+                "setParsedMessage",
+                "[\"%1$s\" for %2$s was tried too often. Check with the client and revoke it if needed.][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_reveal_throttled full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "Repeated reveal attempts",
+                []
+            ],
+            [
+                "t",
+                "\"%1$s\" for %2$s was tried too often. Check with the client and revoke it if needed.",
+                [
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Repeated reveal attempts][]"
+            ],
+            [
+                "setParsedMessage",
+                "[\"%1$s\" for %2$s was tried too often. Check with the client and revoke it if needed.][\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_shown camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover was shown",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s showed \"%3$s\".",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover was shown][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s showed \"%3$s\".][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_shown empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover was shown",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s showed \"%3$s\".",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover was shown][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s showed \"%3$s\".][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_shown full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "A handover was shown",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s showed \"%3$s\".",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover was shown][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s showed \"%3$s\".][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_unconfirmed camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover is not confirmed yet",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s showed \"%3$s\" 48 hours ago and has not confirmed it.",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover is not confirmed yet][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s showed \"%3$s\" 48 hours ago and has not confirmed it.][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_unconfirmed empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "A handover is not confirmed yet",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s showed \"%3$s\" 48 hours ago and has not confirmed it.",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover is not confirmed yet][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s showed \"%3$s\" 48 hours ago and has not confirmed it.][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "handover_unconfirmed full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "A handover is not confirmed yet",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s showed \"%3$s\" 48 hours ago and has not confirmed it.",
+                [
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[A handover is not confirmed yet][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s showed \"%3$s\" 48 hours ago and has not confirmed it.][\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers"
+            ]
+        ],
+        "outcome": "prepared"
+    },
     "honey_access camel": {
         "calls": [
             [
@@ -2906,6 +4223,454 @@
             [
                 "setLink",
                 "https://cloud.test/route/keepiq.dashboard.page/secrets/secret-1"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "rotation_incident camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Suspected misuse reported",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s suspects misuse of \"%3$s\" (%4$s). Treat it as an incident.",
+                [
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Suspected misuse reported][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s suspects misuse of \"%3$s\" (%4$s). Treat it as an incident.][\"\",\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers/rotation/"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "rotation_incident empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Suspected misuse reported",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s suspects misuse of \"%3$s\" (%4$s). Treat it as an incident.",
+                [
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Suspected misuse reported][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s suspects misuse of \"%3$s\" (%4$s). Treat it as an incident.][\"\",\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers/rotation/"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "rotation_incident full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "Suspected misuse reported",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s suspects misuse of \"%3$s\" (%4$s). Treat it as an incident.",
+                [
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Suspected misuse reported][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s suspects misuse of \"%3$s\" (%4$s). Treat it as an incident.][\"\",\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers/rotation/"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "rotation_requested camel": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Rotation requested",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s asks for a new \"%3$s\" (%4$s).",
+                [
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Rotation requested][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s asks for a new \"%3$s\" (%4$s).][\"\",\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers/rotation/"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "rotation_requested empty": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "A user",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "[A user][]"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "a secret",
+                []
+            ],
+            [
+                "t",
+                "Rotation requested",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s asks for a new \"%3$s\" (%4$s).",
+                [
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Rotation requested][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s asks for a new \"%3$s\" (%4$s).][\"\",\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers/rotation/"
+            ]
+        ],
+        "outcome": "prepared"
+    },
+    "rotation_requested full": {
+        "calls": [
+            [
+                "l10n",
+                "keepiq",
+                "de"
+            ],
+            [
+                "setIcon",
+                "https://cloud.test/img/keepiq/app.svg"
+            ],
+            [
+                "t",
+                "You are now an account recovery officer",
+                []
+            ],
+            [
+                "t",
+                "%s asks to recover their account. Compare the words with them before you approve.",
+                [
+                    "ivan"
+                ]
+            ],
+            [
+                "t",
+                "Your account recovery request was declined",
+                []
+            ],
+            [
+                "t",
+                "Your account recovery is ready. Open Keepiq in the browser you asked from.",
+                []
+            ],
+            [
+                "t",
+                "Rotation requested",
+                []
+            ],
+            [
+                "t",
+                "%1$s of %2$s asks for a new \"%3$s\" (%4$s).",
+                [
+                    "",
+                    "",
+                    "",
+                    ""
+                ]
+            ],
+            [
+                "setParsedSubject",
+                "[Rotation requested][]"
+            ],
+            [
+                "setParsedMessage",
+                "[%1$s of %2$s asks for a new \"%3$s\" (%4$s).][\"\",\"\",\"\",\"\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/handovers/rotation/"
             ]
         ],
         "outcome": "prepared"

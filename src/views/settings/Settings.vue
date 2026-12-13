@@ -34,6 +34,7 @@ import ComplianceSection from '../../components/settings/ComplianceSection.vue'
 import DeviceApprovalSection from '../../components/settings/DeviceApprovalSection.vue'
 import ExtensionSection from '../../components/settings/ExtensionSection.vue'
 import FederationPartnersSection from '../../components/settings/FederationPartnersSection.vue'
+import HandoverGateSection from '../../components/settings/HandoverGateSection.vue'
 import HoneySection from '../../components/settings/HoneySection.vue'
 import ItemTypesSection from '../../components/settings/ItemTypesSection.vue'
 import MachineLeaseSection from '../../components/settings/MachineLeaseSection.vue'
@@ -77,6 +78,7 @@ export default {
 		AccountRecoverySection,
 		ExtensionSection,
 		FederationPartnersSection,
+		HandoverGateSection,
 		MemberOverviewSection,
 		OffboardingSection,
 		AdminSuiteSection,
