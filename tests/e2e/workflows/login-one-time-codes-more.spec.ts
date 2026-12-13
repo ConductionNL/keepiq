@@ -77,10 +77,10 @@ function qrFile(text: string): { name: string; mimeType: string; buffer: Buffer 
  * @param data The login's plaintext fields.
  * @return The new secret's id.
  */
-async function storeLogin(page: Page, data: Record<string, unknown>): Promise<string> {
+async function storeLogin(page: Page, data: Record<string, unknown>, typeName = 'login'): Promise<string> {
 	const types = await api(page, 'GET', '/secret-types')
-	const login = (types.body as Array<{ id: string; name: string }>).find((t) => t.name === 'login')
-	expect(login, 'the login secret type').toBeTruthy()
+	const login = (types.body as Array<{ id: string; name: string }>).find((t) => t.name === typeName)
+	expect(login, `the ${typeName} secret type`).toBeTruthy()
 	const id = await withStore<string>(
 		page,
 		'secret',
@@ -273,6 +273,18 @@ test.describe('Workflow: a login\'s one-time code and passkeys, more — login-o
 		await expect(input).toBeVisible()
 		await expect(input).toBeFocused()
 		expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+	})
+
+	// @e2e login-one-time-codes::a-saved-key-on-an-item-that-is-not-a-login
+	test('an Authenticator item with a saved key offers Remove only, no field to enter a key', async ({ page }) => {
+		const id = await storeLogin(page, { name: `__e2e_totp_item_${RUN}`, key: SEED, totp: URI }, 'totp')
+		made.push(id)
+		const dialog = await openEdit(page, id)
+		await expect(dialog.getByTestId('authenticator-key-state')).toHaveText(/Authenticator key saved/)
+		await expect(dialog.getByTestId('authenticator-key-remove')).toBeVisible()
+		await expect(dialog.getByTestId('authenticator-key-replace')).toHaveCount(0)
+		await expect(dialog.getByTestId('authenticator-key-input')).toHaveCount(0)
+		await expect(dialog.getByTestId('authenticator-key-qr')).toHaveCount(0)
 	})
 
 	// @e2e login-one-time-codes::a-vault-user-sees-the-passkeys-of-a-login
