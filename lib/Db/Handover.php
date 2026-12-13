@@ -55,6 +55,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRotationRequestId(?string $rotationRequestId)
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+ *
+ * @SuppressWarnings(PHPMD.LongVariable) Property names mirror the columns.
  */
 class Handover extends Entity {
 

@@ -41,6 +41,9 @@ use Throwable;
  * note and the administrators to tell.
  *
  * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-a-client-administrator-requests-rotation-of-a-received-item-req-crr-001
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A rotation request checks scope and eligibility, asks the support terms, flags the
+ *   secret, audits and alerts in one transaction-shaped step.
  */
 class RotationRequestService {
 	public const REASONS = ['suspected_misuse', 'person_left', 'lost', 'periodic', 'viewed_too_late', 'other'];

@@ -35,6 +35,9 @@ use OCP\Security\RateLimiting\IRateLimitExceededException;
  * revoke before the reveal, and remind at most once a day per item.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Create, revoke and remind orchestrate the check, the writer, the scope, the audit, the
+ *   notices, the rotation approval, expiry and the limiter.
  */
 class HandoverService {
 	/**

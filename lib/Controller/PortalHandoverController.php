@@ -46,6 +46,9 @@ use Psr\Log\LoggerInterface;
  * Portal endpoints of client handovers.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-portal-endpoints-accept-only-a-verified-portal-assertion-req-pho-005
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The portal endpoints admit through the gate and then call the list, the reveal and the
+ *   rotation service; the response hardening adds the framework types.
  */
 class PortalHandoverController extends Controller {
 	/**
@@ -138,7 +141,7 @@ class PortalHandoverController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	public function confirm(string $itemId='', mixed $statement=false): JSONResponse {
+	public function confirm(string $itemId='', mixed $statement=null): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_CONFIRM,
 			itemId: $itemId,

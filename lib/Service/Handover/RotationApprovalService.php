@@ -40,6 +40,9 @@ use Throwable;
  * item that expired unseen, steps 1 and 2 may be skipped.
  *
  * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The three approval steps read the vault (secret, versions), the item scope, the audit and
+ *   the notices.
  */
 class RotationApprovalService {
 	private const RUNNING = ['open', 'in_progress'];
@@ -110,7 +113,7 @@ class RotationApprovalService {
 			$secret = [
 				'id' => $found->getId(),
 				'ownerId' => $found->getOwnerId(),
-				'keyUpdatedAt' => $this->iso(at: $found->getKeyUpdatedAt()),
+				'keyUpdatedAt' => $this->iso(moment: $found->getKeyUpdatedAt()),
 				'version' => $this->versions->nextVersionNumber($request->getSecretId()),
 				'rotatedSinceRequest' => $this->rotatedSince(request: $request),
 			];
@@ -413,13 +416,13 @@ class RotationApprovalService {
 			'urgency' => $request->getUrgency(),
 			'state' => $request->getState(),
 			'incident' => $request->getIncident(),
-			'createdAt' => $this->iso(at: $request->getCreatedAt()),
-			'deadlineAt' => $this->iso(at: $request->getDeadlineAt()),
+			'createdAt' => $this->iso(moment: $request->getCreatedAt()),
+			'deadlineAt' => $this->iso(moment: $request->getDeadlineAt()),
 			'agreementLabel' => $request->getAgreementLabel(),
-			'stepVaultAt' => $this->iso(at: $request->getStepVaultAt()),
-			'stepTargetAt' => $this->iso(at: $request->getStepTargetAt()),
+			'stepVaultAt' => $this->iso(moment: $request->getStepVaultAt()),
+			'stepTargetAt' => $this->iso(moment: $request->getStepTargetAt()),
 			'stepsSkipped' => $request->getStepsSkipped(),
-			'stepHandoverAt' => $this->iso(at: $request->getStepHandoverAt()),
+			'stepHandoverAt' => $this->iso(moment: $request->getStepHandoverAt()),
 			'declineReason' => $request->getDeclineReason(),
 		];
 	}//end summary()
@@ -427,11 +430,11 @@ class RotationApprovalService {
 	/**
 	 * ISO 8601 or null.
 	 *
-	 * @param DateTimeInterface|null $at The moment
+	 * @param DateTimeInterface|null $moment The moment
 	 *
 	 * @return string|null
 	 */
-	private function iso(?DateTimeInterface $at): ?string {
-		return $at?->format(DateTimeInterface::ATOM);
+	private function iso(?DateTimeInterface $moment): ?string {
+		return $moment?->format(DateTimeInterface::ATOM);
 	}//end iso()
 }//end class

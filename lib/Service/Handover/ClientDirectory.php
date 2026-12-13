@@ -25,6 +25,7 @@ use OCA\Keepiq\Event\Handover\ClientEnvironmentsRequestedEvent;
 use OCA\Keepiq\Event\Handover\ClientOrganisationsRequestedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
+use ReflectionClass;
 use Throwable;
 
 /**
@@ -168,7 +169,7 @@ class ClientDirectory {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ask(ClientDirectoryRequestedEvent $event): array {
-		$name = (new \ReflectionClass($event))->getShortName();
+		$name = (new ReflectionClass($event))->getShortName();
 		try {
 			$this->dispatcher->dispatchTyped($event);
 		} catch (Throwable $exception) {

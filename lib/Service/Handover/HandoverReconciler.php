@@ -117,8 +117,8 @@ class HandoverReconciler {
 			AuditEventTypes::HANDOVER_ITEM_REVOKED => $item->getRevokedAt(),
 			AuditEventTypes::HANDOVER_ITEM_EXPIRED => $item->getExpiredAt(),
 		];
-		foreach ($marks as $eventType => $at) {
-			if ($at !== null) {
+		foreach ($marks as $eventType => $markedAt) {
+			if ($markedAt !== null) {
 				$expected[] = $eventType;
 			}
 		}

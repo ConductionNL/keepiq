@@ -36,6 +36,9 @@ use Throwable;
  * key is never stored.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-payload-is-sealed-in-the-staff-browser-and-wrapped-with-icrypto-req-pho-003
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Writing a handover touches both tables, the sealer, the vault version and the transaction
+ *   in one place on purpose.
  */
 class HandoverWriter {
 	/**

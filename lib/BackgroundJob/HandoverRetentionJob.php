@@ -60,6 +60,8 @@ class HandoverRetentionJob extends TimedJob {
 	 * @param mixed $argument Unused
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is mandated by TimedJob::run().
 	 */
 	protected function run($argument): void {
 		try {

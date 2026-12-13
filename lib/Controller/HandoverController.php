@@ -49,6 +49,12 @@ use OCP\IUserSession;
  * Staff endpoints of portal handovers.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) One controller holds the staff side of one capability: directory, create, list, item,
+ *   export, revoke and remind; splitting it would scatter one staff guard over several classes.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The staff endpoints call the directory, the gate, the permission check, the service and
+ *   the list, each a separate concern of the handover capability.
  */
 class HandoverController extends Controller {
 	/**

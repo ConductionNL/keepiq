@@ -143,6 +143,22 @@ class PortalAssertionVerifier {
 			return 'unexpected issuer';
 		}
 
+		if (is_string($claims['sub'] ?? null) === false || $claims['sub'] === '') {
+			return 'missing subject';
+		}
+
+		return $this->timeRefusal(claims: $claims);
+	}//end claimsRefusal()
+
+	/**
+	 * Why the assertion's times are refused: expired, or an implausible
+	 * issue time or a lifetime over 60 seconds. Null when they hold.
+	 *
+	 * @param array<string, mixed> $claims The claims
+	 *
+	 * @return string|null
+	 */
+	private function timeRefusal(array $claims): ?string {
 		$now = ($this->now ?? time());
 		$exp = ($claims['exp'] ?? null);
 		$iat = ($claims['iat'] ?? null);
@@ -154,12 +170,8 @@ class PortalAssertionVerifier {
 			return 'implausible iat or lifetime';
 		}
 
-		if (is_string($claims['sub'] ?? null) === false || $claims['sub'] === '') {
-			return 'missing subject';
-		}
-
 		return null;
-	}//end claimsRefusal()
+	}//end timeRefusal()
 
 	/**
 	 * Portaliq's dedicated secret, or null when it is missing or short.

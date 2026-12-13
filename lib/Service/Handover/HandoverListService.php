@@ -37,6 +37,9 @@ use Throwable;
  * figures over 90 days and a CSV export without any value.
  *
  * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-see-every-handover-item-with-the-action-its-status-allows-req-hst-006
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The staff list joins handovers, items, rotation requests, expiry and the item log into
+ *   one view.
  */
 class HandoverListService {
 	/**
@@ -266,19 +269,19 @@ class HandoverListService {
 			'environmentRef' => $handover->getEnvironmentRef(),
 			'environmentLabel' => $handover->getEnvironmentLabel(),
 			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
-			'sentAt' => $this->iso(at: $handover->getCreatedAt()),
+			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
 			'sentByName' => $handover->getCreatedByName(),
-			'expiresAt' => $this->iso(at: $item->getExpiresAt()),
+			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
 			'revealedByName' => $item->getRevealedByName(),
-			'revealedAt' => $this->iso(at: $item->getRevealedAt()),
+			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
 			'confirmedByName' => $item->getConfirmedByName(),
-			'confirmedAt' => $this->iso(at: $item->getConfirmedAt()),
-			'revokedAt' => $this->iso(at: $item->getRevokedAt()),
+			'confirmedAt' => $this->iso(moment: $item->getConfirmedAt()),
+			'revokedAt' => $this->iso(moment: $item->getRevokedAt()),
 			'revokeReason' => $item->getRevokeReason(),
 			'expireReason' => $item->getExpireReason(),
-			'remindedAt' => $this->iso(at: $item->getRemindedAt()),
-			'staffRemindedAt' => $this->iso(at: $item->getStaffRemindedAt()),
-			'replacedAt' => $this->iso(at: $item->getReplacedAt()),
+			'remindedAt' => $this->iso(moment: $item->getRemindedAt()),
+			'staffRemindedAt' => $this->iso(moment: $item->getStaffRemindedAt()),
+			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
 			'confirmationRequired' => $handover->getConfirmationRequired(),
 			'rotationRequestId' => $requestId,
 		];
@@ -428,11 +431,11 @@ class HandoverListService {
 	/**
 	 * ISO 8601 or null.
 	 *
-	 * @param DateTimeInterface|null $at The moment
+	 * @param DateTimeInterface|null $moment The moment
 	 *
 	 * @return string|null
 	 */
-	private function iso(?DateTimeInterface $at): ?string {
-		return $at?->format(DateTimeInterface::ATOM);
+	private function iso(?DateTimeInterface $moment): ?string {
+		return $moment?->format(DateTimeInterface::ATOM);
 	}//end iso()
 }//end class

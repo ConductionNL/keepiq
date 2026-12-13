@@ -208,10 +208,10 @@ class HandoverLog {
 			return null;
 		}
 
-		$at = ($secret->getKeyUpdatedAt() ?? $secret->getCreatedAt());
+		$keyAt = ($secret->getKeyUpdatedAt() ?? $secret->getCreatedAt());
 		return [
 			'event' => 'vault.version',
-			'at' => $at?->format(DateTimeInterface::ATOM),
+			'at' => $keyAt?->format(DateTimeInterface::ATOM),
 			'actorKind' => self::KIND_STAFF,
 			'actorName' => '',
 			'text' => self::VAULT_LINE,

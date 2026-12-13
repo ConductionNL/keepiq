@@ -38,6 +38,9 @@ use OCA\Keepiq\Portal\PortalSubject;
  * changed the row gets the fields; a parallel reveal gets 404.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-a-recipient-reveals-an-item-once-in-the-portal-without-a-vault-req-pho-004
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Reveal and confirm must claim, open, audit, notify and close in one place so the one-
+ *   reveal rule cannot be split across classes.
  */
 class PortalHandoverService {
 	/**

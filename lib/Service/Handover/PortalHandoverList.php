@@ -36,6 +36,9 @@ use OCA\Keepiq\Portal\PortalSubject;
  * version (REQ-PHO-006b).
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-client-lists-the-items-of-their-environment-req-pho-006
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The client list joins handovers, items, rotation requests, expiry, scope and the item log
+ *   into the one answer portaliq renders.
  */
 class PortalHandoverList {
 	/**
@@ -153,15 +156,15 @@ class PortalHandoverList {
 			'environmentRef' => $handover->getEnvironmentRef(),
 			'environmentLabel' => $handover->getEnvironmentLabel(),
 			'note' => $handover->getNote(),
-			'sentAt' => $this->iso(at: $handover->getCreatedAt()),
+			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
 			'sentByName' => $handover->getCreatedByName(),
-			'expiresAt' => $this->iso(at: $item->getExpiresAt()),
+			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
 			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
 			'revealedByName' => $item->getRevealedByName(),
-			'revealedAt' => $this->iso(at: $item->getRevealedAt()),
+			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
 			'confirmedByName' => $item->getConfirmedByName(),
-			'confirmedAt' => $this->iso(at: $item->getConfirmedAt()),
-			'replacedAt' => $this->iso(at: $item->getReplacedAt()),
+			'confirmedAt' => $this->iso(moment: $item->getConfirmedAt()),
+			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
 			'confirmationRequired' => $handover->getConfirmationRequired(),
 			'rotationAllowed' => $handover->getRotationAllowed(),
 			'canReveal' => $status === HandoverStatus::SENT,
@@ -205,8 +208,8 @@ class PortalHandoverList {
 			'reference' => $request->getReference(),
 			'state' => $request->getState(),
 			'reason' => $request->getReason(),
-			'requestedAt' => $this->iso(at: $request->getCreatedAt()),
-			'deadlineAt' => $this->iso(at: $request->getDeadlineAt()),
+			'requestedAt' => $this->iso(moment: $request->getCreatedAt()),
+			'deadlineAt' => $this->iso(moment: $request->getDeadlineAt()),
 			'agreementLabel' => $request->getAgreementLabel(),
 			'declineReason' => $request->getDeclineReason(),
 		];
@@ -215,11 +218,11 @@ class PortalHandoverList {
 	/**
 	 * ISO 8601 or null.
 	 *
-	 * @param DateTimeInterface|null $at The moment
+	 * @param DateTimeInterface|null $moment The moment
 	 *
 	 * @return string|null
 	 */
-	private function iso(?DateTimeInterface $at): ?string {
-		return $at?->format(DateTimeInterface::ATOM);
+	private function iso(?DateTimeInterface $moment): ?string {
+		return $moment?->format(DateTimeInterface::ATOM);
 	}//end iso()
 }//end class

@@ -111,7 +111,8 @@ class HandoverRetention {
 		$before = (clone $now)->sub(new DateInterval('P' . $this->days() . 'D'));
 		$purged = 0;
 		do {
-			$batch = $this->handovers->findCreatedBefore(before: $before, limit: self::BATCH);
+			$batch     = $this->handovers->findCreatedBefore(before: $before, limit: self::BATCH);
+			$batchSize = count($batch);
 			foreach ($batch as $handover) {
 				$this->db->beginTransaction();
 				try {
@@ -129,7 +130,7 @@ class HandoverRetention {
 					throw $failure;
 				}
 			}
-		} while (count($batch) === self::BATCH);
+		} while ($batchSize === self::BATCH);
 
 		return $purged;
 	}//end purge()
