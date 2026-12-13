@@ -9,25 +9,25 @@ Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client
 
 ## 1. Storage and sealing
 
-- [ ] 1.1 Migration for `keepiq_handovers` and `keepiq_handover_items` with `ISchemaWrapper` (design D2). Verify: migration test.
-- [ ] 1.2 `HandoverSealer`: wrap with `ICrypto`, unwrap, open AES-256-GCM with the item's additional data, `sodium_memzero`, `#[\SensitiveParameter]` (REQ-PHO-003). Verify: `HandoverSealerTest` and a WebCrypto to PHP round-trip test.
-- [ ] 1.3 Browser sealing in the handover form, reusing ephemeral send's AES-GCM code; field picker; the note check against the item values (REQ-PHO-003, 011). Verify: vitest.
+- [x] 1.1 Migration for `keepiq_handovers` and `keepiq_handover_items` with `ISchemaWrapper` (design D2). Verify: migration test.
+- [x] 1.2 `HandoverSealer`: wrap with `ICrypto`, unwrap, open AES-256-GCM with the item's additional data, `sodium_memzero`, `#[\SensitiveParameter]` (REQ-PHO-003). Verify: `HandoverSealerTest` and a WebCrypto to PHP round-trip test.
+- [x] 1.3 Browser sealing in the handover form, reusing ephemeral send's AES-GCM code; field picker; the note check against the item values (REQ-PHO-003, 011). Verify: vitest.
 
 ## 2. Staff side
 
-- [ ] 2.1 `HandoverService::create` with recipient and permission checks from `client-organisation-scope`, fixed reveal count, expiry choices, V1 item types only (REQ-PHO-001, 002, 012). Verify: `HandoverServiceTest`.
-- [ ] 2.2 Revoke, resend, remind with the 24-hour limit (REQ-PHO-007, 009). Verify: `HandoverServiceTest`.
-- [ ] 2.3 Handover form after conduction/CnKqHandover (CnDetailPage layout, NcSelect with `inputLabel`), entry from the vault item and from a Klanten menu entry. Verify: the Playwright test for REQ-PHO-001 replaces its `@e2e exclude` line.
+- [x] 2.1 `HandoverService::create` with recipient and permission checks from `client-organisation-scope`, fixed reveal count, expiry choices, V1 item types only (REQ-PHO-001, 002, 012). Verify: `HandoverServiceTest`.
+- [x] 2.2 Revoke, resend, remind with the 24-hour limit (REQ-PHO-007, 009). Verify: `HandoverServiceTest`.
+- [x] 2.3 Handover form after conduction/CnKqHandover (CnDetailPage layout, NcSelect with `inputLabel`), entry from the vault item and from a Klanten menu entry. Verify: the Playwright test for REQ-PHO-001 replaces its `@e2e exclude` line.
 
 ## 3. Portal side in keepiq
 
-- [ ] 3.1 `PortalAssertionVerifier` (HS256, portaliq secret, issuer, use, lifetime, `jti` once for reveals) (REQ-PHO-005). Verify: `PortalAssertionVerifierTest`.
-- [ ] 3.2 `PortalHandoverController` list, reveal, log, all 404 on any failure, `IThrottler` per subject and IP, `Cache-Control: no-store` (REQ-PHO-004, 005, 006). Verify: `PortalHandoverControllerTest` including two parallel reveals.
-- [ ] 3.3 `ExpireHandoversJob` hourly and expiry at access (REQ-PHO-008). Verify: `ExpireHandoversJobTest`.
-- [ ] 3.4 `PortalHandoverNoticeEvent` and staff notifications (REQ-PHO-010). Verify: `HandoverServiceTest` payload assertion.
-- [ ] 3.5 Audit event classes and the `portal_subject` actor type (secret-audit-trail delta). Verify: `AuditServiceTest`.
-- [ ] 3.6 Guard test that the portal endpoints write no OpenRegister object (integration-boundary delta).
-- [ ] 3.7 `PortalContributionProvider` declaring the actions of `portaliq-contract.md` §1.
+- [x] 3.1 `PortalAssertionVerifier` (HS256, portaliq secret, issuer, use, lifetime, `jti` once for reveals) (REQ-PHO-005). Verify: `PortalAssertionVerifierTest`.
+- [x] 3.2 `PortalHandoverController` list, reveal, log, all 404 on any failure, `IThrottler` per subject and IP, `Cache-Control: no-store` (REQ-PHO-004, 005, 006). Verify: `PortalHandoverControllerTest` including two parallel reveals.
+- [x] 3.3 `ExpireHandoversJob` hourly and expiry at access (REQ-PHO-008). Verify: `ExpireHandoversJobTest`.
+- [x] 3.4 `PortalHandoverNoticeEvent` and staff notifications (REQ-PHO-010). Verify: `HandoverServiceTest` payload assertion.
+- [x] 3.5 Audit event classes and the `portal_subject` actor type (secret-audit-trail delta). Verify: `AuditServiceTest`.
+- [x] 3.6 Guard test that the portal endpoints write no OpenRegister object (integration-boundary delta).
+- [x] 3.7 `PortalContributionProvider` declaring the actions of `portaliq-contract.md` §1.
 
 ## 4. portaliq (its own lane, from `portaliq-contract.md`)
 
@@ -41,3 +41,7 @@ Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client
 ## 6. Verify
 
 - [ ] 6.1 Diff check on touched files; `composer check:strict` and `npm run lint` once before the PR.
+
+## Build notes (feat/client-credential-handover, 13 Dec 2026)
+
+Ticked tasks are built. Their tests are under `tests/Unit/Service/Handover`, `tests/Unit/Portal`, `tests/Unit/Controller/PortalHandoverControllerTest.php` and `tests/vitest/handover`; some test names differ from the names above. The Playwright tests that replace the `@e2e exclude` lines are not written yet: they need a running Nextcloud with listeners for the directory events.
