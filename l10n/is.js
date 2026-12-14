@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Beiðni um endurnýjun afhent",
         "Rotation request declined": "Beiðni um endurnýjun hafnað",
         "Rotation request closed": "Beiðni um endurnýjun lokað",
-        "Handover release gate changed": "Útgáfuhliði afhendinga breytt"
+        "Handover release gate changed": "Útgáfuhliði afhendinga breytt",
+        "Secret flagged for rotation": "Leyndarmál merkt til endurnýjunar",
+        "Rotation flag dismissed": "Endurnýjunarmerkingu vísað frá",
+        "Client (portal)": "Viðskiptavinur (gátt)"
     },
     "nplurals=2; plural=(n != 1);"
 )

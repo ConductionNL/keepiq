@@ -16,7 +16,6 @@ The extension MUST take the origin of a passkey request from the browser's recor
 
 #### Scenario: A page asks for another site's rpId
 
-@e2e exclude Covered by vitest tests/extension/passkeyOrigin.spec.js 'refuses get for another site' (no vault read) and 'refuses a foreign rpId'.
 
 - **GIVEN** a page on evil.example calling navigator.credentials.get with rpId bank.example
 - **WHEN** the request reaches the extension
@@ -24,7 +23,6 @@ The extension MUST take the origin of a passkey request from the browser's recor
 
 #### Scenario: A page uses its own rpId
 
-@e2e exclude Covered by vitest tests/extension/passkeyOrigin.spec.js 'allows a parent domain' and 'searches the vault for its own parent rpId'; the client data origin is the origin handed to getAssertion, pinned by tests/extension/webauthn.spec.js.
 
 - **GIVEN** a page on login.bank.example with rpId bank.example
 - **WHEN** the user consents
