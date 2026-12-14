@@ -24,7 +24,7 @@ on:
   push:
     tags: ["mobile-v*-preview.*"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths:
       - ".github/workflows/mobile-preview.yml"
       - "mobile/android/**"

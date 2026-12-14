@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Listener;
 
+use OCA\Keepiq\Event\Handover\PortalSubjectForgottenEvent;
+use OCA\Keepiq\Listener\PortalSubjectForgottenListener;
 use OCA\Keepiq\Listener\TokenInvalidatedListener;
 use OCA\Keepiq\Listener\UserAddedToGroupListener;
 use OCA\Keepiq\Listener\UserDeletedListener;
@@ -77,6 +79,13 @@ final class UserLifecycleEventRegistrar {
 		$context->registerEventListener(
 			event: TokenInvalidatedEvent::class,
 			listener: TokenInvalidatedListener::class
+		);
+
+		// Handover-hardening D4: a deleted portal account's name is anonymised
+		// on handovers, items and rotation requests.
+		$context->registerEventListener(
+			event: PortalSubjectForgottenEvent::class,
+			listener: PortalSubjectForgottenListener::class
 		);
 
 	}//end register()

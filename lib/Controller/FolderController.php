@@ -207,6 +207,8 @@ class FolderController extends OCSController {
 
 		try {
 			$folder = $this->folderService->create($name, $parentId, $userId, $customIcon, $customColor);
+		} catch (NotFoundException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (ForbiddenException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		} catch (ConflictException $e) {

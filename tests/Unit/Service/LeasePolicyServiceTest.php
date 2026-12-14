@@ -165,4 +165,31 @@ class LeasePolicyServiceTest extends TestCase {
 		$mapper->expects($this->once())->method('upsert')->with('app-1', 60, null, true);
 		$this->service(mapper: $mapper)->setPolicyOverride(applicationId: 'app-1', defaultTtl: 60, maxTtl: null, renewable: true);
 	}//end testAValidOverrideIsStored()
+
+	/**
+	 * A stricter per-application maximum bounds the inherited default too, so a
+	 * grant without a requested TTL never outlives the maximum.
+	 *
+	 * @return void
+	 */
+	public function testTheMaximumBoundsTheDefault(): void {
+		$service = $this->service(override: $this->override(default: null, max: 600, renewable: null));
+		$policy  = $service->effectivePolicy(applicationId: 'app-1');
+		$this->assertSame(expected: [600, 600], actual: [$policy['defaultTtl'], $policy['maxTtl']]);
+		$low = $this->service(settings: ['lease_default_ttl_seconds' => 7200, 'lease_max_ttl_seconds' => 3600]);
+		$this->assertSame(expected: 3600, actual: $low->effectivePolicy(applicationId: 'app-1')['defaultTtl']);
+	}//end testTheMaximumBoundsTheDefault()
+
+	/**
+	 * An override whose default exceeds its maximum is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testADefaultAboveTheMaximumIsRefused(): void {
+		$mapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$mapper->expects($this->never())->method('upsert');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The default lease TTL cannot exceed the maximum TTL');
+		$this->service(mapper: $mapper)->setPolicyOverride(applicationId: 'app-1', defaultTtl: 900, maxTtl: 600, renewable: null);
+	}//end testADefaultAboveTheMaximumIsRefused()
 }//end class

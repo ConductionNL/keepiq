@@ -121,6 +121,7 @@ class KeepiqNotifier implements INotifier {
 			fn (): bool => $this->renderDeviceApprovalSubject(r: $rendering),
 			fn (): bool => $this->renderRecoverySubject(r: $rendering),
 			fn (): bool => $this->renderAccessEndSubject(r: $rendering),
+			fn (): bool => (new HandoverSubjects(url: $this->url))->render(r: $rendering),
 		];
 		foreach ($renderers as $render) {
 			if ($render() === true) {
@@ -500,8 +501,13 @@ class KeepiqNotifier implements INotifier {
 	 * @return bool Always true: the subject is recognised.
 	 */
 	private function renderShareRequestResult(SubjectRendering $r): bool {
-		$secretName = (string)($r->params['secret_name'] ?? $r->l->t('a secret'));
-		$result = (string)($r->params['result'] ?? 'denied');
+		// The service sends camelCase keys (secretName); read them through the
+		// same normalisation the owner's request uses, or the requester reads
+		// "a secret" instead of the secret's name. sourceSecretId stays out of
+		// the link: it is the owner's secret, not the requester's copy.
+		$params = self::normaliseParams(params: $r->params, aliases: []);
+		$secretName = (string)($params['secret_name'] ?? $r->l->t('a secret'));
+		$result = (string)($params['result'] ?? 'denied');
 		$r->notification->setParsedSubject((string)$r->l->t('Share request result'));
 		$resultMessage = (string)$r->l->t('Your share request for "%s" was denied.', [$secretName]);
 		if ($result === 'approved') {
@@ -509,7 +515,7 @@ class KeepiqNotifier implements INotifier {
 		}
 
 		$r->notification->setParsedMessage($resultMessage);
-		$this->withSecretLink(notification: $r->notification, params: $r->params);
+		$this->withSecretLink(notification: $r->notification, params: $params);
 		return true;
 	}//end renderShareRequestResult()
 

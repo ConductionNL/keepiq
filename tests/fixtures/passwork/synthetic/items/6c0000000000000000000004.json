@@ -1,0 +1,22 @@
+{
+  "id": "6c0000000000000000000004",
+  "vaultId": "6a0000000000000000000001",
+  "folderId": null,
+  "passwordEncrypted": "amt4cwv48xb6pp1h5wt6ydbrb5766k2cf9t56jabedb76hk585d64gbu95m34v9h8tap4uhqd514px1qd975jgk9etjm8p3udctm4v8",
+  "keyEncrypted": "amt4cwv48xb6pp1h5dr6ux2jc9166h9mexx7mrabah34gdae8tkkjjb495642kbcf1gpun2ccxm5cwuu9t468waeahcqgm28f0um8tbdc5c70vkhb597ck1tb1tmucb2eh1pwd3mdxcpepbe718mrgbrc9cpprhgdxwmwv34dcr64x1mb9274xkuchq68u21awnngj9ba1p66nupemtnjka5e4rpamj985t4mxtpdtk5ee3pd4ummhjgdxk7ch2e69ck8pht65hpuu278myg",
+  "customs": [],
+  "attachments": [],
+  "name": "pw-canary-7f3a",
+  "login": "canary@example.test",
+  "url": "https://canary.example.test",
+  "urls": [
+    "https://canary.example.test"
+  ],
+  "description": "",
+  "tags": [],
+  "fieldsOrder": null,
+  "isDeleted": false,
+  "color": 0,
+  "isFavorite": false,
+  "vaultMasterKeyEncrypted": "P4AdiiQpOqeRee5pTeitz/NuX/b0H4vSeBicADxDrAJ1MGpM6leP0BIBoN9FfjWd2J6V1OtNm1bGn3jjQlCy5XXmy5hC+EptEXUzc8bAfMvDJ/TgRgujsQEi8aJvib5YrKSwxa5gExnP2NQc/fpy5LEvmmNYTT7aIYDbVpDlY2TiFJBH1rSaVJcFBuM8GwyVytRCiVJvPNkkzrAcEu9rsdh5eVNgwlahyJWU7DGPRSmb1UE3IB2SLVN3KPVnvtmPAQYk6s1oRqRj7UylOAyVxFBYe/CuVwbZjDymhDOSphsvPxlPHAKjy9dzmUVMXuusv1DLpLs/qzERyQ1SO4mxqg=="
+}

@@ -16,12 +16,12 @@ name: Mobile F-Droid
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - ".github/workflows/mobile-fdroid.yml"
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - ".github/workflows/mobile-fdroid.yml"

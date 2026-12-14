@@ -10,7 +10,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    target-branch: "development"
     open-pull-requests-limit: 10
     cooldown:
       default-days: 2
@@ -25,7 +24,6 @@ updates:
     directory: "/vendor-bin/psalm"
     schedule:
       interval: "weekly"
-    target-branch: "development"
     open-pull-requests-limit: 10
     cooldown:
       default-days: 2

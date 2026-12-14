@@ -1,0 +1,441 @@
+<?php
+
+/**
+ * Keepiq HandoverListService
+ *
+ * @category Service
+ * @package  OCA\Keepiq\Service\Handover
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Service\Handover;
+
+use DateInterval;
+use DateTime;
+use DateTimeInterface;
+use OCA\Keepiq\Db\Handover;
+use OCA\Keepiq\Db\HandoverItem;
+use OCA\Keepiq\Db\HandoverItemMapper;
+use OCA\Keepiq\Db\HandoverMapper;
+use OCA\Keepiq\Db\RotationRequestMapper;
+use OCA\Keepiq\Exception\HandoverException;
+use Throwable;
+
+/**
+ * The staff list "Overdrachten aan klanten": every handover item in the audit
+ * retention window with the action its status allows, tabs with counts,
+ * search, filters on client and type, paging, what waits on staff, the key
+ * figures over 90 days and a CSV export without any value.
+ *
+ * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-see-every-handover-item-with-the-action-its-status-allows-req-hst-006
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The staff list joins handovers, items, rotation requests, expiry and the item log into
+ *   one view.
+ */
+class HandoverListService {
+	/**
+	 * Tab => statuses.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public const TABS = [
+		'all' => HandoverStatus::ALL,
+		'unconfirmed' => [HandoverStatus::SHOWN],
+		'rotation' => [HandoverStatus::ROTATION_REQUESTED],
+		'expired' => [HandoverStatus::EXPIRED],
+		'done' => [HandoverStatus::CONFIRMED, HandoverStatus::REVOKED],
+	];
+
+	/**
+	 * Status => the one action staff get.
+	 *
+	 * @var array<string, string>
+	 */
+	public const ACTIONS = [
+		HandoverStatus::SENT => 'revoke',
+		HandoverStatus::SHOWN => 'remind',
+		HandoverStatus::EXPIRED => 'resend',
+		HandoverStatus::ROTATION_REQUESTED => 'handle',
+		HandoverStatus::CONFIRMED => 'details',
+		HandoverStatus::REVOKED => 'details',
+	];
+
+	private const WINDOW_DAYS = 365;
+	private const FIGURE_DAYS = 90;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param HandoverMapper        $handovers The handover mapper
+	 * @param HandoverItemMapper    $items     The item mapper
+	 * @param RotationRequestMapper $requests  The rotation request mapper
+	 * @param HandoverExpiry        $expiry    Ends expired items at access
+	 * @param HandoverLog           $log       The item log, as the client reads it
+	 *
+	 * @spec exclude Constructor wiring only.
+	 */
+	public function __construct(
+		private HandoverMapper $handovers,
+		private HandoverItemMapper $items,
+		private RotationRequestMapper $requests,
+		private HandoverExpiry $expiry,
+		private HandoverLog $log,
+	) {
+	}//end __construct()
+
+	/**
+	 * One item for staff: its row and the same log lines the client reads.
+	 *
+	 * @param string $itemId The item id
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws HandoverException 404 when the item does not exist
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
+	 */
+	public function detail(string $itemId): array {
+		$this->expiry->expireDue(now: new DateTime());
+		try {
+			$item     = $this->items->findById(id: $itemId);
+			$handover = $this->handovers->findById(id: $item->getHandoverId());
+		} catch (Throwable) {
+			throw new HandoverException(message: 'Not found', check: 'item');
+		}
+
+		$open = $this->requests->findOpenByItemIds(itemIds: [$itemId]);
+
+		return [
+			'item' => $this->row(item: $item, handover: $handover, requestId: (($open[0] ?? null)?->getId())),
+			'log' => $this->log->lines(item: $item, handover: $handover),
+		];
+	}//end detail()
+
+	/**
+	 * One page of the list with counts, waiting work and key figures.
+	 *
+	 * @param array<string, mixed> $query tab, search, client, type, page, limit
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-narrow-the-list-by-tab-search-and-filters-req-hst-006b
+	 */
+	public function page(array $query): array {
+		$now  = new DateTime();
+		$rows = $this->rows(now: $now);
+		$tab  = (string)($query['tab'] ?? 'all');
+		if (isset(self::TABS[$tab]) === false) {
+			$tab = 'all';
+		}
+
+		$filtered = $this->filter(rows: $rows, query: $query);
+		$counts   = [];
+		foreach (self::TABS as $name => $statuses) {
+			$counts[$name] = count(array_filter($filtered, static fn (array $r): bool => in_array($r['status'], $statuses, true)));
+		}
+
+		$inTab = array_values(array_filter($filtered, static fn (array $r): bool => in_array($r['status'], self::TABS[$tab], true)));
+		$limit = max(1, min(100, (int)($query['limit'] ?? 8)));
+		$page  = max(1, (int)($query['page'] ?? 1));
+
+		return [
+			'results' => array_slice($inTab, (($page - 1) * $limit), $limit),
+			'total' => count($inTab),
+			'page' => $page,
+			'limit' => $limit,
+			'counts' => $counts,
+			'clients' => $this->clients(rows: $rows),
+			'waiting' => $this->waiting(rows: $rows),
+			'figures' => $this->figures(rows: $rows, now: $now),
+		];
+	}//end page()
+
+	/**
+	 * The handover log as CSV rows: labels, names, statuses and times only.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-key-figures-cover-the-last-90-days-req-hst-007
+	 */
+	public function csv(): string {
+		$out = fopen('php://temp', 'r+');
+		fputcsv(
+			$out,
+			[
+				'item',
+				'type',
+				'client',
+				'environment',
+				'recipients',
+				'sent_at',
+				'sent_by',
+				'status',
+				'shown_by',
+				'shown_at',
+				'confirmed_by',
+				'confirmed_at',
+				'expires_at'
+			],
+			',',
+			'"',
+			'\\'
+		);
+		foreach ($this->rows(now: new DateTime()) as $row) {
+			fputcsv(
+				$out,
+				[
+					$this->safe(value: $row['label']),
+					$row['type'],
+					$this->safe(value: $row['clientOrganisationName']),
+					$this->safe(value: $row['environmentLabel']),
+					$this->safe(value: implode(', ', $row['recipients'])), $row['sentAt'], $this->safe(value: $row['sentByName']), $row['status'],
+					$this->safe(value: (string)$row['revealedByName']),
+					$row['revealedAt'],
+					$this->safe(value: (string)$row['confirmedByName']),
+					$row['confirmedAt'],
+					$row['expiresAt'],
+				],
+				',',
+				'"',
+				'\\'
+			);
+		}
+
+		rewind($out);
+		$csv = (string)stream_get_contents($out);
+		fclose($out);
+
+		return $csv;
+	}//end csv()
+
+	/**
+	 * Every item row in the window, newest first.
+	 *
+	 * @param DateTime $now The current time
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rows(DateTime $now): array {
+		$this->expiry->expireDue(now: $now);
+		$since     = (clone $now)->sub(new DateInterval('P' . self::WINDOW_DAYS . 'D'));
+		$handovers = [];
+		foreach ($this->handovers->findCreatedSince(since: $since) as $handover) {
+			$handovers[$handover->getId()] = $handover;
+		}
+
+		$items    = $this->items->findByHandoverIds(handoverIds: array_keys($handovers));
+		$requests = [];
+		foreach ($this->requests->findOpenByItemIds(itemIds: array_map(static fn (HandoverItem $i): string => $i->getId(), $items)) as $request) {
+			$requests[$request->getItemId()] = $request->getId();
+		}
+
+		$rows = [];
+		foreach ($items as $item) {
+			$rows[] = $this->row(item: $item, handover: $handovers[$item->getHandoverId()], requestId: ($requests[$item->getId()] ?? null));
+		}
+
+		return $rows;
+	}//end rows()
+
+	/**
+	 * One staff row.
+	 *
+	 * @param HandoverItem $item      The item
+	 * @param Handover     $handover  Its handover
+	 * @param string|null  $requestId Its open rotation request
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function row(HandoverItem $item, Handover $handover, ?string $requestId): array {
+		return [
+			'itemId' => $item->getId(),
+			'handoverId' => $handover->getId(),
+			'secretId' => $item->getSecretId(),
+			'label' => $item->getLabel(),
+			'type' => $item->getType(),
+			'status' => $item->getStatus(),
+			'action' => self::ACTIONS[$item->getStatus()],
+			'clientOrganisationId' => $handover->getClientOrganisationId(),
+			'clientOrganisationName' => $handover->getClientOrganisationName(),
+			'environmentRef' => $handover->getEnvironmentRef(),
+			'environmentLabel' => $handover->getEnvironmentLabel(),
+			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
+			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
+			'sentByName' => $handover->getCreatedByName(),
+			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
+			'revealedByName' => $item->getRevealedByName(),
+			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
+			'confirmedByName' => $item->getConfirmedByName(),
+			'confirmedAt' => $this->iso(moment: $item->getConfirmedAt()),
+			'revokedAt' => $this->iso(moment: $item->getRevokedAt()),
+			'revokeReason' => $item->getRevokeReason(),
+			'expireReason' => $item->getExpireReason(),
+			'remindedAt' => $this->iso(moment: $item->getRemindedAt()),
+			'staffRemindedAt' => $this->iso(moment: $item->getStaffRemindedAt()),
+			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
+			'confirmationRequired' => $handover->getConfirmationRequired(),
+			'rotationRequestId' => $requestId,
+		];
+	}//end row()
+
+	/**
+	 * Search and the client and type filters.
+	 *
+	 * @param array<int, array<string, mixed>> $rows  The rows
+	 * @param array<string, mixed>             $query The query
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function filter(array $rows, array $query): array {
+		$search = mb_strtolower(trim((string)($query['search'] ?? '')));
+		$client = (string)($query['client'] ?? '');
+		$type   = (string)($query['type'] ?? '');
+
+		return array_values(
+			array_filter(
+				$rows,
+				static function (array $row) use ($search, $client, $type): bool {
+					if ($client !== '' && $row['clientOrganisationId'] !== $client) {
+						return false;
+					}
+
+					if ($type !== '' && $row['type'] !== $type) {
+						return false;
+					}
+
+					$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
+					return $search === '' || str_contains($haystack, $search) === true;
+				}
+			)
+		);
+	}//end filter()
+
+	/**
+	 * The distinct clients, for the filter.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows
+	 *
+	 * @return array<int, array{id: string, name: string}>
+	 */
+	private function clients(array $rows): array {
+		$clients = [];
+		foreach ($rows as $row) {
+			$clients[$row['clientOrganisationId']] = ['id' => $row['clientOrganisationId'], 'name' => $row['clientOrganisationName']];
+		}
+
+		return array_values($clients);
+	}//end clients()
+
+	/**
+	 * What waits on staff: open rotation requests and expired items.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-see-what-waits-on-them-today-req-hst-006c
+	 */
+	private function waiting(array $rows): array {
+		$waiting = [];
+		foreach ($rows as $row) {
+			if ($row['status'] === HandoverStatus::ROTATION_REQUESTED || $row['status'] === HandoverStatus::EXPIRED) {
+				$waiting[] = [
+					'kind' => $row['status'],
+					'itemId' => $row['itemId'],
+					'rotationRequestId' => $row['rotationRequestId'],
+					'label' => $row['label'],
+					'clientOrganisationName' => $row['clientOrganisationName'],
+				];
+			}
+		}
+
+		return array_slice($waiting, 0, 10);
+	}//end waiting()
+
+	/**
+	 * Key figures over the last 90 days: per status, clients, and the median
+	 * from sent to confirmed over confirmed items only.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows
+	 * @param DateTime                         $now  The current time
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-key-figures-cover-the-last-90-days-req-hst-007
+	 */
+	private function figures(array $rows, DateTime $now): array {
+		$since   = (clone $now)->sub(new DateInterval('P' . self::FIGURE_DAYS . 'D'))->format(DateTimeInterface::ATOM);
+		$recent  = array_filter($rows, static fn (array $r): bool => (string)$r['sentAt'] >= $since);
+		$status  = array_fill_keys(HandoverStatus::ALL, 0);
+		$clients = [];
+		$spans   = [];
+		foreach ($recent as $row) {
+			$status[$row['status']]++;
+			$clients[$row['clientOrganisationId']] = true;
+			if ($row['confirmedAt'] !== null) {
+				$spans[] = (strtotime((string)$row['confirmedAt']) - strtotime((string)$row['sentAt']));
+			}
+		}
+
+		return ['statuses' => $status, 'clients' => count($clients), 'medianSecondsToConfirm' => $this->median(values: $spans)];
+	}//end figures()
+
+	/**
+	 * The median of a list of integers, or null when empty.
+	 *
+	 * @param array<int, int> $values The values
+	 *
+	 * @return integer|null
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-key-figures-cover-the-last-90-days-req-hst-007
+	 */
+	public function median(array $values): ?int {
+		if ($values === []) {
+			return null;
+		}
+
+		sort($values);
+		$count  = count($values);
+		$middle = intdiv($count, 2);
+		if (($count % 2) === 1) {
+			return $values[$middle];
+		}
+
+		return intdiv(($values[($middle - 1)] + $values[$middle]), 2);
+	}//end median()
+
+	/**
+	 * Neutralise a leading formula character for spreadsheets.
+	 *
+	 * @param string $value The cell
+	 *
+	 * @return string
+	 */
+	private function safe(string $value): string {
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+			return "'" . $value;
+		}
+
+		return $value;
+	}//end safe()
+
+	/**
+	 * ISO 8601 or null.
+	 *
+	 * @param DateTimeInterface|null $moment The moment
+	 *
+	 * @return string|null
+	 */
+	private function iso(?DateTimeInterface $moment): ?string {
+		return $moment?->format(DateTimeInterface::ATOM);
+	}//end iso()
+}//end class

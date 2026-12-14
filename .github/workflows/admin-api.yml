@@ -6,10 +6,10 @@ name: Admin API document
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["docs/api/**", ".github/workflows/admin-api.yml"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["docs/api/**", ".github/workflows/admin-api.yml"]
   workflow_dispatch:
 

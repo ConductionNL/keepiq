@@ -111,6 +111,10 @@ class VaultFlowTriggerCatalog {
 		'certificate'        => 'keys',
 		'device_approval'    => 'keys',
 		'privileged_access'  => 'sharing',
+		'handover'           => 'sharing',
+		'handover_item'      => 'sharing',
+		'handover_gate'      => 'sharing',
+		'rotation_request'   => 'sharing',
 	];
 
 	/**
@@ -147,6 +151,10 @@ class VaultFlowTriggerCatalog {
 		'device_approval'    => 'A device approval',
 		'privileged_access'  => 'Access to a privileged login',
 		'honey'              => 'A honey item',
+		'handover'           => 'A client handover',
+		'handover_item'      => 'A handed over item',
+		'handover_gate'      => 'The client handover gate',
+		'rotation_request'   => 'A client rotation request',
 	];
 
 	/**

@@ -629,6 +629,8 @@ test.describe('atomic share-save, end to end', () => {
 	})
 
 	test('an owner edit reaches the recipient and keeps the untouched fields', async () => {
+		// @e2e user-sharing::owner-updates-shared-secret
+		// @e2e user-sharing::only-the-changed-fields-reach-the-copies
 		const value = original('one')
 		const name = `Owner edit ${alice.user.uid}`
 		const sourceId = await createSecret(alice, name, value)
@@ -712,6 +714,8 @@ test.describe('atomic share-save, end to end', () => {
 	})
 
 	test('a direct-share recipient sees their copy as view only and still files and archives it', async () => {
+		// @e2e user-sharing::a-direct-share-recipient-cannot-change-the-value
+		// @e2e user-sharing::a-view-only-holder-still-files-their-copy
 		const value = original('view')
 		const sourceId = await createSecret(
 			alice,
@@ -1175,6 +1179,7 @@ test.describe('atomic share-save, end to end', () => {
 	})
 
 	test('a share added during the save is caught by another incomplete round', async () => {
+		// @e2e user-sharing::a-recipient-added-during-the-save-is-caught
 		const value = original('six')
 		const name = `Incomplete ${alice.user.uid}`
 		const sourceId = await createSecret(alice, name, value)

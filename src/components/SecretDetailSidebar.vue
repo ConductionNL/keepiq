@@ -1097,7 +1097,7 @@
 								<ShareList
 									v-if="managesSharing === true"
 									:secretId="sharingSourceId"
-									:canRevoke="isOwner && !offlineReadOnly"
+									:canRevoke="true"
 									data-testid="secret-detail-share-list" />
 
 								<GroupShareList
@@ -1117,12 +1117,45 @@
 									data-testid="secret-detail-delegation-manager"
 									@reclaimed="onReclaimed" />
 
-								<ShareRequestForm
+								<!--
+								  A recipient asks the owner to share the secret
+								  with someone else (user-sharing, share request).
+								  The form opens from this button; without it the
+								  form was mounted closed and nobody could reach it.
+								-->
+								<template
 									v-if="
 										managesSharing === false && sharingSourceId
-									"
-									:secretId="sharingSourceId"
-									data-testid="secret-detail-share-request" />
+									">
+									<NcButton
+										v-if="!shareRequestOpen"
+										data-testid="secret-detail-share-request-open"
+										@click="openShareRequest">
+										{{
+											t('keepiq', 'Ask the owner to share it')
+										}}
+									</NcButton>
+									<p
+										v-if="
+											shareRequestSentTo && !shareRequestOpen
+										"
+										class="secret-detail__share-request-sent"
+										data-testid="secret-detail-share-request-sent">
+										{{
+											t(
+												'keepiq',
+												'Request sent. The owner decides whether {user} gets the secret.',
+												{ user: shareRequestSentTo },
+											)
+										}}
+									</p>
+									<ShareRequestForm
+										:open="shareRequestOpen"
+										:secretId="sharingSourceId"
+										data-testid="secret-detail-share-request"
+										@submitted="onShareRequestSent"
+										@close="shareRequestOpen = false" />
+								</template>
 
 								<!--
 							  Vault-admin takeover (user-sharing spec.md § Ownership
@@ -1519,6 +1552,10 @@ export default {
 			loading: true,
 			error: '',
 			requestDialogOpen: false,
+			/** The share-request form is open (a recipient's copy). */
+			shareRequestOpen: false,
+			/** Whom the last share request from this view asked for. */
+			shareRequestSentTo: '',
 			// The server refused this copy of a privileged login outside an
 			// approved window (capability-requirements-from-the-matrix 3.1).
 			privilegedRefused: false,
@@ -2407,6 +2444,26 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Open the share-request form on a received copy.
+		 *
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-share-request-recipient-initiated
+		 */
+		openShareRequest() {
+			this.shareRequestSentTo = ''
+			this.shareRequestOpen = true
+		},
+
+		/**
+		 * The share request went out: say so under the button.
+		 *
+		 * @param {{targetUserId: string}} sent Whom the request asked for.
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-share-request-recipient-initiated
+		 */
+		onShareRequestSent(sent) {
+			this.shareRequestSentTo = sent?.targetUserId ?? ''
+		},
+
 		t,
 		isRequestableTypeName,
 

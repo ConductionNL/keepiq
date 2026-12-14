@@ -9,11 +9,11 @@ name: Terraform provider
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths: ["integrations/terraform-provider-keepiq/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations-terraform.yml"]
     tags: ["tf-v*"]
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths: ["integrations/terraform-provider-keepiq/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/integrations-terraform.yml"]
   workflow_dispatch:
 

@@ -3068,6 +3068,80 @@
 					]
 				},
 				{
+					"name": "POST expiry-policies on a folder that does not exist is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/expiry-policies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"expiry-policies"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"scope\": \"folder\", \"scopeId\": \"00000000-0000-4000-8000-0000000000f0\", \"maxAgeDays\": 30}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the message names the folder, and no policy is returned\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body.message).to.eql(\"Folder not found\");",
+									"    pm.expect(body).to.not.have.property(\"id\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST expiry-policies (anonymous) is refused",
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -5890,6 +5964,155 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
 									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT applications/{id}/lease-policy refuses a default above the maximum",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"defaultTtl\": 900, \"maxTtl\": 600}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the message says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.include(\"cannot exceed the maximum\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT applications/{id}/lease-policy with only a maximum bounds the inherited default",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/applications/{{app_user}}/lease-policy",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"applications",
+								"{{app_user}}",
+								"lease-policy"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"maxTtl\": 120}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"// openspec/specs/machine-secret-leases/spec.md, Scenario: Per-application override wins",
+									"pm.test(\"the inherited default is bounded by the maximum\", function () {",
+									"    pm.expect(pm.response.json()).to.include({defaultTtl: 120, maxTtl: 120});",
 									"});"
 								]
 							}

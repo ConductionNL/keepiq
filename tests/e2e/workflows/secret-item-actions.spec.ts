@@ -148,7 +148,7 @@ test.describe('secret item actions', () => {
 	})
 
 	test('Clone saves a second item with a new id and no shares', async () => {
-		// @e2e secret-item-actions::clone-a-secret
+		// @e2e secret-item-actions::a-vault-user-clones-a-login
 		await openDetail(page, id)
 		await moreMenu(page, 'secret-detail-clone')
 		const dialog = page.getByRole('dialog').first()
@@ -182,7 +182,7 @@ test.describe('secret item actions', () => {
 	})
 
 	test('an image attachment previews without a download', async () => {
-		// @e2e secret-item-actions::preview-an-attachment-in-the-browser
+		// @e2e secret-item-actions::a-vault-user-previews-a-scanned-recovery-sheet
 		const downloads: string[] = []
 		page.on('download', (download) =>
 			downloads.push(download.suggestedFilename()),
@@ -239,7 +239,7 @@ test.describe('secret item actions', () => {
 	})
 
 	test('the print sheet holds name, address, username and password and no key', async () => {
-		// @e2e secret-item-actions::print-a-login-or-show-its-password-as-a-qr-code
+		// @e2e secret-item-actions::a-vault-user-prints-a-login
 		await page.evaluate(() => {
 			;(window as unknown as { __printed: number }).__printed = 0
 			window.print = () => {

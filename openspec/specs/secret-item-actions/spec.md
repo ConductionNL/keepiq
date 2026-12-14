@@ -43,6 +43,12 @@ The system MUST offer Print and Show as QR code actions on a login the user may 
 - **WHEN** the user chooses Show as QR code and enters the master password
 - **THEN** a QR code of the password is shown in a modal
 
+#### Scenario: A vault user prints a login
+- **GIVEN** a vault user viewing a login
+- **WHEN** the user chooses Print and enters the master password
+- **THEN** the print sheet holds the name, address, username and password
+- **AND** it holds no key material
+
 #### Scenario: A wrong master password blocks printing
 
 - **GIVEN** a vault user who chooses Print on a login

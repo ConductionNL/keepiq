@@ -7,8 +7,6 @@
 
 ## Purpose
 
-@e2e exclude The encryption and burn/expiry lifecycle are client-side and server-side contracts covered by vitest and PHPUnit; the browser-observable flows (create → anonymous open → burned; wrong-password burn; revoke) are covered by the change's Playwright e2e task, not by this evergreen spec.
-
 `link-sharing` shares a **stored** secret via link; there is no way to hand someone a one-off value that is never a vault secret. Ephemeral Send fills that gap: a user types an ad-hoc text or credential, it is encrypted client-side with a random AES-256-GCM key, and a link is produced. The key never reaches the server — it is carried in the URL fragment, or, when the user sets a password, additionally wrapped by an Argon2id-derived key the server never sees. The send burns after a configurable number of views (default 1), optionally expires, and can be revoked. Anyone with the link can read it once without an account. Zero server-side plaintext or decryptable key material (ADR-003).
 
 ## Requirements
@@ -17,11 +15,13 @@
 The system MUST allow an authenticated user to create an ephemeral send from a typed value without creating any vault `Secret`. The payload MUST be encrypted client-side; the server MUST store only ciphertext and parameters and MUST NOT store plaintext or a key it can use to decrypt.
 
 #### Scenario: Create without a stored secret
+<!-- @e2e exclude server storage contract (ciphertext, token entropy, no vault row); not observable in a page -->
 - GIVEN an authenticated user types an ad-hoc value
 - WHEN they create an ephemeral send
 - THEN the system MUST store the ciphertext, a unique ≥128-bit token, and the parameters, and MUST NOT create any vault secret or store the plaintext
 
 #### Scenario: No-password send keeps the key out of the server
+<!-- @e2e exclude security property: the content key never reaches the server; not observable in a page -->
 - GIVEN a user creates a send without a password
 - WHEN it is stored
 - THEN the content key MUST NOT be sent to or stored by the server and the server MUST hold only ciphertext it cannot decrypt

@@ -1,0 +1,33 @@
+# Tasks: sync Passwork vaults into Keepiq until cutover
+
+## 1. Ground truth
+
+- [ ] 1.1 Record real Passwork 7 responses from a test vault: master key options, user keys, vaults, folders, item search, items, batch and one attachment. Use test data only: an item with a `totp` custom, a `password` custom, tags, a nested folder and one attachment. Store them under `tests/fixtures/passwork/` with the test master password in the fixture readme. Verify: a fixture file per endpoint, and a grep for the real company domain finds nothing.
+  - Not done yet: no Passwork test vault. Until it exists, `tests/fixtures/passwork/synthetic/` holds a synthetic vault written and read back by passwork-python (see its README), and `tests/fixtures/passwork/upstream/` holds the responses passwork-python's own tests recorded.
+- [ ] 1.2 Draw boards `keepiq/KqPassworkSync` (sync dialog: link state, vault to team folder mapping, Sync now, run report) and `keepiq/KqAdminPasswork` (admin section: sync owners, stop sync) on identity.conduction.nl/screens. Verify: both boards render.
+
+## 2. Reader (browser)
+
+- [x] 2.1 `src/sync/passwork/crypto.js`: PBKDF2 master key, `EVP_BytesToKey` AES-256-CBC with base32 over base64, RSA-OAEP-SHA256 with a PKCS#1 v1.5 fallback, item, custom and attachment decryption. Add `spark-md5` and `node-forge` at the versions in the proposal, after checking the registry again. Verify: vitest decrypts every 1.1 fixture to its known values, and a wrong master password throws at the key step.
+- [x] 2.2 `src/sync/passwork/client.js`: calls go through the Keepiq proxy, with batches of 50 and the master key hash per call. Verify: vitest with a stubbed proxy.
+- [x] 2.3 `src/sync/passwork/mapper.js`: the D6 field mapping and the fingerprint. Verify: vitest per row of the D6 table, and an unchanged item keeps its fingerprint.
+
+## 3. Backend
+
+- [ ] 3.1 `passwork` entry in `lib/Settings/connections.json` with `withholdBodies` and `passHeaders: ["X-Master-Key-Hash"]`. Verify: `ConnectionsDeclarationTest` validates against integriq's schema once integriq `passwork-source` adds both keys.
+- [x] 3.2 Migration for `keepiq_passwork_vault_map` and `keepiq_passwork_item_map`, with entities and mappers. Verify: PHPUnit on the mappers.
+- [x] 3.3 `PassworkSyncController`: `call` (sync owner check first, D2 path allowlist, batch sub-request check, event dispatch guarded by `class_exists`, path-template-only logging), vault map CRUD, item map upsert and list, and `stop`. Add routes. Verify: PHPUnit for 403 for a non-owner, 400 for a write path or a batch with a write, `not-available` without integriq, 409 after stop, and no body in the log.
+- [x] 3.4 Admin settings: sync owners (users), and stop sync. Verify: PHPUnit on the settings save.
+
+## 4. Runner and UI
+
+- [x] 4.1 `src/store/modules/passworkSync.js`: a run that creates, updates or trashes through `secret.createSecret`, `secret.updateSecret` and `attachment.upload`, writes the item map per item, resumes, and holds an item back when an attachment fails. Verify: vitest over the 1.1 fixtures: first run creates everything, second run changes nothing, an edited fixture updates, a removed fixture trashes.
+  - Built over the synthetic vault of 1.1 (`tests/vitest/sync/passwork/runner.spec.js`, `tests/store/passworkSync.spec.js`); rerun on the real recordings when 1.1 lands. The run itself is `src/sync/passwork/runner.js`; a trashed item keeps its map row with fingerprint `trashed`, so it is trashed once. An item interrupted between its secret write and its map write is created again on resume (the map row is the only commit point).
+- [ ] 4.2 `src/dialogs/PassworkSyncDialog.vue` and the admin section, to the 1.2 boards. Mark synced secrets with "From Passwork" and the last sync time. Verify: Playwright on a test instance against a stubbed Passwork source in integriq mock mode. The test asserts the canary name from REQ-PWS-003 is absent from all three logs. Drop the `@e2e exclude` lines it covers.
+- [ ] 4.3 Strings in every shipped locale. Verify: `npm run test:l10n`.
+
+## 5. Close out
+
+- [ ] 5.1 Admin guide in `docs/`: link the source in integriq, pick a sync account that sees every vault, store the master password as a Keepiq secret, map vaults, run, stop at cutover, and rotate critical secrets afterwards. Verify: the docs build.
+- [ ] 5.2 Pilot on cloud.conduction.nl with one Conduction vault. Compare item and attachment counts with Passwork. Verify: the counts match, and spot-check five items with attachments.
+- [ ] 5.3 Archive the change. Verify: `openspec validate passwork-sync --strict`.

@@ -8,7 +8,7 @@ name: Mobile
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - "tests/vectors/**"
@@ -21,7 +21,7 @@ on:
       - "tests/vitest/generator-vectors.spec.js"
       - ".github/workflows/mobile.yml"
   pull_request:
-    branches: [main, development, beta]
+    branches: [main, 'stable*']
     paths:
       - "mobile/**"
       - "tests/vectors/**"
