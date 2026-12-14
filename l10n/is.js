@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Útgáfuhliði afhendinga breytt",
         "Secret flagged for rotation": "Leyndarmál merkt til endurnýjunar",
         "Rotation flag dismissed": "Endurnýjunarmerkingu vísað frá",
-        "Client (portal)": "Viðskiptavinur (gátt)"
+        "Client (portal)": "Viðskiptavinur (gátt)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Þú getur opnað þennan tengil %n sinni í viðbót.","Þú getur opnað þennan tengil %n sinnum í viðbót."]
     },
     "nplurals=2; plural=(n != 1);"
 )

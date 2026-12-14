@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Teslim sürüm kapısı değiştirildi",
         "Secret flagged for rotation": "Gizli değiştirme için işaretlendi",
         "Rotation flag dismissed": "Değiştirme işareti yok sayıldı",
-        "Client (portal)": "Müşteri (portal)"
+        "Client (portal)": "Müşteri (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Bu bağlantıyı %n kez daha açabilirsiniz."]
     },
     "nplurals=1; plural=0;"
 )

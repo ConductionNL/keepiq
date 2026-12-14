@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Luovutusten julkaisuportti muutettu",
         "Secret flagged for rotation": "Salaisuus merkitty vaihdettavaksi",
         "Rotation flag dismissed": "Vaihtomerkintä hylätty",
-        "Client (portal)": "Asiakas (portaali)"
+        "Client (portal)": "Asiakas (portaali)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Voit avata tämän linkin vielä %n kerran.","Voit avata tämän linkin vielä %n kertaa."]
     },
     "nplurals=2; plural=(n != 1);"
 )

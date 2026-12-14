@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Bariera de lansare a predărilor a fost modificată",
         "Secret flagged for rotation": "Secret marcat pentru înlocuire",
         "Rotation flag dismissed": "Marcaj de înlocuire respins",
-        "Client (portal)": "Client (portal)"
+        "Client (portal)": "Client (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Puteți deschide acest link încă %n dată.","Puteți deschide acest link încă %n ori.","Puteți deschide acest link încă %n de ori."]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

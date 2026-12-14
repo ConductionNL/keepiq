@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Freigabeschranke für Übergaben geändert",
         "Secret flagged for rotation": "Geheimnis zur Rotation markiert",
         "Rotation flag dismissed": "Rotationsmarkierung verworfen",
-        "Client (portal)": "Kunde (Portal)"
+        "Client (portal)": "Kunde (Portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Sie können diesen Link noch %n Mal öffnen.","Sie können diesen Link noch %n Mal öffnen."]
     },
     "nplurals=2; plural=(n != 1);"
 )

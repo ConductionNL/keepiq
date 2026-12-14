@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Bieb tar-rilaxx tal-għotjiet inbidel",
         "Secret flagged for rotation": "Sigriet immarkat għal rotazzjoni",
         "Rotation flag dismissed": "Marka ta' rotazzjoni ġiet imwarrba",
-        "Client (portal)": "Klijent (portal)"
+        "Client (portal)": "Klijent (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Tista' tiftaħ din il-link %n darba oħra.","Tista' tiftaħ din il-link %n drabi oħra.","Tista' tiftaħ din il-link %n-il darba oħra.","Tista' tiftaħ din il-link %n darba oħra."]
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

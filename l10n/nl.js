@@ -2258,7 +2258,8 @@ OC.L10N.register(
         "Handover release gate changed": "Vrijgavedrempel voor overdrachten gewijzigd",
         "Secret flagged for rotation": "Geheim gemarkeerd voor rotatie",
         "Rotation flag dismissed": "Rotatiemarkering genegeerd",
-        "Client (portal)": "Klant (portaal)"
+        "Client (portal)": "Klant (portaal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Je kunt deze link nog %n keer openen.","Je kunt deze link nog %n keer openen."]
     },
     "nplurals=2; plural=(n != 1);"
 )

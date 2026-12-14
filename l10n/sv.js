@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Releasespärr för överlämningar ändrad",
         "Secret flagged for rotation": "Hemlighet markerad för byte",
         "Rotation flag dismissed": "Markering för byte avfärdad",
-        "Client (portal)": "Klient (portal)"
+        "Client (portal)": "Klient (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Du kan öppna länken %n gång till.","Du kan öppna länken %n gånger till."]
     },
     "nplurals=2; plural=(n != 1);"
 )

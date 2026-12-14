@@ -2472,7 +2472,13 @@
         "Handover release gate changed": "Vrata izdaje predaj spremenjena",
         "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
         "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
-        "Client (portal)": "Stranka (portal)"
+        "Client (portal)": "Stranka (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": [
+            "To povezavo lahko odprete še %n-krat.",
+            "To povezavo lahko odprete še %n-krat.",
+            "To povezavo lahko odprete še %n-krat.",
+            "To povezavo lahko odprete še %n-krat."
+        ]
     },
     "plurals": null
 }

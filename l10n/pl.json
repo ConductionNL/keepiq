@@ -2428,7 +2428,12 @@
         "Handover release gate changed": "Zmieniono bramkę wydania przekazań",
         "Secret flagged for rotation": "Sekret oznaczony do zmiany",
         "Rotation flag dismissed": "Oznaczenie do zmiany odrzucone",
-        "Client (portal)": "Klient (portal)"
+        "Client (portal)": "Klient (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": [
+            "Ten link możesz otworzyć jeszcze %n raz.",
+            "Ten link możesz otworzyć jeszcze %n razy.",
+            "Ten link możesz otworzyć jeszcze %n razy."
+        ]
     },
     "plurals": null
 }

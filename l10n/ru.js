@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Шлюз выпуска передач изменён",
         "Secret flagged for rotation": "Секрет отмечен для замены",
         "Rotation flag dismissed": "Отметка о замене снята",
-        "Client (portal)": "Клиент (портал)"
+        "Client (portal)": "Клиент (портал)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Эту ссылку можно открыть ещё %n раз.","Эту ссылку можно открыть ещё %n раза.","Эту ссылку можно открыть ещё %n раз."]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

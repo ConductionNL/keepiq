@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Átadási kiadási kapu módosítva",
         "Secret flagged for rotation": "Titok cserére jelölve",
         "Rotation flag dismissed": "Cserejelölés elvetve",
-        "Client (portal)": "Ügyfél (portál)"
+        "Client (portal)": "Ügyfél (portál)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Ezt a hivatkozást még %n alkalommal nyithatja meg.","Ezt a hivatkozást még %n alkalommal nyithatja meg."]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Vrata izdanja predaja promijenjena",
         "Secret flagged for rotation": "Tajna označena za zamjenu",
         "Rotation flag dismissed": "Oznaka za zamjenu uklonjena",
-        "Client (portal)": "Klijent (portal)"
+        "Client (portal)": "Klijent (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Ovaj link možete otvoriti još %n put.","Ovaj link možete otvoriti još %n puta.","Ovaj link možete otvoriti još %n puta."]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

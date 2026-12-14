@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Athraíodh geata eisiúna na dtabhairtí ar láimh",
         "Secret flagged for rotation": "Marcáladh rún le haghaidh rothlaithe",
         "Rotation flag dismissed": "Díbheadh marc rothlaithe",
-        "Client (portal)": "Cliant (tairseach)"
+        "Client (portal)": "Cliant (tairseach)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Is féidir leat an nasc seo a oscailt %n uair eile.","Is féidir leat an nasc seo a oscailt %n uair eile.","Is féidir leat an nasc seo a oscailt %n uair eile."]
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

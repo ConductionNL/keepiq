@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Nodošanas izlaides vārti mainīti",
         "Secret flagged for rotation": "Noslēpums atzīmēts nomaiņai",
         "Rotation flag dismissed": "Nomaiņas atzīme noraidīta",
-        "Client (portal)": "Klients (portāls)"
+        "Client (portal)": "Klients (portāls)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Šo saiti var atvērt vēl %n reižu.","Šo saiti var atvērt vēl %n reizi.","Šo saiti var atvērt vēl %n reizes."]
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

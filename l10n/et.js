@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Üleandmise väljalaskevärav muudetud",
         "Secret flagged for rotation": "Saladus märgitud vahetamiseks",
         "Rotation flag dismissed": "Vahetamise märge tühistatud",
-        "Client (portal)": "Klient (portaal)"
+        "Client (portal)": "Klient (portaal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Saate seda linki avada veel %n korra.","Saate seda linki avada veel %n korda."]
     },
     "nplurals=2; plural=(n != 1);"
 )

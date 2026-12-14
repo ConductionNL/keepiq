@@ -108,4 +108,25 @@ describe('LinkShareAccess form wiring', () => {
 		)
 		expect(wrapper.find('[data-testid="link-share-form"]').exists()).toBe(false)
 	})
+
+	// REQ-KSR-003: a wrong passphrase says how many more times the link opens.
+	it.each([
+		[3, 'Invalid password. Please try again. You can open this link %n more times.'],
+		[1, 'Invalid password. Please try again. You can open this link %n more time.'],
+		[0, 'Invalid password. Please try again.'],
+		[undefined, 'Invalid password. Please try again.'],
+	])('after a wrong passphrase with %s openings left says %s', async (attemptsLeft, message) => {
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({ ...SHARE, attemptsLeft })
+		store.decryptPublicSnapshot = vi.fn().mockRejectedValue(new Error('bad tag'))
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		await wrapper.find('[data-testid="link-share-password"]').setValue('wrong')
+		await wrapper.find('[data-testid="link-share-form"]').trigger('submit')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-unlock-error"]').text()).toBe(message)
+		expect(store.confirmPublicLinkShare).not.toHaveBeenCalled()
+		expect(wrapper.vm.snapshot).toBeNull()
+	})
 })

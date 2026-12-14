@@ -2384,7 +2384,11 @@
         "Handover release gate changed": "Handover release gate changed",
         "Secret flagged for rotation": "Secret flagged for rotation",
         "Rotation flag dismissed": "Rotation flag dismissed",
-        "Client (portal)": "Client (portal)"
+        "Client (portal)": "Client (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": [
+            "You can open this link %n more time.",
+            "You can open this link %n more times."
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

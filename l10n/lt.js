@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Perdavimo išleidimo vartai pakeisti",
         "Secret flagged for rotation": "Paslaptis pažymėta keitimui",
         "Rotation flag dismissed": "Keitimo žymė atmesta",
-        "Client (portal)": "Klientas (portalas)"
+        "Client (portal)": "Klientas (portalas)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Šią nuorodą dar galite atidaryti %n kartą.","Šią nuorodą dar galite atidaryti %n kartus.","Šią nuorodą dar galite atidaryti %n kartų."]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

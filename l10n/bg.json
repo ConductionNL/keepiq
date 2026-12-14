@@ -2384,7 +2384,11 @@
         "Handover release gate changed": "Портата за издаване на предавания е променена",
         "Secret flagged for rotation": "Тайната е отбелязана за смяна",
         "Rotation flag dismissed": "Отметката за смяна е премахната",
-        "Client (portal)": "Клиент (портал)"
+        "Client (portal)": "Клиент (портал)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": [
+            "Можете да отворите тази връзка още %n път.",
+            "Можете да отворите тази връзка още %n пъти."
+        ]
     },
     "plurals": null
 }

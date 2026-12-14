@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Porta e publikimit të dorëzimeve u ndryshua",
         "Secret flagged for rotation": "Sekreti u shënua për rrotullim",
         "Rotation flag dismissed": "Shënimi për rrotullim u hodh poshtë",
-        "Client (portal)": "Klient (portal)"
+        "Client (portal)": "Klient (portal)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Mund ta hapni këtë lidhje edhe %n herë.","Mund ta hapni këtë lidhje edhe %n herë."]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Brána vydání předání změněna",
         "Secret flagged for rotation": "Tajemství označeno k výměně",
         "Rotation flag dismissed": "Označení k výměně zrušeno",
-        "Client (portal)": "Klient (portál)"
+        "Client (portal)": "Klient (portál)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Tento odkaz můžete otevřít ještě %nkrát.","Tento odkaz můžete otevřít ještě %nkrát.","Tento odkaz můžete otevřít ještě %nkrát."]
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -432,6 +432,28 @@ export default {
 		},
 
 		/**
+		 * The message after a wrong passphrase: that it was wrong and, while
+		 * the serve answer says so, how many more times the link can be
+		 * opened before it is burnt (a wrong passphrase costs no opening).
+		 *
+		 * @return {string} The message.
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-wrong-passphrase-says-how-many-more-times-the-link-can-be-opened-req-ksr-003
+		 */
+		wrongPassphraseMessage() {
+			const wrong = this.t('keepiq', 'Invalid password. Please try again.')
+			const left = Number(this.share?.attemptsLeft)
+			if (!Number.isInteger(left) || left <= 0) {
+				return wrong
+			}
+			return `${wrong} ${this.n(
+				'keepiq',
+				'You can open this link %n more time.',
+				'You can open this link %n more times.',
+				left,
+			)}`
+		},
+
+		/**
 		 * Phase 2: derive the Argon2id key from the supplied password,
 		 * decrypt the snapshot in the browser, then confirm so the server
 		 * resets the attempts.
@@ -462,10 +484,7 @@ export default {
 				// "Invalid password", NOT "does not match": nothing is being
 				// compared against a second entry here — the recipient typed
 				// one password and it failed to decrypt.
-				this.unlockError = this.t(
-					'keepiq',
-					'Invalid password. Please try again.',
-				)
+				this.unlockError = this.wrongPassphraseMessage()
 			} finally {
 				this.busy = false
 			}

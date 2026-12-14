@@ -2253,7 +2253,8 @@ OC.L10N.register(
         "Handover release gate changed": "Η πύλη έκδοσης παραδόσεων άλλαξε",
         "Secret flagged for rotation": "Το μυστικό σημάνθηκε για αντικατάσταση",
         "Rotation flag dismissed": "Η σήμανση αντικατάστασης απορρίφθηκε",
-        "Client (portal)": "Πελάτης (πύλη)"
+        "Client (portal)": "Πελάτης (πύλη)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Μπορείτε να ανοίξετε αυτόν τον σύνδεσμο άλλη %n φορά.","Μπορείτε να ανοίξετε αυτόν τον σύνδεσμο άλλες %n φορές."]
     },
     "nplurals=2; plural=(n != 1);"
 )

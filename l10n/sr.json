@@ -2428,7 +2428,12 @@
         "Handover release gate changed": "Капија издања предаја промењена",
         "Secret flagged for rotation": "Тајна означена за замену",
         "Rotation flag dismissed": "Ознака за замену одбачена",
-        "Client (portal)": "Клијент (портал)"
+        "Client (portal)": "Клијент (портал)",
+        "_You can open this link %n more time._::_You can open this link %n more times._": [
+            "Ову везу можете отворити још %n пут.",
+            "Ову везу можете отворити још %n пута.",
+            "Ову везу можете отворити још %n пута."
+        ]
     },
     "plurals": null
 }
