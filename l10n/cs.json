@@ -2425,7 +2425,10 @@
         "Rotation request handed over": "Žádost o rotaci předána",
         "Rotation request declined": "Žádost o rotaci zamítnuta",
         "Rotation request closed": "Žádost o rotaci uzavřena",
-        "Handover release gate changed": "Brána vydání předání změněna"
+        "Handover release gate changed": "Brána vydání předání změněna",
+        "Secret flagged for rotation": "Tajemství označeno k výměně",
+        "Rotation flag dismissed": "Označení k výměně zrušeno",
+        "Client (portal)": "Klient (portál)"
     },
     "plurals": null
 }
