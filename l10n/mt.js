@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Talba ta' rotazzjoni mgħoddija",
         "Rotation request declined": "Talba ta' rotazzjoni miċħuda",
         "Rotation request closed": "Talba ta' rotazzjoni magħluqa",
-        "Handover release gate changed": "Bieb tar-rilaxx tal-għotjiet inbidel"
+        "Handover release gate changed": "Bieb tar-rilaxx tal-għotjiet inbidel",
+        "Secret flagged for rotation": "Sigriet immarkat għal rotazzjoni",
+        "Rotation flag dismissed": "Marka ta' rotazzjoni ġiet imwarrba",
+        "Client (portal)": "Klijent (portal)"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )
