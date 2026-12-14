@@ -1,0 +1,17 @@
+# Tasks: keepiq-share-recipient
+
+## 1. Backend
+- [ ] 1.1 Plain-text metadata on a link share (recipient name, recipient e-mail, environment, note; label and type from the item version). Migration and entity. Verify: mapper PHPUnit.
+- [ ] 1.2 The public `show` answer carries the metadata of REQ-KSR-002 and never a value; dead tokens stay the generic 404. Verify: controller PHPUnit for live, expired, used, revoked and unknown tokens.
+- [ ] 1.3 `attemptsLeft` after a wrong passphrase (REQ-KSR-003). Verify: service PHPUnit up to the burn.
+- [ ] 1.4 The share mail (REQ-KSR-001, REQ-KSR-005): `IEMailTemplate`, verified sender, Reply-To, footer from app config. Verify: PHPUnit on the rendered template: no secret, no passphrase, footer lines from config only.
+
+## 2. Frontend
+- [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards.
+- [ ] 2.2 One reveal component shared with the portal handover (CnKqLinkReveal, CnKqLinkRevealPhone, Components block 17). Verify: vitest for copy, countdown, hide and confirm.
+- [ ] 2.3 The confirmed state through `/confirm`, done page (CnKqLinkDone), generic gone page (CnKqLinkExpired). Verify: vitest; Playwright on a dev stack.
+- [ ] 2.4 Strings in en and nl, Conduction voice. Verify: `npm run test:l10n`, `npm run check:l10n-js`.
+
+## 3. Close out
+- [ ] 3.1 Hydra gates on the diff (modal isolation, route auth, no admin IDOR on any new endpoint), `composer check:strict`, `npm run lint`, `npm run stylelint`.
+- [ ] 3.2 Merge the delta into `openspec/specs/link-sharing/spec.md` and archive the change. Verify: `openspec validate --strict`.
