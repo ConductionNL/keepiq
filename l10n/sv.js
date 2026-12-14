@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Rotationsbegäran överlämnad",
         "Rotation request declined": "Rotationsbegäran avböjd",
         "Rotation request closed": "Rotationsbegäran stängd",
-        "Handover release gate changed": "Releasespärr för överlämningar ändrad"
+        "Handover release gate changed": "Releasespärr för överlämningar ändrad",
+        "Secret flagged for rotation": "Hemlighet markerad för byte",
+        "Rotation flag dismissed": "Markering för byte avfärdad",
+        "Client (portal)": "Klient (portal)"
     },
     "nplurals=2; plural=(n != 1);"
 )
