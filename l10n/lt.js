@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Rotacijos užklausa perduota",
         "Rotation request declined": "Rotacijos užklausa atmesta",
         "Rotation request closed": "Rotacijos užklausa uždaryta",
-        "Handover release gate changed": "Perdavimo išleidimo vartai pakeisti"
+        "Handover release gate changed": "Perdavimo išleidimo vartai pakeisti",
+        "Secret flagged for rotation": "Paslaptis pažymėta keitimui",
+        "Rotation flag dismissed": "Keitimo žymė atmesta",
+        "Client (portal)": "Klientas (portalas)"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

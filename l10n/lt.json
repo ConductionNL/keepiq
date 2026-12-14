@@ -2425,7 +2425,10 @@
         "Rotation request handed over": "Rotacijos užklausa perduota",
         "Rotation request declined": "Rotacijos užklausa atmesta",
         "Rotation request closed": "Rotacijos užklausa uždaryta",
-        "Handover release gate changed": "Perdavimo išleidimo vartai pakeisti"
+        "Handover release gate changed": "Perdavimo išleidimo vartai pakeisti",
+        "Secret flagged for rotation": "Paslaptis pažymėta keitimui",
+        "Rotation flag dismissed": "Keitimo žymė atmesta",
+        "Client (portal)": "Klientas (portalas)"
     },
     "plurals": null
 }
