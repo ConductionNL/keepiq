@@ -43,6 +43,7 @@ final class NewLinkShare {
 	 * @param int $usageLimit The usage limit (1-10)
 	 * @param DateTime|null $expiresAt Optional expiry timestamp
 	 * @param string $userId The owning Nextcloud user ID
+	 * @param string|null $passphraseDelivery How the sender passes the passphrase on (`phone`, `known`), or null when not said
 	 *
 	 * @return void
 	 */
@@ -54,6 +55,7 @@ final class NewLinkShare {
 		public readonly int $usageLimit,
 		public readonly ?DateTime $expiresAt,
 		public readonly string $userId,
+		public readonly ?string $passphraseDelivery = null,
 	) {
 	}//end __construct()
 
@@ -77,6 +79,10 @@ final class NewLinkShare {
 			throw new InvalidArgumentException(
 				'Usage limit must be between ' . LinkShareService::MIN_USAGE_LIMIT . ' and ' . LinkShareService::MAX_USAGE_LIMIT
 			);
+		}
+
+		if ($this->passphraseDelivery !== null && in_array($this->passphraseDelivery, LinkShare::PASSPHRASE_DELIVERIES, true) === false) {
+			throw new InvalidArgumentException('Unknown way to pass on the passphrase');
 		}
 
 		// The dialog's date picker only hints at a future date; the server is
@@ -109,6 +115,7 @@ final class NewLinkShare {
 		$linkShare->setCreatedBy($this->userId);
 		$linkShare->setCreatedAt(new DateTime());
 		$linkShare->setExpiresAt($this->expiresAt);
+		$linkShare->setPassphraseDelivery($this->passphraseDelivery);
 
 		return $linkShare;
 	}//end toRow()
