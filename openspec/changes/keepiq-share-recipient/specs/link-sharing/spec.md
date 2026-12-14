@@ -36,13 +36,13 @@ The public endpoint for a live link share token MUST return the sender's display
 - **THEN** the endpoint answers the generic "not found"
 - **AND** the page shows the same gone page in each case
 
-### Requirement: A wrong passphrase says how many attempts are left (REQ-KSR-003)
-After a wrong passphrase on a live token, the answer MUST include how many attempts are left before the share is burnt. The existing limit of five consecutive failures, and the deletion that follows, MUST stay as they are. A burnt token MUST answer the generic "not found".
+### Requirement: A wrong passphrase says how many more times the link can be opened (REQ-KSR-003)
+The public answer for a live token MUST include `attemptsLeft`: how many more serves remain before the share is burnt (every serve counts one attempt until a confirmed decrypt; a wrong passphrase is retried in the browser and costs none). After a wrong passphrase the page MUST say how many more times the link can be opened. The five-serve limit and the deletion stay as they are; a burnt token answers the generic "not found".
 
-#### Scenario: Two wrong passphrases
-- **GIVEN** a live link share with no failed attempts
-- **WHEN** the recipient enters a wrong passphrase twice
-- **THEN** the page says the passphrase is wrong and that 3 attempts are left
+#### Scenario: A wrong passphrase on the second opening
+- **GIVEN** a live link share opened twice without a confirmed decrypt
+- **WHEN** the recipient enters a wrong passphrase
+- **THEN** the page says the passphrase is wrong and that the link can be opened 3 more times
 - **AND** nothing of the secret is shown
 
 ### Requirement: One reveal, then confirm (REQ-KSR-004)

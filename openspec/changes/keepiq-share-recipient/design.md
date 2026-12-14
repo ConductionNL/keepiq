@@ -7,7 +7,7 @@ A link share keeps its end-to-end decrypt in the recipient's browser: Argon2id o
 The page has to say who sent what before the recipient types anything (board CnKqLinkOpen). The public endpoint returns sender name, label, item type, recipient name, environment, expiry and note. These are fields the creator filled in for the recipient to read. A token that is unknown, expired, used or revoked still answers the same generic 404, so the metadata never confirms that a token exists unless it is live.
 
 ## D3. Attempts left without a new oracle
-A wrong passphrase already counts toward the five-attempt burn. The confirm/serve answer for a live token adds `attemptsLeft`. A burnt token answers the generic 404, like any other dead token.
+The browser decrypts, so the server never sees a wrong passphrase. What it counts is serves: every serve of the snapshot counts one attempt until `/confirm` resets them, and the fifth unconfirmed serve burns the share. A wrong passphrase is retried in the page against the snapshot it already holds, which costs no attempt. The serve answer adds `attemptsLeft` (five minus the attempts counted), and after a wrong passphrase the page says how many more times the link can be opened. A burnt token answers the generic 404, like any other dead token.
 
 ## D4. Mail
 `IMailer` with an `IEMailTemplate`: From the instance's verified sender with display name "Conduction", Reply-To the staff member. Footer values (KvK number, postal address, support phone) are app config keys, empty by default; an empty value leaves its line out. The mail is sent only when the creator names a recipient address.
