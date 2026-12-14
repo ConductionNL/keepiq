@@ -12,7 +12,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { withStore } from './_vault-actions.ts'
+import { readSecretValue, withStore } from './_vault-actions.ts'
 import { gotoLockSettled, gotoVaultRoute, READ_REQUEST_TOKEN, unlockVault } from './_workflow-helpers.ts'
 
 type Row = Record<string, unknown> & { id: string, name: string }
@@ -174,5 +174,33 @@ test.describe('secrets are deleted, searched and shown with a valid authenticato
 		await expect(page.getByTestId('totp-invalid')).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByTestId('totp-invalid')).toContainText('Not a valid authenticator secret')
 		await expect(page.locator('.totp-display__code')).toHaveCount(0)
+	})
+
+	// @e2e secrets::owner-updates-a-secret
+	test('the owner edits a secret and the new name and re-encrypted value are stored', async ({ page }) => {
+		await unlockVault(page)
+		const id = await store(page, { name: `__e2e_upd_${stamp}`, value: 'old-value-123', type: 'note', folderId: vault })
+		expect(await readSecretValue(page, id), 'the old value decrypts first').toBe('old-value-123')
+
+		await gotoVaultRoute(page, `secrets/${id}`)
+		const edit = page.getByTestId('secret-detail-edit')
+		await expect(edit).toBeVisible({ timeout: 20_000 })
+		await edit.evaluate((el: HTMLElement) => el.click())
+		const dialog = page.getByRole('dialog')
+		await expect(dialog).toBeVisible({ timeout: 10_000 })
+		await dialog.locator('input[type="text"]').first().fill(`__e2e_upd_${stamp}_renamed`, { force: true })
+		await dialog.getByRole('button', { name: 'Show', exact: true }).first().evaluate((el: HTMLElement) => el.click())
+		const value = dialog.getByRole('textbox', { name: 'Note' })
+		await value.click({ force: true })
+		await value.press('Control+A')
+		await value.press('Delete')
+		await value.pressSequentially('new-value-456')
+		await page.waitForTimeout(300)
+		await dialog.getByRole('button', { name: 'Save', exact: true }).evaluate((el: HTMLElement) => el.click())
+		await expect(dialog).toHaveCount(0, { timeout: 15_000 })
+
+		const after = (await api(page, 'GET', `/secrets/${id}`)).body as Row
+		expect(after.name, 'the new name is stored').toBe(`__e2e_upd_${stamp}_renamed`)
+		expect(await readSecretValue(page, id), 'the stored value decrypts to the new text').toBe('new-value-456')
 	})
 })
