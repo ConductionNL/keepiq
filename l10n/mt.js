@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Diġà murija: int jew kollega diġà rajtuha. Ma kontx int? Ċempel lill-mittent issa.",
         "Expired: the link was only valid for a limited time.": "Skadiet: il-link kienet valida biss għal żmien limitat.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Irtirata: il-mittent irtira l-link, pereżempju għax hemm waħda aktar ġdida.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Link ġdida terġa' tasal bil-posta elettronika, b'frażi ta' aċċess ġdida bit-telefon."
+        "A new link comes by mail again, with a new passphrase by phone.": "Link ġdida terġa' tasal bil-posta elettronika, b'frażi ta' aċċess ġdida bit-telefon.",
+        "I have saved it": "Issejvjajtu",
+        "Saved and confirmed": "Issejvjat u kkonfermat",
+        "Shown": "Muri",
+        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

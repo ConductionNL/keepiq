@@ -2367,7 +2367,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Zaten gösterildi: siz veya bir meslektaşınız onu zaten görüntülediniz. Siz değil miydiniz? Göndereni hemen arayın.",
         "Expired: the link was only valid for a limited time.": "Süresi doldu: bağlantı yalnızca sınırlı bir süre geçerliydi.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Geri çekildi: gönderen bağlantıyı geri çekti, örneğin daha yenisi olduğu için.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Yeni bir bağlantı yine e-postayla, yeni bir parola ifadesi ise telefonla gelir."
+        "A new link comes by mail again, with a new passphrase by phone.": "Yeni bir bağlantı yine e-postayla, yeni bir parola ifadesi ise telefonla gelir.",
+        "I have saved it": "Kaydettim",
+        "Saved and confirmed": "Kaydedildi ve onaylandı",
+        "Shown": "Gösterildi",
+        "The secret is no longer in this link. You can close this window.": "Gizli bilgi artık bu bağlantıda değil. Bu pencereyi kapatabilirsin."
     },
     "plurals": null
 }

@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Веќе прикажано: вие или колега веќе ја погледнавте. Не бевте вие? Веднаш јавете се на испраќачот.",
         "Expired: the link was only valid for a limited time.": "Истечено: врската важеше само ограничено време.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Повлечено: испраќачот ја повлече врската, на пример затоа што има понова.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Нова врска повторно доаѓа по е-пошта, со нова лозинка по телефон."
+        "A new link comes by mail again, with a new passphrase by phone.": "Нова врска повторно доаѓа по е-пошта, со нова лозинка по телефон.",
+        "I have saved it": "Го зачував",
+        "Saved and confirmed": "Зачувано и потврдено",
+        "Shown": "Прикажано",
+        "The secret is no longer in this link. You can close this window.": "Тајната веќе не е во оваа врска. Можеш да го затвориш овој прозорец."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

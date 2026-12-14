@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jau parodyta: jūs arba kolega ją jau peržiūrėjote. Tai buvote ne jūs? Nedelsdami paskambinkite siuntėjui.",
         "Expired: the link was only valid for a limited time.": "Nebegalioja: nuoroda galiojo tik ribotą laiką.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Atšaukta: siuntėjas atšaukė nuorodą, pavyzdžiui, nes yra naujesnė.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Nauja nuoroda vėl ateis el. paštu, o nauja slaptafrazė – telefonu."
+        "A new link comes by mail again, with a new passphrase by phone.": "Nauja nuoroda vėl ateis el. paštu, o nauja slaptafrazė – telefonu.",
+        "I have saved it": "Išsaugojau",
+        "Saved and confirmed": "Išsaugota ir patvirtinta",
+        "Shown": "Parodyta",
+        "The secret is no longer in this link. You can close this window.": "Paslapties šioje nuorodoje nebėra. Gali uždaryti šį langą."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

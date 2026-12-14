@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Již zobrazeno: vy nebo kolega jste jej již zobrazili. Nebyli jste to vy? Zavolejte hned odesílateli.",
         "Expired: the link was only valid for a limited time.": "Platnost vypršela: odkaz platil jen omezenou dobu.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Odvoláno: odesílatel odkaz stáhl, například protože existuje novější.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Nový odkaz přijde znovu e-mailem, s novou přístupovou frází po telefonu."
+        "A new link comes by mail again, with a new passphrase by phone.": "Nový odkaz přijde znovu e-mailem, s novou přístupovou frází po telefonu.",
+        "I have saved it": "Uložil jsem to",
+        "Saved and confirmed": "Uloženo a potvrzeno",
+        "Shown": "Zobrazeno",
+        "The secret is no longer in this link. You can close this window.": "Tajemství už v tomto odkazu není. Toto okno můžeš zavřít."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -2412,7 +2412,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Scho gewisen: Dir oder e Kolleg hutt en scho gekuckt. Waart Dir dat net? Rufft elo den Ofsender un.",
         "Expired: the link was only valid for a limited time.": "Ofgelaf: de Link war nëmmen eng begrenzten Zäit gëlteg.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Zréckgezunn: den Ofsender huet de Link zréckgezunn, zum Beispill well et e méi neien gëtt.",
-        "A new link comes by mail again, with a new passphrase by phone.": "En neie Link kënnt erëm per E-Mail, mat enger neier Passphrase iwwer Telefon."
+        "A new link comes by mail again, with a new passphrase by phone.": "En neie Link kënnt erëm per E-Mail, mat enger neier Passphrase iwwer Telefon.",
+        "I have saved it": "Ech hunn et gespäichert",
+        "Saved and confirmed": "Gespäichert a bestätegt",
+        "Shown": "Gewisen",
+        "The secret is no longer in this link. You can close this window.": "D’Geheimnis ass net méi an dësem Link. Du kanns dës Fënster zoumaachen."
     },
     "plurals": null
 }

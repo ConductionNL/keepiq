@@ -2412,7 +2412,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Þegar sýnt: þú eða samstarfsmaður hefur þegar skoðað það. Varst það ekki þú? Hringdu strax í sendandann.",
         "Expired: the link was only valid for a limited time.": "Útrunninn: hlekkurinn gilti aðeins í takmarkaðan tíma.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Afturkallaður: sendandinn hefur dregið hlekkinn til baka, til dæmis vegna þess að til er nýrri.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Nýr hlekkur kemur aftur í tölvupósti, með nýrri lykilsetningu í síma."
+        "A new link comes by mail again, with a new passphrase by phone.": "Nýr hlekkur kemur aftur í tölvupósti, með nýrri lykilsetningu í síma.",
+        "I have saved it": "Ég hef vistað það",
+        "Saved and confirmed": "Vistað og staðfest",
+        "Shown": "Sýnt",
+        "The secret is no longer in this link. You can close this window.": "Leyndarmálið er ekki lengur í þessum tengli. Þú getur lokað þessum glugga."
     },
     "plurals": null
 }

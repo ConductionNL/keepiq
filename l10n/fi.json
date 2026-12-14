@@ -2412,7 +2412,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jo näytetty: sinä tai kollegasi olette jo katsoneet sen. Etkö se ollut sinä? Soita lähettäjälle nyt.",
         "Expired: the link was only valid for a limited time.": "Vanhentunut: linkki oli voimassa vain rajoitetun ajan.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Peruttu: lähettäjä on perunut linkin, esimerkiksi koska on olemassa uudempi.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Uusi linkki tulee taas sähköpostilla, ja uusi salalause puhelimitse."
+        "A new link comes by mail again, with a new passphrase by phone.": "Uusi linkki tulee taas sähköpostilla, ja uusi salalause puhelimitse.",
+        "I have saved it": "Olen tallentanut sen",
+        "Saved and confirmed": "Tallennettu ja vahvistettu",
+        "Shown": "Näytetty",
+        "The secret is no longer in this link. You can close this window.": "Salaisuus ei ole enää tässä linkissä. Voit sulkea tämän ikkunan."
     },
     "plurals": null
 }

@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Tashmë e shfaqur: ju ose një koleg e keni parë tashmë. Nuk ishit ju? Telefononi dërguesin tani.",
         "Expired: the link was only valid for a limited time.": "Ka skaduar: lidhja ishte e vlefshme vetëm për një kohë të kufizuar.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "E tërhequr: dërguesi e ka tërhequr lidhjen, për shembull sepse ka një më të re.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Një lidhje e re vjen përsëri me email, me një frazë të re kalimi me telefon."
+        "A new link comes by mail again, with a new passphrase by phone.": "Një lidhje e re vjen përsëri me email, me një frazë të re kalimi me telefon.",
+        "I have saved it": "E kam ruajtur",
+        "Saved and confirmed": "U ruajt dhe u konfirmua",
+        "Shown": "U shfaq",
+        "The secret is no longer in this link. You can close this window.": "Sekreti nuk është më në këtë lidhje. Mund ta mbyllësh këtë dritare."
     },
     "nplurals=2; plural=(n != 1);"
 )

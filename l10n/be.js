@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Ужо паказана: вы або калега ўжо праглядзелі яе. Гэта былі не вы? Неадкладна патэлефануйце адпраўніку.",
         "Expired: the link was only valid for a limited time.": "Тэрмін скончыўся: спасылка дзейнічала толькі абмежаваны час.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Адклікана: адпраўнік адклікаў спасылку, напрыклад, таму што ёсць навейшая.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Новая спасылка зноў прыйдзе па электроннай пошце, а новая парольная фраза — па тэлефоне."
+        "A new link comes by mail again, with a new passphrase by phone.": "Новая спасылка зноў прыйдзе па электроннай пошце, а новая парольная фраза — па тэлефоне.",
+        "I have saved it": "Я захаваў",
+        "Saved and confirmed": "Захавана і пацверджана",
+        "Shown": "Паказана",
+        "The secret is no longer in this link. You can close this window.": "Сакрэту больш няма ў гэтай спасылцы. Можаш закрыць гэта акно."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

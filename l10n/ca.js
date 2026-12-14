@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Ja mostrat: vostè o un company ja l'ha vist. No ha estat vostè? Truqui ara al remitent.",
         "Expired: the link was only valid for a limited time.": "Caducat: l'enllaç només era vàlid durant un temps limitat.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Retirat: el remitent ha retirat l'enllaç, per exemple perquè n'hi ha un de més recent.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Un enllaç nou torna a arribar per correu, amb una nova frase de pas per telèfon."
+        "A new link comes by mail again, with a new passphrase by phone.": "Un enllaç nou torna a arribar per correu, amb una nova frase de pas per telèfon.",
+        "I have saved it": "L'he desat",
+        "Saved and confirmed": "Desat i confirmat",
+        "Shown": "Mostrat",
+        "The secret is no longer in this link. You can close this window.": "El secret ja no és en aquest enllaç. Pots tancar aquesta finestra."
     },
     "nplurals=2; plural=(n != 1);"
 )

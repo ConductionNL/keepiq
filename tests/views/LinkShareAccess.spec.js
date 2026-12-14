@@ -274,4 +274,41 @@ describe('LinkShareAccess', () => {
 		expect(wrapper.find('h2').text()).toBe('This link no longer works')
 		expect(wrapper.find('[data-testid="link-share-gone-next"]').exists()).toBe(true)
 	})
+
+	it('I have saved it: the value leaves the page, the done state says when (task 2.3)', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({
+			encryptedSecretSnapshot: 'CIPHERTEXT_B64',
+			argon2idSalt: 'SALT_B64',
+			usageLimit: 1,
+			usageCount: 0,
+		})
+		store.decryptPublicSnapshot = vi.fn().mockResolvedValue({
+			name: 'GitHub PAT',
+			key: 'ghp_AAA',
+		})
+		store.confirmPublicLinkShare = vi.fn().mockResolvedValue({ remaining: 0 })
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		wrapper.vm.password = 'correct-horse-battery-staple-x'
+		await wrapper.vm.onUnlock()
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(false)
+		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="link-share-snapshot"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="link-share-form"]').exists()).toBe(false)
+		expect(wrapper.html()).not.toContain('ghp_AAA')
+		expect(wrapper.vm.snapshot).toBeNull()
+		expect(wrapper.vm.password).toBe('')
+		expect(wrapper.find('h2').text()).toBe('Saved and confirmed')
+		expect(wrapper.find('[data-testid="link-share-done-shown"]').text()).not.toBe('')
+		expect(wrapper.find('[data-testid="link-share-done-confirmed"]').text()).not.toBe('')
+		// The confirm went out once, on unlock; saving adds no request.
+		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
+	})
 })

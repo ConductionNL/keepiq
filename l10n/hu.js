@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Már megjelenítve: Ön vagy egy kolléga már megtekintette. Nem Ön volt? Hívja fel most a feladót.",
         "Expired: the link was only valid for a limited time.": "Lejárt: a hivatkozás csak korlátozott ideig volt érvényes.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Visszavonva: a feladó visszavonta a hivatkozást, például mert van újabb.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Új hivatkozás ismét e-mailben érkezik, új jelmondattal telefonon."
+        "A new link comes by mail again, with a new passphrase by phone.": "Új hivatkozás ismét e-mailben érkezik, új jelmondattal telefonon.",
+        "I have saved it": "Elmentettem",
+        "Saved and confirmed": "Mentve és megerősítve",
+        "Shown": "Megjelenítve",
+        "The secret is no longer in this link. You can close this window.": "A titok már nincs ebben a linkben. Bezárhatod ezt az ablakot."
     },
     "nplurals=2; plural=(n != 1);"
 )

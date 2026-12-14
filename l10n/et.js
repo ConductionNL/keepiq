@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Juba näidatud: teie või kolleeg on seda juba vaadanud. Kas see polnud teie? Helistage kohe saatjale.",
         "Expired: the link was only valid for a limited time.": "Aegunud: link kehtis ainult piiratud aja.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Tühistatud: saatja on lingi tagasi võtnud, näiteks seetõttu, et on olemas uuem.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Uus link tuleb jälle e-postiga ja uus paroolifraas telefoni teel."
+        "A new link comes by mail again, with a new passphrase by phone.": "Uus link tuleb jälle e-postiga ja uus paroolifraas telefoni teel.",
+        "I have saved it": "Salvestasin selle",
+        "Saved and confirmed": "Salvestatud ja kinnitatud",
+        "Shown": "Näidatud",
+        "The secret is no longer in this link. You can close this window.": "Saladust selles lingis enam ei ole. Võid selle akna sulgeda."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -9,7 +9,7 @@
 ## 2. Frontend
 - [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards.
 - [ ] 2.2 One reveal component shared with the portal handover (CnKqLinkReveal, CnKqLinkRevealPhone, Components block 17). Verify: vitest for copy, countdown, hide and confirm.
-- [ ] 2.3 The confirmed state through `/confirm`, done page (CnKqLinkDone), generic gone page (CnKqLinkExpired). Gone page done (three reasons, never which one); done page open. Verify: vitest; Playwright on a dev stack.
+- [ ] 2.3 The confirmed state through `/confirm`, done page (CnKqLinkDone), generic gone page (CnKqLinkExpired). Gone page done (three reasons, never which one); done page done ("I have saved it" drops the value and passphrase, shows when it was shown and confirmed; vitest). Playwright not run: no dev stack in the cloud sandbox. Verify: vitest; Playwright on a dev stack.
 - [ ] 2.4 Strings in en and nl, Conduction voice. Verify: `npm run test:l10n`, `npm run check:l10n-js`.
 
 ## 3. Close out

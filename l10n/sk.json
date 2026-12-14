@@ -2457,7 +2457,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Už zobrazené: vy alebo kolega ste ho už zobrazili. Neboli ste to vy? Zavolajte hneď odosielateľovi.",
         "Expired: the link was only valid for a limited time.": "Platnosť vypršala: odkaz platil len obmedzený čas.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Odvolané: odosielateľ odkaz stiahol, napríklad preto, že existuje novší.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Nový odkaz príde znova e-mailom, s novou prístupovou frázou telefonicky."
+        "A new link comes by mail again, with a new passphrase by phone.": "Nový odkaz príde znova e-mailom, s novou prístupovou frázou telefonicky.",
+        "I have saved it": "Uložil som to",
+        "Saved and confirmed": "Uložené a potvrdené",
+        "Shown": "Zobrazené",
+        "The secret is no longer in this link. You can close this window.": "Tajomstvo už v tomto odkaze nie je. Toto okno môžeš zavrieť."
     },
     "plurals": null
 }

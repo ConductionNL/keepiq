@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Allerede vist: du eller en kollega har allerede set det. Var det ikke dig? Ring til afsenderen nu.",
         "Expired: the link was only valid for a limited time.": "Udløbet: linket var kun gyldigt i en begrænset tid.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Trukket tilbage: afsenderen har trukket linket tilbage, for eksempel fordi der er et nyere.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Et nyt link kommer igen med e-mail, med en ny adgangssætning over telefonen."
+        "A new link comes by mail again, with a new passphrase by phone.": "Et nyt link kommer igen med e-mail, med en ny adgangssætning over telefonen.",
+        "I have saved it": "Jeg har gemt det",
+        "Saved and confirmed": "Gemt og bekræftet",
+        "Shown": "Vist",
+        "The secret is no longer in this link. You can close this window.": "Hemmeligheden er ikke længere i dette link. Du kan lukke dette vindue."
     },
     "nplurals=2; plural=(n != 1);"
 )

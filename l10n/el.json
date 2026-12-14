@@ -2412,7 +2412,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Έχει ήδη εμφανιστεί: εσείς ή κάποιος συνάδελφος τον έχετε ήδη δει. Δεν ήσασταν εσείς; Καλέστε τώρα τον αποστολέα.",
         "Expired: the link was only valid for a limited time.": "Έληξε: ο σύνδεσμος ίσχυε μόνο για περιορισμένο χρόνο.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Ανακλήθηκε: ο αποστολέας ανακάλεσε τον σύνδεσμο, για παράδειγμα επειδή υπάρχει νεότερος.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Ένας νέος σύνδεσμος έρχεται ξανά με email, με νέα φράση πρόσβασης μέσω τηλεφώνου."
+        "A new link comes by mail again, with a new passphrase by phone.": "Ένας νέος σύνδεσμος έρχεται ξανά με email, με νέα φράση πρόσβασης μέσω τηλεφώνου.",
+        "I have saved it": "Το αποθήκευσα",
+        "Saved and confirmed": "Αποθηκεύτηκε και επιβεβαιώθηκε",
+        "Shown": "Εμφανίστηκε",
+        "The secret is no longer in this link. You can close this window.": "Το μυστικό δεν βρίσκεται πλέον σε αυτόν τον σύνδεσμο. Μπορείς να κλείσεις αυτό το παράθυρο."
     },
     "plurals": null
 }

@@ -2412,7 +2412,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Redan visad: du eller en kollega har redan sett den. Var det inte du? Ring avsändaren nu.",
         "Expired: the link was only valid for a limited time.": "Utgången: länken var bara giltig under en begränsad tid.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Återkallad: avsändaren har dragit tillbaka länken, till exempel för att det finns en nyare.",
-        "A new link comes by mail again, with a new passphrase by phone.": "En ny länk kommer igen via e-post, med en ny lösenfras via telefon."
+        "A new link comes by mail again, with a new passphrase by phone.": "En ny länk kommer igen via e-post, med en ny lösenfras via telefon.",
+        "I have saved it": "Jag har sparat det",
+        "Saved and confirmed": "Sparat och bekräftat",
+        "Shown": "Visad",
+        "The secret is no longer in this link. You can close this window.": "Hemligheten finns inte längre i den här länken. Du kan stänga det här fönstret."
     },
     "plurals": null
 }

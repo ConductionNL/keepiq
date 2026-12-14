@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Déjà affiché : vous ou un collègue l'avez déjà consulté. Ce n'était pas vous ? Appelez l'expéditeur maintenant.",
         "Expired: the link was only valid for a limited time.": "Expiré : le lien n'était valable que pour une durée limitée.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Retiré : l'expéditeur a retiré le lien, par exemple parce qu'il en existe un plus récent.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Un nouveau lien arrive de nouveau par e-mail, avec une nouvelle phrase secrète par téléphone."
+        "A new link comes by mail again, with a new passphrase by phone.": "Un nouveau lien arrive de nouveau par e-mail, avec une nouvelle phrase secrète par téléphone.",
+        "I have saved it": "Je l'ai enregistré",
+        "Saved and confirmed": "Enregistré et confirmé",
+        "Shown": "Affiché",
+        "The secret is no longer in this link. You can close this window.": "Le secret n'est plus dans ce lien. Vous pouvez fermer cette fenêtre."
     },
     "nplurals=2; plural=(n > 1);"
 )

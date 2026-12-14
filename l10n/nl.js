@@ -2283,7 +2283,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Al getoond: jij of een collega heeft het al bekeken. Was jij dat niet? Bel de afzender dan nu.",
         "Expired: the link was only valid for a limited time.": "Verlopen: de link gold maar een beperkte tijd.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Ingetrokken: de afzender heeft de link teruggehaald, bijvoorbeeld omdat er een nieuwere is.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Een nieuwe link komt weer per mail, met een nieuwe wachtwoordzin door de telefoon."
+        "A new link comes by mail again, with a new passphrase by phone.": "Een nieuwe link komt weer per mail, met een nieuwe wachtwoordzin door de telefoon.",
+        "I have saved it": "Ik heb het opgeslagen",
+        "Saved and confirmed": "Opgeslagen en bevestigd",
+        "Shown": "Getoond",
+        "The secret is no longer in this link. You can close this window.": "Het geheim staat niet meer in deze link. Je kunt dit venster sluiten."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -94,6 +94,38 @@
 			</p>
 		</div>
 
+		<!-- Saved and confirmed (board CnKqLinkDone, task 2.3): the recipient
+		     said it is stored, the decrypted value leaves memory and the page
+		     only says when it was shown and confirmed. -->
+		<section
+			v-else-if="done"
+			class="keepiq-link-share-access__done"
+			data-testid="link-share-done">
+			<h2>{{ t('keepiq', 'Saved and confirmed') }}</h2>
+			<dl class="keepiq-link-share-access__done-times">
+				<div>
+					<dt>{{ t('keepiq', 'Shown') }}</dt>
+					<dd data-testid="link-share-done-shown">
+						{{ formatTime(done.shownAt) }}
+					</dd>
+				</div>
+				<div>
+					<dt>{{ t('keepiq', 'Confirmed') }}</dt>
+					<dd data-testid="link-share-done-confirmed">
+						{{ formatTime(done.confirmedAt) }}
+					</dd>
+				</div>
+			</dl>
+			<p>
+				{{
+					t(
+						'keepiq',
+						'The secret is no longer in this link. You can close this window.',
+					)
+				}}
+			</p>
+		</section>
+
 		<form
 			v-else-if="share && !snapshot"
 			class="keepiq-link-share-access__form"
@@ -232,6 +264,14 @@
 					</div>
 				</li>
 			</ul>
+			<NcButton
+				variant="primary"
+				wide
+				class="keepiq-link-share-access__saved"
+				data-testid="link-share-saved"
+				@click="onSaved">
+				{{ t('keepiq', 'I have saved it') }}
+			</NcButton>
 		</div>
 	</div>
 </template>
@@ -306,6 +346,10 @@ export default {
 			unlockError: '',
 			/** @type {Object<string, boolean>} Per-field reveal state. */
 			revealed: {},
+			/** @type {Date|null} When the secret was decrypted and shown. */
+			shownAt: null,
+			/** @type {{shownAt: Date, confirmedAt: Date}|null} The done state. */
+			done: null,
 		}
 	},
 
@@ -597,6 +641,7 @@ export default {
 					this.share,
 					this.password,
 				)
+				this.shownAt = new Date()
 				// The use was counted when the blob was served; a share that
 				// reached its limit is already gone, so a failed confirm is
 				// not a failed unlock.
@@ -609,6 +654,32 @@ export default {
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * The recipient stored the secret: drop the decrypted value and the
+		 * passphrase from the page and show when it was shown and confirmed.
+		 * The server already counted the use and got its /confirm on unlock.
+		 *
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.3
+		 */
+		onSaved() {
+			this.done = {
+				shownAt: this.shownAt ?? new Date(),
+				confirmedAt: new Date(),
+			}
+			this.snapshot = null
+			this.share = null
+			this.password = ''
+			this.revealed = {}
+		},
+
+		/**
+		 * @param {Date} date A moment today.
+		 * @return {string} Hours and minutes in the reader's locale.
+		 */
+		formatTime(date) {
+			return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 		},
 	},
 }
@@ -627,6 +698,37 @@ export default {
 	background: var(--color-main-background, #fff);
 	border-radius: var(--border-radius-container, 16px);
 	box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+}
+
+.keepiq-link-share-access__done h2 {
+	margin: 0 0 12px 0;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--color-success-text);
+}
+
+.keepiq-link-share-access__done-times {
+	display: grid;
+	gap: 4px;
+	margin: 0 0 12px 0;
+}
+
+.keepiq-link-share-access__done-times div {
+	display: flex;
+	gap: 8px;
+}
+
+.keepiq-link-share-access__done-times dt {
+	min-width: 96px;
+	color: var(--color-text-maxcontrast);
+}
+
+.keepiq-link-share-access__done-times dd {
+	margin: 0;
+}
+
+.keepiq-link-share-access__saved {
+	margin-top: 16px;
 }
 
 .keepiq-link-share-access__header h1 {

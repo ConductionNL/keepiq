@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jau parādīts: jūs vai kolēģis to jau esat apskatījis. Tas nebijāt jūs? Tūlīt piezvaniet sūtītājam.",
         "Expired: the link was only valid for a limited time.": "Beidzies derīgums: saite bija derīga tikai ierobežotu laiku.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Atsaukta: sūtītājs ir atsaucis saiti, piemēram, tāpēc, ka ir jaunāka.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Jauna saite atkal pienāks pa e-pastu, ar jaunu paroles frāzi pa tālruni."
+        "A new link comes by mail again, with a new passphrase by phone.": "Jauna saite atkal pienāks pa e-pastu, ar jaunu paroles frāzi pa tālruni.",
+        "I have saved it": "Es to saglabāju",
+        "Saved and confirmed": "Saglabāts un apstiprināts",
+        "Shown": "Parādīts",
+        "The secret is no longer in this link. You can close this window.": "Noslēpums vairs nav šajā saitē. Vari aizvērt šo logu."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

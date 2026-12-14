@@ -2278,7 +2278,11 @@ OC.L10N.register(
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Već prikazano: vi ili kolega ste ga već pogledali. Niste to bili vi? Odmah nazovite pošiljaoca.",
         "Expired: the link was only valid for a limited time.": "Isteklo: link je važio samo ograničeno vrijeme.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Povučeno: pošiljalac je povukao link, na primjer zato što postoji noviji.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Novi link ponovo stiže e-poštom, s novom lozinkom telefonom."
+        "A new link comes by mail again, with a new passphrase by phone.": "Novi link ponovo stiže e-poštom, s novom lozinkom telefonom.",
+        "I have saved it": "Sačuvao sam ga",
+        "Saved and confirmed": "Sačuvano i potvrđeno",
+        "Shown": "Prikazano",
+        "The secret is no longer in this link. You can close this window.": "Tajna više nije u ovom linku. Možeš zatvoriti ovaj prozor."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

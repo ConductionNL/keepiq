@@ -2412,7 +2412,11 @@
         "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Bereits angezeigt: Sie oder eine Kollegin bzw. ein Kollege haben ihn bereits angesehen. Waren Sie das nicht? Rufen Sie jetzt den Absender an.",
         "Expired: the link was only valid for a limited time.": "Abgelaufen: Der Link war nur für begrenzte Zeit gültig.",
         "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Zurückgezogen: Der Absender hat den Link zurückgenommen, zum Beispiel weil es einen neueren gibt.",
-        "A new link comes by mail again, with a new passphrase by phone.": "Ein neuer Link kommt wieder per E-Mail, mit einer neuen Passphrase per Telefon."
+        "A new link comes by mail again, with a new passphrase by phone.": "Ein neuer Link kommt wieder per E-Mail, mit einer neuen Passphrase per Telefon.",
+        "I have saved it": "Ich habe es gespeichert",
+        "Saved and confirmed": "Gespeichert und bestätigt",
+        "Shown": "Angezeigt",
+        "The secret is no longer in this link. You can close this window.": "Das Geheimnis ist nicht mehr in diesem Link. Du kannst dieses Fenster schließen."
     },
     "plurals": null
 }
