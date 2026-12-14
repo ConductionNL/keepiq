@@ -83,11 +83,11 @@ class LinkShareSenderSettingsTest extends TestCase {
 	 */
 	public function testConfiguredWords(): void {
 		$own   = array_map(static fn (int $i): string => 'woord'.str_repeat('a', $i % 5).chr(97 + ($i % 26)).chr(97 + intdiv($i, 26)), range(0, 39));
-		$raw   = implode("\n", $own)."\nWOORDAA, x, met spatie, 123, ".$own[0];
+		$raw   = implode("\n", $own)."\nEXTRAWOORD, x, met-streep, 123, ".$own[0];
 		$words = $this->settings(values: ['share_passphrase_words' => $raw])->passphraseWords();
 
 		$this->assertSame(expected: count(array_unique($own)) + 1, actual: count($words));
-		$this->assertContains(needle: 'woordaa', haystack: $words);
+		$this->assertContains(needle: 'extrawoord', haystack: $words);
 		$this->assertNotContains(needle: 'x', haystack: $words);
 		$this->assertNotContains(needle: '123', haystack: $words);
 
