@@ -75,6 +75,8 @@ final class BackupTableRegistry {
 		'machine_leases',
 		'migration_failures',
 		'passkey_credentials',
+		'passwork_item_map',
+		'passwork_vault_map',
 		'privileged_logins',
 		'recovery_approvals',
 		'recovery_enrolments',

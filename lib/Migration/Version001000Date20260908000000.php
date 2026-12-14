@@ -1075,6 +1075,43 @@ class Version001000Date20260908000000 extends SimpleMigrationStep {
 				['keepiq_rr_reference', ['reference']],
 			],
 		],
+		// Passwork sync maps (passwork-sync design D4); also added to existing
+		// installs by Version001025Date20261213200000.
+		'passwork_vault_map' => [
+			'columns' => [
+				['id', Types::STRING, ['notnull' => true, 'length' => 36]],
+				['passwork_vault_id', Types::STRING, ['notnull' => true, 'length' => 64]],
+				['team_folder_id', Types::STRING, ['notnull' => true, 'length' => 36]],
+				['sync_owner', Types::STRING, ['notnull' => true, 'length' => 64]],
+				['enabled', Types::BOOLEAN, ['notnull' => false, 'default' => true]],
+				['created_at', Types::DATETIME, ['notnull' => true]],
+				['updated_at', Types::DATETIME, ['notnull' => false]],
+			],
+			'primary' => ['id'],
+			'indexes' => [],
+			'uniqueIndexes' => [
+				['keepiq_pwv_vault', ['passwork_vault_id']],
+			],
+		],
+		'passwork_item_map' => [
+			'columns' => [
+				['id', Types::STRING, ['notnull' => true, 'length' => 36]],
+				['vault_map_id', Types::STRING, ['notnull' => true, 'length' => 36]],
+				['passwork_item_id', Types::STRING, ['notnull' => true, 'length' => 64]],
+				['secret_id', Types::STRING, ['notnull' => true, 'length' => 64]],
+				['fingerprint', Types::STRING, ['notnull' => true, 'length' => 64]],
+				['attachments', Types::TEXT, ['notnull' => false]],
+				['last_run_at', Types::DATETIME, ['notnull' => true]],
+			],
+			'primary' => ['id'],
+			'indexes' => [
+				['keepiq_pwi_vault_map', ['vault_map_id']],
+				['keepiq_pwi_secret', ['secret_id']],
+			],
+			'uniqueIndexes' => [
+				['keepiq_pwi_item', ['passwork_item_id']],
+			],
+		],
 		// Consumed vault-key-proof challenges, so every proof is single-use on every
 		// install (keepiq#868); also added to existing installs by
 		// Version001004Date20261002120000.

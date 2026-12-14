@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "You are not handover staff. Only members of a handover staff group see the handovers to clients.",
         "Rotation requested by the client": "Rotation requested by the client",
         "Ask the owner to share it": "Ask the owner to share it",
-        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Request sent. The owner decides whether {user} gets the secret.",
+        "Handover created": "Handover created",
+        "Handover item revealed": "Handover item revealed",
+        "Handover item reveal failed": "Handover item reveal failed",
+        "Handover item reveal throttled": "Handover item reveal throttled",
+        "Handover item receipt confirmed": "Handover item receipt confirmed",
+        "Handover item revoked": "Handover item revoked",
+        "Handover item expired": "Handover item expired",
+        "Handover reminder sent": "Handover reminder sent",
+        "Handover item sent again": "Handover item sent again",
+        "Handover item replaced": "Handover item replaced",
+        "Rotation request created": "Rotation request created",
+        "Secret added to a rotation request": "Secret added to a rotation request",
+        "Rotation request step recorded": "Rotation request step recorded",
+        "Rotation request handed over": "Rotation request handed over",
+        "Rotation request declined": "Rotation request declined",
+        "Rotation request closed": "Rotation request closed",
+        "Handover release gate changed": "Handover release gate changed",
+        "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
+        "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
+        "Client (portal)": "Stranka (portal)"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

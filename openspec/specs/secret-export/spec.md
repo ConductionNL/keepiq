@@ -54,7 +54,6 @@ The CSV column layout MUST be round-trippable through the secret-import generic 
 - **THEN** an explicit warning about the unencrypted nature of the file MUST be acknowledged before the password prompt
 
 #### Scenario: CSV generated locally
-@e2e exclude Client-only generation contract — the CSV is built in the browser and no plaintext appears in any request; covered by vitest (export-csv.spec.js RFC-4180 + round-trip and useExportStore "no secret material in request body" tests).
 - **WHEN** the plaintext CSV export completes
 - **THEN** the file MUST be generated in the browser (local download)
 - **AND** no plaintext secret value appears in any HTTP request
@@ -63,7 +62,6 @@ The CSV column layout MUST be round-trippable through the secret-import generic 
 Both export modes MUST support exporting either the entire vault or a selection of folders (including their subfolders). The export MUST include only secrets the user owns or holds as shared copies in their own vault; scope selection MUST NOT change the security gating of the chosen mode.
 
 #### Scenario: Folder-scoped export
-@e2e exclude Serialization scope logic — the relative-path mapping and subtree filter are pure transforms; covered by vitest (export-serializer.spec.js folder-scoped subtree test).
 - **WHEN** a user exports only the folder "Work"
 - **THEN** the output MUST contain exactly the secrets in "Work" and its subfolders, with their relative folder paths
 
@@ -79,7 +77,6 @@ This requirement is scoped to event emission: audit-trail storage, retention, an
 - **AND** the event payload MUST contain no secret names, values, or ciphertext
 
 #### Scenario: Event precedes download
-@e2e exclude Ordering + failure-surfacing contract — the store calls the event endpoint before the download and surfaces a failure; covered by vitest (export.spec.js order + failure-blocks-download tests).
 - **WHEN** the export-event endpoint call fails
 - **THEN** the export flow MUST surface the failure and MUST NOT silently skip event emission
 

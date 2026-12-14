@@ -27,7 +27,6 @@ Only the worker MAY talk to the Keepiq server. The popup, the unlock window and 
 Creating a send MUST NOT write its content, its key or its link to extension storage. Only ciphertext reaches the server.
 
 #### Scenario: After a send
-@e2e exclude Browser-extension worker. Covered by tests/extension/baseline.spec.js ("keeps no send content or link in extension storage") and tests/extension/vaultSendGenerator.spec.js ("sends only ciphertext, and the link alone decrypts it").
 - **GIVEN** an unlocked account
 - **WHEN** a text send is created
 - **THEN** neither its text nor its key appears in local or session storage
@@ -36,7 +35,6 @@ Creating a send MUST NOT write its content, its key or its link to extension sto
 Disconnecting an account MUST delete its app password in Nextcloud with that same credential, and MUST remove the account's local data.
 
 #### Scenario: Disconnect
-@e2e exclude Browser-extension worker. Covered by tests/extension/unpair.spec.js ("deletes the app password and clears the pairing").
 - **GIVEN** a paired account
 - **WHEN** the user disconnects it
 - **THEN** the app password is deleted in Nextcloud and the pairing is gone
@@ -45,7 +43,6 @@ Disconnecting an account MUST delete its app password in Nextcloud with that sam
 The extension MUST refuse to pair the same user on the same server twice, whatever trailing slash the address has.
 
 #### Scenario: Pair again
-@e2e exclude Browser-extension worker. Covered by tests/extension/baseline.spec.js ("refuses the same user on the same server twice").
 - **GIVEN** a paired account
 - **WHEN** the same user pairs the same server again
 - **THEN** the extension says "This account is already connected."

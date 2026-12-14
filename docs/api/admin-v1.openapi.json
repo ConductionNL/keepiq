@@ -1470,6 +1470,127 @@
         },
         "x-keepiq-area": "people"
       }
+    },
+    "/api/v1/admin/passwork-sync": {
+      "get": {
+        "operationId": "passworkSyncShow",
+        "summary": "Read the Passwork sync settings",
+        "description": "The sync owners (the users whose browsers may sync Passwork vaults) and whether an administrator stopped the sync, when and by whom. Never a secret. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings: owners, stopped, stoppedAt, stoppedBy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      },
+      "put": {
+        "operationId": "passworkSyncUpdate",
+        "summary": "Set the Passwork sync owners",
+        "description": "Replace the sync owners. Every entry must be an existing user; an unknown user or a non-string answers 400 and writes nothing. Answers 409 once the sync is stopped. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings: owners, stopped, stoppedAt, stoppedBy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "owners": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/passwork-sync/stop": {
+      "post": {
+        "operationId": "passworkSyncStop",
+        "summary": "Stop the Passwork sync at cutover",
+        "description": "One-way: records who stopped it and when, and disables every vault map. Synced secrets and the mapping stay as a record of origin; the sync proxy answers 409 stopped from then on. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings: owners, stopped, stoppedAt, stoppedBy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
     }
   }
 }

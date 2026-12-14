@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "Vous n'êtes pas autorisé à transmettre. Seuls les membres d'un groupe de transmission voient les transmissions aux clients.",
         "Rotation requested by the client": "Rotation demandée par le client",
         "Ask the owner to share it": "Demandez au propriétaire de le partager",
-        "Request sent. The owner decides whether {user} gets the secret.": "Demande envoyée. Le propriétaire décide si {user} reçoit le secret."
+        "Request sent. The owner decides whether {user} gets the secret.": "Demande envoyée. Le propriétaire décide si {user} reçoit le secret.",
+        "Handover created": "Transmission créée",
+        "Handover item revealed": "Élément de transmission affiché",
+        "Handover item reveal failed": "Échec de l'affichage de l'élément de transmission",
+        "Handover item reveal throttled": "Affichage de l'élément de transmission limité",
+        "Handover item receipt confirmed": "Réception de l'élément de transmission confirmée",
+        "Handover item revoked": "Élément de transmission révoqué",
+        "Handover item expired": "Élément de transmission expiré",
+        "Handover reminder sent": "Rappel de transmission envoyé",
+        "Handover item sent again": "Élément de transmission renvoyé",
+        "Handover item replaced": "Élément de transmission remplacé",
+        "Rotation request created": "Demande de rotation créée",
+        "Secret added to a rotation request": "Secret ajouté à une demande de rotation",
+        "Rotation request step recorded": "Étape de la demande de rotation enregistrée",
+        "Rotation request handed over": "Demande de rotation transmise",
+        "Rotation request declined": "Demande de rotation refusée",
+        "Rotation request closed": "Demande de rotation clôturée",
+        "Handover release gate changed": "Seuil de validation des transmissions modifié",
+        "Secret flagged for rotation": "Secret signalé pour renouvellement",
+        "Rotation flag dismissed": "Signalement de renouvellement écarté",
+        "Client (portal)": "Client (portail)"
     },
     "nplurals=2; plural=(n > 1);"
 )

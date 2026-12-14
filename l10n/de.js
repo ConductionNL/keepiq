@@ -2233,7 +2233,27 @@ OC.L10N.register(
         "You are not handover staff. Only members of a handover staff group see the handovers to clients.": "Sie dürfen nicht übergeben. Nur Mitglieder einer Übergabegruppe sehen die Übergaben an Kunden.",
         "Rotation requested by the client": "Rotation vom Kunden angefragt",
         "Ask the owner to share it": "Bitten Sie den Eigentümer, es zu teilen",
-        "Request sent. The owner decides whether {user} gets the secret.": "Anfrage gesendet. Der Eigentümer entscheidet, ob {user} das Geheimnis erhält."
+        "Request sent. The owner decides whether {user} gets the secret.": "Anfrage gesendet. Der Eigentümer entscheidet, ob {user} das Geheimnis erhält.",
+        "Handover created": "Übergabe erstellt",
+        "Handover item revealed": "Übergabeelement angezeigt",
+        "Handover item reveal failed": "Anzeigen des Übergabeelements fehlgeschlagen",
+        "Handover item reveal throttled": "Anzeigen des Übergabeelements gedrosselt",
+        "Handover item receipt confirmed": "Empfang des Übergabeelements bestätigt",
+        "Handover item revoked": "Übergabeelement widerrufen",
+        "Handover item expired": "Übergabeelement abgelaufen",
+        "Handover reminder sent": "Erinnerung zur Übergabe gesendet",
+        "Handover item sent again": "Übergabeelement erneut gesendet",
+        "Handover item replaced": "Übergabeelement ersetzt",
+        "Rotation request created": "Rotationsanfrage erstellt",
+        "Secret added to a rotation request": "Geheimnis zu einer Rotationsanfrage hinzugefügt",
+        "Rotation request step recorded": "Schritt der Rotationsanfrage erfasst",
+        "Rotation request handed over": "Rotationsanfrage übergeben",
+        "Rotation request declined": "Rotationsanfrage abgelehnt",
+        "Rotation request closed": "Rotationsanfrage geschlossen",
+        "Handover release gate changed": "Freigabeschranke für Übergaben geändert",
+        "Secret flagged for rotation": "Geheimnis zur Rotation markiert",
+        "Rotation flag dismissed": "Rotationsmarkierung verworfen",
+        "Client (portal)": "Kunde (Portal)"
     },
     "nplurals=2; plural=(n != 1);"
 )
