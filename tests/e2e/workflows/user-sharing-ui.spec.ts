@@ -136,6 +136,64 @@ test.describe('sharing a secret with a user, in the UI', () => {
 		}
 	})
 
+	test('the recipient sees the copy but not the list of other recipients, and cannot edit it', async ({
+		browser,
+		baseURL,
+	}) => {
+		// @e2e user-sharing::recipient-views-shared-secret
+		test.setTimeout(240_000)
+		const admin = await adminApi(baseURL)
+		const owner = newVaultUser('otto')
+		const recipient = newVaultUser('rita')
+		await createUsers(admin, [owner, recipient])
+		const sides = []
+		try {
+			const rita = await signedInContext(browser, recipient)
+			sides.push(rita)
+			await setUpVault(rita.page, recipient)
+			const otto = await signedInContext(browser, owner)
+			sides.push(otto)
+			await setUpVault(otto.page, owner)
+
+			const name = `Received note ${owner.uid}`
+			await openList(otto.page)
+			await storeSecret(otto.page, name, 'received-value-1')
+			await openBulkShare(otto.page)
+			await searchRecipient(otto.page, recipient.uid)
+			await otto.page
+				.getByRole('option', { name: new RegExp(recipient.uid) })
+				.first()
+				.click()
+			await otto.page.getByTestId('bulk-share-run').click()
+			const prompt = otto.page.getByTestId('key-proof-prompt')
+			await expect(prompt).toBeVisible({ timeout: 30_000 })
+			await prompt.getByLabel('Your master password').fill(owner.masterPassword)
+			await otto.page.getByTestId('key-proof-prompt-confirm').click()
+			await expect(otto.page.getByTestId('bulk-share-error')).toHaveCount(0)
+			await otto.page.getByTestId('bulk-share-close').click({ timeout: 60_000 })
+
+			// The recipient opens the copy.
+			await openList(rita.page)
+			const copy = rita.page.locator('.secret-list-item').filter({ hasText: name })
+			await expect(copy).toHaveCount(1, { timeout: 30_000 })
+			await copy.first().click()
+			await expect(rita.page.getByTestId('secret-detail-more-info')).toBeVisible({
+				timeout: 30_000,
+			})
+			await rita.page.getByTestId('secret-detail-more-info').click()
+			// No list of the other recipients, no revoke, no Edit on the received copy.
+			await expect(rita.page.getByTestId('share-row')).toHaveCount(0)
+			await expect(rita.page.getByTestId('share-row-revoke')).toHaveCount(0)
+			await expect(rita.page.getByTestId('secret-detail-edit')).toHaveCount(0)
+		} finally {
+			for (const sd of sides) {
+				await sd.context.close().catch(() => undefined)
+			}
+			await deleteUsers(admin, [owner, recipient])
+			await admin.dispose()
+		}
+	})
+
 	test('a user who never opened Keepiq is marked and cannot be picked', async ({
 		browser,
 		baseURL,
