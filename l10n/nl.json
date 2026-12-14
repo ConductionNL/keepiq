@@ -2406,7 +2406,13 @@
         "KvK %s": "KvK %s",
         "Support %s": "Support %s",
         "You get the passphrase from %s in another way, never in this mail.": "De wachtwoordzin krijg je van %s op een andere manier, nooit in deze mail.",
-        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Twijfel je of deze mail van Conduction komt? Beantwoord hem, of bel ons voordat je de link opent."
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Twijfel je of deze mail van Conduction komt? Beantwoord hem, of bel ons voordat je de link opent.",
+        "Access for you": "Toegangsgegeven voor jou",
+        "From {name}": "Van {name}",
+        "For {name}, environment {environment}": "Voor {name}, omgeving {environment}",
+        "For {name}": "Voor {name}",
+        "Environment {environment}": "Omgeving {environment}",
+        "The link works until {date}": "De link werkt tot {date}"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

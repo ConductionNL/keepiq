@@ -2401,7 +2401,13 @@
         "KvK %s": "KvK %s",
         "Support %s": "Support %s",
         "You get the passphrase from %s in another way, never in this mail.": "You get the passphrase from %s in another way, never in this mail.",
-        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Not sure this mail is from Conduction? Reply to it, or call us before you open the link."
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.",
+        "Access for you": "Access for you",
+        "From {name}": "From {name}",
+        "For {name}, environment {environment}": "For {name}, environment {environment}",
+        "For {name}": "For {name}",
+        "Environment {environment}": "Environment {environment}",
+        "The link works until {date}": "The link works until {date}"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

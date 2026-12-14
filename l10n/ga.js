@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Níl tú cinnte gur ó Conduction an ríomhphost seo? Freagair é, nó cuir glao orainn sula n-osclaíonn tú an nasc.",
         "Kind regards, %s": "Le dea-mhéin, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Tacaíocht %s"
+        "Support %s": "Tacaíocht %s",
+        "Access for you": "Rochtain duitse",
+        "From {name}": "Ó {name}",
+        "For {name}, environment {environment}": "Do {name}, timpeallacht {environment}",
+        "For {name}": "Do {name}",
+        "Environment {environment}": "Timpeallacht {environment}",
+        "The link works until {date}": "Oibríonn an nasc go dtí {date}"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Ertu ekki viss um að pósturinn sé frá Conduction? Svaraðu honum eða hringdu í okkur áður en þú opnar tengilinn.",
         "Kind regards, %s": "Bestu kveðjur, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Aðstoð %s"
+        "Support %s": "Aðstoð %s",
+        "Access for you": "Aðgangur fyrir þig",
+        "From {name}": "Frá {name}",
+        "For {name}, environment {environment}": "Fyrir {name}, umhverfi {environment}",
+        "For {name}": "Fyrir {name}",
+        "Environment {environment}": "Umhverfi {environment}",
+        "The link works until {date}": "Tengillinn virkar til {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

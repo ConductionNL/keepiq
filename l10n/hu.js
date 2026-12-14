@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nem biztos benne, hogy a levél a Conductiontől jött? Válaszoljon rá, vagy hívjon minket, mielőtt megnyitja a hivatkozást.",
         "Kind regards, %s": "Üdvözlettel: %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Támogatás %s"
+        "Support %s": "Támogatás %s",
+        "Access for you": "Hozzáférés az Ön számára",
+        "From {name}": "Feladó: {name}",
+        "For {name}, environment {environment}": "Címzett: {name}, környezet: {environment}",
+        "For {name}": "Címzett: {name}",
+        "Environment {environment}": "Környezet: {environment}",
+        "The link works until {date}": "A hivatkozás eddig működik: {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

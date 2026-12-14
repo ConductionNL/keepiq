@@ -2258,7 +2258,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Betg segir che quest e-mail vegnia da Conduction? Respundai u telefonai a nus avant che avrir la colliaziun.",
         "Kind regards, %s": "Cordials salids, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Support %s"
+        "Support %s": "Support %s",
+        "Access for you": "Access per Vus",
+        "From {name}": "Da {name}",
+        "For {name}, environment {environment}": "Per {name}, ambient {environment}",
+        "For {name}": "Per {name}",
+        "Environment {environment}": "Ambient {environment}",
+        "The link works until {date}": "La colliaziun funcziuna fin {date}"
     },
     "nplurals=1; plural=0;"
 )

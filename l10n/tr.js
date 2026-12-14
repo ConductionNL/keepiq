@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Bu e-postanın Conduction'dan geldiğinden emin değil misiniz? Yanıtlayın veya bağlantıyı açmadan önce bizi arayın.",
         "Kind regards, %s": "Saygılarımızla, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Destek %s"
+        "Support %s": "Destek %s",
+        "Access for you": "Size özel erişim",
+        "From {name}": "Gönderen: {name}",
+        "For {name}, environment {environment}": "Alıcı: {name}, ortam {environment}",
+        "For {name}": "Alıcı: {name}",
+        "Environment {environment}": "Ortam {environment}",
+        "The link works until {date}": "Bağlantı şu tarihe kadar çalışır: {date}"
     },
     "nplurals=1; plural=0;"
 )

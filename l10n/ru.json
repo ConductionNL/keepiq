@@ -2446,7 +2446,13 @@
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не уверены, что письмо от Conduction? Ответьте на него или позвоните нам, прежде чем открывать ссылку.",
         "Kind regards, %s": "С уважением, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Поддержка %s"
+        "Support %s": "Поддержка %s",
+        "Access for you": "Доступ для вас",
+        "From {name}": "От: {name}",
+        "For {name}, environment {environment}": "Для: {name}, среда {environment}",
+        "For {name}": "Для: {name}",
+        "Environment {environment}": "Среда {environment}",
+        "The link works until {date}": "Ссылка действует до {date}"
     },
     "plurals": null
 }

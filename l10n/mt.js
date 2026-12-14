@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "M'intix ċert li din l-email ġejja minn Conduction? Wieġeb għaliha jew ċempilna qabel tiftaħ il-link.",
         "Kind regards, %s": "Dejjem tiegħek, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Appoġġ %s"
+        "Support %s": "Appoġġ %s",
+        "Access for you": "Aċċess għalik",
+        "From {name}": "Minn {name}",
+        "For {name}, environment {environment}": "Għal {name}, ambjent {environment}",
+        "For {name}": "Għal {name}",
+        "Environment {environment}": "Ambjent {environment}",
+        "The link works until {date}": "Il-link jaħdem sa {date}"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

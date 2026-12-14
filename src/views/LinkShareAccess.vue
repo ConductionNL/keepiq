@@ -66,6 +66,35 @@
 			class="keepiq-link-share-access__form"
 			data-testid="link-share-form"
 			@submit.prevent="onUnlock">
+			<!-- Who sent what, before the passphrase (REQ-KSR-002, board
+			     CnKqLinkOpen): label, sender, recipient and environment, the
+			     note and until when the link works. Never a value. -->
+			<section
+				v-if="about"
+				class="keepiq-link-share-access__about"
+				data-testid="link-share-about">
+				<p class="keepiq-link-share-access__eyebrow">
+					{{ t('keepiq', 'Access for you') }}
+				</p>
+				<h2 v-if="about.label" data-testid="link-share-about-label">
+					{{ about.label }}
+				</h2>
+				<p v-if="about.senderName" data-testid="link-share-about-sender">
+					{{ t('keepiq', 'From {name}', { name: about.senderName }) }}
+				</p>
+				<p v-if="forLine" data-testid="link-share-about-for">
+					{{ forLine }}
+				</p>
+				<blockquote
+					v-if="about.note"
+					class="keepiq-link-share-access__note"
+					data-testid="link-share-about-note">
+					{{ about.note }}
+				</blockquote>
+				<p v-if="expiresLine" data-testid="link-share-about-expires">
+					{{ expiresLine }}
+				</p>
+			</section>
 			<p>
 				{{
 					t(
@@ -234,6 +263,8 @@ export default {
 		return {
 			token: '',
 			share: null,
+			/** Who sent what, from the about answer (REQ-KSR-002), or null. */
+			about: null,
 			snapshot: null,
 			password: '',
 			loading: false,
@@ -246,6 +277,42 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * For whom and which environment, or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		forLine() {
+			const name = this.about?.recipientName
+			const environment = this.about?.environment
+			if (name && environment) {
+				return this.t('keepiq', 'For {name}, environment {environment}', { name, environment })
+			}
+			if (name) {
+				return this.t('keepiq', 'For {name}', { name })
+			}
+			return environment
+				? this.t('keepiq', 'Environment {environment}', { environment })
+				: ''
+		},
+
+		/**
+		 * Until when the link works, in the reader's locale, or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		expiresLine() {
+			const at = this.about?.expiresAt ? new Date(this.about.expiresAt) : null
+			if (!at || Number.isNaN(at.getTime())) {
+				return ''
+			}
+			return this.t('keepiq', 'The link works until {date}', {
+				date: at.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
+			})
+		},
+
 		/**
 		 * The decrypted snapshot as labelled display rows.
 		 *
@@ -406,6 +473,25 @@ export default {
 		},
 
 		/**
+		 * Who sent what (REQ-KSR-002), loaded beside the share; a failure
+		 * leaves the page as it was.
+		 *
+		 * @param {object} store The link share store.
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		loadAbout(store) {
+			Promise.resolve()
+				.then(() => store.fetchPublicLinkShareAbout(this.token))
+				.then((about) => {
+					this.about = about && typeof about === 'object' ? about : null
+				})
+				.catch(() => {
+					this.about = null
+				})
+		},
+
+		/**
 		 * Phase 1: fetch the public share metadata and encrypted snapshot for
 		 * the token. A 404 is the generic not-found-or-expired answer.
 		 *
@@ -417,6 +503,8 @@ export default {
 			this.loadError = ''
 			try {
 				const store = useLinkShareStore()
+				// Who sent what is extra and never blocks the page.
+				this.loadAbout(store)
 				this.share = await store.fetchPublicLinkShare(this.token)
 			} catch (e) {
 				this.share = null
@@ -545,6 +633,25 @@ export default {
 .keepiq-link-share-access__form > .button-vue,
 .keepiq-link-share-access__form > button {
 	margin-top: 8px;
+}
+
+.keepiq-link-share-access__about {
+	margin-block-end: calc(var(--default-grid-baseline) * 4);
+}
+
+.keepiq-link-share-access__eyebrow {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.8125rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.keepiq-link-share-access__note {
+	margin: calc(var(--default-grid-baseline) * 3) 0;
+	padding: calc(var(--default-grid-baseline) * 3);
+	border-inline-start: 3px solid var(--color-primary-element);
+	background: var(--color-background-hover);
 }
 
 .keepiq-link-share-access__error {

@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Sind Sie nicht sicher, ob diese E-Mail von Conduction stammt? Antworten Sie darauf oder rufen Sie uns an, bevor Sie den Link öffnen.",
         "Kind regards, %s": "Mit freundlichen Grüßen, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Support %s"
+        "Support %s": "Support %s",
+        "Access for you": "Zugang für Sie",
+        "From {name}": "Von {name}",
+        "For {name}, environment {environment}": "Für {name}, Umgebung {environment}",
+        "For {name}": "Für {name}",
+        "Environment {environment}": "Umgebung {environment}",
+        "The link works until {date}": "Der Link funktioniert bis {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

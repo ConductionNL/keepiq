@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Etkö ole varma, onko viesti Conductionilta? Vastaa siihen tai soita meille ennen kuin avaat linkin.",
         "Kind regards, %s": "Ystävällisin terveisin, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Tuki %s"
+        "Support %s": "Tuki %s",
+        "Access for you": "Käyttöoikeus sinulle",
+        "From {name}": "Lähettäjä {name}",
+        "For {name}, environment {environment}": "Vastaanottaja {name}, ympäristö {environment}",
+        "For {name}": "Vastaanottaja {name}",
+        "Environment {environment}": "Ympäristö {environment}",
+        "The link works until {date}": "Linkki toimii {date} asti"
     },
     "nplurals=2; plural=(n != 1);"
 )

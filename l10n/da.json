@@ -2401,7 +2401,13 @@
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Er du i tvivl om, at denne mail kommer fra Conduction? Svar på den, eller ring til os, før du åbner linket.",
         "Kind regards, %s": "Med venlig hilsen, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Support %s"
+        "Support %s": "Support %s",
+        "Access for you": "Adgang til dig",
+        "From {name}": "Fra {name}",
+        "For {name}, environment {environment}": "Til {name}, miljø {environment}",
+        "For {name}": "Til {name}",
+        "Environment {environment}": "Miljø {environment}",
+        "The link works until {date}": "Linket virker indtil {date}"
     },
     "plurals": null
 }

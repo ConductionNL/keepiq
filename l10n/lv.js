@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Neesat pārliecināts, ka vēstule ir no Conduction? Atbildiet uz to vai piezvaniet mums, pirms atverat saiti.",
         "Kind regards, %s": "Ar cieņu, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Atbalsts %s"
+        "Support %s": "Atbalsts %s",
+        "Access for you": "Piekļuve jums",
+        "From {name}": "No: {name}",
+        "For {name}, environment {environment}": "Kam: {name}, vide {environment}",
+        "For {name}": "Kam: {name}",
+        "Environment {environment}": "Vide {environment}",
+        "The link works until {date}": "Saite darbojas līdz {date}"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -2401,7 +2401,13 @@
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "No esteu segur que aquest correu vingui de Conduction? Responeu-lo o truqueu-nos abans d'obrir l'enllaç.",
         "Kind regards, %s": "Salutacions cordials, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Suport %s"
+        "Support %s": "Suport %s",
+        "Access for you": "Accés per a vós",
+        "From {name}": "De {name}",
+        "For {name}, environment {environment}": "Per a {name}, entorn {environment}",
+        "For {name}": "Per a {name}",
+        "Environment {environment}": "Entorn {environment}",
+        "The link works until {date}": "L'enllaç funciona fins al {date}"
     },
     "plurals": null
 }

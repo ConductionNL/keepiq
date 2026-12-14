@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Δεν είστε βέβαιοι ότι το μήνυμα είναι από την Conduction; Απαντήστε σε αυτό ή καλέστε μας πριν ανοίξετε τον σύνδεσμο.",
         "Kind regards, %s": "Με εκτίμηση, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Υποστήριξη %s"
+        "Support %s": "Υποστήριξη %s",
+        "Access for you": "Πρόσβαση για εσάς",
+        "From {name}": "Από {name}",
+        "For {name}, environment {environment}": "Για {name}, περιβάλλον {environment}",
+        "For {name}": "Για {name}",
+        "Environment {environment}": "Περιβάλλον {environment}",
+        "The link works until {date}": "Ο σύνδεσμος λειτουργεί έως {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

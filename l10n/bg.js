@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не сте сигурни, че имейлът е от Conduction? Отговорете на него или ни се обадете, преди да отворите връзката.",
         "Kind regards, %s": "С уважение, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Поддръжка %s"
+        "Support %s": "Поддръжка %s",
+        "Access for you": "Достъп за вас",
+        "From {name}": "От: {name}",
+        "For {name}, environment {environment}": "За: {name}, среда {environment}",
+        "For {name}": "За: {name}",
+        "Environment {environment}": "Среда {environment}",
+        "The link works until {date}": "Връзката работи до {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

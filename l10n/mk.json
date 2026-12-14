@@ -2401,7 +2401,13 @@
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не сте сигурни дека пораката е од Conduction? Одговорете на неа или јавете ни се пред да ја отворите врската.",
         "Kind regards, %s": "Со почит, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Поддршка %s"
+        "Support %s": "Поддршка %s",
+        "Access for you": "Пристап за вас",
+        "From {name}": "Од: {name}",
+        "For {name}, environment {environment}": "За: {name}, околина {environment}",
+        "For {name}": "За: {name}",
+        "Environment {environment}": "Околина {environment}",
+        "The link works until {date}": "Врската работи до {date}"
     },
     "plurals": null
 }

@@ -2267,7 +2267,13 @@ OC.L10N.register(
         "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Pole kindel, kas see kiri on Conductionilt? Vastake sellele või helistage meile enne lingi avamist.",
         "Kind regards, %s": "Lugupidamisega, %s",
         "KvK %s": "KvK %s",
-        "Support %s": "Tugi %s"
+        "Support %s": "Tugi %s",
+        "Access for you": "Juurdepääs teile",
+        "From {name}": "Saatja {name}",
+        "For {name}, environment {environment}": "Saaja {name}, keskkond {environment}",
+        "For {name}": "Saaja {name}",
+        "Environment {environment}": "Keskkond {environment}",
+        "The link works until {date}": "Link töötab kuni {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )
