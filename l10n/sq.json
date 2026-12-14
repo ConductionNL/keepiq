@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Mund ta hapni këtë lidhje edhe %n herë.",
             "Mund ta hapni këtë lidhje edhe %n herë."
-        ]
+        ],
+        "%s shared access with you": "%s ndau një qasje me ju",
+        "Hello %s,": "Përshëndetje %s,",
+        "Hello,": "Përshëndetje,",
+        "%s shared access with you through Keepiq. The link works once.": "%s ndau një qasje me ju përmes Keepiq. Lidhja funksionon një herë.",
+        "Label": "Etiketa",
+        "Valid until": "E vlefshme deri më",
+        "Open the link": "Hapni lidhjen",
+        "Or copy this link into your browser: %s": "Ose kopjoni këtë lidhje në shfletues: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Frazën e kalimit do ta merrni nga %s në një mënyrë tjetër, kurrë në këtë email.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nuk jeni i sigurt që ky email vjen nga Conduction? Përgjigjuni ose na telefononi para se të hapni lidhjen.",
+        "Kind regards, %s": "Me respekt, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Mbështetje %s",
+        "Access for you": "Qasje për ju",
+        "From {name}": "Nga {name}",
+        "For {name}, environment {environment}": "Për {name}, mjedisi {environment}",
+        "For {name}": "Për {name}",
+        "Environment {environment}": "Mjedisi {environment}",
+        "The link works until {date}": "Lidhja funksionon deri më {date}",
+        "This link no longer works": "Kjo lidhje nuk funksionon më",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Tashmë e shfaqur: ju ose një koleg e keni parë tashmë. Nuk ishit ju? Telefononi dërguesin tani.",
+        "Expired: the link was only valid for a limited time.": "Ka skaduar: lidhja ishte e vlefshme vetëm për një kohë të kufizuar.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "E tërhequr: dërguesi e ka tërhequr lidhjen, për shembull sepse ka një më të re.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Një lidhje e re vjen përsëri me email, me një frazë të re kalimi me telefon.",
+        "I have saved it": "E kam ruajtur",
+        "Saved and confirmed": "U ruajt dhe u konfirmua",
+        "Shown": "U shfaq",
+        "The secret is no longer in this link. You can close this window.": "Sekreti nuk është më në këtë lidhje. Mund ta mbyllësh këtë dritare."
     },
     "plurals": null
 }

@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Þú getur opnað þennan tengil %n sinni í viðbót.",
             "Þú getur opnað þennan tengil %n sinnum í viðbót."
-        ]
+        ],
+        "%s shared access with you": "%s deildi aðgangi með þér",
+        "Hello %s,": "Halló %s,",
+        "Hello,": "Halló,",
+        "%s shared access with you through Keepiq. The link works once.": "%s deildi aðgangi með þér í gegnum Keepiq. Tengillinn virkar einu sinni.",
+        "Label": "Merki",
+        "Valid until": "Gildir til",
+        "Open the link": "Opna tengilinn",
+        "Or copy this link into your browser: %s": "Eða afritaðu þennan tengil í vafrann þinn: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Þú færð lykilfrasann frá %s eftir annarri leið, aldrei í þessum pósti.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Ertu ekki viss um að pósturinn sé frá Conduction? Svaraðu honum eða hringdu í okkur áður en þú opnar tengilinn.",
+        "Kind regards, %s": "Bestu kveðjur, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Aðstoð %s",
+        "Access for you": "Aðgangur fyrir þig",
+        "From {name}": "Frá {name}",
+        "For {name}, environment {environment}": "Fyrir {name}, umhverfi {environment}",
+        "For {name}": "Fyrir {name}",
+        "Environment {environment}": "Umhverfi {environment}",
+        "The link works until {date}": "Tengillinn virkar til {date}",
+        "This link no longer works": "Þessi hlekkur virkar ekki lengur",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Þegar sýnt: þú eða samstarfsmaður hefur þegar skoðað það. Varst það ekki þú? Hringdu strax í sendandann.",
+        "Expired: the link was only valid for a limited time.": "Útrunninn: hlekkurinn gilti aðeins í takmarkaðan tíma.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Afturkallaður: sendandinn hefur dregið hlekkinn til baka, til dæmis vegna þess að til er nýrri.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Nýr hlekkur kemur aftur í tölvupósti, með nýrri lykilsetningu í síma.",
+        "I have saved it": "Ég hef vistað það",
+        "Saved and confirmed": "Vistað og staðfest",
+        "Shown": "Sýnt",
+        "The secret is no longer in this link. You can close this window.": "Leyndarmálið er ekki lengur í þessum tengli. Þú getur lokað þessum glugga."
     },
     "plurals": null
 }

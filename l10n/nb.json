@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Du kan åpne denne lenken %n gang til.",
             "Du kan åpne denne lenken %n ganger til."
-        ]
+        ],
+        "%s shared access with you": "%s har delt tilgang med deg",
+        "Hello %s,": "Hei %s,",
+        "Hello,": "Hei,",
+        "%s shared access with you through Keepiq. The link works once.": "%s har delt tilgang med deg via Keepiq. Lenken virker én gang.",
+        "Label": "Etikett",
+        "Valid until": "Gyldig til",
+        "Open the link": "Åpne lenken",
+        "Or copy this link into your browser: %s": "Eller kopier denne lenken inn i nettleseren: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Passordfrasen får du fra %s på en annen måte, aldri i denne e-posten.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Usikker på om e-posten kommer fra Conduction? Svar på den, eller ring oss før du åpner lenken.",
+        "Kind regards, %s": "Vennlig hilsen, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Støtte %s",
+        "Access for you": "Tilgang for deg",
+        "From {name}": "Fra {name}",
+        "For {name}, environment {environment}": "For {name}, miljø {environment}",
+        "For {name}": "For {name}",
+        "Environment {environment}": "Miljø {environment}",
+        "The link works until {date}": "Lenken virker til {date}",
+        "This link no longer works": "Denne lenken virker ikke lenger",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Allerede vist: du eller en kollega har allerede sett den. Var det ikke deg? Ring avsenderen nå.",
+        "Expired: the link was only valid for a limited time.": "Utløpt: lenken var bare gyldig en begrenset tid.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Trukket tilbake: avsenderen har trukket lenken tilbake, for eksempel fordi det finnes en nyere.",
+        "A new link comes by mail again, with a new passphrase by phone.": "En ny lenke kommer igjen på e-post, med en ny passordfrase over telefon.",
+        "I have saved it": "Jeg har lagret det",
+        "Saved and confirmed": "Lagret og bekreftet",
+        "Shown": "Vist",
+        "The secret is no longer in this link. You can close this window.": "Hemmeligheten er ikke lenger i denne lenken. Du kan lukke dette vinduet."
     },
     "plurals": null
 }

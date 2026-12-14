@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Saate seda linki avada veel %n korra.",
             "Saate seda linki avada veel %n korda."
-        ]
+        ],
+        "%s shared access with you": "%s jagas teiega juurdepääsu",
+        "Hello %s,": "Tere, %s!",
+        "Hello,": "Tere!",
+        "%s shared access with you through Keepiq. The link works once.": "%s jagas teiega juurdepääsu Keepiqi kaudu. Link töötab ühe korra.",
+        "Label": "Silt",
+        "Valid until": "Kehtib kuni",
+        "Open the link": "Ava link",
+        "Or copy this link into your browser: %s": "Või kopeerige see link oma brauserisse: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Paroolifraasi saate kasutajalt %s muul viisil, mitte kunagi selles kirjas.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Pole kindel, kas see kiri on Conductionilt? Vastake sellele või helistage meile enne lingi avamist.",
+        "Kind regards, %s": "Lugupidamisega, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Tugi %s",
+        "Access for you": "Juurdepääs teile",
+        "From {name}": "Saatja {name}",
+        "For {name}, environment {environment}": "Saaja {name}, keskkond {environment}",
+        "For {name}": "Saaja {name}",
+        "Environment {environment}": "Keskkond {environment}",
+        "The link works until {date}": "Link töötab kuni {date}",
+        "This link no longer works": "See link enam ei tööta",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Juba näidatud: teie või kolleeg on seda juba vaadanud. Kas see polnud teie? Helistage kohe saatjale.",
+        "Expired: the link was only valid for a limited time.": "Aegunud: link kehtis ainult piiratud aja.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Tühistatud: saatja on lingi tagasi võtnud, näiteks seetõttu, et on olemas uuem.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Uus link tuleb jälle e-postiga ja uus paroolifraas telefoni teel.",
+        "I have saved it": "Salvestasin selle",
+        "Saved and confirmed": "Salvestatud ja kinnitatud",
+        "Shown": "Näidatud",
+        "The secret is no longer in this link. You can close this window.": "Saladust selles lingis enam ei ole. Võid selle akna sulgeda."
     },
     "plurals": null
 }

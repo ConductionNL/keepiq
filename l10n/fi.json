@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Voit avata tämän linkin vielä %n kerran.",
             "Voit avata tämän linkin vielä %n kertaa."
-        ]
+        ],
+        "%s shared access with you": "%s jakoi kanssasi käyttöoikeuden",
+        "Hello %s,": "Hei %s,",
+        "Hello,": "Hei,",
+        "%s shared access with you through Keepiq. The link works once.": "%s jakoi kanssasi käyttöoikeuden Keepiqin kautta. Linkki toimii kerran.",
+        "Label": "Nimike",
+        "Valid until": "Voimassa",
+        "Open the link": "Avaa linkki",
+        "Or copy this link into your browser: %s": "Tai kopioi tämä linkki selaimeesi: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Saat salalauseen henkilöltä %s muuta kautta, et koskaan tässä viestissä.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Etkö ole varma, onko viesti Conductionilta? Vastaa siihen tai soita meille ennen kuin avaat linkin.",
+        "Kind regards, %s": "Ystävällisin terveisin, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Tuki %s",
+        "Access for you": "Käyttöoikeus sinulle",
+        "From {name}": "Lähettäjä {name}",
+        "For {name}, environment {environment}": "Vastaanottaja {name}, ympäristö {environment}",
+        "For {name}": "Vastaanottaja {name}",
+        "Environment {environment}": "Ympäristö {environment}",
+        "The link works until {date}": "Linkki toimii {date} asti",
+        "This link no longer works": "Tämä linkki ei enää toimi",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jo näytetty: sinä tai kollegasi olette jo katsoneet sen. Etkö se ollut sinä? Soita lähettäjälle nyt.",
+        "Expired: the link was only valid for a limited time.": "Vanhentunut: linkki oli voimassa vain rajoitetun ajan.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Peruttu: lähettäjä on perunut linkin, esimerkiksi koska on olemassa uudempi.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Uusi linkki tulee taas sähköpostilla, ja uusi salalause puhelimitse.",
+        "I have saved it": "Olen tallentanut sen",
+        "Saved and confirmed": "Tallennettu ja vahvistettu",
+        "Shown": "Näytetty",
+        "The secret is no longer in this link. You can close this window.": "Salaisuus ei ole enää tässä linkissä. Voit sulkea tämän ikkunan."
     },
     "plurals": null
 }

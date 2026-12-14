@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Ezt a hivatkozást még %n alkalommal nyithatja meg.",
             "Ezt a hivatkozást még %n alkalommal nyithatja meg."
-        ]
+        ],
+        "%s shared access with you": "%s hozzáférést osztott meg Önnel",
+        "Hello %s,": "Kedves %s!",
+        "Hello,": "Kedves Címzett!",
+        "%s shared access with you through Keepiq. The link works once.": "%s a Keepiq segítségével hozzáférést osztott meg Önnel. A hivatkozás egyszer működik.",
+        "Label": "Címke",
+        "Valid until": "Érvényes eddig",
+        "Open the link": "Hivatkozás megnyitása",
+        "Or copy this link into your browser: %s": "Vagy másolja ezt a hivatkozást a böngészőjébe: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "A jelmondatot %s más úton küldi el, soha nem ebben a levélben.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nem biztos benne, hogy a levél a Conductiontől jött? Válaszoljon rá, vagy hívjon minket, mielőtt megnyitja a hivatkozást.",
+        "Kind regards, %s": "Üdvözlettel: %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Támogatás %s",
+        "Access for you": "Hozzáférés az Ön számára",
+        "From {name}": "Feladó: {name}",
+        "For {name}, environment {environment}": "Címzett: {name}, környezet: {environment}",
+        "For {name}": "Címzett: {name}",
+        "Environment {environment}": "Környezet: {environment}",
+        "The link works until {date}": "A hivatkozás eddig működik: {date}",
+        "This link no longer works": "Ez a hivatkozás már nem működik",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Már megjelenítve: Ön vagy egy kolléga már megtekintette. Nem Ön volt? Hívja fel most a feladót.",
+        "Expired: the link was only valid for a limited time.": "Lejárt: a hivatkozás csak korlátozott ideig volt érvényes.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Visszavonva: a feladó visszavonta a hivatkozást, például mert van újabb.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Új hivatkozás ismét e-mailben érkezik, új jelmondattal telefonon.",
+        "I have saved it": "Elmentettem",
+        "Saved and confirmed": "Mentve és megerősítve",
+        "Shown": "Megjelenítve",
+        "The secret is no longer in this link. You can close this window.": "A titok már nincs ebben a linkben. Bezárhatod ezt az ablakot."
     },
     "plurals": null
 }

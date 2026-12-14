@@ -31,6 +31,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\LinkShareServiceInterface;
+use OCA\Keepiq\Service\LinkShareMail;
 use OCA\Keepiq\Service\LinkShareSenderSettings;
 use OCA\Keepiq\Service\NewLinkShare;
 use OCA\Keepiq\Support\MessageResponse;
@@ -60,6 +61,7 @@ class LinkShareController extends OCSController {
 	 * @param EncryptionSuiteServiceInterface $suiteService The encryption suite service
 	 * @param IUserSession $userSession The user session
 	 * @param IURLGenerator $urlGenerator The URL generator
+	 * @param LinkShareMail $linkShareMail The recipient's share mail
 	 *
 	 * @return void
 	 */
@@ -69,6 +71,7 @@ class LinkShareController extends OCSController {
 		private EncryptionSuiteServiceInterface $suiteService,
 		private IUserSession $userSession,
 		private IURLGenerator $urlGenerator,
+		private LinkShareMail $linkShareMail,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -116,6 +119,10 @@ class LinkShareController extends OCSController {
 	 * @param string|null $expiresAt Optional ISO-8601 expiry; wins over `expiry`
 	 * @param string|null $expiry Optional expiry choice of design D4 (`24h`, `7d`, `30d`), counted from now
 	 * @param string|null $passphraseDelivery How the sender passes the passphrase on (`phone`, `known`)
+	 * @param string|null $recipientName The recipient's name
+	 * @param string|null $recipientEmail The address the share mail goes to
+	 * @param string|null $environment The environment the access belongs to
+	 * @param string|null $note A note for the recipient
 	 *
 	 * @NoAdminRequired
 	 *
@@ -138,6 +145,10 @@ class LinkShareController extends OCSController {
 		?string $expiresAt = null,
 		?string $expiry = null,
 		?string $passphraseDelivery = null,
+		?string $recipientName = null,
+		?string $recipientEmail = null,
+		?string $environment = null,
+		?string $note = null,
 	): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -186,6 +197,10 @@ class LinkShareController extends OCSController {
 					usageLimit: $usageLimit,
 					expiresAt: $expiresOn,
 					userId: $userId,
+					recipientName: $recipientName,
+					recipientEmail: $recipientEmail,
+					environment: $environment,
+					note: $note,
 					passphraseDelivery: $delivery
 				)
 			);
@@ -193,7 +208,11 @@ class LinkShareController extends OCSController {
 			return $this->createRefusal(exception: $e);
 		}
 
-		return new JSONResponse(data: $this->createdPayload(linkShare: $linkShare), statusCode: Http::STATUS_CREATED);
+		$payload = $this->createdPayload(linkShare: $linkShare);
+		// The recipient's mail (REQ-KSR-001); a failed send does not undo the share.
+		$payload['mailSent'] = $this->linkShareMail->send(linkShare: $linkShare, linkUrl: $payload['linkUrl']);
+
+		return new JSONResponse(data: $payload, statusCode: Http::STATUS_CREATED);
 	}//end create()
 
 	/**

@@ -129,4 +129,36 @@ describe('LinkShareAccess form wiring', () => {
 		expect(store.confirmPublicLinkShare).not.toHaveBeenCalled()
 		expect(wrapper.vm.snapshot).toBeNull()
 	})
+
+	// REQ-KSR-002: who sent what, before the passphrase; never a value.
+	it('shows who sent what above the passphrase field', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			senderName: 'Noor de Vries',
+			label: 'API-sleutel OpenRegister',
+			recipientName: 'Fatima el Idrissi',
+			environment: 'zuiddrecht.conduction.cloud',
+			note: 'Voor de koppeling met het zaaksysteem.',
+			expiresAt: '2026-12-19T17:00:00+01:00',
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		expect(store.fetchPublicLinkShareAbout).toHaveBeenCalledWith('tok one')
+		const about = wrapper.find('[data-testid="link-share-about"]')
+		expect(about.find('[data-testid="link-share-about-label"]').text()).toBe('API-sleutel OpenRegister')
+		expect(about.find('[data-testid="link-share-about-sender"]').text()).toBe('From {name}')
+		expect(about.find('[data-testid="link-share-about-for"]').text()).toBe('For {name}, environment {environment}')
+		expect(about.find('[data-testid="link-share-about-note"]').text()).toBe('Voor de koppeling met het zaaksysteem.')
+		expect(about.find('[data-testid="link-share-about-expires"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="link-share-password"]').exists()).toBe(true)
+	})
+
+	it('keeps the page working when the about answer fails', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockRejectedValue(new Error('404'))
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-about"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="link-share-password"]').exists()).toBe(true)
+	})
 })

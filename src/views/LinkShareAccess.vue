@@ -33,6 +33,25 @@
 	<div class="keepiq-link-share-access" data-testid="link-share-access">
 		<header class="keepiq-link-share-access__header">
 			<h1>{{ t('keepiq', 'Shared secret') }}</h1>
+			<!-- The board's three steps (CnKqLinkOpen, CnKqLinkReveal,
+			     CnKqLinkDone): read, show, confirm. Not on the gone page. -->
+			<ol
+				v-if="step > 0"
+				class="keepiq-link-share-access__steps"
+				data-testid="link-share-steps">
+				<li
+					v-for="(label, index) in stepLabels"
+					:key="index"
+					class="keepiq-link-share-access__step"
+					:class="{ 'keepiq-link-share-access__step--done': index + 1 < step }"
+					:aria-current="index + 1 === step ? 'step' : null"
+					:data-testid="`link-share-step-${index + 1}`">
+					<span class="keepiq-link-share-access__step-hex" aria-hidden="true">
+						{{ index + 1 < step ? '✓' : index + 1 }}
+					</span>
+					{{ label }}
+				</li>
+			</ol>
 		</header>
 
 		<p v-if="loading && !share" class="keepiq-link-share-access__loading">
@@ -50,7 +69,7 @@
 			class="keepiq-link-share-access__not-found"
 			data-testid="link-share-load-error">
 			<LinkUnavailableIcon />
-			<h2>{{ t('keepiq', 'Link not found or expired') }}</h2>
+			<h2>{{ t('keepiq', 'This link no longer works') }}</h2>
 			<p>
 				{{
 					t(
@@ -59,13 +78,107 @@
 					)
 				}}
 			</p>
+			<!-- The board's three reasons (CnKqLinkExpired), all of them, never
+			     which one: the server answers one generic 404 on purpose. -->
+			<ul
+				class="keepiq-link-share-access__reasons"
+				data-testid="link-share-gone-reasons">
+				<li>
+					{{
+						t(
+							'keepiq',
+							'Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.',
+						)
+					}}
+				</li>
+				<li>
+					{{ t('keepiq', 'Expired: the link was only valid for a limited time.') }}
+				</li>
+				<li>
+					{{
+						t(
+							'keepiq',
+							'Withdrawn: the sender has taken the link back, for example because there is a newer one.',
+						)
+					}}
+				</li>
+			</ul>
+			<p data-testid="link-share-gone-next">
+				{{
+					t(
+						'keepiq',
+						'A new link comes by mail again, with a new passphrase by phone.',
+					)
+				}}
+			</p>
 		</div>
+
+		<!-- Saved and confirmed (board CnKqLinkDone, task 2.3): the recipient
+		     said it is stored, the decrypted value leaves memory and the page
+		     only says when it was shown and confirmed. -->
+		<section
+			v-else-if="done"
+			class="keepiq-link-share-access__done"
+			data-testid="link-share-done">
+			<h2>{{ t('keepiq', 'Saved and confirmed') }}</h2>
+			<dl class="keepiq-link-share-access__done-times">
+				<div>
+					<dt>{{ t('keepiq', 'Shown') }}</dt>
+					<dd data-testid="link-share-done-shown">
+						{{ formatTime(done.shownAt) }}
+					</dd>
+				</div>
+				<div>
+					<dt>{{ t('keepiq', 'Confirmed') }}</dt>
+					<dd data-testid="link-share-done-confirmed">
+						{{ formatTime(done.confirmedAt) }}
+					</dd>
+				</div>
+			</dl>
+			<p>
+				{{
+					t(
+						'keepiq',
+						'The secret is no longer in this link. You can close this window.',
+					)
+				}}
+			</p>
+		</section>
 
 		<form
 			v-else-if="share && !snapshot"
 			class="keepiq-link-share-access__form"
 			data-testid="link-share-form"
 			@submit.prevent="onUnlock">
+			<!-- Who sent what, before the passphrase (REQ-KSR-002, board
+			     CnKqLinkOpen): label, sender, recipient and environment, the
+			     note and until when the link works. Never a value. -->
+			<section
+				v-if="about"
+				class="keepiq-link-share-access__about"
+				data-testid="link-share-about">
+				<p class="keepiq-link-share-access__eyebrow">
+					{{ t('keepiq', 'Access for you') }}
+				</p>
+				<h2 v-if="about.label" data-testid="link-share-about-label">
+					{{ about.label }}
+				</h2>
+				<p v-if="about.senderName" data-testid="link-share-about-sender">
+					{{ t('keepiq', 'From {name}', { name: about.senderName }) }}
+				</p>
+				<p v-if="forLine" data-testid="link-share-about-for">
+					{{ forLine }}
+				</p>
+				<blockquote
+					v-if="about.note"
+					class="keepiq-link-share-access__note"
+					data-testid="link-share-about-note">
+					{{ about.note }}
+				</blockquote>
+				<p v-if="expiresLine" data-testid="link-share-about-expires">
+					{{ expiresLine }}
+				</p>
+			</section>
 			<p>
 				{{
 					t(
@@ -170,6 +283,14 @@
 					</div>
 				</li>
 			</ul>
+			<NcButton
+				variant="primary"
+				wide
+				class="keepiq-link-share-access__saved"
+				data-testid="link-share-saved"
+				@click="onSaved">
+				{{ t('keepiq', 'I have saved it') }}
+			</NcButton>
 		</div>
 	</div>
 </template>
@@ -234,6 +355,8 @@ export default {
 		return {
 			token: '',
 			share: null,
+			/** Who sent what, from the about answer (REQ-KSR-002), or null. */
+			about: null,
 			snapshot: null,
 			password: '',
 			loading: false,
@@ -242,10 +365,78 @@ export default {
 			unlockError: '',
 			/** @type {Object<string, boolean>} Per-field reveal state. */
 			revealed: {},
+			/** @type {Date|null} When the secret was decrypted and shown. */
+			shownAt: null,
+			/** @type {{shownAt: Date, confirmedAt: Date}|null} The done state. */
+			done: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * The step the recipient is on: 1 read, 2 show, 4 all three done,
+		 * 0 for no steps (loading, gone).
+		 *
+		 * @return {number} The step.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		step() {
+			if (this.done) {
+				return 4
+			}
+			if (this.snapshot) {
+				return 2
+			}
+			return this.share && !this.loadError ? 1 : 0
+		},
+
+		/**
+		 * @return {string[]} The three step labels.
+		 */
+		stepLabels() {
+			return [
+				this.t('keepiq', 'Read'),
+				this.t('keepiq', 'Show'),
+				this.t('keepiq', 'Confirm'),
+			]
+		},
+
+		/**
+		 * For whom and which environment, or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		forLine() {
+			const name = this.about?.recipientName
+			const environment = this.about?.environment
+			if (name && environment) {
+				return this.t('keepiq', 'For {name}, environment {environment}', { name, environment })
+			}
+			if (name) {
+				return this.t('keepiq', 'For {name}', { name })
+			}
+			return environment
+				? this.t('keepiq', 'Environment {environment}', { environment })
+				: ''
+		},
+
+		/**
+		 * Until when the link works, in the reader's locale, or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		expiresLine() {
+			const at = this.about?.expiresAt ? new Date(this.about.expiresAt) : null
+			if (!at || Number.isNaN(at.getTime())) {
+				return ''
+			}
+			return this.t('keepiq', 'The link works until {date}', {
+				date: at.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
+			})
+		},
+
 		/**
 		 * The decrypted snapshot as labelled display rows.
 		 *
@@ -406,6 +597,25 @@ export default {
 		},
 
 		/**
+		 * Who sent what (REQ-KSR-002), loaded beside the share; a failure
+		 * leaves the page as it was.
+		 *
+		 * @param {object} store The link share store.
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		loadAbout(store) {
+			Promise.resolve()
+				.then(() => store.fetchPublicLinkShareAbout(this.token))
+				.then((about) => {
+					this.about = about && typeof about === 'object' ? about : null
+				})
+				.catch(() => {
+					this.about = null
+				})
+		},
+
+		/**
 		 * Phase 1: fetch the public share metadata and encrypted snapshot for
 		 * the token. A 404 is the generic not-found-or-expired answer.
 		 *
@@ -417,6 +627,8 @@ export default {
 			this.loadError = ''
 			try {
 				const store = useLinkShareStore()
+				// Who sent what is extra and never blocks the page.
+				this.loadAbout(store)
 				this.share = await store.fetchPublicLinkShare(this.token)
 			} catch (e) {
 				this.share = null
@@ -476,6 +688,7 @@ export default {
 					this.share,
 					this.password,
 				)
+				this.shownAt = new Date()
 				// The use was counted when the blob was served; a share that
 				// reached its limit is already gone, so a failed confirm is
 				// not a failed unlock.
@@ -488,6 +701,32 @@ export default {
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * The recipient stored the secret: drop the decrypted value and the
+		 * passphrase from the page and show when it was shown and confirmed.
+		 * The server already counted the use and got its /confirm on unlock.
+		 *
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.3
+		 */
+		onSaved() {
+			this.done = {
+				shownAt: this.shownAt ?? new Date(),
+				confirmedAt: new Date(),
+			}
+			this.snapshot = null
+			this.share = null
+			this.password = ''
+			this.revealed = {}
+		},
+
+		/**
+		 * @param {Date} date A moment today.
+		 * @return {string} Hours and minutes in the reader's locale.
+		 */
+		formatTime(date) {
+			return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 		},
 	},
 }
@@ -506,6 +745,87 @@ export default {
 	background: var(--color-main-background, #fff);
 	border-radius: var(--border-radius-container, 16px);
 	box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+}
+
+.keepiq-link-share-access__steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	margin: 0 0 16px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.keepiq-link-share-access__step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
+	white-space: nowrap;
+}
+
+.keepiq-link-share-access__step-hex {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 32px;
+	font-size: 12px;
+	font-weight: 700;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--color-background-darker);
+	color: var(--color-main-text);
+}
+
+.keepiq-link-share-access__step[aria-current='step'] {
+	color: var(--color-main-text);
+}
+
+.keepiq-link-share-access__step[aria-current='step'] .keepiq-link-share-access__step-hex {
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.keepiq-link-share-access__step--done {
+	color: var(--color-main-text);
+}
+
+.keepiq-link-share-access__step--done .keepiq-link-share-access__step-hex {
+	background: var(--color-success);
+	color: var(--color-primary-element-text);
+}
+
+.keepiq-link-share-access__done h2 {
+	margin: 0 0 12px 0;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--color-success-text);
+}
+
+.keepiq-link-share-access__done-times {
+	display: grid;
+	gap: 4px;
+	margin: 0 0 12px 0;
+}
+
+.keepiq-link-share-access__done-times div {
+	display: flex;
+	gap: 8px;
+}
+
+.keepiq-link-share-access__done-times dt {
+	min-width: 96px;
+	color: var(--color-text-maxcontrast);
+}
+
+.keepiq-link-share-access__done-times dd {
+	margin: 0;
+}
+
+.keepiq-link-share-access__saved {
+	margin-top: 16px;
 }
 
 .keepiq-link-share-access__header h1 {
@@ -547,6 +867,25 @@ export default {
 	margin-top: 8px;
 }
 
+.keepiq-link-share-access__about {
+	margin-block-end: calc(var(--default-grid-baseline) * 4);
+}
+
+.keepiq-link-share-access__eyebrow {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.8125rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.keepiq-link-share-access__note {
+	margin: calc(var(--default-grid-baseline) * 3) 0;
+	padding: calc(var(--default-grid-baseline) * 3);
+	border-inline-start: 3px solid var(--color-primary-element);
+	background: var(--color-background-hover);
+}
+
 .keepiq-link-share-access__error {
 	color: var(--color-error-text);
 }
@@ -565,6 +904,17 @@ export default {
 .keepiq-link-share-access__not-found p {
 	margin: 0;
 	color: var(--color-text-maxcontrast, #666);
+}
+
+.keepiq-link-share-access__reasons {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 16px 0;
+	padding: 16px 0 0 20px;
+	border-top: 1px solid var(--color-border, #b6c2dd);
+	text-align: start;
+	line-height: 1.5;
 }
 
 .keepiq-link-share-access__usage-note {
@@ -615,5 +965,34 @@ export default {
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;
+}
+
+/* Phone layout (boards CnKqLinkOpenPhone, CnKqLinkRevealPhone; the boards
+   switch at 720px): the card fills the screen, smaller step hexagons, and a
+   field row puts its label above the value and actions. */
+@media (max-width: 720px) {
+	.keepiq-link-share-access {
+		max-width: none;
+		min-height: 100%;
+		padding: 20px 16px;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.keepiq-link-share-access__step {
+		gap: 6px;
+		font-size: 13px;
+	}
+
+	.keepiq-link-share-access__step-hex {
+		width: 24px;
+		height: 28px;
+		font-size: 11px;
+	}
+
+	.keepiq-link-share-access__done-times div {
+		flex-direction: column;
+		gap: 0;
+	}
 }
 </style>

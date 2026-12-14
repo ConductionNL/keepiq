@@ -2388,7 +2388,35 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Du kan öppna länken %n gång till.",
             "Du kan öppna länken %n gånger till."
-        ]
+        ],
+        "%s shared access with you": "%s har delat åtkomst med dig",
+        "Hello %s,": "Hej %s,",
+        "Hello,": "Hej,",
+        "%s shared access with you through Keepiq. The link works once.": "%s har delat åtkomst med dig via Keepiq. Länken fungerar en gång.",
+        "Label": "Etikett",
+        "Valid until": "Giltig till",
+        "Open the link": "Öppna länken",
+        "Or copy this link into your browser: %s": "Eller kopiera länken till din webbläsare: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Lösenfrasen får du från %s på annat sätt, aldrig i det här mejlet.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Osäker på om mejlet kommer från Conduction? Svara på det eller ring oss innan du öppnar länken.",
+        "Kind regards, %s": "Vänliga hälsningar, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Support %s",
+        "Access for you": "Åtkomst för dig",
+        "From {name}": "Från {name}",
+        "For {name}, environment {environment}": "För {name}, miljö {environment}",
+        "For {name}": "För {name}",
+        "Environment {environment}": "Miljö {environment}",
+        "The link works until {date}": "Länken fungerar till {date}",
+        "This link no longer works": "Den här länken fungerar inte längre",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Redan visad: du eller en kollega har redan sett den. Var det inte du? Ring avsändaren nu.",
+        "Expired: the link was only valid for a limited time.": "Utgången: länken var bara giltig under en begränsad tid.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Återkallad: avsändaren har dragit tillbaka länken, till exempel för att det finns en nyare.",
+        "A new link comes by mail again, with a new passphrase by phone.": "En ny länk kommer igen via e-post, med en ny lösenfras via telefon.",
+        "I have saved it": "Jag har sparat det",
+        "Saved and confirmed": "Sparat och bekräftat",
+        "Shown": "Visad",
+        "The secret is no longer in this link. You can close this window.": "Hemligheten finns inte längre i den här länken. Du kan stänga det här fönstret."
     },
     "plurals": null
 }

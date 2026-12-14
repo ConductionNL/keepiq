@@ -4,12 +4,12 @@
 - [x] 1.1 Plain-text metadata on a link share (recipient name, recipient e-mail, environment, note; label and type from the item version). Migration and entity. Verify: mapper PHPUnit.
 - [x] 1.2 The public `about` answer (`GET /api/v1/public/link-shares/{token}/about`, its own route because `show` counts a use) carries the metadata of REQ-KSR-002 and never a value; dead tokens stay the generic 404. Verify: controller PHPUnit for live, expired, used, revoked and unknown tokens.
 - [x] 1.3 `attemptsLeft` in the serve answer and on the page after a wrong passphrase (REQ-KSR-003). Verify: service PHPUnit; vitest for the message.
-- [ ] 1.4 The share mail (REQ-KSR-001, REQ-KSR-005): `IEMailTemplate`, verified sender, Reply-To, footer from app config. Verify: PHPUnit on the rendered template: no secret, no passphrase, footer lines from config only.
+- [x] 1.4 The share mail (REQ-KSR-001, REQ-KSR-005): `IEMailTemplate`, verified sender, Reply-To, footer from app config. Verify: PHPUnit on the rendered template: no secret, no passphrase, footer lines from config only.
 
 ## 2. Frontend
-- [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards.
+- [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards. Steps bar (read, show, confirm) and the 720px phone layout done; band and trust cards open.
 - [ ] 2.2 One reveal component shared with the portal handover (CnKqLinkReveal, CnKqLinkRevealPhone, Components block 17). Verify: vitest for copy, countdown, hide and confirm.
-- [ ] 2.3 The confirmed state through `/confirm`, done page (CnKqLinkDone), generic gone page (CnKqLinkExpired). Verify: vitest; Playwright on a dev stack.
+- [ ] 2.3 The confirmed state through `/confirm`, done page (CnKqLinkDone), generic gone page (CnKqLinkExpired). Gone page done (three reasons, never which one); done page done ("I have saved it" drops the value and passphrase, shows when it was shown and confirmed; vitest). Playwright not run: no dev stack in the cloud sandbox. Verify: vitest; Playwright on a dev stack.
 - [ ] 2.4 Strings in en and nl, Conduction voice. Verify: `npm run test:l10n`, `npm run check:l10n-js`.
 
 ## 3. Close out
