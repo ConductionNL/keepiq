@@ -71,6 +71,7 @@ class LinkShareAuditTrail {
 		string $linkShareId,
 		bool $hasPassword,
 		?string $expiresAtIso,
+		?string $secretId = null,
 	): void {
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
@@ -81,6 +82,9 @@ class LinkShareAuditTrail {
 				metadata: [
 					'hasPassword' => $hasPassword,
 					'expiresAt' => $expiresAtIso,
+					// Which item the share is for: the row is deleted on revoke and after
+					// its last view, so the sender's "Delen" tab finds it here (REQ-KSS-003).
+					'secretId' => $secretId,
 				],
 			)
 		);
@@ -104,6 +108,44 @@ class LinkShareAuditTrail {
 			)
 		);
 	}//end recordAccessed()
+
+	/**
+	 * Record that the recipient read the link page (`about`), before any passphrase.
+	 *
+	 * @param string $linkShareId The link share
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 */
+	public function recordOpened(string $linkShareId): void {
+		$this->dispatch(
+			event: $this->auditEvents->forLinkVisitor(
+				eventType: AuditEventTypes::LINK_SHARE_OPENED,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+			)
+		);
+	}//end recordOpened()
+
+	/**
+	 * Record that the recipient confirmed a successful decrypt (`/confirm`).
+	 *
+	 * @param string $linkShareId The link share
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 */
+	public function recordConfirmed(string $linkShareId): void {
+		$this->dispatch(
+			event: $this->auditEvents->forLinkVisitor(
+				eventType: AuditEventTypes::LINK_SHARE_CONFIRMED,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+			)
+		);
+	}//end recordConfirmed()
 
 	/**
 	 * Record a failed password attempt against a link share.

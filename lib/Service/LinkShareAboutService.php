@@ -40,6 +40,7 @@ class LinkShareAboutService {
 	 * @param LinkShareService $linkShareService Resolves a live token or throws
 	 * @param SecretMapper     $secretMapper     Reads the secret's plaintext name and type
 	 * @param IUserManager     $userManager      Reads the sender's display name
+	 * @param LinkShareAuditTrail|null $auditTrail Records that the link page was opened
 	 *
 	 * @return void
 	 */
@@ -47,6 +48,7 @@ class LinkShareAboutService {
 		private LinkShareService $linkShareService,
 		private SecretMapper $secretMapper,
 		private IUserManager $userManager,
+		private ?LinkShareAuditTrail $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -64,6 +66,8 @@ class LinkShareAboutService {
 	 */
 	public function about(string $token): array {
 		$linkShare = $this->linkShareService->getByToken(token: $token);
+		// The `geopend` step of the sender's status chain (keepiq-share-sender D2).
+		$this->auditTrail?->recordOpened(linkShareId: $linkShare->getId());
 
 		$label = null;
 		$type  = null;
