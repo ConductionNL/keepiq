@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Spremio sam ga",
         "Saved and confirmed": "Spremljeno i potvrđeno",
         "Shown": "Prikazano",
-        "The secret is no longer in this link. You can close this window.": "Tajna više nije u ovoj poveznici. Možeš zatvoriti ovaj prozor."
+        "The secret is no longer in this link. You can close this window.": "Tajna više nije u ovoj poveznici. Možeš zatvoriti ovaj prozor.",
+        "Secured link": "Zaštićena poveznica",
+        "How it stays safe": "Kako ostaje sigurno",
+        "You see this once. Close this screen and it is gone from the link.": "Ovo vidite samo jednom. Zatvorite li ovaj zaslon, nestaje iz poveznice.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Pohranjeno je šifrirano i otključava vam se tek kada ga prikažete.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ne radite snimku zaslona i ne prosljeđujte ga. Izgubili ste ga? Zatražite novi od pošiljatelja.",
+        "How you know this is genuine": "Kako znate da je ovo pravo",
+        "The address in your browser starts with {origin}": "Adresa u vašem pregledniku počinje s {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-poruka navodi tko šalje i što je to, nikada samu vrijednost. Lozinka u e-pošti ili chatu nije od nas.",
+        "You get the passphrase by phone, on a number you already know.": "Lozinku u obliku fraze dobivate telefonom, s broja koji već poznajete.",
+        "Need help?": "Trebate pomoć?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ne radi ili to niste očekivali? Obratite se: {name}. Ako sumnjate, nemojte ga prikazati: poveznica ostaje.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ne radi ili to niste očekivali? Obratite se pošiljatelju. Ako sumnjate, nemojte ga prikazati: poveznica ostaje."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

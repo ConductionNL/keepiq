@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Salvestasin selle",
         "Saved and confirmed": "Salvestatud ja kinnitatud",
         "Shown": "Näidatud",
-        "The secret is no longer in this link. You can close this window.": "Saladust selles lingis enam ei ole. Võid selle akna sulgeda."
+        "The secret is no longer in this link. You can close this window.": "Saladust selles lingis enam ei ole. Võid selle akna sulgeda.",
+        "Secured link": "Turvaline link",
+        "How it stays safe": "Nii jääb see turvaliseks",
+        "You see this once. Close this screen and it is gone from the link.": "Näete seda ühe korra. Kui selle vaate sulgete, kaob see lingist.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "See on salvestatud krüpteeritult ja avatakse teile alles siis, kui selle kuvate.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ärge tehke ekraanipilti ega edastage seda. Kaotasite? Paluge saatjalt uus.",
+        "How you know this is genuine": "Nii teate, et see on ehtne",
+        "The address in your browser starts with {origin}": "Teie brauseri aadress algab {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-kiri ütleb, kes saadab ja mis see on, mitte kunagi väärtust ennast. Parool e-kirjas või vestluses ei ole meilt.",
+        "You get the passphrase by phone, on a number you already know.": "Paroolifraasi saate telefoni teel numbrilt, mida juba tunnete.",
+        "Need help?": "Vajate abi?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ei tööta või te ei oodanud seda? Võtke ühendust: {name}. Kahtluse korral ärge seda kuvage: link jääb alles.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ei tööta või te ei oodanud seda? Võtke ühendust saatjaga. Kahtluse korral ärge seda kuvage: link jääb alles."
     },
     "nplurals=2; plural=(n != 1);"
 )

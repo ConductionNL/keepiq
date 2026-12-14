@@ -2416,7 +2416,19 @@
         "I have saved it": "Jeg har lagret det",
         "Saved and confirmed": "Lagret og bekreftet",
         "Shown": "Vist",
-        "The secret is no longer in this link. You can close this window.": "Hemmeligheten er ikke lenger i denne lenken. Du kan lukke dette vinduet."
+        "The secret is no longer in this link. You can close this window.": "Hemmeligheten er ikke lenger i denne lenken. Du kan lukke dette vinduet.",
+        "Secured link": "Sikret lenke",
+        "How it stays safe": "Slik forblir det trygt",
+        "You see this once. Close this screen and it is gone from the link.": "Du ser dette én gang. Lukker du denne skjermen, er det borte fra lenken.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Det er lagret kryptert og låses først opp for deg når du viser det.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ikke ta skjermbilde, og ikke videresend det. Mistet det? Be avsenderen om et nytt.",
+        "How you know this is genuine": "Slik vet du at dette er ekte",
+        "The address in your browser starts with {origin}": "Adressen i nettleseren din begynner med {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-posten sier hvem som sender det og hva det er, aldri selve verdien. Et passord i e-post eller chat er ikke fra oss.",
+        "You get the passphrase by phone, on a number you already know.": "Passordfrasen får du på telefon, på et nummer du allerede kjenner.",
+        "Need help?": "Trenger du hjelp?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller ventet du ikke dette? Kontakt {name}. Er du i tvil, ikke vis det: lenken blir stående.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller ventet du ikke dette? Kontakt avsenderen. Er du i tvil, ikke vis det: lenken blir stående."
     },
     "plurals": null
 }

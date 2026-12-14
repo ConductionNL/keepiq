@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "L'ho salvato",
         "Saved and confirmed": "Salvato e confermato",
         "Shown": "Mostrato",
-        "The secret is no longer in this link. You can close this window.": "Il segreto non è più in questo link. Puoi chiudere questa finestra."
+        "The secret is no longer in this link. You can close this window.": "Il segreto non è più in questo link. Puoi chiudere questa finestra.",
+        "Secured link": "Link protetto",
+        "How it stays safe": "Come resta al sicuro",
+        "You see this once. Close this screen and it is gone from the link.": "Lo vede una sola volta. Se chiude questa schermata, sparisce dal link.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "È conservato cifrato e viene sbloccato per Lei solo quando lo mostra.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Non faccia screenshot e non lo inoltri. Perso? Ne chieda uno nuovo al mittente.",
+        "How you know this is genuine": "Come sapere che è autentico",
+        "The address in your browser starts with {origin}": "L'indirizzo nel Suo browser inizia con {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "L'e-mail indica chi lo invia e che cosa è, mai il valore stesso. Una password via e-mail o chat non viene da noi.",
+        "You get the passphrase by phone, on a number you already know.": "Riceve la passphrase per telefono, a un numero che conosce già.",
+        "Need help?": "Serve aiuto?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Non funziona o non se lo aspettava? Contatti {name}. In caso di dubbio non lo mostri: il link resta valido.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Non funziona o non se lo aspettava? Contatti il mittente. In caso di dubbio non lo mostri: il link resta valido."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Je l'ai enregistré",
         "Saved and confirmed": "Enregistré et confirmé",
         "Shown": "Affiché",
-        "The secret is no longer in this link. You can close this window.": "Le secret n'est plus dans ce lien. Vous pouvez fermer cette fenêtre."
+        "The secret is no longer in this link. You can close this window.": "Le secret n'est plus dans ce lien. Vous pouvez fermer cette fenêtre.",
+        "Secured link": "Lien sécurisé",
+        "How it stays safe": "Comment cela reste sûr",
+        "You see this once. Close this screen and it is gone from the link.": "Vous ne voyez ceci qu'une fois. Fermez cet écran et il disparaît du lien.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Il est stocké chiffré et n'est déverrouillé pour vous que lorsque vous l'affichez.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ne faites pas de capture d'écran et ne le transférez pas. Perdu ? Demandez-en un nouveau à l'expéditeur.",
+        "How you know this is genuine": "Comment savoir que c'est authentique",
+        "The address in your browser starts with {origin}": "L'adresse dans votre navigateur commence par {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Le courriel indique qui l'envoie et ce que c'est, jamais la valeur elle-même. Un mot de passe par courriel ou chat ne vient pas de nous.",
+        "You get the passphrase by phone, on a number you already know.": "Vous recevez la phrase secrète par téléphone, sur un numéro que vous connaissez déjà.",
+        "Need help?": "Besoin d'aide ?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Cela ne fonctionne pas, ou vous ne vous y attendiez pas ? Contactez {name}. En cas de doute, ne l'affichez pas : le lien reste valable.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Cela ne fonctionne pas, ou vous ne vous y attendiez pas ? Contactez l'expéditeur. En cas de doute, ne l'affichez pas : le lien reste valable."
     },
     "nplurals=2; plural=(n > 1);"
 )

@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Ech hunn et gespäichert",
         "Saved and confirmed": "Gespäichert a bestätegt",
         "Shown": "Gewisen",
-        "The secret is no longer in this link. You can close this window.": "D’Geheimnis ass net méi an dësem Link. Du kanns dës Fënster zoumaachen."
+        "The secret is no longer in this link. You can close this window.": "D’Geheimnis ass net méi an dësem Link. Du kanns dës Fënster zoumaachen.",
+        "Secured link": "Geséchert Link",
+        "How it stays safe": "Sou bleift et sécher",
+        "You see this once. Close this screen and it is gone from the link.": "Dir gesitt dat nëmmen eng Kéier. Maacht Dir dësen Ecran zou, ass et aus dem Link verschwonnen.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Et ass verschlësselt gespäichert a gëtt fir Iech eréischt opgespaart, wann Dir et uweist.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Maacht kee Screenshot a schéckt et net weider. Verluer? Frot den Ofsender no engem neien.",
+        "How you know this is genuine": "Sou wësst Dir, datt dat echt ass",
+        "The address in your browser starts with {origin}": "D'Adress an Ärem Browser fänkt mat {origin} un",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "D'E-Mail seet, wien et schéckt a wat et ass, ni de Wäert selwer. E Passwuert per E-Mail oder Chat ass net vun eis.",
+        "You get the passphrase by phone, on a number you already know.": "D'Passphrase kritt Dir um Telefon, vun enger Nummer, déi Dir schonn kennt.",
+        "Need help?": "Braucht Dir Hëllef?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Funktionéiert et net, oder hutt Dir dat net erwaart? Kontaktéiert {name}. Am Zweiwel weist et net un: de Link bleift bestoen.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Funktionéiert et net, oder hutt Dir dat net erwaart? Kontaktéiert den Ofsender. Am Zweiwel weist et net un: de Link bleift bestoen."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2416,7 +2416,19 @@
         "I have saved it": "Ég hef vistað það",
         "Saved and confirmed": "Vistað og staðfest",
         "Shown": "Sýnt",
-        "The secret is no longer in this link. You can close this window.": "Leyndarmálið er ekki lengur í þessum tengli. Þú getur lokað þessum glugga."
+        "The secret is no longer in this link. You can close this window.": "Leyndarmálið er ekki lengur í þessum tengli. Þú getur lokað þessum glugga.",
+        "Secured link": "Örugg slóð",
+        "How it stays safe": "Svona helst það öruggt",
+        "You see this once. Close this screen and it is gone from the link.": "Þú sérð þetta einu sinni. Ef þú lokar þessum skjá er það horfið úr slóðinni.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Það er geymt dulkóðað og aðeins opnað fyrir þig þegar þú birtir það.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ekki taka skjámynd og ekki áframsenda það. Týndirðu því? Biddu sendandann um nýtt.",
+        "How you know this is genuine": "Svona veistu að þetta er ósvikið",
+        "The address in your browser starts with {origin}": "Vefslóðin í vafranum þínum byrjar á {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Tölvupósturinn segir hver sendir og hvað það er, aldrei gildið sjálft. Lykilorð í tölvupósti eða spjalli er ekki frá okkur.",
+        "You get the passphrase by phone, on a number you already know.": "Lykilfrasann færðu í síma, í númeri sem þú þekkir nú þegar.",
+        "Need help?": "Þarftu hjálp?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Virkar það ekki, eða áttirðu ekki von á þessu? Hafðu samband við {name}. Ef þú ert í vafa skaltu ekki birta það: slóðin helst.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virkar það ekki, eða áttirðu ekki von á þessu? Hafðu samband við sendandann. Ef þú ert í vafa skaltu ekki birta það: slóðin helst."
     },
     "plurals": null
 }

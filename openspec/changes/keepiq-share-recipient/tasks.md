@@ -7,7 +7,7 @@
 - [x] 1.4 The share mail (REQ-KSR-001, REQ-KSR-005): `IEMailTemplate`, verified sender, Reply-To, footer from app config. Verify: PHPUnit on the rendered template: no secret, no passphrase, footer lines from config only.
 
 ## 2. Frontend
-- [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards. Steps bar (read, show, confirm), the 720px phone layout, the band and the three trust cards (safe, genuine with this page's origin, help naming the sender) done; vitest. The 12 new strings are in en and nl only: the other locales still need them before `npm run test:l10n` is green.
+- [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards. Steps bar (read, show, confirm), the 720px phone layout, the band and the three trust cards (safe, genuine with this page's origin, help naming the sender) done; vitest. Their 12 strings are in every locale (`npm run test:l10n` full parity, `check:l10n-js` OK).
 - [ ] 2.2 One reveal component shared with the portal handover (CnKqLinkReveal, CnKqLinkRevealPhone, Components block 17). Verify: vitest for copy, countdown, hide and confirm.
 - [ ] 2.3 The confirmed state through `/confirm`, done page (CnKqLinkDone), generic gone page (CnKqLinkExpired). Gone page done (three reasons, never which one); done page done ("I have saved it" drops the value and passphrase, shows when it was shown and confirmed; vitest). Playwright not run: no dev stack in the cloud sandbox. Verify: vitest; Playwright on a dev stack.
 - [ ] 2.4 Strings in en and nl, Conduction voice. Verify: `npm run test:l10n`, `npm run check:l10n-js`.

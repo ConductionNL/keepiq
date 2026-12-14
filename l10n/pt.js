@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Já guardei",
         "Saved and confirmed": "Guardado e confirmado",
         "Shown": "Mostrado",
-        "The secret is no longer in this link. You can close this window.": "O segredo já não está nesta ligação. Pode fechar esta janela."
+        "The secret is no longer in this link. You can close this window.": "O segredo já não está nesta ligação. Pode fechar esta janela.",
+        "Secured link": "Ligação segura",
+        "How it stays safe": "Como se mantém seguro",
+        "You see this once. Close this screen and it is gone from the link.": "Só vê isto uma vez. Se fechar este ecrã, desaparece da ligação.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Está guardado encriptado e só é desbloqueado para si quando o mostrar.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Não faça capturas de ecrã nem o reencaminhe. Perdeu-o? Peça um novo ao remetente.",
+        "How you know this is genuine": "Como saber que é autêntico",
+        "The address in your browser starts with {origin}": "O endereço no seu navegador começa por {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "O email indica quem o envia e o que é, nunca o valor em si. Uma palavra-passe por email ou chat não vem de nós.",
+        "You get the passphrase by phone, on a number you already know.": "Recebe a frase-passe por telefone, num número que já conhece.",
+        "Need help?": "Precisa de ajuda?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Não funciona ou não estava à espera disto? Contacte {name}. Em caso de dúvida, não o mostre: a ligação mantém-se.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Não funciona ou não estava à espera disto? Contacte o remetente. Em caso de dúvida, não o mostre: a ligação mantém-se."
     },
     "nplurals=2; plural=(n != 1);"
 )

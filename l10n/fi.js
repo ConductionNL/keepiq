@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Olen tallentanut sen",
         "Saved and confirmed": "Tallennettu ja vahvistettu",
         "Shown": "Näytetty",
-        "The secret is no longer in this link. You can close this window.": "Salaisuus ei ole enää tässä linkissä. Voit sulkea tämän ikkunan."
+        "The secret is no longer in this link. You can close this window.": "Salaisuus ei ole enää tässä linkissä. Voit sulkea tämän ikkunan.",
+        "Secured link": "Suojattu linkki",
+        "How it stays safe": "Näin se pysyy turvassa",
+        "You see this once. Close this screen and it is gone from the link.": "Näet tämän vain kerran. Jos suljet tämän näkymän, se poistuu linkistä.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Se on tallennettu salattuna, ja se avataan sinulle vasta, kun näytät sen.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Älä ota kuvakaappausta äläkä välitä sitä eteenpäin. Hukkasitko sen? Pyydä lähettäjältä uusi.",
+        "How you know this is genuine": "Näin tiedät, että tämä on aito",
+        "The address in your browser starts with {origin}": "Selaimesi osoite alkaa {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Sähköposti kertoo, kuka sen lähettää ja mitä se on, ei koskaan itse arvoa. Sähköpostissa tai chatissa tuleva salasana ei ole meiltä.",
+        "You get the passphrase by phone, on a number you already know.": "Saat tunnuslauseen puhelimessa numerosta, jonka jo tunnet.",
+        "Need help?": "Tarvitsetko apua?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä: {name}. Jos epäröit, älä näytä sitä: linkki säilyy.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä lähettäjään. Jos epäröit, älä näytä sitä: linkki säilyy."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Išsaugojau",
         "Saved and confirmed": "Išsaugota ir patvirtinta",
         "Shown": "Parodyta",
-        "The secret is no longer in this link. You can close this window.": "Paslapties šioje nuorodoje nebėra. Gali uždaryti šį langą."
+        "The secret is no longer in this link. You can close this window.": "Paslapties šioje nuorodoje nebėra. Gali uždaryti šį langą.",
+        "Secured link": "Saugi nuoroda",
+        "How it stays safe": "Kaip tai lieka saugu",
+        "You see this once. Close this screen and it is gone from the link.": "Tai matote tik vieną kartą. Uždarius šį ekraną, tai dingsta iš nuorodos.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Tai saugoma užšifruota ir jums atrakinama tik tada, kai tai parodote.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Nedarykite ekrano kopijos ir nepersiųskite. Pametėte? Paprašykite siuntėjo naujo.",
+        "How you know this is genuine": "Kaip žinoti, kad tai tikra",
+        "The address in your browser starts with {origin}": "Adresas jūsų naršyklėje prasideda {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Laiške nurodoma, kas siunčia ir kas tai yra, bet niekada pati reikšmė. Slaptažodis el. laiške ar pokalbyje nėra iš mūsų.",
+        "You get the passphrase by phone, on a number you already know.": "Slaptafrazę gaunate telefonu, numeriu, kurį jau žinote.",
+        "Need help?": "Reikia pagalbos?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Neveikia arba to nesitikėjote? Susisiekite su {name}. Jei abejojate, neparodykite: nuoroda išlieka.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Neveikia arba to nesitikėjote? Susisiekite su siuntėju. Jei abejojate, neparodykite: nuoroda išlieka."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2461,7 +2461,19 @@
         "I have saved it": "Сачувао сам га",
         "Saved and confirmed": "Сачувано и потврђено",
         "Shown": "Приказано",
-        "The secret is no longer in this link. You can close this window.": "Тајна више није у овој вези. Можеш да затвориш овај прозор."
+        "The secret is no longer in this link. You can close this window.": "Тајна више није у овој вези. Можеш да затвориш овај прозор.",
+        "Secured link": "Заштићена веза",
+        "How it stays safe": "Како остаје безбедно",
+        "You see this once. Close this screen and it is gone from the link.": "Ово видите само једном. Ако затворите овај екран, нестаје из везе.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Чува се шифровано и откључава вам се тек када га прикажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не правите снимак екрана и не прослеђујте га. Изгубили сте га? Затражите нови од пошиљаоца.",
+        "How you know this is genuine": "Како знате да је ово право",
+        "The address in your browser starts with {origin}": "Адреса у вашем прегледачу почиње са {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Е-порука наводи ко шаље и шта је то, никада саму вредност. Лозинка у е-пошти или ћаскању није од нас.",
+        "You get the passphrase by phone, on a number you already know.": "Фразу лозинке добијате телефоном, са броја који већ познајете.",
+        "Need help?": "Треба вам помоћ?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не ради или то нисте очекивали? Обратите се: {name}. Ако сумњате, немојте га приказати: веза остаје.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не ради или то нисте очекивали? Обратите се пошиљаоцу. Ако сумњате, немојте га приказати: веза остаје."
     },
     "plurals": null
 }

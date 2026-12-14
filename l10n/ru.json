@@ -2461,7 +2461,19 @@
         "I have saved it": "Я сохранил",
         "Saved and confirmed": "Сохранено и подтверждено",
         "Shown": "Показано",
-        "The secret is no longer in this link. You can close this window.": "Секрета больше нет в этой ссылке. Можно закрыть это окно."
+        "The secret is no longer in this link. You can close this window.": "Секрета больше нет в этой ссылке. Можно закрыть это окно.",
+        "Secured link": "Защищённая ссылка",
+        "How it stays safe": "Как это остаётся в безопасности",
+        "You see this once. Close this screen and it is gone from the link.": "Вы увидите это только один раз. Если закроете этот экран, данные исчезнут из ссылки.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Данные хранятся в зашифрованном виде и открываются для вас, только когда вы их покажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не делайте снимок экрана и не пересылайте данные. Потеряли? Попросите у отправителя новые.",
+        "How you know this is genuine": "Как убедиться, что это подлинно",
+        "The address in your browser starts with {origin}": "Адрес в вашем браузере начинается с {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "В письме указано, кто отправил и что это, но никогда само значение. Пароль в письме или чате — не от нас.",
+        "You get the passphrase by phone, on a number you already know.": "Парольную фразу вы получите по телефону, с номера, который вы уже знаете.",
+        "Need help?": "Нужна помощь?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не работает или вы этого не ожидали? Свяжитесь с {name}. Если сомневаетесь, не показывайте данные: ссылка сохранится.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не работает или вы этого не ожидали? Свяжитесь с отправителем. Если сомневаетесь, не показывайте данные: ссылка сохранится."
     },
     "plurals": null
 }

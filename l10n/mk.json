@@ -2416,7 +2416,19 @@
         "I have saved it": "Го зачував",
         "Saved and confirmed": "Зачувано и потврдено",
         "Shown": "Прикажано",
-        "The secret is no longer in this link. You can close this window.": "Тајната веќе не е во оваа врска. Можеш да го затвориш овој прозорец."
+        "The secret is no longer in this link. You can close this window.": "Тајната веќе не е во оваа врска. Можеш да го затвориш овој прозорец.",
+        "Secured link": "Заштитена врска",
+        "How it stays safe": "Како останува безбедно",
+        "You see this once. Close this screen and it is gone from the link.": "Ова го гледате само еднаш. Ако го затворите овој екран, исчезнува од врската.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Зачувано е шифрирано и ви се отклучува дури кога ќе го прикажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не правете слика од екранот и не го препраќајте. Го изгубивте? Побарајте нов од испраќачот.",
+        "How you know this is genuine": "Како знаете дека ова е вистинско",
+        "The address in your browser starts with {origin}": "Адресата во вашиот прелистувач започнува со {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Е-поштата наведува кој испраќа и што е тоа, никогаш самата вредност. Лозинка во е-пошта или разговор не е од нас.",
+        "You get the passphrase by phone, on a number you already know.": "Фразата-лозинка ја добивате по телефон, од број што веќе го знаете.",
+        "Need help?": "Ви треба помош?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не работи или не го очекувавте ова? Обратете се на: {name}. Ако се сомневате, не го прикажувајте: врската останува.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не работи или не го очекувавте ова? Обратете се на испраќачот. Ако се сомневате, не го прикажувајте: врската останува."
     },
     "plurals": null
 }

@@ -2291,15 +2291,15 @@ OC.L10N.register(
         "Secured link": "Beveiligde link",
         "How it stays safe": "Zo blijft het veilig",
         "You see this once. Close this screen and it is gone from the link.": "Je ziet dit één keer. Sluit je dit scherm, dan is het weg uit de link.",
-        "It is stored encrypted and unlocked for you when you press Show.": "Het staat versleuteld opgeslagen en wordt voor jou vrijgegeven als je op Toon drukt.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Het staat versleuteld opgeslagen en wordt pas voor jou vrijgegeven als je het toont.",
         "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Maak geen schermafbeelding en stuur het niet door. Kwijt? Vraag de afzender om een nieuwe.",
         "How you know this is genuine": "Zo weet je dat dit echt is",
         "The address in your browser starts with {origin}": "Het adres in je browser begint met {origin}",
         "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "De mail noemt wie het stuurt en wat het is, nooit het gegeven zelf. Een wachtwoord in mail of chat is niet van ons.",
         "You get the passphrase by phone, on a number you already know.": "De wachtwoordzin krijg je door de telefoon, op een nummer dat je al kent.",
         "Need help?": "Hulp nodig?",
-        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not press Show: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met {name}. Twijfel je, druk dan niet op Toon: de link blijft staan.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not press Show: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met de afzender. Twijfel je, druk dan niet op Toon: de link blijft staan."
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met {name}. Twijfel je, toon het dan niet: de link blijft staan.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met de afzender. Twijfel je, toon het dan niet: de link blijft staan."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2506,7 +2506,19 @@
         "I have saved it": "Issejvjajtu",
         "Saved and confirmed": "Issejvjat u kkonfermat",
         "Shown": "Muri",
-        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa."
+        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa.",
+        "Secured link": "Link sigur",
+        "How it stays safe": "Kif jibqa' sigur",
+        "You see this once. Close this screen and it is gone from the link.": "Dan tarah darba waħda biss. Jekk tagħlaq dan l-iskrin, jisparixxi mil-link.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Huwa maħżun ikkriptat u jinfetaħ għalik biss meta turih.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Tieħux screenshot u tibagħtux lil ħaddieħor. Tlifitu? Itlob lil min bagħtu wieħed ġdid.",
+        "How you know this is genuine": "Kif tkun taf li dan huwa ġenwin",
+        "The address in your browser starts with {origin}": "L-indirizz fil-browser tiegħek jibda b' {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "L-email tgħid min qed jibagħtu u x'inhu, qatt il-valur innifsu. Password f'email jew chat mhijiex mingħandna.",
+        "You get the passphrase by phone, on a number you already know.": "Il-frażi tal-password tirċeviha bit-telefon, minn numru li diġà taf.",
+        "Need help?": "Għandek bżonn għajnuna?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil {name}. Jekk għandek dubju, turihx: il-link jibqa'.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil min bagħtu. Jekk għandek dubju, turihx: il-link jibqa'."
     },
     "plurals": null
 }

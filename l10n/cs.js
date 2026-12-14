@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Uložil jsem to",
         "Saved and confirmed": "Uloženo a potvrzeno",
         "Shown": "Zobrazeno",
-        "The secret is no longer in this link. You can close this window.": "Tajemství už v tomto odkazu není. Toto okno můžeš zavřít."
+        "The secret is no longer in this link. You can close this window.": "Tajemství už v tomto odkazu není. Toto okno můžeš zavřít.",
+        "Secured link": "Zabezpečený odkaz",
+        "How it stays safe": "Jak zůstává v bezpečí",
+        "You see this once. Close this screen and it is gone from the link.": "Uvidíte to jen jednou. Když tuto obrazovku zavřete, z odkazu to zmizí.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Je uloženo šifrovaně a odemkne se vám teprve, když to zobrazíte.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Nepořizujte snímek obrazovky a nepřeposílejte to. Ztratili jste to? Požádejte odesílatele o nové.",
+        "How you know this is genuine": "Jak poznáte, že je to pravé",
+        "The address in your browser starts with {origin}": "Adresa ve vašem prohlížeči začíná {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-mail uvádí, kdo to posílá a co to je, nikdy samotnou hodnotu. Heslo v e-mailu nebo chatu není od nás.",
+        "You get the passphrase by phone, on a number you already know.": "Heslovou frázi dostanete telefonicky, z čísla, které už znáte.",
+        "Need help?": "Potřebujete pomoc?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nefunguje to, nebo jste to nečekali? Kontaktujte: {name}. Máte-li pochybnosti, nezobrazujte to: odkaz zůstává platný.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nefunguje to, nebo jste to nečekali? Kontaktujte odesílatele. Máte-li pochybnosti, nezobrazujte to: odkaz zůstává platný."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Jag har sparat det",
         "Saved and confirmed": "Sparat och bekräftat",
         "Shown": "Visad",
-        "The secret is no longer in this link. You can close this window.": "Hemligheten finns inte längre i den här länken. Du kan stänga det här fönstret."
+        "The secret is no longer in this link. You can close this window.": "Hemligheten finns inte längre i den här länken. Du kan stänga det här fönstret.",
+        "Secured link": "Säker länk",
+        "How it stays safe": "Så förblir det säkert",
+        "You see this once. Close this screen and it is gone from the link.": "Du ser detta en gång. Stänger du den här skärmen är det borta från länken.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Det lagras krypterat och låses upp för dig först när du visar det.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ta ingen skärmbild och vidarebefordra det inte. Tappat bort det? Be avsändaren om ett nytt.",
+        "How you know this is genuine": "Så vet du att detta är äkta",
+        "The address in your browser starts with {origin}": "Adressen i din webbläsare börjar med {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Mejlet anger vem som skickar det och vad det är, aldrig själva värdet. Ett lösenord i mejl eller chatt kommer inte från oss.",
+        "You get the passphrase by phone, on a number you already know.": "Lösenfrasen får du per telefon, på ett nummer du redan känner till.",
+        "Need help?": "Behöver du hjälp?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Fungerar det inte, eller väntade du dig inte detta? Kontakta {name}. Är du osäker, visa det inte: länken finns kvar.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Fungerar det inte, eller väntade du dig inte detta? Kontakta avsändaren. Är du osäker, visa det inte: länken finns kvar."
     },
     "nplurals=2; plural=(n != 1);"
 )

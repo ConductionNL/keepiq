@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Запазих го",
         "Saved and confirmed": "Запазено и потвърдено",
         "Shown": "Показано",
-        "The secret is no longer in this link. You can close this window.": "Тайната вече не е в тази връзка. Можеш да затвориш този прозорец."
+        "The secret is no longer in this link. You can close this window.": "Тайната вече не е в тази връзка. Можеш да затвориш този прозорец.",
+        "Secured link": "Защитена връзка",
+        "How it stays safe": "Как остава защитено",
+        "You see this once. Close this screen and it is gone from the link.": "Виждате това само веднъж. Ако затворите този екран, то изчезва от връзката.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Съхранява се шифровано и се отключва за вас едва когато го покажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не правете снимка на екрана и не го препращайте. Загубихте го? Помолете подателя за ново.",
+        "How you know this is genuine": "Как да разберете, че това е истинско",
+        "The address in your browser starts with {origin}": "Адресът във вашия браузър започва с {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Имейлът посочва кой го изпраща и какво е, никога самата стойност. Парола в имейл или чат не е от нас.",
+        "You get the passphrase by phone, on a number you already know.": "Паролната фраза получавате по телефона, от номер, който вече познавате.",
+        "Need help?": "Нуждаете се от помощ?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с {name}. Ако се съмнявате, не го показвайте: връзката остава.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с подателя. Ако се съмнявате, не го показвайте: връзката остава."
     },
     "nplurals=2; plural=(n != 1);"
 )

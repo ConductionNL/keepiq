@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Ich habe es gespeichert",
         "Saved and confirmed": "Gespeichert und bestätigt",
         "Shown": "Angezeigt",
-        "The secret is no longer in this link. You can close this window.": "Das Geheimnis ist nicht mehr in diesem Link. Du kannst dieses Fenster schließen."
+        "The secret is no longer in this link. You can close this window.": "Das Geheimnis ist nicht mehr in diesem Link. Du kannst dieses Fenster schließen.",
+        "Secured link": "Gesicherter Link",
+        "How it stays safe": "So bleibt es sicher",
+        "You see this once. Close this screen and it is gone from the link.": "Sie sehen dies nur einmal. Schließen Sie diese Ansicht, ist es aus dem Link entfernt.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Es ist verschlüsselt gespeichert und wird erst für Sie entsperrt, wenn Sie es anzeigen.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Machen Sie keinen Screenshot und leiten Sie es nicht weiter. Verloren? Bitten Sie den Absender um ein neues.",
+        "How you know this is genuine": "So erkennen Sie, dass dies echt ist",
+        "The address in your browser starts with {origin}": "Die Adresse in Ihrem Browser beginnt mit {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Die E-Mail nennt, wer es sendet und was es ist, nie den Wert selbst. Ein Passwort per E-Mail oder Chat stammt nicht von uns.",
+        "You get the passphrase by phone, on a number you already know.": "Die Passphrase erhalten Sie telefonisch, unter einer Nummer, die Sie bereits kennen.",
+        "Need help?": "Brauchen Sie Hilfe?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Funktioniert es nicht oder haben Sie dies nicht erwartet? Wenden Sie sich an {name}. Im Zweifel zeigen Sie es nicht an: Der Link bleibt bestehen.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Funktioniert es nicht oder haben Sie dies nicht erwartet? Wenden Sie sich an den Absender. Im Zweifel zeigen Sie es nicht an: Der Link bleibt bestehen."
     },
     "nplurals=2; plural=(n != 1);"
 )

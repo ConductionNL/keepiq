@@ -2416,7 +2416,19 @@
         "I have saved it": "Jeg har gemt det",
         "Saved and confirmed": "Gemt og bekræftet",
         "Shown": "Vist",
-        "The secret is no longer in this link. You can close this window.": "Hemmeligheden er ikke længere i dette link. Du kan lukke dette vindue."
+        "The secret is no longer in this link. You can close this window.": "Hemmeligheden er ikke længere i dette link. Du kan lukke dette vindue.",
+        "Secured link": "Sikret link",
+        "How it stays safe": "Sådan forbliver det sikkert",
+        "You see this once. Close this screen and it is gone from the link.": "Du ser dette én gang. Lukker du denne skærm, er det væk fra linket.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Det er gemt krypteret og låses først op for dig, når du viser det.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Tag ikke et skærmbillede, og videresend det ikke. Mistet det? Bed afsenderen om et nyt.",
+        "How you know this is genuine": "Sådan ved du, at dette er ægte",
+        "The address in your browser starts with {origin}": "Adressen i din browser begynder med {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Mailen nævner, hvem der sender det, og hvad det er, aldrig selve værdien. En adgangskode i mail eller chat er ikke fra os.",
+        "You get the passphrase by phone, on a number you already know.": "Du får adgangssætningen over telefonen, på et nummer du allerede kender.",
+        "Need help?": "Brug for hjælp?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller forventede du ikke dette? Kontakt {name}. Er du i tvivl, så vis det ikke: linket bliver ved med at virke.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller forventede du ikke dette? Kontakt afsenderen. Er du i tvivl, så vis det ikke: linket bliver ved med at virke."
     },
     "plurals": null
 }

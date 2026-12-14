@@ -2461,7 +2461,19 @@
         "I have saved it": "Zapisałem to",
         "Saved and confirmed": "Zapisano i potwierdzono",
         "Shown": "Wyświetlono",
-        "The secret is no longer in this link. You can close this window.": "Sekretu nie ma już w tym linku. Możesz zamknąć to okno."
+        "The secret is no longer in this link. You can close this window.": "Sekretu nie ma już w tym linku. Możesz zamknąć to okno.",
+        "Secured link": "Zabezpieczony link",
+        "How it stays safe": "Jak to pozostaje bezpieczne",
+        "You see this once. Close this screen and it is gone from the link.": "Zobaczysz to tylko raz. Gdy zamkniesz ten ekran, zniknie z linku.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Jest przechowywane w postaci zaszyfrowanej i odblokowywane dla Ciebie dopiero, gdy to pokażesz.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Nie rób zrzutu ekranu i nie przekazuj tego dalej. Zgubione? Poproś nadawcę o nowe.",
+        "How you know this is genuine": "Jak sprawdzić, że to autentyczne",
+        "The address in your browser starts with {origin}": "Adres w Twojej przeglądarce zaczyna się od {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Wiadomość e-mail podaje, kto wysyła i co to jest, nigdy samej wartości. Hasło w e-mailu lub czacie nie pochodzi od nas.",
+        "You get the passphrase by phone, on a number you already know.": "Hasło frazowe otrzymasz telefonicznie, z numeru, który już znasz.",
+        "Need help?": "Potrzebujesz pomocy?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nie działa lub się tego nie spodziewałeś? Skontaktuj się z: {name}. W razie wątpliwości nie pokazuj tego: link pozostaje aktywny.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nie działa lub się tego nie spodziewałeś? Skontaktuj się z nadawcą. W razie wątpliwości nie pokazuj tego: link pozostaje aktywny."
     },
     "plurals": null
 }

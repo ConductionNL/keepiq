@@ -314,7 +314,7 @@
 				<h3>{{ t('keepiq', 'How it stays safe') }}</h3>
 				<ul>
 					<li>{{ t('keepiq', 'You see this once. Close this screen and it is gone from the link.') }}</li>
-					<li>{{ t('keepiq', 'It is stored encrypted and unlocked for you when you press Show.') }}</li>
+					<li>{{ t('keepiq', 'It is stored encrypted and only unlocked for you when you reveal it.') }}</li>
 					<li>{{ t('keepiq', 'Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.') }}</li>
 				</ul>
 			</section>
@@ -435,8 +435,8 @@ export default {
 		helpLine() {
 			const name = this.about?.senderName
 			return name
-				? this.t('keepiq', 'Does it not work, or did you not expect this? Contact {name}. In doubt, do not press Show: the link stays.', { name })
-				: this.t('keepiq', 'Does it not work, or did you not expect this? Contact the sender. In doubt, do not press Show: the link stays.')
+				? this.t('keepiq', 'Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.', { name })
+				: this.t('keepiq', 'Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.')
 		},
 
 		/**

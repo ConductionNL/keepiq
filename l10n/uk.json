@@ -2461,7 +2461,19 @@
         "I have saved it": "Я зберіг",
         "Saved and confirmed": "Збережено й підтверджено",
         "Shown": "Показано",
-        "The secret is no longer in this link. You can close this window.": "Секрету більше немає в цьому посиланні. Можеш закрити це вікно."
+        "The secret is no longer in this link. You can close this window.": "Секрету більше немає в цьому посиланні. Можеш закрити це вікно.",
+        "Secured link": "Захищене посилання",
+        "How it stays safe": "Як це залишається в безпеці",
+        "You see this once. Close this screen and it is gone from the link.": "Ви побачите це лише один раз. Якщо закриєте цей екран, дані зникнуть із посилання.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Дані зберігаються зашифрованими й відкриваються для вас, лише коли ви їх покажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не робіть знімок екрана й не пересилайте дані. Загубили? Попросіть у відправника нові.",
+        "How you know this is genuine": "Як переконатися, що це справжнє",
+        "The address in your browser starts with {origin}": "Адреса у вашому браузері починається з {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "У листі вказано, хто надіслав і що це, але ніколи саме значення. Пароль у листі чи чаті — не від нас.",
+        "You get the passphrase by phone, on a number you already know.": "Парольну фразу ви отримаєте телефоном, із номера, який ви вже знаєте.",
+        "Need help?": "Потрібна допомога?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не працює або ви цього не очікували? Зверніться до {name}. Якщо сумніваєтеся, не показуйте дані: посилання збережеться.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не працює або ви цього не очікували? Зверніться до відправника. Якщо сумніваєтеся, не показуйте дані: посилання збережеться."
     },
     "plurals": null
 }

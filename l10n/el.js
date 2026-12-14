@@ -2282,7 +2282,19 @@ OC.L10N.register(
         "I have saved it": "Το αποθήκευσα",
         "Saved and confirmed": "Αποθηκεύτηκε και επιβεβαιώθηκε",
         "Shown": "Εμφανίστηκε",
-        "The secret is no longer in this link. You can close this window.": "Το μυστικό δεν βρίσκεται πλέον σε αυτόν τον σύνδεσμο. Μπορείς να κλείσεις αυτό το παράθυρο."
+        "The secret is no longer in this link. You can close this window.": "Το μυστικό δεν βρίσκεται πλέον σε αυτόν τον σύνδεσμο. Μπορείς να κλείσεις αυτό το παράθυρο.",
+        "Secured link": "Ασφαλής σύνδεσμος",
+        "How it stays safe": "Πώς παραμένει ασφαλές",
+        "You see this once. Close this screen and it is gone from the link.": "Θα το δείτε μόνο μία φορά. Αν κλείσετε αυτή την οθόνη, χάνεται από τον σύνδεσμο.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Αποθηκεύεται κρυπτογραφημένο και ξεκλειδώνεται για εσάς μόνο όταν το εμφανίσετε.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Μην τραβήξετε στιγμιότυπο οθόνης και μην το προωθήσετε. Το χάσατε; Ζητήστε νέο από τον αποστολέα.",
+        "How you know this is genuine": "Πώς ξέρετε ότι είναι γνήσιο",
+        "The address in your browser starts with {origin}": "Η διεύθυνση στον περιηγητή σας ξεκινά με {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Το email αναφέρει ποιος το στέλνει και τι είναι, ποτέ την ίδια την τιμή. Ένας κωδικός σε email ή συνομιλία δεν είναι από εμάς.",
+        "You get the passphrase by phone, on a number you already know.": "Τη φράση πρόσβασης τη λαμβάνετε τηλεφωνικά, από αριθμό που ήδη γνωρίζετε.",
+        "Need help?": "Χρειάζεστε βοήθεια;",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με {name}. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με τον αποστολέα. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει."
     },
     "nplurals=2; plural=(n != 1);"
 )
