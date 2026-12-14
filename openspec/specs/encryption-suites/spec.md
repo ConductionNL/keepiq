@@ -601,7 +601,6 @@ The system MUST manage CA certificate expiry and renewal to ensure uninterrupted
 - THEN the system MUST generate a new intermediate, re-sign all active EncryptionSuites, and notify the admin
 
 #### Scenario: Forced intermediate renewal
-@e2e exclude The "Force renew intermediate" button and its result are tested within admin-settings::force-intermediate-renewal where the admin settings page is the UI entry point.
 - GIVEN an admin triggers forced intermediate renewal
 - WHEN the operation completes
 - THEN the old intermediate MUST be immediately revoked
@@ -619,7 +618,6 @@ The admin panel MUST display the current CA status at all times.
 | Action required | Root within 90 days of expiry, or intermediate revoked |
 
 #### Scenario: Admin panel reflects current CA status
-@e2e exclude CA health status is rendered inside the admin settings page; the admin-facing display is covered by the admin-settings spec scenarios.
 - GIVEN an administrator opens the Keepiq admin panel
 - WHEN the CA health status is evaluated
 - THEN the panel MUST display the current status (Not configured, Healthy, Expiring soon, or Action required)
@@ -686,7 +684,6 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** on a single sign-on backend, where Nextcloud skips this guard, the typed confirmation below is the guard that holds
 
 #### Scenario: A missing or wrong typed confirmation is refused
-@e2e exclude Admin API refusal; covered by PHPUnit on EncryptionSuiteController and vitest on AdminSuiteSection.
 
 - **GIVEN** an administrator who has passed the admin guard (and sudo, where the backend applies it)
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` without `confirmSuiteId`, or with a `confirmSuiteId` that is not exactly `{id}`
