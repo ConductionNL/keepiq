@@ -178,6 +178,28 @@ class LinkShareAuditTrail {
 	}//end recordSenderAction()
 
 	/**
+	 * Record the automatic reminder of an unopened link share, actored by the app.
+	 *
+	 * @param string $linkShareId The link share
+	 * @param bool   $mailSent    Whether the mail went out
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 */
+	public function recordAutomaticReminder(string $linkShareId, bool $mailSent): void {
+		$this->dispatch(
+			event: $this->auditEvents->forApplication(
+				actorId: 'keepiq',
+				eventType: AuditEventTypes::LINK_SHARE_REMINDED,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+				metadata: ['mailSent' => $mailSent, 'automatic' => true],
+			)
+		);
+	}//end recordAutomaticReminder()
+
+	/**
 	 * Record a failed password attempt against a link share.
 	 *
 	 * @param string $linkShareId The link-share ID
