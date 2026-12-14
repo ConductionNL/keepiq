@@ -43,6 +43,10 @@ final class NewLinkShare {
 	 * @param int $usageLimit The usage limit (1-10)
 	 * @param DateTime|null $expiresAt Optional expiry timestamp
 	 * @param string $userId The owning Nextcloud user ID
+	 * @param string|null $recipientName The recipient's name, shown on the link page and in the mail
+	 * @param string|null $recipientEmail The address the share mail goes to
+	 * @param string|null $environment The environment the access belongs to
+	 * @param string|null $note A note for the recipient
 	 *
 	 * @return void
 	 */
@@ -54,6 +58,10 @@ final class NewLinkShare {
 		public readonly int $usageLimit,
 		public readonly ?DateTime $expiresAt,
 		public readonly string $userId,
+		public readonly ?string $recipientName = null,
+		public readonly ?string $recipientEmail = null,
+		public readonly ?string $environment = null,
+		public readonly ?string $note = null,
 	) {
 	}//end __construct()
 
@@ -81,6 +89,12 @@ final class NewLinkShare {
 
 		// The dialog's date picker only hints at a future date; the server is
 		// where a past end date is refused, so a link is never created already expired.
+		// The recipient's address gets the share mail (REQ-KSR-001), so it must be one.
+		$email = trim((string) $this->recipientEmail);
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new InvalidArgumentException('The recipient e-mail address is not valid');
+		}
+
 		if ($this->expiresAt !== null && $this->expiresAt <= new DateTime()) {
 			throw new InvalidArgumentException('The end date must lie in the future');
 		}
@@ -109,7 +123,28 @@ final class NewLinkShare {
 		$linkShare->setCreatedBy($this->userId);
 		$linkShare->setCreatedAt(new DateTime());
 		$linkShare->setExpiresAt($this->expiresAt);
+		// Plain-text metadata the recipient reads before the passphrase (REQ-KSR-002).
+		$linkShare->setRecipientName($this->plain(value: $this->recipientName));
+		$linkShare->setRecipientEmail($this->plain(value: $this->recipientEmail));
+		$linkShare->setEnvironment($this->plain(value: $this->environment));
+		$linkShare->setNote($this->plain(value: $this->note));
 
 		return $linkShare;
 	}//end toRow()
+
+	/**
+	 * A metadata value as stored: trimmed, null when empty.
+	 *
+	 * @param string|null $value The submitted value
+	 *
+	 * @return string|null
+	 */
+	private function plain(?string $value): ?string {
+		$value = trim((string) $value);
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end plain()
 }//end class

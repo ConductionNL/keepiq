@@ -2388,7 +2388,20 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "You can open this link %n more time.",
             "You can open this link %n more times."
-        ]
+        ],
+        "%s shared access with you": "%s shared access with you",
+        "Hello %s,": "Hello %s,",
+        "Hello,": "Hello,",
+        "%s shared access with you through Keepiq. The link works once.": "%s shared access with you through Keepiq. The link works once.",
+        "Label": "Label",
+        "Valid until": "Valid until",
+        "Open the link": "Open the link",
+        "Or copy this link into your browser: %s": "Or copy this link into your browser: %s",
+        "Kind regards, %s": "Kind regards, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Support %s",
+        "You get the passphrase from %s in another way, never in this mail.": "You get the passphrase from %s in another way, never in this mail.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Not sure this mail is from Conduction? Reply to it, or call us before you open the link."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

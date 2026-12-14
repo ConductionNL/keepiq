@@ -20906,6 +20906,18 @@
                                     },
                                     "expiresAt": {
                                         "type": "string"
+                                    },
+                                    "recipientName": {
+                                        "type": "string"
+                                    },
+                                    "recipientEmail": {
+                                        "type": "string"
+                                    },
+                                    "environment": {
+                                        "type": "string"
+                                    },
+                                    "note": {
+                                        "type": "string"
                                     }
                                 },
                                 "required": [

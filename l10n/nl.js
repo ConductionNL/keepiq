@@ -2259,7 +2259,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Geheim gemarkeerd voor rotatie",
         "Rotation flag dismissed": "Rotatiemarkering genegeerd",
         "Client (portal)": "Klant (portaal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Je kunt deze link nog %n keer openen.","Je kunt deze link nog %n keer openen."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Je kunt deze link nog %n keer openen.","Je kunt deze link nog %n keer openen."],
+        "%s shared access with you": "%s heeft toegang met je gedeeld",
+        "Hello %s,": "Hallo %s,",
+        "Hello,": "Hallo,",
+        "%s shared access with you through Keepiq. The link works once.": "%s heeft via Keepiq toegang met je gedeeld. De link werkt één keer.",
+        "Label": "Label",
+        "Valid until": "Geldig tot",
+        "Open the link": "Open de link",
+        "Or copy this link into your browser: %s": "Of kopieer deze link in je browser: %s",
+        "Kind regards, %s": "Met vriendelijke groet, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Support %s",
+        "You get the passphrase from %s in another way, never in this mail.": "De wachtwoordzin krijg je van %s op een andere manier, nooit in deze mail.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Twijfel je of deze mail van Conduction komt? Beantwoord hem, of bel ons voordat je de link opent."
     },
     "nplurals=2; plural=(n != 1);"
 )
