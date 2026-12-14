@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Marcáladh rún le haghaidh rothlaithe",
         "Rotation flag dismissed": "Díbheadh marc rothlaithe",
         "Client (portal)": "Cliant (tairseach)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Is féidir leat an nasc seo a oscailt %n uair eile.","Is féidir leat an nasc seo a oscailt %n uair eile.","Is féidir leat an nasc seo a oscailt %n uair eile."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Is féidir leat an nasc seo a oscailt %n uair eile.","Is féidir leat an nasc seo a oscailt %n uair eile.","Is féidir leat an nasc seo a oscailt %n uair eile."],
+        "%s shared access with you": "Roinn %s rochtain leat",
+        "Hello %s,": "Dia duit %s,",
+        "Hello,": "Dia duit,",
+        "%s shared access with you through Keepiq. The link works once.": "Roinn %s rochtain leat trí Keepiq. Oibríonn an nasc uair amháin.",
+        "Label": "Lipéad",
+        "Valid until": "Bailí go dtí",
+        "Open the link": "Oscail an nasc",
+        "Or copy this link into your browser: %s": "Nó cóipeáil an nasc seo i do bhrabhsálaí: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Gheobhaidh tú an frása faire ó %s ar bhealach eile, riamh sa ríomhphost seo.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Níl tú cinnte gur ó Conduction an ríomhphost seo? Freagair é, nó cuir glao orainn sula n-osclaíonn tú an nasc.",
+        "Kind regards, %s": "Le dea-mhéin, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Tacaíocht %s"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

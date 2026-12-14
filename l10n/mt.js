@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Sigriet immarkat għal rotazzjoni",
         "Rotation flag dismissed": "Marka ta' rotazzjoni ġiet imwarrba",
         "Client (portal)": "Klijent (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Tista' tiftaħ din il-link %n darba oħra.","Tista' tiftaħ din il-link %n drabi oħra.","Tista' tiftaħ din il-link %n-il darba oħra.","Tista' tiftaħ din il-link %n darba oħra."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Tista' tiftaħ din il-link %n darba oħra.","Tista' tiftaħ din il-link %n drabi oħra.","Tista' tiftaħ din il-link %n-il darba oħra.","Tista' tiftaħ din il-link %n darba oħra."],
+        "%s shared access with you": "%s qasam aċċess miegħek",
+        "Hello %s,": "Bonġu %s,",
+        "Hello,": "Bonġu,",
+        "%s shared access with you through Keepiq. The link works once.": "%s qasam aċċess miegħek permezz ta' Keepiq. Il-link jaħdem darba.",
+        "Label": "Tikketta",
+        "Valid until": "Validu sa",
+        "Open the link": "Iftaħ il-link",
+        "Or copy this link into your browser: %s": "Jew ikkopja din il-link fil-browser tiegħek: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Il-passphrase tirċeviha mingħand %s b'mod ieħor, qatt f'din l-email.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "M'intix ċert li din l-email ġejja minn Conduction? Wieġeb għaliha jew ċempilna qabel tiftaħ il-link.",
+        "Kind regards, %s": "Dejjem tiegħek, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Appoġġ %s"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

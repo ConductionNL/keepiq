@@ -2433,7 +2433,20 @@
             "Šią nuorodą dar galite atidaryti %n kartą.",
             "Šią nuorodą dar galite atidaryti %n kartus.",
             "Šią nuorodą dar galite atidaryti %n kartų."
-        ]
+        ],
+        "%s shared access with you": "%s su jumis pasidalijo prieiga",
+        "Hello %s,": "Sveiki, %s,",
+        "Hello,": "Sveiki,",
+        "%s shared access with you through Keepiq. The link works once.": "%s per Keepiq su jumis pasidalijo prieiga. Nuoroda veikia vieną kartą.",
+        "Label": "Žymė",
+        "Valid until": "Galioja iki",
+        "Open the link": "Atidaryti nuorodą",
+        "Or copy this link into your browser: %s": "Arba nukopijuokite šią nuorodą į naršyklę: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Slaptafrazę gausite iš %s kitu būdu, niekada šiame laiške.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nesate tikri, kad laiškas iš Conduction? Atsakykite į jį arba paskambinkite mums prieš atidarydami nuorodą.",
+        "Kind regards, %s": "Pagarbiai, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Pagalba %s"
     },
     "plurals": null
 }

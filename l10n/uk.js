@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Секрет позначено для заміни",
         "Rotation flag dismissed": "Позначку заміни знято",
         "Client (portal)": "Клієнт (портал)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Це посилання можна відкрити ще %n раз.","Це посилання можна відкрити ще %n рази.","Це посилання можна відкрити ще %n разів."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Це посилання можна відкрити ще %n раз.","Це посилання можна відкрити ще %n рази.","Це посилання можна відкрити ще %n разів."],
+        "%s shared access with you": "%s надав(ла) вам доступ",
+        "Hello %s,": "Вітаємо, %s!",
+        "Hello,": "Вітаємо!",
+        "%s shared access with you through Keepiq. The link works once.": "%s надав(ла) вам доступ через Keepiq. Посилання працює один раз.",
+        "Label": "Мітка",
+        "Valid until": "Дійсне до",
+        "Open the link": "Відкрити посилання",
+        "Or copy this link into your browser: %s": "Або скопіюйте це посилання в браузер: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Парольну фразу ви отримаєте від %s іншим способом, ніколи не в цьому листі.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не впевнені, що лист від Conduction? Дайте відповідь на нього або зателефонуйте нам, перш ніж відкривати посилання.",
+        "Kind regards, %s": "З повагою, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Підтримка %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

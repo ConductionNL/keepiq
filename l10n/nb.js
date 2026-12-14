@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Hemmelighet merket for utskifting",
         "Rotation flag dismissed": "Merking for utskifting avvist",
         "Client (portal)": "Klient (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Du kan åpne denne lenken %n gang til.","Du kan åpne denne lenken %n ganger til."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Du kan åpne denne lenken %n gang til.","Du kan åpne denne lenken %n ganger til."],
+        "%s shared access with you": "%s har delt tilgang med deg",
+        "Hello %s,": "Hei %s,",
+        "Hello,": "Hei,",
+        "%s shared access with you through Keepiq. The link works once.": "%s har delt tilgang med deg via Keepiq. Lenken virker én gang.",
+        "Label": "Etikett",
+        "Valid until": "Gyldig til",
+        "Open the link": "Åpne lenken",
+        "Or copy this link into your browser: %s": "Eller kopier denne lenken inn i nettleseren: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Passordfrasen får du fra %s på en annen måte, aldri i denne e-posten.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Usikker på om e-posten kommer fra Conduction? Svar på den, eller ring oss før du åpner lenken.",
+        "Kind regards, %s": "Vennlig hilsen, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Støtte %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Leyndarmál merkt til endurnýjunar",
         "Rotation flag dismissed": "Endurnýjunarmerkingu vísað frá",
         "Client (portal)": "Viðskiptavinur (gátt)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Þú getur opnað þennan tengil %n sinni í viðbót.","Þú getur opnað þennan tengil %n sinnum í viðbót."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Þú getur opnað þennan tengil %n sinni í viðbót.","Þú getur opnað þennan tengil %n sinnum í viðbót."],
+        "%s shared access with you": "%s deildi aðgangi með þér",
+        "Hello %s,": "Halló %s,",
+        "Hello,": "Halló,",
+        "%s shared access with you through Keepiq. The link works once.": "%s deildi aðgangi með þér í gegnum Keepiq. Tengillinn virkar einu sinni.",
+        "Label": "Merki",
+        "Valid until": "Gildir til",
+        "Open the link": "Opna tengilinn",
+        "Or copy this link into your browser: %s": "Eða afritaðu þennan tengil í vafrann þinn: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Þú færð lykilfrasann frá %s eftir annarri leið, aldrei í þessum pósti.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Ertu ekki viss um að pósturinn sé frá Conduction? Svaraðu honum eða hringdu í okkur áður en þú opnar tengilinn.",
+        "Kind regards, %s": "Bestu kveðjur, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Aðstoð %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

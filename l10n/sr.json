@@ -2433,7 +2433,20 @@
             "Ову везу можете отворити још %n пут.",
             "Ову везу можете отворити још %n пута.",
             "Ову везу можете отворити још %n пута."
-        ]
+        ],
+        "%s shared access with you": "%s је са вама поделио/ла приступ",
+        "Hello %s,": "Здраво %s,",
+        "Hello,": "Здраво,",
+        "%s shared access with you through Keepiq. The link works once.": "%s је са вама преко Keepiq-а поделио/ла приступ. Веза ради једном.",
+        "Label": "Ознака",
+        "Valid until": "Важи до",
+        "Open the link": "Отвори везу",
+        "Or copy this link into your browser: %s": "Или копирајте ову везу у прегледач: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Лозинку ћете од %s добити на други начин, никад у овој поруци.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Нисте сигурни да је ова порука од Conduction-а? Одговорите на њу или нас позовите пре него што отворите везу.",
+        "Kind regards, %s": "Срдачан поздрав, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Подршка %s"
     },
     "plurals": null
 }

@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Hemlighet markerad för byte",
         "Rotation flag dismissed": "Markering för byte avfärdad",
         "Client (portal)": "Klient (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Du kan öppna länken %n gång till.","Du kan öppna länken %n gånger till."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Du kan öppna länken %n gång till.","Du kan öppna länken %n gånger till."],
+        "%s shared access with you": "%s har delat åtkomst med dig",
+        "Hello %s,": "Hej %s,",
+        "Hello,": "Hej,",
+        "%s shared access with you through Keepiq. The link works once.": "%s har delat åtkomst med dig via Keepiq. Länken fungerar en gång.",
+        "Label": "Etikett",
+        "Valid until": "Giltig till",
+        "Open the link": "Öppna länken",
+        "Or copy this link into your browser: %s": "Eller kopiera länken till din webbläsare: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Lösenfrasen får du från %s på annat sätt, aldrig i det här mejlet.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Osäker på om mejlet kommer från Conduction? Svara på det eller ring oss innan du öppnar länken.",
+        "Kind regards, %s": "Vänliga hälsningar, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Support %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

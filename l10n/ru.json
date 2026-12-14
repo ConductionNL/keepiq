@@ -2433,7 +2433,20 @@
             "Эту ссылку можно открыть ещё %n раз.",
             "Эту ссылку можно открыть ещё %n раза.",
             "Эту ссылку можно открыть ещё %n раз."
-        ]
+        ],
+        "%s shared access with you": "%s предоставил(а) вам доступ",
+        "Hello %s,": "Здравствуйте, %s!",
+        "Hello,": "Здравствуйте!",
+        "%s shared access with you through Keepiq. The link works once.": "%s предоставил(а) вам доступ через Keepiq. Ссылка работает один раз.",
+        "Label": "Метка",
+        "Valid until": "Действует до",
+        "Open the link": "Открыть ссылку",
+        "Or copy this link into your browser: %s": "Или скопируйте эту ссылку в браузер: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Парольную фразу вы получите от %s другим способом, никогда не в этом письме.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не уверены, что письмо от Conduction? Ответьте на него или позвоните нам, прежде чем открывать ссылку.",
+        "Kind regards, %s": "С уважением, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Поддержка %s"
     },
     "plurals": null
 }

@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Paslaptis pažymėta keitimui",
         "Rotation flag dismissed": "Keitimo žymė atmesta",
         "Client (portal)": "Klientas (portalas)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Šią nuorodą dar galite atidaryti %n kartą.","Šią nuorodą dar galite atidaryti %n kartus.","Šią nuorodą dar galite atidaryti %n kartų."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Šią nuorodą dar galite atidaryti %n kartą.","Šią nuorodą dar galite atidaryti %n kartus.","Šią nuorodą dar galite atidaryti %n kartų."],
+        "%s shared access with you": "%s su jumis pasidalijo prieiga",
+        "Hello %s,": "Sveiki, %s,",
+        "Hello,": "Sveiki,",
+        "%s shared access with you through Keepiq. The link works once.": "%s per Keepiq su jumis pasidalijo prieiga. Nuoroda veikia vieną kartą.",
+        "Label": "Žymė",
+        "Valid until": "Galioja iki",
+        "Open the link": "Atidaryti nuorodą",
+        "Or copy this link into your browser: %s": "Arba nukopijuokite šią nuorodą į naršyklę: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Slaptafrazę gausite iš %s kitu būdu, niekada šiame laiške.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nesate tikri, kad laiškas iš Conduction? Atsakykite į jį arba paskambinkite mums prieš atidarydami nuorodą.",
+        "Kind regards, %s": "Pagarbiai, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Pagalba %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

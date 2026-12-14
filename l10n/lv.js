@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Noslēpums atzīmēts nomaiņai",
         "Rotation flag dismissed": "Nomaiņas atzīme noraidīta",
         "Client (portal)": "Klients (portāls)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Šo saiti var atvērt vēl %n reižu.","Šo saiti var atvērt vēl %n reizi.","Šo saiti var atvērt vēl %n reizes."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Šo saiti var atvērt vēl %n reižu.","Šo saiti var atvērt vēl %n reizi.","Šo saiti var atvērt vēl %n reizes."],
+        "%s shared access with you": "%s ar jums kopīgoja piekļuvi",
+        "Hello %s,": "Sveiki, %s,",
+        "Hello,": "Sveiki,",
+        "%s shared access with you through Keepiq. The link works once.": "%s ar jums kopīgoja piekļuvi, izmantojot Keepiq. Saite darbojas vienu reizi.",
+        "Label": "Etiķete",
+        "Valid until": "Derīgs līdz",
+        "Open the link": "Atvērt saiti",
+        "Or copy this link into your browser: %s": "Vai kopējiet šo saiti pārlūkā: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Ieejas frāzi saņemsiet no %s citā veidā, nekad šajā vēstulē.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Neesat pārliecināts, ka vēstule ir no Conduction? Atbildiet uz to vai piezvaniet mums, pirms atverat saiti.",
+        "Kind regards, %s": "Ar cieņu, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Atbalsts %s"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

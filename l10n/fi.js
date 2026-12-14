@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Salaisuus merkitty vaihdettavaksi",
         "Rotation flag dismissed": "Vaihtomerkintä hylätty",
         "Client (portal)": "Asiakas (portaali)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Voit avata tämän linkin vielä %n kerran.","Voit avata tämän linkin vielä %n kertaa."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Voit avata tämän linkin vielä %n kerran.","Voit avata tämän linkin vielä %n kertaa."],
+        "%s shared access with you": "%s jakoi kanssasi käyttöoikeuden",
+        "Hello %s,": "Hei %s,",
+        "Hello,": "Hei,",
+        "%s shared access with you through Keepiq. The link works once.": "%s jakoi kanssasi käyttöoikeuden Keepiqin kautta. Linkki toimii kerran.",
+        "Label": "Nimike",
+        "Valid until": "Voimassa",
+        "Open the link": "Avaa linkki",
+        "Or copy this link into your browser: %s": "Tai kopioi tämä linkki selaimeesi: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Saat salalauseen henkilöltä %s muuta kautta, et koskaan tässä viestissä.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Etkö ole varma, onko viesti Conductionilta? Vastaa siihen tai soita meille ennen kuin avaat linkin.",
+        "Kind regards, %s": "Ystävällisin terveisin, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Tuki %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

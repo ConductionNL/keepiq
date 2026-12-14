@@ -2388,7 +2388,20 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Podeu obrir aquest enllaç %n vegada més.",
             "Podeu obrir aquest enllaç %n vegades més."
-        ]
+        ],
+        "%s shared access with you": "%s ha compartit un accés amb vós",
+        "Hello %s,": "Hola, %s,",
+        "Hello,": "Hola,",
+        "%s shared access with you through Keepiq. The link works once.": "%s ha compartit un accés amb vós a través de Keepiq. L'enllaç funciona una vegada.",
+        "Label": "Etiqueta",
+        "Valid until": "Vàlid fins al",
+        "Open the link": "Obre l'enllaç",
+        "Or copy this link into your browser: %s": "O copieu aquest enllaç al navegador: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Rebreu la frase de pas de %s per una altra via, mai en aquest correu.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "No esteu segur que aquest correu vingui de Conduction? Responeu-lo o truqueu-nos abans d'obrir l'enllaç.",
+        "Kind regards, %s": "Salutacions cordials, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Suport %s"
     },
     "plurals": null
 }

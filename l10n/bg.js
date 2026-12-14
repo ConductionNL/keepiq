@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Тайната е отбелязана за смяна",
         "Rotation flag dismissed": "Отметката за смяна е премахната",
         "Client (portal)": "Клиент (портал)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Можете да отворите тази връзка още %n път.","Можете да отворите тази връзка още %n пъти."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Можете да отворите тази връзка още %n път.","Можете да отворите тази връзка още %n пъти."],
+        "%s shared access with you": "%s сподели достъп с вас",
+        "Hello %s,": "Здравейте, %s,",
+        "Hello,": "Здравейте,",
+        "%s shared access with you through Keepiq. The link works once.": "%s сподели достъп с вас чрез Keepiq. Връзката работи веднъж.",
+        "Label": "Етикет",
+        "Valid until": "Валидно до",
+        "Open the link": "Отваряне на връзката",
+        "Or copy this link into your browser: %s": "Или копирайте тази връзка в браузъра си: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Паролата ще получите от %s по друг начин, никога в този имейл.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не сте сигурни, че имейлът е от Conduction? Отговорете на него или ни се обадете, преди да отворите връзката.",
+        "Kind regards, %s": "С уважение, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Поддръжка %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Saladus märgitud vahetamiseks",
         "Rotation flag dismissed": "Vahetamise märge tühistatud",
         "Client (portal)": "Klient (portaal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Saate seda linki avada veel %n korra.","Saate seda linki avada veel %n korda."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Saate seda linki avada veel %n korra.","Saate seda linki avada veel %n korda."],
+        "%s shared access with you": "%s jagas teiega juurdepääsu",
+        "Hello %s,": "Tere, %s!",
+        "Hello,": "Tere!",
+        "%s shared access with you through Keepiq. The link works once.": "%s jagas teiega juurdepääsu Keepiqi kaudu. Link töötab ühe korra.",
+        "Label": "Silt",
+        "Valid until": "Kehtib kuni",
+        "Open the link": "Ava link",
+        "Or copy this link into your browser: %s": "Või kopeerige see link oma brauserisse: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Paroolifraasi saate kasutajalt %s muul viisil, mitte kunagi selles kirjas.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Pole kindel, kas see kiri on Conductionilt? Vastake sellele või helistage meile enne lingi avamist.",
+        "Kind regards, %s": "Lugupidamisega, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Tugi %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

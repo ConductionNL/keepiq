@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Секрет отмечен для замены",
         "Rotation flag dismissed": "Отметка о замене снята",
         "Client (portal)": "Клиент (портал)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Эту ссылку можно открыть ещё %n раз.","Эту ссылку можно открыть ещё %n раза.","Эту ссылку можно открыть ещё %n раз."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Эту ссылку можно открыть ещё %n раз.","Эту ссылку можно открыть ещё %n раза.","Эту ссылку можно открыть ещё %n раз."],
+        "%s shared access with you": "%s предоставил(а) вам доступ",
+        "Hello %s,": "Здравствуйте, %s!",
+        "Hello,": "Здравствуйте!",
+        "%s shared access with you through Keepiq. The link works once.": "%s предоставил(а) вам доступ через Keepiq. Ссылка работает один раз.",
+        "Label": "Метка",
+        "Valid until": "Действует до",
+        "Open the link": "Открыть ссылку",
+        "Or copy this link into your browser: %s": "Или скопируйте эту ссылку в браузер: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Парольную фразу вы получите от %s другим способом, никогда не в этом письме.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не уверены, что письмо от Conduction? Ответьте на него или позвоните нам, прежде чем открывать ссылку.",
+        "Kind regards, %s": "С уважением, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Поддержка %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

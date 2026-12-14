@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Geheimnis fir Rotatioun markéiert",
         "Rotation flag dismissed": "Rotatiounsmarkéierung verworf",
         "Client (portal)": "Client (Portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Dir kënnt dëse Link nach %n Kéier opmaachen.","Dir kënnt dëse Link nach %n Kéier opmaachen."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Dir kënnt dëse Link nach %n Kéier opmaachen.","Dir kënnt dëse Link nach %n Kéier opmaachen."],
+        "%s shared access with you": "%s huet en Zougang mat Iech gedeelt",
+        "Hello %s,": "Moien %s,",
+        "Hello,": "Moien,",
+        "%s shared access with you through Keepiq. The link works once.": "%s huet iwwer Keepiq en Zougang mat Iech gedeelt. De Link funktionéiert eng Kéier.",
+        "Label": "Bezeechnung",
+        "Valid until": "Gëlteg bis",
+        "Open the link": "Link opmaachen",
+        "Or copy this link into your browser: %s": "Oder kopéiert dëse Link an Äre Browser: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "D'Passphrase kritt Dir vum %s op en anere Wee, ni an dëser E-Mail.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Sidd Dir net sécher, ob dës E-Mail vu Conduction kënnt? Äntwert drop oder rufft eis un, ier Dir de Link opmaacht.",
+        "Kind regards, %s": "Mat beschte Gréiss, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Support %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

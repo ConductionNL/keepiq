@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Сакрэт пазначаны для замены",
         "Rotation flag dismissed": "Пазнака замены знята",
         "Client (portal)": "Кліент (партал)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Гэтую спасылку можна адкрыць яшчэ %n раз.","Гэтую спасылку можна адкрыць яшчэ %n разы.","Гэтую спасылку можна адкрыць яшчэ %n разоў."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Гэтую спасылку можна адкрыць яшчэ %n раз.","Гэтую спасылку можна адкрыць яшчэ %n разы.","Гэтую спасылку можна адкрыць яшчэ %n разоў."],
+        "%s shared access with you": "%s падзяліўся(-лася) з вамі доступам",
+        "Hello %s,": "Добры дзень, %s!",
+        "Hello,": "Добры дзень!",
+        "%s shared access with you through Keepiq. The link works once.": "%s падзяліўся(-лася) з вамі доступам праз Keepiq. Спасылка працуе адзін раз.",
+        "Label": "Метка",
+        "Valid until": "Дзейнічае да",
+        "Open the link": "Адкрыць спасылку",
+        "Or copy this link into your browser: %s": "Або скапіруйце гэтую спасылку ў браўзер: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Парольную фразу вы атрымаеце ад %s іншым спосабам, ніколі не ў гэтым лісце.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не ўпэўнены, што ліст ад Conduction? Адкажыце на яго або патэлефануйце нам, перш чым адкрываць спасылку.",
+        "Kind regards, %s": "З павагай, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Падтрымка %s"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2388,7 +2388,20 @@
         "_You can open this link %n more time._::_You can open this link %n more times._": [
             "Ezt a hivatkozást még %n alkalommal nyithatja meg.",
             "Ezt a hivatkozást még %n alkalommal nyithatja meg."
-        ]
+        ],
+        "%s shared access with you": "%s hozzáférést osztott meg Önnel",
+        "Hello %s,": "Kedves %s!",
+        "Hello,": "Kedves Címzett!",
+        "%s shared access with you through Keepiq. The link works once.": "%s a Keepiq segítségével hozzáférést osztott meg Önnel. A hivatkozás egyszer működik.",
+        "Label": "Címke",
+        "Valid until": "Érvényes eddig",
+        "Open the link": "Hivatkozás megnyitása",
+        "Or copy this link into your browser: %s": "Vagy másolja ezt a hivatkozást a böngészőjébe: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "A jelmondatot %s más úton küldi el, soha nem ebben a levélben.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nem biztos benne, hogy a levél a Conductiontől jött? Válaszoljon rá, vagy hívjon minket, mielőtt megnyitja a hivatkozást.",
+        "Kind regards, %s": "Üdvözlettel: %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Támogatás %s"
     },
     "plurals": null
 }

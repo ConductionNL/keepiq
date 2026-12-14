@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Secret marcat pentru înlocuire",
         "Rotation flag dismissed": "Marcaj de înlocuire respins",
         "Client (portal)": "Client (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Puteți deschide acest link încă %n dată.","Puteți deschide acest link încă %n ori.","Puteți deschide acest link încă %n de ori."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Puteți deschide acest link încă %n dată.","Puteți deschide acest link încă %n ori.","Puteți deschide acest link încă %n de ori."],
+        "%s shared access with you": "%s a partajat un acces cu dumneavoastră",
+        "Hello %s,": "Bună ziua, %s,",
+        "Hello,": "Bună ziua,",
+        "%s shared access with you through Keepiq. The link works once.": "%s a partajat un acces cu dumneavoastră prin Keepiq. Linkul funcționează o singură dată.",
+        "Label": "Etichetă",
+        "Valid until": "Valabil până la",
+        "Open the link": "Deschideți linkul",
+        "Or copy this link into your browser: %s": "Sau copiați acest link în browser: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Fraza de acces o primiți de la %s pe altă cale, niciodată în acest e-mail.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nu sunteți sigur că e-mailul vine de la Conduction? Răspundeți la el sau sunați-ne înainte de a deschide linkul.",
+        "Kind regards, %s": "Cu stimă, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Asistență %s"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

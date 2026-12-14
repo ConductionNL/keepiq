@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Sekreti u shënua për rrotullim",
         "Rotation flag dismissed": "Shënimi për rrotullim u hodh poshtë",
         "Client (portal)": "Klient (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Mund ta hapni këtë lidhje edhe %n herë.","Mund ta hapni këtë lidhje edhe %n herë."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Mund ta hapni këtë lidhje edhe %n herë.","Mund ta hapni këtë lidhje edhe %n herë."],
+        "%s shared access with you": "%s ndau një qasje me ju",
+        "Hello %s,": "Përshëndetje %s,",
+        "Hello,": "Përshëndetje,",
+        "%s shared access with you through Keepiq. The link works once.": "%s ndau një qasje me ju përmes Keepiq. Lidhja funksionon një herë.",
+        "Label": "Etiketa",
+        "Valid until": "E vlefshme deri më",
+        "Open the link": "Hapni lidhjen",
+        "Or copy this link into your browser: %s": "Ose kopjoni këtë lidhje në shfletues: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Frazën e kalimit do ta merrni nga %s në një mënyrë tjetër, kurrë në këtë email.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nuk jeni i sigurt që ky email vjen nga Conduction? Përgjigjuni ose na telefononi para se të hapni lidhjen.",
+        "Kind regards, %s": "Me respekt, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Mbështetje %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

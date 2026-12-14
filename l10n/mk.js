@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Тајната е означена за замена",
         "Rotation flag dismissed": "Ознаката за замена е отфрлена",
         "Client (portal)": "Клиент (портал)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Оваа врска можете да ја отворите уште %n пат.","Оваа врска можете да ја отворите уште %n пати."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Оваа врска можете да ја отворите уште %n пат.","Оваа врска можете да ја отворите уште %n пати."],
+        "%s shared access with you": "%s сподели пристап со вас",
+        "Hello %s,": "Здраво %s,",
+        "Hello,": "Здраво,",
+        "%s shared access with you through Keepiq. The link works once.": "%s сподели пристап со вас преку Keepiq. Врската работи еднаш.",
+        "Label": "Ознака",
+        "Valid until": "Важи до",
+        "Open the link": "Отвори ја врската",
+        "Or copy this link into your browser: %s": "Или копирајте ја оваа врска во прелистувачот: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Лозинката ќе ја добиете од %s на друг начин, никогаш во оваа порака.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Не сте сигурни дека пораката е од Conduction? Одговорете на неа или јавете ни се пред да ја отворите врската.",
+        "Kind regards, %s": "Со почит, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Поддршка %s"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

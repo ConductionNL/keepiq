@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
         "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
         "Client (portal)": "Stranka (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["To povezavo lahko odprete še %n-krat.","To povezavo lahko odprete še %n-krat.","To povezavo lahko odprete še %n-krat.","To povezavo lahko odprete še %n-krat."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["To povezavo lahko odprete še %n-krat.","To povezavo lahko odprete še %n-krat.","To povezavo lahko odprete še %n-krat.","To povezavo lahko odprete še %n-krat."],
+        "%s shared access with you": "%s je z vami delil(a) dostop",
+        "Hello %s,": "Pozdravljeni, %s,",
+        "Hello,": "Pozdravljeni,",
+        "%s shared access with you through Keepiq. The link works once.": "%s je z vami prek Keepiq delil(a) dostop. Povezava deluje enkrat.",
+        "Label": "Oznaka",
+        "Valid until": "Velja do",
+        "Open the link": "Odpri povezavo",
+        "Or copy this link into your browser: %s": "Ali kopirajte to povezavo v brskalnik: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Geslo boste od %s prejeli po drugi poti, nikoli v tem sporočilu.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Niste prepričani, ali je sporočilo od podjetja Conduction? Odgovorite nanj ali nas pokličite, preden odprete povezavo.",
+        "Kind regards, %s": "Lep pozdrav, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Podpora %s"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Segredo marcado para rotação",
         "Rotation flag dismissed": "Marca de rotação descartada",
         "Client (portal)": "Cliente (portal)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Pode abrir esta ligação mais %n vez.","Pode abrir esta ligação mais %n vezes."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Pode abrir esta ligação mais %n vez.","Pode abrir esta ligação mais %n vezes."],
+        "%s shared access with you": "%s partilhou um acesso consigo",
+        "Hello %s,": "Olá %s,",
+        "Hello,": "Olá,",
+        "%s shared access with you through Keepiq. The link works once.": "%s partilhou um acesso consigo através do Keepiq. A ligação funciona uma vez.",
+        "Label": "Etiqueta",
+        "Valid until": "Válido até",
+        "Open the link": "Abrir a ligação",
+        "Or copy this link into your browser: %s": "Ou copie esta ligação para o seu navegador: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Recebe a frase-passe de %s por outra via, nunca neste e-mail.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Não tem a certeza de que este e-mail vem da Conduction? Responda-lhe ou ligue-nos antes de abrir a ligação.",
+        "Kind regards, %s": "Com os melhores cumprimentos, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Suporte %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

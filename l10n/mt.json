@@ -2478,7 +2478,20 @@
             "Tista' tiftaħ din il-link %n drabi oħra.",
             "Tista' tiftaħ din il-link %n-il darba oħra.",
             "Tista' tiftaħ din il-link %n darba oħra."
-        ]
+        ],
+        "%s shared access with you": "%s qasam aċċess miegħek",
+        "Hello %s,": "Bonġu %s,",
+        "Hello,": "Bonġu,",
+        "%s shared access with you through Keepiq. The link works once.": "%s qasam aċċess miegħek permezz ta' Keepiq. Il-link jaħdem darba.",
+        "Label": "Tikketta",
+        "Valid until": "Validu sa",
+        "Open the link": "Iftaħ il-link",
+        "Or copy this link into your browser: %s": "Jew ikkopja din il-link fil-browser tiegħek: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Il-passphrase tirċeviha mingħand %s b'mod ieħor, qatt f'din l-email.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "M'intix ċert li din l-email ġejja minn Conduction? Wieġeb għaliha jew ċempilna qabel tiftaħ il-link.",
+        "Kind regards, %s": "Dejjem tiegħek, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Appoġġ %s"
     },
     "plurals": null
 }

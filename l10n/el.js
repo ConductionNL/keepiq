@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Το μυστικό σημάνθηκε για αντικατάσταση",
         "Rotation flag dismissed": "Η σήμανση αντικατάστασης απορρίφθηκε",
         "Client (portal)": "Πελάτης (πύλη)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Μπορείτε να ανοίξετε αυτόν τον σύνδεσμο άλλη %n φορά.","Μπορείτε να ανοίξετε αυτόν τον σύνδεσμο άλλες %n φορές."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Μπορείτε να ανοίξετε αυτόν τον σύνδεσμο άλλη %n φορά.","Μπορείτε να ανοίξετε αυτόν τον σύνδεσμο άλλες %n φορές."],
+        "%s shared access with you": "Ο χρήστης %s μοιράστηκε πρόσβαση μαζί σας",
+        "Hello %s,": "Γεια σας %s,",
+        "Hello,": "Γεια σας,",
+        "%s shared access with you through Keepiq. The link works once.": "Ο χρήστης %s μοιράστηκε πρόσβαση μαζί σας μέσω Keepiq. Ο σύνδεσμος λειτουργεί μία φορά.",
+        "Label": "Ετικέτα",
+        "Valid until": "Ισχύει έως",
+        "Open the link": "Άνοιγμα συνδέσμου",
+        "Or copy this link into your browser: %s": "Ή αντιγράψτε αυτόν τον σύνδεσμο στο πρόγραμμα περιήγησης: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Τη φράση πρόσβασης θα τη λάβετε από τον χρήστη %s με άλλο τρόπο, ποτέ σε αυτό το μήνυμα.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Δεν είστε βέβαιοι ότι το μήνυμα είναι από την Conduction; Απαντήστε σε αυτό ή καλέστε μας πριν ανοίξετε τον σύνδεσμο.",
+        "Kind regards, %s": "Με εκτίμηση, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Υποστήριξη %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

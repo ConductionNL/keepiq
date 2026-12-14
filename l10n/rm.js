@@ -2245,7 +2245,20 @@ OC.L10N.register(
         "Handover release gate changed": "Porta da publicaziun da las consegnas midada",
         "Secret flagged for rotation": "Secret marcà per rotaziun",
         "Rotation flag dismissed": "Marca da rotaziun refusada",
-        "Client (portal)": "Client (portal)"
+        "Client (portal)": "Client (portal)",
+        "%s shared access with you": "%s ha cundividì in access cun Vus",
+        "Hello %s,": "Allegra %s,",
+        "Hello,": "Allegra,",
+        "%s shared access with you through Keepiq. The link works once.": "%s ha cundividì in access cun Vus via Keepiq. La colliaziun funcziuna ina giada.",
+        "Label": "Etichetta",
+        "Valid until": "Valaivel fin",
+        "Open the link": "Avrir la colliaziun",
+        "Or copy this link into your browser: %s": "U copiai questa colliaziun en Voss navigatur: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "La frasa-clav survegnis Vus da %s sin in auter return, mai en quest e-mail.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Betg segir che quest e-mail vegnia da Conduction? Respundai u telefonai a nus avant che avrir la colliaziun.",
+        "Kind regards, %s": "Cordials salids, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Support %s"
     },
     "nplurals=1; plural=0;"
 )

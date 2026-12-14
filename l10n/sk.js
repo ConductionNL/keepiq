@@ -2254,7 +2254,20 @@ OC.L10N.register(
         "Secret flagged for rotation": "Tajomstvo označené na výmenu",
         "Rotation flag dismissed": "Označenie na výmenu zrušené",
         "Client (portal)": "Klient (portál)",
-        "_You can open this link %n more time._::_You can open this link %n more times._": ["Tento odkaz môžete otvoriť ešte %n-krát.","Tento odkaz môžete otvoriť ešte %n-krát.","Tento odkaz môžete otvoriť ešte %n-krát."]
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["Tento odkaz môžete otvoriť ešte %n-krát.","Tento odkaz môžete otvoriť ešte %n-krát.","Tento odkaz môžete otvoriť ešte %n-krát."],
+        "%s shared access with you": "%s s vami zdieľal(a) prístup",
+        "Hello %s,": "Dobrý deň, %s,",
+        "Hello,": "Dobrý deň,",
+        "%s shared access with you through Keepiq. The link works once.": "%s s vami zdieľal(a) prístup cez Keepiq. Odkaz funguje raz.",
+        "Label": "Štítok",
+        "Valid until": "Platné do",
+        "Open the link": "Otvoriť odkaz",
+        "Or copy this link into your browser: %s": "Alebo skopírujte tento odkaz do prehliadača: %s",
+        "You get the passphrase from %s in another way, never in this mail.": "Heslovú frázu dostanete od %s inou cestou, nikdy v tomto e-maile.",
+        "Not sure this mail is from Conduction? Reply to it, or call us before you open the link.": "Nie ste si istí, že e-mail pochádza od Conduction? Odpovedzte naň alebo nám zavolajte skôr, než odkaz otvoríte.",
+        "Kind regards, %s": "S pozdravom, %s",
+        "KvK %s": "KvK %s",
+        "Support %s": "Podpora %s"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
