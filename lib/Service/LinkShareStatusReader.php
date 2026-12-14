@@ -188,7 +188,10 @@ class LinkShareStatusReader {
 	 */
 	private function expiryFrom(AuditEntry $created): ?DateTimeInterface {
 		$metadata = json_decode((string)$created->getMetadata(), true);
-		$value    = (is_array($metadata) === true) ? ($metadata['expiresAt'] ?? null) : null;
+		$value    = null;
+		if (is_array($metadata) === true) {
+			$value = ($metadata['expiresAt'] ?? null);
+		}
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}

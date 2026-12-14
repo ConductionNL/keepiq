@@ -21002,6 +21002,88 @@
                 }
             }
         },
+        "/secrets/{secretId}/link-shares/status": {
+            "get": {
+                "operationId": "link-share-status-index",
+                "summary": "What became of each link share of an item",
+                "description": "Every link share of an item, live or ended, with its status chain (verstuurd, geopend, getoond, bevestigd, ingetrokken) derived from the audit trail. Only a user who may share the item can read it; anyone else gets the not-found of an unknown item.",
+                "tags": [
+                    "link-share"
+                ],
+                "parameters": [
+                    {
+                        "name": "secretId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/Error"
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Secret not found, or not shareable by the caller",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/Error"
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/secrets/{secretId}/requests": {
             "get": {
                 "operationId": "secret-request-list-by-secret",

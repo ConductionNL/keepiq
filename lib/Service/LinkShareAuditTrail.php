@@ -61,6 +61,7 @@ class LinkShareAuditTrail {
 	 * @param string $linkShareId The link-share ID
 	 * @param bool $hasPassword Whether the snapshot is password protected
 	 * @param string|null $expiresAtIso The ISO-8601 expiry, or null when the link never expires
+	 * @param string|null $secretId The item the share is for
 	 *
 	 * @return void
 	 *
@@ -73,19 +74,23 @@ class LinkShareAuditTrail {
 		?string $expiresAtIso,
 		?string $secretId = null,
 	): void {
+		$metadata = [
+			'hasPassword' => $hasPassword,
+			'expiresAt' => $expiresAtIso,
+		];
+		// Which item the share is for: the row is deleted on revoke and after
+		// its last view, so the sender's "Delen" tab finds it here (REQ-KSS-003).
+		if ($secretId !== null) {
+			$metadata['secretId'] = $secretId;
+		}
+
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
 				actorId: $userId,
 				eventType: AuditEventTypes::LINK_SHARE_CREATED,
 				objectType: 'link_share',
 				objectId: $linkShareId,
-				metadata: [
-					'hasPassword' => $hasPassword,
-					'expiresAt' => $expiresAtIso,
-					// Which item the share is for: the row is deleted on revoke and after
-					// its last view, so the sender's "Delen" tab finds it here (REQ-KSS-003).
-					'secretId' => $secretId,
-				],
+				metadata: $metadata,
 			)
 		);
 	}//end recordCreated()
