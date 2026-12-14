@@ -105,6 +105,7 @@ test.describe('sharing a secret with a user, in the UI', () => {
 			// The owner's share list names the recipient.
 			await openList(olga.page)
 			await olga.page.locator('.secret-list-item').filter({ hasText: name }).first().click()
+			await olga.page.getByTestId('secret-detail-more-info').click()
 			const rows = olga.page.getByTestId('share-row')
 			await expect(rows).toHaveCount(1, { timeout: 30_000 })
 			await expect(olga.page.getByTestId('share-row-target')).toContainText(recipient.uid)

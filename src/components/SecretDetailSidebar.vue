@@ -1097,6 +1097,7 @@
 								<ShareList
 									v-if="managesSharing === true"
 									:secretId="sharingSourceId"
+									:canRevoke="isOwner && !offlineReadOnly"
 									data-testid="secret-detail-share-list" />
 
 								<GroupShareList
