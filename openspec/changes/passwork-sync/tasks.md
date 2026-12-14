@@ -16,7 +16,7 @@
 
 - [ ] 3.1 `passwork` entry in `lib/Settings/connections.json` with `withholdBodies` and `passHeaders: ["X-Master-Key-Hash"]`. Verify: `ConnectionsDeclarationTest` validates against integriq's schema once integriq `passwork-source` adds both keys.
 - [x] 3.2 Migration for `keepiq_passwork_vault_map` and `keepiq_passwork_item_map`, with entities and mappers. Verify: PHPUnit on the mappers.
-- [ ] 3.3 `PassworkSyncController`: `call` (sync owner check first, D2 path allowlist, batch sub-request check, event dispatch guarded by `class_exists`, path-template-only logging), vault map CRUD, item map upsert and list, and `stop`. Add routes. Verify: PHPUnit for 403 for a non-owner, 400 for a write path or a batch with a write, `not-available` without integriq, 409 after stop, and no body in the log.
+- [x] 3.3 `PassworkSyncController`: `call` (sync owner check first, D2 path allowlist, batch sub-request check, event dispatch guarded by `class_exists`, path-template-only logging), vault map CRUD, item map upsert and list, and `stop`. Add routes. Verify: PHPUnit for 403 for a non-owner, 400 for a write path or a batch with a write, `not-available` without integriq, 409 after stop, and no body in the log.
 - [x] 3.4 Admin settings: sync owners (users), and stop sync. Verify: PHPUnit on the settings save.
 
 ## 4. Runner and UI

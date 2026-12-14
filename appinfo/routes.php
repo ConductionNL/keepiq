@@ -588,6 +588,11 @@ $extra = [
     ['name' => 'passworkSyncAdmin#show', 'url' => '/api/admin/passwork-sync', 'verb' => 'GET'],
     ['name' => 'passworkSyncAdmin#update', 'url' => '/api/admin/passwork-sync', 'verb' => 'PUT'],
     ['name' => 'passworkSyncAdmin#stop', 'url' => '/api/admin/passwork-sync/stop', 'verb' => 'POST'],
+    ['name' => 'passworkSync#call', 'url' => '/api/v1/passwork-sync/call', 'verb' => 'POST'],
+    ['name' => 'passworkSync#vaults', 'url' => '/api/v1/passwork-sync/vaults', 'verb' => 'GET'],
+    ['name' => 'passworkSync#saveVault', 'url' => '/api/v1/passwork-sync/vaults/{passworkVaultId}', 'verb' => 'PUT'],
+    ['name' => 'passworkSync#items', 'url' => '/api/v1/passwork-sync/vault-maps/{vaultMapId}/items', 'verb' => 'GET'],
+    ['name' => 'passworkSync#saveItem', 'url' => '/api/v1/passwork-sync/items/{passworkItemId}', 'verb' => 'PUT'],
     // Portal side (portaliq-contract.md §1): portaliq forwards server to server
     // with an X-Portal-Subject assertion; one 404 for every refusal.
     ['name' => 'portalHandover#index', 'url' => '/api/portal/handovers', 'verb' => 'POST'],
