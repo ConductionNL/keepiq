@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Issejvjajtu",
         "Saved and confirmed": "Issejvjat u kkonfermat",
         "Shown": "Muri",
-        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa."
+        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa.",
+        "Link page opened": "Il-paġna tal-link infetħet",
+        "Mail sent again": "L-email intbagħtet mill-ġdid",
+        "Passphrase read out by phone": "Il-frażi tal-password inqrat bit-telefon",
+        "Receipt confirmed": "L-irċevuta ġiet ikkonfermata",
+        "Reminder sent": "Tfakkira ntbagħtet",
+        "The mail could not be sent.": "L-email ma setgħetx tintbagħat."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

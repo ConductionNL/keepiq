@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Išsaugojau",
         "Saved and confirmed": "Išsaugota ir patvirtinta",
         "Shown": "Parodyta",
-        "The secret is no longer in this link. You can close this window.": "Paslapties šioje nuorodoje nebėra. Gali uždaryti šį langą."
+        "The secret is no longer in this link. You can close this window.": "Paslapties šioje nuorodoje nebėra. Gali uždaryti šį langą.",
+        "Link page opened": "Nuorodos puslapis atidarytas",
+        "Mail sent again": "Laiškas išsiųstas dar kartą",
+        "Passphrase read out by phone": "Slaptafrazė perskaityta telefonu",
+        "Receipt confirmed": "Gavimas patvirtintas",
+        "Reminder sent": "Priminimas išsiųstas",
+        "The mail could not be sent.": "Laiško nepavyko išsiųsti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

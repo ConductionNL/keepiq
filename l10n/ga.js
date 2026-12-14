@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Shábháil mé é",
         "Saved and confirmed": "Sábháilte agus deimhnithe",
         "Shown": "Taispeánta",
-        "The secret is no longer in this link. You can close this window.": "Níl an rún sa nasc seo a thuilleadh. Is féidir leat an fhuinneog seo a dhúnadh."
+        "The secret is no longer in this link. You can close this window.": "Níl an rún sa nasc seo a thuilleadh. Is féidir leat an fhuinneog seo a dhúnadh.",
+        "Link page opened": "Osclaíodh leathanach an naisc",
+        "Mail sent again": "Seoladh an ríomhphost arís",
+        "Passphrase read out by phone": "Léadh an frása faire amach ar an bhfón",
+        "Receipt confirmed": "Deimhníodh an fáil",
+        "Reminder sent": "Seoladh meabhrúchán",
+        "The mail could not be sent.": "Níorbh fhéidir an ríomhphost a sheoladh."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

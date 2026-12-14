@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Το αποθήκευσα",
         "Saved and confirmed": "Αποθηκεύτηκε και επιβεβαιώθηκε",
         "Shown": "Εμφανίστηκε",
-        "The secret is no longer in this link. You can close this window.": "Το μυστικό δεν βρίσκεται πλέον σε αυτόν τον σύνδεσμο. Μπορείς να κλείσεις αυτό το παράθυρο."
+        "The secret is no longer in this link. You can close this window.": "Το μυστικό δεν βρίσκεται πλέον σε αυτόν τον σύνδεσμο. Μπορείς να κλείσεις αυτό το παράθυρο.",
+        "Link page opened": "Η σελίδα του συνδέσμου άνοιξε",
+        "Mail sent again": "Το email στάλθηκε ξανά",
+        "Passphrase read out by phone": "Η φράση πρόσβασης διαβάστηκε τηλεφωνικά",
+        "Receipt confirmed": "Η παραλαβή επιβεβαιώθηκε",
+        "Reminder sent": "Η υπενθύμιση στάλθηκε",
+        "The mail could not be sent.": "Δεν ήταν δυνατή η αποστολή του email."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Elmentettem",
         "Saved and confirmed": "Mentve és megerősítve",
         "Shown": "Megjelenítve",
-        "The secret is no longer in this link. You can close this window.": "A titok már nincs ebben a linkben. Bezárhatod ezt az ablakot."
+        "The secret is no longer in this link. You can close this window.": "A titok már nincs ebben a linkben. Bezárhatod ezt az ablakot.",
+        "Link page opened": "A link oldala megnyitva",
+        "Mail sent again": "Levél újraküldve",
+        "Passphrase read out by phone": "Jelmondat telefonon felolvasva",
+        "Receipt confirmed": "Átvétel megerősítve",
+        "Reminder sent": "Emlékeztető elküldve",
+        "The mail could not be sent.": "A levelet nem sikerült elküldeni."
     },
     "nplurals=2; plural=(n != 1);"
 )

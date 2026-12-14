@@ -101,6 +101,36 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * @param {string} id The link share ID
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-manual-revocation
 		 */
+		/**
+		 * Load what became of each link share of a secret: live and ended,
+		 * with the status chain and log (keepiq-share-sender REQ-KSS-003).
+		 *
+		 * @param {string} secretId The secret ID
+		 * @return {Promise<Array<object>>} The statuses
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 */
+		async fetchLinkShareStatuses(secretId) {
+			const response = await axios.get(
+				generateUrl(`/apps/keepiq/api/v1/secrets/${secretId}/link-shares/status`),
+			)
+			return response.data || []
+		},
+
+		/**
+		 * Run a sender action on a live link share (REQ-KSS-004).
+		 *
+		 * @param {string} id The link share ID
+		 * @param {'resend'|'remind'|'passphrase-read-out'} action The action
+		 * @return {Promise<object>} The answer (`mailSent` or `recorded`)
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 */
+		async linkShareAction(id, action) {
+			const response = await axios.post(
+				generateUrl(`/apps/keepiq/api/v1/link-shares/${id}/${action}`),
+			)
+			return response.data || {}
+		},
+
 		async deleteLinkShare(id) {
 			await axios.delete(generateUrl(`/apps/keepiq/api/v1/link-shares/${id}`))
 			this.linkShares = this.linkShares.filter((share) => share.id !== id)

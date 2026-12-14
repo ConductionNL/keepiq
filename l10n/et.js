@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Salvestasin selle",
         "Saved and confirmed": "Salvestatud ja kinnitatud",
         "Shown": "Näidatud",
-        "The secret is no longer in this link. You can close this window.": "Saladust selles lingis enam ei ole. Võid selle akna sulgeda."
+        "The secret is no longer in this link. You can close this window.": "Saladust selles lingis enam ei ole. Võid selle akna sulgeda.",
+        "Link page opened": "Lingi leht avatud",
+        "Mail sent again": "E-kiri saadeti uuesti",
+        "Passphrase read out by phone": "Paroolifraas loeti telefonis ette",
+        "Receipt confirmed": "Kättesaamine kinnitatud",
+        "Reminder sent": "Meeldetuletus saadetud",
+        "The mail could not be sent.": "E-kirja ei õnnestunud saata."
     },
     "nplurals=2; plural=(n != 1);"
 )

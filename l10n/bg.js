@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Запазих го",
         "Saved and confirmed": "Запазено и потвърдено",
         "Shown": "Показано",
-        "The secret is no longer in this link. You can close this window.": "Тайната вече не е в тази връзка. Можеш да затвориш този прозорец."
+        "The secret is no longer in this link. You can close this window.": "Тайната вече не е в тази връзка. Можеш да затвориш този прозорец.",
+        "Link page opened": "Страницата на връзката е отворена",
+        "Mail sent again": "Имейлът е изпратен отново",
+        "Passphrase read out by phone": "Паролата фраза е прочетена по телефона",
+        "Receipt confirmed": "Получаването е потвърдено",
+        "Reminder sent": "Напомнянето е изпратено",
+        "The mail could not be sent.": "Имейлът не можа да бъде изпратен."
     },
     "nplurals=2; plural=(n != 1);"
 )

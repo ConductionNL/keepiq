@@ -2416,7 +2416,13 @@
         "I have saved it": "L'ho salvato",
         "Saved and confirmed": "Salvato e confermato",
         "Shown": "Mostrato",
-        "The secret is no longer in this link. You can close this window.": "Il segreto non è più in questo link. Puoi chiudere questa finestra."
+        "The secret is no longer in this link. You can close this window.": "Il segreto non è più in questo link. Puoi chiudere questa finestra.",
+        "Link page opened": "Pagina del link aperta",
+        "Mail sent again": "E-mail inviata di nuovo",
+        "Passphrase read out by phone": "Passphrase comunicata per telefono",
+        "Receipt confirmed": "Ricezione confermata",
+        "Reminder sent": "Promemoria inviato",
+        "The mail could not be sent.": "Impossibile inviare l'e-mail."
     },
     "plurals": null
 }

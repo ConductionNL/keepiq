@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Ech hunn et gespäichert",
         "Saved and confirmed": "Gespäichert a bestätegt",
         "Shown": "Gewisen",
-        "The secret is no longer in this link. You can close this window.": "D’Geheimnis ass net méi an dësem Link. Du kanns dës Fënster zoumaachen."
+        "The secret is no longer in this link. You can close this window.": "D’Geheimnis ass net méi an dësem Link. Du kanns dës Fënster zoumaachen.",
+        "Link page opened": "Link-Säit opgemaach",
+        "Mail sent again": "Mail nach eng Kéier geschéckt",
+        "Passphrase read out by phone": "Passphrase um Telefon virgelies",
+        "Receipt confirmed": "Empfang confirméiert",
+        "Reminder sent": "Erënnerung geschéckt",
+        "The mail could not be sent.": "D'Mail konnt net geschéckt ginn."
     },
     "nplurals=2; plural=(n != 1);"
 )

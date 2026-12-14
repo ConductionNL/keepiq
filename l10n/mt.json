@@ -2506,7 +2506,13 @@
         "I have saved it": "Issejvjajtu",
         "Saved and confirmed": "Issejvjat u kkonfermat",
         "Shown": "Muri",
-        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa."
+        "The secret is no longer in this link. You can close this window.": "Is-sigriet m’għadux f’din il-link. Tista’ tagħlaq din it-tieqa.",
+        "Link page opened": "Il-paġna tal-link infetħet",
+        "Mail sent again": "L-email intbagħtet mill-ġdid",
+        "Passphrase read out by phone": "Il-frażi tal-password inqrat bit-telefon",
+        "Receipt confirmed": "L-irċevuta ġiet ikkonfermata",
+        "Reminder sent": "Tfakkira ntbagħtet",
+        "The mail could not be sent.": "L-email ma setgħetx tintbagħat."
     },
     "plurals": null
 }

@@ -2416,7 +2416,13 @@
         "I have saved it": "Jag har sparat det",
         "Saved and confirmed": "Sparat och bekräftat",
         "Shown": "Visad",
-        "The secret is no longer in this link. You can close this window.": "Hemligheten finns inte längre i den här länken. Du kan stänga det här fönstret."
+        "The secret is no longer in this link. You can close this window.": "Hemligheten finns inte längre i den här länken. Du kan stänga det här fönstret.",
+        "Link page opened": "Länksidan öppnad",
+        "Mail sent again": "E-post skickat igen",
+        "Passphrase read out by phone": "Lösenfras uppläst per telefon",
+        "Receipt confirmed": "Mottagande bekräftat",
+        "Reminder sent": "Påminnelse skickad",
+        "The mail could not be sent.": "E-postmeddelandet kunde inte skickas."
     },
     "plurals": null
 }

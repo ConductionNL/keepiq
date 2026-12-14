@@ -2272,7 +2272,13 @@
         "I have saved it": "Jau hai memorisà quai",
         "Saved and confirmed": "Memorisà e confermà",
         "Shown": "Mussà",
-        "The secret is no longer in this link. You can close this window.": "Il secret n’è betg pli en quest link. Ti pos serrar questa fanestra."
+        "The secret is no longer in this link. You can close this window.": "Il secret n’è betg pli en quest link. Ti pos serrar questa fanestra.",
+        "Link page opened": "Pagina dal link averta",
+        "Mail sent again": "E-mail tramess danovamain",
+        "Passphrase read out by phone": "Frasa-pled-clav legida per telefon",
+        "Receipt confirmed": "Retschavida confermada",
+        "Reminder sent": "Promemoria tramess",
+        "The mail could not be sent.": "I n'è betg reussì da trametter l'e-mail."
     },
     "plurals": null
 }

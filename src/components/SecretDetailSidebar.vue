@@ -1106,6 +1106,12 @@
 									:sourceSecretId="sharingSourceId"
 									data-testid="secret-detail-group-share-list" />
 
+								<!-- "Delen": what became of each link share (keepiq-share-sender). -->
+								<LinkShareStatusPanel
+									v-if="managesSharing === true"
+									:secretId="secretId"
+									data-testid="secret-detail-link-share-status" />
+
 								<!-- Only the source's owner delegates. -->
 								<DelegationManager
 									v-if="
@@ -1404,6 +1410,7 @@ import SecretRequestList from './secretRequest/SecretRequestList.vue'
 import AdminHandoverPanel from './share/AdminHandoverPanel.vue'
 import DelegationManager from './share/DelegationManager.vue'
 import GroupShareList from './share/GroupShareList.vue'
+import LinkShareStatusPanel from './share/LinkShareStatusPanel.vue'
 import ShareList from './share/ShareList.vue'
 import ShareRequestForm from './share/ShareRequestForm.vue'
 import TotpDisplay from './TotpDisplay.vue'
@@ -1521,6 +1528,7 @@ export default {
 		SecretRequestCreateDialog,
 		SecretRequestList,
 		GroupShareList,
+		LinkShareStatusPanel,
 		ShareList,
 		ShareRequestForm,
 		TotpDisplay,

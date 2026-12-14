@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Ég hef vistað það",
         "Saved and confirmed": "Vistað og staðfest",
         "Shown": "Sýnt",
-        "The secret is no longer in this link. You can close this window.": "Leyndarmálið er ekki lengur í þessum tengli. Þú getur lokað þessum glugga."
+        "The secret is no longer in this link. You can close this window.": "Leyndarmálið er ekki lengur í þessum tengli. Þú getur lokað þessum glugga.",
+        "Link page opened": "Tenglasíða opnuð",
+        "Mail sent again": "Póstur sendur aftur",
+        "Passphrase read out by phone": "Lykilsetning lesin upp í síma",
+        "Receipt confirmed": "Móttaka staðfest",
+        "Reminder sent": "Áminning send",
+        "The mail could not be sent.": "Ekki tókst að senda póstinn."
     },
     "nplurals=2; plural=(n != 1);"
 )

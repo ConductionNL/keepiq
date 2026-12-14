@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Olen tallentanut sen",
         "Saved and confirmed": "Tallennettu ja vahvistettu",
         "Shown": "Näytetty",
-        "The secret is no longer in this link. You can close this window.": "Salaisuus ei ole enää tässä linkissä. Voit sulkea tämän ikkunan."
+        "The secret is no longer in this link. You can close this window.": "Salaisuus ei ole enää tässä linkissä. Voit sulkea tämän ikkunan.",
+        "Link page opened": "Linkkisivu avattu",
+        "Mail sent again": "Sähköposti lähetetty uudelleen",
+        "Passphrase read out by phone": "Salalause luettu puhelimessa",
+        "Receipt confirmed": "Vastaanotto vahvistettu",
+        "Reminder sent": "Muistutus lähetetty",
+        "The mail could not be sent.": "Sähköpostia ei voitu lähettää."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Es to saglabāju",
         "Saved and confirmed": "Saglabāts un apstiprināts",
         "Shown": "Parādīts",
-        "The secret is no longer in this link. You can close this window.": "Noslēpums vairs nav šajā saitē. Vari aizvērt šo logu."
+        "The secret is no longer in this link. You can close this window.": "Noslēpums vairs nav šajā saitē. Vari aizvērt šo logu.",
+        "Link page opened": "Saites lapa atvērta",
+        "Mail sent again": "E-pasts nosūtīts atkārtoti",
+        "Passphrase read out by phone": "Ieejas frāze nolasīta pa tālruni",
+        "Receipt confirmed": "Saņemšana apstiprināta",
+        "Reminder sent": "Atgādinājums nosūtīts",
+        "The mail could not be sent.": "E-pastu neizdevās nosūtīt."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

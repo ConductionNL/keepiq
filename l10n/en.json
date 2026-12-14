@@ -2416,7 +2416,13 @@
         "I have saved it": "I have saved it",
         "Saved and confirmed": "Saved and confirmed",
         "Shown": "Shown",
-        "The secret is no longer in this link. You can close this window.": "The secret is no longer in this link. You can close this window."
+        "The secret is no longer in this link. You can close this window.": "The secret is no longer in this link. You can close this window.",
+        "Link page opened": "Link page opened",
+        "Mail sent again": "Mail sent again",
+        "Passphrase read out by phone": "Passphrase read out by phone",
+        "Receipt confirmed": "Receipt confirmed",
+        "Reminder sent": "Reminder sent",
+        "The mail could not be sent.": "The mail could not be sent."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

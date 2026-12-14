@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Я захаваў",
         "Saved and confirmed": "Захавана і пацверджана",
         "Shown": "Паказана",
-        "The secret is no longer in this link. You can close this window.": "Сакрэту больш няма ў гэтай спасылцы. Можаш закрыць гэта акно."
+        "The secret is no longer in this link. You can close this window.": "Сакрэту больш няма ў гэтай спасылцы. Можаш закрыць гэта акно.",
+        "Link page opened": "Старонка спасылкі адкрыта",
+        "Mail sent again": "Ліст адпраўлены паўторна",
+        "Passphrase read out by phone": "Парольная фраза прадыктавана па тэлефоне",
+        "Receipt confirmed": "Атрыманне пацверджана",
+        "Reminder sent": "Напамін адпраўлены",
+        "The mail could not be sent.": "Не ўдалося адправіць ліст."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

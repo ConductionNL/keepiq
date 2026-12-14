@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Shranil sem ga",
         "Saved and confirmed": "Shranjeno in potrjeno",
         "Shown": "Prikazano",
-        "The secret is no longer in this link. You can close this window.": "Skrivnosti ni več v tej povezavi. To okno lahko zapreš."
+        "The secret is no longer in this link. You can close this window.": "Skrivnosti ni več v tej povezavi. To okno lahko zapreš.",
+        "Link page opened": "Stran povezave odprta",
+        "Mail sent again": "E-pošta poslana znova",
+        "Passphrase read out by phone": "Geslo v obliki stavka prebrano po telefonu",
+        "Receipt confirmed": "Prejem potrjen",
+        "Reminder sent": "Opomnik poslan",
+        "The mail could not be sent.": "E-pošte ni bilo mogoče poslati."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

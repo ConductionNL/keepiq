@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "L'he desat",
         "Saved and confirmed": "Desat i confirmat",
         "Shown": "Mostrat",
-        "The secret is no longer in this link. You can close this window.": "El secret ja no és en aquest enllaç. Pots tancar aquesta finestra."
+        "The secret is no longer in this link. You can close this window.": "El secret ja no és en aquest enllaç. Pots tancar aquesta finestra.",
+        "Link page opened": "Pàgina de l'enllaç oberta",
+        "Mail sent again": "Correu enviat de nou",
+        "Passphrase read out by phone": "Frase de pas dictada per telèfon",
+        "Receipt confirmed": "Recepció confirmada",
+        "Reminder sent": "Recordatori enviat",
+        "The mail could not be sent.": "No s'ha pogut enviar el correu."
     },
     "nplurals=2; plural=(n != 1);"
 )

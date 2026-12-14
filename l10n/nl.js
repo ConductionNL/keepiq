@@ -2287,7 +2287,13 @@ OC.L10N.register(
         "I have saved it": "Ik heb het opgeslagen",
         "Saved and confirmed": "Opgeslagen en bevestigd",
         "Shown": "Getoond",
-        "The secret is no longer in this link. You can close this window.": "Het geheim staat niet meer in deze link. Je kunt dit venster sluiten."
+        "The secret is no longer in this link. You can close this window.": "Het geheim staat niet meer in deze link. Je kunt dit venster sluiten.",
+        "Link page opened": "Linkpagina geopend",
+        "Mail sent again": "Mail opnieuw verstuurd",
+        "Passphrase read out by phone": "Wachtwoordzin telefonisch doorgegeven",
+        "Receipt confirmed": "Ontvangst bevestigd",
+        "Reminder sent": "Herinnering verstuurd",
+        "The mail could not be sent.": "De mail kon niet worden verstuurd."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Kaydettim",
         "Saved and confirmed": "Kaydedildi ve onaylandı",
         "Shown": "Gösterildi",
-        "The secret is no longer in this link. You can close this window.": "Gizli bilgi artık bu bağlantıda değil. Bu pencereyi kapatabilirsin."
+        "The secret is no longer in this link. You can close this window.": "Gizli bilgi artık bu bağlantıda değil. Bu pencereyi kapatabilirsin.",
+        "Link page opened": "Bağlantı sayfası açıldı",
+        "Mail sent again": "E-posta yeniden gönderildi",
+        "Passphrase read out by phone": "Parola ifadesi telefonla okundu",
+        "Receipt confirmed": "Alındı onaylandı",
+        "Reminder sent": "Hatırlatma gönderildi",
+        "The mail could not be sent.": "E-posta gönderilemedi."
     },
     "nplurals=1; plural=0;"
 )

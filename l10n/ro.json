@@ -2461,7 +2461,13 @@
         "I have saved it": "L-am salvat",
         "Saved and confirmed": "Salvat și confirmat",
         "Shown": "Afișat",
-        "The secret is no longer in this link. You can close this window.": "Secretul nu mai este în acest link. Poți închide această fereastră."
+        "The secret is no longer in this link. You can close this window.": "Secretul nu mai este în acest link. Poți închide această fereastră.",
+        "Link page opened": "Pagina linkului a fost deschisă",
+        "Mail sent again": "E-mail retrimis",
+        "Passphrase read out by phone": "Fraza de acces a fost comunicată telefonic",
+        "Receipt confirmed": "Primire confirmată",
+        "Reminder sent": "Memento trimis",
+        "The mail could not be sent.": "E-mailul nu a putut fi trimis."
     },
     "plurals": null
 }

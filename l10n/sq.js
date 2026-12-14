@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "E kam ruajtur",
         "Saved and confirmed": "U ruajt dhe u konfirmua",
         "Shown": "U shfaq",
-        "The secret is no longer in this link. You can close this window.": "Sekreti nuk është më në këtë lidhje. Mund ta mbyllësh këtë dritare."
+        "The secret is no longer in this link. You can close this window.": "Sekreti nuk është më në këtë lidhje. Mund ta mbyllësh këtë dritare.",
+        "Link page opened": "Faqja e lidhjes u hap",
+        "Mail sent again": "Emaili u dërgua përsëri",
+        "Passphrase read out by phone": "Fjalëkalimi-frazë u lexua në telefon",
+        "Receipt confirmed": "Marrja u konfirmua",
+        "Reminder sent": "Kujtesa u dërgua",
+        "The mail could not be sent.": "Emaili nuk mund të dërgohej."
     },
     "nplurals=2; plural=(n != 1);"
 )

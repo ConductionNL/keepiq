@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Lo he guardado",
         "Saved and confirmed": "Guardado y confirmado",
         "Shown": "Mostrado",
-        "The secret is no longer in this link. You can close this window.": "El secreto ya no está en este enlace. Puedes cerrar esta ventana."
+        "The secret is no longer in this link. You can close this window.": "El secreto ya no está en este enlace. Puedes cerrar esta ventana.",
+        "Link page opened": "Página del enlace abierta",
+        "Mail sent again": "Correo enviado de nuevo",
+        "Passphrase read out by phone": "Frase de contraseña dictada por teléfono",
+        "Receipt confirmed": "Recepción confirmada",
+        "Reminder sent": "Recordatorio enviado",
+        "The mail could not be sent.": "No se pudo enviar el correo."
     },
     "nplurals=2; plural=(n != 1);"
 )

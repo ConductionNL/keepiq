@@ -2282,7 +2282,13 @@ OC.L10N.register(
         "I have saved it": "Uložil som to",
         "Saved and confirmed": "Uložené a potvrdené",
         "Shown": "Zobrazené",
-        "The secret is no longer in this link. You can close this window.": "Tajomstvo už v tomto odkaze nie je. Toto okno môžeš zavrieť."
+        "The secret is no longer in this link. You can close this window.": "Tajomstvo už v tomto odkaze nie je. Toto okno môžeš zavrieť.",
+        "Link page opened": "Stránka odkazu otvorená",
+        "Mail sent again": "E-mail odoslaný znova",
+        "Passphrase read out by phone": "Prístupová fráza oznámená telefonicky",
+        "Receipt confirmed": "Prijatie potvrdené",
+        "Reminder sent": "Pripomienka odoslaná",
+        "The mail could not be sent.": "E-mail sa nepodarilo odoslať."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
