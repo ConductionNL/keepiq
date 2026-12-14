@@ -3,7 +3,7 @@
 Branch `feature/keepiq-share-sender`, built on `feat/keepiq-share-recipient` (merged in, never rebased) because the opened and confirmed states come from there.
 
 ## 1. Backend
-- [ ] 1.1 Share fields: how the passphrase is passed on, expiry choice; app config keys of design D4. Verify: mapper and config PHPUnit.
+- [ ] 1.1 Share fields: how the passphrase is passed on, expiry choice; app config keys of design D4. Verify: mapper and config PHPUnit. (Config keys done: `LinkShareSenderSettings` + test. Left: the share field for how the passphrase is passed on, its migration and mapper test.)
 - [ ] 1.2 The status read for an item's link shares (REQ-KSS-003), derived per design D2, for a user who may share the item only. Verify: controller PHPUnit incl. another user's item (no IDOR).
 - [ ] 1.3 Resend, revoke (existing `linkShare#destroy`), remind (`HandoverReminders`) and the "read out by phone" audit entry (REQ-KSS-004). Verify: service PHPUnit.
 - [ ] 1.4 The reminder job after the configured delay (REQ-KSS-005). Verify: job PHPUnit with a fixed clock.

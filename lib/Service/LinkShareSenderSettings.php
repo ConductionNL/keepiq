@@ -126,7 +126,12 @@ class LinkShareSenderSettings {
 	public function passphraseWords(): array {
 		$raw   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'share_passphrase_words', '');
 		$words = [];
-		foreach (preg_split('/[\s,]+/u', mb_strtolower($raw)) ?: [] as $word) {
+		$parts = preg_split('/[\s,]+/u', mb_strtolower($raw));
+		if ($parts === false) {
+			$parts = [];
+		}
+
+		foreach ($parts as $word) {
 			if (preg_match('/^\p{Ll}{3,12}$/u', $word) === 1) {
 				$words[$word] = true;
 			}

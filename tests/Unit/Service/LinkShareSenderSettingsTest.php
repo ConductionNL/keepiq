@@ -36,7 +36,7 @@ class LinkShareSenderSettingsTest extends TestCase {
 	 * @return LinkShareSenderSettings The settings.
 	 */
 	private function settings(array $values): LinkShareSenderSettings {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => (string) ($values[$key] ?? $default)
 		);
