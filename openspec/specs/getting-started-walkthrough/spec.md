@@ -33,7 +33,6 @@ Every menu entry that Keepiq renders in its own navigation SHALL carry `data-cn-
 
 #### Scenario: A nav-item step highlights its entry
 
-@e2e exclude Suppressed in e2e runs by tests/e2e/global-setup.ts; the attribute is rendered at src/components/KeepiqAppNav/KeepiqAppNav.vue:52, :179 and :219.
 
 - **WHEN** the tour shows the step that targets `SecretList`
 - **THEN** the step SHALL anchor to the menu entry rendered with `data-cn-route="SecretList"`
@@ -69,7 +68,6 @@ Keepiq SHALL serve `GET` and `PUT /api/preferences/{key}` for the signed-in user
 
 #### Scenario: Another user still gets the tour
 
-@e2e exclude Covered by PHPUnit tests/Unit/Controller/AppShellControllersTest.php testPreferencesArePerUser.
 
 - **WHEN** alice has finished the tour and bob opens Keepiq for the first time
 - **THEN** bob's `GET /api/preferences/walkthrough_completed_version` SHALL return `{"value": null}`

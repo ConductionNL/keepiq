@@ -2425,7 +2425,10 @@
         "Rotation request handed over": "Cerere de rotație predată",
         "Rotation request declined": "Cerere de rotație refuzată",
         "Rotation request closed": "Cerere de rotație închisă",
-        "Handover release gate changed": "Bariera de lansare a predărilor a fost modificată"
+        "Handover release gate changed": "Bariera de lansare a predărilor a fost modificată",
+        "Secret flagged for rotation": "Secret marcat pentru înlocuire",
+        "Rotation flag dismissed": "Marcaj de înlocuire respins",
+        "Client (portal)": "Client (portal)"
     },
     "plurals": null
 }
