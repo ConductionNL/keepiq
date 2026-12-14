@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Döndürme isteği teslim edildi",
         "Rotation request declined": "Döndürme isteği reddedildi",
         "Rotation request closed": "Döndürme isteği kapatıldı",
-        "Handover release gate changed": "Teslim sürüm kapısı değiştirildi"
+        "Handover release gate changed": "Teslim sürüm kapısı değiştirildi",
+        "Secret flagged for rotation": "Gizli değiştirme için işaretlendi",
+        "Rotation flag dismissed": "Değiştirme işareti yok sayıldı",
+        "Client (portal)": "Müşteri (portal)"
     },
     "nplurals=1; plural=0;"
 )
