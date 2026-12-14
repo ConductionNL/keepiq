@@ -16,7 +16,6 @@ After a login form is submitted, the extension MUST show a prompt on the page of
 
 #### Scenario: A new login is offered
 
-@e2e exclude Needs the extension loaded in a browser against a paired instance; covered by vitest tests/extension/saveCapture.spec.js 'offers a save for another username or no saved login' and 'resolves with the action on a user click and removes itself'.
 
 - **GIVEN** a user logged in to the extension who submits a login form on a site with no saved login
 - **WHEN** the page reloads after the submit
@@ -24,7 +23,6 @@ After a login form is submitted, the extension MUST show a prompt on the page of
 
 #### Scenario: A changed password is offered as an update
 
-@e2e exclude Covered by vitest tests/extension/saveCapture.spec.js 'offers an update with the id when the saved password changed'; the worker then calls the update path with that id (service-worker.js doCaptureDecision -> doSaveCapture).
 
 - **GIVEN** a saved login for the same site and username
 - **WHEN** the user submits a different password
@@ -32,7 +30,6 @@ After a login form is submitted, the extension MUST show a prompt on the page of
 
 #### Scenario: An unchanged login is not offered
 
-@e2e exclude Covered by vitest tests/extension/saveCapture.spec.js 'offers nothing when the password is unchanged'.
 
 - **GIVEN** a saved login
 - **WHEN** the user submits the same password
