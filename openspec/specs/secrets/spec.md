@@ -491,7 +491,6 @@ A `totp` secret whose decrypted `key` is not a parseable `otpauth://totp` URI or
 TOTP seeds MUST be excluded from password-health strength, reuse, and breach analysis (high-entropy machine material, not a password).
 
 #### Scenario: Current code is generated in the browser
-@e2e exclude In-memory WebCrypto computation over the decrypted vault — asserting the RFC 6238 code value and that no HTTP request or browser-storage write carries the seed/HMAC-key/code is a wire-shape and cryptographic-vector assertion, not a DOM flow; covered by vitest (RFC 6238 published test vectors + no-leak request/storage guard).
 - **GIVEN** the vault is unlocked and a `totp` secret holds a known `otpauth://totp` seed
 - **WHEN** the TOTP generator computes the code for a fixed timestamp matching an RFC 6238 test vector
 - **THEN** it MUST produce the vector's expected code

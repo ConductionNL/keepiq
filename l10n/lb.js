@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Rotatiounsufro iwwerginn",
         "Rotation request declined": "Rotatiounsufro refuséiert",
         "Rotation request closed": "Rotatiounsufro zougemaach",
-        "Handover release gate changed": "Release-Paart fir Iwwergaben geännert"
+        "Handover release gate changed": "Release-Paart fir Iwwergaben geännert",
+        "Secret flagged for rotation": "Geheimnis fir Rotatioun markéiert",
+        "Rotation flag dismissed": "Rotatiounsmarkéierung verworf",
+        "Client (portal)": "Client (Portal)"
     },
     "nplurals=2; plural=(n != 1);"
 )
