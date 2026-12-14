@@ -286,7 +286,7 @@ class SiemService implements SiemServiceInterface {
 		}
 
 		if ($item->getAttempts() < self::MAX_ATTEMPTS) {
-			$backoff = self::BACKOFF_BASE_SECONDS * (2 ** ($item->getAttempts() - 1));
+			$backoff = self::BACKOFF_BASE_SECONDS * (1 << ($item->getAttempts() - 1));
 			$item->setNextAttemptAt((new DateTime())->add(new DateInterval('PT' . $backoff . 'S')));
 		}
 

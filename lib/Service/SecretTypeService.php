@@ -392,7 +392,7 @@ class SecretTypeService implements SecretTypeServiceInterface {
 			$type = $this->mapper->findById($id);
 		} catch (DoesNotExistException) {
 			// An unknown id is a 404, not a refusal: the client can tell "gone" from "not yours".
-			throw new NotFoundException('Secret type not found');
+			throw new NotFoundException(message: 'Secret type not found');
 		}
 
 		if ($type->getScope() === 'system') {
