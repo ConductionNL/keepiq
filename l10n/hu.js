@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Címzett: {name}, környezet: {environment}",
         "For {name}": "Címzett: {name}",
         "Environment {environment}": "Környezet: {environment}",
-        "The link works until {date}": "A hivatkozás eddig működik: {date}"
+        "The link works until {date}": "A hivatkozás eddig működik: {date}",
+        "This link no longer works": "Ez a hivatkozás már nem működik",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Már megjelenítve: Ön vagy egy kolléga már megtekintette. Nem Ön volt? Hívja fel most a feladót.",
+        "Expired: the link was only valid for a limited time.": "Lejárt: a hivatkozás csak korlátozott ideig volt érvényes.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Visszavonva: a feladó visszavonta a hivatkozást, például mert van újabb.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Új hivatkozás ismét e-mailben érkezik, új jelmondattal telefonon."
     },
     "nplurals=2; plural=(n != 1);"
 )

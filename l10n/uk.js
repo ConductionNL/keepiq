@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Для: {name}, середовище {environment}",
         "For {name}": "Для: {name}",
         "Environment {environment}": "Середовище {environment}",
-        "The link works until {date}": "Посилання діє до {date}"
+        "The link works until {date}": "Посилання діє до {date}",
+        "This link no longer works": "Це посилання більше не працює",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Уже показано: ви або колега вже переглянули його. Це були не ви? Негайно зателефонуйте відправнику.",
+        "Expired: the link was only valid for a limited time.": "Термін дії минув: посилання діяло лише обмежений час.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Відкликано: відправник відкликав посилання, наприклад тому, що є новіше.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Нове посилання знову надійде електронною поштою, а нова парольна фраза — телефоном."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

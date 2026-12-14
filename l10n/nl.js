@@ -2278,7 +2278,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Voor {name}, omgeving {environment}",
         "For {name}": "Voor {name}",
         "Environment {environment}": "Omgeving {environment}",
-        "The link works until {date}": "De link werkt tot {date}"
+        "The link works until {date}": "De link werkt tot {date}",
+        "This link no longer works": "Deze link werkt niet meer",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Al getoond: jij of een collega heeft het al bekeken. Was jij dat niet? Bel de afzender dan nu.",
+        "Expired: the link was only valid for a limited time.": "Verlopen: de link gold maar een beperkte tijd.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Ingetrokken: de afzender heeft de link teruggehaald, bijvoorbeeld omdat er een nieuwere is.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Een nieuwe link komt weer per mail, met een nieuwe wachtwoordzin door de telefoon."
     },
     "nplurals=2; plural=(n != 1);"
 )

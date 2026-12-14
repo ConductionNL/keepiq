@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Għal {name}, ambjent {environment}",
         "For {name}": "Għal {name}",
         "Environment {environment}": "Ambjent {environment}",
-        "The link works until {date}": "Il-link jaħdem sa {date}"
+        "The link works until {date}": "Il-link jaħdem sa {date}",
+        "This link no longer works": "Din il-link ma għadhiex taħdem",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Diġà murija: int jew kollega diġà rajtuha. Ma kontx int? Ċempel lill-mittent issa.",
+        "Expired: the link was only valid for a limited time.": "Skadiet: il-link kienet valida biss għal żmien limitat.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Irtirata: il-mittent irtira l-link, pereżempju għax hemm waħda aktar ġdida.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Link ġdida terġa' tasal bil-posta elettronika, b'frażi ta' aċċess ġdida bit-telefon."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

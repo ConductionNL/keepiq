@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Pre: {name}, prostredie {environment}",
         "For {name}": "Pre: {name}",
         "Environment {environment}": "Prostredie {environment}",
-        "The link works until {date}": "Odkaz funguje do {date}"
+        "The link works until {date}": "Odkaz funguje do {date}",
+        "This link no longer works": "Tento odkaz už nefunguje",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Už zobrazené: vy alebo kolega ste ho už zobrazili. Neboli ste to vy? Zavolajte hneď odosielateľovi.",
+        "Expired: the link was only valid for a limited time.": "Platnosť vypršala: odkaz platil len obmedzený čas.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Odvolané: odosielateľ odkaz stiahol, napríklad preto, že existuje novší.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Nový odkaz príde znova e-mailom, s novou prístupovou frázou telefonicky."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

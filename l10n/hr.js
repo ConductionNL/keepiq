@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Za: {name}, okruženje {environment}",
         "For {name}": "Za: {name}",
         "Environment {environment}": "Okruženje {environment}",
-        "The link works until {date}": "Poveznica radi do {date}"
+        "The link works until {date}": "Poveznica radi do {date}",
+        "This link no longer works": "Ova poveznica više ne radi",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Već prikazano: vi ili kolega ste je već pogledali. Niste to bili vi? Odmah nazovite pošiljatelja.",
+        "Expired: the link was only valid for a limited time.": "Isteklo: poveznica je vrijedila samo ograničeno vrijeme.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Povučeno: pošiljatelj je povukao poveznicu, na primjer jer postoji novija.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Nova poveznica opet stiže e-poštom, s novom lozinkom telefonom."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

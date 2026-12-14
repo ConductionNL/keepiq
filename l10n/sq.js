@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Për {name}, mjedisi {environment}",
         "For {name}": "Për {name}",
         "Environment {environment}": "Mjedisi {environment}",
-        "The link works until {date}": "Lidhja funksionon deri më {date}"
+        "The link works until {date}": "Lidhja funksionon deri më {date}",
+        "This link no longer works": "Kjo lidhje nuk funksionon më",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Tashmë e shfaqur: ju ose një koleg e keni parë tashmë. Nuk ishit ju? Telefononi dërguesin tani.",
+        "Expired: the link was only valid for a limited time.": "Ka skaduar: lidhja ishte e vlefshme vetëm për një kohë të kufizuar.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "E tërhequr: dërguesi e ka tërhequr lidhjen, për shembull sepse ka një më të re.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Një lidhje e re vjen përsëri me email, me një frazë të re kalimi me telefon."
     },
     "nplurals=2; plural=(n != 1);"
 )

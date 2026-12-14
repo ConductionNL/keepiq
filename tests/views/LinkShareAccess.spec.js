@@ -256,4 +256,22 @@ describe('LinkShareAccess', () => {
 		)
 		expect(wrapper.find('[data-testid="link-share-form"]').exists()).toBe(false)
 	})
+
+	it('404 on load: names every reason a link stops working, never which one', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockRejectedValue({
+			response: { status: 404, data: { message: 'Link not found or expired' } },
+		})
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		const reasons = wrapper.findAll('[data-testid="link-share-gone-reasons"] li')
+		expect(reasons).toHaveLength(3)
+		expect(reasons[0].text()).toContain('Already shown')
+		expect(reasons[1].text()).toContain('Expired')
+		expect(reasons[2].text()).toContain('Withdrawn')
+		expect(wrapper.find('h2').text()).toBe('This link no longer works')
+		expect(wrapper.find('[data-testid="link-share-gone-next"]').exists()).toBe(true)
+	})
 })

@@ -2407,7 +2407,12 @@
         "For {name}, environment {environment}": "For {name}, environment {environment}",
         "For {name}": "For {name}",
         "Environment {environment}": "Environment {environment}",
-        "The link works until {date}": "The link works until {date}"
+        "The link works until {date}": "The link works until {date}",
+        "This link no longer works": "This link no longer works",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.",
+        "Expired: the link was only valid for a limited time.": "Expired: the link was only valid for a limited time.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Withdrawn: the sender has taken the link back, for example because there is a newer one.",
+        "A new link comes by mail again, with a new passphrase by phone.": "A new link comes by mail again, with a new passphrase by phone."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

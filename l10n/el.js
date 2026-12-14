@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Για {name}, περιβάλλον {environment}",
         "For {name}": "Για {name}",
         "Environment {environment}": "Περιβάλλον {environment}",
-        "The link works until {date}": "Ο σύνδεσμος λειτουργεί έως {date}"
+        "The link works until {date}": "Ο σύνδεσμος λειτουργεί έως {date}",
+        "This link no longer works": "Αυτός ο σύνδεσμος δεν λειτουργεί πλέον",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Έχει ήδη εμφανιστεί: εσείς ή κάποιος συνάδελφος τον έχετε ήδη δει. Δεν ήσασταν εσείς; Καλέστε τώρα τον αποστολέα.",
+        "Expired: the link was only valid for a limited time.": "Έληξε: ο σύνδεσμος ίσχυε μόνο για περιορισμένο χρόνο.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Ανακλήθηκε: ο αποστολέας ανακάλεσε τον σύνδεσμο, για παράδειγμα επειδή υπάρχει νεότερος.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Ένας νέος σύνδεσμος έρχεται ξανά με email, με νέα φράση πρόσβασης μέσω τηλεφώνου."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Para {name}, entorno {environment}",
         "For {name}": "Para {name}",
         "Environment {environment}": "Entorno {environment}",
-        "The link works until {date}": "El enlace funciona hasta el {date}"
+        "The link works until {date}": "El enlace funciona hasta el {date}",
+        "This link no longer works": "Este enlace ya no funciona",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Ya mostrado: usted o un colega ya lo ha visto. ¿No fue usted? Llame ahora al remitente.",
+        "Expired: the link was only valid for a limited time.": "Caducado: el enlace solo era válido durante un tiempo limitado.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Retirado: el remitente ha retirado el enlace, por ejemplo porque hay uno más reciente.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Un nuevo enlace llega de nuevo por correo, con una nueva frase de contraseña por teléfono."
     },
     "nplurals=2; plural=(n != 1);"
 )

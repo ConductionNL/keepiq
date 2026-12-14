@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Alıcı: {name}, ortam {environment}",
         "For {name}": "Alıcı: {name}",
         "Environment {environment}": "Ortam {environment}",
-        "The link works until {date}": "Bağlantı şu tarihe kadar çalışır: {date}"
+        "The link works until {date}": "Bağlantı şu tarihe kadar çalışır: {date}",
+        "This link no longer works": "Bu bağlantı artık çalışmıyor",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Zaten gösterildi: siz veya bir meslektaşınız onu zaten görüntülediniz. Siz değil miydiniz? Göndereni hemen arayın.",
+        "Expired: the link was only valid for a limited time.": "Süresi doldu: bağlantı yalnızca sınırlı bir süre geçerliydi.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Geri çekildi: gönderen bağlantıyı geri çekti, örneğin daha yenisi olduğu için.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Yeni bir bağlantı yine e-postayla, yeni bir parola ifadesi ise telefonla gelir."
     },
     "nplurals=1; plural=0;"
 )

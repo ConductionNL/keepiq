@@ -50,12 +50,45 @@
 			class="keepiq-link-share-access__not-found"
 			data-testid="link-share-load-error">
 			<LinkUnavailableIcon />
-			<h2>{{ t('keepiq', 'Link not found or expired') }}</h2>
+			<h2>{{ t('keepiq', 'This link no longer works') }}</h2>
 			<p>
 				{{
 					t(
 						'keepiq',
 						'This share is not available. It may have expired or been used up.',
+					)
+				}}
+			</p>
+			<!-- The board's three reasons (CnKqLinkExpired), all of them, never
+			     which one: the server answers one generic 404 on purpose. -->
+			<ul
+				class="keepiq-link-share-access__reasons"
+				data-testid="link-share-gone-reasons">
+				<li>
+					{{
+						t(
+							'keepiq',
+							'Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.',
+						)
+					}}
+				</li>
+				<li>
+					{{ t('keepiq', 'Expired: the link was only valid for a limited time.') }}
+				</li>
+				<li>
+					{{
+						t(
+							'keepiq',
+							'Withdrawn: the sender has taken the link back, for example because there is a newer one.',
+						)
+					}}
+				</li>
+			</ul>
+			<p data-testid="link-share-gone-next">
+				{{
+					t(
+						'keepiq',
+						'A new link comes by mail again, with a new passphrase by phone.',
 					)
 				}}
 			</p>
@@ -672,6 +705,17 @@ export default {
 .keepiq-link-share-access__not-found p {
 	margin: 0;
 	color: var(--color-text-maxcontrast, #666);
+}
+
+.keepiq-link-share-access__reasons {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 16px 0;
+	padding: 16px 0 0 20px;
+	border-top: 1px solid var(--color-border, #b6c2dd);
+	text-align: start;
+	line-height: 1.5;
 }
 
 .keepiq-link-share-access__usage-note {

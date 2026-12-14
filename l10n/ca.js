@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Per a {name}, entorn {environment}",
         "For {name}": "Per a {name}",
         "Environment {environment}": "Entorn {environment}",
-        "The link works until {date}": "L'enllaç funciona fins al {date}"
+        "The link works until {date}": "L'enllaç funciona fins al {date}",
+        "This link no longer works": "Aquest enllaç ja no funciona",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Ja mostrat: vostè o un company ja l'ha vist. No ha estat vostè? Truqui ara al remitent.",
+        "Expired: the link was only valid for a limited time.": "Caducat: l'enllaç només era vàlid durant un temps limitat.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Retirat: el remitent ha retirat l'enllaç, per exemple perquè n'hi ha un de més recent.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Un enllaç nou torna a arribar per correu, amb una nova frase de pas per telèfon."
     },
     "nplurals=2; plural=(n != 1);"
 )

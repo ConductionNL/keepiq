@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Til {name}, miljø {environment}",
         "For {name}": "Til {name}",
         "Environment {environment}": "Miljø {environment}",
-        "The link works until {date}": "Linket virker indtil {date}"
+        "The link works until {date}": "Linket virker indtil {date}",
+        "This link no longer works": "Dette link virker ikke længere",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Allerede vist: du eller en kollega har allerede set det. Var det ikke dig? Ring til afsenderen nu.",
+        "Expired: the link was only valid for a limited time.": "Udløbet: linket var kun gyldigt i en begrænset tid.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Trukket tilbage: afsenderen har trukket linket tilbage, for eksempel fordi der er et nyere.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Et nyt link kommer igen med e-mail, med en ny adgangssætning over telefonen."
     },
     "nplurals=2; plural=(n != 1);"
 )

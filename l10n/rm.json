@@ -2263,7 +2263,12 @@
         "For {name}, environment {environment}": "Per {name}, ambient {environment}",
         "For {name}": "Per {name}",
         "Environment {environment}": "Ambient {environment}",
-        "The link works until {date}": "La colliaziun funcziuna fin {date}"
+        "The link works until {date}": "La colliaziun funcziuna fin {date}",
+        "This link no longer works": "Questa colliaziun na funcziuna betg pli",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Gia mussà: Vus u in collega l'avais gia guardà. Na eras Vus? Telefonai ussa al speditur.",
+        "Expired: the link was only valid for a limited time.": "Scadì: la colliaziun era valaivla mo per in temp limità.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Revocà: il speditur ha retratg la colliaziun, per exempel perquai ch'i dat ina pli nova.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Ina nova colliaziun arriva puspè per e-mail, cun ina nova frasa-clav per telefon."
     },
     "plurals": null
 }

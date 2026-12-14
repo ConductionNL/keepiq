@@ -2407,7 +2407,12 @@
         "For {name}, environment {environment}": "Fir {name}, Ëmfeld {environment}",
         "For {name}": "Fir {name}",
         "Environment {environment}": "Ëmfeld {environment}",
-        "The link works until {date}": "De Link funktionéiert bis {date}"
+        "The link works until {date}": "De Link funktionéiert bis {date}",
+        "This link no longer works": "Dëse Link funktionéiert net méi",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Scho gewisen: Dir oder e Kolleg hutt en scho gekuckt. Waart Dir dat net? Rufft elo den Ofsender un.",
+        "Expired: the link was only valid for a limited time.": "Ofgelaf: de Link war nëmmen eng begrenzten Zäit gëlteg.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Zréckgezunn: den Ofsender huet de Link zréckgezunn, zum Beispill well et e méi neien gëtt.",
+        "A new link comes by mail again, with a new passphrase by phone.": "En neie Link kënnt erëm per E-Mail, mat enger neier Passphrase iwwer Telefon."
     },
     "plurals": null
 }

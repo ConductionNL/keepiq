@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Kam: {name}, aplinka {environment}",
         "For {name}": "Kam: {name}",
         "Environment {environment}": "Aplinka {environment}",
-        "The link works until {date}": "Nuoroda veikia iki {date}"
+        "The link works until {date}": "Nuoroda veikia iki {date}",
+        "This link no longer works": "Ši nuoroda nebeveikia",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jau parodyta: jūs arba kolega ją jau peržiūrėjote. Tai buvote ne jūs? Nedelsdami paskambinkite siuntėjui.",
+        "Expired: the link was only valid for a limited time.": "Nebegalioja: nuoroda galiojo tik ribotą laiką.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Atšaukta: siuntėjas atšaukė nuorodą, pavyzdžiui, nes yra naujesnė.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Nauja nuoroda vėl ateis el. paštu, o nauja slaptafrazė – telefonu."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

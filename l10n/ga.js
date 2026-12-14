@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Do {name}, timpeallacht {environment}",
         "For {name}": "Do {name}",
         "Environment {environment}": "Timpeallacht {environment}",
-        "The link works until {date}": "Oibríonn an nasc go dtí {date}"
+        "The link works until {date}": "Oibríonn an nasc go dtí {date}",
+        "This link no longer works": "Ní oibríonn an nasc seo a thuilleadh",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Taispeánta cheana: d'fhéach tú féin nó comhghleacaí air cheana. Nach tusa a bhí ann? Cuir glaoch ar an seoltóir anois.",
+        "Expired: the link was only valid for a limited time.": "Imithe in éag: ní raibh an nasc bailí ach ar feadh tréimhse theoranta.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Tarraingthe siar: tharraing an seoltóir an nasc siar, mar shampla toisc go bhfuil ceann níos nuaí ann.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Tagann nasc nua arís trí ríomhphost, le frása faire nua ar an bhfón."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

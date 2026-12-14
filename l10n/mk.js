@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "За: {name}, околина {environment}",
         "For {name}": "За: {name}",
         "Environment {environment}": "Околина {environment}",
-        "The link works until {date}": "Врската работи до {date}"
+        "The link works until {date}": "Врската работи до {date}",
+        "This link no longer works": "Оваа врска повеќе не работи",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Веќе прикажано: вие или колега веќе ја погледнавте. Не бевте вие? Веднаш јавете се на испраќачот.",
+        "Expired: the link was only valid for a limited time.": "Истечено: врската важеше само ограничено време.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Повлечено: испраќачот ја повлече врската, на пример затоа што има понова.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Нова врска повторно доаѓа по е-пошта, со нова лозинка по телефон."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

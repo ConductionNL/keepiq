@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Pentru {name}, mediul {environment}",
         "For {name}": "Pentru {name}",
         "Environment {environment}": "Mediul {environment}",
-        "The link works until {date}": "Linkul funcționează până la {date}"
+        "The link works until {date}": "Linkul funcționează până la {date}",
+        "This link no longer works": "Acest link nu mai funcționează",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Deja afișat: dumneavoastră sau un coleg l-ați vizualizat deja. Nu ați fost dumneavoastră? Sunați acum expeditorul.",
+        "Expired: the link was only valid for a limited time.": "Expirat: linkul a fost valabil doar o perioadă limitată.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Retras: expeditorul a retras linkul, de exemplu pentru că există unul mai nou.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Un link nou vine din nou prin e-mail, cu o nouă frază de acces prin telefon."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

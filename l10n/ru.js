@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Для: {name}, среда {environment}",
         "For {name}": "Для: {name}",
         "Environment {environment}": "Среда {environment}",
-        "The link works until {date}": "Ссылка действует до {date}"
+        "The link works until {date}": "Ссылка действует до {date}",
+        "This link no longer works": "Эта ссылка больше не работает",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Уже показано: вы или коллега уже просмотрели её. Это были не вы? Немедленно позвоните отправителю.",
+        "Expired: the link was only valid for a limited time.": "Срок истёк: ссылка действовала только ограниченное время.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Отозвано: отправитель отозвал ссылку, например потому что есть более новая.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Новая ссылка снова придёт по электронной почте, а новая парольная фраза — по телефону."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

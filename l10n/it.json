@@ -2407,7 +2407,12 @@
         "For {name}, environment {environment}": "Per {name}, ambiente {environment}",
         "For {name}": "Per {name}",
         "Environment {environment}": "Ambiente {environment}",
-        "The link works until {date}": "Il link funziona fino al {date}"
+        "The link works until {date}": "Il link funziona fino al {date}",
+        "This link no longer works": "Questo link non funziona più",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Già mostrato: lei o un collega lo avete già visualizzato. Non è stato lei? Chiami subito il mittente.",
+        "Expired: the link was only valid for a limited time.": "Scaduto: il link era valido solo per un tempo limitato.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Revocato: il mittente ha ritirato il link, ad esempio perché ce n'è uno più recente.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Un nuovo link arriva di nuovo via e-mail, con una nuova passphrase per telefono."
     },
     "plurals": null
 }

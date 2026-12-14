@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Kam: {name}, vide {environment}",
         "For {name}": "Kam: {name}",
         "Environment {environment}": "Vide {environment}",
-        "The link works until {date}": "Saite darbojas līdz {date}"
+        "The link works until {date}": "Saite darbojas līdz {date}",
+        "This link no longer works": "Šī saite vairs nedarbojas",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jau parādīts: jūs vai kolēģis to jau esat apskatījis. Tas nebijāt jūs? Tūlīt piezvaniet sūtītājam.",
+        "Expired: the link was only valid for a limited time.": "Beidzies derīgums: saite bija derīga tikai ierobežotu laiku.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Atsaukta: sūtītājs ir atsaucis saiti, piemēram, tāpēc, ka ir jaunāka.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Jauna saite atkal pienāks pa e-pastu, ar jaunu paroles frāzi pa tālruni."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -2273,7 +2273,12 @@ OC.L10N.register(
         "For {name}, environment {environment}": "Vastaanottaja {name}, ympäristö {environment}",
         "For {name}": "Vastaanottaja {name}",
         "Environment {environment}": "Ympäristö {environment}",
-        "The link works until {date}": "Linkki toimii {date} asti"
+        "The link works until {date}": "Linkki toimii {date} asti",
+        "This link no longer works": "Tämä linkki ei enää toimi",
+        "Already shown: you or a colleague has already viewed it. Was that not you? Call the sender now.": "Jo näytetty: sinä tai kollegasi olette jo katsoneet sen. Etkö se ollut sinä? Soita lähettäjälle nyt.",
+        "Expired: the link was only valid for a limited time.": "Vanhentunut: linkki oli voimassa vain rajoitetun ajan.",
+        "Withdrawn: the sender has taken the link back, for example because there is a newer one.": "Peruttu: lähettäjä on perunut linkin, esimerkiksi koska on olemassa uudempi.",
+        "A new link comes by mail again, with a new passphrase by phone.": "Uusi linkki tulee taas sähköpostilla, ja uusi salalause puhelimitse."
     },
     "nplurals=2; plural=(n != 1);"
 )
