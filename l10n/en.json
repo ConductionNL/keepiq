@@ -2381,7 +2381,10 @@
         "Rotation request handed over": "Rotation request handed over",
         "Rotation request declined": "Rotation request declined",
         "Rotation request closed": "Rotation request closed",
-        "Handover release gate changed": "Handover release gate changed"
+        "Handover release gate changed": "Handover release gate changed",
+        "Secret flagged for rotation": "Secret flagged for rotation",
+        "Rotation flag dismissed": "Rotation flag dismissed",
+        "Client (portal)": "Client (portal)"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

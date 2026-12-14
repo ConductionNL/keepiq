@@ -6014,11 +6014,6 @@
             ],
             [
                 "t",
-                "a secret",
-                []
-            ],
-            [
-                "t",
                 "Share request result",
                 []
             ],
@@ -6030,19 +6025,28 @@
                 "t",
                 "Your share request for \"%s\" was denied.",
                 [
-                    "[a secret][]"
+                    "Mail"
                 ]
             ],
             [
                 "t",
                 "Your share request for \"%s\" was approved.",
                 [
-                    "[a secret][]"
+                    "Mail"
                 ]
             ],
             [
                 "setParsedMessage",
-                "[Your share request for \"%s\" was approved.][\"[a secret][]\"]"
+                "[Your share request for \"%s\" was approved.][\"Mail\"]"
+            ],
+            [
+                "linkToRoute",
+                "keepiq.dashboard.page",
+                []
+            ],
+            [
+                "setLink",
+                "https://cloud.test/route/keepiq.dashboard.page/secrets/secret-2"
             ]
         ],
         "outcome": "prepared"

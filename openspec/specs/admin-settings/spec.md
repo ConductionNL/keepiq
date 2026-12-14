@@ -40,13 +40,11 @@ The admin settings page MUST start with a `CnVersionInfoCard` showing the app na
 The admin MUST be able to configure the minimum master password strength requirements.
 
 #### Scenario: Admin raises minimum length
-@e2e exclude The settings form is rendered in the admin page, but verifying rejection of a user's password requires running the lock-screen setup flow with a too-short password — cross-page flow that crosses into the encryption-suites spec; covered by PHPUnit SettingsControllerTest.
 - GIVEN an admin sets `min_password_length` to 16
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords shorter than 16 characters
 
 #### Scenario: Admin raises minimum score
-@e2e exclude Same cross-page dependency as admin-raises-minimum-length — password rejection is validated server-side; covered by PHPUnit SettingsControllerTest.
 - GIVEN an admin sets `min_password_score` to 4
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords with zxcvbn score below 4
