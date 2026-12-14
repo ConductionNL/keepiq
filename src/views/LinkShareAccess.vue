@@ -966,4 +966,33 @@ export default {
 	flex-shrink: 0;
 	align-items: center;
 }
+
+/* Phone layout (boards CnKqLinkOpenPhone, CnKqLinkRevealPhone; the boards
+   switch at 720px): the card fills the screen, smaller step hexagons, and a
+   field row puts its label above the value and actions. */
+@media (max-width: 720px) {
+	.keepiq-link-share-access {
+		max-width: none;
+		min-height: 100%;
+		padding: 20px 16px;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.keepiq-link-share-access__step {
+		gap: 6px;
+		font-size: 13px;
+	}
+
+	.keepiq-link-share-access__step-hex {
+		width: 24px;
+		height: 28px;
+		font-size: 11px;
+	}
+
+	.keepiq-link-share-access__done-times div {
+		flex-direction: column;
+		gap: 0;
+	}
+}
 </style>
