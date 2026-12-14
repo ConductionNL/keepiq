@@ -472,7 +472,6 @@ The encrypted backup and the GDPR package MUST carry both fields when they are s
 Cloning a login MUST NOT copy its `totp` seed or its `passkeys` into the new secret. The create dialog opened by Clone MUST start with an empty authenticator key and MUST say that passkeys and the one-time code are not copied. A user who wants the same code on the copy enters the key on it themselves. Print never shows the seed or a passkey private key (D4 of `vault-item-clone-preview-and-print`).
 
 #### Scenario: A login with a seed and passkeys is cloned
-@e2e exclude Covered at the component level by tests/dialogs/SecretCreateDialog.clone.spec.js ("a clone of a login with a seed and passkeys saves neither"); the clone flow itself is driven in the clone e2e of vault-item-clone-preview-and-print.
 - **GIVEN** a login that holds a seed and one passkey
 - **WHEN** the user clones it and saves the copy
 - **THEN** the create request carries no `totp` and no `passkeys`

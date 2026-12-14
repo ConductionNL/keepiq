@@ -79,12 +79,10 @@ For known formats (Bitwarden, KeePass XML, Nextcloud Passwords) the mapping is f
 The system MUST map source hierarchies (CSV folder column, Bitwarden folders/collections, KeePass groups, Passwords folders) onto Keepiq folders. For each source root folder, the user MUST be able to choose an existing Keepiq folder as the target or have it created (default), and MUST be able to place the entire import under a single new folder. Nested hierarchy MUST be preserved beneath the chosen target. Folders MUST be created idempotently at commit time, and folders whose rows were all rejected or skipped MUST NOT be created.
 
 #### Scenario: Bitwarden collections become folders
-@e2e exclude Nested-folder idempotent ensuring covered by the ImportService PHPUnit (Work reused, Work/CI created once); the e2e CSV path drives single-folder creation.
 - **WHEN** a user imports a Bitwarden export with collections "Work" and "Work/CI"
 - **THEN** committed secrets MUST be placed in Keepiq folders "Work" and "Work/CI" with the same nesting
 
 #### Scenario: Import under a single new folder
-@e2e exclude "Import under one folder" toggle is a client-side folder-path rewrite; folder-ensuring is covered by the ImportService PHPUnit.
 - **WHEN** the user enables "import under one folder"
 - **THEN** all imported folders and secrets MUST be created beneath a single new folder
 
@@ -119,7 +117,6 @@ The system MUST provide an authenticated batch endpoint that accepts arrays of a
 - **NOTE** this is the server side only: the web import does not send these fields yet and still splits a seed off into a `totp`-typed secret, which keepiq#1327 changes
 
 #### Scenario: Large vault import shows progress
-@e2e exclude Chunking at 50 + progress counters covered by the import-store vitest (120 rows produce three chunks of 50/50/20, committedChunks tracked); a 2,000-row Playwright import is impractical.
 - **WHEN** a user commits an import of 2,000 accepted rows
 - **THEN** the rows MUST be submitted in multiple chunks
 - **AND** the wizard MUST show progress as chunks complete

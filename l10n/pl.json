@@ -2425,7 +2425,10 @@
         "Rotation request handed over": "Przekazano prośbę o rotację",
         "Rotation request declined": "Odrzucono prośbę o rotację",
         "Rotation request closed": "Zamknięto prośbę o rotację",
-        "Handover release gate changed": "Zmieniono bramkę wydania przekazań"
+        "Handover release gate changed": "Zmieniono bramkę wydania przekazań",
+        "Secret flagged for rotation": "Sekret oznaczony do zmiany",
+        "Rotation flag dismissed": "Oznaczenie do zmiany odrzucone",
+        "Client (portal)": "Klient (portal)"
     },
     "plurals": null
 }

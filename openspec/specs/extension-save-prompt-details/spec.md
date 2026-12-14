@@ -15,7 +15,6 @@ A submitted login MUST be offered as an update only when exactly one saved login
 - **THEN** the one is offered for update, and with two nothing is offered
 
 #### Scenario: Update or gone
-@e2e exclude Browser-extension worker. Covered by tests/extension/savePromptDetails.spec.js ("updates the password only, after reading the login again") and ("saves a new login, with its type, when the one to update is gone").
 - **GIVEN** an update offer
 - **WHEN** the user takes it, and the login still exists or was deleted meanwhile
 - **THEN** only the password and suite change, or a new login is saved
@@ -24,7 +23,6 @@ A submitted login MUST be offered as an update only when exactly one saved login
 A login form often redirects after submit. The next page of the same site (same registrable domain) in that tab MUST show the waiting offer again, in the top frame only. A page on another site MUST drop it.
 
 #### Scenario: Redirect
-@e2e exclude Browser-extension worker and content script. Covered by tests/extension/savePromptDetails.spec.js ("offers again on the next page of the same site"), ("drops the offer when the tab moves to another site, and gives frames none") and ("shows the bar again when the next page loads").
 - **GIVEN** a login submitted on login.new.example
 - **WHEN** the tab lands on app.new.example, or on another site
 - **THEN** the bar shows the offer again, or the offer is gone
@@ -33,7 +31,6 @@ A login form often redirects after submit. The next page of the same site (same 
 A new login MUST be saved with the login type. After a save or update the extension MUST sync, so the vault shows it at once, and the bar in the page MUST say "Login saved to Keepiq.", "Password updated in Keepiq." or why it could not save.
 
 #### Scenario: Saved
-@e2e exclude Browser-extension worker and in-page bar. Covered by tests/extension/savePromptDetails.spec.js ("says saved, updated, or why not") and ("saves a new login, with its type, when the one to update is gone").
 - **GIVEN** a save from the bar
 - **WHEN** it completes or fails
 - **THEN** the bar says which, and the vault syncs
