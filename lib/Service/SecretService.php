@@ -1785,12 +1785,25 @@ class SecretService implements SecretServiceInterface {
 	 * @param string $term The search term
 	 * @param int $page The 1-based page number
 	 * @param int $limit The page size
+	 * @param string|null $folderId Only this folder (null = any)
+	 * @param string|null $typeId Only this secret type (null = any)
+	 * @param bool|null $favourite Only the user's starred secrets when true
+	 * @param string|null $tag Only secrets the user tagged with this tag
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function search(string $userId, string $term, int $page, int $limit): array {
+	public function search(
+		string $userId,
+		string $term,
+		int $page,
+		int $limit,
+		?string $folderId = null,
+		?string $typeId = null,
+		?bool $favourite = null,
+		?string $tag = null,
+	): array {
 		$limit = $this->clampLimit(limit: $limit);
 		$page = max(1, $page);
 		$term = trim($term);
@@ -1799,9 +1812,22 @@ class SecretService implements SecretServiceInterface {
 			return ['items' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
 		}
 
+		$tag = mb_strtolower(trim((string)$tag));
+		$filtered = ($folderId !== null || $typeId !== null || $favourite === true || $tag !== '');
+
 		// Pass the requested window so the paged scan can stop early once it
-		// is filled with margin (bound-fuzzy-secret-search §1.2/§1.4).
-		$matched = $this->fuzzyMatch(userId: $userId, term: $term, targetCount: ($page * $limit));
+		// is filled with margin (bound-fuzzy-secret-search §1.2/§1.4). With a
+		// list filter the window says nothing about how many survive it, so
+		// the scan then runs to its ceiling.
+		$targetCount = ($page * $limit);
+		if ($filtered === true) {
+			$targetCount = 0;
+		}
+
+		$matched = $this->fuzzyMatch(userId: $userId, term: $term, targetCount: $targetCount);
+		if ($filtered === true) {
+			$matched = $this->keepListFilters(secrets: $matched, userId: $userId, folderId: $folderId, typeId: $typeId, favourite: $favourite, tag: $tag);
+		}
 
 		$total = count($matched);
 		$offset = (($page - 1) * $limit);
@@ -1814,6 +1840,61 @@ class SecretService implements SecretServiceInterface {
 			'limit' => $limit,
 		];
 	}//end search()
+
+	/**
+	 * Narrow search hits to the list filters the vault list shows as active
+	 * (folder, type, the holder's star and tag). The allowed rows come from
+	 * the same SQL list() runs, so the filters mean the same in both: the
+	 * Passkey type also keeps logins that carry a passkey, a tag is the
+	 * holder's own.
+	 *
+	 * @param Secret[]    $secrets   The search hits
+	 * @param string      $userId    The holder
+	 * @param string|null $folderId  Only this folder (null = any)
+	 * @param string|null $typeId    Only this secret type (null = any)
+	 * @param bool|null   $favourite Only starred rows when true
+	 * @param string      $tag       Only rows carrying this tag ('' = any)
+	 *
+	 * @return Secret[]
+	 *
+	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
+	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
+	 */
+	private function keepListFilters(
+		array $secrets,
+		string $userId,
+		?string $folderId,
+		?string $typeId,
+		?bool $favourite,
+		string $tag,
+	): array {
+		if ($secrets === []) {
+			return [];
+		}
+
+		$tagFilter = null;
+		if ($tag !== '') {
+			$tagFilter = $tag;
+		}
+
+		$live  = SecretMapper::STATE_LIVE;
+		$total = $this->mapper->countByOwner('user', $userId, $folderId, $typeId, $live, $favourite, $tagFilter);
+		if ($total === 0) {
+			return [];
+		}
+
+		$allowed = [];
+		foreach ($this->mapper->findByOwner('user', $userId, $folderId, null, 'asc', $total, 0, $typeId, $live, $favourite, $tagFilter) as $row) {
+			$allowed[(string)$row->getId()] = true;
+		}
+
+		return array_values(
+			array_filter(
+				$secrets,
+				static fn (Secret $secret): bool => isset($allowed[(string)$secret->getId()])
+			)
+		);
+	}//end keepListFilters()
 
 	/**
 	 * Resolve the matching secrets for a fuzzy search term: a bounded SQL

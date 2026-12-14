@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Zahteva za rotacijo predana",
         "Rotation request declined": "Zahteva za rotacijo zavrnjena",
         "Rotation request closed": "Zahteva za rotacijo zaprta",
-        "Handover release gate changed": "Vrata izdaje predaj spremenjena"
+        "Handover release gate changed": "Vrata izdaje predaj spremenjena",
+        "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
+        "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
+        "Client (portal)": "Stranka (portal)"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

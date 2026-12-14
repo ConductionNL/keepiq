@@ -2469,7 +2469,10 @@
         "Rotation request handed over": "Zahteva za rotacijo predana",
         "Rotation request declined": "Zahteva za rotacijo zavrnjena",
         "Rotation request closed": "Zahteva za rotacijo zaprta",
-        "Handover release gate changed": "Vrata izdaje predaj spremenjena"
+        "Handover release gate changed": "Vrata izdaje predaj spremenjena",
+        "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
+        "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
+        "Client (portal)": "Stranka (portal)"
     },
     "plurals": null
 }
