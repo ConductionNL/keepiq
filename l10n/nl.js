@@ -2255,7 +2255,10 @@ OC.L10N.register(
         "Rotation request handed over": "Rotatieverzoek overgedragen",
         "Rotation request declined": "Rotatieverzoek afgewezen",
         "Rotation request closed": "Rotatieverzoek gesloten",
-        "Handover release gate changed": "Vrijgavedrempel voor overdrachten gewijzigd"
+        "Handover release gate changed": "Vrijgavedrempel voor overdrachten gewijzigd",
+        "Secret flagged for rotation": "Geheim gemarkeerd voor rotatie",
+        "Rotation flag dismissed": "Rotatiemarkering genegeerd",
+        "Client (portal)": "Klant (portaal)"
     },
     "nplurals=2; plural=(n != 1);"
 )
