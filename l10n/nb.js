@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Rotasjonsforespørsel overlevert",
         "Rotation request declined": "Rotasjonsforespørsel avslått",
         "Rotation request closed": "Rotasjonsforespørsel lukket",
-        "Handover release gate changed": "Utgivelsessperre for overleveringer endret"
+        "Handover release gate changed": "Utgivelsessperre for overleveringer endret",
+        "Secret flagged for rotation": "Hemmelighet merket for utskifting",
+        "Rotation flag dismissed": "Merking for utskifting avvist",
+        "Client (portal)": "Klient (portal)"
     },
     "nplurals=2; plural=(n != 1);"
 )
