@@ -185,6 +185,10 @@
    "label": "[keepiq] Recipient at another organisation restored their copy"
   },
   {
+   "id": "secret.rotation_dismissed",
+   "label": "[keepiq] Rotation flag dismissed"
+  },
+  {
    "id": "rotation_request.closed",
    "label": "[keepiq] Rotation request closed"
   },
@@ -223,6 +227,10 @@
   {
    "id": "secret.purged",
    "label": "[keepiq] Secret deleted for good"
+  },
+  {
+   "id": "secret.rotation_flagged",
+   "label": "[keepiq] Secret flagged for rotation"
   },
   {
    "id": "federated_share.accepted",
@@ -366,6 +374,8 @@
   "secret.purged": "[keepiq] Secret deleted for good",
   "secret.read": "[keepiq] Secret read",
   "secret.restored": "[keepiq] Secret restored from the trash",
+  "secret.rotation_dismissed": "[keepiq] Rotation flag dismissed",
+  "secret.rotation_flagged": "[keepiq] Secret flagged for rotation",
   "secret.trashed": "[keepiq] Secret moved to the trash",
   "secret.unarchived": "[keepiq] Secret unarchived",
   "secret.updated": "[keepiq] Secret updated",
@@ -394,6 +404,7 @@
  "actors": [
   "[keepiq] Anonymous visitor",
   "[keepiq] System",
+  "[keepiq] Client (portal)",
   "[keepiq] Deleted account",
   "[keepiq] Deleted account",
   "alice",
