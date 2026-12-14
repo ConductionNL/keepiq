@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Το αίτημα εναλλαγής παραδόθηκε",
         "Rotation request declined": "Το αίτημα εναλλαγής απορρίφθηκε",
         "Rotation request closed": "Το αίτημα εναλλαγής έκλεισε",
-        "Handover release gate changed": "Η πύλη έκδοσης παραδόσεων άλλαξε"
+        "Handover release gate changed": "Η πύλη έκδοσης παραδόσεων άλλαξε",
+        "Secret flagged for rotation": "Το μυστικό σημάνθηκε για αντικατάσταση",
+        "Rotation flag dismissed": "Η σήμανση αντικατάστασης απορρίφθηκε",
+        "Client (portal)": "Πελάτης (πύλη)"
     },
     "nplurals=2; plural=(n != 1);"
 )
