@@ -153,6 +153,31 @@ class LinkShareAuditTrail {
 	}//end recordConfirmed()
 
 	/**
+	 * Record a sender's action on a link share: resent, reminded or the
+	 * passphrase read out by phone. No passphrase is ever part of it.
+	 *
+	 * @param string              $userId      The sender, or the app for an automatic reminder
+	 * @param string              $eventType   One of the LINK_SHARE_RESENT/REMINDED/PASSPHRASE_READ_OUT types
+	 * @param string              $linkShareId The link share
+	 * @param array<string, bool> $metadata    Whether the mail went out, whether it was automatic
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 */
+	public function recordSenderAction(string $userId, string $eventType, string $linkShareId, array $metadata = []): void {
+		$this->dispatch(
+			event: $this->auditEvents->forUser(
+				actorId: $userId,
+				eventType: $eventType,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+				metadata: $metadata,
+			)
+		);
+	}//end recordSenderAction()
+
+	/**
 	 * Record a failed password attempt against a link share.
 	 *
 	 * @param string $linkShareId The link-share ID

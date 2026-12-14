@@ -22,6 +22,7 @@ use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\AuditEntryMapper;
 use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
+use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
@@ -122,7 +123,19 @@ class LinkShareStatusReader {
 		];
 
 		// Newest first, so the last write per step is its earliest moment.
+		$log = [];
 		foreach ($this->auditTrail->findByObject(objectType: 'link_share', objectId: $id, limit: 100) as $entry) {
+			// The share's log panel: what happened, who, when; never metadata.
+			$actor = null;
+			if ((string)$entry->getActorType() === AuditEvent::ACTOR_USER) {
+				$actor = $entry->getActorId();
+			}
+
+			$log[] = [
+				'type'  => (string)$entry->getEventType(),
+				'actor' => $actor,
+				'at'    => $this->iso(date: $entry->getOccurredAt()),
+			];
 			$step = ($firstOf[(string)$entry->getEventType()] ?? null);
 			if ($step !== null) {
 				$steps[$step] = $this->iso(date: $entry->getOccurredAt());
@@ -145,6 +158,7 @@ class LinkShareStatusReader {
 			'expiresAt'          => $this->iso(date: $expiresAt),
 			'steps'              => $steps,
 			'state'              => $this->state(row: $row, steps: $steps, expiresAt: $expiresAt),
+			'log'                => $log,
 		];
 	}//end status()
 

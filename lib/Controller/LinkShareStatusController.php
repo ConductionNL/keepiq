@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Service\LinkShareSenderActions;
 use OCA\Keepiq\Service\LinkShareStatusReader;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -32,7 +33,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
- * Reads the status chain of an item's link shares.
+ * Reads the status chain of an item's link shares and runs the sender's actions on one.
  */
 class LinkShareStatusController extends OCSController {
 	/**
@@ -41,6 +42,7 @@ class LinkShareStatusController extends OCSController {
 	 * @param IRequest              $request     The request object
 	 * @param LinkShareStatusReader $reader      Derives each share's status
 	 * @param IUserSession          $userSession The user session
+	 * @param LinkShareSenderActions $actions    Resend, remind, passphrase read out
 	 *
 	 * @return void
 	 */
@@ -48,6 +50,7 @@ class LinkShareStatusController extends OCSController {
 		IRequest $request,
 		private LinkShareStatusReader $reader,
 		private IUserSession $userSession,
+		private LinkShareSenderActions $actions,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -82,4 +85,86 @@ class LinkShareStatusController extends OCSController {
 
 		return new JSONResponse(data: $shares);
 	}//end index()
+
+	/**
+	 * Send a live share's mail again.
+	 *
+	 * @param string $id The link share
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @return JSONResponse `{ mailSent }`
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 *
+	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
+	 * ShareAuthorizationService::assertMayReshare() on the share's item.
+	 */
+	#[NoAdminRequired]
+	public function resend(string $id): JSONResponse {
+		return $this->run(action: fn (string $uid): array => ['mailSent' => $this->actions->resend(linkShareId: $id, userId: $uid)]);
+	}//end resend()
+
+	/**
+	 * Remind the recipient of a live share.
+	 *
+	 * @param string $id The link share
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @return JSONResponse `{ mailSent }`
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 *
+	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
+	 * ShareAuthorizationService::assertMayReshare() on the share's item.
+	 */
+	#[NoAdminRequired]
+	public function remind(string $id): JSONResponse {
+		return $this->run(action: fn (string $uid): array => ['mailSent' => $this->actions->remind(linkShareId: $id, userId: $uid)]);
+	}//end remind()
+
+	/**
+	 * Record that the passphrase was read out by phone.
+	 *
+	 * @param string $id The link share
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @return JSONResponse `{ recorded: true }`
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 *
+	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
+	 * ShareAuthorizationService::assertMayReshare() on the share's item.
+	 */
+	#[NoAdminRequired]
+	public function passphraseReadOut(string $id): JSONResponse {
+		return $this->run(
+			action: function (string $uid) use ($id): array {
+				$this->actions->recordPassphraseReadOut(linkShareId: $id, userId: $uid);
+				return ['recorded' => true];
+			}
+		);
+	}//end passphraseReadOut()
+
+	/**
+	 * Run a sender action for the session user; a share they may not act on is not found.
+	 *
+	 * @param callable(string): array<string, mixed> $action The action, given the user id
+	 *
+	 * @return JSONResponse
+	 */
+	private function run(callable $action): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		try {
+			return new JSONResponse(data: $action($user->getUID()));
+		} catch (DoesNotExistException) {
+			return new JSONResponse(data: ['message' => 'Link share not found'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+	}//end run()
 }//end class

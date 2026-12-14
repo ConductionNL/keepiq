@@ -86,6 +86,10 @@ final class AuditMetadataPolicy {
 		AuditEventTypes::LINK_SHARE_AUTO_DELETED => ['reason'],
 		AuditEventTypes::LINK_SHARE_OPENED => [],
 		AuditEventTypes::LINK_SHARE_CONFIRMED => [],
+		AuditEventTypes::LINK_SHARE_RESENT => ['mailSent'],
+		AuditEventTypes::LINK_SHARE_REMINDED => ['mailSent', 'automatic'],
+		// Never the passphrase: the entry says only that it was read out, by whom and when.
+		AuditEventTypes::LINK_SHARE_PASSPHRASE_READ_OUT => [],
 		AuditEventTypes::REQUEST_CREATED => ['recipientType', 'recipientId'],
 		AuditEventTypes::REQUEST_FULFILLED => [],
 		AuditEventTypes::REQUEST_RE_REQUESTED => [],
