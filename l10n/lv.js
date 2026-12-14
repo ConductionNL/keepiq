@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Rotācijas pieprasījums nodots",
         "Rotation request declined": "Rotācijas pieprasījums noraidīts",
         "Rotation request closed": "Rotācijas pieprasījums slēgts",
-        "Handover release gate changed": "Nodošanas izlaides vārti mainīti"
+        "Handover release gate changed": "Nodošanas izlaides vārti mainīti",
+        "Secret flagged for rotation": "Noslēpums atzīmēts nomaiņai",
+        "Rotation flag dismissed": "Nomaiņas atzīme noraidīta",
+        "Client (portal)": "Klients (portāls)"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )
