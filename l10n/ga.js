@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Tugadh iarratas rothlaithe ar láimh",
         "Rotation request declined": "Diúltaíodh d'iarratas rothlaithe",
         "Rotation request closed": "Dúnadh iarratas rothlaithe",
-        "Handover release gate changed": "Athraíodh geata eisiúna na dtabhairtí ar láimh"
+        "Handover release gate changed": "Athraíodh geata eisiúna na dtabhairtí ar láimh",
+        "Secret flagged for rotation": "Marcáladh rún le haghaidh rothlaithe",
+        "Rotation flag dismissed": "Díbheadh marc rothlaithe",
+        "Client (portal)": "Cliant (tairseach)"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
