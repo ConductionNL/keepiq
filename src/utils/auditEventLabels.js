@@ -310,7 +310,10 @@ function handoverEventLabels() {
 		'handover.created': t('keepiq', 'Handover created'),
 		'handover_item.revealed': t('keepiq', 'Handover item revealed'),
 		'handover_item.reveal_failed': t('keepiq', 'Handover item reveal failed'),
-		'handover_item.reveal_throttled': t('keepiq', 'Handover item reveal throttled'),
+		'handover_item.reveal_throttled': t(
+			'keepiq',
+			'Handover item reveal throttled',
+		),
 		'handover_item.confirmed': t('keepiq', 'Handover item receipt confirmed'),
 		'handover_item.revoked': t('keepiq', 'Handover item revoked'),
 		'handover_item.expired': t('keepiq', 'Handover item expired'),
@@ -319,7 +322,10 @@ function handoverEventLabels() {
 		'handover_item.replaced': t('keepiq', 'Handover item replaced'),
 		'rotation_request.created': t('keepiq', 'Rotation request created'),
 		'rotation_request.added': t('keepiq', 'Secret added to a rotation request'),
-		'rotation_request.step_recorded': t('keepiq', 'Rotation request step recorded'),
+		'rotation_request.step_recorded': t(
+			'keepiq',
+			'Rotation request step recorded',
+		),
 		'rotation_request.handed_over': t('keepiq', 'Rotation request handed over'),
 		'rotation_request.declined': t('keepiq', 'Rotation request declined'),
 		'rotation_request.closed': t('keepiq', 'Rotation request closed'),

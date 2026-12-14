@@ -11,7 +11,11 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { decryptAttachment, decryptItem, openPrivateKey } from '../../../../src/sync/passwork/crypto.js'
+import {
+	decryptAttachment,
+	decryptItem,
+	openPrivateKey,
+} from '../../../../src/sync/passwork/crypto.js'
 import {
 	fingerprintItem,
 	folderPath,
@@ -34,12 +38,18 @@ const CANARY = '6c0000000000000000000004'
  * @return {Promise<object>} The mapped item.
  */
 async function mapped(id) {
-	const privateKey = await openPrivateKey(synthetic('users-keys.json').keys.privateEncrypted, expected.masterKey)
+	const privateKey = await openPrivateKey(
+		synthetic('users-keys.json').keys.privateEncrypted,
+		expected.masterKey,
+	)
 	const item = synthetic(`items/${id}.json`)
 	const decrypted = await decryptItem(item, privateKey)
 	const attachments = []
 	for (const ref of item.attachments) {
-		const opened = await decryptAttachment(synthetic(`attachments/${id}/${ref.id}.json`), decrypted.itemKey)
+		const opened = await decryptAttachment(
+			synthetic(`attachments/${id}/${ref.id}.json`),
+			decrypted.itemKey,
+		)
 		attachments.push({ id: ref.id, ...opened })
 	}
 	return mapItem(item, decrypted, { folders, attachments })
@@ -89,10 +99,13 @@ describe('D6 field mapping', () => {
 	it('description maps to the additional field Notes', async () => {
 		const { secret } = await mapped(SMTP_RELAY)
 		expect(secret.additionalFields[NOTES_FIELD]).toBe('Primary outbound relay.')
-		expect(mapItem(plainItem(), { password: '', customs: [] }).secret.additionalFields).toEqual({})
+		expect(
+			mapItem(plainItem(), { password: '', customs: [] }).secret
+				.additionalFields,
+		).toEqual({})
 	})
 
-	it('a totp custom maps to the secret\'s own totp field', async () => {
+	it("a totp custom maps to the secret's own totp field", async () => {
 		const { secret } = await mapped(GITHUB_ADMIN)
 		expect(secret.totp).toBe('JBSWY3DPEHPK3PXP')
 		expect(Object.keys(secret.additionalFields)).not.toContain('One-time code')
@@ -103,7 +116,9 @@ describe('D6 field mapping', () => {
 		const { secret } = await mapped(SMTP_RELAY)
 		expect(secret.additionalFields['API secret']).toBe('sk-test-0123456789')
 		expect(secret.additionalFields.Port).toBe('587')
-		expect(secret.additionalFields['@schema']).toEqual({ 'API secret': { type: 'string', hidden: true } })
+		expect(secret.additionalFields['@schema']).toEqual({
+			'API secret': { type: 'string', hidden: true },
+		})
 	})
 
 	it('a custom whose name clashes with a Keepiq column or another field keeps its value under a free name', () => {
@@ -127,12 +142,18 @@ describe('D6 field mapping', () => {
 			'@schema (2)': 'd',
 			'Second code': 'SEED2',
 		})
-		expect(secret.additionalFields['@schema']).toEqual({ 'Second code': { type: 'string', hidden: true } })
+		expect(secret.additionalFields['@schema']).toEqual({
+			'Second code': { type: 'string', hidden: true },
+		})
 	})
 
 	it('tags map to the additional field Tags', async () => {
-		expect((await mapped(SMTP_RELAY)).secret.additionalFields[TAGS_FIELD]).toBe('mail, infra')
-		expect((await mapped(CANARY)).secret.additionalFields[TAGS_FIELD]).toBeUndefined()
+		expect((await mapped(SMTP_RELAY)).secret.additionalFields[TAGS_FIELD]).toBe(
+			'mail, infra',
+		)
+		expect(
+			(await mapped(CANARY)).secret.additionalFields[TAGS_FIELD],
+		).toBeUndefined()
 	})
 
 	it('attachments map to encrypted attachments under their own names and bytes', async () => {
@@ -141,7 +162,9 @@ describe('D6 field mapping', () => {
 		expect(result.attachments).toHaveLength(1)
 		expect(result.attachments[0].name).toBe('recovery-codes.txt')
 		expect(result.attachments[0].passworkId).toBe(want.id)
-		expect(result.attachments[0].bytes).toEqual(Uint8Array.from(atob(want.base64), (c) => c.charCodeAt(0)))
+		expect(result.attachments[0].bytes).toEqual(
+			Uint8Array.from(atob(want.base64), (c) => c.charCodeAt(0)),
+		)
 	})
 
 	it('the folder path below the vault maps to a folder path below the team folder', async () => {
@@ -149,7 +172,10 @@ describe('D6 field mapping', () => {
 		expect((await mapped(GITHUB_ADMIN)).folderPath).toBe('')
 		expect(folderPath('6b0000000000000000000001', folders)).toBe('Mail')
 		expect(folderPath('unknown', folders)).toBe('')
-		const loop = [{ id: 'a', parentId: 'b', name: 'A' }, { id: 'b', parentId: 'a', name: 'B/C' }]
+		const loop = [
+			{ id: 'a', parentId: 'b', name: 'A' },
+			{ id: 'b', parentId: 'a', name: 'B/C' },
+		]
 		expect(folderPath('a', loop)).toBe('B-C/A')
 	})
 })
@@ -159,18 +185,31 @@ describe('fingerprint (REQ-PWS-007)', () => {
 		const item = synthetic(`items/${SMTP_RELAY}.json`)
 		const first = await fingerprintItem(item)
 		expect(first).toMatch(/^[0-9a-f]{64}$/)
-		expect(await fingerprintItem(synthetic(`items/${SMTP_RELAY}.json`))).toBe(first)
+		expect(await fingerprintItem(synthetic(`items/${SMTP_RELAY}.json`))).toBe(
+			first,
+		)
 
 		const reordered = Object.fromEntries(Object.entries(item).reverse())
 		expect(await fingerprintItem(reordered)).toBe(first)
-		expect(await fingerprintItem({ ...item, isFavorite: true, color: 3 })).toBe(first)
+		expect(await fingerprintItem({ ...item, isFavorite: true, color: 3 })).toBe(
+			first,
+		)
 
-		const fromBatch = synthetic('batch.json').responses.find((response) => response.body.id === SMTP_RELAY).body
+		const fromBatch = synthetic('batch.json').responses.find(
+			(response) => response.body.id === SMTP_RELAY,
+		).body
 		expect(await fingerprintItem(fromBatch)).toBe(first)
 	})
 
 	it.each([
-		['passwordEncrypted', (item) => ({ ...item, passwordEncrypted: synthetic(`items/${CANARY}.json`).passwordEncrypted })],
+		[
+			'passwordEncrypted',
+			(item) => ({
+				...item,
+				passwordEncrypted: synthetic(`items/${CANARY}.json`)
+					.passwordEncrypted,
+			}),
+		],
 		['name', (item) => ({ ...item, name: 'SMTP relay 2' })],
 		['folderId', (item) => ({ ...item, folderId: null })],
 		['tags', (item) => ({ ...item, tags: ['mail'] })],
@@ -178,7 +217,9 @@ describe('fingerprint (REQ-PWS-007)', () => {
 		['attachments', (item) => ({ ...item, attachments: [] })],
 	])('changes when %s changes', async (_field, change) => {
 		const item = synthetic(`items/${SMTP_RELAY}.json`)
-		expect(await fingerprintItem(change(item))).not.toBe(await fingerprintItem(item))
+		expect(await fingerprintItem(change(item))).not.toBe(
+			await fingerprintItem(item),
+		)
 	})
 
 	it('holds no plaintext name', async () => {

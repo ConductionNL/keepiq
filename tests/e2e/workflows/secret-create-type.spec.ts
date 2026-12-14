@@ -12,9 +12,14 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { gotoLockSettled, gotoVaultRoute, READ_REQUEST_TOKEN, unlockVault } from './_workflow-helpers.ts'
+import {
+	gotoLockSettled,
+	gotoVaultRoute,
+	READ_REQUEST_TOKEN,
+	unlockVault,
+} from './_workflow-helpers.ts'
 
-type Row = Record<string, unknown> & { id: string, name: string }
+type Row = Record<string, unknown> & { id: string; name: string }
 
 /**
  * Call the Keepiq API from inside the page, with the page's request token.
@@ -30,7 +35,7 @@ async function api(
 	method: string,
 	path: string,
 	body?: unknown,
-): Promise<{ status: number, body: unknown }> {
+): Promise<{ status: number; body: unknown }> {
 	return page.evaluate(
 		async ({ tokExpr, method, path, body }) => {
 			// eslint-disable-next-line no-eval
@@ -85,8 +90,13 @@ async function openCreate(page: Page, folder: string, name: string): Promise<voi
 	await gotoVaultRoute(page, `folders/${folder}`)
 	await expect(page.locator('.secret-list-view')).toBeVisible({ timeout: 20_000 })
 	await page.evaluate(() => {
-		const b = (Array.from(document.querySelectorAll('.secret-list-view .cn-actions-bar button')) as HTMLButtonElement[])
-			.find((x) => /New secret/i.test(x.textContent || ''))
+		const b = (
+			Array.from(
+				document.querySelectorAll(
+					'.secret-list-view .cn-actions-bar button',
+				),
+			) as HTMLButtonElement[]
+		).find((x) => /New secret/i.test(x.textContent || ''))
 		b?.click()
 	})
 	const form = page.locator('.secret-form')
@@ -101,9 +111,14 @@ async function openCreate(page: Page, folder: string, name: string): Promise<voi
  */
 async function submit(page: Page): Promise<void> {
 	const form = page.locator('.secret-form')
-	await form.locator('input[type="password"]').first().fill('typed-value-0123456789', { force: true })
+	await form
+		.locator('input[type="password"]')
+		.first()
+		.fill('typed-value-0123456789', { force: true })
 	await page.waitForTimeout(300)
-	await page.getByRole('button', { name: 'Create secret' }).evaluate((el: HTMLElement) => el.click())
+	await page
+		.getByRole('button', { name: 'Create secret' })
+		.evaluate((el: HTMLElement) => el.click())
 	await expect(form).toHaveCount(0, { timeout: 15_000 })
 }
 
@@ -113,17 +128,23 @@ test.describe('a secret is created with the type the user picks, Login otherwise
 
 	test.beforeEach(async ({ page }) => {
 		await gotoLockSettled(page)
-		const res = await api(page, 'POST', '/folders', { name: `__e2e_types_${stamp}_${test.info().title.length}` })
+		const res = await api(page, 'POST', '/folders', {
+			name: `__e2e_types_${stamp}_${test.info().title.length}`,
+		})
 		expect(res.status).toBeLessThan(300)
 		vault = String((res.body as Row).id)
 	})
 
 	test.afterEach(async ({ page }) => {
-		await api(page, 'DELETE', `/folders/${vault}?cascade=delete`).catch(() => null)
+		await api(page, 'DELETE', `/folders/${vault}?cascade=delete`).catch(
+			() => null,
+		)
 	})
 
 	// @e2e secrets::create-secret-with-type
-	test('the type picked in the dialog is the type the secret is stored with', async ({ page }) => {
+	test('the type picked in the dialog is the type the secret is stored with', async ({
+		page,
+	}) => {
 		const NAME = `__e2e_typed_${stamp}`
 		await unlockVault(page)
 		const apiKey = (await types(page)).find((t) => t.name === 'api_key')
@@ -139,7 +160,9 @@ test.describe('a secret is created with the type the user picks, Login otherwise
 
 		const stored = await findSecret(page, NAME)
 		expect(stored, 'the secret is stored').toBeTruthy()
-		expect(String(stored!.typeId), 'it references the picked type').toBe(String(apiKey!.id))
+		expect(String(stored!.typeId), 'it references the picked type').toBe(
+			String(apiKey!.id),
+		)
 	})
 
 	// @e2e secrets::create-secret-without-type
@@ -150,12 +173,15 @@ test.describe('a secret is created with the type the user picks, Login otherwise
 		expect(login, 'the login system type is seeded').toBeTruthy()
 
 		await openCreate(page, vault, NAME)
-		await expect(page.locator('.secret-form .v-select').first().locator('.vs__selected'))
-			.toHaveText(String(login!.label || login!.name))
+		await expect(
+			page.locator('.secret-form .v-select').first().locator('.vs__selected'),
+		).toHaveText(String(login!.label || login!.name))
 		await submit(page)
 
 		const stored = await findSecret(page, NAME)
 		expect(stored, 'the secret is stored').toBeTruthy()
-		expect(String(stored!.typeId), 'it defaults to the login type').toBe(String(login!.id))
+		expect(String(stored!.typeId), 'it defaults to the login type').toBe(
+			String(login!.id),
+		)
 	})
 })

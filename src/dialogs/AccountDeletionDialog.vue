@@ -95,12 +95,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcNoteCard,
-	NcPasswordField,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcPasswordField, NcTextField } from '@nextcloud/vue'
 import exportStoreDialog from '../mixins/exportStoreDialog.js'
 import masterPasswordCheck from '../mixins/masterPasswordCheck.js'
 

@@ -67,9 +67,15 @@
 				data-testid="bulk-delete-run"
 				@click="onRun">
 				{{
-					n('keepiq', 'Delete {count} secret', 'Delete {count} secrets', bulk.selectionCount, {
-						count: bulk.selectionCount,
-					})
+					n(
+						'keepiq',
+						'Delete {count} secret',
+						'Delete {count} secrets',
+						bulk.selectionCount,
+						{
+							count: bulk.selectionCount,
+						},
+					)
 				}}
 			</NcButton>
 		</template>
@@ -120,9 +126,15 @@ export default {
 					this.reportCounts,
 				)
 			}
-			return this.n('keepiq', 'Delete {count} secret', 'Delete {count} secrets', this.bulk.selectionCount, {
-				count: this.bulk.selectionCount,
-			})
+			return this.n(
+				'keepiq',
+				'Delete {count} secret',
+				'Delete {count} secrets',
+				this.bulk.selectionCount,
+				{
+					count: this.bulk.selectionCount,
+				},
+			)
 		},
 
 		/**
