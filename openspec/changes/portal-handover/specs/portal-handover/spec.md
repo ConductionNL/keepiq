@@ -17,9 +17,9 @@ The system MUST let handover staff create a handover for one client organisation
 - **WHEN** keepiq validates it
 - **THEN** it is refused with 422 and nothing is written
 
-### Requirement: The environment admin account is never handed over (REQ-PHO-002)
+### Requirement: The environment's platform admin account is never handed over (REQ-PHO-002)
 
-The system MUST NOT offer the environment's administrator account as a handover item and MUST state on the handover form that the client created its own administrator account. Board: conduction/CnKqHandover ("Beheerdersaccount van de omgeving: niet nodig"), conduction/PtCredentials and commonground/PtCredentials ("Je beheerdersaccount is van jou").
+The system MUST NOT offer the environment's platform administrator account (`admin`) as a handover item and MUST state on the handover form that the client has its own administrator account. A named client administrator made for the client is handed over only as an `environment-login` item (REQ-ELH-001). Board: conduction/CnKqHandover ("Beheerdersaccount van de omgeving: niet nodig"), conduction/PtCredentials and commonground/PtCredentials ("Je beheerdersaccount is van jou").
 
 #### Scenario: The form says the admin account is not needed (conduction/CnKqHandover)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line

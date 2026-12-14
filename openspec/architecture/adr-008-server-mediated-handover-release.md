@@ -21,7 +21,7 @@ A portal handover is the one exception to ADR-003's "no server-side decrypt path
 3. keepiq releases the plaintext exactly once, to the first recipient who reveals it through a verified, organisation-scoped portal assertion with trust `substantial` or higher, and in the same database transaction deletes the ciphertext and the wrapped key.
 4. Revoke and expiry delete the sealed material in the same statement that sets the status. The longest a sealed item can exist is 30 days.
 
-The exception is bounded: chosen fields only, one reveal, at most 30 days, server-readable only while pending, never for private keys, recovery codes or an environment's admin account (V1 item types: API key, client secret, password, login). Every other keepiq flow stays end to end.
+The exception is bounded: chosen fields only, one reveal, at most 30 days, server-readable only while pending, never for private keys, recovery codes or an environment's platform `admin` account (V1 item types: API key, client secret, password, login). Amended 14 Dec 2026 (Ruben, change `client-admin-handover`): the named client administrator that provisioning makes for the client contact is handed over as item type `environment-login`, with an expiry of at most 7 days and confirmation always on; the platform `admin` stays staff-only break-glass and is never handed over. Every other keepiq flow stays end to end.
 
 ## Consequences
 
