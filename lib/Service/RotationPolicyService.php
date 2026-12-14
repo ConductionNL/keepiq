@@ -64,6 +64,7 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * @param IConfig|null $config The NC config (user max-age override)
 	 * @param AuditEventFactory $auditEvents The audit-event factory
 	 * @param FolderOwnershipGuard|null $folderOwnership Checks a folder policy names a folder the caller owns
+	 * @param ExpiryPolicyInput $policyInput Validates and normalises policy input
 	 *
 	 * @return void
 	 */
