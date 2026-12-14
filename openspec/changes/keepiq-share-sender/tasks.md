@@ -10,8 +10,8 @@ Branch `feature/keepiq-share-sender`, built on `feat/keepiq-share-recipient` (me
 
 ## 2. Frontend
 - [ ] 2.1 `src/dialogs/ShareLinkDialog.vue` per CnKqShareCreate: contact picker (pipelinq optional), environment (stackiq optional), fields, expiry, generated passphrase and how it is passed on, note, live preview (REQ-KSS-001, REQ-KSS-002, REQ-KSS-006). Verify: vitest.
-- [ ] 2.2 The "Delen" tab per CnKqShareSent: list, status chain, actions, log panel (REQ-KSS-003, REQ-KSS-004). Verify: vitest.
-- [ ] 2.3 Strings in en and nl, Conduction voice. Verify: `npm run test:l10n`.
+- [x] 2.2 The "Delen" tab per CnKqShareSent: list, status chain, actions, log panel (REQ-KSS-003, REQ-KSS-004). Verify: vitest. (Done as `src/components/share/LinkShareStatusPanel.vue`, mounted in SecretDetailSidebar's Sharing row under the group shares (the sidebar has rows, not tabs): per share the recipient, the four-step chain, the state, Herinner / Stuur opnieuw / Wachtwoordzin telefonisch doorgegeven (only when passed by phone) / Intrekken (existing delete), and the log through `auditEventLabel` (5 new labels, golden re-recorded). Store actions `fetchLinkShareStatuses`, `linkShareAction`. `LinkShareStatusPanel.spec.js` 6. Not yet to the board: the call-now banner with the passphrase and phone number, 'Wat de link toont', 'Wat wij wel en niet zien', the portal invite. Not rendered (no Docker).)
+- [ ] 2.3 Strings in en and nl, Conduction voice. Verify: `npm run test:l10n`. (2.2's 6 new strings are in all 37 locales, test:l10n green; 2.1's strings still to do. Parity is enforced for 36 locales, so reuse existing keys where you can.)
 
 ## 3. Close out
 - [ ] 3.1 Hydra gates on the diff (modal isolation, route auth, no admin IDOR), `composer check:strict`, `npm run lint`, `npm run stylelint`.
