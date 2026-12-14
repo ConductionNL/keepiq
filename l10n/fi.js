@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Kierrätyspyyntö luovutettu",
         "Rotation request declined": "Kierrätyspyyntö hylätty",
         "Rotation request closed": "Kierrätyspyyntö suljettu",
-        "Handover release gate changed": "Luovutusten julkaisuportti muutettu"
+        "Handover release gate changed": "Luovutusten julkaisuportti muutettu",
+        "Secret flagged for rotation": "Salaisuus merkitty vaihdettavaksi",
+        "Rotation flag dismissed": "Vaihtomerkintä hylätty",
+        "Client (portal)": "Asiakas (portaali)"
     },
     "nplurals=2; plural=(n != 1);"
 )
