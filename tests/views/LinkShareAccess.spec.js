@@ -311,4 +311,43 @@ describe('LinkShareAccess', () => {
 		// The confirm went out once, on unlock; saving adds no request.
 		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
 	})
+
+	it('the steps follow the recipient: read, show, confirm; none on the gone page (task 2.1)', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({
+			encryptedSecretSnapshot: 'CIPHERTEXT_B64',
+			argon2idSalt: 'SALT_B64',
+			usageLimit: 1,
+			usageCount: 0,
+		})
+		store.decryptPublicSnapshot = vi.fn().mockResolvedValue({ name: 'X', key: 'k' })
+		store.confirmPublicLinkShare = vi.fn().mockResolvedValue({ remaining: 0 })
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		const current = () => wrapper.find('[aria-current="step"]')
+		expect(current().attributes('data-testid')).toBe('link-share-step-1')
+		expect(wrapper.findAll('[data-testid^="link-share-step-"]').map((s) => s.text().trim()))
+			.toEqual(['1 Read', '2 Show', '3 Confirm'])
+
+		wrapper.vm.password = 'pw'
+		await wrapper.vm.onUnlock()
+		await flushPromises()
+		expect(current().attributes('data-testid')).toBe('link-share-step-2')
+		expect(wrapper.find('[data-testid="link-share-step-1"]').classes())
+			.toContain('keepiq-link-share-access__step--done')
+
+		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
+		await flushPromises()
+		expect(current().exists()).toBe(false)
+		expect(wrapper.findAll('.keepiq-link-share-access__step--done')).toHaveLength(3)
+	})
+
+	it('no steps on the gone page', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockRejectedValue(new Error('404'))
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		expect(wrapper.find('[data-testid="link-share-steps"]').exists()).toBe(false)
+	})
 })

@@ -33,6 +33,25 @@
 	<div class="keepiq-link-share-access" data-testid="link-share-access">
 		<header class="keepiq-link-share-access__header">
 			<h1>{{ t('keepiq', 'Shared secret') }}</h1>
+			<!-- The board's three steps (CnKqLinkOpen, CnKqLinkReveal,
+			     CnKqLinkDone): read, show, confirm. Not on the gone page. -->
+			<ol
+				v-if="step > 0"
+				class="keepiq-link-share-access__steps"
+				data-testid="link-share-steps">
+				<li
+					v-for="(label, index) in stepLabels"
+					:key="index"
+					class="keepiq-link-share-access__step"
+					:class="{ 'keepiq-link-share-access__step--done': index + 1 < step }"
+					:aria-current="index + 1 === step ? 'step' : null"
+					:data-testid="`link-share-step-${index + 1}`">
+					<span class="keepiq-link-share-access__step-hex" aria-hidden="true">
+						{{ index + 1 < step ? '✓' : index + 1 }}
+					</span>
+					{{ label }}
+				</li>
+			</ol>
 		</header>
 
 		<p v-if="loading && !share" class="keepiq-link-share-access__loading">
@@ -354,6 +373,34 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The step the recipient is on: 1 read, 2 show, 4 all three done,
+		 * 0 for no steps (loading, gone).
+		 *
+		 * @return {number} The step.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		step() {
+			if (this.done) {
+				return 4
+			}
+			if (this.snapshot) {
+				return 2
+			}
+			return this.share && !this.loadError ? 1 : 0
+		},
+
+		/**
+		 * @return {string[]} The three step labels.
+		 */
+		stepLabels() {
+			return [
+				this.t('keepiq', 'Read'),
+				this.t('keepiq', 'Show'),
+				this.t('keepiq', 'Confirm'),
+			]
+		},
+
 		/**
 		 * For whom and which environment, or ''.
 		 *
@@ -698,6 +745,56 @@ export default {
 	background: var(--color-main-background, #fff);
 	border-radius: var(--border-radius-container, 16px);
 	box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+}
+
+.keepiq-link-share-access__steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	margin: 0 0 16px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.keepiq-link-share-access__step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--color-text-maxcontrast);
+	white-space: nowrap;
+}
+
+.keepiq-link-share-access__step-hex {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 32px;
+	font-size: 12px;
+	font-weight: 700;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--color-background-darker);
+	color: var(--color-main-text);
+}
+
+.keepiq-link-share-access__step[aria-current='step'] {
+	color: var(--color-main-text);
+}
+
+.keepiq-link-share-access__step[aria-current='step'] .keepiq-link-share-access__step-hex {
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.keepiq-link-share-access__step--done {
+	color: var(--color-main-text);
+}
+
+.keepiq-link-share-access__step--done .keepiq-link-share-access__step-hex {
+	background: var(--color-success);
+	color: var(--color-primary-element-text);
 }
 
 .keepiq-link-share-access__done h2 {
