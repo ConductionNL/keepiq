@@ -1,0 +1,166 @@
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * Passwork sync runs in the browser (passwork-sync D7, task 4.1).
+ *
+ * The store wires the stateless runner (`src/sync/passwork/runner.js`) to
+ * Keepiq: secrets through `secret.createSecret`, `secret.updateSecret` and
+ * `secret.deleteSecret` (which moves to the trash, never purges), files
+ * through `attachment.uploadFile`, folders below the vault's team folder
+ * through `folder.createFolder`, and the vault and item maps through the
+ * passwork-sync endpoints. It keeps the last run's report for the dialog.
+ */
+
+import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
+import { defineStore } from 'pinia'
+import { runVaultSync } from '../../sync/passwork/runner.js'
+import { useAttachmentStore } from './attachment.js'
+import { useFolderStore } from './folder.js'
+import { useSecretStore } from './secret.js'
+
+const BASE = '/apps/keepiq/api/v1/passwork-sync'
+
+/**
+ * Find or create the folder path below a team folder.
+ *
+ * @param {object} folderStore The folder store.
+ * @param {string} teamFolderId The vault's team folder id.
+ * @param {string} path The folder path below it, `''` for the team folder itself.
+ * @return {Promise<string>} The folder id.
+ */
+export async function resolveFolderPath(folderStore, teamFolderId, path) {
+	let parentId = teamFolderId
+	for (const name of String(path || '').split('/').filter((segment) => segment !== '')) {
+		const existing = (folderStore.folders || []).find(
+			(folder) => String(folder.parentId ?? '') === String(parentId) && folder.name === name,
+		)
+		parentId = existing ? existing.id : (await folderStore.createFolder(name, parentId)).id
+	}
+	return parentId
+}
+
+/**
+ * Upload one attachment and return the id Keepiq gave it.
+ *
+ * @param {object} attachmentStore The attachment store.
+ * @param {string} secretId The owning secret.
+ * @param {{name: string, bytes: Uint8Array}} file The decrypted attachment.
+ * @return {Promise<string>} The Keepiq attachment id.
+ */
+export async function uploadAndIdentify(attachmentStore, secretId, file) {
+	await attachmentStore.fetchAttachments(secretId)
+	const before = new Set((attachmentStore.attachments || []).map((row) => row.id))
+	await attachmentStore.uploadFile(secretId, new File([file.bytes], file.name))
+	await attachmentStore.fetchAttachments(secretId)
+	const added = (attachmentStore.attachments || []).find((row) => !before.has(row.id))
+	if (!added) {
+		throw Object.assign(new Error('Uploaded attachment not listed'), { code: 'attachment-upload' })
+	}
+	return added.id
+}
+
+export const usePassworkSyncStore = defineStore('passworkSync', {
+	state: () => ({
+		vaultMaps: [],
+		running: false,
+		progress: null,
+		report: null,
+		error: null,
+	}),
+
+	actions: {
+		/**
+		 * Load the caller's vault maps.
+		 *
+		 * @return {Promise<Array<object>>} The vault maps.
+		 */
+		async fetchVaultMaps() {
+			const response = await axios.get(generateUrl(`${BASE}/vaults`))
+			this.vaultMaps = Array.isArray(response.data) ? response.data : []
+			return this.vaultMaps
+		},
+
+		/**
+		 * Load one vault map's item rows.
+		 *
+		 * @param {string} vaultMapId The vault map id.
+		 * @return {Promise<Array<object>>} The item rows.
+		 */
+		async fetchItemMaps(vaultMapId) {
+			const response = await axios.get(generateUrl(`${BASE}/vault-maps/${encodeURIComponent(vaultMapId)}/items`))
+			return Array.isArray(response.data) ? response.data : []
+		},
+
+		/**
+		 * Write one item map row.
+		 *
+		 * @param {string} passworkItemId The Passwork item id.
+		 * @param {object} row `vaultMapId`, `secretId`, `fingerprint`, `attachments`.
+		 * @return {Promise<object>} The saved row.
+		 */
+		async saveItemMap(passworkItemId, row) {
+			const response = await axios.put(generateUrl(`${BASE}/items/${encodeURIComponent(passworkItemId)}`), row)
+			return response.data
+		},
+
+		/**
+		 * The writer the runner uses, bound to Keepiq's stores and this store.
+		 *
+		 * @return {object} The writer.
+		 */
+		writer() {
+			const secrets = useSecretStore()
+			const attachments = useAttachmentStore()
+			const folders = useFolderStore()
+			return {
+				createSecret: (data) => secrets.createSecret(data),
+				updateSecret: (id, data) => secrets.updateSecret(id, data),
+				trashSecret: (id) => secrets.deleteSecret(id),
+				uploadAttachment: (secretId, file) => uploadAndIdentify(attachments, secretId, file),
+				saveItemMap: (passworkItemId, row) => this.saveItemMap(passworkItemId, row),
+				resolveFolder: (teamFolderId, path) => resolveFolderPath(folders, teamFolderId, path),
+			}
+		},
+
+		/**
+		 * Sync one vault map now. A second call while a run is going is refused.
+		 *
+		 * @param {object} vaultMap The vault map row.
+		 * @param {object} unlocked The run's Passwork access.
+		 * @param {object} unlocked.client An unlocked Passwork client.
+		 * @param {object} unlocked.privateKey The private key from `client.unlock`.
+		 * @param {object} [unlocked.writer] A writer to use instead of the stores (tests).
+		 * @return {Promise<object>} The run report.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+		 */
+		async run(vaultMap, { client, privateKey, writer = null }) {
+			if (this.running) {
+				throw Object.assign(new Error('A sync is already running'), { code: 'running' })
+			}
+			this.running = true
+			this.error = null
+			this.progress = null
+			try {
+				const itemMaps = await this.fetchItemMaps(vaultMap.id)
+				this.report = await runVaultSync({
+					client,
+					privateKey,
+					vaultMap,
+					itemMaps,
+					writer: writer ?? this.writer(),
+					onProgress: (progress) => {
+						this.progress = progress
+					},
+				})
+				return this.report
+			} catch (error) {
+				this.error = error && typeof error.code === 'string' ? error.code : 'run-failed'
+				throw error
+			} finally {
+				this.running = false
+			}
+		},
+	},
+})

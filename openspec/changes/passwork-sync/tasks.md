@@ -21,7 +21,8 @@
 
 ## 4. Runner and UI
 
-- [ ] 4.1 `src/store/modules/passworkSync.js`: a run that creates, updates or trashes through `secret.createSecret`, `secret.updateSecret` and `attachment.upload`, writes the item map per item, resumes, and holds an item back when an attachment fails. Verify: vitest over the 1.1 fixtures: first run creates everything, second run changes nothing, an edited fixture updates, a removed fixture trashes.
+- [x] 4.1 `src/store/modules/passworkSync.js`: a run that creates, updates or trashes through `secret.createSecret`, `secret.updateSecret` and `attachment.upload`, writes the item map per item, resumes, and holds an item back when an attachment fails. Verify: vitest over the 1.1 fixtures: first run creates everything, second run changes nothing, an edited fixture updates, a removed fixture trashes.
+  - Built over the synthetic vault of 1.1 (`tests/vitest/sync/passwork/runner.spec.js`, `tests/store/passworkSync.spec.js`); rerun on the real recordings when 1.1 lands. The run itself is `src/sync/passwork/runner.js`; a trashed item keeps its map row with fingerprint `trashed`, so it is trashed once. An item interrupted between its secret write and its map write is created again on resume (the map row is the only commit point).
 - [ ] 4.2 `src/dialogs/PassworkSyncDialog.vue` and the admin section, to the 1.2 boards. Mark synced secrets with "From Passwork" and the last sync time. Verify: Playwright on a test instance against a stubbed Passwork source in integriq mock mode. The test asserts the canary name from REQ-PWS-003 is absent from all three logs. Drop the `@e2e exclude` lines it covers.
 - [ ] 4.3 Strings in every shipped locale. Verify: `npm run test:l10n`.
 
