@@ -41,7 +41,7 @@
 				<span
 					class="keepiq-share-list__user"
 					data-testid="share-row-target"
-					>{{ share.target_user_id }}</span
+					>{{ share.targetUserId ?? share.target_user_id }}</span
 				>
 				<span
 					v-if="share.group_share_id"
