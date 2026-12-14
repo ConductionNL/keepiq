@@ -1187,6 +1187,57 @@ class SecretServiceTest extends TestCase {
 	}//end testSearchStopsScanningOnceTheWindowIsFilledWithMargin()
 
 	/**
+	 * A search under a list filter keeps only the hits the same filtered list
+	 * would show (folder, type incl. Passkey, star, tag), counts only those,
+	 * and scans to the ceiling instead of stopping at the window.
+	 *
+	 * @return void
+	 */
+	public function testSearchKeepsTheListFilters(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([
+			$this->makeNamedSecret(id: 'a', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'b', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
+		]);
+		$this->mapper->method('countByOwner')
+			->with('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work')
+			->willReturn(2);
+		$this->mapper->method('findByOwner')->willReturnCallback(
+			function (...$args): array {
+				if (($args[7] ?? null) === null) {
+					// The fuzzy scan's unfiltered page.
+					return [];
+				}
+
+				$this->assertSame(['user', 'alice', 'folder-1', null, 'asc', 2, 0, 'type-passkey', 'live', true, 'work'], $args);
+				return [$this->makeNamedSecret(id: 'b', name: 'GitHub'), $this->makeNamedSecret(id: 'x', name: 'Other')];
+			}
+		);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10, folderId: 'folder-1', typeId: 'type-passkey', favourite: true, tag: ' Work ');
+
+		$this->assertSame(1, $result['total']);
+		$this->assertSame(['b'], array_column($result['items'], 'id'));
+	}//end testSearchKeepsTheListFilters()
+
+	/**
+	 * A filter nothing in the vault satisfies leaves no hits.
+	 *
+	 * @return void
+	 */
+	public function testSearchUnderAnEmptyFilterFindsNothing(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$this->makeNamedSecret(id: 'a', name: 'GitHub')]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+		$this->mapper->method('countByOwner')->willReturn(0);
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10, typeId: 'type-passkey');
+
+		$this->assertSame(0, $result['total']);
+		$this->assertSame([], $result['items']);
+	}//end testSearchUnderAnEmptyFilterFindsNothing()
+
+	/**
 	 * A typo matches a single word of a longer name, skipping the empty words
 	 * that leading separators split off.
 	 *

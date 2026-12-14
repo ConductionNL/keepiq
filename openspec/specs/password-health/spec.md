@@ -7,7 +7,6 @@ TBD - created by archiving change password-health. Update Purpose after archive.
 The system MUST perform all password health analysis (strength scoring, reuse detection, breach checking) in the browser against the unlocked vault, in a dedicated web worker. Analysis MUST only run while the vault is unlocked (CryptoKey in session per the encryption-suites Session Mechanism requirement). No plaintext value, strength score, value digest, full hash, or breach verdict may be transmitted to the server or persisted in `localStorage`, `sessionStorage`, IndexedDB, or any other storage. When the vault locks (manual lock, session timeout), all health state MUST be discarded and the worker terminated.
 
 #### Scenario: Analysis stays in the browser
-@e2e exclude In-memory + wire-shape contract — asserting that no HTTP request carries a plaintext/score/digest/full-hash and that nothing is written to browser storage is a network/persistence assertion, not a DOM flow; covered by vitest (health store persistence-leak guard + hibp prefix-only test + engine no-plaintext-in-findings test).
 - **WHEN** the health engine analyses an unlocked vault of 200 secrets
 - **THEN** no HTTP request issued by the analysis contains a plaintext value, score, digest, or full hash
 - **AND** no health data is written to any browser persistence mechanism
@@ -33,7 +32,6 @@ The system MUST score each password-bearing secret's decrypted value with zxcvbn
 - **THEN** the secrets list MUST show a weak (low-score) color-coded badge on that secret
 
 #### Scenario: Key material not strength-scored
-@e2e exclude Classification-logic contract — asserting a PEM value is excluded from scoring is a pure-function decision, not a DOM flow; covered by vitest (classify isKeyMaterial PEM example + engine "does NOT strength-score key material" test).
 - **WHEN** a secret's value is a PEM-encoded private key
 - **THEN** the secret MUST NOT receive a strength score or appear among weak findings
 
@@ -45,7 +43,6 @@ The system MUST score each password-bearing secret's decrypted value with zxcvbn
 The system MUST detect byte-identical decrypted values across the user's unlocked vault (owned secrets and received share copies alike, including non-password key material such as duplicated API keys) and flag every secret in a group of two or more as reused. Comparison MUST happen via in-memory SHA-256 digests inside the worker; the digest map MUST never be persisted or transmitted and MUST be discarded with the rest of the health state.
 
 #### Scenario: Identical passwords flagged
-@e2e exclude In-memory reuse-map contract — asserting both copies are flagged with the share count is the engine's SHA-256 bucketing, covered by vitest (engine "flags both secrets sharing a value with the share count" + the health store reuse test); the DOM list rendering is component-trivial.
 - **WHEN** two secrets in the vault hold the same decrypted value
 - **THEN** both secrets MUST be flagged as reused, each finding listing how many secrets share the value
 
