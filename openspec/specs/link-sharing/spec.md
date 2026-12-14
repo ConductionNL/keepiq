@@ -44,7 +44,6 @@ The system MUST allow a user to create a link share for a secret they own, or ma
 A public link widens the audience beyond what the owner chose, so only the secret's owner, or a recipient whose share permits re-sharing, MUST be able to create a link share for it (keepiq#214). On development a share permits re-sharing when its recipient is an active delegate of the secret (delegation grants share management rights). A use-only recipient MUST NEVER create a link share. A received copy is owned by its recipient, so `LinkShareService::create()` MUST judge a copy by its source secret. A delegate is judged on their own copy whether they name it or the source, and with no copy or two they MUST be refused. Everyone else MUST be refused with `404`, the same answer as a missing secret.
 
 #### Scenario: The owner creates a link share
-@e2e exclude Covered by PHPUnit LinkShareServiceTest and LinkShareControllerTest.
 - GIVEN user A owns secret S
 - WHEN A creates a link share for S
 - THEN the link share MUST be created
@@ -110,7 +109,6 @@ The system MUST rate-limit password attempts by token. After **5 consecutive fai
 A link share captures a snapshot of the secret at the moment of creation. If the original secret is updated after the link is created, the link MUST continue to serve the snapshot value. This is intentional — the owner must revoke and re-create the link to share an updated value.
 
 #### Scenario: Updated secret does not change the snapshot
-@e2e exclude By-design snapshot-immutability contract — the link serves the captured snapshot regardless of later secret edits; covered by PHPUnit, not browser-observable.
 - GIVEN a link share was created from a secret
 - WHEN the original secret is subsequently updated
 - THEN the link MUST continue to serve the original snapshot value until revoked and re-created

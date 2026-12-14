@@ -18,7 +18,6 @@ A generated password MUST hold at least one character of every kind the user cho
 When the organisation's password policy is on, the Generator tab MUST keep a required kind switched on and its control disabled with the words "required by your organisation", MUST start the minimum of a required number or special character at one, and MUST not let the length go below the policy's floor. The policy is read live each time the tab opens, and the last one seen is used offline.
 
 #### Scenario: A policy that requires numbers and symbols
-@e2e exclude Browser-extension popup. Covered by tests/extension/generatorPolicy.spec.js ("locks the controls the policy decides and says why") and ("starts the minimum of a required kind at one").
 - **GIVEN** a policy requiring numbers and special characters, with a floor of 14
 - **WHEN** the Generator tab opens
 - **THEN** those two controls are on, disabled and labelled, their minimums start at one, and the length starts at 14
