@@ -51,7 +51,6 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - AND return the fill-in link to the requester
 
 #### Scenario: Create a fresh request without naming an existing Secret
-@e2e exclude Service-level creation with no UI state of its own; driven by SecretRequestServiceTest::testFreshRequestCreatesItsOwnPlaceholder (placeholder created keyless with the explicit opt-in, suite read off the created Secret) and the dialog spec "submits a FRESH request with no secret prop". Verified live: POST with only requestedFields + name answers 201 and the row lands with an EMPTY key.
 - GIVEN a user has an active EncryptionSuite and no Secret prepared for the credential
 - WHEN they create a SecretRequest supplying only the requested fields, and optionally a name, folder and expiry
 - THEN the system MUST create the unfilled Secret itself and link the request to it
@@ -72,7 +71,6 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - AND without a named type the Secret MUST get the default type
 
 #### Scenario: A fresh request is asked by type
-@e2e exclude Dialog state with no server round-trip of its own; driven by the SecretRequestCreateDialog spec (type select lists the creatable types, the field list follows the type, only a required field is pre-ticked, creation needs one ticked field, the type travels with the request).
 - GIVEN a user opens the dialog to ask for a new credential
 - WHEN they pick a type
 - THEN the requested fields MUST list that type's fields, with only the fields the type requires ticked (`builtin-type-fields`)
@@ -226,7 +224,6 @@ The gate MUST also handle the terminal `expired` status explicitly. Falling thro
 - THEN the request MUST become `expired` and the existing Secret and its current values MUST be preserved
 
 #### Scenario: A suggested expiry can be cleared
-@e2e exclude Client state; driven by the dialog spec "the suggestion can be cleared, so a perpetual request stays one action away", which asserts the submitted expiresAt is null.
 - GIVEN the create surface pre-filled a suggested expiry
 - WHEN the requester clears it before submitting
 - THEN the request MUST be created with no `expires_at`
@@ -255,7 +252,6 @@ All fields listed in `requested_fields` MUST be submitted with a non-empty value
 Once a SecretRequest is fulfilled, the fill-in link MUST be invalidated and no further submissions accepted. Write-once applies per SecretRequest — a re-request (see below) creates a new SecretRequest with its own lifecycle.
 
 #### Scenario: No second submission after fulfilment
-@e2e exclude Server-side write-once contract — the fill-in token is invalidated on fulfilment; covered by PHPUnit, not browser-observable.
 - GIVEN a SecretRequest that has already been fulfilled
 - WHEN a further submission is attempted on the same fill-in link
 - THEN the system MUST reject it and accept no further values for that SecretRequest
@@ -344,7 +340,6 @@ The determination MUST be made when the request is created, by the requester's c
 A RE-REQUEST is exempt: overwriting existing values in place is that flow's stated purpose, so filled fields remain selectable there without being deprioritised.
 
 #### Scenario: A fresh request against a partly-filled Secret
-@e2e exclude Pre-selection is client state, asserted directly rather than through a browser; driven by the dialog spec "does not pre-select a field that already holds a value" and "detects filled additional-field members from the decrypted blob".
 - **GIVEN** a Secret whose `login` already holds a value and whose `key` does not
 - **WHEN** the requester creates a fresh request against it
 - **THEN** `login` MUST NOT be pre-selected
@@ -357,7 +352,6 @@ A RE-REQUEST is exempt: overwriting existing values in place is that flow's stat
 - **AND** the recipient MUST be prompted for exactly the requested fields, with no indication of what was excluded
 
 #### Scenario: A re-request still offers the filled fields
-@e2e exclude Client selection state; driven by the dialog spec "a re-request still pre-selects the filled key, because replacing is the point".
 - **GIVEN** a fully-filled Secret due for credential rotation
 - **WHEN** the requester creates a re-request
 - **THEN** the already-filled fields MUST remain selectable, since replacing them is the purpose of a re-request
