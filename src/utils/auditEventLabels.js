@@ -50,6 +50,8 @@ function secretEventLabels() {
 		'secret.purged': t('keepiq', 'Secret deleted for good'),
 		'secret.archived': t('keepiq', 'Secret archived'),
 		'secret.unarchived': t('keepiq', 'Secret unarchived'),
+		'secret.rotation_flagged': t('keepiq', 'Secret flagged for rotation'),
+		'secret.rotation_dismissed': t('keepiq', 'Rotation flag dismissed'),
 	}
 }
 
@@ -338,6 +340,8 @@ const AUDIT_EVENT_TYPES = [
 	'secret.purged',
 	'secret.archived',
 	'secret.unarchived',
+	'secret.rotation_flagged',
+	'secret.rotation_dismissed',
 	'folder.deleted_cascade',
 	'share.granted',
 	'share.revoked',
@@ -432,6 +436,9 @@ export function auditActorLabel(entry) {
 	}
 	if (entry.actorType === 'system') {
 		return t('keepiq', 'System')
+	}
+	if (entry.actorType === 'portal_subject') {
+		return t('keepiq', 'Client (portal)')
 	}
 	if (entry.actorId === 'deleted-account' || entry.actorId === null) {
 		return t('keepiq', 'Deleted account')

@@ -2250,7 +2250,10 @@ OC.L10N.register(
         "Rotation request handed over": "Cserekérés átadva",
         "Rotation request declined": "Cserekérés elutasítva",
         "Rotation request closed": "Cserekérés lezárva",
-        "Handover release gate changed": "Átadási kiadási kapu módosítva"
+        "Handover release gate changed": "Átadási kiadási kapu módosítva",
+        "Secret flagged for rotation": "Titok cserére jelölve",
+        "Rotation flag dismissed": "Cserejelölés elvetve",
+        "Client (portal)": "Ügyfél (portál)"
     },
     "nplurals=2; plural=(n != 1);"
 )
