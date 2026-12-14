@@ -2,7 +2,7 @@
 
 ## 1. Backend
 - [x] 1.1 Plain-text metadata on a link share (recipient name, recipient e-mail, environment, note; label and type from the item version). Migration and entity. Verify: mapper PHPUnit.
-- [ ] 1.2 The public `show` answer carries the metadata of REQ-KSR-002 and never a value; dead tokens stay the generic 404. Verify: controller PHPUnit for live, expired, used, revoked and unknown tokens.
+- [x] 1.2 The public `about` answer (`GET /api/v1/public/link-shares/{token}/about`, its own route because `show` counts a use) carries the metadata of REQ-KSR-002 and never a value; dead tokens stay the generic 404. Verify: controller PHPUnit for live, expired, used, revoked and unknown tokens.
 - [ ] 1.3 `attemptsLeft` in the serve answer and on the page after a wrong passphrase (REQ-KSR-003). Verify: service PHPUnit; vitest for the message.
 - [ ] 1.4 The share mail (REQ-KSR-001, REQ-KSR-005): `IEMailTemplate`, verified sender, Reply-To, footer from app config. Verify: PHPUnit on the rendered template: no secret, no passphrase, footer lines from config only.
 
