@@ -2416,7 +2416,19 @@
         "I have saved it": "I have saved it",
         "Saved and confirmed": "Saved and confirmed",
         "Shown": "Shown",
-        "The secret is no longer in this link. You can close this window.": "The secret is no longer in this link. You can close this window."
+        "The secret is no longer in this link. You can close this window.": "The secret is no longer in this link. You can close this window.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not press Show: the link stays.": "Does it not work, or did you not expect this? Contact {name}. In doubt, do not press Show: the link stays.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not press Show: the link stays.": "Does it not work, or did you not expect this? Contact the sender. In doubt, do not press Show: the link stays.",
+        "How it stays safe": "How it stays safe",
+        "How you know this is genuine": "How you know this is genuine",
+        "It is stored encrypted and unlocked for you when you press Show.": "It is stored encrypted and unlocked for you when you press Show.",
+        "Need help?": "Need help?",
+        "Secured link": "Secured link",
+        "The address in your browser starts with {origin}": "The address in your browser starts with {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.",
+        "You get the passphrase by phone, on a number you already know.": "You get the passphrase by phone, on a number you already know.",
+        "You see this once. Close this screen and it is gone from the link.": "You see this once. Close this screen and it is gone from the link."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

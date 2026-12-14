@@ -31,6 +31,19 @@
 -->
 <template>
 	<div class="keepiq-link-share-access" data-testid="link-share-access">
+		<!-- The board's band (CnKqLinkOpen): emblem, what this page is, and
+		     that it is a secured link. -->
+		<div class="keepiq-link-share-access__band" data-testid="link-share-band">
+			<span class="keepiq-link-share-access__band-emblem" aria-hidden="true">⬢</span>
+			<div>
+				<p class="keepiq-link-share-access__band-title">
+					{{ t('keepiq', 'Access for you') }}
+				</p>
+				<p class="keepiq-link-share-access__band-sub">
+					{{ t('keepiq', 'Secured link') }}
+				</p>
+			</div>
+		</div>
 		<header class="keepiq-link-share-access__header">
 			<h1>{{ t('keepiq', 'Shared secret') }}</h1>
 			<!-- The board's three steps (CnKqLinkOpen, CnKqLinkReveal,
@@ -157,9 +170,6 @@
 				v-if="about"
 				class="keepiq-link-share-access__about"
 				data-testid="link-share-about">
-				<p class="keepiq-link-share-access__eyebrow">
-					{{ t('keepiq', 'Access for you') }}
-				</p>
 				<h2 v-if="about.label" data-testid="link-share-about-label">
 					{{ about.label }}
 				</h2>
@@ -292,6 +302,39 @@
 				{{ t('keepiq', 'I have saved it') }}
 			</NcButton>
 		</div>
+
+		<!-- The board's trust cards (CnKqLinkOpen), next to the passphrase:
+		     how it stays safe, how to know it is genuine, where to get help.
+		     Generic text; only the sender's name and this page's address vary. -->
+		<aside
+			v-if="step === 1 && about"
+			class="keepiq-link-share-access__trust"
+			data-testid="link-share-trust">
+			<section class="keepiq-link-share-access__trust-card">
+				<h3>{{ t('keepiq', 'How it stays safe') }}</h3>
+				<ul>
+					<li>{{ t('keepiq', 'You see this once. Close this screen and it is gone from the link.') }}</li>
+					<li>{{ t('keepiq', 'It is stored encrypted and unlocked for you when you press Show.') }}</li>
+					<li>{{ t('keepiq', 'Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.') }}</li>
+				</ul>
+			</section>
+			<section class="keepiq-link-share-access__trust-card">
+				<h3>{{ t('keepiq', 'How you know this is genuine') }}</h3>
+				<ul>
+					<li data-testid="link-share-trust-origin">
+						{{ t('keepiq', 'The address in your browser starts with {origin}', { origin }) }}
+					</li>
+					<li>{{ t('keepiq', 'The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.') }}</li>
+					<li>{{ t('keepiq', 'You get the passphrase by phone, on a number you already know.') }}</li>
+				</ul>
+			</section>
+			<section class="keepiq-link-share-access__trust-card">
+				<h3>{{ t('keepiq', 'Need help?') }}</h3>
+				<p data-testid="link-share-trust-help">
+					{{ helpLine }}
+				</p>
+			</section>
+		</aside>
 	</div>
 </template>
 
@@ -373,6 +416,29 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * This page's address, for the trust card.
+		 *
+		 * @return {string} The origin.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		origin() {
+			return window.location.origin
+		},
+
+		/**
+		 * Who to contact when it does not work: the sender when known.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		helpLine() {
+			const name = this.about?.senderName
+			return name
+				? this.t('keepiq', 'Does it not work, or did you not expect this? Contact {name}. In doubt, do not press Show: the link stays.', { name })
+				: this.t('keepiq', 'Does it not work, or did you not expect this? Contact the sender. In doubt, do not press Show: the link stays.')
+		},
+
 		/**
 		 * The step the recipient is on: 1 read, 2 show, 4 all three done,
 		 * 0 for no steps (loading, gone).
@@ -733,6 +799,56 @@ export default {
 </script>
 
 <style scoped>
+.keepiq-link-share-access__band {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 20px;
+	border-radius: var(--border-radius-large);
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+}
+
+.keepiq-link-share-access__band-emblem {
+	font-size: 28px;
+	line-height: 1;
+}
+
+.keepiq-link-share-access__band-title {
+	margin: 0;
+	font-weight: 700;
+	font-size: 1.2em;
+}
+
+.keepiq-link-share-access__band-sub {
+	margin: 0;
+	opacity: 0.85;
+}
+
+.keepiq-link-share-access__trust {
+	display: grid;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.keepiq-link-share-access__trust-card {
+	padding: 12px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+}
+
+.keepiq-link-share-access__trust-card h3 {
+	margin: 0 0 8px;
+	font-size: 1em;
+}
+
+.keepiq-link-share-access__trust-card ul {
+	margin: 0;
+	padding-inline-start: 20px;
+	list-style: disc;
+}
+
 .keepiq-link-share-access {
 	box-sizing: border-box;
 	width: 100%;

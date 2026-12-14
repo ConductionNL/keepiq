@@ -161,4 +161,34 @@ describe('LinkShareAccess form wiring', () => {
 		expect(wrapper.find('[data-testid="link-share-about"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="link-share-password"]').exists()).toBe(true)
 	})
+
+	// Board CnKqLinkOpen: the band and the trust cards next to the passphrase.
+	it('shows the band and the trust cards before the reveal', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({ senderName: 'Noor de Vries' })
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-band"]').text()).toContain('Secured link')
+		const trust = wrapper.find('[data-testid="link-share-trust"]')
+		expect(trust.exists()).toBe(true)
+		expect(trust.findAll('h3').map(h => h.text())).toEqual(['How it stays safe', 'How you know this is genuine', 'Need help?'])
+		expect(wrapper.vm.origin).toBe(window.location.origin)
+		expect(trust.find('[data-testid="link-share-trust-help"]').text()).toContain('Contact {name}.')
+	})
+
+	it('names the sender generically in the help card when the about answer has none', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({ label: 'API-sleutel' })
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-trust-help"]').text()).toContain('Contact the sender.')
+	})
+
+	it('shows no trust cards when the about answer fails', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockRejectedValue(new Error('404'))
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-trust"]').exists()).toBe(false)
+	})
 })
