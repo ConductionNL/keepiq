@@ -14,7 +14,8 @@
 
 ## 3. Backend
 
-- [ ] 3.1 `passwork` entry in `lib/Settings/connections.json` with `withholdBodies` and `passHeaders: ["X-Master-Key-Hash"]`. Verify: `ConnectionsDeclarationTest` validates against integriq's schema once integriq `passwork-source` adds both keys.
+- [x] 3.1 `passwork` entry in `lib/Settings/connections.json` with `withholdBodies` and `passHeaders: ["X-Master-Key-Hash"]`. Verify: `ConnectionsDeclarationTest` validates against integriq's schema once integriq `passwork-source` adds both keys.
+  - Done with integriq#4798 (schema fixture at its merge commit 9b78159b). The entry has no `settingsUrl` yet: the Passwork sync admin section is 4.2, which adds the link and drops `passwork` from `WITHOUT_SECTION` in `ConnectionsDeclarationTest`. gate-116 needs ConductionNL/.github#1058 (integriq passwork-source 2.1c) to accept the new keys.
 - [x] 3.2 Migration for `keepiq_passwork_vault_map` and `keepiq_passwork_item_map`, with entities and mappers. Verify: PHPUnit on the mappers.
 - [x] 3.3 `PassworkSyncController`: `call` (sync owner check first, D2 path allowlist, batch sub-request check, event dispatch guarded by `class_exists`, path-template-only logging), vault map CRUD, item map upsert and list, and `stop`. Add routes. Verify: PHPUnit for 403 for a non-owner, 400 for a write path or a batch with a write, `not-available` without integriq, 409 after stop, and no body in the log.
 - [x] 3.4 Admin settings: sync owners (users), and stop sync. Verify: PHPUnit on the settings save.
@@ -23,7 +24,7 @@
 
 - [x] 4.1 `src/store/modules/passworkSync.js`: a run that creates, updates or trashes through `secret.createSecret`, `secret.updateSecret` and `attachment.upload`, writes the item map per item, resumes, and holds an item back when an attachment fails. Verify: vitest over the 1.1 fixtures: first run creates everything, second run changes nothing, an edited fixture updates, a removed fixture trashes.
   - Built over the synthetic vault of 1.1 (`tests/vitest/sync/passwork/runner.spec.js`, `tests/store/passworkSync.spec.js`); rerun on the real recordings when 1.1 lands. The run itself is `src/sync/passwork/runner.js`; a trashed item keeps its map row with fingerprint `trashed`, so it is trashed once. An item interrupted between its secret write and its map write is created again on resume (the map row is the only commit point).
-- [ ] 4.2 `src/dialogs/PassworkSyncDialog.vue` and the admin section, to the 1.2 boards. Mark synced secrets with "From Passwork" and the last sync time. Verify: Playwright on a test instance against a stubbed Passwork source in integriq mock mode. The test asserts the canary name from REQ-PWS-003 is absent from all three logs. Drop the `@e2e exclude` lines it covers.
+- [ ] 4.2 `src/dialogs/PassworkSyncDialog.vue` and the admin section, to the 1.2 boards; give the `passwork` connection its `settingsUrl` to that section (REQ-PWS-001). Mark synced secrets with "From Passwork" and the last sync time. Verify: Playwright on a test instance against a stubbed Passwork source in integriq mock mode. The test asserts the canary name from REQ-PWS-003 is absent from all three logs. Drop the `@e2e exclude` lines it covers.
 - [ ] 4.3 Strings in every shipped locale. Verify: `npm run test:l10n`.
 
 ## 5. Close out

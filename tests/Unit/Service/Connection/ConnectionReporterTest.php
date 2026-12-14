@@ -34,6 +34,7 @@ use OCA\Integriq\Event\ConnectionRefreshRequestedEvent;
 use OCA\Integriq\Event\ConnectionStatusReportedEvent;
 use OCA\Keepiq\Db\SiemSink;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
+use OCA\Keepiq\Service\Passwork\PassworkCallProxy;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -527,7 +528,8 @@ class ConnectionReporterTest extends TestCase {
 	}//end testTheEventNamesAreTheContractNames()
 
 	/**
-	 * The keys the reporter sends are the keys the declaration ships, in order.
+	 * The keys the reporter sends are the keys the declaration ships, in order,
+	 * except Passwork, whose status integriq probes on the linked source itself.
 	 *
 	 * Integriq refuses a report for an undeclared key with only a warning, so
 	 * a drifted key would read as a silent no-op.
@@ -543,7 +545,7 @@ class ConnectionReporterTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: array_column($declaration['connections'], 'key'),
+			expected: array_values(array_diff(array_column($declaration['connections'], 'key'), [PassworkCallProxy::CONNECTION])),
 			actual: ConnectionReporter::KEYS
 		);
 		$this->assertSame(expected: ConnectionReporter::APP_ID, actual: $declaration['app']);

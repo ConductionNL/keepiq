@@ -30,6 +30,7 @@ namespace OCA\Keepiq\Tests\Unit\Settings;
 
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Validator;
+use OCA\Keepiq\Service\Passwork\PassworkCallProxy;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,12 +41,12 @@ use PHPUnit\Framework\TestCase;
 class ConnectionsDeclarationTest extends TestCase {
 
 	/**
-	 * Integriq's schema, fetched with `gh api` from integriq `development` on
-	 * 2026-09-15, where the file was last changed in
-	 * 64b437fc2df24827985ce6e919fe5e47c5205617 (integriq#2024). It carries
-	 * amendments 1 to 9 (`reportedOnly`, `adapter.jsonPath`,
-	 * `adapter.simulatedValues`, the `{configKey, jsonPath}` form of
-	 * `requiredConfig`, and `switch` with `disabledMessage`).
+	 * Integriq's schema, fetched with `gh api` from integriq `main` on
+	 * 2026-12-14 at 9b78159b98e1c1665a969fe465535d16ca7f7dfc (integriq#4798,
+	 * passwork-source 2.1). It carries amendments 1 to 9 (`reportedOnly`,
+	 * `adapter.jsonPath`, `adapter.simulatedValues`, the `{configKey, jsonPath}`
+	 * form of `requiredConfig`, and `switch` with `disabledMessage`), plus
+	 * `residency`, `withholdBodies` and `passHeaders`.
 	 *
 	 * @var string
 	 */
@@ -56,7 +57,17 @@ class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const DECLARED_KEYS = ['hibp', 'siem'];
+	private const DECLARED_KEYS = ['hibp', 'siem', 'passwork'];
+
+	/**
+	 * Connections that link no admin section yet.
+	 *
+	 * The Passwork sync admin section is passwork-sync task 4.2 (drawn to the
+	 * 1.2 boards); its `settingsUrl` lands with it.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WITHOUT_SECTION = ['passwork'];
 
 	/**
 	 * Each linked anchor, and the settings section component that must carry it.
@@ -243,8 +254,14 @@ class ConnectionsDeclarationTest extends TestCase {
 		// in adminAreas.js (admin-scoped-roles D3).
 		$settings = $this->read(path: 'src/views/settings/adminAreas.js');
 		$linked   = [];
+		$unlinked = [];
 		foreach ($this->declaration()['connections'] as $connection) {
-			$url = (string) ($connection['settingsUrl'] ?? '');
+			if (isset($connection['settingsUrl']) === false) {
+				$unlinked[] = (string) $connection['key'];
+				continue;
+			}
+
+			$url = (string) $connection['settingsUrl'];
 			$this->assertMatchesRegularExpression(
 				pattern: '~^/settings/admin/keepiq#section-[a-z0-9-]+$~',
 				string: $url,
@@ -266,6 +283,11 @@ class ConnectionsDeclarationTest extends TestCase {
 		}
 
 		$this->assertSame(expected: array_keys(self::ANCHOR_COMPONENTS), actual: $linked);
+		$this->assertSame(
+			expected: self::WITHOUT_SECTION,
+			actual: $unlinked,
+			message: 'only a connection whose section is not built yet may omit settingsUrl'
+		);
 	}//end testEverySettingsLinkPointsAtARenderedSection()
 
 	/**
@@ -313,4 +335,41 @@ class ConnectionsDeclarationTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'switch', array: $siem, message: 'sinks are records, so keepiq reports disabled itself');
 		$this->assertStringStartsWith(prefix: 'Not checked yet.', string: $siem['unconfiguredMessage']);
 	}//end testSiemIsOneReportedOnlyRow()
+
+	/**
+	 * Passwork withholds every body and passes only the master key hash (REQ-PWS-001, passwork-sync D3).
+	 *
+	 * The key and the header are the ones the call proxy sends, so the
+	 * declaration and PassworkCallProxy cannot drift apart.
+	 *
+	 * @return void
+	 */
+	public function testPassworkWithholdsBodiesAndPassesOnlyTheMasterKeyHash(): void {
+		$byKey = $this->connectionsByKey();
+		$this->assertArrayHasKey(key: PassworkCallProxy::CONNECTION, array: $byKey);
+		$passwork = $byKey[PassworkCallProxy::CONNECTION];
+
+		$this->assertTrue(condition: $passwork['withholdBodies']);
+		$this->assertSame(expected: [PassworkCallProxy::MASTER_KEY_HEADER], actual: $passwork['passHeaders']);
+		$this->assertArrayNotHasKey(key: 'reportedOnly', array: $passwork, message: 'integriq probes the linked Passwork source itself');
+		$this->assertArrayNotHasKey(key: 'switch', array: $passwork, message: 'stopping the sync is a Keepiq setting, not a connection switch');
+		$this->assertStringStartsWith(prefix: 'Not linked yet.', string: $passwork['unconfiguredMessage']);
+		$this->assertStringContainsString(needle: 'Integriq', haystack: $passwork['unconfiguredMessage']);
+	}//end testPassworkWithholdsBodiesAndPassesOnlyTheMasterKeyHash()
+
+	/**
+	 * The schema refuses a passed Authorization header, so the token pair can never leave integriq.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaRefusesAnAuthorizationPassHeader(): void {
+		$schema = $this->read(path: ltrim(self::SCHEMA, '/'));
+
+		$declaration = json_decode($this->read(path: 'lib/Settings/connections.json'));
+		$declaration->connections[2]->passHeaders = ['X-Master-Key-Hash', 'Authorization'];
+		$this->assertFalse(condition: (new Validator())->validate($declaration, $schema)->isValid());
+
+		$declaration->connections[2]->passHeaders = ['X-Master-Key-Hash'];
+		$this->assertTrue(condition: (new Validator())->validate($declaration, $schema)->isValid());
+	}//end testTheSchemaRefusesAnAuthorizationPassHeader()
 }//end class

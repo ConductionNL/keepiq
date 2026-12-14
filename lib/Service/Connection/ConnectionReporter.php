@@ -86,9 +86,11 @@ class ConnectionReporter implements ConnectionReporterInterface {
 	public const KEY_SIEM = 'siem';
 
 	/**
-	 * The keys `lib/Settings/connections.json` declares, in declared order.
+	 * The keys Keepiq reports for, in declared order: every key
+	 * `lib/Settings/connections.json` declares except `passwork`, whose status
+	 * integriq probes on the linked Passwork source itself.
 	 *
-	 * A unit test keeps the two equal.
+	 * A unit test keeps the two in step.
 	 *
 	 * @var array<int, string>
 	 */
