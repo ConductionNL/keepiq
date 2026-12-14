@@ -27,6 +27,7 @@ namespace OCA\Keepiq\Service;
 use OCA\Keepiq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 
 /**
  * Installs Keepiq's example sets through OpenRegister's installer.
@@ -94,16 +95,16 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @return array{ok: bool, message: string, passwords: array<string, string>}
 	 *
-	 * @throws \RuntimeException When the installer is missing or the set is refused
+	 * @throws RuntimeException When the installer is missing or the set is refused
 	 * @spec exclude ADR-042 setup seam; see the setup-example-set-wizard change.
 	 */
 	public function load(string $set): array {
 		if ($set !== self::SET_ZUIDDRECHT) {
-			throw new \RuntimeException('Unknown example set: '.$set);
+			throw new RuntimeException('Unknown example set: '.$set);
 		}
 
 		if ($this->isAvailable() === false) {
-			throw new \RuntimeException('Example sets are installed by OpenRegister. Enable it first.');
+			throw new RuntimeException('Example sets are installed by OpenRegister. Enable it first.');
 		}
 
 		$catalogue = $this->container->get(self::CATALOGUE);
@@ -112,7 +113,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 
 		$report = $installer->install(input: new $inputClass(plan: $catalogue->gather(set: $set)));
 		if (($report['refusals'] ?? []) !== []) {
-			throw new \RuntimeException('The set was refused: '.implode('; ', array_map('strval', $report['refusals'])));
+			throw new RuntimeException('The set was refused: '.implode('; ', array_map('strval', $report['refusals'])));
 		}
 
 		return [
