@@ -9,7 +9,6 @@ The Generator tab of the browser extension: passwords, passphrases and usernames
 The popup MUST offer a Generator tab that makes passwords (length 8 to 128, special characters, excluded characters) and passphrases (4 to 12 words, separator, capitals, a digit) in the extension with the web app's generator, applying the account's org password policy, and MUST let the user copy the result. When the policy switches passphrases off, the tab MUST offer passwords only.
 
 #### Scenario: Generate a password and a passphrase
-@e2e exclude Browser-extension popup, not part of the Nextcloud UI the Playwright suite drives. Covered by tests/extension/popupVaultSendGenerator.spec.js ("makes a password and a passphrase in the popup") on the real popup and router, and checked live in Chromium.
 - **GIVEN** an unlocked extension
 - **WHEN** the user opens the Generator tab and switches to Passphrase
 - **THEN** the output shows a 20-character password, then five words separated by hyphens
@@ -41,7 +40,6 @@ When a field for a new password gets focus on a page, the extension MUST offer t
 The Generator tab MUST offer the sub-tabs Password, Passphrase and Username, open on the sub-tab last used for the account, generate a value when it opens and again when an option changes, and show the value in a monospace font with digits and special characters in their own colours, with Regenerate and Copy. Copy MUST copy the whole value.
 
 #### Scenario: Switch to Username
-@e2e exclude Browser-extension popup. Covered by tests/extension/popupVaultSendGenerator.spec.js ("makes passwords, passphrases and usernames") and live in Chromium.
 - **GIVEN** the Generator tab open on Password
 - **WHEN** the user chooses Username
 - **THEN** a capitalised list word with four digits is shown
@@ -68,7 +66,6 @@ The Username sub-tab MUST offer Random word (a list word, capitalised, with four
 The extension MUST keep the last 50 generated values per account with their kind and time, newest first, in session storage only, and MUST clear them when the account locks, when it is removed and when the browser restarts. A History view MUST list them with Copy per entry and Clear.
 
 #### Scenario: Lock clears the history
-@e2e exclude Browser-extension worker. Covered by tests/extension/generatorState.spec.js ("clears the history when the vault locks").
 - **GIVEN** a generated value in the history
 - **WHEN** the vault locks
 - **THEN** the history is empty
@@ -77,7 +74,6 @@ The extension MUST keep the last 50 generated values per account with their kind
 The extension MUST store the generator options and the last sub-tab per account, sanitise them against the ranges and the policy when loading, and forget them when the account is removed.
 
 #### Scenario: Options come back
-@e2e exclude Browser-extension popup. Covered by tests/extension/popupVaultSendGenerator.spec.js ("remembers the options and the sub-tab").
 - **GIVEN** the user set the length to 24 and chose Passphrase
 - **WHEN** the popup opens again
 - **THEN** Passphrase is selected and the length shows 24
@@ -86,7 +82,6 @@ The extension MUST store the generator options and the last sub-tab per account,
 From the item form the user MUST be able to open the Generator to pick a password or a username; "Use this value" MUST return it to the field that asked and show the form again with the rest of its input intact.
 
 #### Scenario: Pick a password
-@e2e exclude Browser-extension popup. Covered by tests/extension/popupVaultSendGenerator.spec.js (pick mode in "browses, reveals, edits and creates items").
 - **GIVEN** a new item with a name and username typed
 - **WHEN** the user generates a password and chooses Use this value
 - **THEN** the password field holds it and the name and username are unchanged
@@ -95,7 +90,6 @@ From the item form the user MUST be able to open the Generator to pick a passwor
 The Generator MUST be reachable from the lock screen and MUST generate, copy and keep history while locked and while the server is unreachable, using the last policy it saw. No generation path may need the vault key or the network.
 
 #### Scenario: Generate while locked
-@e2e exclude Browser-extension popup. Covered by tests/extension/popupVaultSendGenerator.spec.js ("generates while the vault is locked"), tests/extension/generatorState.spec.js (offline policy) and live in Chromium.
 - **GIVEN** a locked extension
 - **WHEN** the user chooses Generate a password on the lock screen
 - **THEN** a value is generated

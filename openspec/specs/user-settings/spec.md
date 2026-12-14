@@ -78,7 +78,6 @@ The user MUST be able to set a default secret type for new secrets.
 The user MUST be able to choose between list view and folder tree view as their default vault display.
 
 #### Scenario: User prefers folder view
-@e2e exclude V1 feature — folder-view preference depends on the secrets-list/folder-tree UI (unbuilt in v0.1); verified via PHPUnit settings persistence test.
 - GIVEN a user sets `default_view` to `folders`
 - WHEN they navigate to the vault
 - THEN the system SHOULD display the folder tree view by default

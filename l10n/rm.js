@@ -2242,7 +2242,10 @@ OC.L10N.register(
         "Rotation request handed over": "Dumonda da rotaziun consegnada",
         "Rotation request declined": "Dumonda da rotaziun refusada",
         "Rotation request closed": "Dumonda da rotaziun serrada",
-        "Handover release gate changed": "Porta da publicaziun da las consegnas midada"
+        "Handover release gate changed": "Porta da publicaziun da las consegnas midada",
+        "Secret flagged for rotation": "Secret marcà per rotaziun",
+        "Rotation flag dismissed": "Marca da rotaziun refusada",
+        "Client (portal)": "Client (portal)"
     },
     "nplurals=1; plural=0;"
 )
