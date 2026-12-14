@@ -5,7 +5,7 @@ Runs beside `portal-handover`. The gate passes before the first real client secr
 ## 1. Documents
 
 - [ ] 1.1 Write `docs/security/handover-threat-model.md` from design D1; have it reviewed by someone other than the author (REQ-HHD-002).
-- [ ] 1.2 Write `docs/security/handover-release-gate.md` with one section per gate item and its evidence (REQ-HHD-001).
+- [x] 1.2 Write `docs/security/handover-release-gate.md` with one section per gate item and its evidence (REQ-HHD-001).
 - [ ] 1.3 Backup retention statement for cloud.conduction.nl (AIO) and the Argo platform (REQ-HHD-007): pending items stay in backups for the normal retention, as decided on 12 Dec 2026.
 
 ## 2. keepiq
