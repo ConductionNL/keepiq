@@ -8131,6 +8131,1576 @@
 			]
 		},
 		{
+			"name": "70 handover, setup and link-share reads",
+			"item": [
+				{
+					"name": "GET setup/status lists the datasets and steps",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/setup/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"setup",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"a finished wizard with the none dataset first\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.version).to.eql(1);",
+									"    pm.expect(b.completed).to.be.a('boolean');",
+									"    pm.expect(b.datasets.map(d => d.id)).to.include('none');",
+									"    b.datasets.forEach(d => { pm.expect(d.label).to.be.a('string').and.not.empty; pm.expect(d.description).to.be.a('string').and.not.empty; });",
+									"    pm.expect(Object.keys(b.steps)).to.include.members(['welcome', 'example-set', 'done']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET setup/status as a non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/setup/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"setup",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"says it needs an admin\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('must be an admin');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET setup/status anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/setup/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"setup",
+								"status"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/context tells a non-staff user the feature facts only",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/context",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"context"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"not staff, the allowed types, lifetimes and statuses\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.isStaff).to.eql(false);",
+									"    pm.expect(b.enabled).to.be.a('boolean');",
+									"    pm.expect(b.types).to.eql(['api_key', 'client_secret', 'password', 'login']);",
+									"    pm.expect(b.expiryHours).to.eql([24, 168, 720]);",
+									"    pm.expect(b.statuses).to.include.members(['sent', 'shown', 'confirmed', 'expired', 'rotation_requested', 'revoked']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/context for the admin is not staff either",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/context",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"context"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"no staff group is configured, so nobody is staff\", function () {",
+									"    pm.expect(pm.response.json().isStaff).to.eql(false);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/context anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/context",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"context"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/organisations as a non-staff user is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/organisations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"organisations"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/organisations anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/organisations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"organisations"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/items as a non-staff user is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"items"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/items anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"items"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/items/<id> as a non-staff user is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/items/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"items",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/items/<id> anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/items/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"items",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/export as a non-staff user is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/export",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"export"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/export anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/export",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"export"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/rotation-requests as a non-staff user is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/rotation-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"rotation-requests"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/rotation-requests anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/rotation-requests",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"rotation-requests"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/rotation-requests/<id> as a non-staff user is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/rotation-requests/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"rotation-requests",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/rotation-requests/<id> anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/rotation-requests/{{missing_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"rotation-requests",
+								"{{missing_id}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET handovers/organisations as the admin (no staff group) is \"not found\"",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/handovers/organisations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"handovers",
+								"organisations"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the staff check answers \\\"not found\\\", not 403, so a non-staff user learns nothing\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.message).to.eql('Not found');",
+									"    pm.expect(b.check).to.eql('staff');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET admin/handover-gate lists the readiness checklist",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/admin/handover-gate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"admin",
+								"handover-gate"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"switched off, with the checklist and a minimum trust level\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.enabled).to.be.a('boolean');",
+									"    pm.expect(b.staffGroups).to.be.an('array');",
+									"    pm.expect(b.minTrust).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.items.map(i => i.id)).to.include.members(['threat_model_reviewed', 'csp_evidence', 'key_handling_tests', 'rate_limits', 'audit_reconciliation', 'retention_statement', 'log_scan', 'external_review']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET admin/handover-gate as a non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/admin/handover-gate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"admin",
+								"handover-gate"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"says it needs an admin\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('must be an admin');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET admin/handover-gate anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/admin/handover-gate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"admin",
+								"handover-gate"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"says nobody is signed in\", function () {",
+									"    pm.expect(pm.response.json().message).to.include('not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET v1/link-share-defaults gives the choices and the word list",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/link-share-defaults",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"link-share-defaults"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the default is one of the choices, 24 h reminders, a word list for passphrases\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.expiryChoices).to.eql(['24h', '7d', '30d']);",
+									"    pm.expect(b.expiryChoices).to.include(b.defaultExpiry);",
+									"    pm.expect(b.reminderHours).to.be.a('number').and.above(0);",
+									"    pm.expect(b.passphraseWords).to.be.an('array').with.length.above(30);",
+									"    b.passphraseWords.forEach(w => pm.expect(w).to.match(/^[a-z]+$/));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET v1/link-share-defaults anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/link-share-defaults",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"link-share-defaults"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET v1/link-share-contacts has no contacts for a fresh user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/link-share-contacts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"link-share-contacts"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"an empty list, and not answered yet\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.contacts).to.eql([]);",
+									"    pm.expect(b.answered).to.eql(false);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET v1/link-share-contacts anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/keepiq/api/v1/link-share-contacts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"keepiq",
+								"api",
+								"v1",
+								"link-share-contacts"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
