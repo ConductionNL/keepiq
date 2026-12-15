@@ -23,7 +23,6 @@ use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCP\IUserManager;
 use RuntimeException;
-use Throwable;
 
 /**
  * The plain-text facts of a live link share, read before the passphrase.
@@ -34,6 +33,8 @@ use Throwable;
  * exists unless it is live. The value and every encrypted field stay out.
  */
 class LinkShareAboutService {
+	use ReadsSecretLabel;
+
 	/**
 	 * Constructor for LinkShareAboutService.
 	 *
@@ -65,16 +66,8 @@ class LinkShareAboutService {
 	public function about(string $token): array {
 		$linkShare = $this->linkShareService->getByToken(token: $token);
 
-		$label = null;
-		$type  = null;
-		try {
-			$secret = $this->secretMapper->findById($linkShare->getSecretId());
-			$label  = $secret->getName();
-			$type   = $secret->getTypeId();
-		} catch (Throwable) {
-			// The snapshot outlives a deleted secret; the page then shows no label.
-			$label = null;
-		}
+		// The snapshot outlives a deleted secret; the page then shows no label.
+		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
 
 		$sender = $linkShare->getOriginalCreatedBy();
 		if ($sender === null) {

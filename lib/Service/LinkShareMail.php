@@ -40,6 +40,8 @@ use Throwable;
  * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-recipient-gets-a-mail-from-conduction-without-the-secret-req-ksr-001
  */
 class LinkShareMail {
+	use ReadsSecretLabel;
+
 
 	/**
 	 * The sender's name on every share mail.
@@ -118,16 +120,8 @@ class LinkShareMail {
 	 */
 	public function render(LinkShare $linkShare, string $linkUrl): IEMailTemplate {
 		$l     = $this->l10n;
-		$label = null;
-		$type  = null;
-		try {
-			$secret = $this->secretMapper->findById($linkShare->getSecretId());
-			$label  = $secret->getName();
-			$type   = $secret->getTypeId();
-		} catch (Throwable) {
-			// A deleted secret leaves the mail without a label.
-			$label = null;
-		}
+		// A deleted secret leaves the mail without a label.
+		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
 
 		$staff     = $this->userManager->getDisplayName($linkShare->getCreatedBy()) ?? self::SENDER_NAME;
 		$recipient = trim((string) $linkShare->getRecipientName());
