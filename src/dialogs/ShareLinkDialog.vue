@@ -599,6 +599,7 @@ export default {
 		 * "Call Fatima now for the passphrase:", or without a name the recipient.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		callNowLead() {
 			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
@@ -695,6 +696,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the served defaults, the client organisations and the item's fields.
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+	 */
 	async mounted() {
 		try {
 			const defaults = await useLinkShareStore().fetchLinkShareDefaults()
@@ -826,6 +832,7 @@ export default {
 		 *
 		 * @param {string} phone The number.
 		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		telLink(phone) {
 			return `tel:${String(phone).replace(/[^\d+]/g, '')}`

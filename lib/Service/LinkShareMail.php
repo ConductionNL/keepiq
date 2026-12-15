@@ -7,6 +7,7 @@
  * @category Service
  * @package  OCA\Keepiq\Service
  * @author   Conduction B.V. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  */
@@ -192,6 +193,8 @@ class LinkShareMail {
 	 * The instance's verified sender address (its mail_from_address at mail_domain).
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
 	 */
 	protected function senderAddress(): string {
 		return Util::getDefaultEmailAddress(user_part: 'noreply');
