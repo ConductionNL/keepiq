@@ -85,6 +85,23 @@ class LinkShareAuditTrailTest extends TestCase {
 		$this->assertNotSame(expected: '', actual: $actorType);
 	}//end testACreationIsRecordedForTheOwner()
 
+	public function testACreationNamesItsItemForTheSendersStatusRead(): void {
+		// keepiq-share-sender D2: the row goes on revoke and after its last view.
+		$this->trail()->recordCreated(userId: 'anne', linkShareId: 'ls-1', hasPassword: true, expiresAtIso: null, secretId: 'sec-9');
+		$this->assertSame(expected: ['hasPassword' => true, 'expiresAt' => null, 'secretId' => 'sec-9'], actual: $this->last()[5]);
+	}//end testACreationNamesItsItemForTheSendersStatusRead()
+
+	public function testOpeningAndConfirmingAreRecordedForTheLinkVisitor(): void {
+		$trail = $this->trail();
+		$trail->recordOpened(linkShareId: 'ls-1');
+		$opened = $this->last();
+		$trail->recordConfirmed(linkShareId: 'ls-1');
+		$confirmed = $this->last();
+		$this->assertSame(expected: ['link_share.opened', 'link_share', 'ls-1', []], actual: [$opened[2], $opened[3], $opened[4], $opened[5]]);
+		$this->assertSame(expected: ['link_share.confirmed', 'link_share', 'ls-1', []], actual: [$confirmed[2], $confirmed[3], $confirmed[4], $confirmed[5]]);
+		$this->assertNotSame(expected: 'anne', actual: $opened[1]);
+	}//end testOpeningAndConfirmingAreRecordedForTheLinkVisitor()
+
 	/**
 	 * Visits by the link's holder are recorded without a user, with the reason of a failure.
 	 *

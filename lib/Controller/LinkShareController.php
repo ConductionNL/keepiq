@@ -31,6 +31,8 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\LinkShareServiceInterface;
+use OCA\Keepiq\Service\LinkShareMail;
+use OCA\Keepiq\Service\LinkShareSenderSettings;
 use OCA\Keepiq\Service\NewLinkShare;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -59,6 +61,7 @@ class LinkShareController extends OCSController {
 	 * @param EncryptionSuiteServiceInterface $suiteService The encryption suite service
 	 * @param IUserSession $userSession The user session
 	 * @param IURLGenerator $urlGenerator The URL generator
+	 * @param LinkShareMail $linkShareMail The recipient's share mail
 	 *
 	 * @return void
 	 */
@@ -68,6 +71,7 @@ class LinkShareController extends OCSController {
 		private EncryptionSuiteServiceInterface $suiteService,
 		private IUserSession $userSession,
 		private IURLGenerator $urlGenerator,
+		private LinkShareMail $linkShareMail,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -112,7 +116,13 @@ class LinkShareController extends OCSController {
 	 * @param string $encryptedSecretSnapshot The AES-256-GCM blob (base64)
 	 * @param string $argon2idSalt The base64-encoded Argon2id salt
 	 * @param int $usageLimit The usage limit (1-10)
-	 * @param string|null $expiresAt Optional ISO-8601 expiry
+	 * @param string|null $expiresAt Optional ISO-8601 expiry; wins over `expiry`
+	 * @param string|null $expiry Optional expiry choice of design D4 (`24h`, `7d`, `30d`), counted from now
+	 * @param string|null $passphraseDelivery How the sender passes the passphrase on (`phone`, `known`)
+	 * @param string|null $recipientName The recipient's name
+	 * @param string|null $recipientEmail The address the share mail goes to
+	 * @param string|null $environment The environment the access belongs to
+	 * @param string|null $note A note for the recipient
 	 *
 	 * @NoAdminRequired
 	 *
@@ -133,6 +143,12 @@ class LinkShareController extends OCSController {
 		string $argon2idSalt,
 		int $usageLimit = 1,
 		?string $expiresAt = null,
+		?string $expiry = null,
+		?string $passphraseDelivery = null,
+		?string $recipientName = null,
+		?string $recipientEmail = null,
+		?string $environment = null,
+		?string $note = null,
 	): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -149,8 +165,21 @@ class LinkShareController extends OCSController {
 			);
 		}
 
+		if ($expiresAt === null && $expiry !== null && array_key_exists($expiry, LinkShareSenderSettings::EXPIRY_HOURS) === false) {
+			return new JSONResponse(
+				data: ['message' => 'Unknown expiry choice'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		// An empty value is the dialog saying nothing; a stored value is never empty.
+		$delivery = $passphraseDelivery;
+		if ($delivery === '') {
+			$delivery = null;
+		}
+
 		try {
-			$expiry = $this->expiryOf(expiresAt: $expiresAt);
+			$expiresOn = $this->expiryOf(expiresAt: $expiresAt, choice: $expiry);
 		} catch (Exception) {
 			return new JSONResponse(
 				data: ['message' => 'Invalid expiry timestamp'],
@@ -166,15 +195,24 @@ class LinkShareController extends OCSController {
 					salt: $argon2idSalt,
 					encryptionSuiteId: $encryptionSuiteId,
 					usageLimit: $usageLimit,
-					expiresAt: $expiry,
-					userId: $userId
+					expiresAt: $expiresOn,
+					userId: $userId,
+					recipientName: $recipientName,
+					recipientEmail: $recipientEmail,
+					environment: $environment,
+					note: $note,
+					passphraseDelivery: $delivery
 				)
 			);
 		} catch (DoesNotExistException | ForbiddenException | ShareScanPendingException | InvalidArgumentException $e) {
 			return $this->createRefusal(exception: $e);
 		}
 
-		return new JSONResponse(data: $this->createdPayload(linkShare: $linkShare), statusCode: Http::STATUS_CREATED);
+		$payload = $this->createdPayload(linkShare: $linkShare);
+		// The recipient's mail (REQ-KSR-001); a failed send does not undo the share.
+		$payload['mailSent'] = $this->linkShareMail->send(linkShare: $linkShare, linkUrl: $payload['linkUrl']);
+
+		return new JSONResponse(data: $payload, statusCode: Http::STATUS_CREATED);
 	}//end create()
 
 	/**
@@ -253,17 +291,22 @@ class LinkShareController extends OCSController {
 	 * The expiry a create request names, or null for none.
 	 *
 	 * @param string|null $expiresAt The requested expiry timestamp
+	 * @param string|null $choice    A known expiry choice (`24h`, `7d`, `30d`), used when no timestamp is given
 	 *
 	 * @return DateTime|null
 	 *
 	 * @throws Exception When the timestamp cannot be parsed
 	 */
-	private function expiryOf(?string $expiresAt): ?DateTime {
-		if ($expiresAt === null || $expiresAt === '') {
+	private function expiryOf(?string $expiresAt, ?string $choice = null): ?DateTime {
+		if ($expiresAt !== null && $expiresAt !== '') {
+			return new DateTime($expiresAt);
+		}
+
+		if ($choice === null || $choice === '') {
 			return null;
 		}
 
-		return new DateTime($expiresAt);
+		return new DateTime('+' . LinkShareSenderSettings::EXPIRY_HOURS[$choice] . ' hours');
 	}//end expiryOf()
 
 	/**

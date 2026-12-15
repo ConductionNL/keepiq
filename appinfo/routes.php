@@ -155,11 +155,18 @@ $extra = [
     ['name' => 'secretOrganisation#tagIndex',  'url' => '/api/v1/tags',                   'verb' => 'GET'],
 
     // Link sharing — authenticated CRUD (secret owner).
+    ['name' => 'linkShareStatus#index', 'url' => '/api/v1/secrets/{secretId}/link-shares/status', 'verb' => 'GET'],
     ['name' => 'linkShare#index',   'url' => '/api/v1/secrets/{secretId}/link-shares', 'verb' => 'GET'],
     ['name' => 'linkShare#create',  'url' => '/api/v1/secrets/{secretId}/link-shares', 'verb' => 'POST'],
     ['name' => 'linkShare#destroy', 'url' => '/api/v1/link-shares/{id}',                'verb' => 'DELETE'],
+    ['name' => 'linkShareStatus#resend',            'url' => '/api/v1/link-shares/{id}/resend',              'verb' => 'POST'],
+    ['name' => 'linkShareStatus#remind',            'url' => '/api/v1/link-shares/{id}/remind',              'verb' => 'POST'],
+    ['name' => 'linkShareStatus#passphraseReadOut', 'url' => '/api/v1/link-shares/{id}/passphrase-read-out', 'verb' => 'POST'],
+    ['name' => 'linkShareSenderDefaults#index',     'url' => '/api/v1/link-share-defaults',                  'verb' => 'GET'],
+    ['name' => 'linkShareContacts#index',           'url' => '/api/v1/link-share-contacts',                  'verb' => 'GET'],
 
     // Link sharing — public access (no Nextcloud auth; two-phase protocol).
+    ['name' => 'linkShareAccess#about',   'url' => '/api/v1/public/link-shares/{token}/about',   'verb' => 'GET'],
     ['name' => 'linkShareAccess#show',    'url' => '/api/v1/public/link-shares/{token}',         'verb' => 'GET'],
     ['name' => 'linkShareAccess#confirm', 'url' => '/api/v1/public/link-shares/{token}/confirm', 'verb' => 'POST'],
 

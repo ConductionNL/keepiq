@@ -41,6 +41,7 @@ import SecretCreateDialog from './dialogs/SecretCreateDialog.vue'
 import SecretDeleteConfirmDialog from './dialogs/SecretDeleteConfirmDialog.vue'
 import SecretEditDialog from './dialogs/SecretEditDialog.vue'
 import SecretShareDialog from './dialogs/SecretShareDialog.vue'
+import ShareLinkDialog from './dialogs/ShareLinkDialog.vue'
 import SecretPrintModal from './modals/SecretPrintModal.vue'
 import SecretQrModal from './modals/SecretQrModal.vue'
 import ApplicationDetail from './views/ApplicationDetail.vue'
@@ -106,6 +107,7 @@ export default {
 	'secret-print': { kind: 'modal', component: SecretPrintModal, propsSchema: {} },
 	'secret-qr': { kind: 'modal', component: SecretQrModal, propsSchema: {} },
 	'secret-share': { kind: 'modal', component: SecretShareDialog, propsSchema: {} },
+	'share-link': { kind: 'modal', component: ShareLinkDialog, propsSchema: {} },
 	'application-register': {
 		kind: 'modal',
 		component: ApplicationRegisterDialog,

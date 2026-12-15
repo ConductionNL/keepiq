@@ -43,8 +43,17 @@ final class NewLinkShare {
 	 * @param int $usageLimit The usage limit (1-10)
 	 * @param DateTime|null $expiresAt Optional expiry timestamp
 	 * @param string $userId The owning Nextcloud user ID
+	 * @param string|null $recipientName The recipient's name, shown on the link page and in the mail
+	 * @param string|null $recipientEmail The address the share mail goes to
+	 * @param string|null $environment The environment the access belongs to
+	 * @param string|null $note A note for the recipient
+	 * @param string|null $passphraseDelivery How the sender passes the passphrase on (`phone`, `known`), or null when not said
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A value object: each argument is
+	 * one column of the link-share row the request carries (the four recipient fields
+	 * of keepiq-share-recipient are optional and default to null).
 	 */
 	public function __construct(
 		public readonly string $secretId,
@@ -54,6 +63,11 @@ final class NewLinkShare {
 		public readonly int $usageLimit,
 		public readonly ?DateTime $expiresAt,
 		public readonly string $userId,
+		public readonly ?string $recipientName = null,
+		public readonly ?string $recipientEmail = null,
+		public readonly ?string $environment = null,
+		public readonly ?string $note = null,
+		public readonly ?string $passphraseDelivery = null,
 	) {
 	}//end __construct()
 
@@ -79,12 +93,34 @@ final class NewLinkShare {
 			);
 		}
 
+		if ($this->passphraseDelivery !== null && in_array($this->passphraseDelivery, LinkShare::PASSPHRASE_DELIVERIES, true) === false) {
+			throw new InvalidArgumentException('Unknown way to pass on the passphrase');
+		}
+
 		// The dialog's date picker only hints at a future date; the server is
 		// where a past end date is refused, so a link is never created already expired.
+		$this->assertRecipientEmail();
+
 		if ($this->expiresAt !== null && $this->expiresAt <= new DateTime()) {
 			throw new InvalidArgumentException('The end date must lie in the future');
 		}
 	}//end assertValid()
+
+	/**
+	 * Refuse a recipient address that is not one: it gets the share mail (REQ-KSR-001).
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the address is not valid
+	 *
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md
+	 */
+	private function assertRecipientEmail(): void {
+		$email = trim((string) $this->recipientEmail);
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new InvalidArgumentException('The recipient e-mail address is not valid');
+		}
+	}//end assertRecipientEmail()
 
 	/**
 	 * The link-share row, unused and with no failed attempts, created now.
@@ -109,7 +145,29 @@ final class NewLinkShare {
 		$linkShare->setCreatedBy($this->userId);
 		$linkShare->setCreatedAt(new DateTime());
 		$linkShare->setExpiresAt($this->expiresAt);
+		// Plain-text metadata the recipient reads before the passphrase (REQ-KSR-002).
+		$linkShare->setRecipientName($this->plain(value: $this->recipientName));
+		$linkShare->setRecipientEmail($this->plain(value: $this->recipientEmail));
+		$linkShare->setEnvironment($this->plain(value: $this->environment));
+		$linkShare->setNote($this->plain(value: $this->note));
+		$linkShare->setPassphraseDelivery($this->passphraseDelivery);
 
 		return $linkShare;
 	}//end toRow()
+
+	/**
+	 * A metadata value as stored: trimmed, null when empty.
+	 *
+	 * @param string|null $value The submitted value
+	 *
+	 * @return string|null
+	 */
+	private function plain(?string $value): ?string {
+		$value = trim((string) $value);
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end plain()
 }//end class
