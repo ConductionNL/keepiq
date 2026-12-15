@@ -2445,7 +2445,23 @@
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Виждаме, че имейлът е изпратен и че връзката е отворена, показана и потвърдена, и кога.",
         "We see a wrong passphrase, and how often.": "Виждаме грешна парола-фраза и колко често.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Не виждаме паролата-фраза след изпращането, нито къде получателят пази тайната.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "След като е показана, тайната вече не е във връзката. Трябва ли ти пак? Изпрати нова връзка."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "След като е показана, тайната вече не е във връзката. Трябва ли ти пак? Изпрати нова връзка.",
+        "Secured link": "Защитена връзка",
+        "How it stays safe": "Как остава защитено",
+        "You see this once. Close this screen and it is gone from the link.": "Виждате това само веднъж. Ако затворите този екран, то изчезва от връзката.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Съхранява се шифровано и се отключва за вас едва когато го покажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не правете снимка на екрана и не го препращайте. Загубихте го? Помолете подателя за ново.",
+        "How you know this is genuine": "Как да разберете, че това е истинско",
+        "The address in your browser starts with {origin}": "Адресът във вашия браузър започва с {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Имейлът посочва кой го изпраща и какво е, никога самата стойност. Парола в имейл или чат не е от нас.",
+        "You get the passphrase by phone, on a number you already know.": "Паролната фраза получавате по телефона, от номер, който вече познавате.",
+        "Need help?": "Нуждаете се от помощ?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с {name}. Ако се съмнявате, не го показвайте: връзката остава.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с подателя. Ако се съмнявате, не го показвайте: връзката остава.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Скрито. Не сте го запазили? Поискайте от подателя нова връзка.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Запазих го в хранилище за пароли, не в имейл, чат или документ.",
+        "Hide now": "Скрий сега",
+        "Shown at {time}. It hides again in {clock}.": "Показано в {time}. Скрива се отново след {clock}."
     },
-    "plurals": null
+    "plurals": {}
 }

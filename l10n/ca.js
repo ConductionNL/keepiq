@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Veiem que el correu s'ha enviat i que l'enllaç s'ha obert, mostrat i confirmat, i quan.",
         "We see a wrong passphrase, and how often.": "Veiem una frase de contrasenya incorrecta, i quantes vegades.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "No veiem la frase de contrasenya després de l'enviament, ni on desa el destinatari el secret.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Un cop mostrat, el secret ja no és a l'enllaç. El tornes a necessitar? Envia un enllaç nou."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Un cop mostrat, el secret ja no és a l'enllaç. El tornes a necessitar? Envia un enllaç nou.",
+        "Secured link": "Enllaç segur",
+        "How it stays safe": "Com es manté segur",
+        "You see this once. Close this screen and it is gone from the link.": "Només ho veureu una vegada. Si tanqueu aquesta pantalla, desapareix de l'enllaç.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Es desa xifrat i només es desbloqueja per a vós quan el mostreu.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "No en feu captures de pantalla ni el reenvieu. L'heu perdut? Demaneu-ne un de nou al remitent.",
+        "How you know this is genuine": "Com saber que és autèntic",
+        "The address in your browser starts with {origin}": "L'adreça del vostre navegador comença per {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "El correu indica qui l'envia i què és, mai el valor en si. Una contrasenya per correu o xat no és nostra.",
+        "You get the passphrase by phone, on a number you already know.": "Rebeu la frase de pas per telèfon, en un número que ja coneixeu.",
+        "Need help?": "Necessiteu ajuda?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "No funciona o no ho esperàveu? Contacteu amb {name}. Si dubteu, no el mostreu: l'enllaç es manté.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "No funciona o no ho esperàveu? Contacteu amb el remitent. Si dubteu, no el mostreu: l'enllaç es manté.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Amagat. No l'has desat? Demana a qui l'ha enviat un enllaç nou.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "L'he desat en un gestor de contrasenyes, no al correu, a un xat o a un document.",
+        "Hide now": "Amaga ara",
+        "Shown at {time}. It hides again in {clock}.": "Mostrat a les {time}. Es tornarà a amagar d'aquí a {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

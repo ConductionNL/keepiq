@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Shohim që emaili u dërgua dhe që lidhja u hap, u shfaq dhe u konfirmua, dhe kur.",
         "We see a wrong passphrase, and how often.": "Shohim një frazë-fjalëkalim të gabuar, dhe sa shpesh.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nuk e shohim frazën-fjalëkalim pas dërgimit, as ku e ruan marrësi sekretin.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Pasi shfaqet, sekreti nuk është më në lidhje. Të duhet përsëri? Dërgo një lidhje të re."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Pasi shfaqet, sekreti nuk është më në lidhje. Të duhet përsëri? Dërgo një lidhje të re.",
+        "Secured link": "Lidhje e mbrojtur",
+        "How it stays safe": "Si mbetet i sigurt",
+        "You see this once. Close this screen and it is gone from the link.": "Këtë e shihni vetëm një herë. Nëse e mbyllni këtë ekran, zhduket nga lidhja.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Ruhet i enkriptuar dhe zhbllokohet për ju vetëm kur e shfaqni.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Mos bëni pamje ekrani dhe mos e përcillni. E humbët? Kërkojini dërguesit një të ri.",
+        "How you know this is genuine": "Si e dini që kjo është e vërtetë",
+        "The address in your browser starts with {origin}": "Adresa në shfletuesin tuaj fillon me {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Email-i tregon kush e dërgon dhe çfarë është, kurrë vetë vlerën. Një fjalëkalim në email ose chat nuk vjen nga ne.",
+        "You get the passphrase by phone, on a number you already know.": "Frazën e kalimit e merrni me telefon, nga një numër që e njihni tashmë.",
+        "Need help?": "Keni nevojë për ndihmë?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nuk funksionon apo nuk e prisnit? Kontaktoni {name}. Nëse keni dyshime, mos e shfaqni: lidhja mbetet.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nuk funksionon apo nuk e prisnit? Kontaktoni dërguesin. Nëse keni dyshime, mos e shfaqni: lidhja mbetet.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "E fshehur. Nuk e ruajte? Kërkoji dërguesit një lidhje të re.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "E kam ruajtur në një kasafortë fjalëkalimesh, jo në email, chat ose dokument.",
+        "Hide now": "Fshihe tani",
+        "Shown at {time}. It hides again in {clock}.": "Shfaqur në {time}. Fshihet sërish pas {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

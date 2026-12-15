@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Wir sehen, dass die E-Mail gesendet und der Link geöffnet, angezeigt und bestätigt wurde, und wann.",
         "We see a wrong passphrase, and how often.": "Wir sehen eine falsche Passphrase, und wie oft.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Wir sehen die Passphrase nach dem Senden nicht, und auch nicht, wo die empfangende Person das Geheimnis aufbewahrt.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Einmal angezeigt, steht das Geheimnis nicht mehr im Link. Wieder nötig? Sende einen neuen Link."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Einmal angezeigt, steht das Geheimnis nicht mehr im Link. Wieder nötig? Sende einen neuen Link.",
+        "Secured link": "Gesicherter Link",
+        "How it stays safe": "So bleibt es sicher",
+        "You see this once. Close this screen and it is gone from the link.": "Sie sehen dies nur einmal. Schließen Sie diese Ansicht, ist es aus dem Link entfernt.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Es ist verschlüsselt gespeichert und wird erst für Sie entsperrt, wenn Sie es anzeigen.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Machen Sie keinen Screenshot und leiten Sie es nicht weiter. Verloren? Bitten Sie den Absender um ein neues.",
+        "How you know this is genuine": "So erkennen Sie, dass dies echt ist",
+        "The address in your browser starts with {origin}": "Die Adresse in Ihrem Browser beginnt mit {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Die E-Mail nennt, wer es sendet und was es ist, nie den Wert selbst. Ein Passwort per E-Mail oder Chat stammt nicht von uns.",
+        "You get the passphrase by phone, on a number you already know.": "Die Passphrase erhalten Sie telefonisch, unter einer Nummer, die Sie bereits kennen.",
+        "Need help?": "Brauchen Sie Hilfe?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Funktioniert es nicht oder haben Sie dies nicht erwartet? Wenden Sie sich an {name}. Im Zweifel zeigen Sie es nicht an: Der Link bleibt bestehen.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Funktioniert es nicht oder haben Sie dies nicht erwartet? Wenden Sie sich an den Absender. Im Zweifel zeigen Sie es nicht an: Der Link bleibt bestehen.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Ausgeblendet. Nicht gespeichert? Bitte den Absender um einen neuen Link.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Ich habe es in einem Passworttresor gespeichert, nicht in E-Mail, Chat oder einem Dokument.",
+        "Hide now": "Jetzt ausblenden",
+        "Shown at {time}. It hides again in {clock}.": "Angezeigt um {time}. Wird in {clock} wieder ausgeblendet."
     },
     "nplurals=2; plural=(n != 1);"
 )

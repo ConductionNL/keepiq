@@ -2490,7 +2490,23 @@
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Ми бачимо, що лист надіслано, а посилання відкрито, показано й підтверджено, і коли.",
         "We see a wrong passphrase, and how often.": "Ми бачимо хибну парольну фразу і як часто.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Ми не бачимо парольну фразу після надсилання і не знаємо, де отримувач зберігає секрет.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Після показу секрету в посиланні вже немає. Потрібен знову? Надішли нове посилання."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Після показу секрету в посиланні вже немає. Потрібен знову? Надішли нове посилання.",
+        "Secured link": "Захищене посилання",
+        "How it stays safe": "Як це залишається в безпеці",
+        "You see this once. Close this screen and it is gone from the link.": "Ви побачите це лише один раз. Якщо закриєте цей екран, дані зникнуть із посилання.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Дані зберігаються зашифрованими й відкриваються для вас, лише коли ви їх покажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не робіть знімок екрана й не пересилайте дані. Загубили? Попросіть у відправника нові.",
+        "How you know this is genuine": "Як переконатися, що це справжнє",
+        "The address in your browser starts with {origin}": "Адреса у вашому браузері починається з {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "У листі вказано, хто надіслав і що це, але ніколи саме значення. Пароль у листі чи чаті — не від нас.",
+        "You get the passphrase by phone, on a number you already know.": "Парольну фразу ви отримаєте телефоном, із номера, який ви вже знаєте.",
+        "Need help?": "Потрібна допомога?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не працює або ви цього не очікували? Зверніться до {name}. Якщо сумніваєтеся, не показуйте дані: посилання збережеться.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не працює або ви цього не очікували? Зверніться до відправника. Якщо сумніваєтеся, не показуйте дані: посилання збережеться.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Приховано. Не зберегли? Попросіть відправника надіслати нове посилання.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Я зберіг це у сховищі паролів, а не в пошті, чаті чи документі.",
+        "Hide now": "Приховати зараз",
+        "Shown at {time}. It hides again in {clock}.": "Показано о {time}. Знову приховається через {clock}."
     },
-    "plurals": null
+    "plurals": {}
 }

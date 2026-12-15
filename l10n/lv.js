@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Mēs redzam, ka e-pasts ir nosūtīts un saite atvērta, parādīta un apstiprināta, un kad.",
         "We see a wrong passphrase, and how often.": "Mēs redzam nepareizu paroles frāzi un cik bieži.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Mēs neredzam paroles frāzi pēc nosūtīšanas, ne arī to, kur saņēmējs glabā noslēpumu.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kad noslēpums ir parādīts, tas vairs nav saitē. Vajag atkal? Nosūti jaunu saiti."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kad noslēpums ir parādīts, tas vairs nav saitē. Vajag atkal? Nosūti jaunu saiti.",
+        "Secured link": "Drošā saite",
+        "How it stays safe": "Kā tas paliek drošs",
+        "You see this once. Close this screen and it is gone from the link.": "Jūs to redzat vienu reizi. Aizverot šo ekrānu, tas pazūd no saites.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Tas tiek glabāts šifrēts un jums tiek atbloķēts tikai tad, kad to parādāt.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Neveidojiet ekrānuzņēmumu un nepārsūtiet to. Pazaudējāt? Palūdziet sūtītājam jaunu.",
+        "How you know this is genuine": "Kā zināt, ka tas ir īsts",
+        "The address in your browser starts with {origin}": "Adrese jūsu pārlūkā sākas ar {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-pastā ir norādīts, kas to sūta un kas tas ir, nekad pati vērtība. Parole e-pastā vai tērzēšanā nav no mums.",
+        "You get the passphrase by phone, on a number you already know.": "Paroles frāzi jūs saņemat pa tālruni, uz numuru, ko jau zināt.",
+        "Need help?": "Nepieciešama palīdzība?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nedarbojas vai to negaidījāt? Sazinieties ar {name}. Ja šaubāties, neparādiet to: saite paliek.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nedarbojas vai to negaidījāt? Sazinieties ar sūtītāju. Ja šaubāties, neparādiet to: saite paliek.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Paslēpts. Nesaglabājāt? Palūdziet sūtītājam jaunu saiti.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Esmu to saglabājis paroļu glabātuvē, nevis e-pastā, tērzēšanā vai dokumentā.",
+        "Hide now": "Paslēpt tagad",
+        "Shown at {time}. It hides again in {clock}.": "Parādīts {time}. Tiks atkal paslēpts pēc {clock}."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

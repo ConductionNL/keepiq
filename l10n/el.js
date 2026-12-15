@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Βλέπουμε ότι το email στάλθηκε και ότι ο σύνδεσμος άνοιξε, εμφανίστηκε και επιβεβαιώθηκε, και πότε.",
         "We see a wrong passphrase, and how often.": "Βλέπουμε μια λάθος φράση πρόσβασης, και πόσο συχνά.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Δεν βλέπουμε τη φράση πρόσβασης μετά την αποστολή, ούτε πού φυλάει ο παραλήπτης το μυστικό.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Μόλις εμφανιστεί, το μυστικό δεν βρίσκεται πια στον σύνδεσμο. Το χρειάζεσαι ξανά; Στείλε νέο σύνδεσμο."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Μόλις εμφανιστεί, το μυστικό δεν βρίσκεται πια στον σύνδεσμο. Το χρειάζεσαι ξανά; Στείλε νέο σύνδεσμο.",
+        "Secured link": "Ασφαλής σύνδεσμος",
+        "How it stays safe": "Πώς παραμένει ασφαλές",
+        "You see this once. Close this screen and it is gone from the link.": "Θα το δείτε μόνο μία φορά. Αν κλείσετε αυτή την οθόνη, χάνεται από τον σύνδεσμο.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Αποθηκεύεται κρυπτογραφημένο και ξεκλειδώνεται για εσάς μόνο όταν το εμφανίσετε.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Μην τραβήξετε στιγμιότυπο οθόνης και μην το προωθήσετε. Το χάσατε; Ζητήστε νέο από τον αποστολέα.",
+        "How you know this is genuine": "Πώς ξέρετε ότι είναι γνήσιο",
+        "The address in your browser starts with {origin}": "Η διεύθυνση στον περιηγητή σας ξεκινά με {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Το email αναφέρει ποιος το στέλνει και τι είναι, ποτέ την ίδια την τιμή. Ένας κωδικός σε email ή συνομιλία δεν είναι από εμάς.",
+        "You get the passphrase by phone, on a number you already know.": "Τη φράση πρόσβασης τη λαμβάνετε τηλεφωνικά, από αριθμό που ήδη γνωρίζετε.",
+        "Need help?": "Χρειάζεστε βοήθεια;",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με {name}. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με τον αποστολέα. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Κρυφό. Δεν το αποθηκεύσατε; Ζητήστε από τον αποστολέα νέο σύνδεσμο.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Το αποθήκευσα σε θησαυροφυλάκιο κωδικών, όχι σε email, συνομιλία ή έγγραφο.",
+        "Hide now": "Απόκρυψη τώρα",
+        "Shown at {time}. It hides again in {clock}.": "Εμφανίστηκε στις {time}. Κρύβεται ξανά σε {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

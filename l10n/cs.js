@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vidíme, že e-mail byl odeslán a odkaz otevřen, zobrazen a potvrzen, a kdy.",
         "We see a wrong passphrase, and how often.": "Vidíme chybnou heslovou frázi a jak často.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nevidíme heslovou frázi po odeslání ani to, kde příjemce tajemství uchovává.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Po zobrazení už tajemství v odkazu není. Potřebuješ ho znovu? Pošli nový odkaz."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Po zobrazení už tajemství v odkazu není. Potřebuješ ho znovu? Pošli nový odkaz.",
+        "Secured link": "Zabezpečený odkaz",
+        "How it stays safe": "Jak zůstává v bezpečí",
+        "You see this once. Close this screen and it is gone from the link.": "Uvidíte to jen jednou. Když tuto obrazovku zavřete, z odkazu to zmizí.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Je uloženo šifrovaně a odemkne se vám teprve, když to zobrazíte.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Nepořizujte snímek obrazovky a nepřeposílejte to. Ztratili jste to? Požádejte odesílatele o nové.",
+        "How you know this is genuine": "Jak poznáte, že je to pravé",
+        "The address in your browser starts with {origin}": "Adresa ve vašem prohlížeči začíná {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-mail uvádí, kdo to posílá a co to je, nikdy samotnou hodnotu. Heslo v e-mailu nebo chatu není od nás.",
+        "You get the passphrase by phone, on a number you already know.": "Heslovou frázi dostanete telefonicky, z čísla, které už znáte.",
+        "Need help?": "Potřebujete pomoc?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nefunguje to, nebo jste to nečekali? Kontaktujte: {name}. Máte-li pochybnosti, nezobrazujte to: odkaz zůstává platný.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nefunguje to, nebo jste to nečekali? Kontaktujte odesílatele. Máte-li pochybnosti, nezobrazujte to: odkaz zůstává platný.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Skryto. Neuložili jste to? Požádejte odesílatele o nový odkaz.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Uložil jsem to do trezoru hesel, ne do e-mailu, chatu ani dokumentu.",
+        "Hide now": "Skrýt nyní",
+        "Shown at {time}. It hides again in {clock}.": "Zobrazeno v {time}. Znovu se skryje za {clock}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

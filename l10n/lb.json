@@ -2445,7 +2445,23 @@
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Mir gesinn, datt d'Mail geschéckt gouf an de Link opgemaach, gewisen a bestätegt gouf, a wéini.",
         "We see a wrong passphrase, and how often.": "Mir gesinn eng falsch Passphrase, a wéi dacks.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Mir gesinn d'Passphrase nom Schécken net, an och net, wou den Empfänger d'Geheimnis ophält.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Eemol gewisen, ass d'Geheimnis net méi am Link. Nach eng Kéier gebraucht? Schéck en neie Link."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Eemol gewisen, ass d'Geheimnis net méi am Link. Nach eng Kéier gebraucht? Schéck en neie Link.",
+        "Secured link": "Geséchert Link",
+        "How it stays safe": "Sou bleift et sécher",
+        "You see this once. Close this screen and it is gone from the link.": "Dir gesitt dat nëmmen eng Kéier. Maacht Dir dësen Ecran zou, ass et aus dem Link verschwonnen.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Et ass verschlësselt gespäichert a gëtt fir Iech eréischt opgespaart, wann Dir et uweist.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Maacht kee Screenshot a schéckt et net weider. Verluer? Frot den Ofsender no engem neien.",
+        "How you know this is genuine": "Sou wësst Dir, datt dat echt ass",
+        "The address in your browser starts with {origin}": "D'Adress an Ärem Browser fänkt mat {origin} un",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "D'E-Mail seet, wien et schéckt a wat et ass, ni de Wäert selwer. E Passwuert per E-Mail oder Chat ass net vun eis.",
+        "You get the passphrase by phone, on a number you already know.": "D'Passphrase kritt Dir um Telefon, vun enger Nummer, déi Dir schonn kennt.",
+        "Need help?": "Braucht Dir Hëllef?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Funktionéiert et net, oder hutt Dir dat net erwaart? Kontaktéiert {name}. Am Zweiwel weist et net un: de Link bleift bestoen.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Funktionéiert et net, oder hutt Dir dat net erwaart? Kontaktéiert den Ofsender. Am Zweiwel weist et net un: de Link bleift bestoen.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Verstoppt. Net gespäichert? Fro den Ofsender no engem neie Link.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Ech hunn et an engem Passwuertsafe gespäichert, net an enger E-Mail, engem Chat oder engem Dokument.",
+        "Hide now": "Elo verstoppen",
+        "Shown at {time}. It hides again in {clock}.": "Gewisen um {time}. Gëtt an {clock} erëm verstoppt."
     },
-    "plurals": null
+    "plurals": {}
 }

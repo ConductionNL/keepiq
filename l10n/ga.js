@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Feicimid gur seoladh an ríomhphost agus gur osclaíodh, gur taispeánadh agus gur deimhníodh an nasc, agus cathain.",
         "We see a wrong passphrase, and how often.": "Feicimid pasfhrása mícheart, agus cé chomh minic.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Ní fheicimid an pasfhrása tar éis é a sheoladh, ná cá gcoinníonn an faighteoir an rún.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Nuair a thaispeántar é, níl an rún sa nasc a thuilleadh. Ag teastáil arís? Seol nasc nua."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Nuair a thaispeántar é, níl an rún sa nasc a thuilleadh. Ag teastáil arís? Seol nasc nua.",
+        "Secured link": "Nasc slán",
+        "How it stays safe": "Mar a fhanann sé slán",
+        "You see this once. Close this screen and it is gone from the link.": "Ní fheiceann tú é seo ach uair amháin. Má dhúnann tú an scáileán seo, imíonn sé ón nasc.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Stóráiltear é criptithe agus ní dhíghlasáiltear duit é go dtí go dtaispeánann tú é.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ná tóg gabháil scáileáin agus ná cuir ar aghaidh é. Caillte? Iarr ceann nua ar an seoltóir.",
+        "How you know this is genuine": "Mar a bhfuil a fhios agat go bhfuil sé seo barántúil",
+        "The address in your browser starts with {origin}": "Tosaíonn an seoladh i do bhrabhsálaí le {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Luann an ríomhphost cé a sheol é agus cad é, ní an luach féin riamh. Ní uainne pasfhocal i ríomhphost nó i gcomhrá.",
+        "You get the passphrase by phone, on a number you already know.": "Faigheann tú an frása faire ar an teileafón, ar uimhir atá ar eolas agat cheana.",
+        "Need help?": "Cabhair uait?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nach n-oibríonn sé, nó nach raibh tú ag súil leis seo? Déan teagmháil le {name}. Má tá amhras ort, ná taispeáin é: fanann an nasc.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nach n-oibríonn sé, nó nach raibh tú ag súil leis seo? Déan teagmháil leis an seoltóir. Má tá amhras ort, ná taispeáin é: fanann an nasc.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "I bhfolach. Nár shábháil tú é? Iarr nasc nua ar an seoltóir.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Shábháil mé é i stór pasfhocal, ní i ríomhphost, comhrá ná doiciméad.",
+        "Hide now": "Folaigh anois",
+        "Shown at {time}. It hides again in {clock}.": "Taispeánadh ag {time}. Beidh sé i bhfolach arís i gceann {clock}."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

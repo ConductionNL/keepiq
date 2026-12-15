@@ -2535,7 +2535,23 @@
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vidimo, da je bila e-pošta poslana in povezava odprta, prikazana in potrjena, ter kdaj.",
         "We see a wrong passphrase, and how often.": "Vidimo napačno geslo v obliki stavka in kako pogosto.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Po pošiljanju ne vidimo gesla v obliki stavka, niti kje prejemnik hrani skrivnost.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Ko je skrivnost prikazana, je v povezavi ni več. Jo spet potrebuješ? Pošlji novo povezavo."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Ko je skrivnost prikazana, je v povezavi ni več. Jo spet potrebuješ? Pošlji novo povezavo.",
+        "Secured link": "Zaščitena povezava",
+        "How it stays safe": "Tako ostane varno",
+        "You see this once. Close this screen and it is gone from the link.": "To vidite samo enkrat. Ko zaprete ta zaslon, izgine iz povezave.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Shranjeno je šifrirano in se vam odklene šele, ko ga prikažete.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ne delajte posnetka zaslona in ga ne posredujte. Ste ga izgubili? Prosite pošiljatelja za novega.",
+        "How you know this is genuine": "Tako veste, da je pristno",
+        "The address in your browser starts with {origin}": "Naslov v vašem brskalniku se začne z {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-pošta navaja, kdo pošilja in kaj je to, nikoli same vrednosti. Geslo v e-pošti ali klepetu ni od nas.",
+        "You get the passphrase by phone, on a number you already know.": "Geslo-frazo dobite po telefonu, s številke, ki jo že poznate.",
+        "Need help?": "Potrebujete pomoč?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ne deluje ali tega niste pričakovali? Obrnite se na: {name}. Če dvomite, ga ne prikažite: povezava ostane.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ne deluje ali tega niste pričakovali? Obrnite se na pošiljatelja. Če dvomite, ga ne prikažite: povezava ostane.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Skrito. Niste shranili? Pošiljatelja prosite za novo povezavo.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Shranil sem ga v trezor gesel, ne v e-pošto, klepet ali dokument.",
+        "Hide now": "Skrij zdaj",
+        "Shown at {time}. It hides again in {clock}.": "Prikazano ob {time}. Znova bo skrito čez {clock}."
     },
-    "plurals": null
+    "plurals": {}
 }

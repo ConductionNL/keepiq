@@ -195,6 +195,8 @@ class LinkShareMail {
 	 * @return string
 	 *
 	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+	 * @SuppressWarnings(PHPMD.StaticAccess) OCP\Util::getDefaultEmailAddress() is the
+	 * public API for the instance's verified sender; OCP offers no injectable service for it.
 	 */
 	protected function senderAddress(): string {
 		return Util::getDefaultEmailAddress(user_part: 'noreply');

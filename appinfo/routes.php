@@ -20,6 +20,11 @@ $extra = [
     // Dashboard summary (domain aggregator — DashboardController::summary()).
     ['name' => 'dashboard#summary', 'url' => '/api/dashboard/summary', 'verb' => 'GET'],
 
+    // First-time setup wizard (ADR-042), the standard CnSetupWizard contract.
+    ['name' => 'setup#status',     'url' => '/api/setup/status',             'verb' => 'GET'],
+    ['name' => 'setup#runAction',  'url' => '/api/setup/action/{actionId}',  'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
+    ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',             'verb' => 'POST'],
+
     // Admin settings, one route pair per admin area, each guarded by its own
     // area class (admin-scoped-roles D2). The People area owns no settings keys.
     ['name' => 'adminAreaSettings#getGeneralSettings',        'url' => '/api/settings/admin/general',      'verb' => 'GET'],

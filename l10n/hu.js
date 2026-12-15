@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Látjuk, hogy a levelet elküldték, a linket megnyitották, megjelenítették és megerősítették, és hogy mikor.",
         "We see a wrong passphrase, and how often.": "Látjuk a hibás jelmondatot, és hogy hányszor.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "A jelmondatot küldés után nem látjuk, és azt sem, hol tartja a címzett a titkot.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Megjelenítés után a titok már nincs a linkben. Újra kell? Küldj egy új linket."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Megjelenítés után a titok már nincs a linkben. Újra kell? Küldj egy új linket.",
+        "Secured link": "Védett hivatkozás",
+        "How it stays safe": "Így marad biztonságban",
+        "You see this once. Close this screen and it is gone from the link.": "Ezt csak egyszer látja. Ha bezárja ezt a képernyőt, eltűnik a hivatkozásból.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Titkosítva van tárolva, és csak akkor oldódik fel az Ön számára, amikor megjeleníti.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ne készítsen képernyőképet, és ne továbbítsa. Elvesztette? Kérjen újat a feladótól.",
+        "How you know this is genuine": "Így tudja, hogy ez valódi",
+        "The address in your browser starts with {origin}": "A böngészőjében a cím így kezdődik: {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Az e-mail megnevezi, ki küldi és mi az, de soha nem magát az értéket. Az e-mailben vagy csevegésben kapott jelszó nem tőlünk származik.",
+        "You get the passphrase by phone, on a number you already know.": "A jelmondatot telefonon kapja meg, egy olyan számról, amelyet már ismer.",
+        "Need help?": "Segítségre van szüksége?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nem működik, vagy nem erre számított? Forduljon ehhez: {name}. Ha kétségei vannak, ne jelenítse meg: a hivatkozás megmarad.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nem működik, vagy nem erre számított? Forduljon a feladóhoz. Ha kétségei vannak, ne jelenítse meg: a hivatkozás megmarad.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Elrejtve. Nem mentetted el? Kérj új linket a feladótól.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Jelszótárolóba mentettem, nem e-mailbe, csevegésbe vagy dokumentumba.",
+        "Hide now": "Elrejtés most",
+        "Shown at {time}. It hides again in {clock}.": "Megjelenítve: {time}. {clock} múlva újra elrejtjük."
     },
     "nplurals=2; plural=(n != 1);"
 )

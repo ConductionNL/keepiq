@@ -2535,7 +2535,23 @@
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Naraw li l-email intbagħtet u li l-link infetaħ, intwera u ġie kkonfermat, u meta.",
         "We see a wrong passphrase, and how often.": "Naraw frażi tal-password ħażina, u kemm-il darba.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Ma narawx il-frażi tal-password wara li tintbagħat, u lanqas fejn ir-riċevitur iżomm is-sigriet.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Ladarba jintwera, is-sigriet m'għadux fil-link. Għandek bżonnu mill-ġdid? Ibgħat link ġdid."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Ladarba jintwera, is-sigriet m'għadux fil-link. Għandek bżonnu mill-ġdid? Ibgħat link ġdid.",
+        "Secured link": "Link sigur",
+        "How it stays safe": "Kif jibqa' sigur",
+        "You see this once. Close this screen and it is gone from the link.": "Dan tarah darba waħda biss. Jekk tagħlaq dan l-iskrin, jisparixxi mil-link.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Huwa maħżun ikkriptat u jinfetaħ għalik biss meta turih.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Tieħux screenshot u tibagħtux lil ħaddieħor. Tlifitu? Itlob lil min bagħtu wieħed ġdid.",
+        "How you know this is genuine": "Kif tkun taf li dan huwa ġenwin",
+        "The address in your browser starts with {origin}": "L-indirizz fil-browser tiegħek jibda b' {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "L-email tgħid min qed jibagħtu u x'inhu, qatt il-valur innifsu. Password f'email jew chat mhijiex mingħandna.",
+        "You get the passphrase by phone, on a number you already know.": "Il-frażi tal-password tirċeviha bit-telefon, minn numru li diġà taf.",
+        "Need help?": "Għandek bżonn għajnuna?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil {name}. Jekk għandek dubju, turihx: il-link jibqa'.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil min bagħtu. Jekk għandek dubju, turihx: il-link jibqa'.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Moħbi. Ma ssejvjajtux? Itlob lill-mittent link ġdid.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Issejvjajtu f'kaxxa forti tal-passwords, mhux f'email, chat jew dokument.",
+        "Hide now": "Aħbi issa",
+        "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}."
     },
-    "plurals": null
+    "plurals": {}
 }

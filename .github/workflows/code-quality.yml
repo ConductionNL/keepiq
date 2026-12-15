@@ -102,21 +102,14 @@ permissions:
 
 jobs:
   quality:
-    # THE PROMOTION PR RUNS (keepiq#882). A pull request whose head is
-    # `development` is skipped only when it targets something other than
-    # `beta`. The standing "development to beta" sync PR used to be skipped
-    # too, and the shared workflow keeps Playwright off ordinary `development`
-    # traffic (`e2e-promotion-only`, default true) and runs it on PRs into
-    # `beta` and `main` instead. The two rules together meant the promotion
-    # into `beta` ran nothing, so release.yml cut the beta artifact before
-    # Playwright had seen the promoted tree.
-    #
-    # The price is a full run each time a merge into `development` updates the
-    # sync PR. The concurrency group above cancels a superseded PR run, so only
-    # the newest one finishes. The fast tier on that run repeats what the push
-    # to `development` already checked; the shared workflow has no input to run
-    # only the heavy tier.
-    if: (github.event_name != 'pull_request')
+    # EVERY PULL REQUEST INTO main OR stable* RUNS. Under ADR-122 main is the
+    # integration branch and `development` and `beta` are locked, so there is
+    # no development to beta promotion PR any more (keepiq#882 existed for it).
+    # The migration commit 216beb7 rewrote this condition to
+    # `github.event_name != 'pull_request'`, which skipped the quality job on
+    # every PR, so nothing verified a change before it reached main. A PR whose
+    # head is a leftover `development` branch is still skipped.
+    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum

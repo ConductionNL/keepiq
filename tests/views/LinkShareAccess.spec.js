@@ -260,7 +260,10 @@ describe('LinkShareAccess', () => {
 	it('404 on load: names every reason a link stops working, never which one', async () => {
 		const store = useLinkShareStore()
 		store.fetchPublicLinkShare = vi.fn().mockRejectedValue({
-			response: { status: 404, data: { message: 'Link not found or expired' } },
+			response: {
+				status: 404,
+				data: { message: 'Link not found or expired' },
+			},
 		})
 
 		const wrapper = mount(LinkShareAccess)
@@ -272,7 +275,9 @@ describe('LinkShareAccess', () => {
 		expect(reasons[1].text()).toContain('Expired')
 		expect(reasons[2].text()).toContain('Withdrawn')
 		expect(wrapper.find('h2').text()).toBe('This link no longer works')
-		expect(wrapper.find('[data-testid="link-share-gone-next"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="link-share-gone-next"]').exists()).toBe(
+			true,
+		)
 	})
 
 	it('I have saved it: the value leaves the page, the done state says when (task 2.3)', async () => {
@@ -296,18 +301,27 @@ describe('LinkShareAccess', () => {
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(false)
+		await wrapper
+			.find('[data-testid="secret-reveal-confirm-box"]')
+			.setValue(true)
 		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="link-share-snapshot"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="link-share-snapshot"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.find('[data-testid="link-share-form"]').exists()).toBe(false)
 		expect(wrapper.html()).not.toContain('ghp_AAA')
 		expect(wrapper.vm.snapshot).toBeNull()
 		expect(wrapper.vm.password).toBe('')
 		expect(wrapper.find('h2').text()).toBe('Saved and confirmed')
-		expect(wrapper.find('[data-testid="link-share-done-shown"]').text()).not.toBe('')
-		expect(wrapper.find('[data-testid="link-share-done-confirmed"]').text()).not.toBe('')
+		expect(
+			wrapper.find('[data-testid="link-share-done-shown"]').text(),
+		).not.toBe('')
+		expect(
+			wrapper.find('[data-testid="link-share-done-confirmed"]').text(),
+		).not.toBe('')
 		// The confirm went out once, on unlock; saving adds no request.
 		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
 	})
@@ -320,27 +334,38 @@ describe('LinkShareAccess', () => {
 			usageLimit: 1,
 			usageCount: 0,
 		})
-		store.decryptPublicSnapshot = vi.fn().mockResolvedValue({ name: 'X', key: 'k' })
+		store.decryptPublicSnapshot = vi
+			.fn()
+			.mockResolvedValue({ name: 'X', key: 'k' })
 		store.confirmPublicLinkShare = vi.fn().mockResolvedValue({ remaining: 0 })
 
 		const wrapper = mount(LinkShareAccess)
 		await flushPromises()
 		const current = () => wrapper.find('[aria-current="step"]')
 		expect(current().attributes('data-testid')).toBe('link-share-step-1')
-		expect(wrapper.findAll('[data-testid^="link-share-step-"]').map((s) => s.text().trim()))
-			.toEqual(['1 Read', '2 Show', '3 Confirm'])
+		expect(
+			wrapper
+				.findAll('[data-testid^="link-share-step-"]')
+				.map((s) => s.text().trim()),
+		).toEqual(['1 Read', '2 Show', '3 Confirm'])
 
 		wrapper.vm.password = 'pw'
 		await wrapper.vm.onUnlock()
 		await flushPromises()
 		expect(current().attributes('data-testid')).toBe('link-share-step-2')
-		expect(wrapper.find('[data-testid="link-share-step-1"]').classes())
-			.toContain('keepiq-link-share-access__step--done')
+		expect(
+			wrapper.find('[data-testid="link-share-step-1"]').classes(),
+		).toContain('keepiq-link-share-access__step--done')
 
+		await wrapper
+			.find('[data-testid="secret-reveal-confirm-box"]')
+			.setValue(true)
 		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
 		await flushPromises()
 		expect(current().exists()).toBe(false)
-		expect(wrapper.findAll('.keepiq-link-share-access__step--done')).toHaveLength(3)
+		expect(
+			wrapper.findAll('.keepiq-link-share-access__step--done'),
+		).toHaveLength(3)
 	})
 
 	it('no steps on the gone page', async () => {

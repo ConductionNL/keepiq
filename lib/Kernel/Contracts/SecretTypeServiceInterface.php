@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
 
 /**
  * Contract of SecretTypeService.
@@ -79,6 +80,7 @@ interface SecretTypeServiceInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws NotFoundException When no type has this id
 	 * @throws ForbiddenException When the type is a system type or not owned
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
@@ -107,6 +109,7 @@ interface SecretTypeServiceInterface {
 	 *
 	 * @return SecretType
 	 *
+	 * @throws NotFoundException When no type has this id
 	 * @throws ForbiddenException When the type is a system type or not owned
 	 * @throws InvalidArgumentException When the label or the field list is invalid
 	 *

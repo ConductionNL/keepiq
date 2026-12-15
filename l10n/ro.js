@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vedem că e-mailul a fost trimis și că linkul a fost deschis, afișat și confirmat, și când.",
         "We see a wrong passphrase, and how often.": "Vedem o frază de acces greșită, și de câte ori.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nu vedem fraza de acces după trimitere și nici unde păstrează destinatarul secretul.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Odată afișat, secretul nu mai este în link. Ai nevoie din nou? Trimite un link nou."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Odată afișat, secretul nu mai este în link. Ai nevoie din nou? Trimite un link nou.",
+        "Secured link": "Link securizat",
+        "How it stays safe": "Cum rămâne în siguranță",
+        "You see this once. Close this screen and it is gone from the link.": "Vedeți acest lucru o singură dată. Dacă închideți acest ecran, dispare din link.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Este stocat criptat și se deblochează pentru dumneavoastră doar când îl afișați.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Nu faceți capturi de ecran și nu îl redirecționați. L-ați pierdut? Cereți unul nou expeditorului.",
+        "How you know this is genuine": "Cum știți că este autentic",
+        "The address in your browser starts with {origin}": "Adresa din browserul dumneavoastră începe cu {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-mailul spune cine îl trimite și ce este, niciodată valoarea în sine. O parolă primită prin e-mail sau chat nu este de la noi.",
+        "You get the passphrase by phone, on a number you already know.": "Fraza de acces o primiți telefonic, de la un număr pe care îl cunoașteți deja.",
+        "Need help?": "Aveți nevoie de ajutor?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nu funcționează sau nu vă așteptați la asta? Contactați {name}. Dacă aveți îndoieli, nu îl afișați: linkul rămâne valabil.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nu funcționează sau nu vă așteptați la asta? Contactați expeditorul. Dacă aveți îndoieli, nu îl afișați: linkul rămâne valabil.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Ascuns. Nu l-ai salvat? Cere expeditorului un link nou.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "L-am salvat într-un seif de parole, nu în e-mail, chat sau într-un document.",
+        "Hide now": "Ascunde acum",
+        "Shown at {time}. It hides again in {clock}.": "Afișat la {time}. Se ascunde din nou în {clock}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

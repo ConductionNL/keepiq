@@ -2445,7 +2445,23 @@
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Näemme, että sähköposti on lähetetty ja linkki avattu, näytetty ja vahvistettu, sekä milloin.",
         "We see a wrong passphrase, and how often.": "Näemme väärän salalauseen ja kuinka usein.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Emme näe salalausetta lähettämisen jälkeen emmekä sitä, missä vastaanottaja säilyttää salaisuuden.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kun salaisuus on näytetty, se ei ole enää linkissä. Tarvitaanko sitä uudelleen? Lähetä uusi linkki."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kun salaisuus on näytetty, se ei ole enää linkissä. Tarvitaanko sitä uudelleen? Lähetä uusi linkki.",
+        "Secured link": "Suojattu linkki",
+        "How it stays safe": "Näin se pysyy turvassa",
+        "You see this once. Close this screen and it is gone from the link.": "Näet tämän vain kerran. Jos suljet tämän näkymän, se poistuu linkistä.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Se on tallennettu salattuna, ja se avataan sinulle vasta, kun näytät sen.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Älä ota kuvakaappausta äläkä välitä sitä eteenpäin. Hukkasitko sen? Pyydä lähettäjältä uusi.",
+        "How you know this is genuine": "Näin tiedät, että tämä on aito",
+        "The address in your browser starts with {origin}": "Selaimesi osoite alkaa {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Sähköposti kertoo, kuka sen lähettää ja mitä se on, ei koskaan itse arvoa. Sähköpostissa tai chatissa tuleva salasana ei ole meiltä.",
+        "You get the passphrase by phone, on a number you already know.": "Saat tunnuslauseen puhelimessa numerosta, jonka jo tunnet.",
+        "Need help?": "Tarvitsetko apua?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä: {name}. Jos epäröit, älä näytä sitä: linkki säilyy.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä lähettäjään. Jos epäröit, älä näytä sitä: linkki säilyy.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Piilotettu. Etkö tallentanut sitä? Pyydä lähettäjältä uusi linkki.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Olen tallentanut sen salasanaholviin, en sähköpostiin, chattiin tai asiakirjaan.",
+        "Hide now": "Piilota nyt",
+        "Shown at {time}. It hides again in {clock}.": "Näytetty klo {time}. Piilotetaan uudelleen ajassa {clock}."
     },
-    "plurals": null
+    "plurals": {}
 }

@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Видимо да је имејл послат и да је веза отворена, приказана и потврђена, и када.",
         "We see a wrong passphrase, and how often.": "Видимо погрешну лозинку-фразу и колико често.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Не видимо лозинку-фразу након слања, ни где прималац чува тајну.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Када је приказана, тајна више није у вези. Треба поново? Пошаљи нову везу."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Када је приказана, тајна више није у вези. Треба поново? Пошаљи нову везу.",
+        "Secured link": "Заштићена веза",
+        "How it stays safe": "Како остаје безбедно",
+        "You see this once. Close this screen and it is gone from the link.": "Ово видите само једном. Ако затворите овај екран, нестаје из везе.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Чува се шифровано и откључава вам се тек када га прикажете.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Не правите снимак екрана и не прослеђујте га. Изгубили сте га? Затражите нови од пошиљаоца.",
+        "How you know this is genuine": "Како знате да је ово право",
+        "The address in your browser starts with {origin}": "Адреса у вашем прегледачу почиње са {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Е-порука наводи ко шаље и шта је то, никада саму вредност. Лозинка у е-пошти или ћаскању није од нас.",
+        "You get the passphrase by phone, on a number you already know.": "Фразу лозинке добијате телефоном, са броја који већ познајете.",
+        "Need help?": "Треба вам помоћ?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не ради или то нисте очекивали? Обратите се: {name}. Ако сумњате, немојте га приказати: веза остаје.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не ради или то нисте очекивали? Обратите се пошиљаоцу. Ако сумњате, немојте га приказати: веза остаје.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Сакривено. Нисте сачували? Затражите од пошиљаоца нови линк.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Сачувао сам то у трезор лозинки, не у е-пошту, ћаскање или документ.",
+        "Hide now": "Сакриј сада",
+        "Shown at {time}. It hides again in {clock}.": "Приказано у {time}. Поново се скрива за {clock}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "E-postanın gönderildiğini, bağlantının açıldığını, gösterildiğini ve onaylandığını ve ne zaman olduğunu görürüz.",
         "We see a wrong passphrase, and how often.": "Yanlış bir parola cümlesini ve kaç kez girildiğini görürüz.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Gönderdikten sonra parola cümlesini ve alıcının sırrı nerede sakladığını görmeyiz.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Gösterildikten sonra sır artık bağlantıda değildir. Yeniden mi gerekiyor? Yeni bir bağlantı gönder."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Gösterildikten sonra sır artık bağlantıda değildir. Yeniden mi gerekiyor? Yeni bir bağlantı gönder.",
+        "Secured link": "Güvenli bağlantı",
+        "How it stays safe": "Nasıl güvende kalır",
+        "You see this once. Close this screen and it is gone from the link.": "Bunu yalnızca bir kez görürsünüz. Bu ekranı kapatırsanız bağlantıdan silinir.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Şifrelenmiş olarak saklanır ve yalnızca siz gösterdiğinizde sizin için açılır.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Ekran görüntüsü almayın ve iletmeyin. Kaybettiniz mi? Gönderenden yenisini isteyin.",
+        "How you know this is genuine": "Bunun gerçek olduğunu nasıl anlarsınız",
+        "The address in your browser starts with {origin}": "Tarayıcınızdaki adres {origin} ile başlar",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "E-posta, kimin gönderdiğini ve ne olduğunu belirtir, asla değerin kendisini değil. E-postada veya sohbette gelen bir parola bizden değildir.",
+        "You get the passphrase by phone, on a number you already know.": "Parola ifadesini telefonla, zaten bildiğiniz bir numaradan alırsınız.",
+        "Need help?": "Yardıma mı ihtiyacınız var?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Çalışmıyor mu, yoksa bunu beklemiyor muydunuz? {name} ile iletişime geçin. Şüpheniz varsa göstermeyin: bağlantı geçerli kalır.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Çalışmıyor mu, yoksa bunu beklemiyor muydunuz? Gönderenle iletişime geçin. Şüpheniz varsa göstermeyin: bağlantı geçerli kalır.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Gizlendi. Kaydetmediniz mi? Gönderenden yeni bir bağlantı isteyin.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Bunu bir parola kasasına kaydettim; e-postaya, sohbete veya bir belgeye değil.",
+        "Hide now": "Şimdi gizle",
+        "Shown at {time}. It hides again in {clock}.": "{time} saatinde gösterildi. {clock} sonra yeniden gizlenecek."
     },
     "nplurals=1; plural=0;"
 )

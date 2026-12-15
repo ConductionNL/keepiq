@@ -2311,7 +2311,23 @@ OC.L10N.register(
         "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vi ser, at mailen er sendt, og at linket er åbnet, vist og bekræftet, og hvornår.",
         "We see a wrong passphrase, and how often.": "Vi ser en forkert adgangssætning, og hvor ofte.",
         "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Vi ser ikke adgangssætningen efter afsendelse, eller hvor modtageren gemmer hemmeligheden.",
-        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Når hemmeligheden er vist, er den ikke længere i linket. Brug for den igen? Send et nyt link."
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Når hemmeligheden er vist, er den ikke længere i linket. Brug for den igen? Send et nyt link.",
+        "Secured link": "Sikret link",
+        "How it stays safe": "Sådan forbliver det sikkert",
+        "You see this once. Close this screen and it is gone from the link.": "Du ser dette én gang. Lukker du denne skærm, er det væk fra linket.",
+        "It is stored encrypted and only unlocked for you when you reveal it.": "Det er gemt krypteret og låses først op for dig, når du viser det.",
+        "Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.": "Tag ikke et skærmbillede, og videresend det ikke. Mistet det? Bed afsenderen om et nyt.",
+        "How you know this is genuine": "Sådan ved du, at dette er ægte",
+        "The address in your browser starts with {origin}": "Adressen i din browser begynder med {origin}",
+        "The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.": "Mailen nævner, hvem der sender det, og hvad det er, aldrig selve værdien. En adgangskode i mail eller chat er ikke fra os.",
+        "You get the passphrase by phone, on a number you already know.": "Du får adgangssætningen over telefonen, på et nummer du allerede kender.",
+        "Need help?": "Brug for hjælp?",
+        "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller forventede du ikke dette? Kontakt {name}. Er du i tvivl, så vis det ikke: linket bliver ved med at virke.",
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller forventede du ikke dette? Kontakt afsenderen. Er du i tvivl, så vis det ikke: linket bliver ved med at virke.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Skjult. Har du ikke gemt det? Bed afsenderen om et nyt link.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Jeg har gemt det i en adgangskodeboks, ikke i mail, chat eller et dokument.",
+        "Hide now": "Skjul nu",
+        "Shown at {time}. It hides again in {clock}.": "Vist kl. {time}. Skjules igen om {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )
