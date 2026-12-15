@@ -27,7 +27,7 @@ use OCP\IAppConfig;
  * logins are deposited in ("Klanten / <client>"). Never a personal vault and
  * never the platform break-glass folder.
  *
- * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
+ * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
  */
 class DepositFolders {
 	public const KEY = 'handover_deposit_folders';
@@ -51,7 +51,7 @@ class DepositFolders {
 	 *
 	 * @return string|null The folder id
 	 *
-	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
 	 */
 	public function folder(string $clientOrganisationId): ?string {
 		$folder = ($this->all()[$clientOrganisationId] ?? null);
@@ -70,7 +70,7 @@ class DepositFolders {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
 	 */
 	public function set(string $clientOrganisationId, ?string $folderId): void {
 		$folders = $this->all();

@@ -32,8 +32,8 @@ use OCA\Keepiq\Service\SecretRequestService;
  * platform fills it once, encrypted under the requester's certificate; the
  * existing secret-request rules (write once, expiry, revoke) apply unchanged.
  *
- * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
- * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
+ * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
+ * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
  */
 class EnvironmentLoginRequest {
 	/**
@@ -74,7 +74,7 @@ class EnvironmentLoginRequest {
 	 * @throws HandoverException 404 for non-staff or a client out of reach, 422 for an
 	 *                           unknown environment, 409 when the client has no folder
 	 *
-	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
 	 */
 	public function create(string $staffUid, string $clientOrganisationId, string $environmentRef, ?DateTime $expiresAt = null): SecretRequest {
 		if ($this->permission->isHandoverStaff(uid: $staffUid) === false) {

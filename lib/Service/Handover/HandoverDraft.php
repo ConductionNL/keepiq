@@ -168,7 +168,7 @@ final class HandoverDraft {
 	 *
 	 * @throws HandoverException 422 on a longer expiry or confirmation off
 	 *
-	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-an-environment-login-has-stricter-handover-rules-req-elh-002
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-an-environment-login-has-stricter-handover-rules-req-elh-002
 	 */
 	private function environmentLoginRules(): void {
 		$types = array_column($this->items, 'type');
@@ -312,7 +312,7 @@ final class HandoverDraft {
 	 *
 	 * @throws HandoverException 422 on a missing field or the username `admin`
 	 *
-	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-the-platform-admin-stays-with-conduction-the-named-client-admin-goes-to-the-client-req-elh-001
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-the-platform-admin-stays-with-conduction-the-named-client-admin-goes-to-the-client-req-elh-001
 	 */
 	private function environmentLogin(array $item): array {
 		$username = $this->text(body: $item, key: 'username', max: 255);
