@@ -49,6 +49,10 @@ final class NewLinkShare {
 	 * @param string|null $note A note for the recipient
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A value object: each argument is
+	 * one column of the link-share row the request carries (the four recipient fields
+	 * of keepiq-share-recipient are optional and default to null).
 	 */
 	public function __construct(
 		public readonly string $secretId,
@@ -89,16 +93,28 @@ final class NewLinkShare {
 
 		// The dialog's date picker only hints at a future date; the server is
 		// where a past end date is refused, so a link is never created already expired.
-		// The recipient's address gets the share mail (REQ-KSR-001), so it must be one.
-		$email = trim((string) $this->recipientEmail);
-		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new InvalidArgumentException('The recipient e-mail address is not valid');
-		}
+		$this->assertRecipientEmail();
 
 		if ($this->expiresAt !== null && $this->expiresAt <= new DateTime()) {
 			throw new InvalidArgumentException('The end date must lie in the future');
 		}
 	}//end assertValid()
+
+	/**
+	 * Refuse a recipient address that is not one: it gets the share mail (REQ-KSR-001).
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the address is not valid
+	 *
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md
+	 */
+	private function assertRecipientEmail(): void {
+		$email = trim((string) $this->recipientEmail);
+		if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new InvalidArgumentException('The recipient e-mail address is not valid');
+		}
+	}//end assertRecipientEmail()
 
 	/**
 	 * The link-share row, unused and with no failed attempts, created now.

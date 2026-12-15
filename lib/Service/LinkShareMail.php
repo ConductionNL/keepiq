@@ -192,6 +192,9 @@ class LinkShareMail {
 	 * The instance's verified sender address (its mail_from_address at mail_domain).
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OCP\Util::getDefaultEmailAddress() is the
+	 * public API for the instance's verified sender; OCP offers no injectable service for it.
 	 */
 	protected function senderAddress(): string {
 		return Util::getDefaultEmailAddress(user_part: 'noreply');
