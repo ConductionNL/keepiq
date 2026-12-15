@@ -70,16 +70,7 @@ class LinkShareAccessController extends OCSController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 15, period: 60)]
 	public function about(string $token): JSONResponse {
-		try {
-			$payload = $this->aboutService->about(token: $token);
-		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['message' => 'Link not found or expired'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		return new JSONResponse(data: $payload);
+		return $this->payloadOrNotFound(read: fn (): array => $this->aboutService->about(token: $token));
 	}//end about()
 
 	/**
@@ -99,16 +90,7 @@ class LinkShareAccessController extends OCSController {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 15, period: 60)]
 	public function show(string $token): JSONResponse {
-		try {
-			$payload = $this->linkShareService->serve(token: $token);
-		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['message' => 'Link not found or expired'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
-		}
-
-		return new JSONResponse(data: $payload);
+		return $this->payloadOrNotFound(read: fn (): array => $this->linkShareService->serve(token: $token));
 	}//end show()
 
 	/**
@@ -129,10 +111,7 @@ class LinkShareAccessController extends OCSController {
 		try {
 			$linkShare = $this->linkShareService->confirmAccess(token: $token);
 		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['message' => 'Link not found or expired'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return self::notFound();
 		}
 
 		return new JSONResponse(
@@ -143,4 +122,35 @@ class LinkShareAccessController extends OCSController {
 			]
 		);
 	}//end confirm()
+	/**
+	 * The payload a read returns, or the uniform 404 when the token is not live.
+	 * Every error answers the same, so a token cannot be enumerated.
+	 *
+	 * @param callable(): array $read The read for this token
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.2
+	 */
+	private function payloadOrNotFound(callable $read): JSONResponse {
+		try {
+			return new JSONResponse(data: $read());
+		} catch (Throwable) {
+			return self::notFound();
+		}
+	}//end payloadOrNotFound()
+
+	/**
+	 * The generic 404 of every dead, unknown, used or revoked token.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.2
+	 */
+	private static function notFound(): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => 'Link not found or expired'],
+			statusCode: Http::STATUS_NOT_FOUND
+		);
+	}//end notFound()
 }//end class

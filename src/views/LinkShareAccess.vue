@@ -457,6 +457,7 @@ export default {
 		},
 
 		/**
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
 		 * @return {string[]} The three step labels.
 		 */
 		stepLabels() {
@@ -780,6 +781,7 @@ export default {
 		},
 
 		/**
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.3
 		 * @param {Date} date A moment today.
 		 * @return {string} Hours and minutes in the reader's locale.
 		 */

@@ -221,7 +221,7 @@ class LinkShareService implements LinkShareServiceInterface {
 	 *
 	 * @spec openspec/specs/link-sharing/spec.md#requirement-access-via-link
 	 * @spec openspec/specs/link-sharing/spec.md#requirement-auto-deletion
-	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-wrong-passphrase-says-how-many-attempts-are-left-req-ksr-003
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-wrong-passphrase-says-how-many-more-times-the-link-can-be-opened-req-ksr-003
 	 */
 	public function serve(string $token): array {
 		$this->getByToken(token: $token);
