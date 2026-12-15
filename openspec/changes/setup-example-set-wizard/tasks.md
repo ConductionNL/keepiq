@@ -1,0 +1,4 @@
+- [x] SetupController, routes, loader interface and service
+- [x] manifest.setup step
+- [x] Unit tests for the controller
+- [ ] Verify the wizard in a running Nextcloud with OpenRegister enabled

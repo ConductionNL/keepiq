@@ -350,6 +350,7 @@ class ConnectionsDeclarationTest extends TestCase {
 		$passwork = $byKey[PassworkCallProxy::CONNECTION];
 
 		$this->assertTrue(condition: $passwork['withholdBodies']);
+		$this->assertSame(expected: 'passwork', actual: $passwork['sourceTemplate'], message: 'Add integration needs the template slug to link a Passwork source');
 		$this->assertSame(expected: [PassworkCallProxy::MASTER_KEY_HEADER], actual: $passwork['passHeaders']);
 		$this->assertArrayNotHasKey(key: 'reportedOnly', array: $passwork, message: 'integriq probes the linked Passwork source itself');
 		$this->assertArrayNotHasKey(key: 'switch', array: $passwork, message: 'stopping the sync is a Keepiq setting, not a connection switch');

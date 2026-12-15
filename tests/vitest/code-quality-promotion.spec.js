@@ -2,9 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction / Keepiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * keepiq#882: the development to beta promotion PR must run the Code Quality
- * pipeline, because the shared workflow runs Playwright only on PRs into
- * `beta` and `main` (`e2e-promotion-only`). This reads the `quality` job's
+ * The Code Quality pipeline must run on every pull request into main and
+ * stable* (ADR-122), and only a PR headed by a leftover `development` branch
+ * is skipped. keepiq#882 once kept the development to beta promotion PR in;
+ * that PR is gone with the branch model, and the migration commit 216beb7
+ * skipped all PRs. This reads the `quality` job's
  * job-level `if:` straight out of .github/workflows/code-quality.yml and
  * evaluates it for each event shape, so the test cannot drift from the file.
  *
@@ -56,17 +58,24 @@ function evaluate(expr, github) {
 describe('code-quality.yml job condition (keepiq#882)', () => {
 	const expr = qualityIf()
 
-	it('runs the development to beta promotion PR (red on the old condition)', () => {
+	it('runs a feature PR into main (red when the condition skips every PR)', () => {
 		expect(
 			evaluate(expr, {
 				event_name: 'pull_request',
-				head_ref: 'development',
-				base_ref: 'beta',
+				head_ref: 'feature/fix-x',
+				base_ref: 'main',
+			}),
+		).toBe(true)
+		expect(
+			evaluate(expr, {
+				event_name: 'pull_request',
+				head_ref: 'feature/fix-x',
+				base_ref: 'stable0.3',
 			}),
 		).toBe(true)
 	})
 
-	it('still skips a development-headed PR into any other branch', () => {
+	it('still skips a development-headed PR', () => {
 		expect(
 			evaluate(expr, {
 				event_name: 'pull_request',
