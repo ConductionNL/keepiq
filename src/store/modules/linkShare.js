@@ -117,6 +117,24 @@ export const useLinkShareStore = defineStore('linkShare', {
 		},
 
 		/**
+		 * Who sent what (sender, label, type, recipient, environment,
+		 * expiry, note), never a value. Its own route: it counts no use.
+		 *
+		 * @param {string} token The public token from the share URL
+		 * @return {Promise<object>} The share's plain metadata
+		 *
+		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+		 */
+		async fetchPublicLinkShareAbout(token) {
+			const response = await axios.get(
+				generateUrl(
+					`/apps/keepiq/api/v1/public/link-shares/${encodeURIComponent(token)}/about`,
+				),
+			)
+			return response.data
+		},
+
+		/**
 		 * Phase 1 — fetch the public-share metadata (ciphertext blob +
 		 * salt) by token. Runs with NO Nextcloud session — the
 		 * controller is `#[PublicPage]`. A 404 is the generic

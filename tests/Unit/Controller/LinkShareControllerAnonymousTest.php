@@ -55,6 +55,7 @@ class LinkShareControllerAnonymousTest extends TestCase {
 			suiteService: $suites,
 			userSession: $session,
 			urlGenerator: $this->createMock(IURLGenerator::class),
+			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 
 		$responses = [

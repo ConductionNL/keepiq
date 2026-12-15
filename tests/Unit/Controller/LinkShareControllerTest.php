@@ -90,6 +90,7 @@ class LinkShareControllerTest extends TestCase {
 			suiteService: $this->suiteService,
 			userSession: $userSession,
 			urlGenerator: $urlGenerator,
+			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 	}//end setUp()
 

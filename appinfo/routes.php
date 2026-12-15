@@ -160,6 +160,7 @@ $extra = [
     ['name' => 'linkShare#destroy', 'url' => '/api/v1/link-shares/{id}',                'verb' => 'DELETE'],
 
     // Link sharing — public access (no Nextcloud auth; two-phase protocol).
+    ['name' => 'linkShareAccess#about',   'url' => '/api/v1/public/link-shares/{token}/about',   'verb' => 'GET'],
     ['name' => 'linkShareAccess#show',    'url' => '/api/v1/public/link-shares/{token}',         'verb' => 'GET'],
     ['name' => 'linkShareAccess#confirm', 'url' => '/api/v1/public/link-shares/{token}/confirm', 'verb' => 'POST'],
 

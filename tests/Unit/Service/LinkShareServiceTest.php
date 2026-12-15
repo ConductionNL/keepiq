@@ -748,6 +748,23 @@ class LinkShareServiceTest extends TestCase {
 	}//end testServeCountsTheUseBeforeReturningTheBlob()
 
 	/**
+	 * After two serves without a confirmed decrypt, three attempts are left (REQ-KSR-003).
+	 *
+	 * @return void
+	 */
+	public function testServeSaysHowManyAttemptsAreLeft(): void {
+		$before = $this->makeShare(overrides: ['usageCount' => 1, 'usageLimit' => 10, 'failedAttempts' => 1]);
+		$after = $this->makeShare(overrides: ['usageCount' => 2, 'usageLimit' => 10, 'failedAttempts' => 2]);
+		$this->mapper->method('countServeIfAllowed')->willReturn(1);
+		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
+
+		$payload = $this->service->serve(token: 'tok');
+
+		$this->assertSame(expected: 3, actual: $payload['attemptsLeft']);
+		$this->assertArrayNotHasKey(key: 'failedAttempts', array: $payload);
+	}//end testServeSaysHowManyAttemptsAreLeft()
+
+	/**
 	 * The serve that reaches the usage limit deletes the share, without a
 	 * confirm from the client.
 	 *
