@@ -28,6 +28,25 @@
 				<fieldset class="share-link-dialog__section">
 					<legend>{{ t('keepiq', 'Recipient') }}</legend>
 					<NcTextField
+						v-model="contactSearch"
+						type="search"
+						data-test="contact-search"
+						:label="t('keepiq', 'Find a contact person')"
+						@update:modelValue="searchContacts" />
+					<ul
+						v-if="contacts.length > 0"
+						class="share-link-dialog__contacts"
+						data-test="contacts">
+						<li v-for="contact in contacts" :key="contact.email">
+							<NcButton
+								variant="tertiary"
+								wide
+								@click="pickContact(contact)">
+								{{ contact.name }} · {{ contact.email }}
+							</NcButton>
+						</li>
+					</ul>
+					<NcTextField
 						v-model="recipientName"
 						:label="t('keepiq', 'Name')" />
 					<NcTextField
@@ -516,6 +535,10 @@ export default {
 			open: true,
 			recipientName: '',
 			recipientEmail: '',
+			recipientPhone: '',
+			contactSearch: '',
+			contacts: [],
+			contactTimer: null,
 			environment: '',
 			organisations: [],
 			fields: [],
@@ -639,6 +662,10 @@ export default {
 		await this.loadOrganisations()
 	},
 
+	beforeUnmount() {
+		clearTimeout(this.contactTimer)
+	},
+
 	methods: {
 		/**
 		 * The names of the fields that can go along, all chosen; the values
@@ -698,6 +725,49 @@ export default {
 			} catch {
 				this.environments = []
 			}
+		},
+
+		/**
+		 * Ask for contact persons once the sender stops typing (two or more
+		 * characters); nothing found leaves the text fields as they are.
+		 *
+		 * @param {string} value The search text.
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 */
+		searchContacts(value) {
+			clearTimeout(this.contactTimer)
+			const search = String(value ?? '').trim()
+			if (search.length < 2) {
+				this.contacts = []
+				return
+			}
+			this.contactTimer = setTimeout(async () => {
+				try {
+					const answer =
+						await useLinkShareStore().searchLinkShareContacts(search)
+					if (search === String(this.contactSearch ?? '').trim()) {
+						this.contacts = answer.contacts
+					}
+				} catch {
+					this.contacts = []
+				}
+			}, 300)
+		},
+
+		/**
+		 * Fill the recipient from a picked contact person.
+		 *
+		 * @param {{name: string, email: string, phone: ?string}} contact The contact.
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 */
+		pickContact(contact) {
+			this.recipientName = contact.name || ''
+			this.recipientEmail = contact.email || ''
+			this.recipientPhone = contact.phone || ''
+			this.contacts = []
+			this.contactSearch = ''
 		},
 
 		expiryLabel,
@@ -781,6 +851,12 @@ export default {
 </script>
 
 <style scoped>
+.share-link-dialog__contacts {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
 .share-link-dialog__section {
 	display: flex;
 	flex-direction: column;

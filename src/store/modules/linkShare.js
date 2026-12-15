@@ -184,6 +184,27 @@ export const useLinkShareStore = defineStore('linkShare', {
 		},
 
 		/**
+		 * Contact persons matching a search text, as the app that keeps them
+		 * answers for the signed-in user (pipelinq). No rows when nobody
+		 * answers; the dialog then keeps its text fields.
+		 *
+		 * @param {string} search The search text.
+		 * @return {Promise<{contacts: Array<{name: string, email: string, phone: ?string, organisation: ?string}>, answered: boolean}>}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 */
+		async searchLinkShareContacts(search) {
+			const response = await axios.get(
+				generateUrl('/apps/keepiq/api/v1/link-share-contacts'),
+				{ params: { search } },
+			)
+			const data = response.data || {}
+			return {
+				contacts: Array.isArray(data.contacts) ? data.contacts : [],
+				answered: data.answered === true,
+			}
+		},
+
+		/**
 		 * The share dialog's defaults: expiry choices and default, reminder
 		 * hours and the passphrase word list (keepiq-share-sender REQ-KSS-002).
 		 *

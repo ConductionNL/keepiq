@@ -322,3 +322,49 @@ describe('ShareLinkDialog pagePreview', () => {
 		expect(JSON.stringify(wrapper.vm.page)).not.toContain(wrapper.vm.passphrase)
 	})
 })
+
+describe('ShareLinkDialog contact persons (REQ-KSS-006)', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		vi.useFakeTimers()
+	})
+
+	it('asks for contact persons after typing and fills the recipient from the pick', async () => {
+		const wrapper = await mountDialog()
+		const search = vi.spyOn(useLinkShareStore(), 'searchLinkShareContacts').mockResolvedValue({
+			contacts: [{ name: 'Fatima el Idrissi', email: 'fatima@zuiddrecht.example', phone: '06 1234 5678', organisation: null }],
+			answered: true,
+		})
+		wrapper.vm.contactSearch = 'fat'
+		wrapper.vm.searchContacts('fat')
+		await vi.advanceTimersByTimeAsync(300)
+		await flushPromises()
+		expect(search).toHaveBeenCalledWith('fat')
+		expect(wrapper.vm.contacts).toHaveLength(1)
+
+		wrapper.vm.pickContact(wrapper.vm.contacts[0])
+		expect(wrapper.vm.recipientName).toBe('Fatima el Idrissi')
+		expect(wrapper.vm.recipientEmail).toBe('fatima@zuiddrecht.example')
+		expect(wrapper.vm.recipientPhone).toBe('06 1234 5678')
+		expect(wrapper.vm.contacts).toEqual([])
+		vi.useRealTimers()
+	})
+
+	it('does not ask below two characters and keeps the text fields when the search fails', async () => {
+		const wrapper = await mountDialog()
+		const search = vi.spyOn(useLinkShareStore(), 'searchLinkShareContacts').mockRejectedValue(new Error('down'))
+		wrapper.vm.searchContacts('f')
+		await vi.advanceTimersByTimeAsync(300)
+		expect(search).not.toHaveBeenCalled()
+
+		wrapper.vm.recipientName = 'Typed by hand'
+		wrapper.vm.contactSearch = 'fatima'
+		wrapper.vm.searchContacts('fatima')
+		await vi.advanceTimersByTimeAsync(300)
+		await flushPromises()
+		expect(wrapper.vm.contacts).toEqual([])
+		expect(wrapper.vm.recipientName).toBe('Typed by hand')
+		vi.useRealTimers()
+	})
+})
