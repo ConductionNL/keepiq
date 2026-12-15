@@ -31,7 +31,12 @@
 			class="keepiq-secret-reveal__hidden"
 			role="status"
 			data-testid="secret-reveal-hidden">
-			{{ t('keepiq', 'Hidden. Did you not save it? Ask the sender for a new link.') }}
+			{{
+				t(
+					'keepiq',
+					'Hidden. Did you not save it? Ask the sender for a new link.',
+				)
+			}}
 		</p>
 		<ul v-if="!hidden" class="keepiq-secret-reveal__fields">
 			<li
@@ -49,15 +54,27 @@
 							'keepiq-secret-reveal__field-value--mono': field.secret,
 						}"
 						:data-testid="field.testid">
-						{{ field.secret && !revealed[field.id] ? '••••••••••' : field.value }}
+						{{
+							field.secret && !revealed[field.id]
+								? '••••••••••'
+								: field.value
+						}}
 					</span>
 				</div>
 				<div class="keepiq-secret-reveal__field-actions">
 					<NcButton
 						v-if="field.secret"
 						variant="tertiary"
-						:aria-label="revealed[field.id] ? t('keepiq', 'Hide') : t('keepiq', 'Show')"
-						:title="revealed[field.id] ? t('keepiq', 'Hide') : t('keepiq', 'Show')"
+						:aria-label="
+							revealed[field.id]
+								? t('keepiq', 'Hide')
+								: t('keepiq', 'Show')
+						"
+						:title="
+							revealed[field.id]
+								? t('keepiq', 'Hide')
+								: t('keepiq', 'Show')
+						"
 						:data-testid="`link-share-toggle-${field.id}`"
 						@click="toggleReveal(field.id)">
 						<template #icon>
@@ -77,13 +94,18 @@
 			@click="hideNow">
 			{{ t('keepiq', 'Hide now') }}
 		</NcButton>
-		<label class="keepiq-secret-reveal__confirm" data-testid="secret-reveal-confirm">
+		<label
+			class="keepiq-secret-reveal__confirm"
+			data-testid="secret-reveal-confirm">
 			<input
 				v-model="confirmed"
 				type="checkbox"
-				data-testid="secret-reveal-confirm-box">
+				data-testid="secret-reveal-confirm-box" />
 			<span>{{
-				t('keepiq', 'I have saved it in a password vault, not in mail, chat or a document.')
+				t(
+					'keepiq',
+					'I have saved it in a password vault, not in mail, chat or a document.',
+				)
 			}}</span>
 		</label>
 		<NcButton

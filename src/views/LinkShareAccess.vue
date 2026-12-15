@@ -34,7 +34,9 @@
 		<!-- The board's band (CnKqLinkOpen): emblem, what this page is, and
 		     that it is a secured link. -->
 		<div class="keepiq-link-share-access__band" data-testid="link-share-band">
-			<span class="keepiq-link-share-access__band-emblem" aria-hidden="true">⬢</span>
+			<span class="keepiq-link-share-access__band-emblem" aria-hidden="true"
+				>⬢</span
+			>
 			<div>
 				<p class="keepiq-link-share-access__band-title">
 					{{ t('keepiq', 'Access for you') }}
@@ -56,10 +58,14 @@
 					v-for="(label, index) in stepLabels"
 					:key="index"
 					class="keepiq-link-share-access__step"
-					:class="{ 'keepiq-link-share-access__step--done': index + 1 < step }"
+					:class="{
+						'keepiq-link-share-access__step--done': index + 1 < step,
+					}"
 					:aria-current="index + 1 === step ? 'step' : null"
 					:data-testid="`link-share-step-${index + 1}`">
-					<span class="keepiq-link-share-access__step-hex" aria-hidden="true">
+					<span
+						class="keepiq-link-share-access__step-hex"
+						aria-hidden="true">
 						{{ index + 1 < step ? '✓' : index + 1 }}
 					</span>
 					{{ label }}
@@ -105,7 +111,12 @@
 					}}
 				</li>
 				<li>
-					{{ t('keepiq', 'Expired: the link was only valid for a limited time.') }}
+					{{
+						t(
+							'keepiq',
+							'Expired: the link was only valid for a limited time.',
+						)
+					}}
 				</li>
 				<li>
 					{{
@@ -260,19 +271,60 @@
 			<section class="keepiq-link-share-access__trust-card">
 				<h3>{{ t('keepiq', 'How it stays safe') }}</h3>
 				<ul>
-					<li>{{ t('keepiq', 'You see this once. Close this screen and it is gone from the link.') }}</li>
-					<li>{{ t('keepiq', 'It is stored encrypted and only unlocked for you when you reveal it.') }}</li>
-					<li>{{ t('keepiq', 'Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.') }}</li>
+					<li>
+						{{
+							t(
+								'keepiq',
+								'You see this once. Close this screen and it is gone from the link.',
+							)
+						}}
+					</li>
+					<li>
+						{{
+							t(
+								'keepiq',
+								'It is stored encrypted and only unlocked for you when you reveal it.',
+							)
+						}}
+					</li>
+					<li>
+						{{
+							t(
+								'keepiq',
+								'Do not take a screenshot and do not forward it. Lost it? Ask the sender for a new one.',
+							)
+						}}
+					</li>
 				</ul>
 			</section>
 			<section class="keepiq-link-share-access__trust-card">
 				<h3>{{ t('keepiq', 'How you know this is genuine') }}</h3>
 				<ul>
 					<li data-testid="link-share-trust-origin">
-						{{ t('keepiq', 'The address in your browser starts with {origin}', { origin }) }}
+						{{
+							t(
+								'keepiq',
+								'The address in your browser starts with {origin}',
+								{ origin },
+							)
+						}}
 					</li>
-					<li>{{ t('keepiq', 'The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.') }}</li>
-					<li>{{ t('keepiq', 'You get the passphrase by phone, on a number you already know.') }}</li>
+					<li>
+						{{
+							t(
+								'keepiq',
+								'The mail says who sent it and what it is, never the value itself. A password in mail or chat is not from us.',
+							)
+						}}
+					</li>
+					<li>
+						{{
+							t(
+								'keepiq',
+								'You get the passphrase by phone, on a number you already know.',
+							)
+						}}
+					</li>
 				</ul>
 			</section>
 			<section class="keepiq-link-share-access__trust-card">
@@ -376,8 +428,15 @@ export default {
 		helpLine() {
 			const name = this.about?.senderName
 			return name
-				? this.t('keepiq', 'Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.', { name })
-				: this.t('keepiq', 'Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.')
+				? this.t(
+						'keepiq',
+						'Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.',
+						{ name },
+					)
+				: this.t(
+						'keepiq',
+						'Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.',
+					)
 		},
 
 		/**
@@ -418,7 +477,10 @@ export default {
 			const name = this.about?.recipientName
 			const environment = this.about?.environment
 			if (name && environment) {
-				return this.t('keepiq', 'For {name}, environment {environment}', { name, environment })
+				return this.t('keepiq', 'For {name}, environment {environment}', {
+					name,
+					environment,
+				})
 			}
 			if (name) {
 				return this.t('keepiq', 'For {name}', { name })
@@ -440,7 +502,10 @@ export default {
 				return ''
 			}
 			return this.t('keepiq', 'The link works until {date}', {
-				date: at.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
+				date: at.toLocaleString(undefined, {
+					dateStyle: 'long',
+					timeStyle: 'short',
+				}),
 			})
 		},
 
@@ -590,7 +655,6 @@ export default {
 			return labels[member] ?? member
 		},
 
-
 		/**
 		 * Who sent what (REQ-KSR-002), loaded beside the share; a failure
 		 * leaves the page as it was.
@@ -720,7 +784,10 @@ export default {
 		 * @return {string} Hours and minutes in the reader's locale.
 		 */
 		formatTime(date) {
-			return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleTimeString([], {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 	},
 }
@@ -827,7 +894,8 @@ export default {
 	color: var(--color-main-text);
 }
 
-.keepiq-link-share-access__step[aria-current='step'] .keepiq-link-share-access__step-hex {
+.keepiq-link-share-access__step[aria-current='step']
+	.keepiq-link-share-access__step-hex {
 	background: var(--color-primary-element);
 	color: var(--color-primary-element-text);
 }
