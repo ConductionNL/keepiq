@@ -11466,6 +11466,105 @@
                 }
             }
         },
+        "/handovers/organisations/{clientId}/environment-login-requests": {
+            "post": {
+                "operationId": "environment-login-request-create-v1",
+                "summary": "Request a client admin login for one environment, filed in the client's customer-service folder",
+                "description": "Customer service asks for the named client admin login of one environment (REQ-ELH-003). The platform fills the returned secret request once, encrypted under the requester's certificate. Without a customer-service folder for the client the request is refused with 409 (REQ-ELH-004).",
+                "tags": [
+                    "handover"
+                ],
+                "parameters": [
+                    {
+                        "name": "clientId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "environmentRef"
+                                ],
+                                "properties": {
+                                    "environmentRef": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Problem"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not handover staff, or a client out of reach",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The client has no customer-service folder for deposits",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unknown environment for this client",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/handovers/organisations/{clientId}/environments": {
             "get": {
                 "operationId": "handover-environments-v1",

@@ -71,18 +71,18 @@ class EnvironmentLoginRequest {
 	 *
 	 * @return SecretRequest
 	 *
-	 * @throws HandoverException 403 for non-staff or a client out of reach, 422 for an
+	 * @throws HandoverException 404 for non-staff or a client out of reach, 422 for an
 	 *                           unknown environment, 409 when the client has no folder
 	 *
 	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
 	 */
 	public function create(string $staffUid, string $clientOrganisationId, string $environmentRef, ?DateTime $expiresAt = null): SecretRequest {
 		if ($this->permission->isHandoverStaff(uid: $staffUid) === false) {
-			throw new HandoverException(message: 'Only customer service can request an environment login', status: 403, check: 'staff');
+			throw new HandoverException(message: 'Not found', check: 'staff');
 		}
 
 		if ($this->directory->organisation(staffUid: $staffUid, clientOrganisationId: $clientOrganisationId) === null) {
-			throw new HandoverException(message: 'Unknown client organisation', status: 403, check: 'client');
+			throw new HandoverException(message: 'Not found', check: 'client');
 		}
 
 		$environment = $this->directory->environment(clientOrganisationId: $clientOrganisationId, environmentRef: $environmentRef);

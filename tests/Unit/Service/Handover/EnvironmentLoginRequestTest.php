@@ -104,8 +104,8 @@ class EnvironmentLoginRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyStaffForAKnownClientAndEnvironment(): void {
-		$this->assertRefused(service: $this->service(staff: false), client: 'client-zuiddrecht', environment: 'zuiddrecht.conduction.cloud', status: 403, check: 'staff');
-		$this->assertRefused(service: $this->service(), client: 'client-elders', environment: 'zuiddrecht.conduction.cloud', status: 403, check: 'client');
+		$this->assertRefused(service: $this->service(staff: false), client: 'client-zuiddrecht', environment: 'zuiddrecht.conduction.cloud', status: 404, check: 'staff');
+		$this->assertRefused(service: $this->service(), client: 'client-elders', environment: 'zuiddrecht.conduction.cloud', status: 404, check: 'client');
 		$this->assertRefused(service: $this->service(), client: 'client-zuiddrecht', environment: 'elders.conduction.cloud', status: 422, check: 'environment');
 	}//end testOnlyStaffForAKnownClientAndEnvironment()
 
