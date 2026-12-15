@@ -218,7 +218,10 @@ class SecretRepromptTest extends TestCase {
 	 */
 	public function testTheMigrationAddsTheColumnOnce(): void {
 		$added = [];
-		$table = $this->createMock((new \ReflectionMethod(ISchemaWrapper::class, 'getTable'))->getReturnType()->getName());
+		// Newer OCP declares getTable(): ITable; older releases declare no return
+		// type and the server hands back Doctrine's Table.
+		$returns = (new \ReflectionMethod(ISchemaWrapper::class, 'getTable'))->getReturnType();
+		$table = $this->createMock($returns instanceof \ReflectionNamedType ? $returns->getName() : \Doctrine\DBAL\Schema\Table::class);
 		$table->method('hasColumn')->willReturnOnConsecutiveCalls(false, true);
 		$table->method('addColumn')->willReturnCallback(
 			function (string $name, mixed $type, array $options) use (&$added): object {
