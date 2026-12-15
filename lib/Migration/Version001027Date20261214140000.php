@@ -69,12 +69,7 @@ class Version001027Date20261214140000 extends SimpleMigrationStep {
 				continue;
 			}
 
-			$type = Types::STRING;
-			if ($column === 'note') {
-				$type = Types::TEXT;
-			}
-
-			$table->addColumn($column, $type, $columnOptions);
+			$table->addColumn($column, Types::STRING, $columnOptions);
 			$changed = true;
 		}
 
