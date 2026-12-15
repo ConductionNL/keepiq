@@ -168,6 +168,7 @@ class SecretTrashController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 403 404
+	 * @openapi-status-unreachable 409
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 */

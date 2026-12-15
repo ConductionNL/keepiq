@@ -80,6 +80,7 @@ class PortalHandoverController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
 	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-client-lists-the-items-of-their-environment-req-pho-006
 	 */
@@ -101,6 +102,7 @@ class PortalHandoverController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
 	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-a-recipient-reveals-an-item-once-in-the-portal-without-a-vault-req-pho-004
 	 */
@@ -122,6 +124,7 @@ class PortalHandoverController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
 	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
 	 */

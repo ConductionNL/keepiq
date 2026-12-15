@@ -67,7 +67,7 @@ class RecoveryKitController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-a-user-can-create-a-recovery-kit-that-reopens-their-own-vault
 	 */
@@ -85,6 +85,7 @@ class RecoveryKitController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 400
+	 * @openapi-status-unreachable 404
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-a-user-can-create-a-recovery-kit-that-reopens-their-own-vault
 	 */
@@ -103,6 +104,7 @@ class RecoveryKitController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-the-recovery-code-reopens-the-vault-and-sets-a-new-master-password
 	 */
@@ -118,6 +120,7 @@ class RecoveryKitController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-the-recovery-code-reopens-the-vault-and-sets-a-new-master-password
 	 */
@@ -136,7 +139,7 @@ class RecoveryKitController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-recovery-is-limited-to-the-owner-and-leaves-a-trail
 	 */

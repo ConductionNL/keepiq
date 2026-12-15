@@ -185,6 +185,7 @@ class FederatedShareController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 403 409 502
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-revocation-removes-bobs-copy
 	 */
@@ -216,6 +217,7 @@ class FederatedShareController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 403 409 502
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-owner-updates-reach-the-remote-copy-and-revocation-removes-it
 	 */

@@ -1,9 +1,8 @@
 <?php
 
 /**
- * openapi.json is what scripts/generate-openapi.php generates, and the
- * generator reads the statuses a controller method declares with
- * `@openapi-status`.
+ * openapi.json is what scripts/generate-openapi.php generates,
+ * and the generator reads the statuses a controller method declares with `@openapi-status`.
  *
  * @category Test
  * @package  OCA\Keepiq\Tests\Unit\Contract
@@ -29,6 +28,12 @@ use PHPUnit\Framework\TestCase;
  * @coversNothing
  */
 class OpenApiGenerationTest extends TestCase {
+
+	/**
+	 * A fixture helper that answers 409.
+	 */
+	private const CONFLICT_HELPER = "\n\tprivate function conflict(): JSONResponse {\n"
+		."\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n";
 
 	/**
 	 * The fixture app directory of the running test.
@@ -121,6 +126,104 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testTaggedStatusesAreDocumented()
 
 	/**
+	 * A tag does not cover a helper's code it leaves out: the run fails until the code is documented or declared unreachable.
+	 *
+	 * @return void
+	 */
+	public function testATaggedMethodStillNeedsEveryHelperCode(): void {
+		$this->fixture(doc: "\t * @openapi-status 404\n", body: 'return $this->conflict();', helpers: self::CONFLICT_HELPER);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in conflict()', haystack: $stderr);
+	}//end testATaggedMethodStillNeedsEveryHelperCode()
+
+	/**
+	 * A helper's code declared in @openapi-status-unreachable passes and stays out of the document.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableCodeIsAccepted(): void {
+		$this->fixture(
+			doc: "\t * @openapi-status 404\n\t * @openapi-status-unreachable 409\n",
+			body: 'return $this->conflict();',
+			helpers: self::CONFLICT_HELPER
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
+		$this->assertSame(expected: ['200', '401', '404'], actual: $this->documentedStatuses());
+	}//end testAnUnreachableCodeIsAccepted()
+
+	/**
+	 * A code cannot be both documented and declared unreachable.
+	 *
+	 * @return void
+	 */
+	public function testACodeCannotBeDocumentedAndUnreachable(): void {
+		$this->fixture(
+			doc: "\t * @openapi-status 404 409\n\t * @openapi-status-unreachable 409\n",
+			body: 'return $this->conflict();',
+			helpers: self::CONFLICT_HELPER
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '@openapi-status-unreachable names 409, which the operation documents', haystack: $stderr);
+	}//end testACodeCannotBeDocumentedAndUnreachable()
+
+	/**
+	 * `@openapi-status none` accepts a status expression and adds no code.
+	 *
+	 * @return void
+	 */
+	public function testNoneAcceptsAStatusExpression(): void {
+		$this->fixture(
+			doc: "\t * @openapi-status none\n",
+			body: '$status = Http::STATUS_OK; return new JSONResponse(data: [], statusCode: $status);'
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
+		$this->assertSame(expected: ['200', '401'], actual: $this->documentedStatuses());
+	}//end testNoneAcceptsAStatusExpression()
+
+	/**
+	 * A status expression passed positionally to Response, DataDownloadResponse or TemplateResponse needs a tag too.
+	 *
+	 * @param string $response The response construction.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider positionalStatuses
+	 */
+	public function testAPositionalStatusExpressionNeedsATag(string $response): void {
+		$this->fixture(doc: '', body: '$status = 409; return '.$response.';');
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: 'status $status', haystack: $stderr);
+	}//end testAPositionalStatusExpressionNeedsATag()
+
+	/**
+	 * Responses with the status as a positional argument.
+	 *
+	 * @return array<string,array{string}>
+	 */
+	public static function positionalStatuses(): array {
+		return [
+			'Response'             => ['new Response($status)'],
+			'DataDownloadResponse' => ["new DataDownloadResponse('data', 'a.csv', 'text/csv', \$status)"],
+			'TemplateResponse'     => ["new TemplateResponse('keepiq', 'index', [], 'user', \$status)"],
+		];
+	}//end positionalStatuses()
+
+	/**
 	 * A tag with an unknown status code, or none, fails the run.
 	 *
 	 * @param string $tag The tag line.
@@ -148,18 +251,31 @@ class OpenApiGenerationTest extends TestCase {
 			'unknown code' => ['@openapi-status 404 299'],
 			'not a code'   => ['@openapi-status 404 notfound'],
 			'no code'      => ['@openapi-status'],
+			'none and a code' => ['@openapi-status none 404'],
 		];
 	}//end wrongTags()
 
 	/**
+	 * The status codes the fixture's generated document gives GET /things/{id}.
+	 *
+	 * @return list<string>
+	 */
+	private function documentedStatuses(): array {
+		$document = json_decode((string) file_get_contents($this->fixture.'/openapi.json'), true);
+
+		return array_map('strval', array_keys($document['paths']['/things/{id}']['get']['responses']));
+	}//end documentedStatuses()
+
+	/**
 	 * Writes a fixture app with one /api/v1 route to FixtureController::show().
 	 *
-	 * @param string $doc  Docblock lines after the summary.
-	 * @param string $body The body of show().
+	 * @param string $doc     Docblock lines after the summary.
+	 * @param string $body    The body of show().
+	 * @param string $helpers More methods of the class, beside missing().
 	 *
 	 * @return void
 	 */
-	private function fixture(string $doc, string $body): void {
+	private function fixture(string $doc, string $body, string $helpers=''): void {
 		$this->fixture = sys_get_temp_dir().'/keepiq-openapi-'.bin2hex(random_bytes(6));
 		mkdir($this->fixture.'/appinfo', 0700, true);
 		mkdir($this->fixture.'/lib/Controller', 0700, true);
@@ -173,7 +289,8 @@ class OpenApiGenerationTest extends TestCase {
 			"<?php\nclass FixtureController {\n"
 			."\t/**\n\t * Show a thing.\n\t *\n$doc\t * @return JSONResponse\n\t */\n"
 			."\tpublic function show(string \$id): JSONResponse {\n\t\t$body\n\t}\n\n"
-			."\tprivate function missing(): JSONResponse {\n\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);\n\t}\n}\n"
+			."\tprivate function missing(): JSONResponse {\n\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);\n\t}\n"
+			."$helpers}\n"
 		);
 	}//end fixture()
 
@@ -187,13 +304,11 @@ class OpenApiGenerationTest extends TestCase {
 	private static function generate(array $arguments): array {
 		$process = proc_open(
 			[PHP_BINARY, dirname(__DIR__, 3).'/scripts/generate-openapi.php', ...$arguments],
-			[1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+			[1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']],
 			$pipes
 		);
 		self::assertIsResource(actual: $process);
-		stream_get_contents($pipes[1]);
 		$stderr = (string) stream_get_contents($pipes[2]);
-		fclose($pipes[1]);
 		fclose($pipes[2]);
 
 		return [proc_close($process), $stderr];

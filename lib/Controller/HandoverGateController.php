@@ -123,7 +123,7 @@ class HandoverGateController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status none
 	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
@@ -174,7 +174,7 @@ class HandoverGateController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status none
 	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */

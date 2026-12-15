@@ -103,7 +103,7 @@ class PasskeyController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkeys-are-manageable-revocable-and-owner-scoped
 	 */
@@ -135,6 +135,7 @@ class PasskeyController extends OCSController {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 400
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkey-enrollment-requires-an-unlocked-vault
 	 */
@@ -175,6 +176,7 @@ class PasskeyController extends OCSController {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 400
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkey-enrollment-requires-an-unlocked-vault
 	 */
@@ -230,7 +232,7 @@ class PasskeyController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passwordless-unlock-derives-the-unlock-key-client-side
 	 */
@@ -258,6 +260,7 @@ class PasskeyController extends OCSController {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 400
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passwordless-unlock-derives-the-unlock-key-client-side
 	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-passkey-trust/spec.md#requirement-passkey-ceremonies-are-throttled-with-nextclouds-throttler
@@ -306,7 +309,7 @@ class PasskeyController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkeys-are-manageable-revocable-and-owner-scoped
 	 */

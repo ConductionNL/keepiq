@@ -69,6 +69,7 @@ class SecretOrganisationController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-favourite-items-per-holder
 	 *
@@ -104,7 +105,7 @@ class SecretOrganisationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 200
+	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
@@ -122,6 +123,7 @@ class SecretOrganisationController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-sort-by-date-last-used
 	 */

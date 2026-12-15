@@ -212,6 +212,7 @@ class CxpRelayController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 404
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider
