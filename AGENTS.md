@@ -54,9 +54,12 @@ npm run format         # Prettier check
 npm run check:manifest # validate src/manifest.json
 npm run test:l10n      # t('keepiq', ...) strings are in l10n/en.json and every locale is complete
 npm run check:l10n-js  # l10n/<locale>.js matches its .json
+composer openapi:check # openapi.json matches a fresh php scripts/generate-openapi.php
 ```
 
 Translations: edit only `l10n/<locale>.json`; the `.js` files are generated. The README section "Translations" describes the full procedure.
+
+`openapi.json` is generated: run `php scripts/generate-openapi.php` after changing a `/api/v1` route or its controller method, and never edit the file by hand. A status the method body does not name as `Http::STATUS_*` (one from a helper, a class constant, a variable or another class) goes in an `@openapi-status 403 404` tag on the controller method. `OpenApiGenerationTest` fails CI when the file is stale or such a status is undeclared.
 
 ## OpenSpec flow
 
