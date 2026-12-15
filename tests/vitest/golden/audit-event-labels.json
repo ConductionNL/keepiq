@@ -141,6 +141,10 @@
    "label": "[keepiq] Key rotation ended by a compromise revoke"
   },
   {
+   "id": "link_share.opened",
+   "label": "[keepiq] Link page opened"
+  },
+  {
    "id": "link_share.access_failed",
    "label": "[keepiq] Link share access failed"
   },
@@ -161,12 +165,20 @@
    "label": "[keepiq] Link share revoked"
   },
   {
+   "id": "link_share.resent",
+   "label": "[keepiq] Mail sent again"
+  },
+  {
    "id": "key_proof.refused",
    "label": "[keepiq] Master password proof refused"
   },
   {
    "id": "share.delegated",
    "label": "[keepiq] Ownership delegated"
+  },
+  {
+   "id": "link_share.passphrase_read_out",
+   "label": "[keepiq] Passphrase read out by phone"
   },
   {
    "id": "share.quarantine_dropped",
@@ -177,12 +189,20 @@
    "label": "[keepiq] Quarantined share released"
   },
   {
+   "id": "link_share.confirmed",
+   "label": "[keepiq] Receipt confirmed"
+  },
+  {
    "id": "federated_share.recipient_declined",
    "label": "[keepiq] Recipient at another organisation removed their copy"
   },
   {
    "id": "federated_share.recipient_resumed",
    "label": "[keepiq] Recipient at another organisation restored their copy"
+  },
+  {
+   "id": "link_share.reminded",
+   "label": "[keepiq] Reminder sent"
   },
   {
    "id": "secret.rotation_dismissed",
@@ -355,7 +375,12 @@
   "link_share.access_failed": "[keepiq] Link share access failed",
   "link_share.accessed": "[keepiq] Link share accessed",
   "link_share.auto_deleted": "[keepiq] Link share auto-deleted",
+  "link_share.confirmed": "[keepiq] Receipt confirmed",
   "link_share.created": "[keepiq] Link share created",
+  "link_share.opened": "[keepiq] Link page opened",
+  "link_share.passphrase_read_out": "[keepiq] Passphrase read out by phone",
+  "link_share.reminded": "[keepiq] Reminder sent",
+  "link_share.resent": "[keepiq] Mail sent again",
   "link_share.revoked": "[keepiq] Link share revoked",
   "request.created": "[keepiq] Secret request created",
   "request.fulfilled": "[keepiq] Secret request fulfilled",

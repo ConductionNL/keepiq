@@ -63,6 +63,13 @@ final class AuditEventTypes {
 	public const LINK_SHARE_ACCESS_FAILED = 'link_share.access_failed';
 	public const LINK_SHARE_REVOKED = 'link_share.revoked';
 	public const LINK_SHARE_AUTO_DELETED = 'link_share.auto_deleted';
+	// The recipient read the link page (`about`) and confirmed the decrypt (keepiq-share-sender D2).
+	public const LINK_SHARE_OPENED = 'link_share.opened';
+	public const LINK_SHARE_CONFIRMED = 'link_share.confirmed';
+	// The sender's actions in the "Delen" tab (keepiq-share-sender REQ-KSS-004).
+	public const LINK_SHARE_RESENT = 'link_share.resent';
+	public const LINK_SHARE_REMINDED = 'link_share.reminded';
+	public const LINK_SHARE_PASSPHRASE_READ_OUT = 'link_share.passphrase_read_out';
 
 	// Secret request.
 	public const REQUEST_CREATED = 'request.created';

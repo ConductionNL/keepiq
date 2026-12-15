@@ -1106,6 +1106,22 @@
 									:sourceSecretId="sharingSourceId"
 									data-testid="secret-detail-group-share-list" />
 
+								<!-- "Delen": what became of each link share (keepiq-share-sender). -->
+								<NcButton
+									v-if="
+										managesSharing === true && !offlineReadOnly
+									"
+									variant="secondary"
+									data-testid="secret-detail-share-link"
+									@click="openShareLink">
+									{{ t('keepiq', 'Share via link with a client') }}
+								</NcButton>
+								<LinkShareStatusPanel
+									v-if="managesSharing === true"
+									ref="linkShareStatus"
+									:secretId="secretId"
+									data-testid="secret-detail-link-share-status" />
+
 								<!-- Only the source's owner delegates. -->
 								<DelegationManager
 									v-if="
@@ -1404,6 +1420,7 @@ import SecretRequestList from './secretRequest/SecretRequestList.vue'
 import AdminHandoverPanel from './share/AdminHandoverPanel.vue'
 import DelegationManager from './share/DelegationManager.vue'
 import GroupShareList from './share/GroupShareList.vue'
+import LinkShareStatusPanel from './share/LinkShareStatusPanel.vue'
 import ShareList from './share/ShareList.vue'
 import ShareRequestForm from './share/ShareRequestForm.vue'
 import TotpDisplay from './TotpDisplay.vue'
@@ -1521,6 +1538,7 @@ export default {
 		SecretRequestCreateDialog,
 		SecretRequestList,
 		GroupShareList,
+		LinkShareStatusPanel,
 		ShareList,
 		ShareRequestForm,
 		TotpDisplay,
@@ -2908,6 +2926,21 @@ export default {
 		openShare() {
 			this.cnOpenModal('secret-share', {
 				secretId: this.secretId,
+			})
+		},
+
+		/**
+		 * Open the share-via-link dialog for a client (keepiq-share-sender);
+		 * the Delen panel reloads once a link is sent.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 */
+		openShareLink() {
+			this.cnOpenModal('share-link', {
+				secretId: this.secretId,
+				secretName: this.secret?.name || '',
+				onSaved: () => this.$refs.linkShareStatus?.load?.(),
 			})
 		},
 
