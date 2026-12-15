@@ -37,7 +37,7 @@ use Throwable;
 /**
  * The contact persons the share dialog may pick as recipient.
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-picks-the-recipient-from-the-contact-persons-req-kss-009
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
  */
 class LinkShareContactsController extends OCSController {
 	/**
@@ -78,7 +78,7 @@ class LinkShareContactsController extends OCSController {
 	 *
 	 * @return JSONResponse `{ contacts: [{name, email, phone, organisation}], answered: bool }`
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-picks-the-recipient-from-the-contact-persons-req-kss-009
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 	 *
 	 * @no-admin-idor-exempt no object id; the answering app reads its contact persons as this user, with this user's rights.
 	 */

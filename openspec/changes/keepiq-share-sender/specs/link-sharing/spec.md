@@ -17,6 +17,13 @@ When pipelinq is installed the dialog MUST offer its contacts (name, e-mail, pho
 - **WHEN** a staff member opens the dialog
 - **THEN** it asks for the recipient's name and e-mail as text, shows no environment picker, and every other part works
 
+#### Scenario: Contact persons come through an event pipelinq answers as the sender
+@e2e exclude the event round trip is asserted by PHPUnit on LinkShareContactsController and pipelinq's listener
+- **GIVEN** pipelinq is installed and answers `LinkShareContactsRequestedEvent`
+- **WHEN** the sender types two or more characters of a name, e-mail address or organisation
+- **THEN** keepiq offers at most 20 contact persons with name, e-mail and phone, read with the sender's own rights, and refuses a row without a name or a valid e-mail address
+- **AND** when nobody answers or the answer fails the dialog keeps the text fields
+
 ### Requirement: The passphrase is generated, always required and passed on outside the mail (REQ-KSS-002)
 The dialog MUST generate a passphrase of four words from the configured word list and a number, in the browser, and MUST NOT let the share be saved without one. The sender MUST choose how it is passed on: "Ik bel <naam> en lees hem voor" or "<naam> kent hem al". The passphrase MUST NOT be sent to the server, stored, logged or put in the mail.
 

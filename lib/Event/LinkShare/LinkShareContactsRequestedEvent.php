@@ -32,7 +32,7 @@ use OCA\Keepiq\Event\Handover\ClientDirectoryRequestedEvent;
  * themselves. Nobody answering reads as no rows; the dialog then takes a name
  * and an e-mail address as text.
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-picks-the-recipient-from-the-contact-persons-req-kss-009
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
  */
 class LinkShareContactsRequestedEvent extends ClientDirectoryRequestedEvent {
 	/**
@@ -55,7 +55,7 @@ class LinkShareContactsRequestedEvent extends ClientDirectoryRequestedEvent {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-picks-the-recipient-from-the-contact-persons-req-kss-009
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 	 */
 	public function getRequestingUid(): string {
 		return $this->requestingUid;
@@ -66,7 +66,7 @@ class LinkShareContactsRequestedEvent extends ClientDirectoryRequestedEvent {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-picks-the-recipient-from-the-contact-persons-req-kss-009
+	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 	 */
 	public function getSearch(): string {
 		return $this->search;
