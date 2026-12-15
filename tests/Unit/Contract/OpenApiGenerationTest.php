@@ -36,6 +36,11 @@ class OpenApiGenerationTest extends TestCase {
 		."\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n";
 
 	/**
+	 * Fixture class constants: a status code, and a number that is not one.
+	 */
+	private const CONSTANTS = "\n\tprivate const STATUS_LOCKED = 423;\n\n\tprivate const MAX_LIMIT = 500;\n";
+
+	/**
 	 * The fixture app directory of the running test.
 	 *
 	 * @var string|null
@@ -193,6 +198,93 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testNoneAcceptsAStatusExpression()
 
 	/**
+	 * Only an @openapi-status tag accepts a status expression: @openapi-status-unreachable alone does not.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableTagDoesNotAcceptAStatusExpression(): void {
+		$this->fixture(
+			doc: "\t * @openapi-status-unreachable 409\n",
+			body: 'if ($id === \'\') { return $this->conflict(); } return $this->locked();',
+			helpers: self::CONFLICT_HELPER."\n\tprivate function locked(): JSONResponse {\n"
+				."\t\t\$status = 423;\n\t\treturn new JSONResponse(data: [], statusCode: \$status);\n\t}\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: 'status $status in locked()', haystack: $stderr);
+	}//end testAnUnreachableTagDoesNotAcceptAStatusExpression()
+
+	/**
+	 * A STATUS_* constant of the class counts as its code in the route method, and a constant with another name does not.
+	 *
+	 * @return void
+	 */
+	public function testAStatusConstantOfTheClassIsDocumented(): void {
+		$this->fixture(
+			doc: '',
+			body: '$limit = self::MAX_LIMIT; return new JSONResponse(data: [$limit], statusCode: self::STATUS_LOCKED);',
+			helpers: self::CONSTANTS
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
+		$this->assertSame(expected: ['200', '401', '423'], actual: $this->documentedStatuses());
+	}//end testAStatusConstantOfTheClassIsDocumented()
+
+	/**
+	 * A helper's STATUS_* constant is checked like its Http::STATUS_* constants, also on a tagged method.
+	 *
+	 * @return void
+	 */
+	public function testAHelpersStatusConstantNeedsDocumenting(): void {
+		$this->fixture(
+			doc: "\t * @openapi-status 404\n",
+			body: 'if ($id === \'\') { return $this->missing(); } return $this->locked();',
+			helpers: self::CONSTANTS."\n\tprivate function locked(): JSONResponse {\n"
+				."\t\treturn new JSONResponse(data: [], statusCode: static::STATUS_LOCKED);\n\t}\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '423 in locked()', haystack: $stderr);
+	}//end testAHelpersStatusConstantNeedsDocumenting()
+
+	/**
+	 * An unreachable code that no method the route calls names fails the run.
+	 *
+	 * @return void
+	 */
+	public function testAStaleUnreachableCodeFails(): void {
+		$this->fixture(doc: "\t * @openapi-status 404\n\t * @openapi-status-unreachable 409\n", body: 'return $this->missing();');
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(
+			needle: '@openapi-status-unreachable names 409, which no method of its class it calls names',
+			haystack: $stderr
+		);
+	}//end testAStaleUnreachableCodeFails()
+
+	/**
+	 * A response built without arguments passes no status.
+	 *
+	 * @return void
+	 */
+	public function testAResponseWithoutArgumentsNeedsNoTag(): void {
+		$this->fixture(doc: '', body: 'return new Response();');
+
+		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+
+		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
+		$this->assertSame(expected: ['200', '401'], actual: $this->documentedStatuses());
+	}//end testAResponseWithoutArgumentsNeedsNoTag()
+
+	/**
 	 * A status expression passed positionally to Response, DataDownloadResponse or TemplateResponse needs a tag too.
 	 *
 	 * @param string $response The response construction.
@@ -238,7 +330,7 @@ class OpenApiGenerationTest extends TestCase {
 		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
-		$this->assertStringContainsString(needle: 'FixtureController::show: @openapi-status names', haystack: $stderr);
+		$this->assertMatchesRegularExpression(pattern: '/FixtureController::show: @openapi-status(-unreachable)? names/', string: $stderr);
 	}//end testAWrongTagFails()
 
 	/**
@@ -248,10 +340,12 @@ class OpenApiGenerationTest extends TestCase {
 	 */
 	public static function wrongTags(): array {
 		return [
-			'unknown code' => ['@openapi-status 404 299'],
-			'not a code'   => ['@openapi-status 404 notfound'],
-			'no code'      => ['@openapi-status'],
-			'none and a code' => ['@openapi-status none 404'],
+			'unknown code'             => ['@openapi-status 404 299'],
+			'not a code'               => ['@openapi-status 404 notfound'],
+			'no code'                  => ['@openapi-status'],
+			'none and a code'          => ['@openapi-status none 404'],
+			'unreachable none'         => ['@openapi-status-unreachable none'],
+			'unreachable unknown code' => ['@openapi-status-unreachable 299'],
 		];
 	}//end wrongTags()
 

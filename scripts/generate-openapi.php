@@ -3,16 +3,18 @@
 /**
  * Generates openapi.json for the versioned Keepiq API (/api/v1).
  *
- * The document is derived from appinfo/routes.php and the controller methods those routes reach: one operation per route under /api/v1, its summary and description from the method's docblock, path parameters from the route, query or body parameters from the method signature, and the HTTP status codes the method body names itself (Http::STATUS_*).
+ * The document is derived from appinfo/routes.php and the controller methods those routes reach: one operation per route under /api/v1, its summary and description from the method's docblock, path parameters from the route, query or body parameters from the method signature, and the HTTP status codes the method body names itself:
+ * Http::STATUS_* constants, and `self::STATUS_*` or `static::STATUS_*` constants of its class whose value is a status code.
  * Routes outside /api/v1 (settings, preferences, health, metrics, the SPA) are not part of the versioned API and are left out.
  *
- * A status the method body does not name, because it comes from a helper method, a class constant, a variable or another class, is declared on the method with an `@openapi-status` tag, for example `@openapi-status 403 404 409`.
+ * A status the method body does not name, because it comes from a helper method, a variable, another class or a class constant of another name, is declared on the method with an `@openapi-status` tag, for example `@openapi-status 403 404 409`.
  * The tag lists status codes separated by spaces, may appear more than once, and is merged with the codes the body names; a code this script does not know fails the run.
  *
  * The run also checks the route method and the methods of its own controller class it calls through `$this->`, `self::` or `static::`, directly or through each other:
- * - an Http::STATUS_* constant such a called method names fails the run when the operation does not document it, tagged or not.
- *   A code the route cannot reach goes in `@openapi-status-unreachable 403 409`, which silences only those codes; a code both documented and declared unreachable fails.
- * - a status passed to a response constructor or setStatus() that is not an Http::STATUS_* constant fails the run until the route method carries a tag.
+ * - a status code such a called method names fails the run when the operation does not document it, tagged or not.
+ *   A code the route cannot reach goes in `@openapi-status-unreachable 403 409`, which silences only those codes.
+ *   A code both documented and declared unreachable fails, and so does an unreachable code no called method names.
+ * - a status passed to a response constructor or setStatus() that is not such a constant fails the run until the route method carries an `@openapi-status` tag.
  *   `@openapi-status none` is that tag when the expression takes no code beyond the documented ones.
  * It does not follow methods of other classes, `parent::` calls, callables such as `[$this, 'x']` or methods declared without a visibility keyword: a status from those needs the tag by hand.
  * Statuses that middleware answers, such as 428 from #[VaultKeyProofRequired] or 429 from a rate limit, are not described in the document.
@@ -112,6 +114,37 @@ function methodBody(string $src, int $sigEnd): string
 }
 
 /**
+ * The methods with each `self::STATUS_X` or `static::STATUS_X` of a class constant `STATUS_X = <status code>` written as the Http::STATUS_* constant of that code.
+ * The rest of the script then reads them as the codes they are; a constant with another name or value stays an expression.
+ *
+ * @param array<string,array{body:string}> $methods The methods of the class
+ * @param string                           $src     The class source
+ *
+ * @return array<string,array{body:string}>
+ */
+function withStatusConstants(array $methods, string $src): array
+{
+	preg_match_all('/\bconst\s+(?:int\s+)?(STATUS_\w+)\s*=\s*(\d{3})\s*;/', $src, $consts);
+	$names = array_flip(STATUS);
+	$http = [];
+	foreach ($consts[1] as $i => $const) {
+		if (isset($names[(int) $consts[2][$i]]) === true) {
+			$http[$const] = 'Http::STATUS_' . $names[(int) $consts[2][$i]];
+		}
+	}
+
+	foreach ($methods as $name => $method) {
+		$methods[$name]['body'] = preg_replace_callback(
+			'/\b(?:self|static)::(STATUS_\w+)\b/',
+			static fn (array $ref): string => $http[$ref[1]] ?? $ref[0],
+			$method['body']
+		);
+	}
+
+	return $methods;
+}
+
+/**
  * Parses one controller file into its methods.
  *
  * @param string $file The controller source file
@@ -158,7 +191,7 @@ function controllerMethods(string $file): array
 		$methods[$name] = ['public' => $m[1][$i][0] === 'public', 'doc' => $doc, 'attrs' => $attrs, 'params' => $params, 'body' => methodBody(src: $src, sigEnd: $sigEnd)];
 	}
 
-	return $cache[$file] = $methods;
+	return $cache[$file] = withStatusConstants(methods: $methods, src: $src);
 }
 
 /**
@@ -342,12 +375,12 @@ function callArguments(string $body, int $offset): array
 function statusPosition(string $class): int
 {
 	return match ($class) {
-		'', 'Response', 'NotFoundResponse' => 0,
+		'', 'Response', 'NotFoundResponse', 'TooManyRequestsResponse' => 0,
 		'JSONResponse', 'DataResponse', 'DataDisplayResponse', 'MessageResponse', 'TextPlainResponse', 'FileDisplayResponse',
 		'StreamResponse', 'StreamTraversableResponse', 'RedirectResponse' => 1,
 		'DownloadResponse', 'ZipResponse' => 2,
-		'DataDownloadResponse' => 3,
-		'TemplateResponse' => 4,
+		'DataDownloadResponse', 'PublicTemplateResponse' => 3,
+		'TemplateResponse', 'StandaloneTemplateResponse' => 4,
 		default => -1,
 	};
 }
@@ -386,9 +419,9 @@ function statusArguments(string $body): array
  *
  * @param string          $body   The method body
  * @param string          $in     Where the body is, for the message: '' for the route method, " in helper()" for a helper
- * @param array<int,true> $codes  The codes the operation documents or declares unreachable
+ * @param array<int,true> $codes  The codes the operation documents
  *
- * @return array{0:list<string>,1:list<string>} The status expressions and the undocumented codes
+ * @return array{0:list<string>,1:array<string,int>} The status expressions, and the undocumented codes by where they are
  */
 function bodyHiddenStatuses(string $body, string $in, array $codes): array
 {
@@ -405,7 +438,7 @@ function bodyHiddenStatuses(string $body, string $in, array $codes): array
 		preg_match_all('/Http::STATUS_([A-Z_]+)/', $body, $sc);
 		foreach (array_unique($sc[1]) as $const) {
 			if (isset(STATUS[$const]) === true && isset($codes[STATUS[$const]]) === false) {
-				$literals[] = STATUS[$const] . $in;
+				$literals[STATUS[$const] . $in] = STATUS[$const];
 			}
 		}
 	}
@@ -419,9 +452,9 @@ function bodyHiddenStatuses(string $body, string $in, array $codes): array
  *
  * @param array<string,array{body:string}> $methods The methods of the controller
  * @param string                           $action  The route method
- * @param array<int,true>                  $codes   The codes the operation documents or declares unreachable
+ * @param array<int,true>                  $codes   The codes the operation documents
  *
- * @return array{0:list<string>,1:list<string>} The status expressions and the undocumented codes
+ * @return array{0:list<string>,1:array<string,int>} The status expressions, and the undocumented codes by where they are
  */
 function hiddenStatuses(array $methods, string $action, array $codes): array
 {
@@ -434,7 +467,7 @@ function hiddenStatuses(array $methods, string $action, array $codes): array
 		$body = $methods[$name]['body'];
 		[$bodyExpressions, $bodyLiterals] = bodyHiddenStatuses(body: $body, in: $name === $action ? '' : " in $name()", codes: $codes);
 		array_push($expressions, ...$bodyExpressions);
-		array_push($literals, ...$bodyLiterals);
+		$literals += $bodyLiterals;
 		// The methods of the class this body calls that are not queued yet.
 		preg_match_all('/(?:\$this->|self::|static::)(\w+)\s*\(/', $body, $calls);
 		foreach (array_keys(array_diff_key(array_intersect_key(array_flip($calls[1]), $methods), $visited)) as $callee) {
@@ -443,7 +476,7 @@ function hiddenStatuses(array $methods, string $action, array $codes): array
 		}
 	}
 
-	return [array_values(array_unique($expressions)), array_values(array_unique($literals))];
+	return [array_values(array_unique($expressions)), $literals];
 }
 
 $paths = [];
@@ -559,20 +592,27 @@ foreach ($routes as $route) {
 		$codes[401] = true;
 	}
 
-	$route = "$where (" . strtoupper($verb) . " $url)";
+	$label = "$where (" . strtoupper($verb) . " $url)";
 	foreach (array_keys(array_intersect_key($unreachable, $codes)) as $code) {
-		$problems[] = "$route: @openapi-status-unreachable names $code, which the operation documents";
+		$problems[] = "$label: @openapi-status-unreachable names $code, which the operation documents";
 	}
 
-	// A helper's Http::STATUS_* code is always checked; a status expression only until the method carries a tag.
-	[$expressions, $literals] = hiddenStatuses(methods: $methods, action: $action, codes: $codes + $unreachable);
-	if ($literals !== []) {
-		$problems[] = "$route answers statuses it does not document: " . implode(', ', $literals)
+	// A helper's status code is always checked, and an unreachable one must be a code a helper names.
+	[$expressions, $literals] = hiddenStatuses(methods: $methods, action: $action, codes: $codes);
+	$undocumented = array_keys(array_diff($literals, array_keys($unreachable)));
+	if ($undocumented !== []) {
+		$problems[] = "$label answers statuses it does not document: " . implode(', ', $undocumented)
 			. '; add each to an @openapi-status tag on the method, or to @openapi-status-unreachable when the route cannot reach it';
 	}
 
-	if ($tagged === null && $unreachable === [] && $expressions !== []) {
-		$problems[] = "$route answers statuses this script cannot read: " . implode(', ', $expressions)
+	$stale = array_diff(array_keys($unreachable), $literals, array_keys($codes));
+	if ($stale !== []) {
+		$problems[] = "$label: @openapi-status-unreachable names " . implode(' ', $stale) . ', which no method of its class it calls names; remove it';
+	}
+
+	// A status expression is accepted once the method declares its codes in an @openapi-status tag.
+	if ($tagged === null && $expressions !== []) {
+		$problems[] = "$label answers statuses this script cannot read: " . implode(', ', $expressions)
 			. '; declare the codes they can take in an @openapi-status tag on the method, or `@openapi-status none` when they take no other';
 	}
 

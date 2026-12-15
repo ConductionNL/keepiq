@@ -64,6 +64,7 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
 	 * @openapi-status-unreachable 400 403 404
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
@@ -146,6 +147,7 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
 	 * @openapi-status-unreachable 400 403 404
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-recovered-key-reaches-only-the-requesting-browser

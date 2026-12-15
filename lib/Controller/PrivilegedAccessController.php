@@ -146,6 +146,7 @@ class PrivilegedAccessController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
 	 * @openapi-status-unreachable 400 403 404
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window

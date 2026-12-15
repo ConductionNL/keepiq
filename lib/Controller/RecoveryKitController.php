@@ -67,6 +67,7 @@ class RecoveryKitController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
 	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-a-user-can-create-a-recovery-kit-that-reopens-their-own-vault
@@ -139,6 +140,7 @@ class RecoveryKitController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
 	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-recovery-is-limited-to-the-owner-and-leaves-a-trail
