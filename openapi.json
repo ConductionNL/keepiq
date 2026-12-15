@@ -12160,6 +12160,80 @@
                 }
             }
         },
+        "/link-share-defaults": {
+            "get": {
+                "operationId": "link-share-defaults",
+                "summary": "The share dialog's defaults",
+                "description": "The expiry choices, the default expiry, the reminder delay in hours and the passphrase word list the 'share via link' dialog starts from. App-wide configuration: the same for every signed-in user.",
+                "tags": [
+                    "link-share"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "defaultExpiry": {
+                                            "type": "string",
+                                            "enum": [
+                                                "24h",
+                                                "7d",
+                                                "30d"
+                                            ]
+                                        },
+                                        "expiryChoices": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "reminderHours": {
+                                            "type": "integer"
+                                        },
+                                        "passphraseWords": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/Error"
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/link-shares/{id}": {
             "delete": {
                 "operationId": "link-share-destroy",
