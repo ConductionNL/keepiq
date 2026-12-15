@@ -162,9 +162,7 @@
 								<input
 									v-model="evidenceLink"
 									type="url"
-									:aria-label="
-										t('keepiq', 'Link to the evidence')
-									"
+									:aria-label="t('keepiq', 'Link to the evidence')"
 									:placeholder="
 										t('keepiq', 'Link to the evidence')
 									"
