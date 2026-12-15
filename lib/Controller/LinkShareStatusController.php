@@ -58,8 +58,8 @@ class LinkShareStatusController extends OCSController {
 	/**
 	 * What became of each link share of an item.
 	 *
-	 * Every link share of an item, live or ended,
-	 * with its status chain (verstuurd, geopend, getoond, bevestigd, ingetrokken) derived from the audit trail.
+	 * Every link share of an item, live or ended, with its status chain (verstuurd, geopend, getoond, bevestigd,
+	 * ingetrokken) derived from the audit trail.
 	 * Only a user who may share the item can read it; anyone else gets the not-found of an unknown item.
 	 *
 	 * @param string $secretId The item
