@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\LinkShareService;
+use OCA\Keepiq\Service\NewLinkShare;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -90,6 +91,7 @@ class LinkShareControllerTest extends TestCase {
 			suiteService: $this->suiteService,
 			userSession: $userSession,
 			urlGenerator: $urlGenerator,
+			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 	}//end setUp()
 
@@ -244,6 +246,60 @@ class LinkShareControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		$this->assertSame('share_scan_pending', $response->getData()['error']);
 	}//end testCreateAnswersScanPendingWithItsOwnCode()
+
+	/**
+	 * An expiry choice maps to an end date counted from now, a timestamp wins
+	 * over it, an unknown choice is refused, and the way the passphrase is
+	 * passed on reaches the new link share (keepiq-share-sender task 1.1).
+	 *
+	 * @return void
+	 */
+	public function testCreateMapsTheExpiryChoiceAndPassesThePassphraseDelivery(): void {
+		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
+		$seen = [];
+		$this->linkShareService->method('create')->willReturnCallback(function (NewLinkShare $link) use (&$seen) {
+			$seen[] = $link;
+			return $this->makeShare();
+		});
+
+		$before = new \DateTime(datetime: '+24 hours');
+		$response = $this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			expiry: '24h',
+			passphraseDelivery: 'phone'
+		);
+		$after = new \DateTime(datetime: '+24 hours');
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertNotNull(actual: $seen[0]->expiresAt);
+		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $seen[0]->expiresAt->getTimestamp());
+		$this->assertLessThanOrEqual(expected: $after->getTimestamp(), actual: $seen[0]->expiresAt->getTimestamp());
+		$this->assertSame(expected: 'phone', actual: $seen[0]->passphraseDelivery);
+
+		$this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			expiresAt: '2099-01-01T00:00:00+00:00',
+			expiry: '24h',
+			passphraseDelivery: ''
+		);
+		$this->assertSame(expected: '2099-01-01', actual: $seen[1]->expiresAt->format(format: 'Y-m-d'));
+		$this->assertNull(actual: $seen[1]->passphraseDelivery);
+
+		$this->controller->create(secretId: 'secret-1', encryptedSecretSnapshot: 'blob', argon2idSalt: 'salt');
+		$this->assertNull(actual: $seen[2]->expiresAt);
+
+		$unknown = $this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			expiry: '1y'
+		);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $unknown->getStatus());
+		$this->assertCount(expectedCount: 3, haystack: $seen);
+	}//end testCreateMapsTheExpiryChoiceAndPassesThePassphraseDelivery()
 
 	/**
 	 * Test create returns 400 when the expiry timestamp is malformed.

@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use DateTime;
 use OCA\Keepiq\Controller\LinkShareAccessController;
 use OCA\Keepiq\Db\LinkShare;
+use OCA\Keepiq\Service\LinkShareAboutService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -49,6 +50,13 @@ class LinkShareAccessControllerTest extends TestCase {
 	private LinkShareService&MockObject $linkShareService;
 
 	/**
+	 * The mocked about service.
+	 *
+	 * @var LinkShareAboutService&MockObject
+	 */
+	private LinkShareAboutService&MockObject $aboutService;
+
+	/**
 	 * Set up test fixtures.
 	 *
 	 * @return void
@@ -58,10 +66,12 @@ class LinkShareAccessControllerTest extends TestCase {
 
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$this->linkShareService = $this->createMock(originalClassName: LinkShareService::class);
+		$this->aboutService     = $this->createMock(originalClassName: LinkShareAboutService::class);
 
 		$this->controller = new LinkShareAccessController(
 			request: $request,
 			linkShareService: $this->linkShareService,
+			aboutService: $this->aboutService,
 		);
 	}//end setUp()
 
@@ -153,4 +163,21 @@ class LinkShareAccessControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testConfirmReturnsNotFound()
+	public function testAboutReturnsTheMetadata(): void {
+		$this->aboutService->method('about')->with('tok')->willReturn(['senderName' => 'Noor de Vries', 'label' => 'Beheeraccount Nextcloud']);
+
+		$response = $this->controller->about(token: 'tok');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('Noor de Vries', $response->getData()['senderName']);
+	}//end testAboutReturnsTheMetadata()
+
+	public function testAboutOnADeadTokenIsTheGeneric404(): void {
+		$this->aboutService->method('about')->willThrowException(new \RuntimeException('Link not found or expired'));
+
+		$response = $this->controller->about(token: 'dead');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['message' => 'Link not found or expired'], $response->getData());
+	}//end testAboutOnADeadTokenIsTheGeneric404()
 }//end class
