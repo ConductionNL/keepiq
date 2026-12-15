@@ -162,6 +162,9 @@
 								<input
 									v-model="evidenceLink"
 									type="url"
+									:aria-label="
+										t('keepiq', 'Link to the evidence')
+									"
 									:placeholder="
 										t('keepiq', 'Link to the evidence')
 									"
@@ -169,6 +172,12 @@
 								<input
 									v-model="evidenceNote"
 									type="text"
+									:aria-label="
+										t(
+											'keepiq',
+											'What it shows, or how a finding was accepted',
+										)
+									"
 									:placeholder="
 										t(
 											'keepiq',
