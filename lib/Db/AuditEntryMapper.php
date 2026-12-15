@@ -92,7 +92,7 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @return AuditEntry[]
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function findLinkSharesCreatedFor(string $secretId, int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();

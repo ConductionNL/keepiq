@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "L-am salvat într-un seif de parole, nu în e-mail, chat sau într-un document.",
         "Hide now": "Ascunde acum",
         "Shown at {time}. It hides again in {clock}.": "Afișat la {time}. Se ascunde din nou în {clock}.",
-        "What the link shows": "Ce arată linkul"
+        "What the link shows": "Ce arată linkul",
+        "Next time through the portal?": "Data viitoare prin portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Cu un cont în portal, %s vede toate datele de acces într-un singur loc. Fără e-mail, fără frază de acces.",
+        "Invite %s to the portal": "Invită-l pe %s în portal",
+        "Prefer the portal": "Mai bine prin portal"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

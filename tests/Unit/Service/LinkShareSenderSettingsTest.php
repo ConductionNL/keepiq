@@ -24,7 +24,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/keepiq-share-sender/design.md
+ * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
  */
 class LinkShareSenderSettingsTest extends TestCase {
 

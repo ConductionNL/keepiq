@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Bunu bir parola kasasına kaydettim; e-postaya, sohbete veya bir belgeye değil.",
         "Hide now": "Şimdi gizle",
         "Shown at {time}. It hides again in {clock}.": "{time} saatinde gösterildi. {clock} sonra yeniden gizlenecek.",
-        "What the link shows": "Bağlantının gösterdikleri"
+        "What the link shows": "Bağlantının gösterdikleri",
+        "Next time through the portal?": "Bir dahaki sefere portal üzerinden mi?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portal hesabıyla %s tüm erişim bilgilerini tek bir yerde görür. E-posta yok, parola ifadesi yok.",
+        "Invite %s to the portal": "%s kişisini portala davet et",
+        "Prefer the portal": "Portal üzerinden tercih et"
     },
     "nplurals=1; plural=0;"
 )

@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Jeg har gemt det i en adgangskodeboks, ikke i mail, chat eller et dokument.",
         "Hide now": "Skjul nu",
         "Shown at {time}. It hides again in {clock}.": "Vist kl. {time}. Skjules igen om {clock}.",
-        "What the link shows": "Hvad linket viser"
+        "What the link shows": "Hvad linket viser",
+        "Next time through the portal?": "Næste gang via portalen?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Med en konto i portalen ser %s alle adgangsoplysninger ét sted. Ingen mail, ingen adgangssætning.",
+        "Invite %s to the portal": "Inviter %s til portalen",
+        "Prefer the portal": "Hellere via portalen"
     },
     "nplurals=2; plural=(n != 1);"
 )

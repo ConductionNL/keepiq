@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Uložil jsem to do trezoru hesel, ne do e-mailu, chatu ani dokumentu.",
         "Hide now": "Skrýt nyní",
         "Shown at {time}. It hides again in {clock}.": "Zobrazeno v {time}. Znovu se skryje za {clock}.",
-        "What the link shows": "Co odkaz ukazuje"
+        "What the link shows": "Co odkaz ukazuje",
+        "Next time through the portal?": "Příště přes portál?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "S účtem na portálu vidí %s všechny přístupové údaje na jednom místě. Žádný e-mail, žádná přístupová fráze.",
+        "Invite %s to the portal": "Pozvat %s na portál",
+        "Prefer the portal": "Raději přes portál"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

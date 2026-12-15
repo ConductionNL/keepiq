@@ -28,7 +28,7 @@ use OCP\IAppConfig;
  * before a reminder. A value that is missing or malformed falls back to the
  * default; no customer or company data lives in code.
  *
- * @spec openspec/changes/keepiq-share-sender/design.md
+ * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
  */
 class LinkShareSenderSettings {
 
@@ -88,7 +88,7 @@ class LinkShareSenderSettings {
 	 *
 	 * @return string The choice.
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/design.md
+	 * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
 	 */
 	public function defaultExpiry(): string {
 		$value = $this->appConfig->getValueString(AppIdentity::APP_ID, 'share_default_expiry', self::DEFAULT_EXPIRY);
@@ -104,7 +104,7 @@ class LinkShareSenderSettings {
 	 *
 	 * @return int The hours, 1 to 720.
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/design.md
+	 * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
 	 */
 	public function reminderHours(): int {
 		$hours = $this->appConfig->getValueInt(AppIdentity::APP_ID, 'share_reminder_hours', self::DEFAULT_REMINDER_HOURS);
@@ -121,7 +121,7 @@ class LinkShareSenderSettings {
 	 *
 	 * @return list<string> The words.
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/design.md
+	 * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
 	 */
 	public function passphraseWords(): array {
 		$raw   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'share_passphrase_words', '');
@@ -149,7 +149,7 @@ class LinkShareSenderSettings {
 	 *
 	 * @return array{defaultExpiry: string, expiryChoices: list<string>, reminderHours: int, passphraseWords: list<string>} The defaults.
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/design.md
+	 * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
 	 */
 	public function forDialog(): array {
 		return [

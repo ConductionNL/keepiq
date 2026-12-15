@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Сачувао сам то у трезор лозинки, не у е-пошту, ћаскање или документ.",
         "Hide now": "Сакриј сада",
         "Shown at {time}. It hides again in {clock}.": "Приказано у {time}. Поново се скрива за {clock}.",
-        "What the link shows": "Шта линк приказује"
+        "What the link shows": "Шта линк приказује",
+        "Next time through the portal?": "Следећи пут путем портала?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Са налогом на порталу %s види све приступне податке на једном месту. Без е-поште, без приступне фразе.",
+        "Invite %s to the portal": "Позови %s на портал",
+        "Prefer the portal": "Радије путем портала"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

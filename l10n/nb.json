@@ -2462,7 +2462,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Jeg har lagret det i et passordhvelv, ikke i e-post, chat eller et dokument.",
         "Hide now": "Skjul nå",
         "Shown at {time}. It hides again in {clock}.": "Vist kl. {time}. Skjules igjen om {clock}.",
-        "What the link shows": "Hva lenken viser"
+        "What the link shows": "Hva lenken viser",
+        "Next time through the portal?": "Neste gang via portalen?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Med en konto i portalen ser %s alle tilgangsopplysninger på ett sted. Ingen e-post, ingen passordfrase.",
+        "Invite %s to the portal": "Inviter %s til portalen",
+        "Prefer the portal": "Heller via portalen"
     },
     "plurals": {}
 }

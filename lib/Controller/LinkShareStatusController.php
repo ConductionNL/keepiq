@@ -64,7 +64,7 @@ class LinkShareStatusController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt scoped in the service. LinkShareStatusReader::forSecret()
 	 * calls ShareAuthorizationService::assertMayReshare() with the session
@@ -95,7 +95,7 @@ class LinkShareStatusController extends OCSController {
 	 *
 	 * @return JSONResponse `{ mailSent }`
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
 	 * ShareAuthorizationService::assertMayReshare() on the share's item.
@@ -114,7 +114,7 @@ class LinkShareStatusController extends OCSController {
 	 *
 	 * @return JSONResponse `{ mailSent }`
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
 	 * ShareAuthorizationService::assertMayReshare() on the share's item.
@@ -133,7 +133,7 @@ class LinkShareStatusController extends OCSController {
 	 *
 	 * @return JSONResponse `{ recorded: true }`
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
 	 * ShareAuthorizationService::assertMayReshare() on the share's item.

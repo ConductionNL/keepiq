@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Issejvjajtu f'kaxxa forti tal-passwords, mhux f'email, chat jew dokument.",
         "Hide now": "Aħbi issa",
         "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}.",
-        "What the link shows": "X'juri l-link"
+        "What the link shows": "X'juri l-link",
+        "Next time through the portal?": "Id-darba li jmiss permezz tal-portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "B'kont fil-portal, %s jara d-dettalji kollha tal-aċċess f'post wieħed. L-ebda email, l-ebda frażi ta' aċċess.",
+        "Invite %s to the portal": "Stieden lil %s għall-portal",
+        "Prefer the portal": "Aħjar permezz tal-portal"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

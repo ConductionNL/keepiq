@@ -425,3 +425,41 @@ describe('ShareLinkDialog call now (board CnKqShareSent)', () => {
 		expect(wrapper.vm.sentShareId).toBe('share-11')
 	})
 })
+
+describe('ShareLinkDialog portal (board CnKqShareCreate, CnKqShareSent, REQ-KSS-007)', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+	})
+
+	it('offers no portal when no app keeps the clients', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: false,
+			isStaff: false,
+		})
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.portalAvailable).toBe(false)
+	})
+
+	it('hands over through the portal with this item and the chosen client, and invites after sending', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: true,
+			isStaff: true,
+		})
+		vi.spyOn(handoverApi, 'organisations').mockResolvedValue({
+			results: [{ id: 'org-1', name: 'Gemeente Zuiddrecht' }],
+		})
+		vi.spyOn(handoverApi, 'environments').mockResolvedValue({ results: [] })
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.portalAvailable).toBe(true)
+		expect(wrapper.vm.portalHandoverUrl).toMatch(/\/apps\/keepiq\/handovers\/new\?secretId=secret-7$/)
+
+		wrapper.vm.clientId = 'org-1'
+		expect(wrapper.vm.portalHandoverUrl).toMatch(/\?secretId=secret-7&clientId=org-1$/)
+
+		wrapper.vm.recipientName = 'Fatima el Idrissi'
+		expect(wrapper.vm.portalInviteLabel).toBe('Invite Fatima to the portal')
+		expect(wrapper.vm.portalInviteText).toContain('Fatima sees all access details')
+		expect(wrapper.vm.portalInviteUrl).toMatch(/\/apps\/pipelinq\/$/)
+	})
+})

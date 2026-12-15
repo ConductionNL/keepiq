@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Я захаваў гэта ў сховішчы пароляў, а не ў пошце, чаце ці дакуменце.",
         "Hide now": "Схаваць зараз",
         "Shown at {time}. It hides again in {clock}.": "Паказана ў {time}. Зноў схаваецца праз {clock}.",
-        "What the link shows": "Што паказвае спасылка"
+        "What the link shows": "Што паказвае спасылка",
+        "Next time through the portal?": "Наступным разам праз партал?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "З уліковым запісам на партале %s бачыць усе даныя доступу ў адным месцы. Без ліста, без парольнай фразы.",
+        "Invite %s to the portal": "Запрасіць %s на партал",
+        "Prefer the portal": "Лепш праз партал"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

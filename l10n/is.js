@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Ég hef vistað það í lykilorðageymslu, ekki í tölvupósti, spjalli eða skjali.",
         "Hide now": "Fela núna",
         "Shown at {time}. It hides again in {clock}.": "Sýnt kl. {time}. Falið aftur eftir {clock}.",
-        "What the link shows": "Hvað tengillinn sýnir"
+        "What the link shows": "Hvað tengillinn sýnir",
+        "Next time through the portal?": "Næst í gegnum gáttina?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Með aðgangi að gáttinni sér %s allar aðgangsupplýsingar á einum stað. Enginn póstur, engin aðgangsfrasi.",
+        "Invite %s to the portal": "Bjóða %s í gáttina",
+        "Prefer the portal": "Frekar í gegnum gáttina"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2507,7 +2507,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Esmu to saglabājis paroļu glabātuvē, nevis e-pastā, tērzēšanā vai dokumentā.",
         "Hide now": "Paslēpt tagad",
         "Shown at {time}. It hides again in {clock}.": "Parādīts {time}. Tiks atkal paslēpts pēc {clock}.",
-        "What the link shows": "Ko rāda saite"
+        "What the link shows": "Ko rāda saite",
+        "Next time through the portal?": "Nākamreiz caur portālu?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Ar portāla kontu %s redz visus piekļuves datus vienuviet. Bez e-pasta, bez paroles frāzes.",
+        "Invite %s to the portal": "Uzaicināt %s uz portālu",
+        "Prefer the portal": "Labāk caur portālu"
     },
     "plurals": {}
 }

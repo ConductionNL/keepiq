@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Ech hunn et an engem Passwuertsafe gespäichert, net an enger E-Mail, engem Chat oder engem Dokument.",
         "Hide now": "Elo verstoppen",
         "Shown at {time}. It hides again in {clock}.": "Gewisen um {time}. Gëtt an {clock} erëm verstoppt.",
-        "What the link shows": "Wat de Link weist"
+        "What the link shows": "Wat de Link weist",
+        "Next time through the portal?": "Déi nächst Kéier iwwer de Portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Mat engem Portalkonto gesäit %s all d'Zougangsdaten op enger Plaz. Keng E-Mail, keng Passphrase.",
+        "Invite %s to the portal": "%s op de Portal invitéieren",
+        "Prefer the portal": "Léiwer iwwer de Portal"
     },
     "nplurals=2; plural=(n != 1);"
 )

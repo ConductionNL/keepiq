@@ -2319,7 +2319,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Jau hai memorisà quai en in tresor da pleds-clav, betg en in e-mail, chat u document.",
         "Hide now": "Zuppar ussa",
         "Shown at {time}. It hides again in {clock}.": "Mussà a las {time}. Vegn zuppà puspè en {clock}.",
-        "What the link shows": "Quai che la colliaziun mussa"
+        "What the link shows": "Quai che la colliaziun mussa",
+        "Next time through the portal?": "La proxima giada via il portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Cun in conto en il portal vesa %s tut las datas d'access en in lieu. Nagin e-mail, nagina frasa-clav.",
+        "Invite %s to the portal": "Envidar %s al portal",
+        "Prefer the portal": "Plitost via il portal"
     },
     "nplurals=1; plural=0;"
 )

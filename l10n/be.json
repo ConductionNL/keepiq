@@ -2507,7 +2507,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Я захаваў гэта ў сховішчы пароляў, а не ў пошце, чаце ці дакуменце.",
         "Hide now": "Схаваць зараз",
         "Shown at {time}. It hides again in {clock}.": "Паказана ў {time}. Зноў схаваецца праз {clock}.",
-        "What the link shows": "Што паказвае спасылка"
+        "What the link shows": "Што паказвае спасылка",
+        "Next time through the portal?": "Наступным разам праз партал?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "З уліковым запісам на партале %s бачыць усе даныя доступу ў адным месцы. Без ліста, без парольнай фразы.",
+        "Invite %s to the portal": "Запрасіць %s на партал",
+        "Prefer the portal": "Лепш праз партал"
     },
     "plurals": {}
 }

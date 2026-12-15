@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Salvestasin selle paroolihoidlasse, mitte e-kirja, vestlusesse ega dokumenti.",
         "Hide now": "Peida kohe",
         "Shown at {time}. It hides again in {clock}.": "Näidatud kell {time}. Peidetakse uuesti {clock} pärast.",
-        "What the link shows": "Mida link näitab"
+        "What the link shows": "Mida link näitab",
+        "Next time through the portal?": "Järgmine kord portaali kaudu?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portaalikontoga näeb %s kõiki juurdepääsuandmeid ühes kohas. Ei e-kirja, ei paroolifraasi.",
+        "Invite %s to the portal": "Kutsu %s portaali",
+        "Prefer the portal": "Pigem portaali kaudu"
     },
     "nplurals=2; plural=(n != 1);"
 )

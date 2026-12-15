@@ -7,7 +7,7 @@
   sent / opened / shown / confirmed, the end state, the sender's actions
   and the share's log. Never a value, never the passphrase.
 
-  @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+  @spec openspec/specs/link-sharing/spec.md
 -->
 <template>
 	<section class="keepiq-link-status" data-testid="link-share-status">
@@ -182,7 +182,7 @@ export default {
 
 	watch: {
 		/**
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		secretId() {
 			this.load()
@@ -190,7 +190,7 @@ export default {
 	},
 
 	/**
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	created() {
 		this.load()
@@ -200,7 +200,7 @@ export default {
 		/**
 		 * Load the statuses; a refusal shows an empty list, never another item's shares.
 		 *
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async load() {
 			if (!this.secretId) {
@@ -224,7 +224,7 @@ export default {
 		 *
 		 * @param {object} share The share status
 		 * @return {Array<{key: string, label: string, at: string|null}>} The steps
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		chain(share) {
 			const steps = share.steps || {}
@@ -257,7 +257,7 @@ export default {
 		 *
 		 * @param {object} share The share status
 		 * @return {string} Its label
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		stateLabel(share) {
 			const ended = {
@@ -278,7 +278,7 @@ export default {
 		/**
 		 * @param {string} type The audit event type
 		 * @return {string} What happened, in words: the same labels as the item's activity
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		logLabel(type) {
 			return auditEventLabel(type)
@@ -287,7 +287,7 @@ export default {
 		/**
 		 * @param {string|null} iso An ISO date
 		 * @return {string} The date in the reader's locale
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		formatDate(iso) {
 			return iso ? new Date(iso).toLocaleString() : ''
@@ -298,7 +298,7 @@ export default {
 		 *
 		 * @param {object} share The share
 		 * @param {string} action `remind`, `resend` or `passphrase-read-out`
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async act(share, action) {
 			this.busy = true
@@ -327,7 +327,7 @@ export default {
 		 * Revoke through the existing link share delete, then reload.
 		 *
 		 * @param {object} share The share
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async revoke(share) {
 			this.busy = true

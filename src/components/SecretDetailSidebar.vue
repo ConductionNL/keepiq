@@ -2934,7 +2934,7 @@ export default {
 		 * the Delen panel reloads once a link is sent.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		openShareLink() {
 			this.cnOpenModal('share-link', {

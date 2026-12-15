@@ -2467,7 +2467,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.",
         "Hide now": "Verberg nu",
         "Shown at {time}. It hides again in {clock}.": "Getoond om {time}. Over {clock} verbergen we het weer.",
-        "What the link shows": "Wat de link toont"
+        "What the link shows": "Wat de link toont",
+        "Next time through the portal?": "Volgende keer via het portaal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Met een account in het portaal ziet %s alle toegangsgegevens op één plek. Geen mail, geen wachtwoordzin.",
+        "Invite %s to the portal": "Nodig %s uit voor het portaal",
+        "Prefer the portal": "Liever via het portaal"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -2462,7 +2462,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Го зачував во сеф за лозинки, не во е-пошта, разговор или документ.",
         "Hide now": "Скриј сега",
         "Shown at {time}. It hides again in {clock}.": "Прикажано во {time}. Повторно се скрива за {clock}.",
-        "What the link shows": "Што прикажува врската"
+        "What the link shows": "Што прикажува врската",
+        "Next time through the portal?": "Следниот пат преку порталот?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Со сметка на порталот, %s ги гледа сите податоци за пристап на едно место. Без е-пошта, без лозинка-фраза.",
+        "Invite %s to the portal": "Покани го %s на порталот",
+        "Prefer the portal": "Подобро преку порталот"
     },
     "plurals": {}
 }

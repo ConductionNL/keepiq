@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Ich habe es in einem Passworttresor gespeichert, nicht in E-Mail, Chat oder einem Dokument.",
         "Hide now": "Jetzt ausblenden",
         "Shown at {time}. It hides again in {clock}.": "Angezeigt um {time}. Wird in {clock} wieder ausgeblendet.",
-        "What the link shows": "Was der Link zeigt"
+        "What the link shows": "Was der Link zeigt",
+        "Next time through the portal?": "Nächstes Mal über das Portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Mit einem Portalkonto sieht %s alle Zugangsdaten an einem Ort. Keine E-Mail, keine Passphrase.",
+        "Invite %s to the portal": "%s zum Portal einladen",
+        "Prefer the portal": "Lieber über das Portal"
     },
     "nplurals=2; plural=(n != 1);"
 )

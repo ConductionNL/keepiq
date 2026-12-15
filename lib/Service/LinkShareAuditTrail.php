@@ -121,7 +121,7 @@ class LinkShareAuditTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function recordOpened(string $linkShareId): void {
 		$this->dispatch(
@@ -140,7 +140,7 @@ class LinkShareAuditTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function recordConfirmed(string $linkShareId): void {
 		$this->dispatch(
@@ -163,7 +163,7 @@ class LinkShareAuditTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function recordSenderAction(string $userId, string $eventType, string $linkShareId, array $metadata = []): void {
 		$this->dispatch(
@@ -185,7 +185,7 @@ class LinkShareAuditTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function recordAutomaticReminder(string $linkShareId, bool $mailSent): void {
 		$this->dispatch(

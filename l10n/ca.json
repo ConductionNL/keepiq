@@ -2462,7 +2462,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "L'he desat en un gestor de contrasenyes, no al correu, a un xat o a un document.",
         "Hide now": "Amaga ara",
         "Shown at {time}. It hides again in {clock}.": "Mostrat a les {time}. Es tornarà a amagar d'aquí a {clock}.",
-        "What the link shows": "Què mostra l'enllaç"
+        "What the link shows": "Què mostra l'enllaç",
+        "Next time through the portal?": "La propera vegada a través del portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Amb un compte al portal, %s veu totes les dades d'accés en un sol lloc. Sense correu, sense frase de pas.",
+        "Invite %s to the portal": "Convida %s al portal",
+        "Prefer the portal": "Millor a través del portal"
     },
     "plurals": {}
 }

@@ -23,7 +23,7 @@ const SENT_CHOICES = [
  *
  * @param {object} choices The dialog's choices.
  * @return {object} The fields to send.
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 export function sentChoices(choices) {
 	const out = {}
@@ -102,7 +102,7 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * @return {Promise<object>} The created link share metadata
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-kdf-for-snapshot-encryption
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async createLinkShare(
 			secretId,
@@ -157,7 +157,7 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 *
 		 * @param {string} secretId The secret ID
 		 * @return {Promise<Array<object>>} The statuses
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async fetchLinkShareStatuses(secretId) {
 			const response = await axios.get(
@@ -174,7 +174,7 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * @param {string} id The link share ID
 		 * @param {'resend'|'remind'|'passphrase-read-out'} action The action
 		 * @return {Promise<object>} The answer (`mailSent` or `recorded`)
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async linkShareAction(id, action) {
 			const response = await axios.post(
@@ -190,7 +190,7 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 *
 		 * @param {string} search The search text.
 		 * @return {Promise<{contacts: Array<{name: string, email: string, phone: ?string, organisation: ?string}>, answered: boolean}>}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 		 */
 		async searchLinkShareContacts(search) {
 			const response = await axios.get(
@@ -209,7 +209,7 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * hours and the passphrase word list (keepiq-share-sender REQ-KSS-002).
 		 *
 		 * @return {Promise<{defaultExpiry: string, expiryChoices: string[], reminderHours: number, passphraseWords: string[]}>} The defaults
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		async fetchLinkShareDefaults() {
 			const response = await axios.get(
