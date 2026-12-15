@@ -15,6 +15,7 @@ import ShareLinkDialog, {
 	mailPreview,
 	mayShareLink,
 } from '../../src/dialogs/ShareLinkDialog.vue'
+import { handoverApi } from '../../src/handover/api.js'
 import { sentChoices, useLinkShareStore } from '../../src/store/modules/linkShare.js'
 import { useSecretStore } from '../../src/store/modules/secret.js'
 
@@ -151,5 +152,63 @@ describe('ShareLinkDialog mailPreview', () => {
 		const text = JSON.stringify(wrapper.vm.preview)
 		expect(text).not.toContain(wrapper.vm.passphrase)
 		expect(wrapper.vm.preview.greeting).toBe('Hello Fatima,')
+	})
+})
+
+describe('ShareLinkDialog environments (REQ-KSS-006)', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+	})
+
+	it('has no client or environment when no app keeps the clients', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: false,
+			isStaff: false,
+		})
+		const organisations = vi.spyOn(handoverApi, 'organisations')
+		const wrapper = await mountDialog()
+		expect(organisations).not.toHaveBeenCalled()
+		expect(wrapper.vm.organisations).toEqual([])
+		expect(wrapper.vm.environments).toEqual([])
+		expect(wrapper.vm.choices.environment).toBe('')
+	})
+
+	it('offers the chosen client environments and sends the chosen one', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: true,
+			isStaff: true,
+		})
+		vi.spyOn(handoverApi, 'organisations').mockResolvedValue({
+			results: [{ id: 'org-1', name: 'Gemeente Zuiddrecht' }],
+		})
+		const environments = vi
+			.spyOn(handoverApi, 'environments')
+			.mockResolvedValue({
+				results: [{ ref: 'env-1', label: 'zuiddrecht.conduction.cloud' }],
+			})
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.organisations).toEqual([
+			{ id: 'org-1', name: 'Gemeente Zuiddrecht' },
+		])
+
+		wrapper.vm.clientId = 'org-1'
+		await wrapper.vm.loadEnvironments()
+
+		expect(environments).toHaveBeenCalledWith('org-1')
+		expect(wrapper.vm.environments).toHaveLength(1)
+		wrapper.vm.environment = 'zuiddrecht.conduction.cloud'
+		expect(wrapper.vm.choices.environment).toBe('zuiddrecht.conduction.cloud')
+		expect(wrapper.vm.preview.rows).toContainEqual([
+			'Environment',
+			'zuiddrecht.conduction.cloud',
+		])
+	})
+
+	it('keeps working when the client lookup fails', async () => {
+		vi.spyOn(handoverApi, 'context').mockRejectedValue(new Error('down'))
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.organisations).toEqual([])
+		expect(wrapper.vm.error).toBe('')
 	})
 })

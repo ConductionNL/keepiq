@@ -34,9 +34,46 @@
 						v-model="recipientEmail"
 						type="email"
 						:label="t('keepiq', 'Email')" />
-					<NcTextField
-						v-model="environment"
-						:label="t('keepiq', 'Environment')" />
+				</fieldset>
+
+				<!-- Only when an app keeps the clients (pipelinq) and their
+				     environments (stackiq); without them there is no environment. -->
+				<fieldset
+					v-if="organisations.length > 0"
+					class="share-link-dialog__section">
+					<label class="share-link-dialog__label">
+						{{ t('keepiq', 'Client organisation') }}
+						<select
+							v-model="clientId"
+							data-test="client"
+							@change="loadEnvironments">
+							<option value="">
+								{{ t('keepiq', 'Choose a client') }}
+							</option>
+							<option
+								v-for="org in organisations"
+								:key="org.id"
+								:value="org.id">
+								{{ org.name }}
+							</option>
+						</select>
+					</label>
+					<label
+						v-if="environments.length > 0"
+						class="share-link-dialog__label">
+						{{ t('keepiq', 'Environment') }}
+						<select v-model="environment" data-test="environment">
+							<option value="">
+								{{ t('keepiq', 'Choose an environment') }}
+							</option>
+							<option
+								v-for="env in environments"
+								:key="env.ref"
+								:value="env.label">
+								{{ env.label }}
+							</option>
+						</select>
+					</label>
 				</fieldset>
 
 				<fieldset class="share-link-dialog__section">
@@ -151,6 +188,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { generateSharePassphrase } from '../generator/sharePassphrase.js'
+import { handoverApi } from '../handover/api.js'
 import { useLinkShareStore } from '../store/modules/linkShare.js'
 import { useSecretStore } from '../store/modules/secret.js'
 
@@ -334,6 +372,9 @@ export default {
 			recipientName: '',
 			recipientEmail: '',
 			environment: '',
+			organisations: [],
+			clientId: '',
+			environments: [],
 			expiry: '7d',
 			expiryChoices: ['24h', '7d', '30d'],
 			words: [],
@@ -425,9 +466,52 @@ export default {
 		} catch {
 			this.error = t('keepiq', 'Failed to create link share')
 		}
+		await this.loadOrganisations()
 	},
 
 	methods: {
+		/**
+		 * The client organisations, when an app keeps them and the user may
+		 * hand over to them; otherwise none, and the dialog has no environment.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 */
+		async loadOrganisations() {
+			try {
+				const context = await handoverApi.context()
+				if (context?.enabled && context?.isStaff) {
+					this.organisations =
+						(await handoverApi.organisations())?.results ?? []
+				}
+			} catch {
+				this.organisations = []
+			}
+		},
+
+		/**
+		 * The environments of the chosen client (stackiq).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 */
+		async loadEnvironments() {
+			this.environments = []
+			this.environment = ''
+			const clientId = this.clientId
+			if (!clientId) {
+				return
+			}
+			try {
+				const answer = await handoverApi.environments(clientId)
+				if (clientId === this.clientId) {
+					this.environments = answer?.results ?? []
+				}
+			} catch {
+				this.environments = []
+			}
+		},
+
 		expiryLabel,
 
 		/**
@@ -554,6 +638,12 @@ export default {
 	border-radius: var(--border-radius-element, var(--border-radius-large));
 	background: var(--color-primary-element);
 	color: var(--color-primary-element-text);
+}
+
+.share-link-dialog__label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .share-link-dialog__hint {
