@@ -214,7 +214,10 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 	 */
 	try {
 		const manifest = JSON.parse(
-			fs.readFileSync(path.resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+			fs.readFileSync(
+				path.resolve(__dirname, '../../src/manifest.json'),
+				'utf8',
+			),
 		)
 		const setupVersion = (manifest.setup && manifest.setup.version) || 0
 		await page.evaluate((key) => {
