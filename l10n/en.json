@@ -2384,7 +2384,12 @@
         "Handover release gate changed": "Handover release gate changed",
         "Secret flagged for rotation": "Secret flagged for rotation",
         "Rotation flag dismissed": "Rotation flag dismissed",
-        "Client (portal)": "Client (portal)"
+        "Client (portal)": "Client (portal)",
+        "Welcome": "Welcome",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.",
+        "Load example data?": "Load example data?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.",
+        "All set": "All set"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
