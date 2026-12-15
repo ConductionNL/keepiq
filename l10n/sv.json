@@ -2422,7 +2422,18 @@
         "Passphrase read out by phone": "Lösenfras uppläst per telefon",
         "Receipt confirmed": "Mottagande bekräftat",
         "Reminder sent": "Påminnelse skickad",
-        "The mail could not be sent.": "E-postmeddelandet kunde inte skickas."
+        "The mail could not be sent.": "E-postmeddelandet kunde inte skickas.",
+        "Share via link with a client": "Dela via länk med en kund",
+        "The link is on its way.": "Länken är på väg.",
+        "Expires if not viewed after": "Upphör om den inte har visats efter",
+        "I call {name} and read it out": "Jag ringer {name} och läser upp den",
+        "I call the recipient and read it out": "Jag ringer mottagaren och läser upp den",
+        "{name} already knows it": "{name} känner redan till den",
+        "The recipient already knows it": "Mottagaren känner redan till den",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Lösenfrasen står aldrig i mejlet, och Keepiq sparar den inte.",
+        "Another passphrase": "Annan lösenfras",
+        "Never put a secret, part of one or the passphrase in the note.": "Skriv aldrig en hemlighet, en del av en eller lösenfrasen i anteckningen.",
+        "Send the link": "Skicka länken"
     },
     "plurals": null
 }

@@ -2422,7 +2422,18 @@
         "Passphrase read out by phone": "Паролата фраза е прочетена по телефона",
         "Receipt confirmed": "Получаването е потвърдено",
         "Reminder sent": "Напомнянето е изпратено",
-        "The mail could not be sent.": "Имейлът не можа да бъде изпратен."
+        "The mail could not be sent.": "Имейлът не можа да бъде изпратен.",
+        "Share via link with a client": "Сподели чрез връзка с клиент",
+        "The link is on its way.": "Връзката е на път.",
+        "Expires if not viewed after": "Изтича, ако не е прегледана след",
+        "I call {name} and read it out": "Обаждам се на: {name} и я прочитам",
+        "I call the recipient and read it out": "Обаждам се на получателя и я прочитам",
+        "{name} already knows it": "{name} вече я знае",
+        "The recipient already knows it": "Получателят вече я знае",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Паролата-фраза никога не е в имейла и Keepiq не я пази.",
+        "Another passphrase": "Друга парола-фраза",
+        "Never put a secret, part of one or the passphrase in the note.": "Никога не слагай тайна, част от нея или паролата-фраза в бележката.",
+        "Send the link": "Изпрати връзката"
     },
     "plurals": null
 }

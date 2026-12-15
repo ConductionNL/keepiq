@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Léadh an frása faire amach ar an bhfón",
         "Receipt confirmed": "Deimhníodh an fáil",
         "Reminder sent": "Seoladh meabhrúchán",
-        "The mail could not be sent.": "Níorbh fhéidir an ríomhphost a sheoladh."
+        "The mail could not be sent.": "Níorbh fhéidir an ríomhphost a sheoladh.",
+        "Share via link with a client": "Comhroinn trí nasc le cliant",
+        "The link is on its way.": "Tá an nasc ar an mbealach.",
+        "Expires if not viewed after": "Rachaidh sé in éag mura bhfeictear é tar éis",
+        "I call {name} and read it out": "Glaoim ar {name} agus léim amach é",
+        "I call the recipient and read it out": "Glaoim ar an bhfaighteoir agus léim amach é",
+        "{name} already knows it": "Tá sé ar eolas ag {name} cheana",
+        "The recipient already knows it": "Tá sé ar eolas ag an bhfaighteoir cheana",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Ní bhíonn an pasfhrása sa ríomhphost riamh, agus ní choinníonn Keepiq é.",
+        "Another passphrase": "Pasfhrása eile",
+        "Never put a secret, part of one or the passphrase in the note.": "Ná cuir rún, cuid de, ná an pasfhrása sa nóta riamh.",
+        "Send the link": "Seol an nasc"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

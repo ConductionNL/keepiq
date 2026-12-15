@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Adgangssætning læst op i telefonen",
         "Receipt confirmed": "Modtagelse bekræftet",
         "Reminder sent": "Påmindelse sendt",
-        "The mail could not be sent.": "Mailen kunne ikke sendes."
+        "The mail could not be sent.": "Mailen kunne ikke sendes.",
+        "Share via link with a client": "Del via link med en kunde",
+        "The link is on its way.": "Linket er på vej.",
+        "Expires if not viewed after": "Udløber, hvis det ikke er set efter",
+        "I call {name} and read it out": "Jeg ringer til {name} og læser den op",
+        "I call the recipient and read it out": "Jeg ringer til modtageren og læser den op",
+        "{name} already knows it": "{name} kender den allerede",
+        "The recipient already knows it": "Modtageren kender den allerede",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Adgangssætningen står aldrig i mailen, og Keepiq gemmer den ikke.",
+        "Another passphrase": "Anden adgangssætning",
+        "Never put a secret, part of one or the passphrase in the note.": "Skriv aldrig en hemmelighed, en del af en eller adgangssætningen i noten.",
+        "Send the link": "Send linket"
     },
     "nplurals=2; plural=(n != 1);"
 )

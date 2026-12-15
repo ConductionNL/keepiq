@@ -2467,7 +2467,18 @@
         "Passphrase read out by phone": "Hasło-fraza przekazana telefonicznie",
         "Receipt confirmed": "Odbiór potwierdzony",
         "Reminder sent": "Przypomnienie wysłane",
-        "The mail could not be sent.": "Nie udało się wysłać wiadomości."
+        "The mail could not be sent.": "Nie udało się wysłać wiadomości.",
+        "Share via link with a client": "Udostępnij linkiem klientowi",
+        "The link is on its way.": "Link jest w drodze.",
+        "Expires if not viewed after": "Wygasa, jeśli nie zostanie wyświetlony po",
+        "I call {name} and read it out": "Dzwonię do: {name} i odczytuję ją",
+        "I call the recipient and read it out": "Dzwonię do odbiorcy i odczytuję ją",
+        "{name} already knows it": "{name} już ją zna",
+        "The recipient already knows it": "Odbiorca już ją zna",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Fraza hasła nigdy nie trafia do maila, a Keepiq jej nie przechowuje.",
+        "Another passphrase": "Inna fraza hasła",
+        "Never put a secret, part of one or the passphrase in the note.": "Nigdy nie wpisuj do notatki sekretu, jego części ani frazy hasła.",
+        "Send the link": "Wyślij link"
     },
     "plurals": null
 }

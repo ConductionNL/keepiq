@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Frase-passe comunicada por telefone",
         "Receipt confirmed": "Receção confirmada",
         "Reminder sent": "Lembrete enviado",
-        "The mail could not be sent.": "Não foi possível enviar o e-mail."
+        "The mail could not be sent.": "Não foi possível enviar o e-mail.",
+        "Share via link with a client": "Partilhar por ligação com um cliente",
+        "The link is on its way.": "A ligação está a caminho.",
+        "Expires if not viewed after": "Expira se não for vista após",
+        "I call {name} and read it out": "Ligo a {name} e leio-lha",
+        "I call the recipient and read it out": "Ligo ao destinatário e leio-lha",
+        "{name} already knows it": "{name} já a conhece",
+        "The recipient already knows it": "O destinatário já a conhece",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "A frase-passe nunca vai no e-mail, e o Keepiq não a guarda.",
+        "Another passphrase": "Outra frase-passe",
+        "Never put a secret, part of one or the passphrase in the note.": "Nunca coloques um segredo, parte dele ou a frase-passe na nota.",
+        "Send the link": "Enviar a ligação"
     },
     "nplurals=2; plural=(n != 1);"
 )

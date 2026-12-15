@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Fraza de acces a fost comunicată telefonic",
         "Receipt confirmed": "Primire confirmată",
         "Reminder sent": "Memento trimis",
-        "The mail could not be sent.": "E-mailul nu a putut fi trimis."
+        "The mail could not be sent.": "E-mailul nu a putut fi trimis.",
+        "Share via link with a client": "Partajează prin link cu un client",
+        "The link is on its way.": "Linkul este pe drum.",
+        "Expires if not viewed after": "Expiră dacă nu a fost vizualizat după",
+        "I call {name} and read it out": "O sun pe {name} și i-o citesc",
+        "I call the recipient and read it out": "Îl sun pe destinatar și i-o citesc",
+        "{name} already knows it": "{name} o cunoaște deja",
+        "The recipient already knows it": "Destinatarul o cunoaște deja",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Fraza de acces nu apare niciodată în e-mail, iar Keepiq nu o păstrează.",
+        "Another passphrase": "Altă frază de acces",
+        "Never put a secret, part of one or the passphrase in the note.": "Nu pune niciodată un secret, o parte din el sau fraza de acces în notă.",
+        "Send the link": "Trimite linkul"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

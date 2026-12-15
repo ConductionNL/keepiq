@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Lykilsetning lesin upp í síma",
         "Receipt confirmed": "Móttaka staðfest",
         "Reminder sent": "Áminning send",
-        "The mail could not be sent.": "Ekki tókst að senda póstinn."
+        "The mail could not be sent.": "Ekki tókst að senda póstinn.",
+        "Share via link with a client": "Deila með tengli við viðskiptavin",
+        "The link is on its way.": "Tengillinn er á leiðinni.",
+        "Expires if not viewed after": "Rennur út ef ekki skoðað eftir",
+        "I call {name} and read it out": "Ég hringi í {name} og les hann upp",
+        "I call the recipient and read it out": "Ég hringi í viðtakandann og les hann upp",
+        "{name} already knows it": "{name} þekkir hann nú þegar",
+        "The recipient already knows it": "Viðtakandinn þekkir hann nú þegar",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Lykilsetningin er aldrei í tölvupóstinum og Keepiq geymir hana ekki.",
+        "Another passphrase": "Önnur lykilsetning",
+        "Never put a secret, part of one or the passphrase in the note.": "Settu aldrei leyndarmál, hluta af því eða lykilsetninguna í athugasemdina.",
+        "Send the link": "Senda tengilinn"
     },
     "nplurals=2; plural=(n != 1);"
 )

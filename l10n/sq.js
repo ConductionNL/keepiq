@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Fjalëkalimi-frazë u lexua në telefon",
         "Receipt confirmed": "Marrja u konfirmua",
         "Reminder sent": "Kujtesa u dërgua",
-        "The mail could not be sent.": "Emaili nuk mund të dërgohej."
+        "The mail could not be sent.": "Emaili nuk mund të dërgohej.",
+        "Share via link with a client": "Ndaj me lidhje me një klient",
+        "The link is on its way.": "Lidhja është në rrugë.",
+        "Expires if not viewed after": "Skadon nëse nuk shihet pas",
+        "I call {name} and read it out": "E telefonoj: {name} dhe ia lexoj",
+        "I call the recipient and read it out": "E telefonoj marrësin dhe ia lexoj",
+        "{name} already knows it": "{name} e di tashmë",
+        "The recipient already knows it": "Marrësi e di tashmë",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Fraza-fjalëkalim nuk është kurrë në email dhe Keepiq nuk e ruan.",
+        "Another passphrase": "Frazë tjetër",
+        "Never put a secret, part of one or the passphrase in the note.": "Mos vendos kurrë në shënim një sekret, një pjesë të tij apo frazën-fjalëkalim.",
+        "Send the link": "Dërgo lidhjen"
     },
     "nplurals=2; plural=(n != 1);"
 )

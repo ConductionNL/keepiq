@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Il-frażi tal-password inqrat bit-telefon",
         "Receipt confirmed": "L-irċevuta ġiet ikkonfermata",
         "Reminder sent": "Tfakkira ntbagħtet",
-        "The mail could not be sent.": "L-email ma setgħetx tintbagħat."
+        "The mail could not be sent.": "L-email ma setgħetx tintbagħat.",
+        "Share via link with a client": "Aqsam permezz ta' link ma' klijent",
+        "The link is on its way.": "Il-link qiegħed fi triqtu.",
+        "Expires if not viewed after": "Jiskadi jekk ma jintwerax wara",
+        "I call {name} and read it out": "Inċempel lil {name} u naqrahielu",
+        "I call the recipient and read it out": "Inċempel lir-riċevitur u naqrahielu",
+        "{name} already knows it": "{name} diġà jafha",
+        "The recipient already knows it": "Ir-riċevitur diġà jafha",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Il-frażi tal-password qatt ma tkun fl-email, u Keepiq ma jżommhiex.",
+        "Another passphrase": "Frażi oħra",
+        "Never put a secret, part of one or the passphrase in the note.": "Qatt tpoġġi sigriet, parti minnu jew il-frażi tal-password fin-nota.",
+        "Send the link": "Ibgħat il-link"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

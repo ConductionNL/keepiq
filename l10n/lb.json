@@ -2422,7 +2422,18 @@
         "Passphrase read out by phone": "Passphrase um Telefon virgelies",
         "Receipt confirmed": "Empfang confirméiert",
         "Reminder sent": "Erënnerung geschéckt",
-        "The mail could not be sent.": "D'Mail konnt net geschéckt ginn."
+        "The mail could not be sent.": "D'Mail konnt net geschéckt ginn.",
+        "Share via link with a client": "Iwwer e Link mat engem Client deelen",
+        "The link is on its way.": "De Link ass ënnerwee.",
+        "Expires if not viewed after": "Leeft of, wann en net gekuckt gouf no",
+        "I call {name} and read it out": "Ech ruffen {name} un a liesen en vir",
+        "I call the recipient and read it out": "Ech ruffen den Empfänger un a liesen en vir",
+        "{name} already knows it": "{name} kennt en schonn",
+        "The recipient already knows it": "Den Empfänger kennt en schonn",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "D'Passphrase steet ni an der Mail, a Keepiq hält se net.",
+        "Another passphrase": "Aner Passphrase",
+        "Never put a secret, part of one or the passphrase in the note.": "Schreif ni e Geheimnis, en Deel dovun oder d'Passphrase an d'Notiz.",
+        "Send the link": "Link schécken"
     },
     "plurals": null
 }

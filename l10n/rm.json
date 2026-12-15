@@ -2278,7 +2278,18 @@
         "Passphrase read out by phone": "Frasa-pled-clav legida per telefon",
         "Receipt confirmed": "Retschavida confermada",
         "Reminder sent": "Promemoria tramess",
-        "The mail could not be sent.": "I n'è betg reussì da trametter l'e-mail."
+        "The mail could not be sent.": "I n'è betg reussì da trametter l'e-mail.",
+        "Share via link with a client": "Cundivider cun ina colliaziun cun in client",
+        "The link is on its way.": "La colliaziun è sin via.",
+        "Expires if not viewed after": "Scada sch'ella n'è betg vegnida mussada suenter",
+        "I call {name} and read it out": "Jau telefonesch a {name} e la legel avant",
+        "I call the recipient and read it out": "Jau telefonesch al retschavider e la legel avant",
+        "{name} already knows it": "{name} la enconuscha gia",
+        "The recipient already knows it": "Il retschavider la enconuscha gia",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "La frasa-pled-clav n'è mai en l'e-mail, e Keepiq na la tegna betg.",
+        "Another passphrase": "Autra frasa-pled-clav",
+        "Never put a secret, part of one or the passphrase in the note.": "Na scriva mai in secret, ina part dad el u la frasa-pled-clav en la notizia.",
+        "Send the link": "Trametter la colliaziun"
     },
     "plurals": null
 }

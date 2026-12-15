@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Přístupová fráze sdělena telefonicky",
         "Receipt confirmed": "Přijetí potvrzeno",
         "Reminder sent": "Připomínka odeslána",
-        "The mail could not be sent.": "E-mail se nepodařilo odeslat."
+        "The mail could not be sent.": "E-mail se nepodařilo odeslat.",
+        "Share via link with a client": "Sdílet odkazem s klientem",
+        "The link is on its way.": "Odkaz je na cestě.",
+        "Expires if not viewed after": "Vyprší, pokud nebude zobrazen do",
+        "I call {name} and read it out": "Zavolám: {name} a přečtu ji",
+        "I call the recipient and read it out": "Zavolám příjemci a přečtu ji",
+        "{name} already knows it": "{name} ji už zná",
+        "The recipient already knows it": "Příjemce ji už zná",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Heslová fráze nikdy není v e-mailu a Keepiq ji neuchovává.",
+        "Another passphrase": "Jiná heslová fráze",
+        "Never put a secret, part of one or the passphrase in the note.": "Nikdy do poznámky nepiš tajemství, jeho část ani heslovou frázi.",
+        "Send the link": "Odeslat odkaz"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

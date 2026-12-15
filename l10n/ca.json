@@ -2422,7 +2422,18 @@
         "Passphrase read out by phone": "Frase de pas dictada per telèfon",
         "Receipt confirmed": "Recepció confirmada",
         "Reminder sent": "Recordatori enviat",
-        "The mail could not be sent.": "No s'ha pogut enviar el correu."
+        "The mail could not be sent.": "No s'ha pogut enviar el correu.",
+        "Share via link with a client": "Comparteix per enllaç amb un client",
+        "The link is on its way.": "L'enllaç és de camí.",
+        "Expires if not viewed after": "Caduca si no s'ha vist després de",
+        "I call {name} and read it out": "Truco a {name} i li la llegeixo",
+        "I call the recipient and read it out": "Truco al destinatari i li la llegeixo",
+        "{name} already knows it": "{name} ja la coneix",
+        "The recipient already knows it": "El destinatari ja la coneix",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "La frase de contrasenya mai no va al correu, i Keepiq no la desa.",
+        "Another passphrase": "Una altra frase de contrasenya",
+        "Never put a secret, part of one or the passphrase in the note.": "No posis mai un secret, una part d'un secret ni la frase de contrasenya a la nota.",
+        "Send the link": "Envia l'enllaç"
     },
     "plurals": null
 }

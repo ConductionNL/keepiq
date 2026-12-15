@@ -2427,7 +2427,18 @@
         "Passphrase read out by phone": "Wachtwoordzin telefonisch doorgegeven",
         "Receipt confirmed": "Ontvangst bevestigd",
         "Reminder sent": "Herinnering verstuurd",
-        "The mail could not be sent.": "De mail kon niet worden verstuurd."
+        "The mail could not be sent.": "De mail kon niet worden verstuurd.",
+        "Share via link with a client": "Deel via link met een klant",
+        "The link is on its way.": "De link is onderweg.",
+        "Expires if not viewed after": "Vervalt als het niet is bekeken na",
+        "I call {name} and read it out": "Ik bel {name} en lees hem voor",
+        "I call the recipient and read it out": "Ik bel de ontvanger en lees hem voor",
+        "{name} already knows it": "{name} kent hem al",
+        "The recipient already knows it": "De ontvanger kent hem al",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "De wachtwoordzin staat nooit in de mail, en Keepiq bewaart hem niet.",
+        "Another passphrase": "Andere zin",
+        "Never put a secret, part of one or the passphrase in the note.": "Zet nooit een geheim, een deel ervan of de wachtwoordzin in de notitie.",
+        "Send the link": "Verstuur de link"
     },
     "plurals": null,
     "pluralForm": "nplurals=2; plural=(n != 1);"

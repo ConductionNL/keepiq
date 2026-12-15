@@ -2422,7 +2422,18 @@
         "Passphrase read out by phone": "Passphrase read out by phone",
         "Receipt confirmed": "Receipt confirmed",
         "Reminder sent": "Reminder sent",
-        "The mail could not be sent.": "The mail could not be sent."
+        "The mail could not be sent.": "The mail could not be sent.",
+        "Share via link with a client": "Share via link with a client",
+        "The link is on its way.": "The link is on its way.",
+        "Expires if not viewed after": "Expires if not viewed after",
+        "I call {name} and read it out": "I call {name} and read it out",
+        "I call the recipient and read it out": "I call the recipient and read it out",
+        "{name} already knows it": "{name} already knows it",
+        "The recipient already knows it": "The recipient already knows it",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "The passphrase is never in the mail, and Keepiq does not keep it.",
+        "Another passphrase": "Another passphrase",
+        "Never put a secret, part of one or the passphrase in the note.": "Never put a secret, part of one or the passphrase in the note.",
+        "Send the link": "Send the link"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

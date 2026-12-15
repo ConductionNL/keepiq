@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Lozinka-fraza pročitana telefonom",
         "Receipt confirmed": "Primitak potvrđen",
         "Reminder sent": "Podsjetnik poslan",
-        "The mail could not be sent.": "E-poštu nije bilo moguće poslati."
+        "The mail could not be sent.": "E-poštu nije bilo moguće poslati.",
+        "Share via link with a client": "Podijeli poveznicom s klijentom",
+        "The link is on its way.": "Poveznica je na putu.",
+        "Expires if not viewed after": "Istječe ako nije pregledana nakon",
+        "I call {name} and read it out": "Zovem: {name} i pročitam je",
+        "I call the recipient and read it out": "Zovem primatelja i pročitam je",
+        "{name} already knows it": "{name} je već zna",
+        "The recipient already knows it": "Primatelj je već zna",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Lozinka-fraza nikad nije u e-pošti i Keepiq je ne čuva.",
+        "Another passphrase": "Druga lozinka-fraza",
+        "Never put a secret, part of one or the passphrase in the note.": "Nikad ne stavljaj tajnu, njezin dio ili lozinku-frazu u bilješku.",
+        "Send the link": "Pošalji poveznicu"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

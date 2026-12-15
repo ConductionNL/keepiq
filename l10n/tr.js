@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Parola ifadesi telefonla okundu",
         "Receipt confirmed": "Alındı onaylandı",
         "Reminder sent": "Hatırlatma gönderildi",
-        "The mail could not be sent.": "E-posta gönderilemedi."
+        "The mail could not be sent.": "E-posta gönderilemedi.",
+        "Share via link with a client": "Bir müşteriyle bağlantı ile paylaş",
+        "The link is on its way.": "Bağlantı yolda.",
+        "Expires if not viewed after": "Şu süre sonunda görüntülenmezse sona erer:",
+        "I call {name} and read it out": "{name} kişisini arayıp okuyorum",
+        "I call the recipient and read it out": "Alıcıyı arayıp okuyorum",
+        "{name} already knows it": "{name} zaten biliyor",
+        "The recipient already knows it": "Alıcı zaten biliyor",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Parola cümlesi asla e-postada yer almaz ve Keepiq onu saklamaz.",
+        "Another passphrase": "Başka bir parola cümlesi",
+        "Never put a secret, part of one or the passphrase in the note.": "Notun içine asla bir sır, bir parçası ya da parola cümlesi yazma.",
+        "Send the link": "Bağlantıyı gönder"
     },
     "nplurals=1; plural=0;"
 )

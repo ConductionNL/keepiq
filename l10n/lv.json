@@ -2467,7 +2467,18 @@
         "Passphrase read out by phone": "Ieejas frāze nolasīta pa tālruni",
         "Receipt confirmed": "Saņemšana apstiprināta",
         "Reminder sent": "Atgādinājums nosūtīts",
-        "The mail could not be sent.": "E-pastu neizdevās nosūtīt."
+        "The mail could not be sent.": "E-pastu neizdevās nosūtīt.",
+        "Share via link with a client": "Kopīgot ar saiti klientam",
+        "The link is on its way.": "Saite ir ceļā.",
+        "Expires if not viewed after": "Beidzas, ja nav skatīta pēc",
+        "I call {name} and read it out": "Es piezvanu {name} un nolasu to",
+        "I call the recipient and read it out": "Es piezvanu saņēmējam un nolasu to",
+        "{name} already knows it": "{name} to jau zina",
+        "The recipient already knows it": "Saņēmējs to jau zina",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Paroles frāze nekad nav e-pastā, un Keepiq to neglabā.",
+        "Another passphrase": "Cita paroles frāze",
+        "Never put a secret, part of one or the passphrase in the note.": "Nekad neraksti piezīmē noslēpumu, tā daļu vai paroles frāzi.",
+        "Send the link": "Sūtīt saiti"
     },
     "plurals": null
 }

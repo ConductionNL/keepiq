@@ -59,22 +59,14 @@
 						value="phone"
 						name="share-link-delivery"
 						type="radio">
-						{{
-							t('keepiq', 'I call {name} and read it out', {
-								name: recipientLabel,
-							})
-						}}
+						{{ phoneLabel }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="passphraseDelivery"
 						value="known"
 						name="share-link-delivery"
 						type="radio">
-						{{
-							t('keepiq', '{name} already knows it', {
-								name: recipientLabel,
-							})
-						}}
+						{{ knownLabel }}
 					</NcCheckboxRadioSwitch>
 					<p class="share-link-dialog__passphrase" data-test="passphrase">
 						{{ passphrase }}
@@ -242,13 +234,29 @@ export default {
 
 	computed: {
 		/**
-		 * The recipient as the delivery choices name them.
+		 * The phone choice, naming the recipient when a name is filled in.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
-		recipientLabel() {
-			return this.recipientName.trim() || t('keepiq', 'the recipient')
+		phoneLabel() {
+			const name = this.recipientName.trim()
+			return name === ''
+				? t('keepiq', 'I call the recipient and read it out')
+				: t('keepiq', 'I call {name} and read it out', { name })
+		},
+
+		/**
+		 * The already-known choice, naming the recipient when a name is filled in.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 */
+		knownLabel() {
+			const name = this.recipientName.trim()
+			return name === ''
+				? t('keepiq', 'The recipient already knows it')
+				: t('keepiq', '{name} already knows it', { name })
 		},
 
 		/**

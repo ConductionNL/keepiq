@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Salalause luettu puhelimessa",
         "Receipt confirmed": "Vastaanotto vahvistettu",
         "Reminder sent": "Muistutus lähetetty",
-        "The mail could not be sent.": "Sähköpostia ei voitu lähettää."
+        "The mail could not be sent.": "Sähköpostia ei voitu lähettää.",
+        "Share via link with a client": "Jaa linkillä asiakkaalle",
+        "The link is on its way.": "Linkki on matkalla.",
+        "Expires if not viewed after": "Vanhenee, jos ei katsottu ajassa",
+        "I call {name} and read it out": "Soitan henkilölle {name} ja luen sen",
+        "I call the recipient and read it out": "Soitan vastaanottajalle ja luen sen",
+        "{name} already knows it": "{name} tietää sen jo",
+        "The recipient already knows it": "Vastaanottaja tietää sen jo",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Salalause ei ole koskaan sähköpostissa, eikä Keepiq säilytä sitä.",
+        "Another passphrase": "Toinen salalause",
+        "Never put a secret, part of one or the passphrase in the note.": "Älä koskaan kirjoita muistiinpanoon salaisuutta, sen osaa tai salalausetta.",
+        "Send the link": "Lähetä linkki"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Slaptafrazė perskaityta telefonu",
         "Receipt confirmed": "Gavimas patvirtintas",
         "Reminder sent": "Priminimas išsiųstas",
-        "The mail could not be sent.": "Laiško nepavyko išsiųsti."
+        "The mail could not be sent.": "Laiško nepavyko išsiųsti.",
+        "Share via link with a client": "Bendrinti nuoroda su klientu",
+        "The link is on its way.": "Nuoroda jau keliauja.",
+        "Expires if not viewed after": "Nebegalioja, jei neperžiūrėta po",
+        "I call {name} and read it out": "Paskambinu {name} ir perskaitau ją",
+        "I call the recipient and read it out": "Paskambinu gavėjui ir perskaitau ją",
+        "{name} already knows it": "{name} ją jau žino",
+        "The recipient already knows it": "Gavėjas ją jau žino",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Slaptafrazė niekada nebūna laiške, o Keepiq jos nesaugo.",
+        "Another passphrase": "Kita slaptafrazė",
+        "Never put a secret, part of one or the passphrase in the note.": "Niekada nerašyk į pastabą paslapties, jos dalies ar slaptafrazės.",
+        "Send the link": "Siųsti nuorodą"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

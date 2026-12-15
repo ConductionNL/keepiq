@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Paroolifraas loeti telefonis ette",
         "Receipt confirmed": "Kättesaamine kinnitatud",
         "Reminder sent": "Meeldetuletus saadetud",
-        "The mail could not be sent.": "E-kirja ei õnnestunud saata."
+        "The mail could not be sent.": "E-kirja ei õnnestunud saata.",
+        "Share via link with a client": "Jaga lingiga kliendiga",
+        "The link is on its way.": "Link on teel.",
+        "Expires if not viewed after": "Aegub, kui pole vaadatud pärast",
+        "I call {name} and read it out": "Helistan kasutajale {name} ja loen selle ette",
+        "I call the recipient and read it out": "Helistan saajale ja loen selle ette",
+        "{name} already knows it": "{name} teab seda juba",
+        "The recipient already knows it": "Saaja teab seda juba",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Paroolifraas ei ole kunagi e-kirjas ja Keepiq ei säilita seda.",
+        "Another passphrase": "Teine paroolifraas",
+        "Never put a secret, part of one or the passphrase in the note.": "Ära kunagi pane märkmesse saladust, selle osa ega paroolifraasi.",
+        "Send the link": "Saada link"
     },
     "nplurals=2; plural=(n != 1);"
 )

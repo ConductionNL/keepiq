@@ -2288,7 +2288,18 @@ OC.L10N.register(
         "Passphrase read out by phone": "Парольну фразу продиктовано телефоном",
         "Receipt confirmed": "Отримання підтверджено",
         "Reminder sent": "Нагадування надіслано",
-        "The mail could not be sent.": "Не вдалося надіслати лист."
+        "The mail could not be sent.": "Не вдалося надіслати лист.",
+        "Share via link with a client": "Поділитися посиланням із клієнтом",
+        "The link is on its way.": "Посилання вже в дорозі.",
+        "Expires if not viewed after": "Спливає, якщо не переглянуто через",
+        "I call {name} and read it out": "Телефоную: {name} і зачитую її",
+        "I call the recipient and read it out": "Телефоную отримувачу і зачитую її",
+        "{name} already knows it": "{name} вже знає її",
+        "The recipient already knows it": "Отримувач уже знає її",
+        "The passphrase is never in the mail, and Keepiq does not keep it.": "Парольної фрази ніколи немає в листі, і Keepiq її не зберігає.",
+        "Another passphrase": "Інша парольна фраза",
+        "Never put a secret, part of one or the passphrase in the note.": "Ніколи не пиши в нотатку секрет, його частину чи парольну фразу.",
+        "Send the link": "Надіслати посилання"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
