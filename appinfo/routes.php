@@ -158,6 +158,7 @@ $extra = [
     ['name' => 'linkShareStatus#remind',            'url' => '/api/v1/link-shares/{id}/remind',              'verb' => 'POST'],
     ['name' => 'linkShareStatus#passphraseReadOut', 'url' => '/api/v1/link-shares/{id}/passphrase-read-out', 'verb' => 'POST'],
     ['name' => 'linkShareSenderDefaults#index',     'url' => '/api/v1/link-share-defaults',                  'verb' => 'GET'],
+    ['name' => 'linkShareContacts#index',           'url' => '/api/v1/link-share-contacts',                  'verb' => 'GET'],
 
     // Link sharing — public access (no Nextcloud auth; two-phase protocol).
     ['name' => 'linkShareAccess#about',   'url' => '/api/v1/public/link-shares/{token}/about',   'verb' => 'GET'],
