@@ -223,10 +223,12 @@ class SecretRepromptTest extends TestCase {
 		$returns = (new \ReflectionMethod(ISchemaWrapper::class, 'getTable'))->getReturnType();
 		$table = $this->createMock($returns instanceof \ReflectionNamedType ? $returns->getName() : \Doctrine\DBAL\Schema\Table::class);
 		$table->method('hasColumn')->willReturnOnConsecutiveCalls(false, true);
+		// IColumn is as new as ITable; older releases hand back Doctrine's Column.
+		$column = interface_exists(IColumn::class) === true ? IColumn::class : \Doctrine\DBAL\Schema\Column::class;
 		$table->method('addColumn')->willReturnCallback(
-			function (string $name, mixed $type, array $options) use (&$added): object {
+			function (string $name, mixed $type, array $options) use (&$added, $column): object {
 				$added[$name] = [($type instanceof \BackedEnum ? (string)$type->value : (string)$type), $options];
-				return $this->createMock(IColumn::class);
+				return $this->createMock($column);
 			}
 		);
 		$schema = $this->createMock(ISchemaWrapper::class);
