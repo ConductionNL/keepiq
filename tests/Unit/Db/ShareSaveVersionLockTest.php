@@ -671,9 +671,10 @@ class ShareSaveVersionLockTest extends TestCase {
 
 	/**
 	 * Alice suspends the share while Bob's decline is checked: read again,
-	 * the row is suspended, and only Alice ends a suspension.
+	 * the row is suspended, and a decline while suspended ends the share
+	 * (federated-sharing spec, "A decline while suspended ends the share").
 	 */
-	public function testADeclineReadBeforeASuspendLeavesTheShareSuspended(): void {
+	public function testADeclineReadBeforeASuspendEndsTheSuspendedShare(): void {
 		$mapper = new FederatedShareMapper(db: $this->db);
 		[$receiver, $row] = $this->receiverRacedBy(
 			mapper: $mapper,
@@ -686,8 +687,9 @@ class ShareSaveVersionLockTest extends TestCase {
 		$this->assertSame([], $receiver->handle(providerId: $row->getId(), notification: ['sharedSecret' => 'the-shared-secret']));
 
 		$stored = $mapper->findById($row->getId());
-		$this->assertSame(FederatedShare::STATUS_SUSPENDED, $stored->getStatus());
+		$this->assertSame(FederatedShare::STATUS_DECLINED, $stored->getStatus());
 		$this->assertNull($stored->getPendingNotification());
+		$this->assertNull($stored->getKey());
 	}
 
 	public function testARecipientsChangeIsWrittenOnlyWhileNoUnshareIsPending(): void {
