@@ -1,0 +1,112 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * keepiq-share-sender task 2.1: the share-via-link dialog reads its defaults,
+ * always has a passphrase, and hands the store its choices; the passphrase
+ * goes to the store (which encrypts with it) and never into what is sent.
+ */
+
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import ShareLinkDialog, {
+	expiryLabel,
+	mayShareLink,
+} from '../../src/dialogs/ShareLinkDialog.vue'
+import { sentChoices, useLinkShareStore } from '../../src/store/modules/linkShare.js'
+import { useSecretStore } from '../../src/store/modules/secret.js'
+
+const WORDS = ['koraal', 'zeven', 'lantaarn', 'duin', 'appel']
+
+async function mountDialog() {
+	vi.spyOn(useLinkShareStore(), 'fetchLinkShareDefaults').mockResolvedValue({
+		defaultExpiry: '30d',
+		expiryChoices: ['24h', '7d', '30d'],
+		reminderHours: 48,
+		passphraseWords: WORDS,
+	})
+	const wrapper = mount(ShareLinkDialog, {
+		propsData: { secretId: 'secret-7' },
+		shallow: true,
+	})
+	await flushPromises()
+	return wrapper
+}
+
+describe('ShareLinkDialog', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+	})
+
+	it('words every expiry choice', () => {
+		expect(expiryLabel('24h')).toBe('24 hours')
+		expect(expiryLabel('7d')).toBe('7 days')
+		expect(expiryLabel('30d')).toBe('30 days')
+	})
+
+	it('refuses to send without an address, a passphrase or how it is passed on', () => {
+		const ok = {
+			recipientEmail: 'fatima@zuiddrecht.nl',
+			passphrase: 'a b c d 42',
+			passphraseDelivery: 'phone',
+		}
+		expect(mayShareLink(ok)).toBe(true)
+		expect(mayShareLink({ ...ok, passphraseDelivery: 'known' })).toBe(true)
+		expect(mayShareLink({ ...ok, recipientEmail: 'fatima' })).toBe(false)
+		expect(mayShareLink({ ...ok, passphrase: '  ' })).toBe(false)
+		expect(mayShareLink({ ...ok, passphraseDelivery: 'mail' })).toBe(false)
+		expect(mayShareLink(null)).toBe(false)
+	})
+
+	it('takes the served default expiry and draws a passphrase from the served words', async () => {
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.expiry).toBe('30d')
+		const parts = wrapper.vm.passphrase.split(' ')
+		expect(parts).toHaveLength(5)
+		parts.slice(0, 4).forEach((word) => expect(WORDS).toContain(word))
+		expect(Number(parts[4])).toBeGreaterThanOrEqual(10)
+	})
+
+	it('sends one view with the choices, and the passphrase is not among what is sent', async () => {
+		useSecretStore().fetchSecret = vi.fn().mockResolvedValue({
+			id: 'secret-7',
+			name: 'API-sleutel',
+			key: 'k-1',
+			totp: 'seed',
+		})
+		const store = useLinkShareStore()
+		const create = vi.spyOn(store, 'createLinkShare').mockResolvedValue({})
+		const wrapper = await mountDialog()
+		wrapper.vm.recipientName = 'Fatima'
+		wrapper.vm.recipientEmail = 'fatima@zuiddrecht.nl'
+		wrapper.vm.note = 'Bel me als het niet lukt.'
+		const passphrase = wrapper.vm.passphrase
+
+		await wrapper.vm.send()
+
+		expect(create).toHaveBeenCalledTimes(1)
+		const [secretId, snapshot, usageLimit, expiresAt, choices] =
+			create.mock.calls[0]
+		expect(secretId).toBe('secret-7')
+		expect(snapshot).not.toHaveProperty('totp')
+		expect(usageLimit).toBe(1)
+		expect(expiresAt).toBeNull()
+		expect(choices.passphrase).toBe(passphrase)
+		expect(choices.expiry).toBe('30d')
+		expect(choices.passphraseDelivery).toBe('phone')
+		expect(sentChoices(choices)).not.toHaveProperty('passphrase')
+		expect(store.createdPassword).toBeNull()
+		expect(wrapper.vm.sent).toBe(true)
+		expect(wrapper.emitted('saved')).toHaveLength(1)
+	})
+
+	it('does not send without a recipient address', async () => {
+		const create = vi.spyOn(useLinkShareStore(), 'createLinkShare')
+		const wrapper = await mountDialog()
+		await wrapper.vm.send()
+		expect(create).not.toHaveBeenCalled()
+		expect(wrapper.vm.sent).toBe(false)
+	})
+})
