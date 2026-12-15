@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Geben Sie Ihr Masterpasswort ein, um diese Delegierung zu bestätigen.",
         "Approve {member}": "{member} genehmigen",
         "Recipient": "Empfänger",
+        "Find a contact person": "Kontaktperson suchen",
         "No vault yet": "Noch kein Tresor",
         "No matching users": "Keine passenden Benutzer",
         "Partner organisations": "Partnerorganisationen",

@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Shkruani fjalëkalimin kryesor për të konfirmuar këtë delegim.",
         "Approve {member}": "Mirato {member}",
         "Recipient": "Marrësi",
+        "Find a contact person": "Gjeni një person kontakti",
         "No vault yet": "Ende pa kasafortë",
         "No matching users": "Asnjë përdorues që përputhet",
         "Partner organisations": "Organizata partnere",

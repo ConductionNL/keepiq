@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Daħħal il-password master tiegħek biex tikkonferma din id-delega.",
         "Approve {member}": "Approva lil {member}",
         "Recipient": "Benefiċjarju",
+        "Find a contact person": "Sib persuna ta' kuntatt",
         "No vault yet": "Għad m’għandux vault",
         "No matching users": "L-ebda utent ma jaqbel",
         "Partner organisations": "Organizzazzjonijiet sħab",

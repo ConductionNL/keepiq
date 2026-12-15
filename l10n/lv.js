@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Lai apstiprinātu šo deleģēšanu, ievadiet galveno paroli.",
         "Approve {member}": "Apstiprināt {member}",
         "Recipient": "Saņēmējs",
+        "Find a contact person": "Atrodiet kontaktpersonu",
         "No vault yet": "Vēl nav glabātuves",
         "No matching users": "Nav atbilstošu lietotāju",
         "Partner organisations": "Partneru organizācijas",

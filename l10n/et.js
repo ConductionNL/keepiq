@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Selle delegeerimise kinnitamiseks sisestage põhiparool.",
         "Approve {member}": "Kinnita {member}",
         "Recipient": "Adressaat",
+        "Find a contact person": "Leia kontaktisik",
         "No vault yet": "Seifi veel pole",
         "No matching users": "Sobivaid kasutajaid pole",
         "Partner organisations": "Partnerorganisatsioonid",

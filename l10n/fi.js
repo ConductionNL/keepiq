@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Vahvista tämä delegointi syöttämällä pääsalasanasi.",
         "Approve {member}": "Hyväksy {member}",
         "Recipient": "Vastaanottaja",
+        "Find a contact person": "Etsi yhteyshenkilö",
         "No vault yet": "Ei vielä holvia",
         "No matching users": "Ei vastaavia käyttäjiä",
         "Partner organisations": "Kumppaniorganisaatiot",

@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Įveskite pagrindinį slaptažodį, kad patvirtintumėte šį delegavimą.",
         "Approve {member}": "Patvirtinti {member}",
         "Recipient": "Gavėjas",
+        "Find a contact person": "Raskite kontaktinį asmenį",
         "No vault yet": "Dar neturi saugyklos",
         "No matching users": "Atitinkančių vartotojų nėra",
         "Partner organisations": "Partnerių organizacijos",

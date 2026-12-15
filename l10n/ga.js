@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Cuir isteach do phríomhphasfhocal chun an tarmligean seo a dheimhniú.",
         "Approve {member}": "Ceadaigh {member}",
         "Recipient": "Faighteoir",
+        "Find a contact person": "Aimsigh duine teagmhála",
         "No vault yet": "Gan vailt fós",
         "No matching users": "Níl aon úsáideoirí comhoiriúnacha",
         "Partner organisations": "Eagraíochtaí comhpháirtíochta",

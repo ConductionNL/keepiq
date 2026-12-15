@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Skriv inn hovedpassordet ditt for å bekrefte denne delegeringen.",
         "Approve {member}": "Godkjenn {member}",
         "Recipient": "Mottaker",
+        "Find a contact person": "Finn en kontaktperson",
         "No vault yet": "Har ikke hvelv ennå",
         "No matching users": "Ingen samsvarende brukere",
         "Partner organisations": "Partnerorganisasjoner",

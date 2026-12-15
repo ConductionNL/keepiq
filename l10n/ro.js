@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Introduceți parola principală pentru a confirma această delegare.",
         "Approve {member}": "Aprobați {member}",
         "Recipient": "Destinatar",
+        "Find a contact person": "Găsește o persoană de contact",
         "No vault yet": "Încă nu are seif",
         "No matching users": "Niciun utilizator potrivit",
         "Partner organisations": "Organizații partenere",

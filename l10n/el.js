@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Εισαγάγετε τον κύριο κωδικό πρόσβασης για να επιβεβαιώσετε αυτή την ανάθεση.",
         "Approve {member}": "Έγκριση {member}",
         "Recipient": "Παραλήπτης",
+        "Find a contact person": "Βρείτε ένα πρόσωπο επικοινωνίας",
         "No vault yet": "Δεν έχει ακόμη θησαυροφυλάκιο",
         "No matching users": "Δεν βρέθηκαν χρήστες",
         "Partner organisations": "Συνεργαζόμενοι οργανισμοί",

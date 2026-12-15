@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Bu yetki devrini onaylamak için ana parolanızı girin.",
         "Approve {member}": "{member} onayla",
         "Recipient": "Alıcı",
+        "Find a contact person": "Bir iletişim kişisi bulun",
         "No vault yet": "Henüz kasası yok",
         "No matching users": "Eşleşen kullanıcı yok",
         "Partner organisations": "Ortak kuruluşlar",

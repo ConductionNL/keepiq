@@ -1643,6 +1643,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Voer je masterwachtwoord in om deze delegatie te bevestigen.",
         "Approve {member}": "{member} goedkeuren",
         "Recipient": "Ontvanger",
+        "Find a contact person": "Zoek een contactpersoon",
         "No vault yet": "Nog geen kluis",
         "No matching users": "Geen gebruikers gevonden",
         "Partner organisations": "Partnerorganisaties",

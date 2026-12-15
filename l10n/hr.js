@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Unesite glavnu lozinku za potvrdu ovog delegiranja.",
         "Approve {member}": "Odobri {member}",
         "Recipient": "Primatelj",
+        "Find a contact person": "Pronađite kontakt osobu",
         "No vault yet": "Još nema trezora",
         "No matching users": "Nema odgovarajućih korisnika",
         "Partner organisations": "Partnerske organizacije",

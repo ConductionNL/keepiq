@@ -1609,6 +1609,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Endatai Voss pled-clav principal per confermar questa delegaziun.",
         "Approve {member}": "Approvar {member}",
         "Recipient": "Destinatari",
+        "Find a contact person": "Tschertgar ina persuna da contact",
         "No vault yet": "Anc nagina cassaforta",
         "No matching users": "Nagins utilisaders correspundents",
         "Partner organisations": "Organisaziuns partenarias",

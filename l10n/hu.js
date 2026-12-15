@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "A delegálás megerősítéséhez adja meg a főjelszavát.",
         "Approve {member}": "{member} jóváhagyása",
         "Recipient": "Címzett",
+        "Find a contact person": "Kapcsolattartó keresése",
         "No vault yet": "Még nincs tárolója",
         "No matching users": "Nincs egyező felhasználó",
         "Partner organisations": "Partnerszervezetek",

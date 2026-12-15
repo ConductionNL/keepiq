@@ -1617,6 +1617,7 @@ OC.L10N.register(
         "Enter your master password to confirm this delegation.": "Sláðu inn aðallykilorðið til að staðfesta þessa úthlutun.",
         "Approve {member}": "Samþykkja {member}",
         "Recipient": "Viðtakandi",
+        "Find a contact person": "Finndu tengilið",
         "No vault yet": "Engin hvelfing enn",
         "No matching users": "Engir notendur passa",
         "Partner organisations": "Samstarfsfyrirtæki",
