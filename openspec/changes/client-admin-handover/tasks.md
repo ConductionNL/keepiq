@@ -2,8 +2,8 @@
 
 ## 0. Decisions on paper
 
-- [ ] 0.1 Amend ADR-008: the exception excludes the platform `admin`, not the named client admin (REQ-ELH-001). Verify: ADR text and this change agree.
-- [ ] 0.2 Reword REQ-PHO-002 in `portal-handover` (REQ-ELH-001). Verify: `openspec validate --changes --strict`.
+- [x] 0.1 Amend ADR-008: the exception excludes the platform `admin`, not the named client admin (REQ-ELH-001). Verify: ADR text and this change agree. Done in keepiq#2236 (ADR-008 "Amended 14 Dec 2026").
+- [x] 0.2 Reword REQ-PHO-002 in `portal-handover` (REQ-ELH-001). Verify: `openspec validate --changes --strict`. Done in keepiq#2236 (portal-handover spec REQ-PHO-002).
 
 ## 1. keepiq
 
