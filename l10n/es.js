@@ -2253,7 +2253,12 @@ OC.L10N.register(
         "Handover release gate changed": "Puerta de liberación de entregas cambiada",
         "Secret flagged for rotation": "Secreto marcado para rotación",
         "Rotation flag dismissed": "Marca de rotación descartada",
-        "Client (portal)": "Cliente (portal)"
+        "Client (portal)": "Cliente (portal)",
+        "Welcome": "Bienvenido",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Una configuración breve para preparar Keepiq. Nada de esto es obligatorio; puedes cerrarla y volver más tarde.",
+        "Load example data?": "¿Cargar datos de ejemplo?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un conjunto de ejemplo da a un empleado de demostración una bóveda con secretos inventados, para que veas la aplicación desbloqueada. Necesita OpenRegister. Elige \"Ninguno\" en una instalación de producción.",
+        "All set": "Todo listo"
     },
     "nplurals=2; plural=(n != 1);"
 )

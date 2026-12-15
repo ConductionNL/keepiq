@@ -2384,7 +2384,12 @@
         "Handover release gate changed": "Releasespärr för överlämningar ändrad",
         "Secret flagged for rotation": "Hemlighet markerad för byte",
         "Rotation flag dismissed": "Markering för byte avfärdad",
-        "Client (portal)": "Klient (portal)"
+        "Client (portal)": "Klient (portal)",
+        "Welcome": "Välkommen",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "En kort konfiguration som gör Keepiq redo. Inget här är obligatoriskt; du kan stänga den och komma tillbaka senare.",
+        "Load example data?": "Läsa in exempeldata?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "En exempeluppsättning ger en demoanställd ett valv med påhittade hemligheter, så att du kan se den upplåsta appen. Den kräver OpenRegister. Välj \"Inget\" på en produktionsinstallation.",
+        "All set": "Allt klart"
     },
     "plurals": null
 }

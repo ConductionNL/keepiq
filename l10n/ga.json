@@ -2428,7 +2428,12 @@
         "Handover release gate changed": "Athraíodh geata eisiúna na dtabhairtí ar láimh",
         "Secret flagged for rotation": "Marcáladh rún le haghaidh rothlaithe",
         "Rotation flag dismissed": "Díbheadh marc rothlaithe",
-        "Client (portal)": "Cliant (tairseach)"
+        "Client (portal)": "Cliant (tairseach)",
+        "Welcome": "Fáilte",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Socrú gearr chun Keepiq a ullmhú. Níl aon rud anseo riachtanach; is féidir leat é a dhúnadh agus teacht ar ais níos déanaí.",
+        "Load example data?": "Sonraí samplacha a lódáil?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Tugann tacar samplach cruinneachán le rúin chumtha d'fhostaí taispeántais, ionas go bhfeicfidh tú an aip díghlasáilte. Teastaíonn OpenRegister uaidh. Roghnaigh \"Dada\" ar shuiteáil táirgeachta.",
+        "All set": "Gach rud réidh"
     },
     "plurals": null
 }

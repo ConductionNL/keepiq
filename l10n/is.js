@@ -2253,7 +2253,12 @@ OC.L10N.register(
         "Handover release gate changed": "Útgáfuhliði afhendinga breytt",
         "Secret flagged for rotation": "Leyndarmál merkt til endurnýjunar",
         "Rotation flag dismissed": "Endurnýjunarmerkingu vísað frá",
-        "Client (portal)": "Viðskiptavinur (gátt)"
+        "Client (portal)": "Viðskiptavinur (gátt)",
+        "Welcome": "Velkomin",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Stutt uppsetning til að gera Keepiq tilbúið. Ekkert hér er skylda; þú getur lokað henni og komið aftur síðar.",
+        "Load example data?": "Hlaða inn sýnigögnum?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Sýnisett gefur kynningarstarfsmanni hólf með uppdiktuðum leyndarmálum svo þú sjáir ólæsta forritið. Það þarf OpenRegister. Veldu \"Ekkert\" í framleiðsluuppsetningu.",
+        "All set": "Allt tilbúið"
     },
     "nplurals=2; plural=(n != 1);"
 )

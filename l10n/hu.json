@@ -2384,7 +2384,12 @@
         "Handover release gate changed": "Átadási kiadási kapu módosítva",
         "Secret flagged for rotation": "Titok cserére jelölve",
         "Rotation flag dismissed": "Cserejelölés elvetve",
-        "Client (portal)": "Ügyfél (portál)"
+        "Client (portal)": "Ügyfél (portál)",
+        "Welcome": "Üdvözlünk",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Rövid beállítás, hogy a Keepiq használatra kész legyen. Semmi sem kötelező; bezárhatod, és később visszatérhetsz.",
+        "Load example data?": "Betöltöd a példaadatokat?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "A példakészlet egy bemutató munkatársnak kitalált titkokat tartalmazó széfet ad, így láthatod a feloldott alkalmazást. OpenRegister szükséges hozzá. Éles telepítésen válaszd a „Nincs” lehetőséget.",
+        "All set": "Minden kész"
     },
     "plurals": null
 }

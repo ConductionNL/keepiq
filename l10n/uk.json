@@ -2428,7 +2428,12 @@
         "Handover release gate changed": "Шлюз випуску передавань змінено",
         "Secret flagged for rotation": "Секрет позначено для заміни",
         "Rotation flag dismissed": "Позначку заміни знято",
-        "Client (portal)": "Клієнт (портал)"
+        "Client (portal)": "Клієнт (портал)",
+        "Welcome": "Ласкаво просимо",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Коротке налаштування, щоб підготувати Keepiq. Нічого тут не обов'язкове; можна закрити його й повернутися пізніше.",
+        "Load example data?": "Завантажити приклад даних?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Приклад набору дає демонстраційному працівникові сховище з вигаданими секретами, щоб ви побачили розблокований застосунок. Потрібен OpenRegister. На робочому встановленні виберіть «Немає».",
+        "All set": "Усе готово"
     },
     "plurals": null
 }

@@ -2428,7 +2428,12 @@
         "Handover release gate changed": "Брама выпуску перадач зменена",
         "Secret flagged for rotation": "Сакрэт пазначаны для замены",
         "Rotation flag dismissed": "Пазнака замены знята",
-        "Client (portal)": "Кліент (партал)"
+        "Client (portal)": "Кліент (партал)",
+        "Welcome": "Сардэчна запрашаем",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Кароткая наладка, каб падрыхтаваць Keepiq. Нічога тут не абавязкова; можна закрыць яе і вярнуцца пазней.",
+        "Load example data?": "Загрузіць прыкладныя даныя?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Прыкладны набор дае дэманстрацыйнаму супрацоўніку сховішча з выдуманымі сакрэтамі, каб вы ўбачылі разблакаваную праграму. Патрэбны OpenRegister. На працоўнай усталёўцы выберыце «Няма».",
+        "All set": "Усё гатова"
     },
     "plurals": null
 }

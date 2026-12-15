@@ -2253,7 +2253,12 @@ OC.L10N.register(
         "Handover release gate changed": "Brána vydání předání změněna",
         "Secret flagged for rotation": "Tajemství označeno k výměně",
         "Rotation flag dismissed": "Označení k výměně zrušeno",
-        "Client (portal)": "Klient (portál)"
+        "Client (portal)": "Klient (portál)",
+        "Welcome": "Vítejte",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Krátké nastavení, aby byl Keepiq připravený. Nic z toho není povinné; můžeš ho zavřít a vrátit se později.",
+        "Load example data?": "Načíst ukázková data?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ukázková sada dá ukázkovému zaměstnanci trezor s vymyšlenými tajemstvími, abys viděl odemčenou aplikaci. Vyžaduje OpenRegister. Na produkční instalaci zvol „Žádný“.",
+        "All set": "Vše připraveno"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

@@ -2472,7 +2472,12 @@
         "Handover release gate changed": "Vrata izdaje predaj spremenjena",
         "Secret flagged for rotation": "Skrivnost označena za zamenjavo",
         "Rotation flag dismissed": "Oznaka za zamenjavo opuščena",
-        "Client (portal)": "Stranka (portal)"
+        "Client (portal)": "Stranka (portal)",
+        "Welcome": "Dobrodošli",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Kratka nastavitev, da bo Keepiq pripravljen. Nič tu ni obvezno; lahko jo zapreš in se vrneš pozneje.",
+        "Load example data?": "Naložim primerne podatke?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Primerni nabor da predstavitvenemu zaposlenemu trezor z izmišljenimi skrivnostmi, da vidiš odklenjeno aplikacijo. Potreben je OpenRegister. V produkcijski namestitvi izberi »Brez«.",
+        "All set": "Vse je pripravljeno"
     },
     "plurals": null
 }

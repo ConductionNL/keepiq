@@ -2384,7 +2384,12 @@
         "Handover release gate changed": "Luovutusten julkaisuportti muutettu",
         "Secret flagged for rotation": "Salaisuus merkitty vaihdettavaksi",
         "Rotation flag dismissed": "Vaihtomerkintä hylätty",
-        "Client (portal)": "Asiakas (portaali)"
+        "Client (portal)": "Asiakas (portaali)",
+        "Welcome": "Tervetuloa",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Lyhyt käyttöönotto, joka valmistelee Keepiqin. Mikään tässä ei ole pakollista; voit sulkea sen ja palata myöhemmin.",
+        "Load example data?": "Ladataanko esimerkkitiedot?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Esimerkkijoukko antaa demotyöntekijälle holvin keksityillä salaisuuksilla, jotta näet avatun sovelluksen. Se vaatii OpenRegisterin. Valitse tuotantoasennuksessa \"Ei mitään\".",
+        "All set": "Kaikki valmista"
     },
     "plurals": null
 }

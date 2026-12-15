@@ -2253,7 +2253,12 @@ OC.L10N.register(
         "Handover release gate changed": "Bieb tar-rilaxx tal-għotjiet inbidel",
         "Secret flagged for rotation": "Sigriet immarkat għal rotazzjoni",
         "Rotation flag dismissed": "Marka ta' rotazzjoni ġiet imwarrba",
-        "Client (portal)": "Klijent (portal)"
+        "Client (portal)": "Klijent (portal)",
+        "Welcome": "Merħba",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Konfigurazzjoni qasira biex Keepiq ikun lest. Xejn minn dan mhu obbligatorju; tista' tagħlaqha u terġa' lura aktar tard.",
+        "Load example data?": "Tgħabbi data ta' eżempju?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Sett ta' eżempju jagħti lil impjegat tad-demo kaxxa-forti b'sigrieti inventati, biex tara l-app miftuħa. Jeħtieġ OpenRegister. Agħżel \"Xejn\" fuq installazzjoni ta' produzzjoni.",
+        "All set": "Kollox lest"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )
