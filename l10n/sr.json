@@ -2506,7 +2506,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Сакривено. Нисте сачували? Затражите од пошиљаоца нови линк.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Сачувао сам то у трезор лозинки, не у е-пошту, ћаскање или документ.",
         "Hide now": "Сакриј сада",
-        "Shown at {time}. It hides again in {clock}.": "Приказано у {time}. Поново се скрива за {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Приказано у {time}. Поново се скрива за {clock}.",
+        "What the link shows": "Шта линк приказује"
     },
     "plurals": {}
 }

@@ -2416,7 +2416,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Gizlendi. Kaydetmediniz mi? Gönderenden yeni bir bağlantı isteyin.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Bunu bir parola kasasına kaydettim; e-postaya, sohbete veya bir belgeye değil.",
         "Hide now": "Şimdi gizle",
-        "Shown at {time}. It hides again in {clock}.": "{time} saatinde gösterildi. {clock} sonra yeniden gizlenecek."
+        "Shown at {time}. It hides again in {clock}.": "{time} saatinde gösterildi. {clock} sonra yeniden gizlenecek.",
+        "What the link shows": "Bağlantının gösterdikleri"
     },
     "plurals": {}
 }

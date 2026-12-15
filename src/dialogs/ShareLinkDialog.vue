@@ -48,7 +48,26 @@
 				</template>
 			</NcNoteCard>
 
-			<template v-else>
+			<!-- Board CnKqShareSent 'Wat de link toont'. The field names come from
+			     the plaintext this browser just encrypted; the server never holds
+			     them in clear, so the panel exists only here, right after sending. -->
+			<section
+				v-if="sent && linkShows.fields !== ''"
+				class="share-link-dialog__shows"
+				data-test="link-shows"
+				:aria-label="t('keepiq', 'What the link shows')">
+				<h3>{{ t('keepiq', 'What the link shows') }}</h3>
+				<dl>
+					<dt>{{ t('keepiq', 'Fields') }}</dt>
+					<dd>{{ linkShows.fields }}</dd>
+					<template v-if="linkShows.note !== ''">
+						<dt>{{ t('keepiq', 'Note') }}</dt>
+						<dd>{{ linkShows.note }}</dd>
+					</template>
+				</dl>
+			</section>
+
+			<template v-if="!sent">
 				<fieldset class="share-link-dialog__section">
 					<legend>{{ t('keepiq', 'Recipient') }}</legend>
 					<NcTextField
@@ -596,6 +615,20 @@ export default {
 		},
 
 		/**
+		 * What the sent link shows: the names of the chosen fields, from the
+		 * plaintext in this browser, and the note.
+		 *
+		 * @return {{fields: string, note: string}}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 */
+		linkShows() {
+			const labels = this.fields
+				.filter((field) => this.chosenFields.includes(field.id))
+				.map((field) => field.label)
+			return { fields: labels.join(', '), note: this.note.trim() }
+		},
+
+		/**
 		 * "Call Fatima now for the passphrase:", or without a name the recipient.
 		 *
 		 * @return {string}
@@ -933,6 +966,21 @@ export default {
 </script>
 
 <style scoped>
+.share-link-dialog__shows dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.share-link-dialog__shows dt {
+	color: var(--color-text-maxcontrast);
+}
+
+.share-link-dialog__shows dd {
+	margin: 0;
+}
+
 .share-link-dialog__call {
 	display: flex;
 	flex-wrap: wrap;

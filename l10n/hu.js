@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Elrejtve. Nem mentetted el? Kérj új linket a feladótól.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Jelszótárolóba mentettem, nem e-mailbe, csevegésbe vagy dokumentumba.",
         "Hide now": "Elrejtés most",
-        "Shown at {time}. It hides again in {clock}.": "Megjelenítve: {time}. {clock} múlva újra elrejtjük."
+        "Shown at {time}. It hides again in {clock}.": "Megjelenítve: {time}. {clock} múlva újra elrejtjük.",
+        "What the link shows": "Mit mutat a hivatkozás"
     },
     "nplurals=2; plural=(n != 1);"
 )

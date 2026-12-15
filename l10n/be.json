@@ -2506,7 +2506,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Схавана. Не захавалі? Папрасіце адпраўніка даслаць новую спасылку.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Я захаваў гэта ў сховішчы пароляў, а не ў пошце, чаце ці дакуменце.",
         "Hide now": "Схаваць зараз",
-        "Shown at {time}. It hides again in {clock}.": "Паказана ў {time}. Зноў схаваецца праз {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Паказана ў {time}. Зноў схаваецца праз {clock}.",
+        "What the link shows": "Што паказвае спасылка"
     },
     "plurals": {}
 }

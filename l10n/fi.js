@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Piilotettu. Etkö tallentanut sitä? Pyydä lähettäjältä uusi linkki.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Olen tallentanut sen salasanaholviin, en sähköpostiin, chattiin tai asiakirjaan.",
         "Hide now": "Piilota nyt",
-        "Shown at {time}. It hides again in {clock}.": "Näytetty klo {time}. Piilotetaan uudelleen ajassa {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Näytetty klo {time}. Piilotetaan uudelleen ajassa {clock}.",
+        "What the link shows": "Mitä linkki näyttää"
     },
     "nplurals=2; plural=(n != 1);"
 )

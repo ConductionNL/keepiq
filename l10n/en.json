@@ -2461,7 +2461,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Hidden. Did you not save it? Ask the sender for a new link.",
         "I have saved it in a password vault, not in mail, chat or a document.": "I have saved it in a password vault, not in mail, chat or a document.",
         "Hide now": "Hide now",
-        "Shown at {time}. It hides again in {clock}.": "Shown at {time}. It hides again in {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Shown at {time}. It hides again in {clock}.",
+        "What the link shows": "What the link shows"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

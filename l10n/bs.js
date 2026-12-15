@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Sakriveno. Niste sačuvali? Zatražite od pošiljaoca novi link.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Sačuvao sam to u trezor lozinki, ne u e-poštu, chat ili dokument.",
         "Hide now": "Sakrij sada",
-        "Shown at {time}. It hides again in {clock}.": "Prikazano u {time}. Ponovo se skriva za {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Prikazano u {time}. Ponovo se skriva za {clock}.",
+        "What the link shows": "Šta link prikazuje"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Falið. Vistaðirðu það ekki? Biddu sendandann um nýjan tengil.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Ég hef vistað það í lykilorðageymslu, ekki í tölvupósti, spjalli eða skjali.",
         "Hide now": "Fela núna",
-        "Shown at {time}. It hides again in {clock}.": "Sýnt kl. {time}. Falið aftur eftir {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Sýnt kl. {time}. Falið aftur eftir {clock}.",
+        "What the link shows": "Hvað tengillinn sýnir"
     },
     "nplurals=2; plural=(n != 1);"
 )

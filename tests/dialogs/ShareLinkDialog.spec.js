@@ -264,6 +264,23 @@ describe('ShareLinkDialog fields that go along', () => {
 		wrapper.vm.chosenFields = []
 		expect(wrapper.vm.canSend).toBe(false)
 	})
+
+	it('shows what the sent link carries: the chosen field names and the note, never a value', async () => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		useSecretStore().fetchSecret = vi.fn().mockResolvedValue(secret)
+		const wrapper = await mountDialog()
+		wrapper.vm.chosenFields = ['login', 'key']
+		wrapper.vm.note = '  Voor de koppeling met het zaaksysteem  '
+		expect(wrapper.vm.linkShows).toEqual({
+			fields: 'Login, Password',
+			note: 'Voor de koppeling met het zaaksysteem',
+		})
+		const shown = JSON.stringify(wrapper.vm.linkShows)
+		for (const value of [secret.login, secret.key, secret.url, secret.totp, 't-9']) {
+			expect(shown).not.toContain(value)
+		}
+	})
 })
 
 describe('ShareLinkDialog pagePreview', () => {

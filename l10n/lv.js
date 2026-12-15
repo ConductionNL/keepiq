@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Paslēpts. Nesaglabājāt? Palūdziet sūtītājam jaunu saiti.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Esmu to saglabājis paroļu glabātuvē, nevis e-pastā, tērzēšanā vai dokumentā.",
         "Hide now": "Paslēpt tagad",
-        "Shown at {time}. It hides again in {clock}.": "Parādīts {time}. Tiks atkal paslēpts pēc {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Parādīts {time}. Tiks atkal paslēpts pēc {clock}.",
+        "What the link shows": "Ko rāda saite"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

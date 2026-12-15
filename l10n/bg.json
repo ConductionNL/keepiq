@@ -2461,7 +2461,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Скрито. Не сте го запазили? Поискайте от подателя нова връзка.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Запазих го в хранилище за пароли, не в имейл, чат или документ.",
         "Hide now": "Скрий сега",
-        "Shown at {time}. It hides again in {clock}.": "Показано в {time}. Скрива се отново след {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Показано в {time}. Скрива се отново след {clock}.",
+        "What the link shows": "Какво показва връзката"
     },
     "plurals": {}
 }

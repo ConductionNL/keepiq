@@ -2461,7 +2461,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Oculto. Não o guardou? Peça ao remetente uma nova ligação.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Guardei-o num cofre de palavras-passe, não em e-mail, chat ou num documento.",
         "Hide now": "Ocultar agora",
-        "Shown at {time}. It hides again in {clock}.": "Mostrado às {time}. Volta a ficar oculto dentro de {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Mostrado às {time}. Volta a ficar oculto dentro de {clock}.",
+        "What the link shows": "O que a ligação mostra"
     },
     "plurals": {}
 }
