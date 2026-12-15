@@ -1107,8 +1107,18 @@
 									data-testid="secret-detail-group-share-list" />
 
 								<!-- "Delen": what became of each link share (keepiq-share-sender). -->
+								<NcButton
+									v-if="
+										managesSharing === true && !offlineReadOnly
+									"
+									variant="secondary"
+									data-testid="secret-detail-share-link"
+									@click="openShareLink">
+									{{ t('keepiq', 'Share via link with a client') }}
+								</NcButton>
 								<LinkShareStatusPanel
 									v-if="managesSharing === true"
+									ref="linkShareStatus"
 									:secretId="secretId"
 									data-testid="secret-detail-link-share-status" />
 
@@ -2916,6 +2926,20 @@ export default {
 		openShare() {
 			this.cnOpenModal('secret-share', {
 				secretId: this.secretId,
+			})
+		},
+
+		/**
+		 * Open the share-via-link dialog for a client (keepiq-share-sender);
+		 * the Delen panel reloads once a link is sent.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 */
+		openShareLink() {
+			this.cnOpenModal('share-link', {
+				secretId: this.secretId,
+				onSaved: () => this.$refs.linkShareStatus?.load?.(),
 			})
 		},
 

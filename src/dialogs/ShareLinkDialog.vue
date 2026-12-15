@@ -210,6 +210,12 @@ export default {
 			type: String,
 			required: true,
 		},
+
+		/** Called once the link is sent (the Delen panel reloads). */
+		onSaved: {
+			type: Function,
+			default: null,
+		},
 	},
 
 	emits: ['close', 'saved'],
@@ -338,6 +344,9 @@ export default {
 				useLinkShareStore().clearCreatedPassword()
 				this.sent = true
 				this.$emit('saved')
+				if (this.onSaved) {
+					this.onSaved()
+				}
 			} catch (e) {
 				this.error =
 					e?.response?.data?.message
