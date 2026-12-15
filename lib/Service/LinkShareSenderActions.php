@@ -33,7 +33,7 @@ use Throwable;
  * not-found of an unknown share. No action ever touches the passphrase:
  * the server never had it (end-to-end Argon2 decrypt in the browser).
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 class LinkShareSenderActions {
 
@@ -65,7 +65,7 @@ class LinkShareSenderActions {
 	 *
 	 * @throws DoesNotExistException When the share is gone or the user may not share its item
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function resend(string $linkShareId, string $userId): bool {
 		return $this->mailAgain(linkShareId: $linkShareId, actorId: $userId, eventType: AuditEventTypes::LINK_SHARE_RESENT, automatic: null);
@@ -81,7 +81,7 @@ class LinkShareSenderActions {
 	 *
 	 * @throws DoesNotExistException When the share is gone or the user may not share its item
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function remind(string $linkShareId, string $userId): bool {
 		return $this->mailAgain(linkShareId: $linkShareId, actorId: $userId, eventType: AuditEventTypes::LINK_SHARE_REMINDED, automatic: false);
@@ -97,7 +97,7 @@ class LinkShareSenderActions {
 	 *
 	 * @throws DoesNotExistException When the share is gone or the user may not share its item
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function recordPassphraseReadOut(string $linkShareId, string $userId): void {
 		$this->authorised(linkShareId: $linkShareId, userId: $userId);

@@ -18,7 +18,7 @@ export const SHARE_PASSPHRASE_WORDS = 4
  * @param {(min: number, max: number) => number} [rand] Random-integer source (tests only).
  * @return {string} For example `appel brug kaars duin 42`.
  * @throws {Error} When the list holds fewer than four distinct words.
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+ * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
  */
 export function generateSharePassphrase(words, rand = randomInt) {
 	const pool = [...new Set((Array.isArray(words) ? words : []).filter((word) => typeof word === 'string' && word !== ''))]

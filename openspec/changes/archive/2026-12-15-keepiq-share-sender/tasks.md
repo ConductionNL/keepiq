@@ -15,4 +15,4 @@ Branch `feature/keepiq-share-sender`, built on `feat/keepiq-share-recipient` (me
 
 ## 3. Close out
 - [ ] 3.1 Hydra gates on the diff (modal isolation, route auth, no admin IDOR), `composer check:strict`, `npm run lint`, `npm run stylelint`. (ag-7, 15 Dec: run-hydra-gates --scope-to-diff vs main: no-admin-idor, route-auth, modal isolation pass; left red: gate-16 LinkShareAccess.vue formatTime/stepLabels and gate-46 LinkShareService anchor into keepiq-share-recipient (recipient lane), gate-82 PortalHandoverController public endpoints without AnonRateLimit. check:strict not run: psalm needs PHP >= 8.3.16.)
-- [ ] 3.2 Merge the delta into `openspec/specs/link-sharing/spec.md` and archive the change. Verify: `openspec validate --strict`.
+- [x] 3.2 Merge the delta into `openspec/specs/link-sharing/spec.md` and archive the change. Verify: `openspec validate --strict`. (Done 15 Dec with `openspec archive`: REQ-KSS-001..007 added to link-sharing; the code's @spec annotations now point at `openspec/specs/link-sharing/spec.md`, design and tasks references at this archive folder.)

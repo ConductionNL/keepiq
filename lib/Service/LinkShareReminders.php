@@ -32,7 +32,7 @@ use OCP\IURLGenerator;
  * never the secret, never the passphrase. Expired shares are left out by the
  * query; revoked ones no longer exist.
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 class LinkShareReminders {
 
@@ -63,7 +63,7 @@ class LinkShareReminders {
 	 *
 	 * @return int How many reminders were sent
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function remindUnopened(DateTime $now): int {
 		$before = (clone $now)->sub(new DateInterval('PT' . $this->settings->reminderHours() . 'H'));
