@@ -368,3 +368,43 @@ describe('ShareLinkDialog contact persons (REQ-KSS-006)', () => {
 		vi.useRealTimers()
 	})
 })
+
+describe('ShareLinkDialog call now (board CnKqShareSent)', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+	})
+
+	it('asks to call now with the passphrase, the phone and the read-out, only when it goes by phone', async () => {
+		const wrapper = await mountDialog()
+		wrapper.vm.recipientName = 'Fatima el Idrissi'
+		wrapper.vm.recipientPhone = '06 5123 4567'
+		wrapper.vm.passphraseDelivery = 'phone'
+		expect(wrapper.vm.callNow).toBe(false)
+
+		wrapper.vm.sent = true
+		wrapper.vm.sentShareId = 'share-9'
+		expect(wrapper.vm.callNow).toBe(true)
+		expect(wrapper.vm.callNowLead).toBe('Call Fatima now for the passphrase:')
+		expect(wrapper.vm.telLink('06 5123 4567')).toBe('tel:0651234567')
+		expect(wrapper.vm.telLink('+31 6 5123-4567')).toBe('tel:+31651234567')
+
+		const action = vi.spyOn(useLinkShareStore(), 'linkShareAction').mockResolvedValue({})
+		await wrapper.vm.markReadOut()
+		expect(action).toHaveBeenCalledWith('share-9', 'passphrase-read-out')
+		expect(wrapper.vm.readOut).toBe(true)
+
+		wrapper.vm.passphraseDelivery = 'known'
+		expect(wrapper.vm.callNow).toBe(false)
+	})
+
+	it('keeps the id of the share it sent for the read-out', async () => {
+		const wrapper = await mountDialog()
+		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue({ id: 'secret-7', name: 'Beheer', login: 'a', password: 'b' })
+		vi.spyOn(useLinkShareStore(), 'createLinkShare').mockResolvedValue({ id: 'share-11' })
+		wrapper.vm.recipientEmail = 'fatima@zuiddrecht.example'
+		await wrapper.vm.send()
+		expect(wrapper.vm.sent).toBe(true)
+		expect(wrapper.vm.sentShareId).toBe('share-11')
+	})
+})

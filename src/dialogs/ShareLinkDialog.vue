@@ -21,7 +21,31 @@
 			</NcNoteCard>
 
 			<NcNoteCard v-if="sent" type="success">
-				{{ t('keepiq', 'The link is on its way.') }}
+				<p>{{ t('keepiq', 'The link is on its way.') }}</p>
+				<!-- Board CnKqShareSent: the passphrase is still only in this
+				     browser, so the call happens now, from here. -->
+				<template v-if="callNow">
+					<p data-test="call-now">
+						{{ callNowLead }}
+						<strong class="share-link-dialog__passphrase">{{ passphrase }}</strong>.
+						{{ t('keepiq', 'Without that passphrase the link does not open.') }}
+					</p>
+					<div class="share-link-dialog__call">
+						<NcButton
+							v-if="recipientPhone"
+							data-test="call-phone"
+							:href="telLink(recipientPhone)">
+							{{ fill(t('keepiq', 'Call %s'), recipientPhone) }}
+						</NcButton>
+						<NcButton
+							variant="secondary"
+							data-test="read-out"
+							:disabled="readOut || !sentShareId"
+							@click="markReadOut">
+							{{ t('keepiq', 'Passphrase read out by phone') }}
+						</NcButton>
+					</div>
+				</template>
 			</NcNoteCard>
 
 			<template v-else>
@@ -539,6 +563,8 @@ export default {
 			contactSearch: '',
 			contacts: [],
 			contactTimer: null,
+			sentShareId: '',
+			readOut: false,
 			environment: '',
 			organisations: [],
 			fields: [],
@@ -558,6 +584,27 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the sent dialog asks the sender to call now: the passphrase
+		 * goes by phone (board CnKqShareSent).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 */
+		callNow() {
+			return this.sent && this.passphraseDelivery === 'phone' && this.passphrase !== ''
+		},
+
+		/**
+		 * "Call Fatima now for the passphrase:", or without a name the recipient.
+		 *
+		 * @return {string}
+		 */
+		callNowLead() {
+			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			return fill(t('keepiq', 'Call %s now for the passphrase:'), first)
+		},
+
 		/**
 		 * The phone choice, naming the recipient when a name is filled in.
 		 *
@@ -772,6 +819,33 @@ export default {
 
 		expiryLabel,
 
+		fill,
+
+		/**
+		 * A tel: link for a phone number as people write it.
+		 *
+		 * @param {string} phone The number.
+		 * @return {string}
+		 */
+		telLink(phone) {
+			return `tel:${String(phone).replace(/[^\d+]/g, '')}`
+		},
+
+		/**
+		 * Record that the passphrase was read out by phone (audit entry).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-can-remind-resend-revoke-and-record-the-read-out-req-kss-004
+		 */
+		async markReadOut() {
+			try {
+				await useLinkShareStore().linkShareAction(this.sentShareId, 'passphrase-read-out')
+				this.readOut = true
+			} catch (e) {
+				this.error = e?.response?.data?.message || e?.message || t('keepiq', 'Failed to create link share')
+			}
+		},
+
 		/**
 		 * Draw a new passphrase from the configured words.
 		 *
@@ -801,7 +875,7 @@ export default {
 			this.sending = true
 			try {
 				const secret = await useSecretStore().fetchSecret(this.secretId)
-				await useLinkShareStore().createLinkShare(
+				const created = await useLinkShareStore().createLinkShare(
 					this.secretId,
 					linkSnapshot(
 						secret,
@@ -812,6 +886,7 @@ export default {
 					this.choices,
 				)
 				useLinkShareStore().clearCreatedPassword()
+				this.sentShareId = String(created?.id ?? '')
 				this.sent = true
 				this.$emit('saved')
 				if (this.onSaved) {
@@ -851,6 +926,17 @@ export default {
 </script>
 
 <style scoped>
+.share-link-dialog__call {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.share-link-dialog__passphrase {
+	font-family: var(--font-face-monospace, monospace);
+}
+
 .share-link-dialog__contacts {
 	margin: 0;
 	padding: 0;
