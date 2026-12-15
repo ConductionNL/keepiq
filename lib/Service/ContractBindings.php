@@ -23,6 +23,7 @@ namespace OCA\Keepiq\Service;
 
 use OCA\Keepiq\Kernel\Contracts\AccountDeletionServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
+use OCA\Keepiq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\AdminSuiteRevocationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\ApplicationRequestAdminServiceInterface;
@@ -145,6 +146,7 @@ final class ContractBindings {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerServiceAlias(AccountDeletionServiceInterface::class, AccountDeletionService::class);
+		$context->registerServiceAlias(ExampleSetLoaderInterface::class, ExampleSetLoader::class);
 		$context->registerServiceAlias(AdminAreaAuthorizerInterface::class, AdminAreaAuthorizer::class);
 		$context->registerServiceAlias(AdminSettingsServiceInterface::class, AdminSettingsService::class);
 		$context->registerServiceAlias(AdminSuiteRevocationServiceInterface::class, AdminSuiteRevocationService::class);

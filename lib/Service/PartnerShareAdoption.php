@@ -95,11 +95,11 @@ class PartnerShareAdoption {
 	 * @return string|null
 	 */
 	private function hostOfCloudId(string $cloudId): ?string {
-		$at = strrpos($cloudId, '@');
-		if ($at === false) {
+		$atSign = strrpos($cloudId, '@');
+		if ($atSign === false) {
 			return null;
 		}
 
-		return $this->partners->hostOf(url: substr($cloudId, $at + 1));
+		return $this->partners->hostOf(url: substr($cloudId, $atSign + 1));
 	}//end hostOfCloudId()
 }//end class

@@ -181,7 +181,7 @@ class MachineSecretEnvelopeService implements MachineSecretEnvelopeServiceInterf
 		foreach (explode(separator: ',', string: $header) as $candidate) {
 			$candidate = trim($candidate);
 			// Strong comparison (RFC 9110 13.1.1): a weak tag never matches.
-			if ($candidate === '*' || $candidate === $current) {
+			if ($candidate === '*' || hash_equals($current, $candidate) === true) {
 				return true;
 			}
 		}

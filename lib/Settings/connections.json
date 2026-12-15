@@ -28,6 +28,7 @@
             "description": "Reads Passwork vaults for the sync that copies them into Keepiq team folders until cutover. Integriq keeps no request or response body of these calls.",
             "order": 30,
             "unconfiguredMessage": "Not linked yet. Link a Passwork source to this connection in Integriq, then a sync owner can run the sync.",
+            "sourceTemplate": "passwork",
             "withholdBodies": true,
             "passHeaders": [
                 "X-Master-Key-Hash"
