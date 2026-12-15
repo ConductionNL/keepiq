@@ -2428,7 +2428,11 @@
         "You get the passphrase by phone, on a number you already know.": "Vous recevez la phrase secrète par téléphone, sur un numéro que vous connaissez déjà.",
         "Need help?": "Besoin d'aide ?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Cela ne fonctionne pas, ou vous ne vous y attendiez pas ? Contactez {name}. En cas de doute, ne l'affichez pas : le lien reste valable.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Cela ne fonctionne pas, ou vous ne vous y attendiez pas ? Contactez l'expéditeur. En cas de doute, ne l'affichez pas : le lien reste valable."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Cela ne fonctionne pas, ou vous ne vous y attendiez pas ? Contactez l'expéditeur. En cas de doute, ne l'affichez pas : le lien reste valable.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Masqué. Vous ne l'avez pas enregistré ? Demandez un nouveau lien à l'expéditeur.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Je l'ai enregistré dans un coffre-fort de mots de passe, pas dans un e-mail, un chat ou un document.",
+        "Hide now": "Masquer maintenant",
+        "Shown at {time}. It hides again in {clock}.": "Affiché à {time}. Masqué à nouveau dans {clock}."
     },
     "plurals": null
 }

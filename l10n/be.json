@@ -2473,7 +2473,11 @@
         "You get the passphrase by phone, on a number you already know.": "Парольную фразу вы атрымаеце па тэлефоне, з нумара, які вы ўжо ведаеце.",
         "Need help?": "Патрэбна дапамога?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не працуе ці вы гэтага не чакалі? Звярніцеся да {name}. Калі сумняваецеся, не паказвайце даныя: спасылка захаваецца.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не працуе ці вы гэтага не чакалі? Звярніцеся да адпраўніка. Калі сумняваецеся, не паказвайце даныя: спасылка захаваецца."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не працуе ці вы гэтага не чакалі? Звярніцеся да адпраўніка. Калі сумняваецеся, не паказвайце даныя: спасылка захаваецца.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Схавана. Не захавалі? Папрасіце адпраўніка даслаць новую спасылку.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Я захаваў гэта ў сховішчы пароляў, а не ў пошце, чаце ці дакуменце.",
+        "Hide now": "Схаваць зараз",
+        "Shown at {time}. It hides again in {clock}.": "Паказана ў {time}. Зноў схаваецца праз {clock}."
     },
     "plurals": null
 }

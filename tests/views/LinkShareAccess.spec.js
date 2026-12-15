@@ -296,6 +296,7 @@ describe('LinkShareAccess', () => {
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(false)
+		await wrapper.find('[data-testid="secret-reveal-confirm-box"]').setValue(true)
 		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
 		await flushPromises()
 
@@ -337,6 +338,7 @@ describe('LinkShareAccess', () => {
 		expect(wrapper.find('[data-testid="link-share-step-1"]').classes())
 			.toContain('keepiq-link-share-access__step--done')
 
+		await wrapper.find('[data-testid="secret-reveal-confirm-box"]').setValue(true)
 		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
 		await flushPromises()
 		expect(current().exists()).toBe(false)

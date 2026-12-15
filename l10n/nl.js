@@ -2299,7 +2299,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "De wachtwoordzin krijg je door de telefoon, op een nummer dat je al kent.",
         "Need help?": "Hulp nodig?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met {name}. Twijfel je, toon het dan niet: de link blijft staan.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met de afzender. Twijfel je, toon het dan niet: de link blijft staan."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Lukt het niet, of verwacht je dit niet? Neem contact op met de afzender. Twijfel je, toon het dan niet: de link blijft staan.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Verborgen. Niet opgeslagen? Vraag de afzender om een nieuwe link.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.",
+        "Hide now": "Verberg nu",
+        "Shown at {time}. It hides again in {clock}.": "Getoond om {time}. Over {clock} verbergen we het weer."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Saat tunnuslauseen puhelimessa numerosta, jonka jo tunnet.",
         "Need help?": "Tarvitsetko apua?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä: {name}. Jos epäröit, älä näytä sitä: linkki säilyy.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä lähettäjään. Jos epäröit, älä näytä sitä: linkki säilyy."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Eikö se toimi, tai etkö odottanut tätä? Ota yhteyttä lähettäjään. Jos epäröit, älä näytä sitä: linkki säilyy.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Piilotettu. Etkö tallentanut sitä? Pyydä lähettäjältä uusi linkki.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Olen tallentanut sen salasanaholviin, en sähköpostiin, chattiin tai asiakirjaan.",
+        "Hide now": "Piilota nyt",
+        "Shown at {time}. It hides again in {clock}.": "Näytetty klo {time}. Piilotetaan uudelleen ajassa {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

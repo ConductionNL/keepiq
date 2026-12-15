@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Lykilfrasann færðu í síma, í númeri sem þú þekkir nú þegar.",
         "Need help?": "Þarftu hjálp?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Virkar það ekki, eða áttirðu ekki von á þessu? Hafðu samband við {name}. Ef þú ert í vafa skaltu ekki birta það: slóðin helst.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virkar það ekki, eða áttirðu ekki von á þessu? Hafðu samband við sendandann. Ef þú ert í vafa skaltu ekki birta það: slóðin helst."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virkar það ekki, eða áttirðu ekki von á þessu? Hafðu samband við sendandann. Ef þú ert í vafa skaltu ekki birta það: slóðin helst.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Falið. Vistaðirðu það ekki? Biddu sendandann um nýjan tengil.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Ég hef vistað það í lykilorðageymslu, ekki í tölvupósti, spjalli eða skjali.",
+        "Hide now": "Fela núna",
+        "Shown at {time}. It hides again in {clock}.": "Sýnt kl. {time}. Falið aftur eftir {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

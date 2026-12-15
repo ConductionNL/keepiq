@@ -2428,7 +2428,11 @@
         "You get the passphrase by phone, on a number you already know.": "A jelmondatot telefonon kapja meg, egy olyan számról, amelyet már ismer.",
         "Need help?": "Segítségre van szüksége?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nem működik, vagy nem erre számított? Forduljon ehhez: {name}. Ha kétségei vannak, ne jelenítse meg: a hivatkozás megmarad.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nem működik, vagy nem erre számított? Forduljon a feladóhoz. Ha kétségei vannak, ne jelenítse meg: a hivatkozás megmarad."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nem működik, vagy nem erre számított? Forduljon a feladóhoz. Ha kétségei vannak, ne jelenítse meg: a hivatkozás megmarad.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Elrejtve. Nem mentetted el? Kérj új linket a feladótól.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Jelszótárolóba mentettem, nem e-mailbe, csevegésbe vagy dokumentumba.",
+        "Hide now": "Elrejtés most",
+        "Shown at {time}. It hides again in {clock}.": "Megjelenítve: {time}. {clock} múlva újra elrejtjük."
     },
     "plurals": null
 }

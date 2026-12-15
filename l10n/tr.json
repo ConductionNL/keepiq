@@ -2383,7 +2383,11 @@
         "You get the passphrase by phone, on a number you already know.": "Parola ifadesini telefonla, zaten bildiğiniz bir numaradan alırsınız.",
         "Need help?": "Yardıma mı ihtiyacınız var?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Çalışmıyor mu, yoksa bunu beklemiyor muydunuz? {name} ile iletişime geçin. Şüpheniz varsa göstermeyin: bağlantı geçerli kalır.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Çalışmıyor mu, yoksa bunu beklemiyor muydunuz? Gönderenle iletişime geçin. Şüpheniz varsa göstermeyin: bağlantı geçerli kalır."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Çalışmıyor mu, yoksa bunu beklemiyor muydunuz? Gönderenle iletişime geçin. Şüpheniz varsa göstermeyin: bağlantı geçerli kalır.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Gizlendi. Kaydetmediniz mi? Gönderenden yeni bir bağlantı isteyin.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Bunu bir parola kasasına kaydettim; e-postaya, sohbete veya bir belgeye değil.",
+        "Hide now": "Şimdi gizle",
+        "Shown at {time}. It hides again in {clock}.": "{time} saatinde gösterildi. {clock} sonra yeniden gizlenecek."
     },
     "plurals": null
 }

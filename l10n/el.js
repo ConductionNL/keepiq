@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Τη φράση πρόσβασης τη λαμβάνετε τηλεφωνικά, από αριθμό που ήδη γνωρίζετε.",
         "Need help?": "Χρειάζεστε βοήθεια;",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με {name}. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με τον αποστολέα. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Δεν λειτουργεί ή δεν το περιμένατε; Επικοινωνήστε με τον αποστολέα. Αν έχετε αμφιβολίες, μην το εμφανίσετε: ο σύνδεσμος παραμένει.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Κρυφό. Δεν το αποθηκεύσατε; Ζητήστε από τον αποστολέα νέο σύνδεσμο.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Το αποθήκευσα σε θησαυροφυλάκιο κωδικών, όχι σε email, συνομιλία ή έγγραφο.",
+        "Hide now": "Απόκρυψη τώρα",
+        "Shown at {time}. It hides again in {clock}.": "Εμφανίστηκε στις {time}. Κρύβεται ξανά σε {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

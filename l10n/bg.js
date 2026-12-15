@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Паролната фраза получавате по телефона, от номер, който вече познавате.",
         "Need help?": "Нуждаете се от помощ?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с {name}. Ако се съмнявате, не го показвайте: връзката остава.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с подателя. Ако се съмнявате, не го показвайте: връзката остава."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Не работи или не сте очаквали това? Свържете се с подателя. Ако се съмнявате, не го показвайте: връзката остава.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Скрито. Не сте го запазили? Поискайте от подателя нова връзка.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Запазих го в хранилище за пароли, не в имейл, чат или документ.",
+        "Hide now": "Скрий сега",
+        "Shown at {time}. It hides again in {clock}.": "Показано в {time}. Скрива се отново след {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

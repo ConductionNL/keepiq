@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Fraza de acces o primiți telefonic, de la un număr pe care îl cunoașteți deja.",
         "Need help?": "Aveți nevoie de ajutor?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nu funcționează sau nu vă așteptați la asta? Contactați {name}. Dacă aveți îndoieli, nu îl afișați: linkul rămâne valabil.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nu funcționează sau nu vă așteptați la asta? Contactați expeditorul. Dacă aveți îndoieli, nu îl afișați: linkul rămâne valabil."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nu funcționează sau nu vă așteptați la asta? Contactați expeditorul. Dacă aveți îndoieli, nu îl afișați: linkul rămâne valabil.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Ascuns. Nu l-ai salvat? Cere expeditorului un link nou.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "L-am salvat într-un seif de parole, nu în e-mail, chat sau într-un document.",
+        "Hide now": "Ascunde acum",
+        "Shown at {time}. It hides again in {clock}.": "Afișat la {time}. Se ascunde din nou în {clock}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

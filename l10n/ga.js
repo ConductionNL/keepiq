@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Faigheann tú an frása faire ar an teileafón, ar uimhir atá ar eolas agat cheana.",
         "Need help?": "Cabhair uait?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nach n-oibríonn sé, nó nach raibh tú ag súil leis seo? Déan teagmháil le {name}. Má tá amhras ort, ná taispeáin é: fanann an nasc.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nach n-oibríonn sé, nó nach raibh tú ag súil leis seo? Déan teagmháil leis an seoltóir. Má tá amhras ort, ná taispeáin é: fanann an nasc."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nach n-oibríonn sé, nó nach raibh tú ag súil leis seo? Déan teagmháil leis an seoltóir. Má tá amhras ort, ná taispeáin é: fanann an nasc.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "I bhfolach. Nár shábháil tú é? Iarr nasc nua ar an seoltóir.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Shábháil mé é i stór pasfhocal, ní i ríomhphost, comhrá ná doiciméad.",
+        "Hide now": "Folaigh anois",
+        "Shown at {time}. It hides again in {clock}.": "Taispeánadh ag {time}. Beidh sé i bhfolach arís i gceann {clock}."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

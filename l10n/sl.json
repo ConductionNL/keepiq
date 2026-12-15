@@ -2518,7 +2518,11 @@
         "You get the passphrase by phone, on a number you already know.": "Geslo-frazo dobite po telefonu, s številke, ki jo že poznate.",
         "Need help?": "Potrebujete pomoč?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ne deluje ali tega niste pričakovali? Obrnite se na: {name}. Če dvomite, ga ne prikažite: povezava ostane.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ne deluje ali tega niste pričakovali? Obrnite se na pošiljatelja. Če dvomite, ga ne prikažite: povezava ostane."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ne deluje ali tega niste pričakovali? Obrnite se na pošiljatelja. Če dvomite, ga ne prikažite: povezava ostane.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Skrito. Niste shranili? Pošiljatelja prosite za novo povezavo.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Shranil sem ga v trezor gesel, ne v e-pošto, klepet ali dokument.",
+        "Hide now": "Skrij zdaj",
+        "Shown at {time}. It hides again in {clock}.": "Prikazano ob {time}. Znova bo skrito čez {clock}."
     },
     "plurals": null
 }

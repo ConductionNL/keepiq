@@ -2428,7 +2428,11 @@
         "You get the passphrase by phone, on a number you already know.": "Rebeu la frase de pas per telèfon, en un número que ja coneixeu.",
         "Need help?": "Necessiteu ajuda?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "No funciona o no ho esperàveu? Contacteu amb {name}. Si dubteu, no el mostreu: l'enllaç es manté.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "No funciona o no ho esperàveu? Contacteu amb el remitent. Si dubteu, no el mostreu: l'enllaç es manté."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "No funciona o no ho esperàveu? Contacteu amb el remitent. Si dubteu, no el mostreu: l'enllaç es manté.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Amagat. No l'has desat? Demana a qui l'ha enviat un enllaç nou.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "L'he desat en un gestor de contrasenyes, no al correu, a un xat o a un document.",
+        "Hide now": "Amaga ara",
+        "Shown at {time}. It hides again in {clock}.": "Mostrat a les {time}. Es tornarà a amagar d'aquí a {clock}."
     },
     "plurals": null
 }

@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Passordfrasen får du på telefon, på et nummer du allerede kjenner.",
         "Need help?": "Trenger du hjelp?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller ventet du ikke dette? Kontakt {name}. Er du i tvil, ikke vis det: lenken blir stående.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller ventet du ikke dette? Kontakt avsenderen. Er du i tvil, ikke vis det: lenken blir stående."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Virker det ikke, eller ventet du ikke dette? Kontakt avsenderen. Er du i tvil, ikke vis det: lenken blir stående.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Skjult. Har du ikke lagret det? Be avsenderen om en ny lenke.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Jeg har lagret det i et passordhvelv, ikke i e-post, chat eller et dokument.",
+        "Hide now": "Skjul nå",
+        "Shown at {time}. It hides again in {clock}.": "Vist kl. {time}. Skjules igjen om {clock}."
     },
     "nplurals=2; plural=(n != 1);"
 )

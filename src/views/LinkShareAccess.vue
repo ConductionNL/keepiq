@@ -242,65 +242,12 @@
 					)
 				}}
 			</NcNoteCard>
-			<ul class="keepiq-link-share-access__fields">
-				<li
-					v-for="field in snapshotFields"
-					:key="field.id"
-					class="keepiq-link-share-access__field"
-					:data-testid="`link-share-field-${field.id}`">
-					<div class="keepiq-link-share-access__field-text">
-						<span class="keepiq-link-share-access__field-label">{{
-							field.label
-						}}</span>
-						<span
-							class="keepiq-link-share-access__field-value"
-							:class="{
-								'keepiq-link-share-access__field-value--mono':
-									field.secret,
-							}"
-							:data-testid="field.testid">
-							{{
-								field.secret && !revealed[field.id]
-									? '••••••••••'
-									: field.value
-							}}
-						</span>
-					</div>
-					<div class="keepiq-link-share-access__field-actions">
-						<NcButton
-							v-if="field.secret"
-							variant="tertiary"
-							:aria-label="
-								revealed[field.id]
-									? t('keepiq', 'Hide')
-									: t('keepiq', 'Show')
-							"
-							:title="
-								revealed[field.id]
-									? t('keepiq', 'Hide')
-									: t('keepiq', 'Show')
-							"
-							:data-testid="`link-share-toggle-${field.id}`"
-							@click="toggleReveal(field.id)">
-							<template #icon>
-								<EyeOff v-if="revealed[field.id]" :size="20" />
-								<Eye v-else :size="20" />
-							</template>
-						</NcButton>
-						<CopyButton
-							:value="field.value"
-							:label="t('keepiq', 'Copy')" />
-					</div>
-				</li>
-			</ul>
-			<NcButton
-				variant="primary"
-				wide
-				class="keepiq-link-share-access__saved"
-				data-testid="link-share-saved"
-				@click="onSaved">
-				{{ t('keepiq', 'I have saved it') }}
-			</NcButton>
+			<!-- The fields, the countdown, "Hide now" and the confirmation:
+			     one component shared with the portal handover (task 2.2). -->
+			<SecretReveal
+				:fields="snapshotFields"
+				:shownAt="shownAt"
+				@saved="onSaved" />
 		</div>
 
 		<!-- The board's trust cards (CnKqLinkOpen), next to the passphrase:
@@ -340,10 +287,8 @@
 
 <script>
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import Eye from 'vue-material-design-icons/Eye.vue'
-import EyeOff from 'vue-material-design-icons/EyeOff.vue'
-import CopyButton from '../components/CopyButton.vue'
 import LinkUnavailableIcon from '../components/LinkUnavailableIcon.vue'
+import SecretReveal from '../components/SecretReveal.vue'
 import { parsePayload } from '../cardIdentity/cardIdentity.js'
 import { useLinkShareStore } from '../store/modules/linkShare.js'
 import { objectToMembers } from '../utils/additionalFields.js'
@@ -386,12 +331,10 @@ export default {
 	name: 'LinkShareAccess',
 
 	components: {
-		CopyButton,
-		Eye,
-		EyeOff,
 		LinkUnavailableIcon,
 		NcButton,
 		NcNoteCard,
+		SecretReveal,
 	},
 
 	data() {
@@ -406,8 +349,6 @@ export default {
 			busy: false,
 			loadError: '',
 			unlockError: '',
-			/** @type {Object<string, boolean>} Per-field reveal state. */
-			revealed: {},
 			/** @type {Date|null} When the secret was decrypted and shown. */
 			shownAt: null,
 			/** @type {{shownAt: Date, confirmedAt: Date}|null} The done state. */
@@ -649,18 +590,6 @@ export default {
 			return labels[member] ?? member
 		},
 
-		/**
-		 * Toggle the reveal state of one masked field.
-		 *
-		 * @param {string} id The field row id.
-		 * @return {void}
-		 * @spec exclude Local view state flip — no requirement describes
-		 *   per-field masking; the decrypt/confirm protocol is specified on
-		 *   onUnlock().
-		 */
-		toggleReveal(id) {
-			this.revealed = { ...this.revealed, [id]: !this.revealed[id] }
-		},
 
 		/**
 		 * Who sent what (REQ-KSR-002), loaded beside the share; a failure
@@ -784,7 +713,6 @@ export default {
 			this.snapshot = null
 			this.share = null
 			this.password = ''
-			this.revealed = {}
 		},
 
 		/**
@@ -1035,52 +963,6 @@ export default {
 
 .keepiq-link-share-access__usage-note {
 	margin: 0 0 16px 0;
-}
-
-.keepiq-link-share-access__fields {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.keepiq-link-share-access__field {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 8px 0;
-	border-bottom: 1px solid var(--color-border, #ededed);
-}
-
-.keepiq-link-share-access__field:last-child {
-	border-bottom: none;
-}
-
-.keepiq-link-share-access__field-text {
-	min-width: 0;
-}
-
-.keepiq-link-share-access__field-label {
-	display: block;
-	font-size: 12px;
-	color: var(--color-text-maxcontrast, #666);
-}
-
-.keepiq-link-share-access__field-value {
-	display: block;
-	overflow-wrap: anywhere;
-	color: var(--color-main-text, #222);
-}
-
-.keepiq-link-share-access__field-value--mono {
-	font-family: var(--font-face-mono, monospace);
-	font-size: 13px;
-}
-
-.keepiq-link-share-access__field-actions {
-	display: flex;
-	flex-shrink: 0;
-	align-items: center;
 }
 
 /* Phone layout (boards CnKqLinkOpenPhone, CnKqLinkRevealPhone; the boards

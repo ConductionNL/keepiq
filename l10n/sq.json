@@ -2428,7 +2428,11 @@
         "You get the passphrase by phone, on a number you already know.": "Frazën e kalimit e merrni me telefon, nga një numër që e njihni tashmë.",
         "Need help?": "Keni nevojë për ndihmë?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nuk funksionon apo nuk e prisnit? Kontaktoni {name}. Nëse keni dyshime, mos e shfaqni: lidhja mbetet.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nuk funksionon apo nuk e prisnit? Kontaktoni dërguesin. Nëse keni dyshime, mos e shfaqni: lidhja mbetet."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nuk funksionon apo nuk e prisnit? Kontaktoni dërguesin. Nëse keni dyshime, mos e shfaqni: lidhja mbetet.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "E fshehur. Nuk e ruajte? Kërkoji dërguesit një lidhje të re.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "E kam ruajtur në një kasafortë fjalëkalimesh, jo në email, chat ose dokument.",
+        "Hide now": "Fshihe tani",
+        "Shown at {time}. It hides again in {clock}.": "Shfaqur në {time}. Fshihet sërish pas {clock}."
     },
     "plurals": null
 }

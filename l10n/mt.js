@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Il-frażi tal-password tirċeviha bit-telefon, minn numru li diġà taf.",
         "Need help?": "Għandek bżonn għajnuna?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil {name}. Jekk għandek dubju, turihx: il-link jibqa'.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil min bagħtu. Jekk għandek dubju, turihx: il-link jibqa'."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Ma jaħdimx, jew ma kontx qed tistenna dan? Ikkuntattja lil min bagħtu. Jekk għandek dubju, turihx: il-link jibqa'.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Moħbi. Ma ssejvjajtux? Itlob lill-mittent link ġdid.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Issejvjajtu f'kaxxa forti tal-passwords, mhux f'email, chat jew dokument.",
+        "Hide now": "Aħbi issa",
+        "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

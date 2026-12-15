@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Hasło frazowe otrzymasz telefonicznie, z numeru, który już znasz.",
         "Need help?": "Potrzebujesz pomocy?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Nie działa lub się tego nie spodziewałeś? Skontaktuj się z: {name}. W razie wątpliwości nie pokazuj tego: link pozostaje aktywny.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nie działa lub się tego nie spodziewałeś? Skontaktuj się z nadawcą. W razie wątpliwości nie pokazuj tego: link pozostaje aktywny."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Nie działa lub się tego nie spodziewałeś? Skontaktuj się z nadawcą. W razie wątpliwości nie pokazuj tego: link pozostaje aktywny.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Ukryte. Nie zapisano? Poproś nadawcę o nowy link.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Zapisałem to w menedżerze haseł, a nie w poczcie, czacie ani dokumencie.",
+        "Hide now": "Ukryj teraz",
+        "Shown at {time}. It hides again in {clock}.": "Pokazano o {time}. Zostanie ponownie ukryte za {clock}."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

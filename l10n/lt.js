@@ -2294,7 +2294,11 @@ OC.L10N.register(
         "You get the passphrase by phone, on a number you already know.": "Slaptafrazę gaunate telefonu, numeriu, kurį jau žinote.",
         "Need help?": "Reikia pagalbos?",
         "Does it not work, or did you not expect this? Contact {name}. In doubt, do not reveal it: the link stays.": "Neveikia arba to nesitikėjote? Susisiekite su {name}. Jei abejojate, neparodykite: nuoroda išlieka.",
-        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Neveikia arba to nesitikėjote? Susisiekite su siuntėju. Jei abejojate, neparodykite: nuoroda išlieka."
+        "Does it not work, or did you not expect this? Contact the sender. In doubt, do not reveal it: the link stays.": "Neveikia arba to nesitikėjote? Susisiekite su siuntėju. Jei abejojate, neparodykite: nuoroda išlieka.",
+        "Hidden. Did you not save it? Ask the sender for a new link.": "Paslėpta. Neišsaugojote? Paprašykite siuntėjo naujos nuorodos.",
+        "I have saved it in a password vault, not in mail, chat or a document.": "Išsaugojau jį slaptažodžių saugykloje, o ne el. laiške, pokalbyje ar dokumente.",
+        "Hide now": "Slėpti dabar",
+        "Shown at {time}. It hides again in {clock}.": "Parodyta {time}. Vėl bus paslėpta po {clock}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
