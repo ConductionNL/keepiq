@@ -8,7 +8,7 @@
   @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="detail !== null"
 		:name="detail ? detail.item.label : ''"
 		data-testid="handovers-detail-dialog"
@@ -30,19 +30,19 @@
 				{{ t('keepiq', 'The client reads the same lines in the portal.') }}
 			</p>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog } from '@nextcloud/vue'
 import { statusLabel, when } from '../handover/format.js'
 
 export default {
 	name: 'HandoverLogDialog',
 
 	components: {
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

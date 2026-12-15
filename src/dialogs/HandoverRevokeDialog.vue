@@ -9,7 +9,7 @@
   @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-revoke-before-the-reveal-and-only-then-req-pho-007
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="row !== null"
 		:name="t('keepiq', 'Revoke handover item')"
 		data-testid="handovers-revoke-dialog"
@@ -50,19 +50,20 @@
 				{{ t('keepiq', 'Revoke') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 export default {
 	name: 'HandoverRevokeDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 
