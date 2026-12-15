@@ -174,6 +174,28 @@
 					</p>
 					<p>{{ preview.passphrase }}</p>
 				</section>
+
+				<section
+					class="share-link-dialog__preview"
+					data-test="page-preview"
+					:aria-label="t('keepiq', 'Access for you')">
+					<p class="share-link-dialog__preview-eyebrow">
+						{{ t('keepiq', 'Access for you') }}
+					</p>
+					<p v-if="page.label" class="share-link-dialog__preview-subject">
+						{{ page.label }}
+					</p>
+					<p v-if="page.sender">{{ page.sender }}</p>
+					<p v-if="page.forLine">{{ page.forLine }}</p>
+					<blockquote v-if="page.note">{{ page.note }}</blockquote>
+					<p v-if="page.expires">{{ page.expires }}</p>
+					<p class="share-link-dialog__hint">
+						{{ t('keepiq', 'Access password') }}
+					</p>
+					<p class="share-link-dialog__preview-button">
+						{{ t('keepiq', 'Reveal secret') }}
+					</p>
+				</section>
 			</template>
 		</div>
 
@@ -329,6 +351,65 @@ export function mailPreview({
 			),
 			staff,
 		),
+	}
+}
+
+/**
+ * The link page the recipient opens, as LinkShareAccess shows it before the
+ * passphrase: the item, the sender, for whom, the note and the end. Never a
+ * value or the passphrase.
+ *
+ * @param {object} input What the preview shows.
+ * @param {string} input.staff The sender's display name.
+ * @param {string} [input.recipientName] The recipient's name.
+ * @param {string} [input.secretName] The item's label.
+ * @param {string} [input.environment] The environment.
+ * @param {string} [input.note] The personal note.
+ * @param {string} [input.expiry] '24h', '7d' or '30d'.
+ * @param {Date} [input.now] The clock (tests only).
+ * @return {{label: string, sender: string, forLine: string, note: string, expires: string}}
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ */
+export function pagePreview({
+	staff,
+	recipientName = '',
+	secretName = '',
+	environment = '',
+	note = '',
+	expiry = '7d',
+	now = new Date(),
+}) {
+	const name = String(recipientName ?? '').trim()
+	const env = String(environment ?? '').trim()
+	let forLine = ''
+	if (name && env) {
+		forLine = t('keepiq', 'For {name}, environment {environment}', {
+			name,
+			environment: env,
+		})
+	} else if (name) {
+		forLine = t('keepiq', 'For {name}', { name })
+	} else if (env) {
+		forLine = t('keepiq', 'Environment {environment}', { environment: env })
+	}
+	const hours = EXPIRY_HOURS[expiry]
+	const expires =
+		hours === undefined
+			? ''
+			: t('keepiq', 'The link works until {date}', {
+					date: new Date(
+						now.getTime() + hours * 3600 * 1000,
+					).toLocaleString(undefined, {
+						dateStyle: 'long',
+						timeStyle: 'short',
+					}),
+				})
+	return {
+		label: String(secretName ?? '').trim(),
+		sender: staff ? t('keepiq', 'From {name}', { name: staff }) : '',
+		forLine,
+		note: String(note ?? '').trim(),
+		expires,
 	}
 }
 
@@ -493,6 +574,24 @@ export default {
 				recipientName: this.recipientName,
 				secretName: this.secretName,
 				environment: this.environment,
+				expiry: this.expiry,
+			})
+		},
+
+		/**
+		 * The link page as the recipient will see it.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 */
+		page() {
+			const user = getCurrentUser()
+			return pagePreview({
+				staff: user?.displayName || user?.uid || '',
+				recipientName: this.recipientName,
+				secretName: this.secretName,
+				environment: this.environment,
+				note: this.note,
 				expiry: this.expiry,
 			})
 		},
@@ -712,6 +811,12 @@ export default {
 
 .share-link-dialog__preview-subject {
 	font-weight: bold;
+}
+
+.share-link-dialog__preview-eyebrow {
+	color: var(--color-text-maxcontrast);
+	text-transform: uppercase;
+	font-size: 0.85em;
 }
 
 .share-link-dialog__preview dl {

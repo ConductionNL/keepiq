@@ -15,6 +15,7 @@ import ShareLinkDialog, {
 	linkSnapshot,
 	mailPreview,
 	mayShareLink,
+	pagePreview,
 	snapshotFields,
 } from '../../src/dialogs/ShareLinkDialog.vue'
 import { handoverApi } from '../../src/handover/api.js'
@@ -262,5 +263,62 @@ describe('ShareLinkDialog fields that go along', () => {
 		expect(wrapper.vm.canSend).toBe(true)
 		wrapper.vm.chosenFields = []
 		expect(wrapper.vm.canSend).toBe(false)
+	})
+})
+
+describe('ShareLinkDialog pagePreview', () => {
+	const now = new Date('2026-12-15T09:12:00')
+
+	it('reads as the link page: item, sender, for whom, note and end', () => {
+		const tr = vi.spyOn(globalThis, 't')
+		const page = pagePreview({
+			staff: 'Noor de Vries',
+			recipientName: 'Fatima',
+			secretName: 'API-sleutel OpenRegister',
+			environment: 'zuiddrecht.conduction.cloud',
+			note: 'Bel me als het niet lukt.',
+			expiry: '7d',
+			now,
+		})
+		expect(page.label).toBe('API-sleutel OpenRegister')
+		expect(page.note).toBe('Bel me als het niet lukt.')
+		expect(tr).toHaveBeenCalledWith('keepiq', 'From {name}', {
+			name: 'Noor de Vries',
+		})
+		expect(tr).toHaveBeenCalledWith(
+			'keepiq',
+			'For {name}, environment {environment}',
+			{ name: 'Fatima', environment: 'zuiddrecht.conduction.cloud' },
+		)
+		expect(tr).toHaveBeenCalledWith('keepiq', 'The link works until {date}', {
+			date: new Date('2026-12-22T09:12:00').toLocaleString(undefined, {
+				dateStyle: 'long',
+				timeStyle: 'short',
+			}),
+		})
+		tr.mockRestore()
+	})
+
+	it('says only what is filled in', () => {
+		expect(
+			pagePreview({ staff: 'Noor', environment: 'acc', expiry: 'x', now }),
+		).toEqual({
+			label: '',
+			sender: 'From {name}',
+			forLine: 'Environment {environment}',
+			note: '',
+			expires: '',
+		})
+		const page = pagePreview({ staff: '', recipientName: 'Fatima', now })
+		expect(page.sender).toBe('')
+		expect(page.forLine).toBe('For {name}')
+	})
+
+	it('never holds the passphrase', async () => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		const wrapper = await mountDialog()
+		wrapper.vm.recipientName = 'Fatima'
+		expect(JSON.stringify(wrapper.vm.page)).not.toContain(wrapper.vm.passphrase)
 	})
 })
