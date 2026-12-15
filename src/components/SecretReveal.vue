@@ -143,6 +143,10 @@ export default {
 
 	emits: ['saved', 'hidden'],
 
+	/**
+	 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.2
+	 * @return {{t: (app: string, text: string) => string}} The translate helper for the template.
+	 */
 	setup() {
 		return { t }
 	},
