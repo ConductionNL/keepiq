@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Shábháil mé é i stór pasfhocal, ní i ríomhphost, comhrá ná doiciméad.",
         "Hide now": "Folaigh anois",
         "Shown at {time}. It hides again in {clock}.": "Taispeánadh ag {time}. Beidh sé i bhfolach arís i gceann {clock}.",
-        "What the link shows": "Cad a thaispeánann an nasc"
+        "What the link shows": "Cad a thaispeánann an nasc",
+        "Next time through the portal?": "An chéad uair eile tríd an tairseach?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Le cuntas ar an tairseach, feiceann %s na sonraí rochtana go léir in aon áit amháin. Gan ríomhphost, gan frása faire.",
+        "Invite %s to the portal": "Tabhair cuireadh do %s chuig an tairseach",
+        "Prefer the portal": "B'fhearr tríd an tairseach"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

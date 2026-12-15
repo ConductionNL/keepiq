@@ -2462,7 +2462,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Olen tallentanut sen salasanaholviin, en sähköpostiin, chattiin tai asiakirjaan.",
         "Hide now": "Piilota nyt",
         "Shown at {time}. It hides again in {clock}.": "Näytetty klo {time}. Piilotetaan uudelleen ajassa {clock}.",
-        "What the link shows": "Mitä linkki näyttää"
+        "What the link shows": "Mitä linkki näyttää",
+        "Next time through the portal?": "Ensi kerralla portaalin kautta?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portaalitilillä %s näkee kaikki käyttötiedot yhdessä paikassa. Ei sähköpostia, ei salalausetta.",
+        "Invite %s to the portal": "Kutsu %s portaaliin",
+        "Prefer the portal": "Mieluummin portaalin kautta"
     },
     "plurals": {}
 }

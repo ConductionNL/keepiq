@@ -2507,7 +2507,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Я сохранил это в хранилище паролей, а не в почте, чате или документе.",
         "Hide now": "Скрыть сейчас",
         "Shown at {time}. It hides again in {clock}.": "Показано в {time}. Снова скроется через {clock}.",
-        "What the link shows": "Что показывает ссылка"
+        "What the link shows": "Что показывает ссылка",
+        "Next time through the portal?": "В следующий раз через портал?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "С учётной записью на портале %s видит все данные доступа в одном месте. Без письма, без парольной фразы.",
+        "Invite %s to the portal": "Пригласить %s на портал",
+        "Prefer the portal": "Лучше через портал"
     },
     "plurals": {}
 }

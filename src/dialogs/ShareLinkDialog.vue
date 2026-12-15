@@ -67,6 +67,23 @@
 				</dl>
 			</section>
 
+			<!-- Board CnKqShareSent 'Volgende keer via het portaal?': only where
+			     a client app keeps the clients, so a portal handover exists. -->
+			<section
+				v-if="sent && portalAvailable"
+				class="share-link-dialog__shows"
+				data-test="portal-invite"
+				:aria-label="t('keepiq', 'Next time through the portal?')">
+				<h3>{{ t('keepiq', 'Next time through the portal?') }}</h3>
+				<p>{{ portalInviteText }}</p>
+				<NcButton
+					variant="tertiary"
+					data-test="portal-invite-link"
+					:href="portalInviteUrl">
+					{{ portalInviteLabel }}
+				</NcButton>
+			</section>
+
 			<template v-if="!sent">
 				<fieldset class="share-link-dialog__section">
 					<legend>{{ t('keepiq', 'Recipient') }}</legend>
@@ -266,6 +283,13 @@
 				{{ t('keepiq', 'Cancel') }}
 			</NcButton>
 			<NcButton
+				v-if="!sent && portalAvailable"
+				variant="secondary"
+				data-test="prefer-portal"
+				:href="portalHandoverUrl">
+				{{ t('keepiq', 'Prefer the portal') }}
+			</NcButton>
+			<NcButton
 				v-if="!sent"
 				variant="primary"
 				:disabled="!canSend"
@@ -282,6 +306,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -626,6 +651,70 @@ export default {
 				.filter((field) => this.chosenFields.includes(field.id))
 				.map((field) => field.label)
 			return { fields: labels.join(', '), note: this.note.trim() }
+		},
+
+		/**
+		 * Whether the portal is offered: a client app keeps the clients and the
+		 * user may hand over to them (board CnKqShareCreate, CnKqShareSent).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalAvailable() {
+			return this.organisations.length > 0
+		},
+
+		/**
+		 * The portal handover form for this item (and the chosen client), the
+		 * board's "Liever via het portaal".
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalHandoverUrl() {
+			const query = new URLSearchParams({ secretId: String(this.secretId) })
+			if (this.clientId) {
+				query.set('clientId', String(this.clientId))
+			}
+			return generateUrl('/apps/keepiq/handovers/new') + '?' + query.toString()
+		},
+
+		/**
+		 * The client app where the sender invites the recipient to the portal.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalInviteUrl() {
+			return generateUrl('/apps/pipelinq/')
+		},
+
+		/**
+		 * "With a portal account Fatima sees ...", or without a name the recipient.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalInviteText() {
+			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			return fill(
+				t(
+					'keepiq',
+					'With a portal account, %s sees all access details in one place. No mail, no passphrase.',
+				),
+				first,
+			)
+		},
+
+		/**
+		 * "Invite Fatima to the portal", or without a name the recipient.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalInviteLabel() {
+			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			return fill(t('keepiq', 'Invite %s to the portal'), first)
 		},
 
 		/**

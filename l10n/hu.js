@@ -2328,7 +2328,11 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Jelszótárolóba mentettem, nem e-mailbe, csevegésbe vagy dokumentumba.",
         "Hide now": "Elrejtés most",
         "Shown at {time}. It hides again in {clock}.": "Megjelenítve: {time}. {clock} múlva újra elrejtjük.",
-        "What the link shows": "Mit mutat a hivatkozás"
+        "What the link shows": "Mit mutat a hivatkozás",
+        "Next time through the portal?": "Legközelebb a portálon keresztül?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portálfiókkal %s minden hozzáférési adatot egy helyen lát. Nincs e-mail, nincs jelmondat.",
+        "Invite %s to the portal": "%s meghívása a portálra",
+        "Prefer the portal": "Inkább a portálon keresztül"
     },
     "nplurals=2; plural=(n != 1);"
 )

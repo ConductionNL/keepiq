@@ -73,3 +73,21 @@ A link share that is sent and not opened after the configured delay (48 hours wh
 - **GIVEN** a share sent 49 hours ago and never opened, with no reminder delay configured
 - **WHEN** the reminder job runs
 - **THEN** the recipient gets one reminder and a second run sends none
+
+### Requirement: The portal is offered where a client app keeps the clients (REQ-KSS-007)
+When a client app keeps the clients and the user may hand over to them, the dialog MUST offer "Liever via het portaal", which opens the portal handover form for the same item and the chosen client. After sending, the dialog MUST suggest the portal for next time, naming the recipient, with a link to the client app to invite them. Without such an app neither MUST appear.
+
+#### Scenario: Preferring the portal
+- **GIVEN** pipelinq keeps the clients and the staff member chose Gemeente Zuiddrecht in the dialog
+- **WHEN** they choose "Liever via het portaal"
+- **THEN** the portal handover form opens with this item and Gemeente Zuiddrecht filled in
+
+#### Scenario: The portal suggested after sending
+- **GIVEN** pipelinq keeps the clients and a link was just sent to Fatima el Idrissi
+- **WHEN** the sent dialog shows
+- **THEN** it says that with a portal account Fatima sees all access details in one place, without mail or passphrase, and offers "Nodig Fatima uit voor het portaal" in the client app
+
+#### Scenario: No client app
+- **GIVEN** no app keeps the clients
+- **WHEN** a staff member shares a link
+- **THEN** the dialog shows neither "Liever via het portaal" nor the suggestion

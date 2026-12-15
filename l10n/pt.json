@@ -2462,7 +2462,11 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Guardei-o num cofre de palavras-passe, não em e-mail, chat ou num documento.",
         "Hide now": "Ocultar agora",
         "Shown at {time}. It hides again in {clock}.": "Mostrado às {time}. Volta a ficar oculto dentro de {clock}.",
-        "What the link shows": "O que a ligação mostra"
+        "What the link shows": "O que a ligação mostra",
+        "Next time through the portal?": "Da próxima vez através do portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Com uma conta no portal, %s vê todos os dados de acesso num só lugar. Sem e-mail, sem frase-passe.",
+        "Invite %s to the portal": "Convidar %s para o portal",
+        "Prefer the portal": "Prefiro o portal"
     },
     "plurals": {}
 }
