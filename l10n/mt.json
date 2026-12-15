@@ -2551,7 +2551,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Moħbi. Ma ssejvjajtux? Itlob lill-mittent link ġdid.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Issejvjajtu f'kaxxa forti tal-passwords, mhux f'email, chat jew dokument.",
         "Hide now": "Aħbi issa",
-        "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}.",
+        "What the link shows": "X'juri l-link"
     },
     "plurals": {}
 }

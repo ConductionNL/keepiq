@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Masqué. Vous ne l'avez pas enregistré ? Demandez un nouveau lien à l'expéditeur.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Je l'ai enregistré dans un coffre-fort de mots de passe, pas dans un e-mail, un chat ou un document.",
         "Hide now": "Masquer maintenant",
-        "Shown at {time}. It hides again in {clock}.": "Affiché à {time}. Masqué à nouveau dans {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Affiché à {time}. Masqué à nouveau dans {clock}.",
+        "What the link shows": "Ce que le lien affiche"
     },
     "nplurals=2; plural=(n > 1);"
 )

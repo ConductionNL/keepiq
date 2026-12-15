@@ -9,6 +9,12 @@ The secret page MUST offer "Deel via link met een klant", opening a dialog from 
 - **THEN** the dialog fills her name and e-mail, the expiry shows the configured default and the view count shows one
 - **AND** the preview shows the mail and page with Fatima's name and no field value
 
+#### Scenario: The sent dialog shows what the link carries
+- **GIVEN** a staff member shares the fields "Login" and "API key" with a note
+- **WHEN** the link is sent
+- **THEN** the sent dialog shows "Wat de link toont" with the two field names and the note
+- **AND** the field names come from the plaintext in the sender's browser and are not stored in clear on the server
+
 ### Requirement: The recipient comes from pipelinq when it is installed (REQ-KSS-006)
 When pipelinq is installed the dialog MUST offer its contacts (name, e-mail, phone), and when stackiq is installed its environments. Without them it MUST take the recipient's name and e-mail as text and leave the environment out.
 

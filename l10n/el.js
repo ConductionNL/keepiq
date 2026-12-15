@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Κρυφό. Δεν το αποθηκεύσατε; Ζητήστε από τον αποστολέα νέο σύνδεσμο.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Το αποθήκευσα σε θησαυροφυλάκιο κωδικών, όχι σε email, συνομιλία ή έγγραφο.",
         "Hide now": "Απόκρυψη τώρα",
-        "Shown at {time}. It hides again in {clock}.": "Εμφανίστηκε στις {time}. Κρύβεται ξανά σε {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Εμφανίστηκε στις {time}. Κρύβεται ξανά σε {clock}.",
+        "What the link shows": "Τι δείχνει ο σύνδεσμος"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Skryté. Neuložili ste to? Požiadajte odosielateľa o nový odkaz.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Uložil som to do trezoru hesiel, nie do e-mailu, chatu ani dokumentu.",
         "Hide now": "Skryť teraz",
-        "Shown at {time}. It hides again in {clock}.": "Zobrazené o {time}. Znova sa skryje o {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Zobrazené o {time}. Znova sa skryje o {clock}.",
+        "What the link shows": "Čo odkaz zobrazuje"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

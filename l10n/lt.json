@@ -2506,7 +2506,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Paslėpta. Neišsaugojote? Paprašykite siuntėjo naujos nuorodos.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Išsaugojau jį slaptažodžių saugykloje, o ne el. laiške, pokalbyje ar dokumente.",
         "Hide now": "Slėpti dabar",
-        "Shown at {time}. It hides again in {clock}.": "Parodyta {time}. Vėl bus paslėpta po {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Parodyta {time}. Vėl bus paslėpta po {clock}.",
+        "What the link shows": "Ką rodo nuoroda"
     },
     "plurals": {}
 }

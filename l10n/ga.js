@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "I bhfolach. Nár shábháil tú é? Iarr nasc nua ar an seoltóir.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Shábháil mé é i stór pasfhocal, ní i ríomhphost, comhrá ná doiciméad.",
         "Hide now": "Folaigh anois",
-        "Shown at {time}. It hides again in {clock}.": "Taispeánadh ag {time}. Beidh sé i bhfolach arís i gceann {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Taispeánadh ag {time}. Beidh sé i bhfolach arís i gceann {clock}.",
+        "What the link shows": "Cad a thaispeánann an nasc"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

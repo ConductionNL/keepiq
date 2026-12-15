@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Skrito. Niste shranili? Pošiljatelja prosite za novo povezavo.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Shranil sem ga v trezor gesel, ne v e-pošto, klepet ali dokument.",
         "Hide now": "Skrij zdaj",
-        "Shown at {time}. It hides again in {clock}.": "Prikazano ob {time}. Znova bo skrito čez {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Prikazano ob {time}. Znova bo skrito čez {clock}.",
+        "What the link shows": "Kaj prikaže povezava"
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

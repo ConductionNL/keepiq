@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Skjult. Har du ikke gemt det? Bed afsenderen om et nyt link.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Jeg har gemt det i en adgangskodeboks, ikke i mail, chat eller et dokument.",
         "Hide now": "Skjul nu",
-        "Shown at {time}. It hides again in {clock}.": "Vist kl. {time}. Skjules igen om {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Vist kl. {time}. Skjules igen om {clock}.",
+        "What the link shows": "Hvad linket viser"
     },
     "nplurals=2; plural=(n != 1);"
 )

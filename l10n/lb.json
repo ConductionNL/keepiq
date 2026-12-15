@@ -2461,7 +2461,8 @@
         "Hidden. Did you not save it? Ask the sender for a new link.": "Verstoppt. Net gespäichert? Fro den Ofsender no engem neie Link.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Ech hunn et an engem Passwuertsafe gespäichert, net an enger E-Mail, engem Chat oder engem Dokument.",
         "Hide now": "Elo verstoppen",
-        "Shown at {time}. It hides again in {clock}.": "Gewisen um {time}. Gëtt an {clock} erëm verstoppt."
+        "Shown at {time}. It hides again in {clock}.": "Gewisen um {time}. Gëtt an {clock} erëm verstoppt.",
+        "What the link shows": "Wat de Link weist"
     },
     "plurals": {}
 }

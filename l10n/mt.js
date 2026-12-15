@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Moħbi. Ma ssejvjajtux? Itlob lill-mittent link ġdid.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Issejvjajtu f'kaxxa forti tal-passwords, mhux f'email, chat jew dokument.",
         "Hide now": "Aħbi issa",
-        "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}.",
+        "What the link shows": "X'juri l-link"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

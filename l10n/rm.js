@@ -2318,7 +2318,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Zuppà. Betg memorisà? Dumonda il speditur per ina nova colliaziun.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Jau hai memorisà quai en in tresor da pleds-clav, betg en in e-mail, chat u document.",
         "Hide now": "Zuppar ussa",
-        "Shown at {time}. It hides again in {clock}.": "Mussà a las {time}. Vegn zuppà puspè en {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Mussà a las {time}. Vegn zuppà puspè en {clock}.",
+        "What the link shows": "Quai che la colliaziun mussa"
     },
     "nplurals=1; plural=0;"
 )

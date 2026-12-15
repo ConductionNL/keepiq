@@ -2327,7 +2327,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Amagat. No l'has desat? Demana a qui l'ha enviat un enllaç nou.",
         "I have saved it in a password vault, not in mail, chat or a document.": "L'he desat en un gestor de contrasenyes, no al correu, a un xat o a un document.",
         "Hide now": "Amaga ara",
-        "Shown at {time}. It hides again in {clock}.": "Mostrat a les {time}. Es tornarà a amagar d'aquí a {clock}."
+        "Shown at {time}. It hides again in {clock}.": "Mostrat a les {time}. Es tornarà a amagar d'aquí a {clock}.",
+        "What the link shows": "Què mostra l'enllaç"
     },
     "nplurals=2; plural=(n != 1);"
 )

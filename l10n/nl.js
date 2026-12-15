@@ -2332,7 +2332,8 @@ OC.L10N.register(
         "Hidden. Did you not save it? Ask the sender for a new link.": "Verborgen. Niet opgeslagen? Vraag de afzender om een nieuwe link.",
         "I have saved it in a password vault, not in mail, chat or a document.": "Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.",
         "Hide now": "Verberg nu",
-        "Shown at {time}. It hides again in {clock}.": "Getoond om {time}. Over {clock} verbergen we het weer."
+        "Shown at {time}. It hides again in {clock}.": "Getoond om {time}. Over {clock} verbergen we het weer.",
+        "What the link shows": "Wat de link toont"
     },
     "nplurals=2; plural=(n != 1);"
 )
