@@ -37,7 +37,7 @@ use Throwable;
  * deleted on revoke and after its last view, so the shares are found through
  * their `link_share.created` audit entries and each one's own trail.
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 class LinkShareStatusReader {
 
@@ -65,7 +65,7 @@ class LinkShareStatusReader {
 	 *
 	 * @throws DoesNotExistException When the caller may not share the item: the same answer as an unknown item
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	public function forSecret(string $secretId, string $userId): array {
 		try {

@@ -67,6 +67,23 @@
 				</dl>
 			</section>
 
+			<!-- Board CnKqShareSent 'Volgende keer via het portaal?': only where
+			     a client app keeps the clients, so a portal handover exists. -->
+			<section
+				v-if="sent && portalAvailable"
+				class="share-link-dialog__shows"
+				data-test="portal-invite"
+				:aria-label="t('keepiq', 'Next time through the portal?')">
+				<h3>{{ t('keepiq', 'Next time through the portal?') }}</h3>
+				<p>{{ portalInviteText }}</p>
+				<NcButton
+					variant="tertiary"
+					data-test="portal-invite-link"
+					:href="portalInviteUrl">
+					{{ portalInviteLabel }}
+				</NcButton>
+			</section>
+
 			<template v-if="!sent">
 				<fieldset class="share-link-dialog__section">
 					<legend>{{ t('keepiq', 'Recipient') }}</legend>
@@ -266,6 +283,13 @@
 				{{ t('keepiq', 'Cancel') }}
 			</NcButton>
 			<NcButton
+				v-if="!sent && portalAvailable"
+				variant="secondary"
+				data-test="prefer-portal"
+				:href="portalHandoverUrl">
+				{{ t('keepiq', 'Prefer the portal') }}
+			</NcButton>
+			<NcButton
 				v-if="!sent"
 				variant="primary"
 				:disabled="!canSend"
@@ -282,6 +306,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -300,7 +325,7 @@ import { useSecretStore } from '../store/modules/secret.js'
  *
  * @param {string} choice '24h', '7d' or '30d'.
  * @return {string}
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 export function expiryLabel(choice) {
 	switch (choice) {
@@ -321,7 +346,7 @@ export function expiryLabel(choice) {
  *
  * @param {object} choices The dialog's choices.
  * @return {boolean}
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+ * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
  */
 export function mayShareLink(choices) {
 	const email =
@@ -349,7 +374,7 @@ const EXPIRY_HOURS = { '24h': 24, '7d': 168, '30d': 720 }
  * @param {string} text The translated mail string.
  * @param {...string} values The values, in order.
  * @return {string}
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
  */
 function fill(text, ...values) {
 	let index = 0
@@ -368,7 +393,7 @@ function fill(text, ...values) {
  * @param {string} [input.expiry] '24h', '7d' or '30d'.
  * @param {Date} [input.now] The clock (tests only).
  * @return {{subject: string, greeting: string, intro: string, rows: Array<Array<string>>, passphrase: string}}
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
  */
 export function mailPreview({
 	staff,
@@ -430,7 +455,7 @@ export function mailPreview({
  * @param {string} [input.expiry] '24h', '7d' or '30d'.
  * @param {Date} [input.now] The clock (tests only).
  * @return {{label: string, sender: string, forLine: string, note: string, expires: string}}
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
  */
 export function pagePreview({
 	staff,
@@ -482,7 +507,7 @@ export function pagePreview({
  *
  * @param {object} secret The decrypted secret.
  * @return {Array<{id: string, label: string}>}
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
  */
 export function snapshotFields(secret) {
 	const fields = []
@@ -512,7 +537,7 @@ export function snapshotFields(secret) {
  * @param {string[]|null} [chosen] The field ids that go along.
  * @return {{name: string, url: (string|null), login: (string|null), key: string, additionalFields: (object|null)}}
  * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
  */
 export function linkSnapshot(secret, chosen = null) {
 	const goes = (id) => chosen === null || chosen.includes(id)
@@ -608,7 +633,7 @@ export default {
 		 * goes by phone (board CnKqShareSent).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		callNow() {
 			return this.sent && this.passphraseDelivery === 'phone' && this.passphrase !== ''
@@ -619,7 +644,7 @@ export default {
 		 * plaintext in this browser, and the note.
 		 *
 		 * @return {{fields: string, note: string}}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
 		 */
 		linkShows() {
 			const labels = this.fields
@@ -629,10 +654,74 @@ export default {
 		},
 
 		/**
+		 * Whether the portal is offered: a client app keeps the clients and the
+		 * user may hand over to them (board CnKqShareCreate, CnKqShareSent).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalAvailable() {
+			return this.organisations.length > 0
+		},
+
+		/**
+		 * The portal handover form for this item (and the chosen client), the
+		 * board's "Liever via het portaal".
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalHandoverUrl() {
+			const query = new URLSearchParams({ secretId: String(this.secretId) })
+			if (this.clientId) {
+				query.set('clientId', String(this.clientId))
+			}
+			return generateUrl('/apps/keepiq/handovers/new') + '?' + query.toString()
+		},
+
+		/**
+		 * The client app where the sender invites the recipient to the portal.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalInviteUrl() {
+			return generateUrl('/apps/pipelinq/')
+		},
+
+		/**
+		 * "With a portal account Fatima sees ...", or without a name the recipient.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalInviteText() {
+			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			return fill(
+				t(
+					'keepiq',
+					'With a portal account, %s sees all access details in one place. No mail, no passphrase.',
+				),
+				first,
+			)
+		},
+
+		/**
+		 * "Invite Fatima to the portal", or without a name the recipient.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
+		 */
+		portalInviteLabel() {
+			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			return fill(t('keepiq', 'Invite %s to the portal'), first)
+		},
+
+		/**
 		 * "Call Fatima now for the passphrase:", or without a name the recipient.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		callNowLead() {
 			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
@@ -643,7 +732,7 @@ export default {
 		 * The phone choice, naming the recipient when a name is filled in.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		phoneLabel() {
 			const name = this.recipientName.trim()
@@ -656,7 +745,7 @@ export default {
 		 * The already-known choice, naming the recipient when a name is filled in.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		knownLabel() {
 			const name = this.recipientName.trim()
@@ -669,7 +758,7 @@ export default {
 		 * The mail as the recipient will get it.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
 		 */
 		preview() {
 			const user = getCurrentUser()
@@ -686,7 +775,7 @@ export default {
 		 * The link page as the recipient will see it.
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
 		 */
 		page() {
 			const user = getCurrentUser()
@@ -702,7 +791,7 @@ export default {
 
 		/**
 		 * @return {object} The choices handed to the store.
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		choices() {
 			return {
@@ -718,7 +807,7 @@ export default {
 
 		/**
 		 * @return {boolean}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		canSend() {
 			return (
@@ -732,7 +821,7 @@ export default {
 	/**
 	 * Load the served defaults, the client organisations and the item's fields.
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
 	 */
 	async mounted() {
 		try {
@@ -758,7 +847,7 @@ export default {
 		 * are not kept.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
 		 */
 		async loadFields() {
 			try {
@@ -776,7 +865,7 @@ export default {
 		 * hand over to them; otherwise none, and the dialog has no environment.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 		 */
 		async loadOrganisations() {
 			try {
@@ -794,7 +883,7 @@ export default {
 		 * The environments of the chosen client (stackiq).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 		 */
 		async loadEnvironments() {
 			this.environments = []
@@ -819,7 +908,7 @@ export default {
 		 *
 		 * @param {string} value The search text.
 		 * @return {void}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 		 */
 		searchContacts(value) {
 			clearTimeout(this.contactTimer)
@@ -846,7 +935,7 @@ export default {
 		 *
 		 * @param {{name: string, email: string, phone: ?string}} contact The contact.
 		 * @return {void}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-recipient-comes-from-pipelinq-when-it-is-installed-req-kss-006
 		 */
 		pickContact(contact) {
 			this.recipientName = contact.name || ''
@@ -865,7 +954,7 @@ export default {
 		 *
 		 * @param {string} phone The number.
 		 * @return {string}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		telLink(phone) {
 			return `tel:${String(phone).replace(/[^\d+]/g, '')}`
@@ -875,7 +964,7 @@ export default {
 		 * Record that the passphrase was read out by phone (audit entry).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-sender-can-remind-resend-revoke-and-record-the-read-out-req-kss-004
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-sender-can-remind-resend-revoke-and-record-the-read-out-req-kss-004
 		 */
 		async markReadOut() {
 			try {
@@ -890,7 +979,7 @@ export default {
 		 * Draw a new passphrase from the configured words.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		newPassphrase() {
 			try {
@@ -905,7 +994,7 @@ export default {
 		 * Encrypt the secret with the passphrase and send the link.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+		 * @spec openspec/specs/link-sharing/spec.md
 		 */
 		async send() {
 			if (!this.canSend) {
