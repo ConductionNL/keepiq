@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Il-frażi tal-password qatt ma tkun fl-email, u Keepiq ma jżommhiex.",
         "Another passphrase": "Frażi oħra",
         "Never put a secret, part of one or the passphrase in the note.": "Qatt tpoġġi sigriet, parti minnu jew il-frażi tal-password fin-nota.",
-        "Send the link": "Ibgħat il-link"
+        "Send the link": "Ibgħat il-link",
+        "The mail the recipient gets": "L-email li jirċievi r-riċevitur"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

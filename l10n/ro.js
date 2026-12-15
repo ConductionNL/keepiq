@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Fraza de acces nu apare niciodată în e-mail, iar Keepiq nu o păstrează.",
         "Another passphrase": "Altă frază de acces",
         "Never put a secret, part of one or the passphrase in the note.": "Nu pune niciodată un secret, o parte din el sau fraza de acces în notă.",
-        "Send the link": "Trimite linkul"
+        "Send the link": "Trimite linkul",
+        "The mail the recipient gets": "E-mailul pe care îl primește destinatarul"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

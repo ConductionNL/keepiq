@@ -2939,6 +2939,7 @@ export default {
 		openShareLink() {
 			this.cnOpenModal('share-link', {
 				secretId: this.secretId,
+				secretName: this.secret?.name || '',
 				onSaved: () => this.$refs.linkShareStatus?.load?.(),
 			})
 		},

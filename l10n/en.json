@@ -2433,7 +2433,8 @@
         "The passphrase is never in the mail, and Keepiq does not keep it.": "The passphrase is never in the mail, and Keepiq does not keep it.",
         "Another passphrase": "Another passphrase",
         "Never put a secret, part of one or the passphrase in the note.": "Never put a secret, part of one or the passphrase in the note.",
-        "Send the link": "Send the link"
+        "Send the link": "Send the link",
+        "The mail the recipient gets": "The mail the recipient gets"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

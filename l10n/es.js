@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "La frase de contraseña nunca va en el correo, y Keepiq no la guarda.",
         "Another passphrase": "Otra frase de contraseña",
         "Never put a secret, part of one or the passphrase in the note.": "Nunca pongas un secreto, parte de él ni la frase de contraseña en la nota.",
-        "Send the link": "Enviar el enlace"
+        "Send the link": "Enviar el enlace",
+        "The mail the recipient gets": "El correo que recibe el destinatario"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Paroles frāze nekad nav e-pastā, un Keepiq to neglabā.",
         "Another passphrase": "Cita paroles frāze",
         "Never put a secret, part of one or the passphrase in the note.": "Nekad neraksti piezīmē noslēpumu, tā daļu vai paroles frāzi.",
-        "Send the link": "Sūtīt saiti"
+        "Send the link": "Sūtīt saiti",
+        "The mail the recipient gets": "E-pasts, ko saņem saņēmējs"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

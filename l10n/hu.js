@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "A jelmondat soha nincs a levélben, és a Keepiq nem tárolja.",
         "Another passphrase": "Másik jelmondat",
         "Never put a secret, part of one or the passphrase in the note.": "Soha ne írj a megjegyzésbe titkot, annak részét vagy a jelmondatot.",
-        "Send the link": "Link küldése"
+        "Send the link": "Link küldése",
+        "The mail the recipient gets": "A levél, amelyet a címzett kap"
     },
     "nplurals=2; plural=(n != 1);"
 )

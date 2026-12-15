@@ -2478,7 +2478,8 @@
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Парольной фразы никогда нет в письме, и Keepiq её не хранит.",
         "Another passphrase": "Другая парольная фраза",
         "Never put a secret, part of one or the passphrase in the note.": "Никогда не пиши в заметку секрет, его часть или парольную фразу.",
-        "Send the link": "Отправить ссылку"
+        "Send the link": "Отправить ссылку",
+        "The mail the recipient gets": "Письмо, которое получит получатель"
     },
     "plurals": null
 }

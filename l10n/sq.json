@@ -2433,7 +2433,8 @@
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Fraza-fjalëkalim nuk është kurrë në email dhe Keepiq nuk e ruan.",
         "Another passphrase": "Frazë tjetër",
         "Never put a secret, part of one or the passphrase in the note.": "Mos vendos kurrë në shënim një sekret, një pjesë të tij apo frazën-fjalëkalim.",
-        "Send the link": "Dërgo lidhjen"
+        "Send the link": "Dërgo lidhjen",
+        "The mail the recipient gets": "Emaili që merr marrësi"
     },
     "plurals": null
 }

@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Lozinka-fraza nikad nije u e-mailu i Keepiq je ne čuva.",
         "Another passphrase": "Druga lozinka-fraza",
         "Never put a secret, part of one or the passphrase in the note.": "Nikad ne stavljaj tajnu, njen dio ili lozinku-frazu u bilješku.",
-        "Send the link": "Pošalji link"
+        "Send the link": "Pošalji link",
+        "The mail the recipient gets": "E-mail koji primalac dobija"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

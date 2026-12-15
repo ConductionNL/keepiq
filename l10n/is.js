@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Lykilsetningin er aldrei í tölvupóstinum og Keepiq geymir hana ekki.",
         "Another passphrase": "Önnur lykilsetning",
         "Never put a secret, part of one or the passphrase in the note.": "Settu aldrei leyndarmál, hluta af því eða lykilsetninguna í athugasemdina.",
-        "Send the link": "Senda tengilinn"
+        "Send the link": "Senda tengilinn",
+        "The mail the recipient gets": "Tölvupósturinn sem viðtakandinn fær"
     },
     "nplurals=2; plural=(n != 1);"
 )

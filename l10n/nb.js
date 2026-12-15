@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Passordfrasen står aldri i e-posten, og Keepiq lagrer den ikke.",
         "Another passphrase": "Annen passordfrase",
         "Never put a secret, part of one or the passphrase in the note.": "Skriv aldri en hemmelighet, en del av en eller passordfrasen i notatet.",
-        "Send the link": "Send lenken"
+        "Send the link": "Send lenken",
+        "The mail the recipient gets": "E-posten mottakeren får"
     },
     "nplurals=2; plural=(n != 1);"
 )

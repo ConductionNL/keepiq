@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Ní bhíonn an pasfhrása sa ríomhphost riamh, agus ní choinníonn Keepiq é.",
         "Another passphrase": "Pasfhrása eile",
         "Never put a secret, part of one or the passphrase in the note.": "Ná cuir rún, cuid de, ná an pasfhrása sa nóta riamh.",
-        "Send the link": "Seol an nasc"
+        "Send the link": "Seol an nasc",
+        "The mail the recipient gets": "An ríomhphost a fhaigheann an faighteoir"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

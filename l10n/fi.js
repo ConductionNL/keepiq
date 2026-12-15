@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Salalause ei ole koskaan sähköpostissa, eikä Keepiq säilytä sitä.",
         "Another passphrase": "Toinen salalause",
         "Never put a secret, part of one or the passphrase in the note.": "Älä koskaan kirjoita muistiinpanoon salaisuutta, sen osaa tai salalausetta.",
-        "Send the link": "Lähetä linkki"
+        "Send the link": "Lähetä linkki",
+        "The mail the recipient gets": "Vastaanottajan saama sähköposti"
     },
     "nplurals=2; plural=(n != 1);"
 )

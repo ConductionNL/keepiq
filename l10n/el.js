@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Η φράση πρόσβασης δεν μπαίνει ποτέ στο email, και το Keepiq δεν τη φυλάει.",
         "Another passphrase": "Άλλη φράση πρόσβασης",
         "Never put a secret, part of one or the passphrase in the note.": "Μη βάζεις ποτέ στη σημείωση ένα μυστικό, μέρος του ή τη φράση πρόσβασης.",
-        "Send the link": "Αποστολή του συνδέσμου"
+        "Send the link": "Αποστολή του συνδέσμου",
+        "The mail the recipient gets": "Το email που λαμβάνει ο παραλήπτης"
     },
     "nplurals=2; plural=(n != 1);"
 )

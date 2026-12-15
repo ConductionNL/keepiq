@@ -96,6 +96,28 @@
 						}}
 					</p>
 				</fieldset>
+
+				<section
+					class="share-link-dialog__preview"
+					data-test="mail-preview"
+					:aria-label="t('keepiq', 'The mail the recipient gets')">
+					<h3>{{ t('keepiq', 'The mail the recipient gets') }}</h3>
+					<p class="share-link-dialog__preview-subject">
+						{{ preview.subject }}
+					</p>
+					<p>{{ preview.greeting }}</p>
+					<p>{{ preview.intro }}</p>
+					<dl>
+						<template v-for="row in preview.rows" :key="row[0]">
+							<dt>{{ row[0] }}</dt>
+							<dd>{{ row[1] }}</dd>
+						</template>
+					</dl>
+					<p class="share-link-dialog__preview-button">
+						{{ t('keepiq', 'Open the link') }}
+					</p>
+					<p>{{ preview.passphrase }}</p>
+				</section>
 			</template>
 		</div>
 
@@ -119,6 +141,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -174,6 +197,85 @@ export function mayShareLink(choices) {
 }
 
 /**
+ * Hours per expiry choice, as LinkShareSenderSettings::EXPIRY_HOURS.
+ */
+const EXPIRY_HOURS = { '24h': 24, '7d': 168, '30d': 720 }
+
+/**
+ * Fill the `%s` placeholders of a mail string, in order. The preview uses the
+ * mail's own strings (lib/Service/LinkShareMail.php) so it reads as the mail.
+ *
+ * @param {string} text The translated mail string.
+ * @param {...string} values The values, in order.
+ * @return {string}
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ */
+function fill(text, ...values) {
+	let index = 0
+	return text.replace(/%s/g, () => String(values[index++] ?? ''))
+}
+
+/**
+ * The mail the recipient gets, as LinkShareMail writes it, without any field
+ * value and without the passphrase.
+ *
+ * @param {object} input What the preview shows.
+ * @param {string} input.staff The sender's display name.
+ * @param {string} [input.recipientName] The recipient's name.
+ * @param {string} [input.secretName] The item's label.
+ * @param {string} [input.environment] The environment.
+ * @param {string} [input.expiry] '24h', '7d' or '30d'.
+ * @param {Date} [input.now] The clock (tests only).
+ * @return {{subject: string, greeting: string, intro: string, rows: Array<Array<string>>, passphrase: string}}
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ */
+export function mailPreview({
+	staff,
+	recipientName = '',
+	secretName = '',
+	environment = '',
+	expiry = '7d',
+	now = new Date(),
+}) {
+	const recipient = String(recipientName ?? '').trim()
+	const rows = []
+	if (String(secretName ?? '').trim() !== '') {
+		rows.push([t('keepiq', 'Label'), String(secretName).trim()])
+	}
+	if (String(environment ?? '').trim() !== '') {
+		rows.push([t('keepiq', 'Environment'), String(environment).trim()])
+	}
+	const hours = EXPIRY_HOURS[expiry]
+	if (hours !== undefined) {
+		const until = new Date(now.getTime() + hours * 3600 * 1000)
+		rows.push([t('keepiq', 'Valid until'), until.toLocaleString()])
+	}
+
+	return {
+		subject: fill(t('keepiq', '%s shared access with you'), staff),
+		greeting:
+			recipient === ''
+				? t('keepiq', 'Hello,')
+				: fill(t('keepiq', 'Hello %s,'), recipient),
+		intro: fill(
+			t(
+				'keepiq',
+				'%s shared access with you through Keepiq. The link works once.',
+			),
+			staff,
+		),
+		rows,
+		passphrase: fill(
+			t(
+				'keepiq',
+				'You get the passphrase from %s in another way, never in this mail.',
+			),
+			staff,
+		),
+	}
+}
+
+/**
  * The part of a decrypted secret a link share carries: never a login's
  * one-time-code seed or passkeys.
  *
@@ -209,6 +311,12 @@ export default {
 		secretId: {
 			type: String,
 			required: true,
+		},
+
+		/** The item's label, for the preview. */
+		secretName: {
+			type: String,
+			default: '',
 		},
 
 		/** Called once the link is sent (the Delen panel reloads). */
@@ -263,6 +371,23 @@ export default {
 			return name === ''
 				? t('keepiq', 'The recipient already knows it')
 				: t('keepiq', '{name} already knows it', { name })
+		},
+
+		/**
+		 * The mail as the recipient will get it.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 */
+		preview() {
+			const user = getCurrentUser()
+			return mailPreview({
+				staff: user?.displayName || user?.uid || '',
+				recipientName: this.recipientName,
+				secretName: this.secretName,
+				environment: this.environment,
+				expiry: this.expiry,
+			})
 		},
 
 		/**
@@ -401,6 +526,34 @@ export default {
 	padding: 8px 12px;
 	border-radius: var(--border-radius-large);
 	background: var(--color-background-dark);
+}
+
+.share-link-dialog__preview {
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	padding: 12px 16px;
+}
+
+.share-link-dialog__preview-subject {
+	font-weight: bold;
+}
+
+.share-link-dialog__preview dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 12px;
+}
+
+.share-link-dialog__preview dt {
+	color: var(--color-text-maxcontrast);
+}
+
+.share-link-dialog__preview-button {
+	display: inline-block;
+	padding: 6px 12px;
+	border-radius: var(--border-radius-element, var(--border-radius-large));
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
 }
 
 .share-link-dialog__hint {

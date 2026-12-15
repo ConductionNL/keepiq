@@ -12,6 +12,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ShareLinkDialog, {
 	expiryLabel,
+	mailPreview,
 	mayShareLink,
 } from '../../src/dialogs/ShareLinkDialog.vue'
 import { sentChoices, useLinkShareStore } from '../../src/store/modules/linkShare.js'
@@ -108,5 +109,47 @@ describe('ShareLinkDialog', () => {
 		await wrapper.vm.send()
 		expect(create).not.toHaveBeenCalled()
 		expect(wrapper.vm.sent).toBe(false)
+	})
+})
+
+describe('ShareLinkDialog mailPreview', () => {
+	const now = new Date('2026-12-15T09:12:00')
+
+	it('reads as the mail: sender, recipient, label, environment and end, never the passphrase', () => {
+		const preview = mailPreview({
+			staff: 'Noor de Vries',
+			recipientName: 'Fatima',
+			secretName: 'API-sleutel OpenRegister',
+			environment: 'zuiddrecht.conduction.cloud',
+			expiry: '24h',
+			now,
+		})
+		expect(preview.subject).toBe('Noor de Vries shared access with you')
+		expect(preview.greeting).toBe('Hello Fatima,')
+		expect(preview.intro).toBe(
+			'Noor de Vries shared access with you through Keepiq. The link works once.',
+		)
+		expect(preview.rows).toEqual([
+			['Label', 'API-sleutel OpenRegister'],
+			['Environment', 'zuiddrecht.conduction.cloud'],
+			['Valid until', new Date('2026-12-16T09:12:00').toLocaleString()],
+		])
+		expect(preview.passphrase).toBe(
+			'You get the passphrase from Noor de Vries in another way, never in this mail.',
+		)
+	})
+
+	it('greets without a name and leaves out what is not filled in', () => {
+		const preview = mailPreview({ staff: 'Noor', expiry: 'never', now })
+		expect(preview.greeting).toBe('Hello,')
+		expect(preview.rows).toEqual([])
+	})
+
+	it('shows the passphrase nowhere in the dialog preview', async () => {
+		const wrapper = await mountDialog()
+		wrapper.vm.recipientName = 'Fatima'
+		const text = JSON.stringify(wrapper.vm.preview)
+		expect(text).not.toContain(wrapper.vm.passphrase)
+		expect(wrapper.vm.preview.greeting).toBe('Hello Fatima,')
 	})
 })

@@ -2299,7 +2299,8 @@ OC.L10N.register(
         "The passphrase is never in the mail, and Keepiq does not keep it.": "Parola cümlesi asla e-postada yer almaz ve Keepiq onu saklamaz.",
         "Another passphrase": "Başka bir parola cümlesi",
         "Never put a secret, part of one or the passphrase in the note.": "Notun içine asla bir sır, bir parçası ya da parola cümlesi yazma.",
-        "Send the link": "Bağlantıyı gönder"
+        "Send the link": "Bağlantıyı gönder",
+        "The mail the recipient gets": "Alıcının aldığı e-posta"
     },
     "nplurals=1; plural=0;"
 )
