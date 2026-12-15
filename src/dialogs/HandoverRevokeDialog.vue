@@ -35,9 +35,6 @@
 				data-testid="handovers-revoke-reason"
 				@input="$emit('update:reason', $event.target.value)" />
 		</label>
-		<NcNoteCard v-if="error" type="error" data-testid="handovers-revoke-error">
-			{{ error }}
-		</NcNoteCard>
 		<template #actions>
 			<NcButton variant="tertiary" @click="$emit('close')">
 				{{ t('keepiq', 'Cancel') }}
@@ -50,6 +47,9 @@
 				{{ t('keepiq', 'Revoke') }}
 			</NcButton>
 		</template>
+		<NcNoteCard v-if="error" type="error" data-testid="handovers-revoke-error">
+			{{ error }}
+		</NcNoteCard>
 	</CnDialog>
 </template>
 
