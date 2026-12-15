@@ -37,11 +37,28 @@ final class HandoverDraft {
 	public const EXPIRY_HOURS = [24, 168, 720];
 
 	/**
-	 * V1 item types (REQ-PHO-012).
+	 * V1 item types (REQ-PHO-012). The environment login is accepted beside them, but the form offers it only for an environment (REQ-ELH-002).
 	 *
 	 * @var array<int, string>
 	 */
 	public const TYPES = ['api_key', 'client_secret', 'password', 'login'];
+
+	/**
+	 * The named client administrator of an environment (REQ-ELH-001, REQ-ELH-002).
+	 */
+	public const ENVIRONMENT_LOGIN = 'environment-login';
+
+	/**
+	 * The expiry choices for an environment login: 24 hours or 7 days (REQ-ELH-002).
+	 *
+	 * @var array<int, int>
+	 */
+	public const ENVIRONMENT_LOGIN_EXPIRY_HOURS = [24, 168];
+
+	/**
+	 * The platform's own break-glass account, never handed over (ADR-008, REQ-ELH-001).
+	 */
+	public const PLATFORM_ADMIN = 'admin';
 
 	public const MAX_ITEMS = 20;
 	public const MAX_NOTE = 2000;
@@ -141,7 +158,32 @@ final class HandoverDraft {
 		$this->note                 = mb_substr(trim((string)($body['note'] ?? '')), 0, self::MAX_NOTE);
 		$this->resendOf             = $this->optionalId(value: ($body['resendOf'] ?? null));
 		$this->rotationRequestId    = $this->optionalId(value: ($body['rotationRequestId'] ?? null));
+		$this->environmentLoginRules();
 	}//end __construct()
+
+	/**
+	 * An environment login is handed over for at most 7 days and always confirmed (REQ-ELH-002).
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 422 on a longer expiry or confirmation off
+	 *
+	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-an-environment-login-has-stricter-handover-rules-req-elh-002
+	 */
+	private function environmentLoginRules(): void {
+		$types = array_column($this->items, 'type');
+		if (in_array(self::ENVIRONMENT_LOGIN, $types, true) === false) {
+			return;
+		}
+
+		if (in_array($this->expiryHours, self::ENVIRONMENT_LOGIN_EXPIRY_HOURS, true) === false) {
+			throw new HandoverException(message: 'An environment login expires after 24 hours or 7 days', status: 422, check: 'expiry');
+		}
+
+		if ($this->confirmationRequired === false) {
+			throw new HandoverException(message: 'An environment login is always confirmed by the recipient', status: 422, check: 'confirmation');
+		}
+	}//end environmentLoginRules()
 
 	/**
 	 * A required non-empty string.
@@ -231,8 +273,12 @@ final class HandoverDraft {
 			throw new HandoverException(message: 'Invalid item', status: 422, check: 'items');
 		}
 
-		if (in_array(($item['type'] ?? null), self::TYPES, true) === false) {
-			throw new HandoverException(message: 'Only API keys, client secrets, passwords and logins can be handed over', status: 422, check: 'type');
+		if (in_array(($item['type'] ?? null), [...self::TYPES, self::ENVIRONMENT_LOGIN], true) === false) {
+			throw new HandoverException(
+				message: 'Only API keys, client secrets, passwords, logins and environment logins can be handed over',
+				status: 422,
+				check: 'type'
+			);
 		}
 
 		$labels = $item['fieldLabels'] ?? [];
@@ -240,7 +286,12 @@ final class HandoverDraft {
 			$labels = [];
 		}
 
-		return [
+		$login = [];
+		if ($item['type'] === self::ENVIRONMENT_LOGIN) {
+			$login = $this->environmentLogin(item: $item);
+		}
+
+		return $login + [
 			'id' => $this->uuid(value: ($item['id'] ?? null)),
 			'secretId' => $this->text(body: $item, key: 'secretId', max: 64),
 			'label' => $this->text(body: $item, key: 'label', max: 255),
@@ -251,6 +302,31 @@ final class HandoverDraft {
 			'key' => $this->text(body: $item, key: 'key', max: 64),
 		];
 	}//end item()
+
+	/**
+	 * The username and url an environment login shows before reveal; never the platform admin.
+	 *
+	 * @param array<string, mixed> $item The item
+	 *
+	 * @return array{username: string, url: string}
+	 *
+	 * @throws HandoverException 422 on a missing field or the username `admin`
+	 *
+	 * @spec openspec/changes/client-admin-handover/specs/client-admin-handover/spec.md#requirement-the-platform-admin-stays-with-conduction-the-named-client-admin-goes-to-the-client-req-elh-001
+	 */
+	private function environmentLogin(array $item): array {
+		$username = $this->text(body: $item, key: 'username', max: 255);
+		if (mb_strtolower($username) === self::PLATFORM_ADMIN) {
+			throw new HandoverException(message: 'The platform admin account is never handed over', status: 422, check: 'platform_admin');
+		}
+
+		$url = $this->text(body: $item, key: 'url', max: 2048);
+		if (preg_match('#^https://[^\s/]+#', $url) !== 1) {
+			throw new HandoverException(message: 'Invalid url', status: 422, check: 'shape');
+		}
+
+		return ['username' => $username, 'url' => $url];
+	}//end environmentLogin()
 
 	/**
 	 * A lowercase UUID chosen by the browser (it is bound into the additional data).

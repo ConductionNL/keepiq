@@ -7,7 +7,7 @@
 
 ## 1. keepiq
 
-- [ ] 1.1 Item type `environment-login` with fields username, password, url; refuse username `admin`, expiry above 7 days and confirmation off (REQ-ELH-001, REQ-ELH-002). Verify: `HandoverServiceTest`.
+- [x] 1.1 Item type `environment-login` with fields username, password, url; refuse username `admin`, expiry above 7 days and confirmation off (REQ-ELH-001, REQ-ELH-002). Verify: `HandoverServiceTest`. Done in `HandoverDraft` (the create body's validator, before anything is written): the item carries its username and url in the clear beside the sealed fields, `admin` in any case is refused (`platform_admin`), 30 days (`expiry`) and confirmation off (`confirmation`) are refused with 422; verified in `HandoverDraftTest` (5 new cases). `HandoverDraft::TYPES` (the form's type list) is unchanged until 1.5 offers the type; the username and url are not persisted yet (1.2/1.5 show them).
 - [ ] 1.2 The reveal screen's change-password advice for this type (REQ-ELH-002). Verify: vitest on the reveal component.
 - [ ] 1.3 Secret request with the three fields per environment, created by customer service or by stackiq's machine client (REQ-ELH-003). Verify: `SecretRequestServiceTest`.
 - [ ] 1.4 Default team folder per client for deposits (REQ-ELH-004). Verify: `SecretRequestServiceTest` placement case.
