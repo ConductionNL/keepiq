@@ -4,10 +4,10 @@
  * Generates openapi.json for the versioned Keepiq API (/api/v1).
  *
  * The document is derived from appinfo/routes.php and the controller methods those routes reach: one operation per route under /api/v1, its summary and description from the method's docblock, path parameters from the route, query or body parameters from the method signature, and the HTTP status codes the method body names itself:
- * Http::STATUS_* constants, and `self::STATUS_*` or `static::STATUS_*` constants of its class whose value is a status code.
+ * Http::STATUS_* constants, and `self::STATUS_*` or `static::STATUS_*` constants the controller class itself declares as a plain number in this script's STATUS list (`const STATUS_X = 423;`).
  * Routes outside /api/v1 (settings, preferences, health, metrics, the SPA) are not part of the versioned API and are left out.
  *
- * A status the method body does not name, because it comes from a helper method, a variable, another class or a class constant of another name, is declared on the method with an `@openapi-status` tag, for example `@openapi-status 403 404 409`.
+ * A status the method body does not name, because it comes from a helper method, a variable, another class or any other class constant (another name, inherited, `= Http::STATUS_LOCKED`, several in one declaration), is declared on the method with an `@openapi-status` tag, for example `@openapi-status 403 404 409`.
  * The tag lists status codes separated by spaces, may appear more than once, and is merged with the codes the body names; a code this script does not know fails the run.
  *
  * The run also checks the route method and the methods of its own controller class it calls through `$this->`, `self::` or `static::`, directly or through each other:
@@ -16,7 +16,7 @@
  *   A code both documented and declared unreachable fails, and so does an unreachable code no called method names.
  * - a status passed to a response constructor or setStatus() that is not such a constant fails the run until the route method carries an `@openapi-status` tag.
  *   `@openapi-status none` is that tag when the expression takes no code beyond the documented ones.
- * It does not follow methods of other classes, `parent::` calls, callables such as `[$this, 'x']` or methods declared without a visibility keyword: a status from those needs the tag by hand.
+ * It does not follow methods of other classes, `parent::` calls, callables such as `[$this, 'x']` or methods declared without a visibility keyword, and it does not see a response class's own default status, such as the 404 of `new NotFoundResponse()`: a status from those needs the tag by hand.
  * Statuses that middleware answers, such as 428 from #[VaultKeyProofRequired] or 429 from a rate limit, are not described in the document.
  *
  * Error bodies are described as they are sent. On a /api/v1/ alias of an

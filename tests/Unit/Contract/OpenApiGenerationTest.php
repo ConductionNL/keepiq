@@ -33,7 +33,7 @@ class OpenApiGenerationTest extends TestCase {
 	 * A fixture helper that answers 409.
 	 */
 	private const CONFLICT_HELPER = "\n\tprivate function conflict(): JSONResponse {\n"
-		."\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n";
+		. "\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n";
 
 	/**
 	 * Fixture class constants: a status code, and a number that is not one.
@@ -72,9 +72,9 @@ class OpenApiGenerationTest extends TestCase {
 		$this->assertSame(
 			expected: 0,
 			actual: $exit,
-			message: "openapi.json is not what scripts/generate-openapi.php generates. Run `composer openapi:check` to see why, "
-				."and `php scripts/generate-openapi.php` to regenerate it. Never edit openapi.json by hand: declare a status "
-				."the script cannot see with an @openapi-status tag on the controller method.\n".$stderr
+			message: 'openapi.json is not what scripts/generate-openapi.php generates. Run `composer openapi:check` to see why, '
+				. 'and `php scripts/generate-openapi.php` to regenerate it. Never edit openapi.json by hand: declare a status '
+				. "the script cannot see with an @openapi-status tag on the controller method.\n" . $stderr
 		);
 	}//end testTheCommittedDocumentIsAFreshGeneration()
 
@@ -86,12 +86,12 @@ class OpenApiGenerationTest extends TestCase {
 	public function testAStatusFromAHelperNeedsATag(): void {
 		$this->fixture(doc: '', body: 'return $this->missing();');
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: 'FixtureController::show (GET /api/v1/things/{id})', haystack: $stderr);
 		$this->assertStringContainsString(needle: '404 in missing()', haystack: $stderr);
-		$this->assertFileDoesNotExist(filename: $this->fixture.'/openapi.json');
+		$this->assertFileDoesNotExist(filename: $this->fixture . '/openapi.json');
 	}//end testAStatusFromAHelperNeedsATag()
 
 	/**
@@ -102,7 +102,7 @@ class OpenApiGenerationTest extends TestCase {
 	public function testAStatusExpressionNeedsATag(): void {
 		$this->fixture(doc: '', body: '$status = 409; return new JSONResponse(data: [], statusCode: $status);');
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: 'status $status', haystack: $stderr);
@@ -119,10 +119,10 @@ class OpenApiGenerationTest extends TestCase {
 			body: 'if ($id === \'\') { return new JSONResponse(data: [], statusCode: Http::STATUS_BAD_REQUEST); } return $this->missing();'
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
-		$document = json_decode((string) file_get_contents($this->fixture.'/openapi.json'), true);
+		$document = json_decode((string)file_get_contents($this->fixture . '/openapi.json'), true);
 		$this->assertSame(
 			expected: ['200', '400', '401', '404', '409', '423'],
 			actual: array_map('strval', array_keys($document['paths']['/things/{id}']['get']['responses']))
@@ -138,7 +138,7 @@ class OpenApiGenerationTest extends TestCase {
 	public function testATaggedMethodStillNeedsEveryHelperCode(): void {
 		$this->fixture(doc: "\t * @openapi-status 404\n", body: 'return $this->conflict();', helpers: self::CONFLICT_HELPER);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: '409 in conflict()', haystack: $stderr);
@@ -156,7 +156,7 @@ class OpenApiGenerationTest extends TestCase {
 			helpers: self::CONFLICT_HELPER
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
 		$this->assertSame(expected: ['200', '401', '404'], actual: $this->documentedStatuses());
@@ -174,7 +174,7 @@ class OpenApiGenerationTest extends TestCase {
 			helpers: self::CONFLICT_HELPER
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: '@openapi-status-unreachable names 409, which the operation documents', haystack: $stderr);
@@ -191,7 +191,7 @@ class OpenApiGenerationTest extends TestCase {
 			body: '$status = Http::STATUS_OK; return new JSONResponse(data: [], statusCode: $status);'
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
 		$this->assertSame(expected: ['200', '401'], actual: $this->documentedStatuses());
@@ -206,11 +206,11 @@ class OpenApiGenerationTest extends TestCase {
 		$this->fixture(
 			doc: "\t * @openapi-status-unreachable 409\n",
 			body: 'if ($id === \'\') { return $this->conflict(); } return $this->locked();',
-			helpers: self::CONFLICT_HELPER."\n\tprivate function locked(): JSONResponse {\n"
-				."\t\t\$status = 423;\n\t\treturn new JSONResponse(data: [], statusCode: \$status);\n\t}\n"
+			helpers: self::CONFLICT_HELPER . "\n\tprivate function locked(): JSONResponse {\n"
+				. "\t\t\$status = 423;\n\t\treturn new JSONResponse(data: [], statusCode: \$status);\n\t}\n"
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: 'status $status in locked()', haystack: $stderr);
@@ -228,11 +228,29 @@ class OpenApiGenerationTest extends TestCase {
 			helpers: self::CONSTANTS
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
 		$this->assertSame(expected: ['200', '401', '423'], actual: $this->documentedStatuses());
 	}//end testAStatusConstantOfTheClassIsDocumented()
+
+	/**
+	 * A STATUS_* constant whose number is not in the script's STATUS list stays an expression, so it needs a tag.
+	 *
+	 * @return void
+	 */
+	public function testAStatusConstantOutsideTheStatusListNeedsATag(): void {
+		$this->fixture(
+			doc: '',
+			body: 'return new JSONResponse(data: [], statusCode: self::STATUS_TEAPOT);',
+			helpers: "\n\tprivate const STATUS_TEAPOT = 418;\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: 'status self::STATUS_TEAPOT', haystack: $stderr);
+	}//end testAStatusConstantOutsideTheStatusListNeedsATag()
 
 	/**
 	 * A helper's STATUS_* constant is checked like its Http::STATUS_* constants, also on a tagged method.
@@ -243,11 +261,11 @@ class OpenApiGenerationTest extends TestCase {
 		$this->fixture(
 			doc: "\t * @openapi-status 404\n",
 			body: 'if ($id === \'\') { return $this->missing(); } return $this->locked();',
-			helpers: self::CONSTANTS."\n\tprivate function locked(): JSONResponse {\n"
-				."\t\treturn new JSONResponse(data: [], statusCode: static::STATUS_LOCKED);\n\t}\n"
+			helpers: self::CONSTANTS . "\n\tprivate function locked(): JSONResponse {\n"
+				. "\t\treturn new JSONResponse(data: [], statusCode: static::STATUS_LOCKED);\n\t}\n"
 		);
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: '423 in locked()', haystack: $stderr);
@@ -261,7 +279,7 @@ class OpenApiGenerationTest extends TestCase {
 	public function testAStaleUnreachableCodeFails(): void {
 		$this->fixture(doc: "\t * @openapi-status 404\n\t * @openapi-status-unreachable 409\n", body: 'return $this->missing();');
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(
@@ -278,14 +296,14 @@ class OpenApiGenerationTest extends TestCase {
 	public function testAResponseWithoutArgumentsNeedsNoTag(): void {
 		$this->fixture(doc: '', body: 'return new Response();');
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
 		$this->assertSame(expected: ['200', '401'], actual: $this->documentedStatuses());
 	}//end testAResponseWithoutArgumentsNeedsNoTag()
 
 	/**
-	 * A status expression passed positionally to Response, DataDownloadResponse or TemplateResponse needs a tag too.
+	 * A status expression passed positionally to a response constructor needs a tag too.
 	 *
 	 * @param string $response The response construction.
 	 *
@@ -294,9 +312,9 @@ class OpenApiGenerationTest extends TestCase {
 	 * @dataProvider positionalStatuses
 	 */
 	public function testAPositionalStatusExpressionNeedsATag(string $response): void {
-		$this->fixture(doc: '', body: '$status = 409; return '.$response.';');
+		$this->fixture(doc: '', body: '$status = 409; return ' . $response . ';');
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(needle: 'status $status', haystack: $stderr);
@@ -309,9 +327,12 @@ class OpenApiGenerationTest extends TestCase {
 	 */
 	public static function positionalStatuses(): array {
 		return [
-			'Response'             => ['new Response($status)'],
+			'Response' => ['new Response($status)'],
 			'DataDownloadResponse' => ["new DataDownloadResponse('data', 'a.csv', 'text/csv', \$status)"],
-			'TemplateResponse'     => ["new TemplateResponse('keepiq', 'index', [], 'user', \$status)"],
+			'TemplateResponse' => ["new TemplateResponse('keepiq', 'index', [], 'user', \$status)"],
+			'TooManyRequestsResponse' => ['new TooManyRequestsResponse($status)'],
+			'PublicTemplateResponse' => ["new PublicTemplateResponse('keepiq', 'index', [], \$status)"],
+			'StandaloneTemplateResponse' => ["new StandaloneTemplateResponse('keepiq', 'index', [], 'user', \$status)"],
 		];
 	}//end positionalStatuses()
 
@@ -327,7 +348,7 @@ class OpenApiGenerationTest extends TestCase {
 	public function testAWrongTagFails(string $tag): void {
 		$this->fixture(doc: "\t * $tag\n", body: 'return $this->missing();');
 
-		[$exit, $stderr] = self::generate(arguments: ['--root='.$this->fixture]);
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertMatchesRegularExpression(pattern: '/FixtureController::show: @openapi-status(-unreachable)? names/', string: $stderr);
@@ -340,11 +361,11 @@ class OpenApiGenerationTest extends TestCase {
 	 */
 	public static function wrongTags(): array {
 		return [
-			'unknown code'             => ['@openapi-status 404 299'],
-			'not a code'               => ['@openapi-status 404 notfound'],
-			'no code'                  => ['@openapi-status'],
-			'none and a code'          => ['@openapi-status none 404'],
-			'unreachable none'         => ['@openapi-status-unreachable none'],
+			'unknown code' => ['@openapi-status 404 299'],
+			'not a code' => ['@openapi-status 404 notfound'],
+			'no code' => ['@openapi-status'],
+			'none and a code' => ['@openapi-status none 404'],
+			'unreachable none' => ['@openapi-status-unreachable none'],
 			'unreachable unknown code' => ['@openapi-status-unreachable 299'],
 		];
 	}//end wrongTags()
@@ -355,7 +376,7 @@ class OpenApiGenerationTest extends TestCase {
 	 * @return list<string>
 	 */
 	private function documentedStatuses(): array {
-		$document = json_decode((string) file_get_contents($this->fixture.'/openapi.json'), true);
+		$document = json_decode((string)file_get_contents($this->fixture . '/openapi.json'), true);
 
 		return array_map('strval', array_keys($document['paths']['/things/{id}']['get']['responses']));
 	}//end documentedStatuses()
@@ -363,28 +384,28 @@ class OpenApiGenerationTest extends TestCase {
 	/**
 	 * Writes a fixture app with one /api/v1 route to FixtureController::show().
 	 *
-	 * @param string $doc     Docblock lines after the summary.
-	 * @param string $body    The body of show().
+	 * @param string $doc Docblock lines after the summary.
+	 * @param string $body The body of show().
 	 * @param string $helpers More methods of the class, beside missing().
 	 *
 	 * @return void
 	 */
-	private function fixture(string $doc, string $body, string $helpers=''): void {
-		$this->fixture = sys_get_temp_dir().'/keepiq-openapi-'.bin2hex(random_bytes(6));
-		mkdir($this->fixture.'/appinfo', 0700, true);
-		mkdir($this->fixture.'/lib/Controller', 0700, true);
+	private function fixture(string $doc, string $body, string $helpers = ''): void {
+		$this->fixture = sys_get_temp_dir() . '/keepiq-openapi-' . bin2hex(random_bytes(6));
+		mkdir($this->fixture . '/appinfo', 0700, true);
+		mkdir($this->fixture . '/lib/Controller', 0700, true);
 		file_put_contents(
-			$this->fixture.'/appinfo/routes.php',
+			$this->fixture . '/appinfo/routes.php',
 			"<?php\nreturn ['routes' => [['name' => 'fixture#show', 'url' => '/api/v1/things/{id}', 'verb' => 'GET']]];\n"
 		);
-		file_put_contents($this->fixture.'/appinfo/info.xml', "<?xml version=\"1.0\"?>\n<info><version>1.0.0</version></info>\n");
+		file_put_contents($this->fixture . '/appinfo/info.xml', "<?xml version=\"1.0\"?>\n<info><version>1.0.0</version></info>\n");
 		file_put_contents(
-			$this->fixture.'/lib/Controller/FixtureController.php',
+			$this->fixture . '/lib/Controller/FixtureController.php',
 			"<?php\nclass FixtureController {\n"
-			."\t/**\n\t * Show a thing.\n\t *\n$doc\t * @return JSONResponse\n\t */\n"
-			."\tpublic function show(string \$id): JSONResponse {\n\t\t$body\n\t}\n\n"
-			."\tprivate function missing(): JSONResponse {\n\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);\n\t}\n"
-			."$helpers}\n"
+			. "\t/**\n\t * Show a thing.\n\t *\n$doc\t * @return JSONResponse\n\t */\n"
+			. "\tpublic function show(string \$id): JSONResponse {\n\t\t$body\n\t}\n\n"
+			. "\tprivate function missing(): JSONResponse {\n\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);\n\t}\n"
+			. "$helpers}\n"
 		);
 	}//end fixture()
 
@@ -397,12 +418,12 @@ class OpenApiGenerationTest extends TestCase {
 	 */
 	private static function generate(array $arguments): array {
 		$process = proc_open(
-			[PHP_BINARY, dirname(__DIR__, 3).'/scripts/generate-openapi.php', ...$arguments],
+			[PHP_BINARY, dirname(__DIR__, 3) . '/scripts/generate-openapi.php', ...$arguments],
 			[1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']],
 			$pipes
 		);
 		self::assertIsResource(actual: $process);
-		$stderr = (string) stream_get_contents($pipes[2]);
+		$stderr = (string)stream_get_contents($pipes[2]);
 		fclose($pipes[2]);
 
 		return [proc_close($process), $stderr];
@@ -416,8 +437,8 @@ class OpenApiGenerationTest extends TestCase {
 	 * @return void
 	 */
 	private static function remove(string $path): void {
-		foreach (array_diff((array) scandir($path), ['.', '..']) as $entry) {
-			$child = $path.'/'.$entry;
+		foreach (array_diff((array)scandir($path), ['.', '..']) as $entry) {
+			$child = $path . '/' . $entry;
 			if (is_dir($child) === true) {
 				self::remove(path: $child);
 				continue;
