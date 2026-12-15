@@ -79,6 +79,8 @@ class SecretTrashController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404 409
+	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 */
@@ -100,6 +102,8 @@ class SecretTrashController extends Controller {
 	 * @param string $id The secret ID
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404 409
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-restoring-and-purging-trashed-secrets
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-owner-revoked-the-share-meanwhile
@@ -126,6 +130,8 @@ class SecretTrashController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404 409
+	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-restoring-and-purging-trashed-secrets
 	 */
 	#[NoAdminRequired]
@@ -145,6 +151,8 @@ class SecretTrashController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404 409
+	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 */
 	#[NoAdminRequired]
@@ -158,6 +166,8 @@ class SecretTrashController extends Controller {
 	 * @param string $id The secret ID
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 */

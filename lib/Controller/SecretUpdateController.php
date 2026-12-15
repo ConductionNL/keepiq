@@ -98,6 +98,8 @@ class SecretUpdateController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 423
+	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-value-change-of-a-shared-secret-goes-through-the-share-save

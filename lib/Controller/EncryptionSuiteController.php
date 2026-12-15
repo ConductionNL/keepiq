@@ -223,6 +223,8 @@ class EncryptionSuiteController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 201 400 403 409 503
+	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-2
 	 * @spec openspec/specs/vault-policies/spec.md#requirement-vault-unlock-requires-nextcloud-two-factor-login
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-re-enrolment-after-a-revocation-requires-a-fresh-password-confirmation
@@ -264,6 +266,8 @@ class EncryptionSuiteController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 201 400 403 409 503
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-re-enrolment-after-a-revocation-requires-a-fresh-password-confirmation
 	 */
@@ -610,6 +614,8 @@ class EncryptionSuiteController extends OCSController {
 	 * @AuthorizedAdminSetting(PeopleAdminSettings::class)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 500
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is the
 	 *   administrator's explicit, transient compromise decision carried in the

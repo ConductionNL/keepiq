@@ -95,6 +95,8 @@ class LinkShareStatusController extends OCSController {
 	 *
 	 * @return JSONResponse `{ mailSent }`
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
@@ -114,6 +116,8 @@ class LinkShareStatusController extends OCSController {
 	 *
 	 * @return JSONResponse `{ mailSent }`
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt scoped in the service. LinkShareSenderActions checks
@@ -132,6 +136,8 @@ class LinkShareStatusController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse `{ recorded: true }`
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
 	 *

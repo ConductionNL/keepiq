@@ -211,6 +211,8 @@ class CxpRelayController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider
 	 */
@@ -297,6 +299,8 @@ class CxpRelayController extends Controller {
 	 * @param string $slot The slot (request|response)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
 	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider

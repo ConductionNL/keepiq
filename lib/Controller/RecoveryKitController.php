@@ -67,6 +67,8 @@ class RecoveryKitController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 200
+	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-a-user-can-create-a-recovery-kit-that-reopens-their-own-vault
 	 */
 	#[NoAdminRequired]
@@ -81,6 +83,8 @@ class RecoveryKitController extends Controller {
 	 * @param string $kdf        The derivation parameters the browser used.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-a-user-can-create-a-recovery-kit-that-reopens-their-own-vault
 	 */
@@ -98,6 +102,8 @@ class RecoveryKitController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-the-recovery-code-reopens-the-vault-and-sets-a-new-master-password
 	 */
 	#[NoAdminRequired]
@@ -110,6 +116,8 @@ class RecoveryKitController extends Controller {
 	 * Delete the spent copy after a recovery.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-the-recovery-code-reopens-the-vault-and-sets-a-new-master-password
 	 */
@@ -127,6 +135,8 @@ class RecoveryKitController extends Controller {
 	 * Delete the kit without using it.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 200
 	 *
 	 * @spec openspec/specs/vault-recovery-kit/spec.md#requirement-recovery-is-limited-to-the-owner-and-leaves-a-trail
 	 */

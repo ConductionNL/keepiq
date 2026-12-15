@@ -62,6 +62,8 @@ class HandoverRotationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
@@ -76,6 +78,8 @@ class HandoverRotationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
@@ -89,6 +93,8 @@ class HandoverRotationController extends Controller {
 	 * @param string $requestId The request id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 409
 	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
@@ -109,6 +115,8 @@ class HandoverRotationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 409
+	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	#[NoAdminRequired]
@@ -127,6 +135,8 @@ class HandoverRotationController extends Controller {
 	 * @param string $requestId The request id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 409
 	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
@@ -147,6 +157,8 @@ class HandoverRotationController extends Controller {
 	 * @param string $reason    The reason
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 409 422
 	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */

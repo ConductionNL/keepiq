@@ -3,13 +3,13 @@
 /**
  * Generates openapi.json for the versioned Keepiq API (/api/v1).
  *
- * The document is derived from appinfo/routes.php and the controller
- * methods those routes reach: one operation per route under /api/v1, its
- * summary and description from the method's docblock, path parameters from
- * the route, query or body parameters from the method signature, and the
- * HTTP status codes the method body sets itself (Http::STATUS_*). Routes
- * outside /api/v1 (settings, preferences, health, metrics, the SPA) are not
- * part of the versioned API and are left out.
+ * The document is derived from appinfo/routes.php and the controller methods those routes reach: one operation per route under /api/v1, its summary and description from the method's docblock, path parameters from the route, query or body parameters from the method signature, and the HTTP status codes the method body names itself (Http::STATUS_*).
+ * Routes outside /api/v1 (settings, preferences, health, metrics, the SPA) are not part of the versioned API and are left out.
+ *
+ * A status the method body does not name, because it comes from a helper method, a class constant, a variable or another class, is declared on the method with an `@openapi-status` tag, for example `@openapi-status 403 404 409`.
+ * The tag lists status codes separated by spaces, may appear more than once, and is merged with the codes the body names; a code this script does not know fails the run.
+ * The run also fails when a route method passes a status that is not an Http::STATUS_* constant, or calls a method of its own class that names one the operation does not document, and carries no `@openapi-status` tag.
+ * It cannot see a status set by middleware or by a response another class builds; such a status needs the tag as well.
  *
  * Error bodies are described as they are sent. On a /api/v1/ alias of an
  * unversioned route, ApiContractMiddleware turns a JSON error body into an
@@ -20,36 +20,43 @@
  * request's Accept header asks for application/problem+json; then it gets
  * the same problem form, so both media types are described.
  *
- * Usage: php scripts/generate-openapi.php [--check]
- *   --check  exit 1 when the committed openapi.json differs from the output
+ * Usage: php scripts/generate-openapi.php [--check] [--root=<app dir>]
+ *   --check  exit 1 when the committed openapi.json differs from the output, apart from info.version, which OpenApiController replaces with the installed version
+ *   --root   read appinfo/ and lib/Controller/ from another app directory and write its openapi.json there (for tests)
+ * Exit 2 when a route or a docblock is wrong. tests/Unit/Contract/OpenApiGenerationTest.php runs --check in CI; composer openapi:check runs it locally.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-$root = dirname(__DIR__);
 $check = in_array('--check', $argv, true);
+$root = dirname(__DIR__);
+foreach ($argv as $arg) {
+	if (str_starts_with($arg, '--root=') === true) {
+		$root = substr($arg, strlen('--root='));
+	}
+}
 
 // routes.php adds the /api/v1/ aliases through ApiPathAliases, so load the app's classes first.
-require_once $root . '/vendor/autoload.php';
+require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 $routes = (require $root . '/appinfo/routes.php')['routes'];
 $info = simplexml_load_file($root . '/appinfo/info.xml');
 
 const PREFIX = '/api/v1';
 const STATUS = [
-	'OK' => 200, 'CREATED' => 201, 'ACCEPTED' => 202, 'NO_CONTENT' => 204,
+	'OK' => 200, 'CREATED' => 201, 'ACCEPTED' => 202, 'NO_CONTENT' => 204, 'NOT_MODIFIED' => 304,
 	'BAD_REQUEST' => 400, 'UNAUTHORIZED' => 401, 'FORBIDDEN' => 403, 'NOT_FOUND' => 404,
-	'METHOD_NOT_ALLOWED' => 405, 'CONFLICT' => 409, 'GONE' => 410, 'PRECONDITION_FAILED' => 412,
+	'METHOD_NOT_ALLOWED' => 405, 'REQUEST_TIMEOUT' => 408, 'CONFLICT' => 409, 'GONE' => 410, 'PRECONDITION_FAILED' => 412,
 	'REQUEST_ENTITY_TOO_LARGE' => 413, 'UNSUPPORTED_MEDIA_TYPE' => 415, 'UNPROCESSABLE_ENTITY' => 422,
 	'LOCKED' => 423, 'PRECONDITION_REQUIRED' => 428, 'TOO_MANY_REQUESTS' => 429,
 	'INTERNAL_SERVER_ERROR' => 500, 'NOT_IMPLEMENTED' => 501, 'BAD_GATEWAY' => 502,
 	'SERVICE_UNAVAILABLE' => 503, 'GATEWAY_TIMEOUT' => 504,
 ];
 const DESCRIPTIONS = [
-	200 => 'OK', 201 => 'Created', 202 => 'Accepted', 204 => 'No content',
+	200 => 'OK', 201 => 'Created', 202 => 'Accepted', 204 => 'No content', 304 => 'Not modified',
 	400 => 'The request is invalid', 401 => 'Not logged in', 403 => 'Not allowed',
-	404 => 'Not found', 405 => 'Method not allowed', 409 => 'Conflict with the current state',
+	404 => 'Not found', 405 => 'Method not allowed', 408 => 'Request timeout', 409 => 'Conflict with the current state',
 	410 => 'Gone', 412 => 'Precondition failed', 413 => 'Request too large',
 	415 => 'Unsupported media type', 422 => 'The request cannot be processed',
 	423 => 'Locked', 428 => 'Refused; the body carries an `error` code', 429 => 'Too many requests',
@@ -58,11 +65,11 @@ const DESCRIPTIONS = [
 ];
 
 /**
- * Parses one controller file into its public methods.
+ * Parses one controller file into its methods.
  *
  * @param string $file The controller source file
  *
- * @return array<string,array{doc:string,attrs:string,params:list<array{name:string,type:string,optional:bool}>,body:string}>
+ * @return array<string,array{public:bool,doc:string,attrs:string,params:list<array{name:string,type:string,optional:bool}>,body:string}>
  */
 function controllerMethods(string $file): array
 {
@@ -73,8 +80,8 @@ function controllerMethods(string $file): array
 
 	$src = (string) file_get_contents($file);
 	$methods = [];
-	preg_match_all('/public\s+function\s+(\w+)\s*\(/', $src, $m, PREG_OFFSET_CAPTURE);
-	foreach ($m[1] as $i => [$name, $offset]) {
+	preg_match_all('/(public|protected|private)\s+(?:static\s+)?function\s+(\w+)\s*\(/', $src, $m, PREG_OFFSET_CAPTURE);
+	foreach ($m[2] as $i => [$name, $offset]) {
 		// Docblock and attributes: the text between the previous member's end and this signature.
 		$head = substr($src, 0, $m[0][$i][1]);
 		$docStart = strrpos($head, '/**');
@@ -116,8 +123,14 @@ function controllerMethods(string $file): array
 			}
 		}
 
-		// Body: balanced braces from the first one after the signature.
+		// Body: balanced braces from the first one after the signature; an abstract method has none.
 		$open = strpos($src, '{', $sigEnd);
+		$semicolon = strpos($src, ';', $sigEnd);
+		if ($open === false || ($semicolon !== false && $semicolon < $open)) {
+			$methods[$name] = ['public' => $m[1][$i][0] === 'public', 'doc' => $doc, 'attrs' => $attrs, 'params' => $params, 'body' => ''];
+			continue;
+		}
+
 		$depth = 0;
 		$bodyEnd = $open;
 		for ($j = $open; $j < strlen($src); $j++) {
@@ -132,7 +145,7 @@ function controllerMethods(string $file): array
 			}
 		}
 
-		$methods[$name] = ['doc' => $doc, 'attrs' => $attrs, 'params' => $params, 'body' => substr($src, $open, $bodyEnd - $open)];
+		$methods[$name] = ['public' => $m[1][$i][0] === 'public', 'doc' => $doc, 'attrs' => $attrs, 'params' => $params, 'body' => substr($src, $open, $bodyEnd - $open)];
 	}
 
 	return $cache[$file] = $methods;
@@ -167,9 +180,9 @@ function docText(string $doc): array
 }
 
 /**
- * JSON-schema type of a PHP parameter type.
+ * The media types of an error response.
  *
- * @param string $type The PHP type
+ * @param bool $alias Whether the route is a /api/v1/ alias of an unversioned route
  *
  * @return array<string,mixed>
  */
@@ -185,6 +198,13 @@ function errorContent(bool $alias): array
 	];
 }
 
+/**
+ * JSON-schema type of a PHP parameter type.
+ *
+ * @param string $type The PHP type
+ *
+ * @return array<string,mixed>
+ */
 function schemaOf(string $type): array
 {
 	$type = strtolower(explode('|', $type)[0]);
@@ -198,8 +218,171 @@ function schemaOf(string $type): array
 	};
 }
 
+/**
+ * The status codes of a method body's Http::STATUS_* constants.
+ *
+ * @param string $body     The method body
+ * @param string $where    Class::method, for the error
+ * @param list<string> $problems Collects the errors
+ *
+ * @return array<int,true>
+ */
+function bodyStatuses(string $body, string $where, array &$problems): array
+{
+	$codes = [];
+	preg_match_all('/Http::STATUS_([A-Z_]+)/', $body, $sc);
+	foreach ($sc[1] as $const) {
+		if (isset(STATUS[$const]) === false) {
+			$problems[] = "$where: Http::STATUS_$const is not in this script's STATUS list; add it there";
+			continue;
+		}
+
+		$codes[STATUS[$const]] = true;
+	}
+
+	return $codes;
+}
+
+/**
+ * The status codes of a docblock's @openapi-status tags.
+ *
+ * @param string $doc      The docblock
+ * @param string $where    Class::method, for the error
+ * @param list<string> $problems Collects the errors
+ *
+ * @return array<int,true>
+ */
+function taggedStatuses(string $doc, string $where, array &$problems): array
+{
+	$codes = [];
+	preg_match_all('#@openapi-status\b(.*?)(?:\*/)?$#m', $doc, $tags);
+	foreach ($tags[1] as $list) {
+		$list = trim($list);
+		if ($list === '') {
+			$problems[] = "$where: @openapi-status names no status code";
+			continue;
+		}
+
+		foreach (preg_split('/\s+/', $list) as $code) {
+			if (preg_match('/^\d{3}$/', $code) !== 1 || isset(DESCRIPTIONS[(int) $code]) === false) {
+				$problems[] = "$where: @openapi-status names '$code', which is not a status code in this script's DESCRIPTIONS list";
+				continue;
+			}
+
+			$codes[(int) $code] = true;
+		}
+	}
+
+	return $codes;
+}
+
+/**
+ * The status arguments of the responses a method body builds or changes: the statusCode or status
+ * argument of a new ...Response(), the second positional one of the responses that take the status
+ * second, and the argument of setStatus().
+ *
+ * @param string $body The method body
+ *
+ * @return list<string>
+ */
+function statusArguments(string $body): array
+{
+	$found = [];
+	preg_match_all('/(?:new\s+\\\\?(?:\w+\\\\)*(\w*Response)|->setStatus)\s*\(/', $body, $calls, PREG_OFFSET_CAPTURE);
+	foreach ($calls[0] as $c => [$call, $offset]) {
+		$args = [];
+		$depth = 0;
+		$current = '';
+		for ($j = $offset + strlen($call); $j < strlen($body); $j++) {
+			$char = $body[$j];
+			if ($depth === 0 && ($char === ',' || $char === ')')) {
+				$args[] = trim($current);
+				$current = '';
+				if ($char === ')') {
+					break;
+				}
+
+				continue;
+			}
+
+			$depth += match ($char) {
+				'(', '[', '{' => 1,
+				')', ']', '}' => -1,
+				default => 0,
+			};
+			$current .= $char;
+		}
+
+		$class = $calls[1][$c][0] ?? '';
+		$position = match ($class) {
+			'' => 0,
+			'JSONResponse', 'DataResponse', 'DataDisplayResponse', 'MessageResponse' => 1,
+			default => -1,
+		};
+		foreach ($args as $i => $arg) {
+			if (preg_match('/^(\w+)\s*:(?!:)\s*(.*)$/s', $arg, $named) === 1) {
+				if ($named[1] === 'statusCode' || $named[1] === 'status') {
+					$found[] = $named[2];
+				}
+			} elseif ($i === $position) {
+				$found[] = $arg;
+			}
+		}
+	}
+
+	return $found;
+}
+
+/**
+ * Where a route method answers a status that neither its body's Http::STATUS_* constants nor its
+ * @openapi-status tag show: a status argument that is not an Http::STATUS_* constant, in the method
+ * or a method of its class it calls, or an Http::STATUS_* constant in such a called method.
+ *
+ * @param array<string,array{body:string}> $methods The methods of the controller
+ * @param string                           $action  The route method
+ * @param array<int,true>                  $codes   The codes the operation already documents
+ *
+ * @return list<string>
+ */
+function hiddenStatuses(array $methods, string $action, array $codes): array
+{
+	$hidden = [];
+	$queue = [$action];
+	$visited = [$action => true];
+	while ($queue !== []) {
+		$name = array_shift($queue);
+		$body = $methods[$name]['body'];
+		$in = $name === $action ? '' : " in $name()";
+		foreach (statusArguments($body) as $argument) {
+			if (preg_match('/^Http::STATUS_[A-Z_]+$/', $argument) !== 1) {
+				$hidden[] = 'status ' . preg_replace('/\s+/', ' ', $argument) . $in;
+			}
+		}
+
+		if ($name !== $action) {
+			preg_match_all('/Http::STATUS_([A-Z_]+)/', $body, $sc);
+			foreach (array_unique($sc[1]) as $const) {
+				if (isset(STATUS[$const]) === true && isset($codes[STATUS[$const]]) === false) {
+					$hidden[] = STATUS[$const] . $in;
+				}
+			}
+		}
+
+		preg_match_all('/(?:\$this->|self::|static::)(\w+)\s*\(/', $body, $calls);
+		foreach ($calls[1] as $callee) {
+			if (isset($methods[$callee]) === true && isset($visited[$callee]) === false) {
+				$visited[$callee] = true;
+				$queue[] = $callee;
+			}
+		}
+	}
+
+	return array_values(array_unique($hidden));
+}
+
 $paths = [];
 $operationIds = [];
+$problems = [];
 foreach ($routes as $route) {
 	$url = '/' . ltrim($route['url'], '/');
 	if (str_starts_with($url, PREFIX . '/') === false || $url === PREFIX . '/openapi.json') {
@@ -211,8 +394,9 @@ foreach ($routes as $route) {
 	[$controller, $action] = explode('#', $route['name']);
 	$class = ucfirst($controller) . 'Controller';
 	$file = $root . '/lib/Controller/' . $class . '.php';
-	$method = controllerMethods($file)[$action] ?? null;
-	if ($method === null) {
+	$methods = controllerMethods($file);
+	$method = $methods[$action] ?? null;
+	if ($method === null || $method['public'] === false) {
 		fwrite(STDERR, "generate-openapi: {$route['name']} has no method $class::$action\n");
 		exit(2);
 	}
@@ -291,11 +475,12 @@ foreach ($routes as $route) {
 		$operation['parameters'] = $parameters;
 	}
 
-	$codes = [];
-	preg_match_all('/Http::STATUS_([A-Z_]+)/', $method['body'], $sc);
-	foreach ($sc[1] as $const) {
-		if (isset(STATUS[$const]) === true) {
-			$codes[STATUS[$const]] = true;
+	$where = "$class::$action";
+	$tagged = taggedStatuses(doc: $method['doc'], where: $where, problems: $problems);
+	$codes = bodyStatuses(body: $method['body'], where: $where, problems: $problems) + $tagged;
+	foreach ($methods as $name => $other) {
+		if ($name !== $action) {
+			bodyStatuses(body: $other['body'], where: "$class::$name", problems: $problems);
 		}
 	}
 
@@ -307,12 +492,18 @@ foreach ($routes as $route) {
 		$codes[401] = true;
 	}
 
+	$hidden = hiddenStatuses(methods: $methods, action: $action, codes: $codes);
+	if ($tagged === [] && $hidden !== []) {
+		$problems[] = "$where (" . strtoupper($verb) . " $url) answers statuses this script cannot read: " . implode(', ', $hidden)
+			. '; declare those statuses in an @openapi-status tag on the method';
+	}
+
 	ksort($codes);
 	$responses = [];
 	foreach (array_keys($codes) as $code) {
-		if ($code < 300) {
+		if ($code < 400) {
 			$response = ['description' => DESCRIPTIONS[$code], 'headers' => ['API-Version' => ['$ref' => '#/components/headers/API-Version']]];
-			if ($code !== 204) {
+			if ($code !== 204 && $code !== 304) {
 				$response['content'] = ['application/json' => ['schema' => ['type' => 'object', 'additionalProperties' => true]]];
 			}
 
@@ -334,6 +525,11 @@ foreach ($routes as $route) {
 	}
 
 	$paths[$path][$verb] = $operation;
+}
+
+if ($problems !== []) {
+	fwrite(STDERR, 'generate-openapi: ' . implode("\ngenerate-openapi: ", array_unique($problems)) . "\n");
+	exit(2);
 }
 
 $paths['/openapi.json']['get'] = [
@@ -419,16 +615,22 @@ $document = [
 	],
 ];
 
-$json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 $out = $root . '/openapi.json';
 if ($check === true) {
-	if (is_file($out) === false || file_get_contents($out) !== $json) {
-		fwrite(STDERR, "generate-openapi: openapi.json is stale; run php scripts/generate-openapi.php\n");
+	$committed = is_file($out) === true ? (string) file_get_contents($out) : '';
+	// OpenApiController serves the installed version, so a release that only bumps info.xml leaves the document current.
+	$document['info']['version'] = json_decode($committed, true)['info']['version'] ?? $version;
+	if ($committed !== json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n") {
+		fwrite(STDERR, "generate-openapi: openapi.json differs from a fresh generation; run php scripts/generate-openapi.php "
+			. "and commit the result. Do not edit openapi.json by hand: a status the script cannot see goes in an "
+			. "@openapi-status tag on the controller method.\n");
 		exit(1);
 	}
 
 	exit(0);
 }
+
+$json = json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 
 file_put_contents($out, $json);
 echo 'openapi.json: ' . count($paths) . ' paths, ' . count($operationIds) + 1 . " operations\n";

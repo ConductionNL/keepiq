@@ -83,6 +83,8 @@ class HandoverGateController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
@@ -102,6 +104,8 @@ class HandoverGateController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
@@ -118,6 +122,8 @@ class HandoverGateController extends Controller {
 	 * @param string $item The gate item
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 200
 	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
@@ -137,6 +143,8 @@ class HandoverGateController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
@@ -152,6 +160,8 @@ class HandoverGateController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 409
+	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
@@ -163,6 +173,8 @@ class HandoverGateController extends Controller {
 	 * Turn client handovers off; always possible, stops reveals at once.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 200
 	 *
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */

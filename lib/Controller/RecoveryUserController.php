@@ -64,6 +64,8 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 200
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
 	 */
 	#[NoAdminRequired]
@@ -78,6 +80,8 @@ class RecoveryUserController extends Controller {
 	 * @param string $envelope      The hybrid envelope of the caller's private key
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
 	 */
@@ -95,6 +99,8 @@ class RecoveryUserController extends Controller {
 	 * Withdraw, refused under the required policy.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
 	 */
@@ -116,6 +122,8 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-a-recovery-request-carries-a-one-time-key-and-a-verification-phrase
 	 */
 	#[NoAdminRequired]
@@ -135,6 +143,8 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 200
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-recovered-key-reaches-only-the-requesting-browser
 	 */
 	#[NoAdminRequired]
@@ -148,6 +158,8 @@ class RecoveryUserController extends Controller {
 	 * @param string $id The request
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-user-is-told-what-happened-and-offered-a-rotation
 	 */

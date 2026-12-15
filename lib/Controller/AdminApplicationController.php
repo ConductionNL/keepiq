@@ -97,6 +97,8 @@ class AdminApplicationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/admin-api/spec.md#requirement-admin-api-covers-the-administration-jobs
 	 */
 	#[AuthorizedAdminSetting(ApplicationAdminSettings::class)]
@@ -213,6 +215,8 @@ class AdminApplicationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/admin-api/spec.md#requirement-admin-api-covers-the-administration-jobs
 	 */
 	#[AuthorizedAdminSetting(ApplicationAdminSettings::class)]
@@ -236,6 +240,8 @@ class AdminApplicationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/specs/admin-api/spec.md#requirement-admin-api-covers-the-administration-jobs
 	 */
 	#[AuthorizedAdminSetting(ApplicationAdminSettings::class)]
@@ -258,6 +264,8 @@ class AdminApplicationController extends Controller {
 	 * @AuthorizedAdminSetting(ApplicationAdminSettings::class)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/admin-api/spec.md#requirement-admin-api-covers-the-administration-jobs
 	 */

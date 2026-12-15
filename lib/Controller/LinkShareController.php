@@ -128,6 +128,8 @@ class LinkShareController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404 409
+	 *
 	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.1
 	 *
 	 * @SuppressWarnings(PHPMD.LongVariable) Parameter names mirror the API payload fields.

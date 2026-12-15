@@ -159,6 +159,8 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, message }`
 	 *
+	 * @openapi-status 400 409 500
+	 *
 	 * @spec exclude ADR-042 setup contract; see the setup-example-set-wizard change.
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
