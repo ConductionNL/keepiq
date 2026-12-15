@@ -2434,7 +2434,9 @@
         "Another passphrase": "Another passphrase",
         "Never put a secret, part of one or the passphrase in the note.": "Never put a secret, part of one or the passphrase in the note.",
         "Send the link": "Send the link",
-        "The mail the recipient gets": "The mail the recipient gets"
+        "The mail the recipient gets": "The mail the recipient gets",
+        "What goes along": "What goes along",
+        "You do not see the values here.": "You do not see the values here."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

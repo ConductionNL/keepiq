@@ -2434,7 +2434,9 @@
         "Another passphrase": "Teine paroolifraas",
         "Never put a secret, part of one or the passphrase in the note.": "Ära kunagi pane märkmesse saladust, selle osa ega paroolifraasi.",
         "Send the link": "Saada link",
-        "The mail the recipient gets": "E-kiri, mille saaja saab"
+        "The mail the recipient gets": "E-kiri, mille saaja saab",
+        "What goes along": "Mis kaasa läheb",
+        "You do not see the values here.": "Väärtusi sa siin ei näe."
     },
     "plurals": null
 }

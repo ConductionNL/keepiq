@@ -2291,7 +2291,9 @@ OC.L10N.register(
         "Another passphrase": "Autra frasa-pled-clav",
         "Never put a secret, part of one or the passphrase in the note.": "Na scriva mai in secret, ina part dad el u la frasa-pled-clav en la notizia.",
         "Send the link": "Trametter la colliaziun",
-        "The mail the recipient gets": "L'e-mail che il retschavider survegn"
+        "The mail the recipient gets": "L'e-mail che il retschavider survegn",
+        "What goes along": "Tge che vegn tramess",
+        "You do not see the values here.": "Las valurs na vesas ti betg qua."
     },
     "nplurals=1; plural=0;"
 )

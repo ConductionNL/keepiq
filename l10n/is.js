@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Önnur lykilsetning",
         "Never put a secret, part of one or the passphrase in the note.": "Settu aldrei leyndarmál, hluta af því eða lykilsetninguna í athugasemdina.",
         "Send the link": "Senda tengilinn",
-        "The mail the recipient gets": "Tölvupósturinn sem viðtakandinn fær"
+        "The mail the recipient gets": "Tölvupósturinn sem viðtakandinn fær",
+        "What goes along": "Það sem fylgir með",
+        "You do not see the values here.": "Þú sérð ekki gildin hér."
     },
     "nplurals=2; plural=(n != 1);"
 )

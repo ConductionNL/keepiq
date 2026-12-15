@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Jiná heslová fráze",
         "Never put a secret, part of one or the passphrase in the note.": "Nikdy do poznámky nepiš tajemství, jeho část ani heslovou frázi.",
         "Send the link": "Odeslat odkaz",
-        "The mail the recipient gets": "E-mail, který příjemce dostane"
+        "The mail the recipient gets": "E-mail, který příjemce dostane",
+        "What goes along": "Co se předá",
+        "You do not see the values here.": "Hodnoty tu nevidíš."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

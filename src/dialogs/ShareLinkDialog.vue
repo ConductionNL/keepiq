@@ -36,6 +36,25 @@
 						:label="t('keepiq', 'Email')" />
 				</fieldset>
 
+				<fieldset
+					v-if="fields.length > 0"
+					class="share-link-dialog__section"
+					data-test="fields">
+					<legend>{{ t('keepiq', 'What goes along') }}</legend>
+					<p class="share-link-dialog__hint">
+						{{ t('keepiq', 'You do not see the values here.') }}
+					</p>
+					<NcCheckboxRadioSwitch
+						v-for="field in fields"
+						:key="field.id"
+						v-model="chosenFields"
+						:value="field.id"
+						name="share-link-fields"
+						type="checkbox">
+						{{ field.label }}
+					</NcCheckboxRadioSwitch>
+				</fieldset>
+
 				<!-- Only when an app keeps the clients (pipelinq) and their
 				     environments (stackiq); without them there is no environment. -->
 				<fieldset
@@ -314,20 +333,65 @@ export function mailPreview({
 }
 
 /**
- * The part of a decrypted secret a link share carries: never a login's
- * one-time-code seed or passkeys.
+ * The fields of a decrypted secret a link share can carry, by id and label,
+ * never their values: the login, the password, the URL and each additional
+ * field. Never a one-time-code seed or passkeys.
  *
  * @param {object} secret The decrypted secret.
- * @return {object}
- * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
+ * @return {Array<{id: string, label: string}>}
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
  */
-function linkSnapshot(secret) {
+export function snapshotFields(secret) {
+	const fields = []
+	if (secret?.login) {
+		fields.push({ id: 'login', label: t('keepiq', 'Login') })
+	}
+	if (secret?.key) {
+		fields.push({ id: 'key', label: t('keepiq', 'Password') })
+	}
+	if (secret?.url) {
+		fields.push({ id: 'url', label: t('keepiq', 'URL') })
+	}
+	const extra = secret?.additionalFields
+	if (extra && typeof extra === 'object' && !Array.isArray(extra)) {
+		for (const name of Object.keys(extra)) {
+			fields.push({ id: 'field:' + name, label: name })
+		}
+	}
+	return fields
+}
+
+/**
+ * The part of a decrypted secret a link share carries: the chosen fields
+ * only (all when no choice is given), never a one-time-code seed or passkeys.
+ *
+ * @param {object} secret The decrypted secret.
+ * @param {string[]|null} [chosen] The field ids that go along.
+ * @return {{name: string, url: (string|null), login: (string|null), key: string, additionalFields: (object|null)}}
+ * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+ */
+export function linkSnapshot(secret, chosen = null) {
+	const goes = (id) => chosen === null || chosen.includes(id)
+	const extra = secret.additionalFields
+	let additionalFields = extra || null
+	if (extra && typeof extra === 'object' && !Array.isArray(extra)) {
+		additionalFields = {}
+		for (const [name, value] of Object.entries(extra)) {
+			if (goes('field:' + name)) {
+				additionalFields[name] = value
+			}
+		}
+		if (Object.keys(additionalFields).length === 0) {
+			additionalFields = null
+		}
+	}
 	return {
 		name: secret.name,
-		url: secret.url || null,
-		login: secret.login || null,
-		key: secret.key || '',
-		additionalFields: secret.additionalFields || null,
+		url: goes('url') ? secret.url || null : null,
+		login: goes('login') ? secret.login || null : null,
+		key: goes('key') ? secret.key || '' : '',
+		additionalFields,
 	}
 }
 
@@ -373,6 +437,8 @@ export default {
 			recipientEmail: '',
 			environment: '',
 			organisations: [],
+			fields: [],
+			chosenFields: [],
 			clientId: '',
 			environments: [],
 			expiry: '7d',
@@ -452,7 +518,11 @@ export default {
 		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
 		 */
 		canSend() {
-			return !this.sending && mayShareLink(this.choices)
+			return (
+				!this.sending
+				&& mayShareLink(this.choices)
+				&& (this.fields.length === 0 || this.chosenFields.length > 0)
+			)
 		},
 	},
 
@@ -466,10 +536,29 @@ export default {
 		} catch {
 			this.error = t('keepiq', 'Failed to create link share')
 		}
+		await this.loadFields()
 		await this.loadOrganisations()
 	},
 
 	methods: {
+		/**
+		 * The names of the fields that can go along, all chosen; the values
+		 * are not kept.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-a-staff-member-shares-an-item-with-a-client-through-one-dialog-req-kss-001
+		 */
+		async loadFields() {
+			try {
+				const secret = await useSecretStore().fetchSecret(this.secretId)
+				this.fields = snapshotFields(secret)
+				this.chosenFields = this.fields.map((field) => field.id)
+			} catch {
+				this.fields = []
+				this.chosenFields = []
+			}
+		},
+
 		/**
 		 * The client organisations, when an app keeps them and the user may
 		 * hand over to them; otherwise none, and the dialog has no environment.
@@ -545,7 +634,10 @@ export default {
 				const secret = await useSecretStore().fetchSecret(this.secretId)
 				await useLinkShareStore().createLinkShare(
 					this.secretId,
-					linkSnapshot(secret),
+					linkSnapshot(
+						secret,
+						this.fields.length > 0 ? this.chosenFields : null,
+					),
 					1,
 					null,
 					this.choices,

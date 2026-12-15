@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Toinen salalause",
         "Never put a secret, part of one or the passphrase in the note.": "Älä koskaan kirjoita muistiinpanoon salaisuutta, sen osaa tai salalausetta.",
         "Send the link": "Lähetä linkki",
-        "The mail the recipient gets": "Vastaanottajan saama sähköposti"
+        "The mail the recipient gets": "Vastaanottajan saama sähköposti",
+        "What goes along": "Mitä lähetetään",
+        "You do not see the values here.": "Et näe arvoja tässä."
     },
     "nplurals=2; plural=(n != 1);"
 )

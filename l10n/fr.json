@@ -2434,7 +2434,9 @@
         "Another passphrase": "Autre phrase secrète",
         "Never put a secret, part of one or the passphrase in the note.": "Ne mets jamais un secret, une partie d'un secret ou la phrase secrète dans la note.",
         "Send the link": "Envoyer le lien",
-        "The mail the recipient gets": "Le mail que reçoit le destinataire"
+        "The mail the recipient gets": "Le mail que reçoit le destinataire",
+        "What goes along": "Ce qui est partagé",
+        "You do not see the values here.": "Tu ne vois pas les valeurs ici."
     },
     "plurals": null
 }

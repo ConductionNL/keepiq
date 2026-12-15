@@ -2305,7 +2305,9 @@ OC.L10N.register(
         "Another passphrase": "Andere zin",
         "Never put a secret, part of one or the passphrase in the note.": "Zet nooit een geheim, een deel ervan of de wachtwoordzin in de notitie.",
         "Send the link": "Verstuur de link",
-        "The mail the recipient gets": "De mail die de ontvanger krijgt"
+        "The mail the recipient gets": "De mail die de ontvanger krijgt",
+        "What goes along": "Wat meegaat",
+        "You do not see the values here.": "De waarden zie je hier niet."
     },
     "nplurals=2; plural=(n != 1);"
 )

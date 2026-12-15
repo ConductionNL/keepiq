@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Başka bir parola cümlesi",
         "Never put a secret, part of one or the passphrase in the note.": "Notun içine asla bir sır, bir parçası ya da parola cümlesi yazma.",
         "Send the link": "Bağlantıyı gönder",
-        "The mail the recipient gets": "Alıcının aldığı e-posta"
+        "The mail the recipient gets": "Alıcının aldığı e-posta",
+        "What goes along": "Neler gönderilir",
+        "You do not see the values here.": "Değerleri burada görmezsin."
     },
     "nplurals=1; plural=0;"
 )

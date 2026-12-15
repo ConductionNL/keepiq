@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Frażi oħra",
         "Never put a secret, part of one or the passphrase in the note.": "Qatt tpoġġi sigriet, parti minnu jew il-frażi tal-password fin-nota.",
         "Send the link": "Ibgħat il-link",
-        "The mail the recipient gets": "L-email li jirċievi r-riċevitur"
+        "The mail the recipient gets": "L-email li jirċievi r-riċevitur",
+        "What goes along": "X'jintbagħat",
+        "You do not see the values here.": "Il-valuri ma tarahomx hawn."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -2479,7 +2479,9 @@
         "Another passphrase": "Cita paroles frāze",
         "Never put a secret, part of one or the passphrase in the note.": "Nekad neraksti piezīmē noslēpumu, tā daļu vai paroles frāzi.",
         "Send the link": "Sūtīt saiti",
-        "The mail the recipient gets": "E-pasts, ko saņem saņēmējs"
+        "The mail the recipient gets": "E-pasts, ko saņem saņēmējs",
+        "What goes along": "Kas tiek nosūtīts",
+        "You do not see the values here.": "Vērtības šeit neredzi."
     },
     "plurals": null
 }

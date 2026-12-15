@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Другая парольная фраза",
         "Never put a secret, part of one or the passphrase in the note.": "Никогда не пиши в заметку секрет, его часть или парольную фразу.",
         "Send the link": "Отправить ссылку",
-        "The mail the recipient gets": "Письмо, которое получит получатель"
+        "The mail the recipient gets": "Письмо, которое получит получатель",
+        "What goes along": "Что передаётся",
+        "You do not see the values here.": "Значения здесь не видны."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

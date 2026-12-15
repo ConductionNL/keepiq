@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Друга лозинка-фраза",
         "Never put a secret, part of one or the passphrase in the note.": "Никогаш не ставај тајна, дел од неа или лозинката-фраза во белешката.",
         "Send the link": "Испрати ја врската",
-        "The mail the recipient gets": "Е-поштата што ја добива примачот"
+        "The mail the recipient gets": "Е-поштата што ја добива примачот",
+        "What goes along": "Што се испраќа",
+        "You do not see the values here.": "Вредностите не ги гледаш тука."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

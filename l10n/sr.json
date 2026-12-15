@@ -2479,7 +2479,9 @@
         "Another passphrase": "Друга лозинка-фраза",
         "Never put a secret, part of one or the passphrase in the note.": "Никад не стављај тајну, њен део или лозинку-фразу у белешку.",
         "Send the link": "Пошаљи везу",
-        "The mail the recipient gets": "Имејл који прималац добија"
+        "The mail the recipient gets": "Имејл који прималац добија",
+        "What goes along": "Шта се шаље",
+        "You do not see the values here.": "Вредности овде не видиш."
     },
     "plurals": null
 }

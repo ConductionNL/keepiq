@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Una altra frase de contrasenya",
         "Never put a secret, part of one or the passphrase in the note.": "No posis mai un secret, una part d'un secret ni la frase de contrasenya a la nota.",
         "Send the link": "Envia l'enllaç",
-        "The mail the recipient gets": "El correu que rep el destinatari"
+        "The mail the recipient gets": "El correu que rep el destinatari",
+        "What goes along": "El que s'hi inclou",
+        "You do not see the values here.": "Aquí no veus els valors."
     },
     "nplurals=2; plural=(n != 1);"
 )

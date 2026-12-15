@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Anden adgangssætning",
         "Never put a secret, part of one or the passphrase in the note.": "Skriv aldrig en hemmelighed, en del af en eller adgangssætningen i noten.",
         "Send the link": "Send linket",
-        "The mail the recipient gets": "Mailen, som modtageren får"
+        "The mail the recipient gets": "Mailen, som modtageren får",
+        "What goes along": "Hvad der går med",
+        "You do not see the values here.": "Værdierne ser du ikke her."
     },
     "nplurals=2; plural=(n != 1);"
 )

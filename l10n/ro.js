@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Altă frază de acces",
         "Never put a secret, part of one or the passphrase in the note.": "Nu pune niciodată un secret, o parte din el sau fraza de acces în notă.",
         "Send the link": "Trimite linkul",
-        "The mail the recipient gets": "E-mailul pe care îl primește destinatarul"
+        "The mail the recipient gets": "E-mailul pe care îl primește destinatarul",
+        "What goes along": "Ce se trimite",
+        "You do not see the values here.": "Aici nu vezi valorile."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

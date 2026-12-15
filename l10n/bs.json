@@ -2479,7 +2479,9 @@
         "Another passphrase": "Druga lozinka-fraza",
         "Never put a secret, part of one or the passphrase in the note.": "Nikad ne stavljaj tajnu, njen dio ili lozinku-frazu u bilješku.",
         "Send the link": "Pošalji link",
-        "The mail the recipient gets": "E-mail koji primalac dobija"
+        "The mail the recipient gets": "E-mail koji primalac dobija",
+        "What goes along": "Šta se šalje",
+        "You do not see the values here.": "Vrijednosti ovdje ne vidiš."
     },
     "plurals": null
 }

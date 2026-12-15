@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Drugo geslo v obliki stavka",
         "Never put a secret, part of one or the passphrase in the note.": "V opombo nikoli ne zapiši skrivnosti, njenega dela ali gesla v obliki stavka.",
         "Send the link": "Pošlji povezavo",
-        "The mail the recipient gets": "E-pošta, ki jo dobi prejemnik"
+        "The mail the recipient gets": "E-pošta, ki jo dobi prejemnik",
+        "What goes along": "Kaj gre zraven",
+        "You do not see the values here.": "Vrednosti tu ne vidiš."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

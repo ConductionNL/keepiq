@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Kita slaptafrazė",
         "Never put a secret, part of one or the passphrase in the note.": "Niekada nerašyk į pastabą paslapties, jos dalies ar slaptafrazės.",
         "Send the link": "Siųsti nuorodą",
-        "The mail the recipient gets": "Laiškas, kurį gauna gavėjas"
+        "The mail the recipient gets": "Laiškas, kurį gauna gavėjas",
+        "What goes along": "Kas siunčiama",
+        "You do not see the values here.": "Reikšmių čia nematai."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

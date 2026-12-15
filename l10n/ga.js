@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Pasfhrása eile",
         "Never put a secret, part of one or the passphrase in the note.": "Ná cuir rún, cuid de, ná an pasfhrása sa nóta riamh.",
         "Send the link": "Seol an nasc",
-        "The mail the recipient gets": "An ríomhphost a fhaigheann an faighteoir"
+        "The mail the recipient gets": "An ríomhphost a fhaigheann an faighteoir",
+        "What goes along": "Cad a théann leis",
+        "You do not see the values here.": "Ní fheiceann tú na luachanna anseo."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

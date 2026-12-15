@@ -2524,7 +2524,9 @@
         "Another passphrase": "Frażi oħra",
         "Never put a secret, part of one or the passphrase in the note.": "Qatt tpoġġi sigriet, parti minnu jew il-frażi tal-password fin-nota.",
         "Send the link": "Ibgħat il-link",
-        "The mail the recipient gets": "L-email li jirċievi r-riċevitur"
+        "The mail the recipient gets": "L-email li jirċievi r-riċevitur",
+        "What goes along": "X'jintbagħat",
+        "You do not see the values here.": "Il-valuri ma tarahomx hawn."
     },
     "plurals": null
 }

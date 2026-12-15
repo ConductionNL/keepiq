@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Άλλη φράση πρόσβασης",
         "Never put a secret, part of one or the passphrase in the note.": "Μη βάζεις ποτέ στη σημείωση ένα μυστικό, μέρος του ή τη φράση πρόσβασης.",
         "Send the link": "Αποστολή του συνδέσμου",
-        "The mail the recipient gets": "Το email που λαμβάνει ο παραλήπτης"
+        "The mail the recipient gets": "Το email που λαμβάνει ο παραλήπτης",
+        "What goes along": "Τι στέλνεται",
+        "You do not see the values here.": "Τις τιμές δεν τις βλέπεις εδώ."
     },
     "nplurals=2; plural=(n != 1);"
 )

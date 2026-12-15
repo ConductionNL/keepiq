@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Másik jelmondat",
         "Never put a secret, part of one or the passphrase in the note.": "Soha ne írj a megjegyzésbe titkot, annak részét vagy a jelmondatot.",
         "Send the link": "Link küldése",
-        "The mail the recipient gets": "A levél, amelyet a címzett kap"
+        "The mail the recipient gets": "A levél, amelyet a címzett kap",
+        "What goes along": "Mi kerül átadásra",
+        "You do not see the values here.": "Az értékeket itt nem látod."
     },
     "nplurals=2; plural=(n != 1);"
 )

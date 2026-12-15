@@ -2434,7 +2434,9 @@
         "Another passphrase": "Друга парола-фраза",
         "Never put a secret, part of one or the passphrase in the note.": "Никога не слагай тайна, част от нея или паролата-фраза в бележката.",
         "Send the link": "Изпрати връзката",
-        "The mail the recipient gets": "Имейлът, който получателят получава"
+        "The mail the recipient gets": "Имейлът, който получателят получава",
+        "What goes along": "Какво се изпраща",
+        "You do not see the values here.": "Стойностите не ги виждаш тук."
     },
     "plurals": null
 }

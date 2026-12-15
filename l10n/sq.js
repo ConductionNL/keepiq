@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Frazë tjetër",
         "Never put a secret, part of one or the passphrase in the note.": "Mos vendos kurrë në shënim një sekret, një pjesë të tij apo frazën-fjalëkalim.",
         "Send the link": "Dërgo lidhjen",
-        "The mail the recipient gets": "Emaili që merr marrësi"
+        "The mail the recipient gets": "Emaili që merr marrësi",
+        "What goes along": "Çfarë dërgohet",
+        "You do not see the values here.": "Vlerat nuk i sheh këtu."
     },
     "nplurals=2; plural=(n != 1);"
 )

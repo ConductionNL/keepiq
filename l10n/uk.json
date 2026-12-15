@@ -2479,7 +2479,9 @@
         "Another passphrase": "Інша парольна фраза",
         "Never put a secret, part of one or the passphrase in the note.": "Ніколи не пиши в нотатку секрет, його частину чи парольну фразу.",
         "Send the link": "Надіслати посилання",
-        "The mail the recipient gets": "Лист, який отримає отримувач"
+        "The mail the recipient gets": "Лист, який отримає отримувач",
+        "What goes along": "Що передається",
+        "You do not see the values here.": "Значень тут не видно."
     },
     "plurals": null
 }

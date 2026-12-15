@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Aner Passphrase",
         "Never put a secret, part of one or the passphrase in the note.": "Schreif ni e Geheimnis, en Deel dovun oder d'Passphrase an d'Notiz.",
         "Send the link": "Link schécken",
-        "The mail the recipient gets": "D'Mail, déi den Empfänger kritt"
+        "The mail the recipient gets": "D'Mail, déi den Empfänger kritt",
+        "What goes along": "Wat matgeet",
+        "You do not see the values here.": "D'Wäerter gesäis du hei net."
     },
     "nplurals=2; plural=(n != 1);"
 )

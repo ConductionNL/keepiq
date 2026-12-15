@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Cita paroles frāze",
         "Never put a secret, part of one or the passphrase in the note.": "Nekad neraksti piezīmē noslēpumu, tā daļu vai paroles frāzi.",
         "Send the link": "Sūtīt saiti",
-        "The mail the recipient gets": "E-pasts, ko saņem saņēmējs"
+        "The mail the recipient gets": "E-pasts, ko saņem saņēmējs",
+        "What goes along": "Kas tiek nosūtīts",
+        "You do not see the values here.": "Vērtības šeit neredzi."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

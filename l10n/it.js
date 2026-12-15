@@ -2300,7 +2300,9 @@ OC.L10N.register(
         "Another passphrase": "Un'altra passphrase",
         "Never put a secret, part of one or the passphrase in the note.": "Non mettere mai un segreto, una sua parte o la passphrase nella nota.",
         "Send the link": "Invia il link",
-        "The mail the recipient gets": "La mail che riceve il destinatario"
+        "The mail the recipient gets": "La mail che riceve il destinatario",
+        "What goes along": "Cosa viene condiviso",
+        "You do not see the values here.": "Qui non vedi i valori."
     },
     "nplurals=2; plural=(n != 1);"
 )

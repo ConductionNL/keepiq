@@ -12,8 +12,10 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ShareLinkDialog, {
 	expiryLabel,
+	linkSnapshot,
 	mailPreview,
 	mayShareLink,
+	snapshotFields,
 } from '../../src/dialogs/ShareLinkDialog.vue'
 import { handoverApi } from '../../src/handover/api.js'
 import { sentChoices, useLinkShareStore } from '../../src/store/modules/linkShare.js'
@@ -210,5 +212,55 @@ describe('ShareLinkDialog environments (REQ-KSS-006)', () => {
 		const wrapper = await mountDialog()
 		expect(wrapper.vm.organisations).toEqual([])
 		expect(wrapper.vm.error).toBe('')
+	})
+})
+
+describe('ShareLinkDialog fields that go along', () => {
+	const secret = {
+		name: 'API-sleutel',
+		login: 'svc',
+		key: 'k-1',
+		url: 'https://zuiddrecht.example',
+		additionalFields: { Tenant: 't-9', Scope: 'read' },
+		totp: 'seed',
+	}
+
+	it('lists the fields by name, never a value or the one-time-code seed', () => {
+		const fields = snapshotFields(secret)
+		expect(fields.map((field) => field.id)).toEqual([
+			'login',
+			'key',
+			'url',
+			'field:Tenant',
+			'field:Scope',
+		])
+		const text = JSON.stringify(fields)
+		expect(text).not.toContain('k-1')
+		expect(text).not.toContain('t-9')
+		expect(text).not.toContain('seed')
+	})
+
+	it('carries only the chosen fields', () => {
+		expect(linkSnapshot(secret, ['key', 'field:Tenant'])).toEqual({
+			name: 'API-sleutel',
+			url: null,
+			login: null,
+			key: 'k-1',
+			additionalFields: { Tenant: 't-9' },
+		})
+		expect(linkSnapshot(secret, ['login']).additionalFields).toBeNull()
+		expect(linkSnapshot(secret)).not.toHaveProperty('totp')
+	})
+
+	it('chooses every field at first and refuses to send with none', async () => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		useSecretStore().fetchSecret = vi.fn().mockResolvedValue(secret)
+		const wrapper = await mountDialog()
+		wrapper.vm.recipientEmail = 'fatima@zuiddrecht.nl'
+		expect(wrapper.vm.chosenFields).toHaveLength(5)
+		expect(wrapper.vm.canSend).toBe(true)
+		wrapper.vm.chosenFields = []
+		expect(wrapper.vm.canSend).toBe(false)
 	})
 })

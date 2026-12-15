@@ -2479,7 +2479,9 @@
         "Another passphrase": "Kita slaptafrazė",
         "Never put a secret, part of one or the passphrase in the note.": "Niekada nerašyk į pastabą paslapties, jos dalies ar slaptafrazės.",
         "Send the link": "Siųsti nuorodą",
-        "The mail the recipient gets": "Laiškas, kurį gauna gavėjas"
+        "The mail the recipient gets": "Laiškas, kurį gauna gavėjas",
+        "What goes along": "Kas siunčiama",
+        "You do not see the values here.": "Reikšmių čia nematai."
     },
     "plurals": null
 }
