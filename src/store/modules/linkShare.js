@@ -7,6 +7,38 @@ import {
 	generateLinkPassword,
 } from '../../crypto/index.js'
 
+/** The dialog choices the server stores; the passphrase is never one. */
+const SENT_CHOICES = [
+	'expiry',
+	'passphraseDelivery',
+	'recipientName',
+	'recipientEmail',
+	'environment',
+	'note',
+]
+
+/**
+ * The dialog choices that go with the create request: the non-empty strings
+ * among SENT_CHOICES. The passphrase is left out by construction.
+ *
+ * @param {object} choices The dialog's choices.
+ * @return {object} The fields to send.
+ * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ */
+export function sentChoices(choices) {
+	const out = {}
+	if (!choices || typeof choices !== 'object') {
+		return out
+	}
+	for (const key of SENT_CHOICES) {
+		const value = choices[key]
+		if (typeof value === 'string' && value.trim() !== '') {
+			out[key] = value.trim()
+		}
+	}
+	return out
+}
+
 /**
  * Pinia store for password-protected link shares.
  *
@@ -61,14 +93,31 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * @param {object} snapshot The plaintext snapshot fields (key, login, additionalFields)
 		 * @param {number} usageLimit The usage limit (1-10)
 		 * @param {string|null} expiresAt Optional ISO-8601 expiry timestamp
+		 * @param {object} [choices] What the share-via-link dialog chose
+		 *   (keepiq-share-sender): `passphrase` (the read-out passphrase the
+		 *   snapshot is encrypted with; never sent), `expiry` ('24h', '7d' or
+		 *   '30d'), `passphraseDelivery` ('phone' or 'known'), `recipientName`,
+		 *   `recipientEmail`, `environment` and `note`. Without a passphrase a
+		 *   random password is generated, as before.
 		 * @return {Promise<object>} The created link share metadata
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-create-link-share
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-kdf-for-snapshot-encryption
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
 		 */
-		async createLinkShare(secretId, snapshot, usageLimit = 1, expiresAt = null) {
+		async createLinkShare(
+			secretId,
+			snapshot,
+			usageLimit = 1,
+			expiresAt = null,
+			choices = {},
+		) {
 			this.loading = true
 			try {
-				const password = generateLinkPassword()
+				const chosen =
+					typeof choices?.passphrase === 'string'
+						? choices.passphrase.trim()
+						: ''
+				const password = chosen !== '' ? chosen : generateLinkPassword()
 				const { blob, salt } = await encryptSnapshot(
 					JSON.stringify(snapshot),
 					password,
@@ -83,6 +132,7 @@ export const useLinkShareStore = defineStore('linkShare', {
 						argon2idSalt: salt,
 						usageLimit,
 						expiresAt,
+						...sentChoices(choices),
 					},
 				)
 
@@ -111,7 +161,9 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 */
 		async fetchLinkShareStatuses(secretId) {
 			const response = await axios.get(
-				generateUrl(`/apps/keepiq/api/v1/secrets/${secretId}/link-shares/status`),
+				generateUrl(
+					`/apps/keepiq/api/v1/secrets/${secretId}/link-shares/status`,
+				),
 			)
 			return response.data || []
 		},
@@ -139,13 +191,21 @@ export const useLinkShareStore = defineStore('linkShare', {
 		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		async fetchLinkShareDefaults() {
-			const response = await axios.get(generateUrl('/apps/keepiq/api/v1/link-share-defaults'))
+			const response = await axios.get(
+				generateUrl('/apps/keepiq/api/v1/link-share-defaults'),
+			)
 			const data = response.data || {}
 			return {
 				defaultExpiry: data.defaultExpiry || '7d',
-				expiryChoices: Array.isArray(data.expiryChoices) ? data.expiryChoices : ['24h', '7d', '30d'],
-				reminderHours: Number.isInteger(data.reminderHours) ? data.reminderHours : 48,
-				passphraseWords: Array.isArray(data.passphraseWords) ? data.passphraseWords : [],
+				expiryChoices: Array.isArray(data.expiryChoices)
+					? data.expiryChoices
+					: ['24h', '7d', '30d'],
+				reminderHours: Number.isInteger(data.reminderHours)
+					? data.reminderHours
+					: 48,
+				passphraseWords: Array.isArray(data.passphraseWords)
+					? data.passphraseWords
+					: [],
 			}
 		},
 
