@@ -157,6 +157,7 @@ class LinkShareService implements LinkShareServiceInterface {
 			// the salt is empty, so a link share cannot reach this point without one.
 			hasPassword: true,
 			expiresAtIso: $expiresAtIso,
+			secretId: $link->secretId,
 		);
 	}//end auditCreated()
 
@@ -278,6 +279,8 @@ class LinkShareService implements LinkShareServiceInterface {
 
 		$this->mapper->resetFailedAttempts($token);
 		$linkShare->setFailedAttempts(0);
+		// The `bevestigd` step of the sender's status chain (keepiq-share-sender D2).
+		$this->auditTrail->recordConfirmed(linkShareId: $linkShare->getId());
 
 		return $linkShare;
 	}//end confirmAccess()

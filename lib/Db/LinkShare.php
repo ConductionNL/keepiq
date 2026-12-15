@@ -59,6 +59,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRecipientEmail(?string $recipientEmail)
  * @method string|null getEnvironment()
  * @method void setEnvironment(?string $environment)
+ * @method string|null getPassphraseDelivery()
+ * @method void setPassphraseDelivery(?string $passphraseDelivery)
  * @method string|null getNote()
  * @method void setNote(?string $note)
  *
@@ -67,6 +69,11 @@ use OCP\AppFramework\Db\Entity;
 class LinkShare extends Entity implements JsonSerializable {
 
 	use StringPrimaryKey;
+
+	/**
+	 * The ways a passphrase is passed on (keepiq-share-sender design D1).
+	 */
+	public const PASSPHRASE_DELIVERIES = ['phone', 'known'];
 
 	/**
 	 * The ID of the secret this link share snapshots.
@@ -175,6 +182,13 @@ class LinkShare extends Entity implements JsonSerializable {
 	protected ?string $environment = null;
 
 	/**
+	 * How the sender passes the passphrase on: `phone` (read out by phone) or
+	 * `known` (the recipient knows it already); null for shares made before.
+	 * @var string|null
+	 */
+	protected ?string $passphraseDelivery = null;
+
+	/**
 	 * The sender's note for the recipient (plain text, never the value).
 	 * @var string|null
 	 */
@@ -209,6 +223,7 @@ class LinkShare extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'recipientName', type: 'string');
 		$this->addType(fieldName: 'recipientEmail', type: 'string');
 		$this->addType(fieldName: 'environment', type: 'string');
+		$this->addType(fieldName: 'passphraseDelivery', type: 'string');
 		$this->addType(fieldName: 'note', type: 'string');
 	}//end __construct()
 
@@ -238,6 +253,7 @@ class LinkShare extends Entity implements JsonSerializable {
 			'recipientEmail' => $this->recipientEmail,
 			'environment' => $this->environment,
 			'note' => $this->note,
+			'passphraseDelivery' => $this->passphraseDelivery,
 		];
 	}//end jsonSerialize()
 

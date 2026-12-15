@@ -47,6 +47,7 @@ final class NewLinkShare {
 	 * @param string|null $recipientEmail The address the share mail goes to
 	 * @param string|null $environment The environment the access belongs to
 	 * @param string|null $note A note for the recipient
+	 * @param string|null $passphraseDelivery How the sender passes the passphrase on (`phone`, `known`), or null when not said
 	 *
 	 * @return void
 	 *
@@ -66,6 +67,7 @@ final class NewLinkShare {
 		public readonly ?string $recipientEmail = null,
 		public readonly ?string $environment = null,
 		public readonly ?string $note = null,
+		public readonly ?string $passphraseDelivery = null,
 	) {
 	}//end __construct()
 
@@ -89,6 +91,10 @@ final class NewLinkShare {
 			throw new InvalidArgumentException(
 				'Usage limit must be between ' . LinkShareService::MIN_USAGE_LIMIT . ' and ' . LinkShareService::MAX_USAGE_LIMIT
 			);
+		}
+
+		if ($this->passphraseDelivery !== null && in_array($this->passphraseDelivery, LinkShare::PASSPHRASE_DELIVERIES, true) === false) {
+			throw new InvalidArgumentException('Unknown way to pass on the passphrase');
 		}
 
 		// The dialog's date picker only hints at a future date; the server is
@@ -144,6 +150,7 @@ final class NewLinkShare {
 		$linkShare->setRecipientEmail($this->plain(value: $this->recipientEmail));
 		$linkShare->setEnvironment($this->plain(value: $this->environment));
 		$linkShare->setNote($this->plain(value: $this->note));
+		$linkShare->setPassphraseDelivery($this->passphraseDelivery);
 
 		return $linkShare;
 	}//end toRow()

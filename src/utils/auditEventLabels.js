@@ -85,6 +85,11 @@ function linkShareEventLabels() {
 		'link_share.access_failed': t('keepiq', 'Link share access failed'),
 		'link_share.revoked': t('keepiq', 'Link share revoked'),
 		'link_share.auto_deleted': t('keepiq', 'Link share auto-deleted'),
+		'link_share.opened': t('keepiq', 'Link page opened'),
+		'link_share.confirmed': t('keepiq', 'Receipt confirmed'),
+		'link_share.resent': t('keepiq', 'Mail sent again'),
+		'link_share.reminded': t('keepiq', 'Reminder sent'),
+		'link_share.passphrase_read_out': t('keepiq', 'Passphrase read out by phone'),
 	}
 }
 
@@ -355,6 +360,11 @@ const AUDIT_EVENT_TYPES = [
 	'link_share.access_failed',
 	'link_share.revoked',
 	'link_share.auto_deleted',
+	'link_share.opened',
+	'link_share.confirmed',
+	'link_share.resent',
+	'link_share.reminded',
+	'link_share.passphrase_read_out',
 	'federated_share.sent',
 	'federated_share.updated',
 	'federated_share.revoked',
