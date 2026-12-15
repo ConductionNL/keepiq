@@ -13437,8 +13437,8 @@
         "/link-share-defaults": {
             "get": {
                 "operationId": "link-share-sender-defaults-index",
-                "summary": "The dialog's defaults",
-                "description": "The dialog's defaults. They hold no user's data: the same for every signed-in user.",
+                "summary": "The share dialog's defaults",
+                "description": "The share dialog's defaults. The expiry choices (`expiryChoices`: `24h`, `7d` and `30d`) and the default expiry among them (`defaultExpiry`), the reminder delay in hours (`reminderHours`) and the passphrase word list (`passphraseWords`) the 'share via link' dialog starts from. App-wide configuration: the same for every signed-in user.",
                 "tags": [
                     "link-share-sender-defaults"
                 ],
@@ -13592,7 +13592,7 @@
             "post": {
                 "operationId": "link-share-status-passphrase-read-out",
                 "summary": "Record that the passphrase was read out by phone",
-                "description": "Record that the passphrase was read out by phone.",
+                "description": "Record that the passphrase was read out by phone. Adds an audit entry that the sender read the passphrase out by phone. The passphrase itself never reaches the server.",
                 "tags": [
                     "link-share-status"
                 ],
@@ -13673,8 +13673,8 @@
         "/link-shares/{id}/remind": {
             "post": {
                 "operationId": "link-share-status-remind",
-                "summary": "Remind the recipient of a live share",
-                "description": "Remind the recipient of a live share.",
+                "summary": "Remind the recipient of a link share",
+                "description": "Remind the recipient of a link share. Sends the recipient a reminder of a live link share. Only a user who may share the item; the audit trail records it.",
                 "tags": [
                     "link-share-status"
                 ],
@@ -13755,8 +13755,8 @@
         "/link-shares/{id}/resend": {
             "post": {
                 "operationId": "link-share-status-resend",
-                "summary": "Send a live share's mail again",
-                "description": "Send a live share's mail again.",
+                "summary": "Send a link share mail again",
+                "description": "Send a link share mail again. Sends a live link share mail to its recipient again. Only a user who may share the item; the audit trail records it.",
                 "tags": [
                     "link-share-status"
                 ],
@@ -16961,8 +16961,8 @@
         "/public/link-shares/{token}/about": {
             "get": {
                 "operationId": "link-share-access-about",
-                "summary": "What a live link share is, read before the passphrase: sender, label, type, recipient, environment, expiry and note",
-                "description": "What a live link share is, read before the passphrase: sender, label, type, recipient, environment, expiry and note. Never the value, and no use or attempt is counted. A dead token gets the same generic 404 as show().",
+                "summary": "What a live link share is, read before the passphrase",
+                "description": "What a live link share is, read before the passphrase. It answers the sender, label, type, recipient, environment, expiry and note. Never the value, and no use or attempt is counted. A dead token gets the same generic 404 as the snapshot fetch.",
                 "tags": [
                     "link-share-access"
                 ],
@@ -24851,8 +24851,8 @@
         "/secrets/{secretId}/link-shares/status": {
             "get": {
                 "operationId": "link-share-status-index",
-                "summary": "Every link share of an item with its status chain",
-                "description": "Every link share of an item with its status chain.",
+                "summary": "What became of each link share of an item",
+                "description": "What became of each link share of an item. Every link share of an item, live or ended, with its status chain (verstuurd, geopend, getoond, bevestigd, ingetrokken) derived from the audit trail. Only a user who may share the item can read it; anyone else gets the not-found of an unknown item.",
                 "tags": [
                     "link-share-status"
                 ],

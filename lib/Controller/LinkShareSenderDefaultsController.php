@@ -54,7 +54,11 @@ class LinkShareSenderDefaultsController extends OCSController {
 	}//end __construct()
 
 	/**
-	 * The dialog's defaults. They hold no user's data: the same for every signed-in user.
+	 * The share dialog's defaults.
+	 *
+	 * The expiry choices (`expiryChoices`: `24h`, `7d` and `30d`) and the default expiry among them (`defaultExpiry`),
+	 * the reminder delay in hours (`reminderHours`) and the passphrase word list (`passphraseWords`) the 'share via link' dialog starts from.
+	 * App-wide configuration: the same for every signed-in user.
 	 *
 	 * @NoAdminRequired
 	 *
