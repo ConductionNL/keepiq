@@ -131,6 +131,24 @@ export const useLinkShareStore = defineStore('linkShare', {
 			return response.data || {}
 		},
 
+		/**
+		 * The share dialog's defaults: expiry choices and default, reminder
+		 * hours and the passphrase word list (keepiq-share-sender REQ-KSS-002).
+		 *
+		 * @return {Promise<{defaultExpiry: string, expiryChoices: string[], reminderHours: number, passphraseWords: string[]}>} The defaults
+		 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
+		 */
+		async fetchLinkShareDefaults() {
+			const response = await axios.get(generateUrl('/apps/keepiq/api/v1/link-share-defaults'))
+			const data = response.data || {}
+			return {
+				defaultExpiry: data.defaultExpiry || '7d',
+				expiryChoices: Array.isArray(data.expiryChoices) ? data.expiryChoices : ['24h', '7d', '30d'],
+				reminderHours: Number.isInteger(data.reminderHours) ? data.reminderHours : 48,
+				passphraseWords: Array.isArray(data.passphraseWords) ? data.passphraseWords : [],
+			}
+		},
+
 		async deleteLinkShare(id) {
 			await axios.delete(generateUrl(`/apps/keepiq/api/v1/link-shares/${id}`))
 			this.linkShares = this.linkShares.filter((share) => share.id !== id)

@@ -211,6 +211,25 @@ describe('useLinkShareStore', () => {
 		})
 	})
 
+	describe('fetchLinkShareDefaults', () => {
+		it('reads the dialog defaults from their endpoint', async () => {
+			const defaults = { defaultExpiry: '30d', expiryChoices: ['24h', '7d', '30d'], reminderHours: 24, passphraseWords: ['appel', 'brug'] }
+			const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: defaults })
+
+			const store = useLinkShareStore()
+
+			await expect(store.fetchLinkShareDefaults()).resolves.toEqual(defaults)
+			expect(get).toHaveBeenCalledWith('/apps/keepiq/api/v1/link-share-defaults')
+		})
+
+		it('falls back to the built-in defaults on an empty answer', async () => {
+			vi.spyOn(axios, 'get').mockResolvedValue({ data: null })
+			const store = useLinkShareStore()
+
+			await expect(store.fetchLinkShareDefaults()).resolves.toEqual({ defaultExpiry: '7d', expiryChoices: ['24h', '7d', '30d'], reminderHours: 48, passphraseWords: [] })
+		})
+	})
+
 	describe('deleteLinkShare', () => {
 		it('calls DELETE and removes the row by id', async () => {
 			const del = vi.spyOn(axios, 'delete').mockResolvedValue({ data: {} })
