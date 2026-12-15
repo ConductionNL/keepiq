@@ -2481,7 +2481,12 @@
         "Send the link": "Siųsti nuorodą",
         "The mail the recipient gets": "Laiškas, kurį gauna gavėjas",
         "What goes along": "Kas siunčiama",
-        "You do not see the values here.": "Reikšmių čia nematai."
+        "You do not see the values here.": "Reikšmių čia nematai.",
+        "What we see and do not see": "Ką matome ir ko nematome",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Matome, kad laiškas išsiųstas, o nuoroda atidaryta, parodyta ir patvirtinta, ir kada.",
+        "We see a wrong passphrase, and how often.": "Matome neteisingą slaptafrazę ir kaip dažnai.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nematome slaptafrazės po išsiuntimo ir nematome, kur gavėjas laiko paslaptį.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Parodyta paslaptis nuorodoje nebelieka. Reikia vėl? Siųsk naują nuorodą."
     },
     "plurals": null
 }

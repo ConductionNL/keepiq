@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Lähetä linkki",
         "The mail the recipient gets": "Vastaanottajan saama sähköposti",
         "What goes along": "Mitä lähetetään",
-        "You do not see the values here.": "Et näe arvoja tässä."
+        "You do not see the values here.": "Et näe arvoja tässä.",
+        "What we see and do not see": "Mitä näemme ja mitä emme",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Näemme, että sähköposti on lähetetty ja linkki avattu, näytetty ja vahvistettu, sekä milloin.",
+        "We see a wrong passphrase, and how often.": "Näemme väärän salalauseen ja kuinka usein.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Emme näe salalausetta lähettämisen jälkeen emmekä sitä, missä vastaanottaja säilyttää salaisuuden.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kun salaisuus on näytetty, se ei ole enää linkissä. Tarvitaanko sitä uudelleen? Lähetä uusi linkki."
     },
     "nplurals=2; plural=(n != 1);"
 )

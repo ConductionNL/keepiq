@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Trimite linkul",
         "The mail the recipient gets": "E-mailul pe care îl primește destinatarul",
         "What goes along": "Ce se trimite",
-        "You do not see the values here.": "Aici nu vezi valorile."
+        "You do not see the values here.": "Aici nu vezi valorile.",
+        "What we see and do not see": "Ce vedem și ce nu vedem",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vedem că e-mailul a fost trimis și că linkul a fost deschis, afișat și confirmat, și când.",
+        "We see a wrong passphrase, and how often.": "Vedem o frază de acces greșită, și de câte ori.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nu vedem fraza de acces după trimitere și nici unde păstrează destinatarul secretul.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Odată afișat, secretul nu mai este în link. Ai nevoie din nou? Trimite un link nou."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

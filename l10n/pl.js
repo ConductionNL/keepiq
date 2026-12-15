@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Wyślij link",
         "The mail the recipient gets": "Mail, który dostaje odbiorca",
         "What goes along": "Co zostanie przekazane",
-        "You do not see the values here.": "Nie widzisz tu wartości."
+        "You do not see the values here.": "Nie widzisz tu wartości.",
+        "What we see and do not see": "Co widzimy, a czego nie",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Widzimy, że mail został wysłany, a link otwarty, wyświetlony i potwierdzony, oraz kiedy.",
+        "We see a wrong passphrase, and how often.": "Widzimy błędną frazę hasła i jak często.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nie widzimy frazy hasła po wysłaniu ani tego, gdzie odbiorca przechowuje sekret.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Po wyświetleniu sekretu nie ma już w linku. Potrzebny znowu? Wyślij nowy link."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

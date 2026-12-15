@@ -2481,7 +2481,12 @@
         "Send the link": "Отправить ссылку",
         "The mail the recipient gets": "Письмо, которое получит получатель",
         "What goes along": "Что передаётся",
-        "You do not see the values here.": "Значения здесь не видны."
+        "You do not see the values here.": "Значения здесь не видны.",
+        "What we see and do not see": "Что мы видим и чего не видим",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Мы видим, что письмо отправлено, а ссылка открыта, показана и подтверждена, и когда.",
+        "We see a wrong passphrase, and how often.": "Мы видим неверную парольную фразу и как часто.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Мы не видим парольную фразу после отправки и не знаем, где получатель хранит секрет.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "После показа секрета в ссылке больше нет. Нужен снова? Отправь новую ссылку."
     },
     "plurals": null
 }

@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Sūtīt saiti",
         "The mail the recipient gets": "E-pasts, ko saņem saņēmējs",
         "What goes along": "Kas tiek nosūtīts",
-        "You do not see the values here.": "Vērtības šeit neredzi."
+        "You do not see the values here.": "Vērtības šeit neredzi.",
+        "What we see and do not see": "Ko mēs redzam un ko ne",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Mēs redzam, ka e-pasts ir nosūtīts un saite atvērta, parādīta un apstiprināta, un kad.",
+        "We see a wrong passphrase, and how often.": "Mēs redzam nepareizu paroles frāzi un cik bieži.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Mēs neredzam paroles frāzi pēc nosūtīšanas, ne arī to, kur saņēmējs glabā noslēpumu.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kad noslēpums ir parādīts, tas vairs nav saitē. Vajag atkal? Nosūti jaunu saiti."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

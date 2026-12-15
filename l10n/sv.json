@@ -2436,7 +2436,12 @@
         "Send the link": "Skicka länken",
         "The mail the recipient gets": "Mejlet som mottagaren får",
         "What goes along": "Vad som följer med",
-        "You do not see the values here.": "Värdena ser du inte här."
+        "You do not see the values here.": "Värdena ser du inte här.",
+        "What we see and do not see": "Vad vi ser och inte ser",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vi ser att mejlet har skickats och att länken har öppnats, visats och bekräftats, och när.",
+        "We see a wrong passphrase, and how often.": "Vi ser en felaktig lösenfras, och hur ofta.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Vi ser inte lösenfrasen efter sändning, eller var mottagaren förvarar hemligheten.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "När hemligheten har visats finns den inte längre i länken. Behövs den igen? Skicka en ny länk."
     },
     "plurals": null
 }

@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Испрати ја врската",
         "The mail the recipient gets": "Е-поштата што ја добива примачот",
         "What goes along": "Што се испраќа",
-        "You do not see the values here.": "Вредностите не ги гледаш тука."
+        "You do not see the values here.": "Вредностите не ги гледаш тука.",
+        "What we see and do not see": "Што гледаме, а што не",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Гледаме дека е-поштата е испратена и дека врската е отворена, прикажана и потврдена, и кога.",
+        "We see a wrong passphrase, and how often.": "Гледаме погрешна лозинка-фраза и колку често.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Не ја гледаме лозинката-фраза по испраќањето, ниту каде примачот ја чува тајната.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Откако ќе се прикаже, тајната повеќе не е во врската. Ти треба повторно? Испрати нова врска."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

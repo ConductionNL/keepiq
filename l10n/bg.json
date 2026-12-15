@@ -2436,7 +2436,12 @@
         "Send the link": "Изпрати връзката",
         "The mail the recipient gets": "Имейлът, който получателят получава",
         "What goes along": "Какво се изпраща",
-        "You do not see the values here.": "Стойностите не ги виждаш тук."
+        "You do not see the values here.": "Стойностите не ги виждаш тук.",
+        "What we see and do not see": "Какво виждаме и какво не",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Виждаме, че имейлът е изпратен и че връзката е отворена, показана и потвърдена, и кога.",
+        "We see a wrong passphrase, and how often.": "Виждаме грешна парола-фраза и колко често.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Не виждаме паролата-фраза след изпращането, нито къде получателят пази тайната.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "След като е показана, тайната вече не е във връзката. Трябва ли ти пак? Изпрати нова връзка."
     },
     "plurals": null
 }

@@ -2481,7 +2481,12 @@
         "Send the link": "Адправіць спасылку",
         "The mail the recipient gets": "Ліст, які атрымае атрымальнік",
         "What goes along": "Што перадаецца",
-        "You do not see the values here.": "Значэнняў тут не відаць."
+        "You do not see the values here.": "Значэнняў тут не відаць.",
+        "What we see and do not see": "Што мы бачым, а чаго не",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Мы бачым, што ліст адпраўлены, а спасылка адкрыта, паказана і пацверджана, і калі.",
+        "We see a wrong passphrase, and how often.": "Мы бачым няправільную парольную фразу і як часта.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Мы не бачым парольную фразу пасля адпраўкі і не ведаем, дзе атрымальнік захоўвае сакрэт.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Пасля паказу сакрэту ў спасылцы больш няма. Патрэбны зноў? Адпраў новую спасылку."
     },
     "plurals": null
 }

@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Seol an nasc",
         "The mail the recipient gets": "An ríomhphost a fhaigheann an faighteoir",
         "What goes along": "Cad a théann leis",
-        "You do not see the values here.": "Ní fheiceann tú na luachanna anseo."
+        "You do not see the values here.": "Ní fheiceann tú na luachanna anseo.",
+        "What we see and do not see": "Cad a fheicimid agus cad nach bhfeicimid",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Feicimid gur seoladh an ríomhphost agus gur osclaíodh, gur taispeánadh agus gur deimhníodh an nasc, agus cathain.",
+        "We see a wrong passphrase, and how often.": "Feicimid pasfhrása mícheart, agus cé chomh minic.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Ní fheicimid an pasfhrása tar éis é a sheoladh, ná cá gcoinníonn an faighteoir an rún.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Nuair a thaispeántar é, níl an rún sa nasc a thuilleadh. Ag teastáil arís? Seol nasc nua."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

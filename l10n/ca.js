@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Envia l'enllaç",
         "The mail the recipient gets": "El correu que rep el destinatari",
         "What goes along": "El que s'hi inclou",
-        "You do not see the values here.": "Aquí no veus els valors."
+        "You do not see the values here.": "Aquí no veus els valors.",
+        "What we see and do not see": "El que veiem i el que no",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Veiem que el correu s'ha enviat i que l'enllaç s'ha obert, mostrat i confirmat, i quan.",
+        "We see a wrong passphrase, and how often.": "Veiem una frase de contrasenya incorrecta, i quantes vegades.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "No veiem la frase de contrasenya després de l'enviament, ni on desa el destinatari el secret.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Un cop mostrat, el secret ja no és a l'enllaç. El tornes a necessitar? Envia un enllaç nou."
     },
     "nplurals=2; plural=(n != 1);"
 )

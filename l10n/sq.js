@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Dërgo lidhjen",
         "The mail the recipient gets": "Emaili që merr marrësi",
         "What goes along": "Çfarë dërgohet",
-        "You do not see the values here.": "Vlerat nuk i sheh këtu."
+        "You do not see the values here.": "Vlerat nuk i sheh këtu.",
+        "What we see and do not see": "Çfarë shohim dhe çfarë jo",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Shohim që emaili u dërgua dhe që lidhja u hap, u shfaq dhe u konfirmua, dhe kur.",
+        "We see a wrong passphrase, and how often.": "Shohim një frazë-fjalëkalim të gabuar, dhe sa shpesh.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nuk e shohim frazën-fjalëkalim pas dërgimit, as ku e ruan marrësi sekretin.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Pasi shfaqet, sekreti nuk është më në lidhje. Të duhet përsëri? Dërgo një lidhje të re."
     },
     "nplurals=2; plural=(n != 1);"
 )

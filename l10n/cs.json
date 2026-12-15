@@ -2481,7 +2481,12 @@
         "Send the link": "Odeslat odkaz",
         "The mail the recipient gets": "E-mail, který příjemce dostane",
         "What goes along": "Co se předá",
-        "You do not see the values here.": "Hodnoty tu nevidíš."
+        "You do not see the values here.": "Hodnoty tu nevidíš.",
+        "What we see and do not see": "Co vidíme a co ne",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vidíme, že e-mail byl odeslán a odkaz otevřen, zobrazen a potvrzen, a kdy.",
+        "We see a wrong passphrase, and how often.": "Vidíme chybnou heslovou frázi a jak často.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nevidíme heslovou frázi po odeslání ani to, kde příjemce tajemství uchovává.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Po zobrazení už tajemství v odkazu není. Potřebuješ ho znovu? Pošli nový odkaz."
     },
     "plurals": null
 }

@@ -2436,7 +2436,12 @@
         "Send the link": "Send the link",
         "The mail the recipient gets": "The mail the recipient gets",
         "What goes along": "What goes along",
-        "You do not see the values here.": "You do not see the values here."
+        "You do not see the values here.": "You do not see the values here.",
+        "What we see and do not see": "What we see and do not see",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "We see that the mail was sent and that the link was opened, shown and confirmed, and when.",
+        "We see a wrong passphrase, and how often.": "We see a wrong passphrase, and how often.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "We do not see the passphrase after sending, or where the recipient keeps the secret.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Once shown, the secret is no longer in the link. Needed again? Send a new link."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

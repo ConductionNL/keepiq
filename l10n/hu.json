@@ -2436,7 +2436,12 @@
         "Send the link": "Link küldése",
         "The mail the recipient gets": "A levél, amelyet a címzett kap",
         "What goes along": "Mi kerül átadásra",
-        "You do not see the values here.": "Az értékeket itt nem látod."
+        "You do not see the values here.": "Az értékeket itt nem látod.",
+        "What we see and do not see": "Mit látunk és mit nem",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Látjuk, hogy a levelet elküldték, a linket megnyitották, megjelenítették és megerősítették, és hogy mikor.",
+        "We see a wrong passphrase, and how often.": "Látjuk a hibás jelmondatot, és hogy hányszor.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "A jelmondatot küldés után nem látjuk, és azt sem, hol tartja a címzett a titkot.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Megjelenítés után a titok már nincs a linkben. Újra kell? Küldj egy új linket."
     },
     "plurals": null
 }

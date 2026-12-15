@@ -2293,7 +2293,12 @@ OC.L10N.register(
         "Send the link": "Trametter la colliaziun",
         "The mail the recipient gets": "L'e-mail che il retschavider survegn",
         "What goes along": "Tge che vegn tramess",
-        "You do not see the values here.": "Las valurs na vesas ti betg qua."
+        "You do not see the values here.": "Las valurs na vesas ti betg qua.",
+        "What we see and do not see": "Tge che nus vesain e tge betg",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Nus vesain che l'e-mail è vegnida tramessa e che la colliaziun è vegnida averta, mussada e confermada, e cura.",
+        "We see a wrong passphrase, and how often.": "Nus vesain ina frasa-pled-clav sbagliada, e quantas giadas.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Nus na vesain betg la frasa-pled-clav suenter la trametta, ni nua ch'il retschavider tegna il secret.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Cur ch'il secret è vegnì mussà, n'è el betg pli en la colliaziun. Puspè necessari? Trametta ina nova colliaziun."
     },
     "nplurals=1; plural=0;"
 )

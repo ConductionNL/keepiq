@@ -29,8 +29,10 @@
 			data-testid="link-share-status-card">
 			<header class="keepiq-link-status__head">
 				<strong>
-					{{ t('keepiq', 'Link') }}<template v-if="share.recipientName">
-						· {{ share.recipientName }}</template>
+					{{ t('keepiq', 'Link')
+					}}<template v-if="share.recipientName">
+						· {{ share.recipientName }}</template
+					>
 				</strong>
 				<span
 					class="keepiq-link-status__state"
@@ -47,8 +49,12 @@
 					class="keepiq-link-status__step"
 					:class="{ 'keepiq-link-status__step--done': step.at !== null }"
 					:data-testid="`link-share-step-${step.key}`">
-					<span class="keepiq-link-status__step-label">{{ step.label }}</span>
-					<span class="keepiq-link-status__muted">{{ step.at ? formatDate(step.at) : t('keepiq', 'Pending') }}</span>
+					<span class="keepiq-link-status__step-label">{{
+						step.label
+					}}</span>
+					<span class="keepiq-link-status__muted">{{
+						step.at ? formatDate(step.at) : t('keepiq', 'Pending')
+					}}</span>
 				</li>
 			</ol>
 
@@ -84,7 +90,9 @@
 				</NcButton>
 			</div>
 
-			<details v-if="share.log && share.log.length > 0" class="keepiq-link-status__log">
+			<details
+				v-if="share.log && share.log.length > 0"
+				class="keepiq-link-status__log">
 				<summary>{{ t('keepiq', 'Activity') }}</summary>
 				<ul>
 					<li
@@ -92,11 +100,51 @@
 						:key="index"
 						data-testid="link-share-log-entry">
 						{{ logLabel(entry.type) }}
-						<span class="keepiq-link-status__muted">{{ formatDate(entry.at) }}</span>
+						<span class="keepiq-link-status__muted">{{
+							formatDate(entry.at)
+						}}</span>
 					</li>
 				</ul>
 			</details>
 		</article>
+
+		<!-- What keepiq records about a link share and what it cannot see
+		     (board CnKqShareSent); true of every share, so shown once. -->
+		<details
+			v-if="!loading && shares.length > 0"
+			class="keepiq-link-status__seen"
+			data-testid="link-share-status-seen">
+			<summary>{{ t('keepiq', 'What we see and do not see') }}</summary>
+			<ul>
+				<li>
+					{{
+						t(
+							'keepiq',
+							'We see that the mail was sent and that the link was opened, shown and confirmed, and when.',
+						)
+					}}
+				</li>
+				<li>
+					{{ t('keepiq', 'We see a wrong passphrase, and how often.') }}
+				</li>
+				<li>
+					{{
+						t(
+							'keepiq',
+							'We do not see the passphrase after sending, or where the recipient keeps the secret.',
+						)
+					}}
+				</li>
+				<li>
+					{{
+						t(
+							'keepiq',
+							'Once shown, the secret is no longer in the link. Needed again? Send a new link.',
+						)
+					}}
+				</li>
+			</ul>
+		</details>
 
 		<p
 			v-if="message"
@@ -161,7 +209,9 @@ export default {
 
 			this.loading = true
 			try {
-				this.shares = await useLinkShareStore().fetchLinkShareStatuses(this.secretId)
+				this.shares = await useLinkShareStore().fetchLinkShareStatuses(
+					this.secretId,
+				)
 			} catch {
 				this.shares = []
 			} finally {
@@ -179,10 +229,26 @@ export default {
 		chain(share) {
 			const steps = share.steps || {}
 			return [
-				{ key: 'verstuurd', label: t('keepiq', 'Sent'), at: steps.verstuurd ?? null },
-				{ key: 'geopend', label: t('keepiq', 'Opened'), at: steps.geopend ?? null },
-				{ key: 'getoond', label: t('keepiq', 'Shown'), at: steps.getoond ?? null },
-				{ key: 'bevestigd', label: t('keepiq', 'Confirmed'), at: steps.bevestigd ?? null },
+				{
+					key: 'verstuurd',
+					label: t('keepiq', 'Sent'),
+					at: steps.verstuurd ?? null,
+				},
+				{
+					key: 'geopend',
+					label: t('keepiq', 'Opened'),
+					at: steps.geopend ?? null,
+				},
+				{
+					key: 'getoond',
+					label: t('keepiq', 'Shown'),
+					at: steps.getoond ?? null,
+				},
+				{
+					key: 'bevestigd',
+					label: t('keepiq', 'Confirmed'),
+					at: steps.bevestigd ?? null,
+				},
 			]
 		},
 
@@ -204,7 +270,9 @@ export default {
 			}
 
 			const reached = this.chain(share).filter((step) => step.at !== null)
-			return reached.length > 0 ? reached[reached.length - 1].label : t('keepiq', 'Sent')
+			return reached.length > 0
+				? reached[reached.length - 1].label
+				: t('keepiq', 'Sent')
 		},
 
 		/**
@@ -235,7 +303,10 @@ export default {
 		async act(share, action) {
 			this.busy = true
 			try {
-				const answer = await useLinkShareStore().linkShareAction(share.id, action)
+				const answer = await useLinkShareStore().linkShareAction(
+					share.id,
+					action,
+				)
 				if (answer.mailSent === false) {
 					this.message = t('keepiq', 'The mail could not be sent.')
 				} else if (answer.recorded === true) {
@@ -275,6 +346,16 @@ export default {
 </script>
 
 <style scoped>
+.keepiq-link-status__seen {
+	margin-top: 8px;
+	color: var(--color-text-maxcontrast);
+}
+
+.keepiq-link-status__seen ul {
+	margin: 4px 0 0 16px;
+	list-style: disc;
+}
+
 .keepiq-link-status__card {
 	border: 1px solid var(--color-border);
 	border-radius: var(--border-radius-large);

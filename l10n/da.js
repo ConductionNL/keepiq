@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Send linket",
         "The mail the recipient gets": "Mailen, som modtageren får",
         "What goes along": "Hvad der går med",
-        "You do not see the values here.": "Værdierne ser du ikke her."
+        "You do not see the values here.": "Værdierne ser du ikke her.",
+        "What we see and do not see": "Hvad vi ser, og hvad vi ikke ser",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vi ser, at mailen er sendt, og at linket er åbnet, vist og bekræftet, og hvornår.",
+        "We see a wrong passphrase, and how often.": "Vi ser en forkert adgangssætning, og hvor ofte.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Vi ser ikke adgangssætningen efter afsendelse, eller hvor modtageren gemmer hemmeligheden.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Når hemmeligheden er vist, er den ikke længere i linket. Brug for den igen? Send et nyt link."
     },
     "nplurals=2; plural=(n != 1);"
 )

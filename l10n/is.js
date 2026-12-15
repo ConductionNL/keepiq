@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Senda tengilinn",
         "The mail the recipient gets": "Tölvupósturinn sem viðtakandinn fær",
         "What goes along": "Það sem fylgir með",
-        "You do not see the values here.": "Þú sérð ekki gildin hér."
+        "You do not see the values here.": "Þú sérð ekki gildin hér.",
+        "What we see and do not see": "Hvað við sjáum og sjáum ekki",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Við sjáum að tölvupósturinn var sendur og að tengillinn var opnaður, sýndur og staðfestur, og hvenær.",
+        "We see a wrong passphrase, and how often.": "Við sjáum ranga lykilsetningu, og hversu oft.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Við sjáum ekki lykilsetninguna eftir sendingu, né hvar viðtakandinn geymir leyndarmálið.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Þegar leyndarmálið hefur verið sýnt er það ekki lengur í tenglinum. Þarftu það aftur? Sendu nýjan tengil."
     },
     "nplurals=2; plural=(n != 1);"
 )

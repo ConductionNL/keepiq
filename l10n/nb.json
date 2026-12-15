@@ -2436,7 +2436,12 @@
         "Send the link": "Send lenken",
         "The mail the recipient gets": "E-posten mottakeren får",
         "What goes along": "Hva som følger med",
-        "You do not see the values here.": "Verdiene ser du ikke her."
+        "You do not see the values here.": "Verdiene ser du ikke her.",
+        "What we see and do not see": "Hva vi ser og ikke ser",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vi ser at e-posten er sendt og at lenken er åpnet, vist og bekreftet, og når.",
+        "We see a wrong passphrase, and how often.": "Vi ser en feil passordfrase, og hvor ofte.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Vi ser ikke passordfrasen etter sending, eller hvor mottakeren oppbevarer hemmeligheten.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Når hemmeligheten er vist, er den ikke lenger i lenken. Trenger du den igjen? Send en ny lenke."
     },
     "plurals": null
 }

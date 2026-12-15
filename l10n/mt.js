@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Ibgħat il-link",
         "The mail the recipient gets": "L-email li jirċievi r-riċevitur",
         "What goes along": "X'jintbagħat",
-        "You do not see the values here.": "Il-valuri ma tarahomx hawn."
+        "You do not see the values here.": "Il-valuri ma tarahomx hawn.",
+        "What we see and do not see": "X'naraw u x'ma narawx",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Naraw li l-email intbagħtet u li l-link infetaħ, intwera u ġie kkonfermat, u meta.",
+        "We see a wrong passphrase, and how often.": "Naraw frażi tal-password ħażina, u kemm-il darba.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Ma narawx il-frażi tal-password wara li tintbagħat, u lanqas fejn ir-riċevitur iżomm is-sigriet.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Ladarba jintwera, is-sigriet m'għadux fil-link. Għandek bżonnu mill-ġdid? Ibgħat link ġdid."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

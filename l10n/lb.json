@@ -2436,7 +2436,12 @@
         "Send the link": "Link schécken",
         "The mail the recipient gets": "D'Mail, déi den Empfänger kritt",
         "What goes along": "Wat matgeet",
-        "You do not see the values here.": "D'Wäerter gesäis du hei net."
+        "You do not see the values here.": "D'Wäerter gesäis du hei net.",
+        "What we see and do not see": "Wat mir gesinn a wat net",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Mir gesinn, datt d'Mail geschéckt gouf an de Link opgemaach, gewisen a bestätegt gouf, a wéini.",
+        "We see a wrong passphrase, and how often.": "Mir gesinn eng falsch Passphrase, a wéi dacks.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Mir gesinn d'Passphrase nom Schécken net, an och net, wou den Empfänger d'Geheimnis ophält.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Eemol gewisen, ass d'Geheimnis net méi am Link. Nach eng Kéier gebraucht? Schéck en neie Link."
     },
     "plurals": null
 }

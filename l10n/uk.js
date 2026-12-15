@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Надіслати посилання",
         "The mail the recipient gets": "Лист, який отримає отримувач",
         "What goes along": "Що передається",
-        "You do not see the values here.": "Значень тут не видно."
+        "You do not see the values here.": "Значень тут не видно.",
+        "What we see and do not see": "Що ми бачимо, а чого ні",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Ми бачимо, що лист надіслано, а посилання відкрито, показано й підтверджено, і коли.",
+        "We see a wrong passphrase, and how often.": "Ми бачимо хибну парольну фразу і як часто.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Ми не бачимо парольну фразу після надсилання і не знаємо, де отримувач зберігає секрет.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Після показу секрету в посиланні вже немає. Потрібен знову? Надішли нове посилання."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

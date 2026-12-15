@@ -2436,7 +2436,12 @@
         "Send the link": "Enviar a ligação",
         "The mail the recipient gets": "O e-mail que o destinatário recebe",
         "What goes along": "O que vai junto",
-        "You do not see the values here.": "Aqui não vês os valores."
+        "You do not see the values here.": "Aqui não vês os valores.",
+        "What we see and do not see": "O que vemos e o que não vemos",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Vemos que o e-mail foi enviado e que a ligação foi aberta, mostrada e confirmada, e quando.",
+        "We see a wrong passphrase, and how often.": "Vemos uma frase-passe errada, e quantas vezes.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Não vemos a frase-passe depois do envio, nem onde o destinatário guarda o segredo.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Depois de mostrado, o segredo já não está na ligação. Precisas outra vez? Envia uma nova ligação."
     },
     "plurals": null
 }

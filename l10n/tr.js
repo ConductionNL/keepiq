@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Bağlantıyı gönder",
         "The mail the recipient gets": "Alıcının aldığı e-posta",
         "What goes along": "Neler gönderilir",
-        "You do not see the values here.": "Değerleri burada görmezsin."
+        "You do not see the values here.": "Değerleri burada görmezsin.",
+        "What we see and do not see": "Neyi görüyoruz, neyi görmüyoruz",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "E-postanın gönderildiğini, bağlantının açıldığını, gösterildiğini ve onaylandığını ve ne zaman olduğunu görürüz.",
+        "We see a wrong passphrase, and how often.": "Yanlış bir parola cümlesini ve kaç kez girildiğini görürüz.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Gönderdikten sonra parola cümlesini ve alıcının sırrı nerede sakladığını görmeyiz.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Gösterildikten sonra sır artık bağlantıda değildir. Yeniden mi gerekiyor? Yeni bir bağlantı gönder."
     },
     "nplurals=1; plural=0;"
 )

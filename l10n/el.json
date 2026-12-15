@@ -2436,7 +2436,12 @@
         "Send the link": "Αποστολή του συνδέσμου",
         "The mail the recipient gets": "Το email που λαμβάνει ο παραλήπτης",
         "What goes along": "Τι στέλνεται",
-        "You do not see the values here.": "Τις τιμές δεν τις βλέπεις εδώ."
+        "You do not see the values here.": "Τις τιμές δεν τις βλέπεις εδώ.",
+        "What we see and do not see": "Τι βλέπουμε και τι όχι",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Βλέπουμε ότι το email στάλθηκε και ότι ο σύνδεσμος άνοιξε, εμφανίστηκε και επιβεβαιώθηκε, και πότε.",
+        "We see a wrong passphrase, and how often.": "Βλέπουμε μια λάθος φράση πρόσβασης, και πόσο συχνά.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Δεν βλέπουμε τη φράση πρόσβασης μετά την αποστολή, ούτε πού φυλάει ο παραλήπτης το μυστικό.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Μόλις εμφανιστεί, το μυστικό δεν βρίσκεται πια στον σύνδεσμο. Το χρειάζεσαι ξανά; Στείλε νέο σύνδεσμο."
     },
     "plurals": null
 }

@@ -2302,7 +2302,12 @@ OC.L10N.register(
         "Send the link": "Saada link",
         "The mail the recipient gets": "E-kiri, mille saaja saab",
         "What goes along": "Mis kaasa läheb",
-        "You do not see the values here.": "Väärtusi sa siin ei näe."
+        "You do not see the values here.": "Väärtusi sa siin ei näe.",
+        "What we see and do not see": "Mida me näeme ja mida mitte",
+        "We see that the mail was sent and that the link was opened, shown and confirmed, and when.": "Näeme, et e-kiri saadeti ning link avati, näidati ja kinnitati, ja millal.",
+        "We see a wrong passphrase, and how often.": "Näeme vale paroolifraasi ja kui sageli.",
+        "We do not see the passphrase after sending, or where the recipient keeps the secret.": "Me ei näe paroolifraasi pärast saatmist ega seda, kus saaja saladust hoiab.",
+        "Once shown, the secret is no longer in the link. Needed again? Send a new link.": "Kui saladus on näidatud, ei ole see enam lingis. Vaja uuesti? Saada uus link."
     },
     "nplurals=2; plural=(n != 1);"
 )
