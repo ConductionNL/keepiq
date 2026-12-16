@@ -15,6 +15,7 @@ name: Mobile e2e
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths:
       - "mobile/**"
@@ -31,6 +32,7 @@ concurrency:
 
 jobs:
   android:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: android (API ${{ matrix.api }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -166,6 +168,7 @@ jobs:
         run: docker compose -p "$PROJECT" -f keepiq/tests/server/compose.yaml down -v
 
   ios:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: macos-latest
     timeout-minutes: 60
     defaults:

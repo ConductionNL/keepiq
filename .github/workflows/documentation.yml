@@ -10,6 +10,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
 
 permissions:
@@ -17,6 +18,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     uses: ConductionNL/.github/.github/workflows/documentation.yml@main
     # What the shared workflow's jobs declare: the deploy job writes the
     # gh-pages branch, the image job publishes the fallback site image.
