@@ -42,13 +42,17 @@ function qualityIf() {
  * may use are translated; anything else throws instead of guessing.
  *
  * @param {string} expr - the GitHub expression
- * @param {object} github - event_name, head_ref, base_ref
+ * @param {object} github - event_name, head_ref, base_ref, draft
  * @return {boolean} whether the job runs
  */
 function evaluate(expr, github) {
-	const js = expr.replace(/github\.(event_name|head_ref|base_ref)/g, (_, key) =>
-		JSON.stringify(github[key] ?? ''),
-	)
+	const js = expr
+		.replace(/github\.event\.pull_request\.draft/g, () =>
+			JSON.stringify(github.draft ?? false),
+		)
+		.replace(/github\.(event_name|head_ref|base_ref)/g, (_, key) =>
+			JSON.stringify(github[key] ?? ''),
+		)
 	if (/[^\s()'"|=!&\w.-]/.test(js.replace(/"[^"]*"|'[^']*'/g, ''))) {
 		throw new Error(`unexpected token in ${expr}`)
 	}
@@ -108,6 +112,25 @@ describe('code-quality.yml job condition (keepiq#882)', () => {
 				event_name: 'workflow_dispatch',
 				head_ref: '',
 				base_ref: '',
+			}),
+		).toBe(true)
+	})
+
+	it('skips a draft PR and runs it once it is ready for review', () => {
+		expect(
+			evaluate(expr, {
+				event_name: 'pull_request',
+				head_ref: 'feature/fix-x',
+				base_ref: 'main',
+				draft: true,
+			}),
+		).toBe(false)
+		expect(
+			evaluate(expr, {
+				event_name: 'pull_request',
+				head_ref: 'feature/fix-x',
+				base_ref: 'main',
+				draft: false,
 			}),
 		).toBe(true)
 	})
