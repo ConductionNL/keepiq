@@ -107,6 +107,28 @@ class AuditEntryMapperQueriesTest extends TestCase {
 	}//end testFiltersAddOneConditionEach()
 
 	/**
+	 * A metadata fragment filter is an escaped like on the JSON metadata.
+	 *
+	 * @return void
+	 */
+	public function testMetadataContainsIsALikeOnTheMetadata(): void {
+		(new AuditEntryMapper($this->recordingConnection()))->findFiltered(
+			filters: ['eventType' => 'link_share.created', 'objectType' => 'link_share', 'metadataContains' => '"secretId":"s1"'],
+			limit: 100
+		);
+
+		$this->assertSame(
+			[
+				'select(*)', 'from(keepiq_audit_log)',
+				'andWhere(eq(event_type, :p0))', 'andWhere(eq(object_type, :p1))', 'andWhere(like(metadata, :p2))',
+				'orderBy(occurred_at, DESC)', 'addOrderBy(id, DESC)', 'setMaxResults(100)', 'setFirstResult(0)',
+			],
+			$this->opsOf(0)
+		);
+		$this->assertSame('%"secretId":"s1"%', $this->paramsOf(0)[':p2']);
+	}//end testMetadataContainsIsALikeOnTheMetadata()
+
+	/**
 	 * The filtered count uses the same filters and casts the count.
 	 *
 	 * @return void

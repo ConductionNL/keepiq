@@ -82,7 +82,7 @@ class LinkShareStatusReader {
 
 		$statuses = [];
 		$seen     = [];
-		foreach ($this->auditTrail->findLinkSharesCreatedFor(secretId: $secretId) as $created) {
+		foreach ($this->createdEntries(secretId: $secretId) as $created) {
 			$id = (string)$created->getObjectId();
 			$seen[$id] = true;
 			$statuses[] = $this->status(id: $id, row: ($live[$id] ?? null), created: $created);
@@ -97,6 +97,30 @@ class LinkShareStatusReader {
 
 		return $statuses;
 	}//end forSecret()
+
+	/**
+	 * The `link_share.created` entries of one secret's link shares, newest first.
+	 *
+	 * A link share's row is deleted on revoke and after its last view, so this
+	 * is how the sender's "Delen" tab still finds it (keepiq-share-sender D2).
+	 * The secret id is matched in the entry's JSON metadata.
+	 *
+	 * @param string $secretId The secret
+	 *
+	 * @return AuditEntry[]
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	private function createdEntries(string $secretId): array {
+		return $this->auditTrail->findFiltered(
+			filters: [
+				'eventType'        => AuditEventTypes::LINK_SHARE_CREATED,
+				'objectType'       => 'link_share',
+				'metadataContains' => '"secretId":' . json_encode($secretId),
+			],
+			limit: 100
+		);
+	}//end createdEntries()
 
 	/**
 	 * One share's status chain.

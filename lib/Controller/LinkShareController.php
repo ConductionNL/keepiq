@@ -119,10 +119,9 @@ class LinkShareController extends OCSController {
 	 * @param string|null $expiresAt Optional ISO-8601 expiry; wins over `expiry`
 	 * @param string|null $expiry Optional expiry choice of design D4 (`24h`, `7d`, `30d`), counted from now
 	 * @param string|null $passphraseDelivery How the sender passes the passphrase on (`phone`, `known`)
-	 * @param string|null $recipientName The recipient's name
-	 * @param string|null $recipientEmail The address the share mail goes to
-	 * @param string|null $environment The environment the access belongs to
-	 * @param string|null $note A note for the recipient
+	 *
+	 * The optional recipient fields (`recipientName`, `recipientEmail`,
+	 * `environment`, `note`) are read from the same request by recipientOf().
 	 *
 	 * @NoAdminRequired
 	 *
@@ -145,10 +144,6 @@ class LinkShareController extends OCSController {
 		?string $expiresAt = null,
 		?string $expiry = null,
 		?string $passphraseDelivery = null,
-		?string $recipientName = null,
-		?string $recipientEmail = null,
-		?string $environment = null,
-		?string $note = null,
 	): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -187,6 +182,8 @@ class LinkShareController extends OCSController {
 			);
 		}
 
+		$recipient = $this->recipientOf();
+
 		try {
 			$linkShare = $this->linkShareService->create(
 				link: new NewLinkShare(
@@ -197,10 +194,10 @@ class LinkShareController extends OCSController {
 					usageLimit: $usageLimit,
 					expiresAt: $expiresOn,
 					userId: $userId,
-					recipientName: $recipientName,
-					recipientEmail: $recipientEmail,
-					environment: $environment,
-					note: $note,
+					recipientName: $recipient['recipientName'],
+					recipientEmail: $recipient['recipientEmail'],
+					environment: $recipient['environment'],
+					note: $recipient['note'],
 					passphraseDelivery: $delivery
 				)
 			);
@@ -214,6 +211,26 @@ class LinkShareController extends OCSController {
 
 		return new JSONResponse(data: $payload, statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * The optional recipient fields of a create request, each null when absent or not a string.
+	 *
+	 * @return array{recipientName: string|null, recipientEmail: string|null, environment: string|null, note: string|null}
+	 *
+	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.1
+	 */
+	private function recipientOf(): array {
+		$recipient = [];
+		foreach (['recipientName', 'recipientEmail', 'environment', 'note'] as $field) {
+			$value = $this->request->getParam($field);
+			$recipient[$field] = null;
+			if (is_string($value) === true) {
+				$recipient[$field] = $value;
+			}
+		}
+
+		return $recipient;
+	}//end recipientOf()
 
 	/**
 	 * The caller's active suite id, or null when they have none.

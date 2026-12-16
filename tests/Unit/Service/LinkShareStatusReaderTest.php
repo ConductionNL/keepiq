@@ -65,7 +65,10 @@ class LinkShareStatusReaderTest extends TestCase {
 
 	public function testAShareThatWasOpenedButNotShown(): void {
 		$this->mapper->method('findBySecretId')->willReturn([$this->row('l1', new DateTime('+7 days'))]);
-		$this->audit->method('findLinkSharesCreatedFor')->with('s1')
+		$this->audit->method('findFiltered')->with(
+			['eventType' => AuditEventTypes::LINK_SHARE_CREATED, 'objectType' => 'link_share', 'metadataContains' => '"secretId":"s1"'],
+			100
+		)
 			->willReturn([$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l1', '2026-12-14T10:00:00Z', ['secretId' => 's1'])]);
 		$this->trails(['l1' => [
 			$this->entry(AuditEventTypes::LINK_SHARE_OPENED, 'l1', '2026-12-14T11:00:00Z'),
@@ -85,7 +88,7 @@ class LinkShareStatusReaderTest extends TestCase {
 	public function testARevokedShareIsStillListedAsIngetrokken(): void {
 		// The row is deleted on revoke; the audit trail still names it.
 		$this->mapper->method('findBySecretId')->willReturn([]);
-		$this->audit->method('findLinkSharesCreatedFor')
+		$this->audit->method('findFiltered')
 			->willReturn([$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l2', '2026-12-13T10:00:00Z', ['secretId' => 's1'])]);
 		$this->trails(['l2' => [$this->entry(AuditEventTypes::LINK_SHARE_REVOKED, 'l2', '2026-12-13T12:00:00Z')]]);
 
@@ -98,7 +101,7 @@ class LinkShareStatusReaderTest extends TestCase {
 
 	public function testAShareShownAndConfirmedIsAfgerond(): void {
 		$this->mapper->method('findBySecretId')->willReturn([]);
-		$this->audit->method('findLinkSharesCreatedFor')
+		$this->audit->method('findFiltered')
 			->willReturn([$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l3', '2026-12-13T10:00:00Z', ['secretId' => 's1'])]);
 		$this->trails(['l3' => [
 			$this->entry(AuditEventTypes::LINK_SHARE_CONFIRMED, 'l3', '2026-12-13T11:02:00Z'),
@@ -114,7 +117,7 @@ class LinkShareStatusReaderTest extends TestCase {
 
 	public function testAnExpiredLiveShareIsVerlopen(): void {
 		$this->mapper->method('findBySecretId')->willReturn([$this->row('l4', new DateTime('-1 hour'))]);
-		$this->audit->method('findLinkSharesCreatedFor')->willReturn([]);
+		$this->audit->method('findFiltered')->willReturn([]);
 		$this->trails([]);
 
 		[$share] = $this->reader()->forSecret('s1', 'mila');
@@ -126,7 +129,7 @@ class LinkShareStatusReaderTest extends TestCase {
 
 	public function testTheEarliestMomentOfAStepWins(): void {
 		$this->mapper->method('findBySecretId')->willReturn([$this->row('l5', new DateTime('+1 day'))]);
-		$this->audit->method('findLinkSharesCreatedFor')->willReturn([]);
+		$this->audit->method('findFiltered')->willReturn([]);
 		$this->trails(['l5' => [
 			$this->entry(AuditEventTypes::LINK_SHARE_OPENED, 'l5', '2026-12-14T13:00:00Z'),
 			$this->entry(AuditEventTypes::LINK_SHARE_OPENED, 'l5', '2026-12-14T12:00:00Z'),
@@ -140,7 +143,7 @@ class LinkShareStatusReaderTest extends TestCase {
 	public function testAUserWhoMayNotShareTheItemGetsNotFound(): void {
 		$this->auth->method('assertMayReshare')->willThrowException(new \InvalidArgumentException('use-only copy'));
 		$this->mapper->expects($this->never())->method('findBySecretId');
-		$this->audit->expects($this->never())->method('findLinkSharesCreatedFor');
+		$this->audit->expects($this->never())->method('findFiltered');
 
 		$this->expectException(DoesNotExistException::class);
 		$this->reader()->forSecret('s1', 'eve');
