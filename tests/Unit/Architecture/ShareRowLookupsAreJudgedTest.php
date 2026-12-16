@@ -177,6 +177,12 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 				'trait, so $secretMapper is the using class\'s SecretMapper; loads the source of a row ShareRowJudge::forCopy() trusted',
 			],
 		],
+		'Service/ReadsSecretLabel.php' => [
+			'findById' => [
+				1,
+				'trait, so $secretMapper is the using class\'s SecretMapper; reads a secret\'s name and type for the link page, never a share row',
+			],
+		],
 		'Service/ShareRequestService.php' => [
 			'findBySourceSecretAndTargetUser' => [2, 'existence check before a share request; reads no copy and follows no row'],
 		],
