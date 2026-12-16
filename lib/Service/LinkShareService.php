@@ -157,6 +157,7 @@ class LinkShareService implements LinkShareServiceInterface {
 			// the salt is empty, so a link share cannot reach this point without one.
 			hasPassword: true,
 			expiresAtIso: $expiresAtIso,
+			secretId: $link->secretId,
 		);
 	}//end auditCreated()
 
@@ -220,6 +221,7 @@ class LinkShareService implements LinkShareServiceInterface {
 	 *
 	 * @spec openspec/specs/link-sharing/spec.md#requirement-access-via-link
 	 * @spec openspec/specs/link-sharing/spec.md#requirement-auto-deletion
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-wrong-passphrase-says-how-many-more-times-the-link-can-be-opened-req-ksr-003
 	 */
 	public function serve(string $token): array {
 		$this->getByToken(token: $token);
@@ -230,6 +232,9 @@ class LinkShareService implements LinkShareServiceInterface {
 
 		$linkShare = $this->mapper->findByToken($token);
 		$payload = $linkShare->jsonSerializePublic();
+		// Every serve counts one attempt until a confirmed decrypt resets them, so
+		// this is how many more serves remain if this decrypt fails (REQ-KSR-003).
+		$payload['attemptsLeft'] = max(0, (self::MAX_FAILED_ATTEMPTS - $linkShare->getFailedAttempts()));
 		$this->auditTrail->recordAccessed(linkShareId: $linkShare->getId());
 
 		if ($linkShare->getUsageCount() >= $linkShare->getUsageLimit()) {
@@ -274,6 +279,8 @@ class LinkShareService implements LinkShareServiceInterface {
 
 		$this->mapper->resetFailedAttempts($token);
 		$linkShare->setFailedAttempts(0);
+		// The `bevestigd` step of the sender's status chain (keepiq-share-sender D2).
+		$this->auditTrail->recordConfirmed(linkShareId: $linkShare->getId());
 
 		return $linkShare;
 	}//end confirmAccess()

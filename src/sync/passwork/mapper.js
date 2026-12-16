@@ -21,7 +21,10 @@
  * plaintext.
  */
 
-import { membersToObject, RESERVED_MEMBER_NAMES } from '../../utils/additionalFields.js'
+import {
+	membersToObject,
+	RESERVED_MEMBER_NAMES,
+} from '../../utils/additionalFields.js'
 import { SCHEMA_MEMBER } from '../../utils/fieldSchema.js'
 
 export const NOTES_FIELD = 'Notes'
@@ -78,8 +81,13 @@ export async function fingerprintItem(item) {
 	for (const field of FINGERPRINT_FIELDS) {
 		picked[field] = item?.[field] ?? null
 	}
-	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalJson(picked)))
-	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+	const digest = await crypto.subtle.digest(
+		'SHA-256',
+		new TextEncoder().encode(canonicalJson(picked)),
+	)
+	return Array.from(new Uint8Array(digest), (byte) =>
+		byte.toString(16).padStart(2, '0'),
+	).join('')
 }
 
 /**
@@ -97,7 +105,11 @@ export function folderPath(folderId, folders) {
 	let current = folderId ? byId.get(folderId) : undefined
 	while (current && !seen.has(current.id)) {
 		seen.add(current.id)
-		segments.unshift(String(current.name ?? '').replace(/\//g, '-').trim())
+		segments.unshift(
+			String(current.name ?? '')
+				.replace(/\//g, '-')
+				.trim(),
+		)
 		current = current.parentId ? byId.get(current.parentId) : undefined
 	}
 	return segments.filter((name) => name !== '').join('/')
@@ -130,7 +142,11 @@ function freeName(name, taken) {
  */
 function isTaken(name, taken) {
 	const lower = name.toLowerCase()
-	return taken.has(lower) || RESERVED_MEMBER_NAMES.includes(lower) || name === SCHEMA_MEMBER
+	return (
+		taken.has(lower)
+		|| RESERVED_MEMBER_NAMES.includes(lower)
+		|| name === SCHEMA_MEMBER
+	)
 }
 
 /**
@@ -153,12 +169,17 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 	const taken = new Set()
 	let totp = ''
 
-	const description = String(item.description ?? '').trim() === '' ? '' : String(item.description)
+	const description =
+		String(item.description ?? '').trim() === '' ? '' : String(item.description)
 	if (description !== '') {
 		members.push({ name: freeName(NOTES_FIELD, taken), value: description })
 	}
 	const tags = (Array.isArray(item.tags) ? item.tags : [])
-		.map((tag) => String(typeof tag === 'object' && tag !== null ? tag.name ?? '' : tag).trim())
+		.map((tag) =>
+			String(
+				typeof tag === 'object' && tag !== null ? (tag.name ?? '') : tag,
+			).trim(),
+		)
 		.filter((tag) => tag !== '')
 	if (tags.length > 0) {
 		members.push({ name: freeName(TAGS_FIELD, taken), value: tags.join(', ') })
@@ -166,11 +187,18 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 
 	for (const custom of decrypted.customs || []) {
 		const type = String(custom.type ?? '').toLowerCase()
-		if (type === 'totp' && totp === '' && String(custom.value ?? '').trim() !== '') {
+		if (
+			type === 'totp'
+			&& totp === ''
+			&& String(custom.value ?? '').trim() !== ''
+		) {
 			totp = String(custom.value).trim()
 			continue
 		}
-		const member = { name: freeName(custom.name, taken), value: String(custom.value ?? '') }
+		const member = {
+			name: freeName(custom.name, taken),
+			value: String(custom.value ?? ''),
+		}
 		if (type === 'password' || type === 'totp') {
 			member.schema = HIDDEN
 		}
@@ -180,12 +208,18 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 	const url = String(item.url ?? '')
 	const additionalUrls = (Array.isArray(item.urls) ? item.urls : [])
 		.map((entry) => String(entry ?? '').trim())
-		.filter((entry, index, list) => entry !== '' && entry !== url && list.indexOf(entry) === index)
+		.filter(
+			(entry, index, list) =>
+				entry !== '' && entry !== url && list.indexOf(entry) === index,
+		)
 
 	const secret = {
 		name: String(item.name ?? ''),
 		url: url === '' ? null : url,
-		login: item.login === null || item.login === undefined || item.login === '' ? null : String(item.login),
+		login:
+			item.login === null || item.login === undefined || item.login === ''
+				? null
+				: String(item.login),
 		key: String(decrypted.password ?? ''),
 		totp,
 		additionalFields: membersToObject(members),

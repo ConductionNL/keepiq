@@ -9,7 +9,10 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../fixtures/passwork')
+const ROOT = resolve(
+	dirname(fileURLToPath(import.meta.url)),
+	'../../../fixtures/passwork',
+)
 
 /**
  * Parse one synthetic fixture file.
@@ -63,21 +66,36 @@ export function syntheticProxy() {
 			return answer(synthetic(`items/${decodeURIComponent(parts[3])}.json`))
 		}
 		if (method === 'GET' && parts[2] === 'items' && parts[4] === 'attachment') {
-			return answer(synthetic(`attachments/${decodeURIComponent(parts[3])}/${decodeURIComponent(parts[5])}.json`))
+			return answer(
+				synthetic(
+					`attachments/${decodeURIComponent(parts[3])}/${decodeURIComponent(parts[5])}.json`,
+				),
+			)
 		}
 		if (method === 'POST' && path === '/api/v1/batch') {
 			return answer({
 				responses: payload.body.requests.map((request) => {
-					const id = decodeURIComponent(request.relativeUrl.split('/').pop())
+					const id = decodeURIComponent(
+						request.relativeUrl.split('/').pop(),
+					)
 					try {
-						return { statusCode: 200, body: synthetic(`items/${id}.json`) }
+						return {
+							statusCode: 200,
+							body: synthetic(`items/${id}.json`),
+						}
 					} catch {
-						return { statusCode: 404, body: { errors: [{ code: 'itemNotFound' }] } }
+						return {
+							statusCode: 404,
+							body: { errors: [{ code: 'itemNotFound' }] },
+						}
 					}
 				}),
 			})
 		}
-		return { status: 404, body: { errors: [{ code: 'notFound', message: path }] } }
+		return {
+			status: 404,
+			body: { errors: [{ code: 'notFound', message: path }] },
+		}
 	}
 	return { transport, requests }
 }

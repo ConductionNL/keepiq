@@ -46,7 +46,9 @@ async function openList(page: Page): Promise<void> {
 
 /** Open the recipient picker and type a user id. */
 async function searchRecipient(page: Page, uid: string): Promise<void> {
-	const picker = page.getByTestId('bulk-share-dialog').getByTestId('recipient-picker')
+	const picker = page
+		.getByTestId('bulk-share-dialog')
+		.getByTestId('recipient-picker')
 	await expect(picker).toBeVisible({ timeout: 20_000 })
 	await picker.getByRole('combobox').fill(uid)
 }
@@ -59,7 +61,9 @@ async function openBulkShare(page: Page): Promise<void> {
 		.first()
 		.evaluate((el: HTMLElement) => el.click())
 	await page.getByTestId('bulk-open-share').click()
-	await expect(page.getByTestId('bulk-share-dialog')).toBeVisible({ timeout: 15_000 })
+	await expect(page.getByTestId('bulk-share-dialog')).toBeVisible({
+		timeout: 15_000,
+	})
 }
 
 test.describe('sharing a secret with a user, in the UI', () => {
@@ -97,18 +101,28 @@ test.describe('sharing a secret with a user, in the UI', () => {
 			await olga.page.getByTestId('bulk-share-run').click()
 			const prompt = olga.page.getByTestId('key-proof-prompt')
 			await expect(prompt).toBeVisible({ timeout: 30_000 })
-			await prompt.getByLabel('Your master password').fill(owner.masterPassword)
+			await prompt
+				.getByLabel('Your master password')
+				.fill(owner.masterPassword)
 			await olga.page.getByTestId('key-proof-prompt-confirm').click()
 			await expect(olga.page.getByTestId('bulk-share-error')).toHaveCount(0)
-			await olga.page.getByTestId('bulk-share-close').click({ timeout: 60_000 })
+			await olga.page
+				.getByTestId('bulk-share-close')
+				.click({ timeout: 60_000 })
 
 			// The owner's share list names the recipient.
 			await openList(olga.page)
-			await olga.page.locator('.secret-list-item').filter({ hasText: name }).first().click()
+			await olga.page
+				.locator('.secret-list-item')
+				.filter({ hasText: name })
+				.first()
+				.click()
 			await olga.page.getByTestId('secret-detail-more-info').click()
 			const rows = olga.page.getByTestId('share-row')
 			await expect(rows).toHaveCount(1, { timeout: 30_000 })
-			await expect(olga.page.getByTestId('share-row-target')).toContainText(recipient.uid)
+			await expect(olga.page.getByTestId('share-row-target')).toContainText(
+				recipient.uid,
+			)
 
 			// The recipient holds a copy.
 			await openList(rene.page)
@@ -118,11 +132,15 @@ test.describe('sharing a secret with a user, in the UI', () => {
 
 			// Revoke: the list empties and the copy is gone for the recipient.
 			await olga.page.getByTestId('share-row-revoke').click()
-			const confirm = olga.page.getByRole('button', { name: /^(Revoke|Confirm|Yes)/i }).last()
+			const confirm = olga.page
+				.getByRole('button', { name: /^(Revoke|Confirm|Yes)/i })
+				.last()
 			if (await confirm.isVisible().catch(() => false)) {
 				await confirm.click()
 			}
-			await expect(olga.page.getByTestId('share-list-empty')).toBeVisible({ timeout: 30_000 })
+			await expect(olga.page.getByTestId('share-list-empty')).toBeVisible({
+				timeout: 30_000,
+			})
 			await openList(rene.page)
 			await expect(
 				rene.page.locator('.secret-list-item').filter({ hasText: name }),
@@ -167,17 +185,25 @@ test.describe('sharing a secret with a user, in the UI', () => {
 			await otto.page.getByTestId('bulk-share-run').click()
 			const prompt = otto.page.getByTestId('key-proof-prompt')
 			await expect(prompt).toBeVisible({ timeout: 30_000 })
-			await prompt.getByLabel('Your master password').fill(owner.masterPassword)
+			await prompt
+				.getByLabel('Your master password')
+				.fill(owner.masterPassword)
 			await otto.page.getByTestId('key-proof-prompt-confirm').click()
 			await expect(otto.page.getByTestId('bulk-share-error')).toHaveCount(0)
-			await otto.page.getByTestId('bulk-share-close').click({ timeout: 60_000 })
+			await otto.page
+				.getByTestId('bulk-share-close')
+				.click({ timeout: 60_000 })
 
 			// The recipient opens the copy.
 			await openList(rita.page)
-			const copy = rita.page.locator('.secret-list-item').filter({ hasText: name })
+			const copy = rita.page
+				.locator('.secret-list-item')
+				.filter({ hasText: name })
 			await expect(copy).toHaveCount(1, { timeout: 30_000 })
 			await copy.first().click()
-			await expect(rita.page.getByTestId('secret-detail-more-info')).toBeVisible({
+			await expect(
+				rita.page.getByTestId('secret-detail-more-info'),
+			).toBeVisible({
 				timeout: 30_000,
 			})
 			await rita.page.getByTestId('secret-detail-more-info').click()
@@ -212,7 +238,9 @@ test.describe('sharing a secret with a user, in the UI', () => {
 			await storeSecret(side.page, `Note ${owner.uid}`, 'v')
 			await openBulkShare(side.page)
 			await searchRecipient(side.page, novice.uid)
-			const option = side.page.getByRole('option', { name: new RegExp(novice.uid) }).first()
+			const option = side.page
+				.getByRole('option', { name: new RegExp(novice.uid) })
+				.first()
 			await expect(option).toBeVisible({ timeout: 30_000 })
 			await expect(side.page.getByTestId('recipient-no-vault')).toBeVisible()
 			await option.click({ force: true }).catch(() => undefined)

@@ -85,6 +85,11 @@ function linkShareEventLabels() {
 		'link_share.access_failed': t('keepiq', 'Link share access failed'),
 		'link_share.revoked': t('keepiq', 'Link share revoked'),
 		'link_share.auto_deleted': t('keepiq', 'Link share auto-deleted'),
+		'link_share.opened': t('keepiq', 'Link page opened'),
+		'link_share.confirmed': t('keepiq', 'Receipt confirmed'),
+		'link_share.resent': t('keepiq', 'Mail sent again'),
+		'link_share.reminded': t('keepiq', 'Reminder sent'),
+		'link_share.passphrase_read_out': t('keepiq', 'Passphrase read out by phone'),
 	}
 }
 
@@ -310,7 +315,10 @@ function handoverEventLabels() {
 		'handover.created': t('keepiq', 'Handover created'),
 		'handover_item.revealed': t('keepiq', 'Handover item revealed'),
 		'handover_item.reveal_failed': t('keepiq', 'Handover item reveal failed'),
-		'handover_item.reveal_throttled': t('keepiq', 'Handover item reveal throttled'),
+		'handover_item.reveal_throttled': t(
+			'keepiq',
+			'Handover item reveal throttled',
+		),
 		'handover_item.confirmed': t('keepiq', 'Handover item receipt confirmed'),
 		'handover_item.revoked': t('keepiq', 'Handover item revoked'),
 		'handover_item.expired': t('keepiq', 'Handover item expired'),
@@ -319,7 +327,10 @@ function handoverEventLabels() {
 		'handover_item.replaced': t('keepiq', 'Handover item replaced'),
 		'rotation_request.created': t('keepiq', 'Rotation request created'),
 		'rotation_request.added': t('keepiq', 'Secret added to a rotation request'),
-		'rotation_request.step_recorded': t('keepiq', 'Rotation request step recorded'),
+		'rotation_request.step_recorded': t(
+			'keepiq',
+			'Rotation request step recorded',
+		),
 		'rotation_request.handed_over': t('keepiq', 'Rotation request handed over'),
 		'rotation_request.declined': t('keepiq', 'Rotation request declined'),
 		'rotation_request.closed': t('keepiq', 'Rotation request closed'),
@@ -355,6 +366,11 @@ const AUDIT_EVENT_TYPES = [
 	'link_share.access_failed',
 	'link_share.revoked',
 	'link_share.auto_deleted',
+	'link_share.opened',
+	'link_share.confirmed',
+	'link_share.resent',
+	'link_share.reminded',
+	'link_share.passphrase_read_out',
 	'federated_share.sent',
 	'federated_share.updated',
 	'federated_share.revoked',
