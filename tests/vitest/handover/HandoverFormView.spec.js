@@ -365,7 +365,9 @@ describe('HandoverFormView', () => {
 			false,
 		)
 		expect(
-			wrapper.get('[data-testid="handover-confirmation"]').attributes('disabled'),
+			wrapper
+				.get('[data-testid="handover-confirmation"]')
+				.attributes('disabled'),
 		).toBeDefined()
 		await submit(wrapper)
 
