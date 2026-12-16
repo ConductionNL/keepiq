@@ -1285,7 +1285,8 @@ export default {
 						? Math.min(this.expiryHours, 168)
 						: this.expiryHours,
 
-					confirmationRequired: this.hasEnvironmentLogin || this.confirmationRequired,
+					confirmationRequired:
+						this.hasEnvironmentLogin || this.confirmationRequired,
 					rotationAllowed: this.rotationAllowed,
 					note: this.note.trim(),
 				}
