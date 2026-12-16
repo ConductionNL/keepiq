@@ -2471,7 +2471,8 @@
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.",
         "Load example data?": "Load example data?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.",
-        "All set": "All set"
+        "All set": "All set",
+        "Change this password when you first sign in.": "Change this password when you first sign in."
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

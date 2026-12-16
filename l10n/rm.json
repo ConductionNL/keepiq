@@ -2327,7 +2327,8 @@
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Ina curta configuraziun per preparar Keepiq. Nagut qua n'è obligatoric; ti pos la serrar e turnar pli tard.",
         "Load example data?": "Chargiar datas d'exempel?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "In set d'exempel dat ad in collavuratur da demo ina chascha forta cun secrets inventads, per che ti vesias l'applicaziun deblocada. El dovra OpenRegister. Tscherna \"Nagin\" sin ina installaziun da producziun.",
-        "All set": "Tut pront"
+        "All set": "Tut pront",
+        "Change this password when you first sign in.": "Midi quest pled-clav cun l’emprima annunzia."
     },
     "plurals": {}
 }

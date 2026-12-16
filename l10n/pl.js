@@ -2337,7 +2337,8 @@ OC.L10N.register(
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Krótka konfiguracja, aby przygotować Keepiq. Nic tutaj nie jest wymagane; możesz ją zamknąć i wrócić później.",
         "Load example data?": "Wczytać przykładowe dane?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Zestaw przykładowy daje pracownikowi demonstracyjnemu sejf z wymyślonymi sekretami, abyś zobaczył odblokowaną aplikację. Wymaga OpenRegister. W instalacji produkcyjnej wybierz „Brak”.",
-        "All set": "Wszystko gotowe"
+        "All set": "Wszystko gotowe",
+        "Change this password when you first sign in.": "Zmień to hasło przy pierwszym logowaniu."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

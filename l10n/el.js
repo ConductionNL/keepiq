@@ -2337,7 +2337,8 @@ OC.L10N.register(
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Μια σύντομη ρύθμιση για να ετοιμάσεις το Keepiq. Τίποτα εδώ δεν είναι υποχρεωτικό· μπορείς να την κλείσεις και να επιστρέψεις αργότερα.",
         "Load example data?": "Φόρτωση δεδομένων παραδείγματος;",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ένα σύνολο παραδείγματος δίνει σε έναν υπάλληλο επίδειξης ένα θησαυροφυλάκιο με επινοημένα μυστικά, ώστε να δεις την ξεκλείδωτη εφαρμογή. Απαιτεί το OpenRegister. Επίλεξε «Κανένα» σε εγκατάσταση παραγωγής.",
-        "All set": "Όλα έτοιμα"
+        "All set": "Όλα έτοιμα",
+        "Change this password when you first sign in.": "Αλλάξτε αυτόν τον κωδικό πρόσβασης κατά την πρώτη σύνδεση."
     },
     "nplurals=2; plural=(n != 1);"
 )

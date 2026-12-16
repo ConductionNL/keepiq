@@ -75,6 +75,21 @@ describe('SecretReveal', () => {
 		expect(wrapper.emitted('hidden')).toHaveLength(1)
 	})
 
+	it('asks to change the password at first sign-in only for an environment login', async () => {
+		const plain = mountIt()
+		expect(plain.find('[data-testid="secret-reveal-advice"]').exists()).toBe(
+			false,
+		)
+		const login = mountIt({ itemType: 'environment-login' })
+		expect(login.find('[data-testid="secret-reveal-advice"]').text()).toBe(
+			'Change this password when you first sign in.',
+		)
+		await login.find('[data-testid="secret-reveal-hide"]').trigger('click')
+		expect(login.find('[data-testid="secret-reveal-advice"]').exists()).toBe(
+			false,
+		)
+	})
+
 	it('hides at once with Hide now, and the confirmation stays', async () => {
 		const wrapper = mountIt()
 		await wrapper.find('[data-testid="secret-reveal-hide"]').trigger('click')
