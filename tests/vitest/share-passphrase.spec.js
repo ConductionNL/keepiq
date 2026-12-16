@@ -33,8 +33,18 @@ describe('generateSharePassphrase (keepiq-share-sender REQ-KSS-002)', () => {
 	})
 
 	it('ignores duplicates and empty entries, and refuses a list that is too short', () => {
-		expect(() => generateSharePassphrase(['appel', 'appel', 'brug', '', 'kaars'])).toThrow('too short')
+		expect(() =>
+			generateSharePassphrase(['appel', 'appel', 'brug', '', 'kaars']),
+		).toThrow('too short')
 		expect(() => generateSharePassphrase(null)).toThrow('too short')
-		expect(generateSharePassphrase(['appel', 'appel', 'brug', 'kaars', 'duin']).split(' ')).toHaveLength(5)
+		expect(
+			generateSharePassphrase([
+				'appel',
+				'appel',
+				'brug',
+				'kaars',
+				'duin',
+			]).split(' '),
+		).toHaveLength(5)
 	})
 })

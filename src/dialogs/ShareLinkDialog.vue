@@ -27,8 +27,16 @@
 				<template v-if="callNow">
 					<p data-test="call-now">
 						{{ callNowLead }}
-						<strong class="share-link-dialog__passphrase">{{ passphrase }}</strong>.
-						{{ t('keepiq', 'Without that passphrase the link does not open.') }}
+						<strong class="share-link-dialog__passphrase">{{
+							passphrase
+						}}</strong
+						>.
+						{{
+							t(
+								'keepiq',
+								'Without that passphrase the link does not open.',
+							)
+						}}
 					</p>
 					<div class="share-link-dialog__call">
 						<NcButton
@@ -636,7 +644,11 @@ export default {
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		callNow() {
-			return this.sent && this.passphraseDelivery === 'phone' && this.passphrase !== ''
+			return (
+				this.sent
+				&& this.passphraseDelivery === 'phone'
+				&& this.passphrase !== ''
+			)
 		},
 
 		/**
@@ -696,7 +708,8 @@ export default {
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
 		 */
 		portalInviteText() {
-			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			const first =
+				this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
 			return fill(
 				t(
 					'keepiq',
@@ -713,7 +726,8 @@ export default {
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-portal-is-offered-where-a-client-app-keeps-the-clients-req-kss-007
 		 */
 		portalInviteLabel() {
-			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			const first =
+				this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
 			return fill(t('keepiq', 'Invite %s to the portal'), first)
 		},
 
@@ -724,7 +738,8 @@ export default {
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
 		 */
 		callNowLead() {
-			const first = this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
+			const first =
+				this.recipientName.trim().split(/\s+/)[0] || t('keepiq', 'Recipient')
 			return fill(t('keepiq', 'Call %s now for the passphrase:'), first)
 		},
 
@@ -968,10 +983,16 @@ export default {
 		 */
 		async markReadOut() {
 			try {
-				await useLinkShareStore().linkShareAction(this.sentShareId, 'passphrase-read-out')
+				await useLinkShareStore().linkShareAction(
+					this.sentShareId,
+					'passphrase-read-out',
+				)
 				this.readOut = true
 			} catch (e) {
-				this.error = e?.response?.data?.message || e?.message || t('keepiq', 'Failed to create link share')
+				this.error =
+					e?.response?.data?.message
+					|| e?.message
+					|| t('keepiq', 'Failed to create link share')
 			}
 		},
 

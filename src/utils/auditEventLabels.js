@@ -89,7 +89,10 @@ function linkShareEventLabels() {
 		'link_share.confirmed': t('keepiq', 'Receipt confirmed'),
 		'link_share.resent': t('keepiq', 'Mail sent again'),
 		'link_share.reminded': t('keepiq', 'Reminder sent'),
-		'link_share.passphrase_read_out': t('keepiq', 'Passphrase read out by phone'),
+		'link_share.passphrase_read_out': t(
+			'keepiq',
+			'Passphrase read out by phone',
+		),
 	}
 }
 

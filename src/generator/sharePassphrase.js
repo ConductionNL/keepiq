@@ -21,7 +21,13 @@ export const SHARE_PASSPHRASE_WORDS = 4
  * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
  */
 export function generateSharePassphrase(words, rand = randomInt) {
-	const pool = [...new Set((Array.isArray(words) ? words : []).filter((word) => typeof word === 'string' && word !== ''))]
+	const pool = [
+		...new Set(
+			(Array.isArray(words) ? words : []).filter(
+				(word) => typeof word === 'string' && word !== '',
+			),
+		),
+	]
 	if (pool.length < SHARE_PASSPHRASE_WORDS) {
 		throw new Error('The passphrase word list is too short')
 	}
