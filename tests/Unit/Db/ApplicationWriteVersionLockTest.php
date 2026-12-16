@@ -111,6 +111,14 @@ class ApplicationWriteVersionLockTest extends TestCase {
 		}
 
 		$type = \OC::$server->get(\OCP\IConfig::class)->getSystemValueString('dbtype', 'sqlite');
+		if ($type === 'sqlite' || $type === 'sqlite3') {
+			// SQLite has one writer per database: a second process waits for the first
+			// write transaction to commit, so the interleaving this test builds cannot
+			// happen there (in one process it ends in 'database is locked'). MySQL,
+			// MariaDB and PostgreSQL legs run it.
+			$this->markTestSkipped(message: 'SQLite serialises writers, so a second writer cannot interleave with an open write transaction');
+		}
+
 		$this->second = new \OC\DB\ConnectionAdapter(
 			\OC::$server->get(\OC\DB\ConnectionFactory::class)->getConnection($type, [])
 		);
