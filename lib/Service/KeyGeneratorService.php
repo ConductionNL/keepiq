@@ -30,6 +30,8 @@ use RuntimeException;
  *
  * All randomness is derived from PHP's CSPRNG via random_int(); no non-CSPRNG
  * randomness source is used anywhere in this service.
+ *
+ * The character-set rules match src/generator/generator.js draw for draw, pinned by tests/vectors/generator/cases.json.
  */
 class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	/**
@@ -116,7 +118,11 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		}
 
 		return [
-			'minLength' => max(8, $this->appConfig->getValueInt('keepiq', 'generator_min_length', 12)),
+			// The settings accept any floor of 8 or more; above MAX_LENGTH nothing could be generated.
+			'minLength' => min(
+				self::MAX_LENGTH,
+				max(self::MIN_LENGTH, $this->appConfig->getValueInt('keepiq', 'generator_min_length', 12))
+			),
 			'requireUpper' => $this->appConfig->getValueBool('keepiq', 'generator_require_upper', false),
 			'requireLower' => $this->appConfig->getValueBool('keepiq', 'generator_require_lower', false),
 			'requireDigit' => $this->appConfig->getValueBool('keepiq', 'generator_require_digit', false),
@@ -199,6 +205,8 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	/**
 	 * Generate a string using the default/explicit character-set mode.
 	 *
+	 * A uniform draw from the set, topped up to one character of every chosen class, then shuffled.
+	 *
 	 * @param int $length Desired output length
 	 * @param bool $includeSpecial Whether to include the OWASP special set
 	 * @param string $excludedCharacters Characters to remove from the resolved set
@@ -225,12 +233,12 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 
 		$this->assertLengthInRange(length: $length);
 
-		$charset = self::UPPERCASE . self::LOWERCASE . self::DIGITS;
+		$classes = [self::UPPERCASE, self::LOWERCASE, self::DIGITS];
 		if ($includeSpecial === true) {
-			$charset .= self::SPECIAL;
+			$classes[] = self::SPECIAL;
 		}
 
-		$charset = $this->applyExclusions(charset: $charset, excludedCharacters: $excludedCharacters);
+		$charset = $this->applyExclusions(charset: implode('', $classes), excludedCharacters: $excludedCharacters);
 
 		if ($policy !== null) {
 			// An exclusion list may not hollow out a required class: any
@@ -244,12 +252,13 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 
 		$this->assertCharsetViable(charset: $charset);
 
-		$result = $this->buildString(charset: $charset, length: $length);
-		if ($policy !== null) {
-			$result = $this->forceRequiredClasses(result: $result, policy: $policy, charset: $charset);
-		}
-
-		return $result;
+		return $this->shuffle(
+			value: $this->includeClasses(
+				value: $this->buildString(charset: $charset, length: $length),
+				classes: $classes,
+				charset: $charset
+			)
+		);
 	}//end generateFromCharset()
 
 	/**
@@ -265,38 +274,67 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	}//end intersects()
 
 	/**
-	 * Guarantee the output contains at least one character of every
-	 * required class by replacing random positions (CSPRNG) with random
-	 * members of any missing class.
+	 * Add each class the value misses, by replacing a character at a random position.
 	 *
-	 * @param string $result The generated string
-	 * @param array<string,mixed> $policy The effective policy
+	 * One character of every class is reserved, so adding a class never removes another.
+	 * A class without characters in the set is skipped.
+	 *
+	 * @param string $value The generated string, longer than the number of classes
+	 * @param array<string> $classes The class character sets
 	 * @param string $charset The resolved character set
 	 *
 	 * @return string
 	 */
-	private function forceRequiredClasses(string $result, array $policy, string $charset): string {
-		$usedPositions = [];
-		foreach ($this->requiredClasses(policy: $policy) as $classSet) {
-			if (strpbrk($result, $classSet) !== false) {
-				continue;
-			}
-
+	private function includeClasses(string $value, array $classes, string $charset): string {
+		$reserved = [];
+		foreach ($classes as $classSet) {
 			$allowed = array_values(array_intersect(str_split($classSet), str_split($charset)));
 			if ($allowed === []) {
 				continue;
 			}
 
-			do {
-				$position = random_int(min: 0, max: (strlen($result) - 1));
-			} while (isset($usedPositions[$position]) === true);
+			$position = strcspn($value, $classSet);
+			if ($position === strlen($value)) {
+				$free = array_values(array_diff(range(0, (strlen($value) - 1)), $reserved));
+				$position = $free[$this->randomInt(min: 0, max: (count($free) - 1))];
+				$value[$position] = $allowed[$this->randomInt(min: 0, max: (count($allowed) - 1))];
+			}
 
-			$usedPositions[$position] = true;
-			$result[$position] = $allowed[random_int(min: 0, max: (count($allowed) - 1))];
+			$reserved[] = $position;
 		}
 
-		return $result;
-	}//end forceRequiredClasses()
+		return $value;
+	}//end includeClasses()
+
+	/**
+	 * Fisher-Yates shuffle: every arrangement is equally likely.
+	 *
+	 * @param string $value The string to shuffle
+	 *
+	 * @return string
+	 */
+	private function shuffle(string $value): string {
+		for ($index = (strlen($value) - 1); $index > 0; $index--) {
+			$other = $this->randomInt(min: 0, max: $index);
+			$swap = $value[$index];
+			$value[$index] = $value[$other];
+			$value[$other] = $swap;
+		}
+
+		return $value;
+	}//end shuffle()
+
+	/**
+	 * A uniform random integer from the CSPRNG; tests override this with a seeded source.
+	 *
+	 * @param int $min Lowest value, inclusive
+	 * @param int $max Highest value, inclusive
+	 *
+	 * @return int
+	 */
+	protected function randomInt(int $min, int $max): int {
+		return random_int(min: $min, max: $max);
+	}//end randomInt()
 
 	/**
 	 * Assert that an explicit length is within the permitted range.
@@ -388,7 +426,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		$max = (strlen($charset) - 1);
 		$result = '';
 		for ($index = 0; $index < $length; $index++) {
-			$result .= $charset[random_int(min: 0, max: $max)];
+			$result .= $charset[$this->randomInt(min: 0, max: $max)];
 		}
 
 		return $result;
@@ -421,6 +459,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		// a provable maximum below the floor, or a charset that excludes a
 		// required class, is rejected — never silently weakened.
 		$policy = $this->policy();
+		$required = [];
 		if ($policy !== null) {
 			if ($maxLength < $policy['minLength']) {
 				throw new InvalidArgumentException(
@@ -431,7 +470,8 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 				);
 			}
 
-			foreach ($this->requiredClasses(policy: $policy) as $label => $classSet) {
+			$required = $this->requiredClasses(policy: $policy);
+			foreach ($required as $label => $classSet) {
 				if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
 					throw new InvalidArgumentException(
 						message: sprintf('The regex excludes the %s characters the org policy requires', $label)
@@ -449,8 +489,13 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		// Generate a length within the quantifier range, then validate against
 		// the original regex as a post-condition (catches parser mismatches).
 		for ($attempt = 0; $attempt < self::MAX_REGEX_ATTEMPTS; $attempt++) {
-			$length = random_int(min: $minLength, max: $maxLength);
-			$candidate = $this->buildString(charset: $charset, length: $length);
+			$length = $this->randomInt(min: $minLength, max: $maxLength);
+			$drawn = $this->buildString(charset: $charset, length: $length);
+			$candidate = $this->includeClasses(value: $drawn, classes: $required, charset: $charset);
+			if ($candidate !== $drawn) {
+				$candidate = $this->shuffle(value: $candidate);
+			}
+
 			if (preg_match($delimited, $candidate) === 1) {
 				return $candidate;
 			}
