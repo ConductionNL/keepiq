@@ -2474,7 +2474,10 @@
         "All set": "Alles prett",
         "Change this password when you first sign in.": "Ännert dëst Passwuert bei der éischter Umeldung.",
         "Environment login": "Ëmfeld-Login",
-        "An environment login needs a user name other than admin and a URL: {name}.": "En Ëmfeld-Login brauch e Benotzernumm ausser admin an eng URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "En Ëmfeld-Login brauch e Benotzernumm ausser admin an eng URL: {name}.",
+        "Deposit folders": "Dépôtsdossieren",
+        "The deposit folders could not be saved.": "D'Dépôtsdossieren konnten net gespäichert ginn.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "den Equipendossier, an deem d'Umeldungsufroe vun engem Client oflagert ginn. E Client ouni Dossier kann net no enger Umeldung gefrot ginn."
     },
     "plurals": {}
 }

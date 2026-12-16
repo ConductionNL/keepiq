@@ -2345,7 +2345,10 @@ OC.L10N.register(
         "All set": "Klaar",
         "Change this password when you first sign in.": "Wijzig dit wachtwoord bij je eerste aanmelding.",
         "Environment login": "Omgevingslogin",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Een omgevingslogin heeft een andere gebruikersnaam dan admin en een URL nodig: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Een omgevingslogin heeft een andere gebruikersnaam dan admin en een URL nodig: {name}.",
+        "Deposit folders": "Afgiftemappen",
+        "The deposit folders could not be saved.": "De afgiftemappen konden niet worden opgeslagen.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "De teammap waarin de inlogaanvragen van een klant worden bewaard. Een klant zonder map kan niet om een login worden gevraagd."
     },
     "nplurals=2; plural=(n != 1);"
 )
