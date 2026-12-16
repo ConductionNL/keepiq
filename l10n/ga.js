@@ -2332,7 +2332,12 @@ OC.L10N.register(
         "Next time through the portal?": "An chéad uair eile tríd an tairseach?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Le cuntas ar an tairseach, feiceann %s na sonraí rochtana go léir in aon áit amháin. Gan ríomhphost, gan frása faire.",
         "Invite %s to the portal": "Tabhair cuireadh do %s chuig an tairseach",
-        "Prefer the portal": "B'fhearr tríd an tairseach"
+        "Prefer the portal": "B'fhearr tríd an tairseach",
+        "Welcome": "Fáilte",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Socrú gearr chun Keepiq a ullmhú. Níl aon rud anseo riachtanach; is féidir leat é a dhúnadh agus teacht ar ais níos déanaí.",
+        "Load example data?": "Sonraí samplacha a lódáil?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Tugann tacar samplach cruinneachán le rúin chumtha d'fhostaí taispeántais, ionas go bhfeicfidh tú an aip díghlasáilte. Teastaíonn OpenRegister uaidh. Roghnaigh \"Dada\" ar shuiteáil táirgeachta.",
+        "All set": "Gach rud réidh"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
