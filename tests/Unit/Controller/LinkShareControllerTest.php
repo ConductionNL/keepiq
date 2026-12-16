@@ -182,6 +182,55 @@ class LinkShareControllerTest extends TestCase {
 	}//end testCreateReturnsCreatedWithLinkUrl()
 
 	/**
+	 * The recipient fields come from the request and reach the new link share; a non-string reads as absent.
+	 *
+	 * @return void
+	 */
+	public function testCreatePassesTheRequestsRecipientFields(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key): mixed => [
+				'recipientName'  => 'Fatima',
+				'recipientEmail' => 'fatima@example.com',
+				'environment'    => ['not', 'a', 'string'],
+				'note'           => 'Bel me even',
+			][$key] ?? null
+		);
+		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$userSession->method('getUser')->willReturn($user);
+		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator->method('linkToRoute')->willReturn('/apps/keepiq/public');
+		$urlGenerator->method('getAbsoluteURL')->willReturnArgument(0);
+		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
+
+		$passed = null;
+		$this->linkShareService->method('create')->willReturnCallback(
+			function (\OCA\Keepiq\Service\NewLinkShare $link) use (&$passed) {
+				$passed = $link;
+				return $this->makeShare();
+			}
+		);
+
+		$controller = new LinkShareController(
+			request: $request,
+			linkShareService: $this->linkShareService,
+			suiteService: $this->suiteService,
+			userSession: $userSession,
+			urlGenerator: $urlGenerator,
+			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
+		);
+		$response = $controller->create(secretId: 'secret-1', encryptedSecretSnapshot: 'blob', argon2idSalt: 'salt');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame('Fatima', $passed->recipientName);
+		$this->assertSame('fatima@example.com', $passed->recipientEmail);
+		$this->assertNull($passed->environment);
+		$this->assertSame('Bel me even', $passed->note);
+	}//end testCreatePassesTheRequestsRecipientFields()
+
+	/**
 	 * Test create returns 400 when the usage limit is invalid.
 	 *
 	 * @return void

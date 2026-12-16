@@ -87,24 +87,48 @@ final class NewLinkShare {
 			throw new InvalidArgumentException('Missing required link share fields');
 		}
 
+		$this->assertUsageLimit();
+		$this->assertPassphraseDelivery();
+		$this->assertRecipientEmail();
+
+		// The dialog's date picker only hints at a future date; the server is
+		// where a past end date is refused, so a link is never created already expired.
+		if ($this->expiresAt !== null && $this->expiresAt <= new DateTime()) {
+			throw new InvalidArgumentException('The end date must lie in the future');
+		}
+	}//end assertValid()
+
+	/**
+	 * Refuse a usage limit outside 1-10.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the limit is out of range
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-who-may-create-a-link-share
+	 */
+	private function assertUsageLimit(): void {
 		if ($this->usageLimit < LinkShareService::MIN_USAGE_LIMIT || $this->usageLimit > LinkShareService::MAX_USAGE_LIMIT) {
 			throw new InvalidArgumentException(
 				'Usage limit must be between ' . LinkShareService::MIN_USAGE_LIMIT . ' and ' . LinkShareService::MAX_USAGE_LIMIT
 			);
 		}
+	}//end assertUsageLimit()
 
+	/**
+	 * Refuse a way to pass on the passphrase that is not one of the known ones.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the way is unknown
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-who-may-create-a-link-share
+	 */
+	private function assertPassphraseDelivery(): void {
 		if ($this->passphraseDelivery !== null && in_array($this->passphraseDelivery, LinkShare::PASSPHRASE_DELIVERIES, true) === false) {
 			throw new InvalidArgumentException('Unknown way to pass on the passphrase');
 		}
-
-		// The dialog's date picker only hints at a future date; the server is
-		// where a past end date is refused, so a link is never created already expired.
-		$this->assertRecipientEmail();
-
-		if ($this->expiresAt !== null && $this->expiresAt <= new DateTime()) {
-			throw new InvalidArgumentException('The end date must lie in the future');
-		}
-	}//end assertValid()
+	}//end assertPassphraseDelivery()
 
 	/**
 	 * Refuse a recipient address that is not one: it gets the share mail (REQ-KSR-001).
