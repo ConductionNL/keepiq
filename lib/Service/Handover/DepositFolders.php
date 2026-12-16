@@ -83,11 +83,13 @@ class DepositFolders {
 	}//end set()
 
 	/**
-	 * Every client's folder.
+	 * Every client's folder, by client organisation id.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
 	 */
-	private function all(): array {
+	public function all(): array {
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, '{}'), true);
 		if (is_array($decoded) === false) {
 			return [];
