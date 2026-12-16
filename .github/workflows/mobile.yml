@@ -21,6 +21,7 @@ on:
       - "tests/vitest/generator-vectors.spec.js"
       - ".github/workflows/mobile.yml"
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths:
       - "mobile/**"
@@ -40,6 +41,7 @@ permissions:
 
 jobs:
   android-and-jvm:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -94,6 +96,7 @@ jobs:
           retention-days: 14
 
   ios:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: macos-latest
     timeout-minutes: 60
     defaults:

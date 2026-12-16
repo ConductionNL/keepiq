@@ -14,6 +14,7 @@ on:
     paths: ["cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/cli-release.yml"]
     tags: ["cli-v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths: ["cli/**", "sdk/go/**", "sdk/testdata/**", ".github/workflows/cli-release.yml"]
   workflow_dispatch:
@@ -23,6 +24,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # No observed runs yet; vet, test and govulncheck of the CLI are minutes at most.
     timeout-minutes: 20
@@ -44,6 +46,7 @@ jobs:
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 
   build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     needs: test
     runs-on: ubuntu-latest
     # Attaches the binary to the GitHub release on a cli-v tag.
@@ -90,6 +93,7 @@ jobs:
           files: ${{ env.ARTIFACT }}
 
   checksums:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     # One SHA256SUMS over every binary, attached to the release. On a branch or
     # pull request it is built and uploaded as an artifact only (the dry run).
     needs: build
@@ -121,6 +125,7 @@ jobs:
           files: dist/SHA256SUMS
 
   image:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     # ghcr.io/conductionnl/keepiq-cli: the linux binaries on a distroless static
     # base, multi-arch, tagged with the release version. Pushed on a cli-v tag;
     # built without pushing otherwise (the dry run).
