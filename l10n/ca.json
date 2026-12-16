@@ -2471,7 +2471,10 @@
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Una configuració breu per preparar Keepiq. Res d'això és obligatori; la pots tancar i tornar més tard.",
         "Load example data?": "Vols carregar dades d'exemple?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un conjunt d'exemple dona a un empleat de demostració una caixa forta amb secrets inventats, perquè vegis l'aplicació desbloquejada. Necessita OpenRegister. Tria \"Cap\" en una instal·lació de producció.",
-        "All set": "Tot a punt"
+        "All set": "Tot a punt",
+        "Change this password when you first sign in.": "Canvia aquesta contrasenya en el primer inici de sessió.",
+        "Environment login": "Inici de sessió de l'entorn",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Un inici de sessió d'entorn necessita un nom d'usuari diferent d'admin i un URL: {name}."
     },
     "plurals": {}
 }

@@ -38,6 +38,12 @@
 				)
 			}}
 		</p>
+		<p
+			v-if="!hidden && itemType === 'environment-login'"
+			class="keepiq-secret-reveal__advice"
+			data-testid="secret-reveal-advice">
+			{{ t('keepiq', 'Change this password when you first sign in.') }}
+		</p>
 		<ul v-if="!hidden" class="keepiq-secret-reveal__fields">
 			<li
 				v-for="field in fields"
@@ -139,6 +145,8 @@ export default {
 		seconds: { type: Number, default: 60 },
 		/** When the values were shown; defaults to the mount. */
 		shownAt: { type: Date, default: null },
+		/** Handover item type; `environment-login` adds the change-password advice. */
+		itemType: { type: String, default: '' },
 	},
 
 	emits: ['saved', 'hidden'],
@@ -277,6 +285,11 @@ export default {
 
 .keepiq-secret-reveal__hidden {
 	margin: 0 0 12px;
+	color: var(--color-text-maxcontrast);
+}
+
+.keepiq-secret-reveal__advice {
+	margin: 0 0 var(--default-grid-baseline, 4px);
 	color: var(--color-text-maxcontrast);
 }
 

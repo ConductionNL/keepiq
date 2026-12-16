@@ -2337,7 +2337,10 @@ OC.L10N.register(
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Krátké nastavení, aby byl Keepiq připravený. Nic z toho není povinné; můžeš ho zavřít a vrátit se později.",
         "Load example data?": "Načíst ukázková data?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ukázková sada dá ukázkovému zaměstnanci trezor s vymyšlenými tajemstvími, abys viděl odemčenou aplikaci. Vyžaduje OpenRegister. Na produkční instalaci zvol „Žádný“.",
-        "All set": "Vše připraveno"
+        "All set": "Vše připraveno",
+        "Change this password when you first sign in.": "Při prvním přihlášení toto heslo změňte.",
+        "Environment login": "Přihlášení do prostředí",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Přihlášení do prostředí vyžaduje uživatelské jméno jiné než admin a adresu URL: {name}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
