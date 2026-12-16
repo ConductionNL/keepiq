@@ -36,6 +36,7 @@
     "@nextcloud/axios": "$@nextcloud/axios",
     "dompurify": "$dompurify",
     "libxmljs2": "^0.37.0",
+    "postcss-html": "^2.0.0",
     "webdav": {
       "minimatch": "^11.0.1"
     }
