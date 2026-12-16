@@ -244,7 +244,7 @@ class ShareSaveVersionLockTest extends TestCase {
 				$mapper->update($other);
 				$delivery->deliver(row: $other, type: FederatedNotificationDelivery::SHARE_UNSHARED);
 
-				return $updateArrives;
+				return ($updateArrives === true) ? FederatedShareMessenger::TAKEN : FederatedShareMessenger::UNREACHABLE;
 			}
 		);
 
