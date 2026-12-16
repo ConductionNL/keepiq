@@ -210,4 +210,115 @@ test.describe('secret request: ask for a credential and fill it in', () => {
 		)
 		await expect(filled).toContainText('New values requested')
 	})
+
+	test('a secret that holds a value is re-requested, kept while pending, and replaced on the fill', async ({
+		page,
+		browser,
+	}) => {
+		// @e2e secret-requests::re-request-for-credential-rotation
+		// @e2e secret-requests::re-request-fulfilled
+		// @e2e secret-requests::revoke-pending-re-request
+		await page.setViewportSize({ width: 1800, height: 1000 })
+		const name = `Rotate me ${Date.now()}`
+		await unlockVault(page)
+		await gotoVaultRoute(page, 'secrets')
+		const first = await askForCredential(page, name)
+		await nativeClick(
+			page
+				.getByRole('dialog', { name: 'Ask someone for a credential' })
+				.getByRole('button', { name: 'Done' }),
+		)
+
+		// The first fill gives the secret a value.
+		const anon = await browser.newContext()
+		const guest = await anon.newPage()
+		await guest.goto(first)
+		await guest
+			.getByTestId('fill-form')
+			.getByLabel('Password')
+			.fill('First-Value-1!')
+		await nativeClick(guest.getByTestId('fill-submit'))
+		await expect(guest.getByTestId('fill-success')).toBeVisible({
+			timeout: 20_000,
+		})
+
+		// Ask for new values on the filled secret: the dialog warns about the overwrite.
+		await page.reload()
+		await unlockVault(page)
+		await gotoVaultRoute(page, 'secrets')
+		const row = page.locator('.secret-list-item', { hasText: name })
+		await expect(row).toBeVisible({ timeout: 20_000 })
+		await row.click()
+		await nativeClick(page.getByTestId('secret-detail-more-info'))
+		await nativeClick(page.getByTestId('secret-detail-request-create'))
+		const dialog = page.getByRole('dialog', { name: 'Re-request secret values' })
+		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		await expect(dialog).toContainText('Existing values will be overwritten')
+		await nativeClick(dialog.getByTestId('secret-request-create'))
+		const link = dialog.locator('#secret-request-fill-url')
+		await expect(link).toBeVisible({ timeout: 20_000 })
+		const second = await link.inputValue()
+		expect(second).not.toBe(first)
+		await nativeClick(dialog.getByRole('button', { name: 'Done' }))
+
+		// Pending re-request: the secret keeps its value and is marked as re-requested.
+		await expect(row.getByTestId('secret-request-re-request')).toBeVisible({
+			timeout: 20_000,
+		})
+		await expect(row.getByTestId('secret-request-awaiting-fill')).toHaveCount(0)
+
+		// The recipient fills it: the request is closed and the marking clears.
+		await guest.goto(second)
+		await guest
+			.getByTestId('fill-form')
+			.getByLabel('Password')
+			.fill('Second-Value-2!')
+		await nativeClick(guest.getByTestId('fill-submit'))
+		await expect(guest.getByTestId('fill-success')).toBeVisible({
+			timeout: 20_000,
+		})
+		await guest.goto(second)
+		await expect(guest.getByTestId('fill-load-error')).toBeVisible({
+			timeout: 20_000,
+		})
+
+		// A second re-request can be revoked, and the secret stays.
+		await page.reload()
+		await unlockVault(page)
+		await gotoVaultRoute(page, 'secrets')
+		await expect(row).toBeVisible({ timeout: 20_000 })
+		await expect(row.getByTestId('secret-request-re-request')).toHaveCount(0)
+		await row.click()
+		// The second fill replaced the first value.
+		await nativeClick(page.locator('.secret-detail button[aria-label="Show"]'))
+		await expect(page.locator('.secret-detail input').first()).toHaveValue(
+			'Second-Value-2!',
+		)
+		await nativeClick(page.getByTestId('secret-detail-more-info'))
+		await nativeClick(page.getByTestId('secret-detail-request-create'))
+		const again = page.getByRole('dialog', { name: 'Re-request secret values' })
+		await nativeClick(again.getByTestId('secret-request-create'))
+		const third = await again.locator('#secret-request-fill-url').inputValue()
+		await nativeClick(again.getByRole('button', { name: 'Done' }))
+		const list = page.getByTestId('secret-detail-request-list')
+		await nativeClick(
+			list
+				.getByTestId('secret-request-row-pending')
+				.getByTestId('secret-request-row-revoke'),
+		)
+		await expect(list.getByTestId('secret-request-row-pending')).toHaveCount(0, {
+			timeout: 15_000,
+		})
+		await guest.goto(third)
+		await expect(guest.getByTestId('fill-load-error')).toBeVisible({
+			timeout: 20_000,
+		})
+		await anon.close()
+		await expect(row).toBeVisible()
+		await expect(row.getByTestId('secret-request-re-request')).toHaveCount(0)
+		// Revoking the re-request left the secret's value alone.
+		await expect(page.locator('.secret-detail input').first()).toHaveValue(
+			'Second-Value-2!',
+		)
+	})
 })
