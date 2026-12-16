@@ -2337,7 +2337,10 @@ OC.L10N.register(
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "En kort opsætning, der gør Keepiq klar. Intet her er påkrævet; du kan lukke den og komme tilbage senere.",
         "Load example data?": "Indlæs eksempeldata?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Et eksempelsæt giver en demomedarbejder en boks med opdigtede hemmeligheder, så du kan se den oplåste app. Det kræver OpenRegister. Vælg \"Ingen\" på en produktionsinstallation.",
-        "All set": "Alt er klar"
+        "All set": "Alt er klar",
+        "Change this password when you first sign in.": "Skift denne adgangskode, når du logger ind første gang.",
+        "Environment login": "Miljølogin",
+        "An environment login needs a user name other than admin and a URL: {name}.": "En miljølogin kræver et brugernavn andet end admin og en URL: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )
