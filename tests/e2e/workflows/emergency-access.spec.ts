@@ -98,12 +98,19 @@ test.describe('emergency access, in the UI', () => {
 			).toHaveCount(0)
 
 			// A contact with a vault is listed, with the chosen wait period.
-			await designate(greta.page, contact.uid, grantor.masterPassword, '3 days')
+			await designate(
+				greta.page,
+				contact.uid,
+				grantor.masterPassword,
+				'3 days',
+			)
 			const row = greta.page.getByTestId('emergency-contact-item')
 			await expect(row).toHaveCount(1, { timeout: 60_000 })
 			await expect(row).toContainText(contact.uid)
 			await expect(row).toContainText('3d wait')
-			await expect(row.locator('.emergency-access__state')).toHaveText('Granted')
+			await expect(row.locator('.emergency-access__state')).toHaveText(
+				'Granted',
+			)
 
 			// The contact sees the grantor under "Vaults you can recover".
 			await openEmergencyPage(conny.page)
@@ -209,18 +216,24 @@ test.describe('emergency access, in the UI', () => {
 			const dialog = rita.page.getByTestId('emergency-revoke-dialog')
 			await expect(dialog).toBeVisible()
 			// A wrong password keeps the contact.
-			await dialog.locator('input[type="password"]').fill('not-the-password-1!')
+			await dialog
+				.locator('input[type="password"]')
+				.fill('not-the-password-1!')
 			await dialog.getByTestId('emergency-revoke-confirm').click()
 			await expect(row).toHaveCount(1)
 			// The right one removes them.
-			await dialog.locator('input[type="password"]').fill(grantor.masterPassword)
+			await dialog
+				.locator('input[type="password"]')
+				.fill(grantor.masterPassword)
 			await dialog.getByTestId('emergency-revoke-confirm').click()
 			await expect(row).toHaveCount(0, { timeout: 60_000 })
 
 			// The ex-contact has nothing to request any more.
 			await openEmergencyPage(remo.page)
 			await expect(remo.page.getByTestId('emergency-request')).toHaveCount(0)
-			await expect(remo.page.getByTestId('emergency-incoming-item')).toHaveCount(0)
+			await expect(
+				remo.page.getByTestId('emergency-incoming-item'),
+			).toHaveCount(0)
 		} finally {
 			for (const side of sides) await side.context.close()
 			await deleteUsers(admin, [grantor, contact])

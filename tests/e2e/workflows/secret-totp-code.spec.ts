@@ -9,9 +9,14 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { withStore } from './_vault-actions.ts'
-import { gotoLockSettled, gotoVaultRoute, READ_REQUEST_TOKEN, unlockVault } from './_workflow-helpers.ts'
+import {
+	gotoLockSettled,
+	gotoVaultRoute,
+	READ_REQUEST_TOKEN,
+	unlockVault,
+} from './_workflow-helpers.ts'
 
-type Row = Record<string, unknown> & { id: string, name: string }
+type Row = Record<string, unknown> & { id: string; name: string }
 
 /**
  * Call the Keepiq API from inside the page.
@@ -22,7 +27,12 @@ type Row = Record<string, unknown> & { id: string, name: string }
  * @param body   An optional JSON body.
  * @return The status and parsed body.
  */
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<{ status: number, body: unknown }> {
+async function api(
+	page: Page,
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ status: number; body: unknown }> {
 	return page.evaluate(
 		async ({ tokExpr, method, path, body }) => {
 			// eslint-disable-next-line no-eval
@@ -43,11 +53,22 @@ test.describe('an authenticator secret shows the RFC 6238 code', () => {
 	const stamp = Date.now()
 
 	// @e2e secrets::current-code-is-generated-in-the-browser
-	test('at the RFC 6238 test time the secret shows the vector code', async ({ page }) => {
+	test('at the RFC 6238 test time the secret shows the vector code', async ({
+		page,
+	}) => {
 		await gotoLockSettled(page)
-		const vault = String(((await api(page, 'POST', '/folders', { name: `__e2e_totp_${stamp}` })).body as Row).id)
+		const vault = String(
+			(
+				(
+					await api(page, 'POST', '/folders', {
+						name: `__e2e_totp_${stamp}`,
+					})
+				).body as Row
+			).id,
+		)
 		await unlockVault(page)
-		const types = (await api(page, 'GET', '/secret-types')).body as Row[] | { items?: Row[] }
+		const types = (await api(page, 'GET', '/secret-types')).body as
+			Row[] | { items?: Row[] }
 		const rows = Array.isArray(types) ? types : (types?.items ?? [])
 		const type = rows.find((t) => t.name === 'totp')
 		expect(type, 'the totp type is seeded').toBeTruthy()
@@ -70,7 +91,10 @@ test.describe('an authenticator secret shows the RFC 6238 code', () => {
 		if (await show.count()) {
 			await show.first().evaluate((el: HTMLElement) => el.click())
 		}
-		await expect(page.locator('.totp-display__code').first()).toHaveText('287 082', { timeout: 20_000 })
+		await expect(page.locator('.totp-display__code').first()).toHaveText(
+			'287 082',
+			{ timeout: 20_000 },
+		)
 		await expect(page.getByTestId('totp-invalid')).toHaveCount(0)
 	})
 })

@@ -11,12 +11,17 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { gotoVaultRoute, openVault, READ_REQUEST_TOKEN, unlockVault } from './_workflow-helpers.ts'
+import {
+	gotoVaultRoute,
+	openVault,
+	READ_REQUEST_TOKEN,
+	unlockVault,
+} from './_workflow-helpers.ts'
 
 const SecretList = '.secret-list-view'
 const API = '/index.php/apps/keepiq/api/v1'
 
-type Row = Record<string, any> & { id: string, name: string }
+type Row = Record<string, any> & { id: string; name: string }
 
 /** Call the Keepiq API from inside the page, with the page's request token. */
 async function api(
@@ -24,7 +29,7 @@ async function api(
 	method: string,
 	path: string,
 	body?: unknown,
-): Promise<{ status: number, body: any }> {
+): Promise<{ status: number; body: any }> {
 	return page.evaluate(
 		async ({ tokExpr, api, method, path, body }) => {
 			// eslint-disable-next-line no-eval
@@ -42,12 +47,18 @@ async function api(
 }
 
 /** Native DOM click on the first button matching the selector and text. */
-async function nativeClickByText(page: Page, selector: string, text: string): Promise<void> {
+async function nativeClickByText(
+	page: Page,
+	selector: string,
+	text: string,
+): Promise<void> {
 	await page.evaluate(
 		({ selector, text }) => {
-			const b = (Array.from(document.querySelectorAll(selector)) as HTMLButtonElement[]).find((x) =>
-				new RegExp(text, 'i').test(x.textContent || ''),
-			)
+			const b = (
+				Array.from(
+					document.querySelectorAll(selector),
+				) as HTMLButtonElement[]
+			).find((x) => new RegExp(text, 'i').test(x.textContent || ''))
 			if (b) {
 				b.click()
 			}
@@ -66,7 +77,9 @@ test.describe('Workflow: secrets in a folder and secure notes', () => {
 			await api(page, 'DELETE', `/secrets/${id}`).catch(() => null)
 		}
 		for (const id of folderIds.splice(0).reverse()) {
-			await api(page, 'DELETE', `/folders/${id}?cascade=delete`).catch(() => null)
+			await api(page, 'DELETE', `/folders/${id}?cascade=delete`).catch(
+				() => null,
+			)
 		}
 	})
 
@@ -78,39 +91,62 @@ test.describe('Workflow: secrets in a folder and secure notes', () => {
 		await unlockVault(page)
 		await openVault(page)
 
-		const a = await api(page, 'POST', '/folders', { name: `__e2e_list_a_${stamp}` })
-		const b = await api(page, 'POST', '/folders', { name: `__e2e_list_b_${stamp}` })
+		const a = await api(page, 'POST', '/folders', {
+			name: `__e2e_list_a_${stamp}`,
+		})
+		const b = await api(page, 'POST', '/folders', {
+			name: `__e2e_list_b_${stamp}`,
+		})
 		expect(a.status).toBeLessThan(300)
 		expect(b.status).toBeLessThan(300)
 		const folderA = String((a.body as Row).id)
 		const folderB = String((b.body as Row).id)
 		folderIds.push(folderA, folderB)
 
-		for (const [name, folderId] of [[IN_A, folderA], [IN_B, folderB]] as const) {
-			const res = await api(page, 'POST', '/secrets', { name, key: btoa('opaque-ciphertext'), folderId })
+		for (const [name, folderId] of [
+			[IN_A, folderA],
+			[IN_B, folderB],
+		] as const) {
+			const res = await api(page, 'POST', '/secrets', {
+				name,
+				key: btoa('opaque-ciphertext'),
+				folderId,
+			})
 			expect(res.status, `${name} created`).toBe(201)
 			secretIds.push(String((res.body as Row).id))
 		}
 
 		await gotoVaultRoute(page, `folders/${folderA}`)
 		await expect(page.locator(SecretList)).toBeVisible({ timeout: 20_000 })
-		await expect(page.locator('.secret-list-item', { hasText: IN_A })).toBeVisible({ timeout: 15_000 })
-		await expect(page.locator('.secret-list-item', { hasText: IN_B })).toHaveCount(0)
+		await expect(
+			page.locator('.secret-list-item', { hasText: IN_A }),
+		).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.locator('.secret-list-item', { hasText: IN_B }),
+		).toHaveCount(0)
 
 		await gotoVaultRoute(page, `folders/${folderB}`)
-		await expect(page.locator('.secret-list-item', { hasText: IN_B })).toBeVisible({ timeout: 15_000 })
-		await expect(page.locator('.secret-list-item', { hasText: IN_A })).toHaveCount(0)
+		await expect(
+			page.locator('.secret-list-item', { hasText: IN_B }),
+		).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.locator('.secret-list-item', { hasText: IN_A }),
+		).toHaveCount(0)
 	})
 
 	// @e2e secrets::a-vault-user-keeps-the-alarm-codes-as-a-secure-note
-	test('a secure note is stored as type note and shown under Note', async ({ page }) => {
+	test('a secure note is stored as type note and shown under Note', async ({
+		page,
+	}) => {
 		const NAME = `__e2e_note_${stamp}`
 		const TEXT = `alarm codes ${stamp}: 4711 / 0815`
 
 		await unlockVault(page)
 		await openVault(page)
 		const folders = await api(page, 'GET', '/folders')
-		const list = Array.isArray(folders.body) ? folders.body : (folders.body.items || [])
+		const list = Array.isArray(folders.body)
+			? folders.body
+			: folders.body.items || []
 		expect(list.length, 'the vault must carry a folder').toBeGreaterThan(0)
 		const folderId = String(list[list.length - 1].id)
 		await gotoVaultRoute(page, `folders/${folderId}`)
@@ -120,12 +156,19 @@ test.describe('Workflow: secrets in a folder and secure notes', () => {
 		for (const title of ['Set up Keepiq', 'Support Keepiq']) {
 			const greeting = page.getByRole('dialog', { name: title })
 			if (await greeting.isVisible({ timeout: 3_000 }).catch(() => false)) {
-				await greeting.getByRole('button', { name: 'Close' }).first().evaluate((el: HTMLElement) => el.click())
+				await greeting
+					.getByRole('button', { name: 'Close' })
+					.first()
+					.evaluate((el: HTMLElement) => el.click())
 				await expect(greeting).toHaveCount(0, { timeout: 10_000 })
 			}
 		}
 
-		await nativeClickByText(page, `${SecretList} .cn-actions-bar button`, 'New secret')
+		await nativeClickByText(
+			page,
+			`${SecretList} .cn-actions-bar button`,
+			'New secret',
+		)
 		const form = page.locator('.secret-form')
 		await expect(form).toBeVisible({ timeout: 10_000 })
 
@@ -133,7 +176,9 @@ test.describe('Workflow: secrets in a folder and secure notes', () => {
 		const typeSelect = form.locator('.v-select').first()
 		await form.getByRole('combobox', { name: 'Type' }).click()
 		await page.getByRole('option', { name: 'Secure Note', exact: true }).click()
-		await expect(typeSelect.locator('.vs__selected').first()).toHaveText('Secure Note')
+		await expect(typeSelect.locator('.vs__selected').first()).toHaveText(
+			'Secure Note',
+		)
 
 		// The value field is now the multiline Note field; no username or address is entered.
 		const note = form.getByTestId('secret-value-multiline')
@@ -144,26 +189,43 @@ test.describe('Workflow: secrets in a folder and secure notes', () => {
 		await expect(form).toHaveCount(0, { timeout: 15_000 })
 
 		const all = await api(page, 'GET', '/secrets?limit=200')
-		const created = ((all.body.items || []) as Row[]).find((s) => s.name === NAME)
+		const created = ((all.body.items || []) as Row[]).find(
+			(s) => s.name === NAME,
+		)
 		expect(created, 'the note is stored').toBeTruthy()
 		secretIds.push(created!.id)
 		const types = await api(page, 'GET', '/secret-types')
-		const typeList = (Array.isArray(types.body) ? types.body : (types.body.items || [])) as Row[]
+		const typeList = (
+			Array.isArray(types.body) ? types.body : types.body.items || []
+		) as Row[]
 		const noteType = typeList.find((t) => t.name === 'note')
 		expect(noteType, 'the system type note exists').toBeTruthy()
 		expect(String(created!.typeId)).toBe(String(noteType!.id))
-		expect(JSON.stringify(created), 'the text never reaches the API in clear').not.toContain(TEXT)
+		expect(
+			JSON.stringify(created),
+			'the text never reaches the API in clear',
+		).not.toContain(TEXT)
 
 		await page.evaluate((n) => {
-			const r = Array.from(document.querySelectorAll('.secret-list-item')).find((i) => (i.textContent || '').includes(n))
+			const r = Array.from(
+				document.querySelectorAll('.secret-list-item'),
+			).find((i) => (i.textContent || '').includes(n))
 			;(r as HTMLElement | undefined)?.click()
 		}, NAME)
 		const card = page.locator('.secret-detail__card')
 		await expect(card).toBeVisible({ timeout: 20_000 })
-		await expect(card.getByLabel('Note', { exact: true })).toBeVisible({ timeout: 15_000 })
+		await expect(card.getByLabel('Note', { exact: true })).toBeVisible({
+			timeout: 15_000,
+		})
 		const input = card.getByLabel('Note', { exact: true })
-		await expect(input, 'the note stays masked until shown').toHaveAttribute('type', 'password')
-		await card.getByRole('button', { name: 'Show' }).first().evaluate((el: HTMLElement) => el.click())
+		await expect(input, 'the note stays masked until shown').toHaveAttribute(
+			'type',
+			'password',
+		)
+		await card
+			.getByRole('button', { name: 'Show' })
+			.first()
+			.evaluate((el: HTMLElement) => el.click())
 		await expect(input).toHaveValue(TEXT, { timeout: 15_000 })
 	})
 })

@@ -14,7 +14,12 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { withStore } from './_vault-actions.ts'
-import { gotoVaultRoute, openVault, READ_REQUEST_TOKEN, unlockVault } from './_workflow-helpers.ts'
+import {
+	gotoVaultRoute,
+	openVault,
+	READ_REQUEST_TOKEN,
+	unlockVault,
+} from './_workflow-helpers.ts'
 
 const API = '/index.php/apps/keepiq/api/v1'
 const WEAK = 'Summer2024!'
@@ -26,7 +31,11 @@ async function api(page: Page, method: string, path: string): Promise<any> {
 		async ({ tokExpr, api, method, path }) => {
 			// eslint-disable-next-line no-eval
 			const token = eval(tokExpr)
-			const res = await fetch(`${api}${path}`, { method, credentials: 'include', headers: { requesttoken: token } })
+			const res = await fetch(`${api}${path}`, {
+				method,
+				credentials: 'include',
+				headers: { requesttoken: token },
+			})
 			return res.json().catch(() => null)
 		},
 		{ tokExpr: READ_REQUEST_TOKEN, api: API, method, path },
@@ -34,8 +43,16 @@ async function api(page: Page, method: string, path: string): Promise<any> {
 }
 
 /** Create a login secret whose value the browser encrypts; returns its id. */
-async function makeLogin(page: Page, name: string, value: string, folderId: string): Promise<string> {
-	const types = (await api(page, 'GET', '/secret-types')) as Array<{ id: string, name: string }>
+async function makeLogin(
+	page: Page,
+	name: string,
+	value: string,
+	folderId: string,
+): Promise<string> {
+	const types = (await api(page, 'GET', '/secret-types')) as Array<{
+		id: string
+		name: string
+	}>
 	const login = types.find((t) => t.name === 'login')
 	expect(login, 'the login type').toBeTruthy()
 	const id = await withStore<string>(
@@ -50,12 +67,18 @@ async function makeLogin(page: Page, name: string, value: string, folderId: stri
 
 /** Open a secret by name in the list, press Edit, set a new password and save. */
 async function editPassword(page: Page, name: string, value: string): Promise<void> {
-	await expect(page.locator('.secret-list-item', { hasText: name })).toBeVisible({ timeout: 20_000 })
+	await expect(page.locator('.secret-list-item', { hasText: name })).toBeVisible({
+		timeout: 20_000,
+	})
 	await page.evaluate((n) => {
-		const r = Array.from(document.querySelectorAll('.secret-list-item')).find((i) => (i.textContent || '').includes(n))
+		const r = Array.from(document.querySelectorAll('.secret-list-item')).find(
+			(i) => (i.textContent || '').includes(n),
+		)
 		;(r as HTMLElement | undefined)?.click()
 	}, name)
-	await expect(page.locator('.secret-detail__card')).toBeVisible({ timeout: 20_000 })
+	await expect(page.locator('.secret-detail__card')).toBeVisible({
+		timeout: 20_000,
+	})
 	await nativeClickByText(page, '.secret-detail__actions button', 'Edit')
 	const form = page.locator('.secret-form')
 	await expect(form).toBeVisible({ timeout: 10_000 })
@@ -66,12 +89,18 @@ async function editPassword(page: Page, name: string, value: string): Promise<vo
 }
 
 /** Native DOM click on the first button matching the selector and text. */
-async function nativeClickByText(page: Page, selector: string, text: string): Promise<void> {
+async function nativeClickByText(
+	page: Page,
+	selector: string,
+	text: string,
+): Promise<void> {
 	await page.evaluate(
 		({ selector, text }) => {
-			const b = (Array.from(document.querySelectorAll(selector)) as HTMLButtonElement[]).find((x) =>
-				new RegExp(text, 'i').test(x.textContent || ''),
-			)
+			const b = (
+				Array.from(
+					document.querySelectorAll(selector),
+				) as HTMLButtonElement[]
+			).find((x) => new RegExp(text, 'i').test(x.textContent || ''))
 			if (b) {
 				b.click()
 			}
@@ -95,7 +124,9 @@ test.describe('password health: reuse, edits and key material', () => {
 		}
 	})
 
-	test('two identical passwords are flagged as reused and a change clears both flags', async ({ page }) => {
+	test('two identical passwords are flagged as reused and a change clears both flags', async ({
+		page,
+	}) => {
 		// @e2e password-health::identical-passwords-flagged
 		// @e2e password-health::fix-clears-the-flag
 		await unlockVault(page)
@@ -108,20 +139,32 @@ test.describe('password health: reuse, edits and key material', () => {
 
 		await openReport(page)
 		const reused = page.getByTestId('category-reused')
-		await expect(reused.getByTestId(`finding-${a}`)).toBeVisible({ timeout: 20_000 })
+		await expect(reused.getByTestId(`finding-${a}`)).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(reused.getByTestId(`finding-${b}`)).toBeVisible()
-		await expect(reused.getByTestId(`finding-${a}`)).toContainText('shared with 2 secrets')
-		await expect(reused.getByTestId(`finding-${b}`)).toContainText('shared with 2 secrets')
+		await expect(reused.getByTestId(`finding-${a}`)).toContainText(
+			'shared with 2 secrets',
+		)
+		await expect(reused.getByTestId(`finding-${b}`)).toContainText(
+			'shared with 2 secrets',
+		)
 
 		// Change one of the two, without leaving the session.
 		await gotoVaultRoute(page, `folders/${folderId}`)
 		await editPassword(page, `__e2e_reuse_b_${stamp}`, STRONG)
 		await openReport(page)
-		await expect(page.getByTestId('category-reused').getByTestId(`finding-${a}`)).toHaveCount(0, { timeout: 20_000 })
-		await expect(page.getByTestId('category-reused').getByTestId(`finding-${b}`)).toHaveCount(0)
+		await expect(
+			page.getByTestId('category-reused').getByTestId(`finding-${a}`),
+		).toHaveCount(0, { timeout: 20_000 })
+		await expect(
+			page.getByTestId('category-reused').getByTestId(`finding-${b}`),
+		).toHaveCount(0)
 	})
 
-	test('a private key is neither scored nor listed among the weak passwords', async ({ page }) => {
+	test('a private key is neither scored nor listed among the weak passwords', async ({
+		page,
+	}) => {
 		// @e2e password-health::key-material-not-strength-scored
 		await unlockVault(page)
 		await openVault(page)
@@ -132,11 +175,17 @@ test.describe('password health: reuse, edits and key material', () => {
 		ids.push(key, weak)
 
 		await openReport(page)
-		await expect(page.getByTestId('category-weak').getByTestId(`finding-${weak}`)).toBeVisible({ timeout: 20_000 })
-		await expect(page.getByTestId('category-weak').getByTestId(`finding-${key}`)).toHaveCount(0)
+		await expect(
+			page.getByTestId('category-weak').getByTestId(`finding-${weak}`),
+		).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByTestId('category-weak').getByTestId(`finding-${key}`),
+		).toHaveCount(0)
 
 		await gotoVaultRoute(page, `folders/${folderId}`)
-		await expect(page.getByTestId(`strength-badge-${weak}`)).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId(`strength-badge-${weak}`)).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId(`strength-badge-${key}`)).toHaveCount(0)
 	})
 })

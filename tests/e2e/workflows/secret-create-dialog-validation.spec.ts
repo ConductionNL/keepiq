@@ -6,11 +6,7 @@
  * entered, and a secret created from inside a folder lands in that folder.
  */
 import { expect, test } from '@playwright/test'
-import {
-	gotoVaultRoute,
-	openVault,
-	unlockVault,
-} from './_workflow-helpers.ts'
+import { gotoVaultRoute, openVault, unlockVault } from './_workflow-helpers.ts'
 
 const SecretList = '.secret-list-view'
 const API = '/index.php/apps/keepiq/api/v1'
@@ -46,7 +42,9 @@ async function nativeClickByText(
 async function createDisabled(page): Promise<boolean> {
 	return page.evaluate(() => {
 		const b = (
-			Array.from(document.querySelectorAll('body button')) as HTMLButtonElement[]
+			Array.from(
+				document.querySelectorAll('body button'),
+			) as HTMLButtonElement[]
 		).find((x) => /create secret/i.test(x.textContent || ''))
 		return b ? b.disabled : true
 	})
@@ -118,7 +116,11 @@ test.describe('Workflow: New secret dialog validation, secrets-write-ui', () => 
 		await gotoVaultRoute(page, `folders/${folders[0].id}`)
 		await expect(page.locator(SecretList)).toBeVisible({ timeout: 20_000 })
 
-		await nativeClickByText(page, `${SecretList} .cn-actions-bar button`, 'New secret')
+		await nativeClickByText(
+			page,
+			`${SecretList} .cn-actions-bar button`,
+			'New secret',
+		)
 		const form = page.locator('.secret-form')
 		await expect(form).toBeVisible({ timeout: 10_000 })
 
@@ -126,23 +128,35 @@ test.describe('Workflow: New secret dialog validation, secrets-write-ui', () => 
 		expect(await createDisabled(page)).toBe(true)
 
 		// A name alone is not enough.
-		await form.locator('input[type="text"]').first().fill('__e2e_required', { force: true })
+		await form
+			.locator('input[type="text"]')
+			.first()
+			.fill('__e2e_required', { force: true })
 		await page.waitForTimeout(300)
 		expect(await createDisabled(page)).toBe(true)
 
 		// A value alone is not enough either.
 		await form.locator('input[type="text"]').first().fill('', { force: true })
-		await form.locator('input[type="password"]').first().fill('only-a-value', { force: true })
+		await form
+			.locator('input[type="password"]')
+			.first()
+			.fill('only-a-value', { force: true })
 		await page.waitForTimeout(300)
 		expect(await createDisabled(page)).toBe(true)
 
 		// Both together enable it.
-		await form.locator('input[type="text"]').first().fill('__e2e_required', { force: true })
+		await form
+			.locator('input[type="text"]')
+			.first()
+			.fill('__e2e_required', { force: true })
 		await page.waitForTimeout(300)
 		expect(await createDisabled(page)).toBe(false)
 
 		// Forcing the click on the disabled state sends nothing: clear the value again.
-		await form.locator('input[type="password"]').first().fill('', { force: true })
+		await form
+			.locator('input[type="password"]')
+			.first()
+			.fill('', { force: true })
 		await page.waitForTimeout(300)
 		expect(await createDisabled(page)).toBe(true)
 		await nativeClickByText(page, 'body button', 'Create secret')
@@ -164,11 +178,18 @@ test.describe('Workflow: New secret dialog validation, secrets-write-ui', () => 
 		await gotoVaultRoute(page, `folders/${folderId}`)
 		await expect(page.locator(SecretList)).toBeVisible({ timeout: 20_000 })
 
-		await nativeClickByText(page, `${SecretList} .cn-actions-bar button`, 'New secret')
+		await nativeClickByText(
+			page,
+			`${SecretList} .cn-actions-bar button`,
+			'New secret',
+		)
 		const form = page.locator('.secret-form')
 		await expect(form).toBeVisible({ timeout: 10_000 })
 		await form.locator('input[type="text"]').first().fill(NAME, { force: true })
-		await form.locator('input[type="password"]').first().fill('in-folder-value', { force: true })
+		await form
+			.locator('input[type="password"]')
+			.first()
+			.fill('in-folder-value', { force: true })
 		await page.waitForTimeout(300)
 		await nativeClickByText(page, 'body button', 'Create secret')
 		await expect(form).toHaveCount(0, { timeout: 15_000 })

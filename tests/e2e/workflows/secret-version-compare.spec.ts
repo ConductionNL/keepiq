@@ -15,7 +15,12 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { withStore } from './_vault-actions.ts'
-import { gotoVaultRoute, openVault, READ_REQUEST_TOKEN, unlockVault } from './_workflow-helpers.ts'
+import {
+	gotoVaultRoute,
+	openVault,
+	READ_REQUEST_TOKEN,
+	unlockVault,
+} from './_workflow-helpers.ts'
 
 const API = '/index.php/apps/keepiq/api/v1'
 const FIRST = 'first-Pass-4711!'
@@ -26,7 +31,11 @@ async function api(page: Page, method: string, path: string): Promise<any> {
 		async ({ tokExpr, api, method, path }) => {
 			// eslint-disable-next-line no-eval
 			const token = eval(tokExpr)
-			const res = await fetch(`${api}${path}`, { method, credentials: 'include', headers: { requesttoken: token } })
+			const res = await fetch(`${api}${path}`, {
+				method,
+				credentials: 'include',
+				headers: { requesttoken: token },
+			})
 			return res.json().catch(() => null)
 		},
 		{ tokExpr: READ_REQUEST_TOKEN, api: API, method, path },
@@ -34,12 +43,18 @@ async function api(page: Page, method: string, path: string): Promise<any> {
 }
 
 /** Native DOM click on the first button matching the selector and text. */
-async function nativeClickByText(page: Page, selector: string, text: string): Promise<void> {
+async function nativeClickByText(
+	page: Page,
+	selector: string,
+	text: string,
+): Promise<void> {
 	await page.evaluate(
 		({ selector, text }) => {
-			const b = (Array.from(document.querySelectorAll(selector)) as HTMLButtonElement[]).find((x) =>
-				new RegExp(text, 'i').test(x.textContent || ''),
-			)
+			const b = (
+				Array.from(
+					document.querySelectorAll(selector),
+				) as HTMLButtonElement[]
+			).find((x) => new RegExp(text, 'i').test(x.textContent || ''))
 			if (b) {
 				b.click()
 			}
@@ -50,12 +65,18 @@ async function nativeClickByText(page: Page, selector: string, text: string): Pr
 
 /** Select the secret by name in the list, so its detail sidebar is open. */
 async function openRow(page: Page, name: string): Promise<void> {
-	await expect(page.locator('.secret-list-item', { hasText: name })).toBeVisible({ timeout: 20_000 })
+	await expect(page.locator('.secret-list-item', { hasText: name })).toBeVisible({
+		timeout: 20_000,
+	})
 	await page.evaluate((n) => {
-		const r = Array.from(document.querySelectorAll('.secret-list-item')).find((i) => (i.textContent || '').includes(n))
+		const r = Array.from(document.querySelectorAll('.secret-list-item')).find(
+			(i) => (i.textContent || '').includes(n),
+		)
 		;(r as HTMLElement | undefined)?.click()
 	}, name)
-	await expect(page.locator('.secret-detail__card')).toBeVisible({ timeout: 20_000 })
+	await expect(page.locator('.secret-detail__card')).toBeVisible({
+		timeout: 20_000,
+	})
 }
 
 /** Edit the secret's password through the Edit dialog and save. */
@@ -71,12 +92,18 @@ async function editPassword(page: Page, name: string, value: string): Promise<vo
 }
 
 /** Create a login in the last vault folder, open its folder, and return the folder and id. */
-async function setUp(page: Page, name: string): Promise<{ folderId: string, id: string }> {
+async function setUp(
+	page: Page,
+	name: string,
+): Promise<{ folderId: string; id: string }> {
 	await unlockVault(page)
 	await openVault(page)
 	const folders = (await api(page, 'GET', '/folders')) as Array<{ id: string }>
 	const folderId = String(folders[folders.length - 1].id)
-	const types = (await api(page, 'GET', '/secret-types')) as Array<{ id: string, name: string }>
+	const types = (await api(page, 'GET', '/secret-types')) as Array<{
+		id: string
+		name: string
+	}>
 	const login = types.find((t) => t.name === 'login')
 	const id = await withStore<string>(
 		page,
@@ -90,7 +117,10 @@ async function setUp(page: Page, name: string): Promise<{ folderId: string, id: 
 	for (const title of ['Set up Keepiq', 'Support Keepiq']) {
 		const greeting = page.getByRole('dialog', { name: title })
 		if (await greeting.isVisible({ timeout: 3_000 }).catch(() => false)) {
-			await greeting.getByRole('button', { name: 'Close' }).first().evaluate((el: HTMLElement) => el.click())
+			await greeting
+				.getByRole('button', { name: 'Close' })
+				.first()
+				.evaluate((el: HTMLElement) => el.click())
 			await expect(greeting).toHaveCount(0, { timeout: 10_000 })
 		}
 	}
@@ -98,13 +128,22 @@ async function setUp(page: Page, name: string): Promise<{ folderId: string, id: 
 }
 
 /** Open the version history panel of the selected secret. */
-async function openHistory(page: Page, name: string, folderId: string): Promise<void> {
+async function openHistory(
+	page: Page,
+	name: string,
+	folderId: string,
+): Promise<void> {
 	// Leave and come back, so the sidebar loads the versions the edits made.
 	await gotoVaultRoute(page, 'secrets')
 	await gotoVaultRoute(page, `folders/${folderId}`)
 	await openRow(page, name)
-	await page.locator('.secret-detail__card').locator('summary', { hasText: 'Advanced' }).evaluate((el: HTMLElement) => el.click())
-	await expect(page.getByTestId('version-history-panel')).toBeVisible({ timeout: 15_000 })
+	await page
+		.locator('.secret-detail__card')
+		.locator('summary', { hasText: 'Advanced' })
+		.evaluate((el: HTMLElement) => el.click())
+	await expect(page.getByTestId('version-history-panel')).toBeVisible({
+		timeout: 15_000,
+	})
 }
 
 test.describe('secret version history: compare', () => {
@@ -117,7 +156,9 @@ test.describe('secret version history: compare', () => {
 		}
 	})
 
-	test('a changed password is marked in the comparison and stays masked until revealed', async ({ page }) => {
+	test('a changed password is marked in the comparison and stays masked until revealed', async ({
+		page,
+	}) => {
 		// @e2e secret-version-history::an-owner-sees-what-changed-between-two-versions
 		const NAME = `__e2e_cmp_${stamp}`
 		const { id, folderId } = await setUp(page, NAME)
@@ -128,21 +169,37 @@ test.describe('secret version history: compare', () => {
 		await expect(page.getByTestId('version-1')).toBeVisible({ timeout: 15_000 })
 		await page.getByTestId('version-pick-1').check({ force: true })
 		await page.getByTestId('version-pick-current').check({ force: true })
-		await page.getByTestId('version-compare').evaluate((el: HTMLElement) => el.click())
+		await page
+			.getByTestId('version-compare')
+			.evaluate((el: HTMLElement) => el.click())
 
 		const dialog = page.getByTestId('version-compare-dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await expect(dialog.getByTestId('version-compare-row-key')).toHaveAttribute('data-changed', 'true')
-		await expect(dialog.getByTestId('version-compare-row-name')).toHaveAttribute('data-changed', 'false')
+		await expect(dialog.getByTestId('version-compare-row-key')).toHaveAttribute(
+			'data-changed',
+			'true',
+		)
+		await expect(dialog.getByTestId('version-compare-row-name')).toHaveAttribute(
+			'data-changed',
+			'false',
+		)
 		await expect(dialog).not.toContainText(FIRST)
 		await expect(dialog).not.toContainText(SECOND)
 
-		await dialog.getByTestId('version-compare-reveal').evaluate((el: HTMLElement) => el.click())
-		await expect(dialog.getByTestId('version-compare-row-key')).toContainText(FIRST)
-		await expect(dialog.getByTestId('version-compare-row-key')).toContainText(SECOND)
+		await dialog
+			.getByTestId('version-compare-reveal')
+			.evaluate((el: HTMLElement) => el.click())
+		await expect(dialog.getByTestId('version-compare-row-key')).toContainText(
+			FIRST,
+		)
+		await expect(dialog.getByTestId('version-compare-row-key')).toContainText(
+			SECOND,
+		)
 	})
 
-	test('two versions with the same values say that no field changed', async ({ page }) => {
+	test('two versions with the same values say that no field changed', async ({
+		page,
+	}) => {
 		// @e2e secret-version-history::two-identical-versions
 		const NAME = `__e2e_same_${stamp}`
 		const { id, folderId } = await setUp(page, NAME)
@@ -156,11 +213,15 @@ test.describe('secret version history: compare', () => {
 		await expect(page.getByTestId('version-2')).toBeVisible({ timeout: 15_000 })
 		await page.getByTestId('version-pick-2').check({ force: true })
 		await page.getByTestId('version-pick-current').check({ force: true })
-		await page.getByTestId('version-compare').evaluate((el: HTMLElement) => el.click())
+		await page
+			.getByTestId('version-compare')
+			.evaluate((el: HTMLElement) => el.click())
 
 		const dialog = page.getByTestId('version-compare-dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await expect(dialog.getByTestId('version-compare-same')).toContainText('No field changed')
+		await expect(dialog.getByTestId('version-compare-same')).toContainText(
+			'No field changed',
+		)
 		await expect(dialog.locator('[data-changed="true"]')).toHaveCount(0)
 	})
 })

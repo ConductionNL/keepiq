@@ -36,7 +36,9 @@ async function generate(dialog: Locator): Promise<string> {
 }
 
 test.describe('key generator options', () => {
-	test('the defaults give 16 characters from letters, digits and symbols, with no server request', async ({ page }) => {
+	test('the defaults give 16 characters from letters, digits and symbols, with no server request', async ({
+		page,
+	}) => {
 		// @e2e key-generator::default-generation
 		const server: string[] = []
 		page.on('request', (r) => {
@@ -54,13 +56,18 @@ test.describe('key generator options', () => {
 		expect(server).toEqual([])
 	})
 
-	test('special characters are drawn from the symbol set only while they are included', async ({ page }) => {
+	test('special characters are drawn from the symbol set only while they are included', async ({
+		page,
+	}) => {
 		// @e2e key-generator::special-characters-included
 		const dialog = await openGenerator(page)
 		await dialog.getByLabel('Length').fill('128')
 		const withSymbols = await generate(dialog)
 		expect(withSymbols).toHaveLength(128)
-		expect([...withSymbols].some((c) => SYMBOLS.includes(c)), 'a 128-character key carries a symbol').toBe(true)
+		expect(
+			[...withSymbols].some((c) => SYMBOLS.includes(c)),
+			'a 128-character key carries a symbol',
+		).toBe(true)
 
 		await dialog.getByText('Include special characters', { exact: true }).click()
 		const without = await generate(dialog)
@@ -79,7 +86,9 @@ test.describe('key generator options', () => {
 		expect([...key].filter((c) => excluded.includes(c))).toEqual([])
 	})
 
-	test('a length, special characters and exclusions are accepted together', async ({ page }) => {
+	test('a length, special characters and exclusions are accepted together', async ({
+		page,
+	}) => {
 		// @e2e key-generator::configuration-accepted
 		const dialog = await openGenerator(page)
 		await dialog.getByLabel('Length').fill('24')
@@ -95,7 +104,9 @@ test.describe('key generator options', () => {
 		const dialog = await openGenerator(page)
 		await dialog.getByLabel('Length').fill('6')
 		await dialog.getByRole('button', { name: 'Generate', exact: true }).click()
-		await expect(dialog).toContainText('Length must be at least 8 characters', { timeout: 10_000 })
+		await expect(dialog).toContainText('Length must be at least 8 characters', {
+			timeout: 10_000,
+		})
 		await expect(dialog.getByLabel('Generated key')).toHaveCount(0)
 	})
 
@@ -105,11 +116,16 @@ test.describe('key generator options', () => {
 		const all = ALNUM + SYMBOLS
 		await dialog.getByLabel('Exclude characters').fill(all.replace('a', ''))
 		await dialog.getByRole('button', { name: 'Generate', exact: true }).click()
-		await expect(dialog).toContainText('The character set must contain at least', { timeout: 10_000 })
+		await expect(dialog).toContainText(
+			'The character set must contain at least',
+			{ timeout: 10_000 },
+		)
 		await expect(dialog.getByLabel('Generated key')).toHaveCount(0)
 	})
 
-	test('a regex with a length quantifier generates a matching key', async ({ page }) => {
+	test('a regex with a length quantifier generates a matching key', async ({
+		page,
+	}) => {
 		// @e2e key-generator::valid-regex
 		const dialog = await openGenerator(page)
 		await dialog.getByText('Advanced', { exact: true }).click()
@@ -118,13 +134,18 @@ test.describe('key generator options', () => {
 		expect(key).toMatch(/^[a-c]{12}$/)
 	})
 
-	test('a regex without a length quantifier is refused with an explanation', async ({ page }) => {
+	test('a regex without a length quantifier is refused with an explanation', async ({
+		page,
+	}) => {
 		// @e2e key-generator::invalid-regex-no-length
 		const dialog = await openGenerator(page)
 		await dialog.getByText('Advanced', { exact: true }).click()
 		await dialog.getByLabel('Regex pattern').fill('^[a-c]$')
 		await dialog.getByRole('button', { name: 'Generate', exact: true }).click()
-		await expect(dialog).toContainText('The regex must contain a length quantifier', { timeout: 10_000 })
+		await expect(dialog).toContainText(
+			'The regex must contain a length quantifier',
+			{ timeout: 10_000 },
+		)
 		await expect(dialog.getByLabel('Generated key')).toHaveCount(0)
 	})
 })

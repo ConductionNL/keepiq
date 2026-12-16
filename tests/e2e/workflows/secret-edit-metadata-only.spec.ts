@@ -20,12 +20,18 @@ const REQ_TOKEN = `(() => {
 })()`
 
 /** Native DOM click on the first button matching the selector and text. */
-async function nativeClickByText(page, selector: string, text: string): Promise<void> {
+async function nativeClickByText(
+	page,
+	selector: string,
+	text: string,
+): Promise<void> {
 	await page.evaluate(
 		({ selector, text }) => {
-			const b = (Array.from(document.querySelectorAll(selector)) as HTMLButtonElement[]).find((x) =>
-				new RegExp(text, 'i').test(x.textContent || ''),
-			)
+			const b = (
+				Array.from(
+					document.querySelectorAll(selector),
+				) as HTMLButtonElement[]
+			).find((x) => new RegExp(text, 'i').test(x.textContent || ''))
 			if (b) {
 				b.click()
 			}
@@ -40,7 +46,10 @@ async function apiGet(page, path: string): Promise<any> {
 		async ({ tokExpr, api, path }) => {
 			// eslint-disable-next-line no-eval
 			const token = eval(tokExpr)
-			const res = await fetch(`${api}${path}`, { credentials: 'include', headers: { requesttoken: token } })
+			const res = await fetch(`${api}${path}`, {
+				credentials: 'include',
+				headers: { requesttoken: token },
+			})
 			return res.json()
 		},
 		{ tokExpr: REQ_TOKEN, api: API, path },
@@ -59,7 +68,11 @@ async function apiDelete(page, id: string): Promise<void> {
 		async ({ tokExpr, api, id }) => {
 			// eslint-disable-next-line no-eval
 			const token = eval(tokExpr)
-			await fetch(`${api}/secrets/${id}`, { method: 'DELETE', credentials: 'include', headers: { requesttoken: token } })
+			await fetch(`${api}/secrets/${id}`, {
+				method: 'DELETE',
+				credentials: 'include',
+				headers: { requesttoken: token },
+			})
 		},
 		{ tokExpr: REQ_TOKEN, api: API, id },
 	)
@@ -67,16 +80,24 @@ async function apiDelete(page, id: string): Promise<void> {
 
 /** Open a secret row's detail card. */
 async function openRow(page, name: string): Promise<void> {
-	await expect(page.locator('.secret-list-item', { hasText: name })).toBeVisible({ timeout: 15_000 })
+	await expect(page.locator('.secret-list-item', { hasText: name })).toBeVisible({
+		timeout: 15_000,
+	})
 	await page.evaluate((n) => {
-		const r = Array.from(document.querySelectorAll('.secret-list-item')).find((i) => (i.textContent || '').includes(n))
+		const r = Array.from(document.querySelectorAll('.secret-list-item')).find(
+			(i) => (i.textContent || '').includes(n),
+		)
 		;(r as HTMLElement | undefined)?.click()
 	}, name)
-	await expect(page.locator('.secret-detail__card')).toBeVisible({ timeout: 20_000 })
+	await expect(page.locator('.secret-detail__card')).toBeVisible({
+		timeout: 20_000,
+	})
 }
 
 test.describe('Workflow: edit a secret, metadata only, secrets-write-ui', () => {
-	test('renaming a secret leaves its stored ciphertext untouched', async ({ page }) => {
+	test('renaming a secret leaves its stored ciphertext untouched', async ({
+		page,
+	}) => {
 		// @e2e secrets-write-ui::edit-metadata-only
 		const NAME = `__e2e_meta_${Date.now()}`
 		const RENAMED = `${NAME}_renamed`
@@ -85,27 +106,43 @@ test.describe('Workflow: edit a secret, metadata only, secrets-write-ui', () => 
 		await unlockVault(page)
 		await openVault(page)
 		const folders = (await apiGet(page, '/folders')) as any
-		const list = Array.isArray(folders) ? folders : (folders.items || [])
+		const list = Array.isArray(folders) ? folders : folders.items || []
 		expect(list.length, 'the vault must carry a folder').toBeGreaterThan(0)
 		await gotoVaultRoute(page, `folders/${list[list.length - 1].id}`)
 		await expect(page.locator(SecretList)).toBeVisible({ timeout: 20_000 })
 
-		await nativeClickByText(page, `${SecretList} .cn-actions-bar button`, 'New secret')
+		await nativeClickByText(
+			page,
+			`${SecretList} .cn-actions-bar button`,
+			'New secret',
+		)
 		await expect(page.locator(FORM)).toBeVisible({ timeout: 10_000 })
-		await page.locator(`${FORM} input[type="text"]`).first().fill(NAME, { force: true })
-		await page.locator(`${FORM} input[type="password"]`).first().fill(VALUE, { force: true })
+		await page
+			.locator(`${FORM} input[type="text"]`)
+			.first()
+			.fill(NAME, { force: true })
+		await page
+			.locator(`${FORM} input[type="password"]`)
+			.first()
+			.fill(VALUE, { force: true })
 		await page.waitForTimeout(300)
 		await nativeClickByText(page, 'body button', 'Create secret')
 		await expect(page.locator(FORM)).toHaveCount(0, { timeout: 15_000 })
 
 		const before = await apiFind(page, NAME)
 		expect(before).toBeTruthy()
-		expect(String(before.key).length, 'the stored ciphertext is present').toBeGreaterThan(100)
+		expect(
+			String(before.key).length,
+			'the stored ciphertext is present',
+		).toBeGreaterThan(100)
 
 		await openRow(page, NAME)
 		await nativeClickByText(page, '.secret-detail__actions button', 'Edit')
 		await expect(page.locator(FORM)).toBeVisible({ timeout: 10_000 })
-		await page.locator(`${FORM} input[type="text"]`).first().fill(RENAMED, { force: true })
+		await page
+			.locator(`${FORM} input[type="text"]`)
+			.first()
+			.fill(RENAMED, { force: true })
 		await page.waitForTimeout(300)
 		await nativeClickByText(page, 'body button', 'Save')
 		await expect(page.locator(FORM)).toHaveCount(0, { timeout: 15_000 })
@@ -115,9 +152,26 @@ test.describe('Workflow: edit a secret, metadata only, secrets-write-ui', () => 
 		expect(await apiFind(page, NAME)).toBeNull()
 		expect(after.id).toBe(before.id)
 		expect(after.key, 'the stored ciphertext is byte-identical').toBe(before.key)
-		const { name: _n, updatedAt: _u, updated: _u2, modified: _m, lastUsedAt: _l, ...restAfter } = after
-		const { name: _n0, updatedAt: _v, updated: _v2, modified: _m0, lastUsedAt: _l0, ...restBefore } = before
-		expect(restAfter, 'everything but the name (ciphertext included) is unchanged').toEqual(restBefore)
+		const {
+			name: _n,
+			updatedAt: _u,
+			updated: _u2,
+			modified: _m,
+			lastUsedAt: _l,
+			...restAfter
+		} = after
+		const {
+			name: _n0,
+			updatedAt: _v,
+			updated: _v2,
+			modified: _m0,
+			lastUsedAt: _l0,
+			...restBefore
+		} = before
+		expect(
+			restAfter,
+			'everything but the name (ciphertext included) is unchanged',
+		).toEqual(restBefore)
 
 		await apiDelete(page, after.id)
 	})
