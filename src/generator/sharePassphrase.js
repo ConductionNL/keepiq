@@ -9,6 +9,19 @@ import { randomInt } from './generator.js'
 export const SHARE_PASSPHRASE_WORDS = 4
 
 /**
+ * The distinct, non-empty strings of a word list.
+ *
+ * @param {unknown} words The word list as served; anything but an array counts as empty.
+ * @return {string[]} The usable words, each once, in their first order.
+ */
+function distinctWords(words) {
+	const list = Array.isArray(words) ? words : []
+	return [
+		...new Set(list.filter((word) => typeof word === 'string' && word !== '')),
+	]
+}
+
+/**
  * The passphrase a staff member reads out to a client: four words from the
  * configured list (`GET /api/v1/link-share-defaults`, `passphraseWords`)
  * and a number from 10 to 99, joined by spaces so it is easy to say and
@@ -21,13 +34,7 @@ export const SHARE_PASSPHRASE_WORDS = 4
  * @spec openspec/specs/link-sharing/spec.md#requirement-the-passphrase-is-generated-always-required-and-passed-on-outside-the-mail-req-kss-002
  */
 export function generateSharePassphrase(words, rand = randomInt) {
-	const pool = [
-		...new Set(
-			(Array.isArray(words) ? words : []).filter(
-				(word) => typeof word === 'string' && word !== '',
-			),
-		),
-	]
+	const pool = distinctWords(words)
 	if (pool.length < SHARE_PASSPHRASE_WORDS) {
 		throw new Error('The passphrase word list is too short')
 	}

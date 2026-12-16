@@ -80,11 +80,33 @@ function shareEventLabels() {
  */
 function linkShareEventLabels() {
 	return {
+		...linkShareLifecycleLabels(),
+		...linkShareDeliveryLabels(),
+	}
+}
+
+/**
+ * The labels of a link share's own lifecycle: created, used, revoked, deleted.
+ *
+ * @return {object} Event type to localized label.
+ */
+function linkShareLifecycleLabels() {
+	return {
 		'link_share.created': t('keepiq', 'Link share created'),
 		'link_share.accessed': t('keepiq', 'Link share accessed'),
 		'link_share.access_failed': t('keepiq', 'Link share access failed'),
 		'link_share.revoked': t('keepiq', 'Link share revoked'),
 		'link_share.auto_deleted': t('keepiq', 'Link share auto-deleted'),
+	}
+}
+
+/**
+ * The labels of delivering a link share to its recipient.
+ *
+ * @return {object} Event type to localized label.
+ */
+function linkShareDeliveryLabels() {
+	return {
 		'link_share.opened': t('keepiq', 'Link page opened'),
 		'link_share.confirmed': t('keepiq', 'Receipt confirmed'),
 		'link_share.resent': t('keepiq', 'Mail sent again'),
