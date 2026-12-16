@@ -16,6 +16,7 @@ name: Standalone (no other app)
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths:
       - "lib/**"
@@ -40,6 +41,7 @@ permissions:
 
 jobs:
   standalone:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
