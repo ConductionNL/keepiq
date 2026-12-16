@@ -1287,6 +1287,7 @@ export default {
 
 					confirmationRequired:
 						this.hasEnvironmentLogin || this.confirmationRequired,
+
 					rotationAllowed: this.rotationAllowed,
 					note: this.note.trim(),
 				}
