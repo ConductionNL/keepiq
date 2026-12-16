@@ -2472,7 +2472,9 @@
         "Load example data?": "Φόρτωση δεδομένων παραδείγματος;",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ένα σύνολο παραδείγματος δίνει σε έναν υπάλληλο επίδειξης ένα θησαυροφυλάκιο με επινοημένα μυστικά, ώστε να δεις την ξεκλείδωτη εφαρμογή. Απαιτεί το OpenRegister. Επίλεξε «Κανένα» σε εγκατάσταση παραγωγής.",
         "All set": "Όλα έτοιμα",
-        "Change this password when you first sign in.": "Αλλάξτε αυτόν τον κωδικό πρόσβασης κατά την πρώτη σύνδεση."
+        "Change this password when you first sign in.": "Αλλάξτε αυτόν τον κωδικό πρόσβασης κατά την πρώτη σύνδεση.",
+        "Environment login": "Σύνδεση περιβάλλοντος",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Η σύνδεση περιβάλλοντος χρειάζεται όνομα χρήστη διαφορετικό από admin και μια διεύθυνση URL: {name}."
     },
     "plurals": {}
 }

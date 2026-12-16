@@ -2472,7 +2472,9 @@
         "Load example data?": "Load example data?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.",
         "All set": "All set",
-        "Change this password when you first sign in.": "Change this password when you first sign in."
+        "Change this password when you first sign in.": "Change this password when you first sign in.",
+        "Environment login": "Environment login",
+        "An environment login needs a user name other than admin and a URL: {name}.": "An environment login needs a user name other than admin and a URL: {name}."
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

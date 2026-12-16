@@ -2338,7 +2338,9 @@ OC.L10N.register(
         "Load example data?": "Načítať ukážkové údaje?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ukážková sada dá ukážkovému zamestnancovi trezor s vymyslenými tajomstvami, aby si videl odomknutú aplikáciu. Vyžaduje OpenRegister. V produkčnej inštalácii zvoľ „Žiadny“.",
         "All set": "Všetko pripravené",
-        "Change this password when you first sign in.": "Pri prvom prihlásení toto heslo zmeňte."
+        "Change this password when you first sign in.": "Pri prvom prihlásení toto heslo zmeňte.",
+        "Environment login": "Prihlásenie do prostredia",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Prihlásenie do prostredia vyžaduje používateľské meno iné ako admin a adresu URL: {name}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

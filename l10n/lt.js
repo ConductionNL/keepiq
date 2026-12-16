@@ -2338,7 +2338,9 @@ OC.L10N.register(
         "Load example data?": "Įkelti pavyzdinius duomenis?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Pavyzdinis rinkinys suteikia demonstraciniam darbuotojui saugyklą su išgalvotomis paslaptimis, kad matytum atrakintą programą. Reikia OpenRegister. Gamybinėje diegtyje pasirink „Nėra“.",
         "All set": "Viskas paruošta",
-        "Change this password when you first sign in.": "Pirmą kartą prisijungę pakeiskite šį slaptažodį."
+        "Change this password when you first sign in.": "Pirmą kartą prisijungę pakeiskite šį slaptažodį.",
+        "Environment login": "Aplinkos prisijungimas",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Aplinkos prisijungimui reikia kitokio nei admin naudotojo vardo ir URL: {name}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

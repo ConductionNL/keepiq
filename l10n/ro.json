@@ -2517,7 +2517,9 @@
         "Load example data?": "Încarci date de exemplu?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un set de exemplu oferă unui angajat demo un seif cu secrete inventate, ca să vezi aplicația deblocată. Necesită OpenRegister. Alege „Niciunul” pe o instalare de producție.",
         "All set": "Totul este gata",
-        "Change this password when you first sign in.": "Schimbă această parolă la prima autentificare."
+        "Change this password when you first sign in.": "Schimbă această parolă la prima autentificare.",
+        "Environment login": "Autentificare în mediu",
+        "An environment login needs a user name other than admin and a URL: {name}.": "O autentificare în mediu necesită un nume de utilizator diferit de admin și un URL: {name}."
     },
     "plurals": {}
 }

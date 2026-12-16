@@ -2338,7 +2338,9 @@ OC.L10N.register(
         "Load example data?": "Sonraí samplacha a lódáil?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Tugann tacar samplach cruinneachán le rúin chumtha d'fhostaí taispeántais, ionas go bhfeicfidh tú an aip díghlasáilte. Teastaíonn OpenRegister uaidh. Roghnaigh \"Dada\" ar shuiteáil táirgeachta.",
         "All set": "Gach rud réidh",
-        "Change this password when you first sign in.": "Athraigh an focal faire seo an chéad uair a logálann tú isteach."
+        "Change this password when you first sign in.": "Athraigh an focal faire seo an chéad uair a logálann tú isteach.",
+        "Environment login": "Logáil isteach don timpeallacht",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Tá ainm úsáideora seachas admin agus URL de dhíth ar logáil isteach timpeallachta: {name}."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

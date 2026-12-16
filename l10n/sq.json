@@ -2472,7 +2472,9 @@
         "Load example data?": "Të ngarkohen të dhëna shembull?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Një grup shembull i jep një punonjësi demo një kasafortë me sekrete të sajuara, që të shohësh aplikacionin e shkyçur. Kërkon OpenRegister. Zgjidh \"Asnjë\" në një instalim prodhimi.",
         "All set": "Gjithçka gati",
-        "Change this password when you first sign in.": "Ndryshoje këtë fjalëkalim kur të hysh për herë të parë."
+        "Change this password when you first sign in.": "Ndryshoje këtë fjalëkalim kur të hysh për herë të parë.",
+        "Environment login": "Hyrja në mjedis",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Hyrja në mjedis kërkon një emër përdoruesi të ndryshëm nga admin dhe një URL: {name}."
     },
     "plurals": {}
 }

@@ -2472,7 +2472,9 @@
         "Load example data?": "Läsa in exempeldata?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "En exempeluppsättning ger en demoanställd ett valv med påhittade hemligheter, så att du kan se den upplåsta appen. Den kräver OpenRegister. Välj \"Inget\" på en produktionsinstallation.",
         "All set": "Allt klart",
-        "Change this password when you first sign in.": "Byt det här lösenordet när du loggar in första gången."
+        "Change this password when you first sign in.": "Byt det här lösenordet när du loggar in första gången.",
+        "Environment login": "Miljöinloggning",
+        "An environment login needs a user name other than admin and a URL: {name}.": "En miljöinloggning behöver ett användarnamn som inte är admin och en URL: {name}."
     },
     "plurals": {}
 }

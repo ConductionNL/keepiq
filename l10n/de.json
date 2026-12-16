@@ -2472,7 +2472,9 @@
         "Load example data?": "Beispieldaten laden?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ein Beispielset gibt einem Demo-Mitarbeiter einen Tresor mit erfundenen Geheimnissen, damit du die entsperrte App sehen kannst. Es braucht OpenRegister. Wähle auf einer Produktivinstallation \"Keins\".",
         "All set": "Alles bereit",
-        "Change this password when you first sign in.": "Ändere dieses Passwort bei der ersten Anmeldung."
+        "Change this password when you first sign in.": "Ändere dieses Passwort bei der ersten Anmeldung.",
+        "Environment login": "Umgebungs-Login",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Ein Umgebungs-Login braucht einen Benutzernamen außer admin und eine URL: {name}."
     },
     "plurals": {}
 }

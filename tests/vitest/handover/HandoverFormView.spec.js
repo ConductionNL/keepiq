@@ -339,6 +339,65 @@ describe('HandoverFormView', () => {
 		expect(wrapper.find('[data-testid="handover-created"]').exists()).toBe(true)
 	})
 
+	it('hands over an environment login with its user name and URL in the clear, at most 7 days, always confirmed', async () => {
+		answer({
+			'/api/v1/secrets': {
+				items: [{ id: 's-smtp', name: SMTP.name, typeId: 'type-login' }],
+			},
+		})
+		secretStore.fetchSecret.mockResolvedValue({
+			...SMTP,
+			login: 'beheer',
+			url: 'https://zuiddrecht.conduction.cloud',
+		})
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({
+			data: { handoverId: 'h2', items: [] },
+		})
+		const wrapper = await mountForm()
+		await fillIn(wrapper)
+		await wrapper
+			.get('[data-testid="handover-type-s-smtp"]')
+			.setValue('environment-login')
+		wrapper.vm.expiryHours = 720
+		wrapper.vm.confirmationRequired = false
+		await flushPromises()
+		expect(wrapper.find('[data-testid="handover-expiry-720"]').exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.get('[data-testid="handover-confirmation"]').attributes('disabled'),
+		).toBeDefined()
+		await submit(wrapper)
+
+		const [, body] = post.mock.calls[0]
+		expect(body.expiryHours).toBe(168)
+		expect(body.confirmationRequired).toBe(true)
+		expect(body.items[0]).toMatchObject({
+			type: 'environment-login',
+			username: 'beheer',
+			url: 'https://zuiddrecht.conduction.cloud',
+		})
+		expect(JSON.stringify(body)).not.toContain('Tr0ub4dor&3')
+	})
+
+	it('refuses an environment login whose user name is admin', async () => {
+		answer()
+		secretStore.fetchSecret.mockResolvedValue({
+			...SMTP,
+			login: 'Admin',
+			url: 'https://zuiddrecht.conduction.cloud',
+		})
+		const post = vi.spyOn(axios, 'post')
+		const wrapper = await mountForm()
+		await fillIn(wrapper)
+		await wrapper
+			.get('[data-testid="handover-type-s-smtp"]')
+			.setValue('environment-login')
+		await submit(wrapper)
+		expect(post).not.toHaveBeenCalled()
+		expect(wrapper.vm.submitError).toContain('environment login')
+	})
+
 	it('shows the server refusal', async () => {
 		answer()
 		vi.spyOn(axios, 'post').mockRejectedValue({

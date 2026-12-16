@@ -2338,7 +2338,9 @@ OC.L10N.register(
         "Load example data?": "¿Cargar datos de ejemplo?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un conjunto de ejemplo da a un empleado de demostración una bóveda con secretos inventados, para que veas la aplicación desbloqueada. Necesita OpenRegister. Elige \"Ninguno\" en una instalación de producción.",
         "All set": "Todo listo",
-        "Change this password when you first sign in.": "Cambia esta contraseña en tu primer inicio de sesión."
+        "Change this password when you first sign in.": "Cambia esta contraseña en tu primer inicio de sesión.",
+        "Environment login": "Acceso al entorno",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Un acceso al entorno necesita un nombre de usuario distinto de admin y una URL: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

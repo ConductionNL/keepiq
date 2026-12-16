@@ -2338,7 +2338,9 @@ OC.L10N.register(
         "Load example data?": "Naložim primerne podatke?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Primerni nabor da predstavitvenemu zaposlenemu trezor z izmišljenimi skrivnostmi, da vidiš odklenjeno aplikacijo. Potreben je OpenRegister. V produkcijski namestitvi izberi »Brez«.",
         "All set": "Vse je pripravljeno",
-        "Change this password when you first sign in.": "Ob prvi prijavi spremenite to geslo."
+        "Change this password when you first sign in.": "Ob prvi prijavi spremenite to geslo.",
+        "Environment login": "Prijava v okolje",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Prijava v okolje zahteva uporabniško ime, ki ni admin, in naslov URL: {name}."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

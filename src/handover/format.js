@@ -38,6 +38,8 @@ export function typeLabel(type) {
 			return t('keepiq', 'Password')
 		case 'login':
 			return t('keepiq', 'Login')
+		case 'environment-login':
+			return t('keepiq', 'Environment login')
 		default:
 			return String(type ?? '')
 	}

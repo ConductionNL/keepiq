@@ -2472,7 +2472,9 @@
         "Load example data?": "Kas laadida näidisandmed?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Näidiskomplekt annab demotöötajale väljamõeldud saladustega hoidla, et näeksid lukustamata rakendust. Selleks on vaja OpenRegisterit. Vali tootmispaigalduses „Puudub“.",
         "All set": "Kõik valmis",
-        "Change this password when you first sign in.": "Muuda see parool esimesel sisselogimisel ära."
+        "Change this password when you first sign in.": "Muuda see parool esimesel sisselogimisel ära.",
+        "Environment login": "Keskkonna sisselogimine",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Keskkonna sisselogimine vajab kasutajanime, mis ei ole admin, ja URL-i: {name}."
     },
     "plurals": {}
 }
