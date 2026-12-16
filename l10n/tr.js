@@ -2332,7 +2332,12 @@ OC.L10N.register(
         "Next time through the portal?": "Bir dahaki sefere portal üzerinden mi?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portal hesabıyla %s tüm erişim bilgilerini tek bir yerde görür. E-posta yok, parola ifadesi yok.",
         "Invite %s to the portal": "%s kişisini portala davet et",
-        "Prefer the portal": "Portal üzerinden tercih et"
+        "Prefer the portal": "Portal üzerinden tercih et",
+        "Welcome": "Hoş geldin",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Keepiq'i hazırlamak için kısa bir kurulum. Buradaki hiçbir şey zorunlu değil; kapatıp daha sonra geri dönebilirsin.",
+        "Load example data?": "Örnek veriler yüklensin mi?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Örnek set, bir demo çalışana uydurma sırlar içeren bir kasa verir, böylece kilidi açık uygulamayı görebilirsin. OpenRegister gerektirir. Üretim kurulumunda \"Yok\" seç.",
+        "All set": "Her şey hazır"
     },
     "nplurals=1; plural=0;"
 )

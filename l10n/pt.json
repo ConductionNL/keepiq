@@ -2466,7 +2466,12 @@
         "Next time through the portal?": "Da próxima vez através do portal?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Com uma conta no portal, %s vê todos os dados de acesso num só lugar. Sem e-mail, sem frase-passe.",
         "Invite %s to the portal": "Convidar %s para o portal",
-        "Prefer the portal": "Prefiro o portal"
+        "Prefer the portal": "Prefiro o portal",
+        "Welcome": "Bem-vindo",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Uma configuração curta para preparar o Keepiq. Nada aqui é obrigatório; podes fechá-la e voltar mais tarde.",
+        "Load example data?": "Carregar dados de exemplo?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Um conjunto de exemplo dá a um funcionário de demonstração um cofre com segredos inventados, para veres a aplicação desbloqueada. Precisa do OpenRegister. Escolhe \"Nenhum\" numa instalação de produção.",
+        "All set": "Tudo pronto"
     },
     "plurals": {}
 }

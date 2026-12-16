@@ -2323,7 +2323,12 @@ OC.L10N.register(
         "Next time through the portal?": "La proxima giada via il portal?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Cun in conto en il portal vesa %s tut las datas d'access en in lieu. Nagin e-mail, nagina frasa-clav.",
         "Invite %s to the portal": "Envidar %s al portal",
-        "Prefer the portal": "Plitost via il portal"
+        "Prefer the portal": "Plitost via il portal",
+        "Welcome": "Bainvegni",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Ina curta configuraziun per preparar Keepiq. Nagut qua n'è obligatoric; ti pos la serrar e turnar pli tard.",
+        "Load example data?": "Chargiar datas d'exempel?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "In set d'exempel dat ad in collavuratur da demo ina chascha forta cun secrets inventads, per che ti vesias l'applicaziun deblocada. El dovra OpenRegister. Tscherna \"Nagin\" sin ina installaziun da producziun.",
+        "All set": "Tut pront"
     },
     "nplurals=1; plural=0;"
 )

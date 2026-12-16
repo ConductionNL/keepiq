@@ -44,7 +44,9 @@ async function storeLogin(
 	additionalFields: Record<string, unknown>,
 ): Promise<string> {
 	const types = await api(page, 'GET', '/secret-types')
-	const login = (types.body as Array<{ id: string; name: string }>).find((t) => t.name === 'login')
+	const login = (types.body as Array<{ id: string; name: string }>).find(
+		(t) => t.name === 'login',
+	)
 	expect(login, 'the login secret type').toBeTruthy()
 	const id = await withStore<string>(
 		page,
@@ -74,7 +76,9 @@ async function storeLogin(
  */
 async function sidebarField(page: Page, id: string, field: string) {
 	await gotoVaultRoute(page, `secrets/${id}`)
-	await expect(page.locator('.secret-detail__card')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.secret-detail__card')).toBeVisible({
+		timeout: 30_000,
+	})
 	const item = page.locator('.secret-detail__extra-item').filter({
 		has: page.locator('dt', { hasText: new RegExp(`^\\s*${field}\\s*$`) }),
 	})
@@ -90,13 +94,19 @@ async function sidebarField(page: Page, id: string, field: string) {
  */
 async function openEdit(page: Page, id: string) {
 	await gotoVaultRoute(page, `secrets/${id}`)
-	await expect(page.locator('.secret-detail__actions')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('.secret-detail__actions')).toBeVisible({
+		timeout: 30_000,
+	})
 	await page.evaluate(() => {
-		const button = Array.from(document.querySelectorAll('.secret-detail__actions button'))
-			.find((b) => /^\s*Edit\s*$/i.test(b.textContent || '')) as HTMLButtonElement | undefined
+		const button = Array.from(
+			document.querySelectorAll('.secret-detail__actions button'),
+		).find((b) => /^\s*Edit\s*$/i.test(b.textContent || '')) as
+			HTMLButtonElement | undefined
 		button?.click()
 	})
-	const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('additional-fields-editor') })
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ has: page.getByTestId('additional-fields-editor') })
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
 	return dialog
 }
@@ -108,8 +118,14 @@ async function openEdit(page: Page, id: string) {
  * @param testid The input's test id.
  * @param value The value.
  */
-async function fillAdvanced(scope: ReturnType<Page['getByTestId']>, testid: string, value: string) {
-	const input = scope.locator(`[data-testid="${testid}"] input, input[data-testid="${testid}"]`).first()
+async function fillAdvanced(
+	scope: ReturnType<Page['getByTestId']>,
+	testid: string,
+	value: string,
+) {
+	const input = scope
+		.locator(`[data-testid="${testid}"] input, input[data-testid="${testid}"]`)
+		.first()
 	await input.fill(value)
 	await input.blur()
 }
@@ -130,49 +146,73 @@ test.describe('Workflow: custom field schemas — vault-custom-fields/spec.md', 
 	})
 
 	// @e2e vault-custom-fields::a-json-object-on-the-sidebar
-	test('an object field without hidden shows in the JSON viewer with Copy', async ({ page }) => {
+	test('an object field without hidden shows in the JSON viewer with Copy', async ({
+		page,
+	}) => {
 		const value = JSON.stringify({ region: 'eu-west', replicas: 3 })
 		const id = await storeLogin(page, `__e2e_json_${RUN}`, {
 			Config: value,
 			'@schema': { Config: { type: 'object' } },
 		})
 		ids.push(id)
-		const view = (await sidebarField(page, id, 'Config')).locator('.schema-value-view')
+		const view = (await sidebarField(page, id, 'Config')).locator(
+			'.schema-value-view',
+		)
 		await expect(view).toHaveAttribute('data-input', 'json')
 		await expect(view.locator('.schema-value-view__masked')).toHaveCount(0)
 		await expect(view).toContainText('eu-west', { timeout: 15_000 })
-		await expect(view.getByRole('button', { name: 'Copy to clipboard' })).toBeVisible()
+		await expect(
+			view.getByRole('button', { name: 'Copy to clipboard' }),
+		).toBeVisible()
 	})
 
 	// @e2e vault-custom-fields::an-old-secret-still-opens
-	test('a login saved without any schema shows its fields as plain text', async ({ page }) => {
+	test('a login saved without any schema shows its fields as plain text', async ({
+		page,
+	}) => {
 		const id = await storeLogin(page, `__e2e_old_${RUN}`, {
 			Host: 'db.example.test',
 			Port: '5432',
 		})
 		ids.push(id)
-		for (const [field, value] of [['Host', 'db.example.test'], ['Port', '5432']]) {
+		for (const [field, value] of [
+			['Host', 'db.example.test'],
+			['Port', '5432'],
+		]) {
 			const item = await sidebarField(page, id, field)
 			await expect(item.locator('.schema-value-view__text')).toHaveText(value)
 			await expect(item.getByTestId('schema-value-misfit')).toHaveCount(0)
 		}
-		await expect(page.locator('.secret-detail__extra-item dt', { hasText: '@schema' })).toHaveCount(0)
+		await expect(
+			page.locator('.secret-detail__extra-item dt', { hasText: '@schema' }),
+		).toHaveCount(0)
 	})
 
 	// @e2e vault-custom-fields::an-owner-limits-a-port-number
 	// @e2e vault-custom-fields::a-port-out-of-range
-	test('Port becomes a number from 1 to 65535, and 70000 is refused', async ({ page }) => {
+	test('Port becomes a number from 1 to 65535, and 70000 is refused', async ({
+		page,
+	}) => {
 		const id = await storeLogin(page, `__e2e_port_${RUN}`, { Port: '5432' })
 		ids.push(id)
 
 		let dialog = await openEdit(page, id)
 		const row = dialog.getByTestId('additional-field-row-0')
-		await expect(row.locator('[data-testid="additional-field-name-0"] input, input[data-testid="additional-field-name-0"]').first()).toHaveValue('Port')
+		await expect(
+			row
+				.locator(
+					'[data-testid="additional-field-name-0"] input, input[data-testid="additional-field-name-0"]',
+				)
+				.first(),
+		).toHaveValue('Port')
 		await row.getByTestId('additional-field-advanced-0').click()
 		const advanced = row.getByTestId('additional-field-schema-0')
 		await expect(advanced).toBeVisible()
 		await advanced.getByTestId('schema-type').click()
-		await page.getByRole('option', { name: /^integer$/i }).first().click()
+		await page
+			.getByRole('option', { name: /^integer$/i })
+			.first()
+			.click()
 		await fillAdvanced(advanced, 'schema-minimum', '1')
 		await fillAdvanced(advanced, 'schema-maximum', '65535')
 
@@ -184,29 +224,53 @@ test.describe('Workflow: custom field schemas — vault-custom-fields/spec.md', 
 		// The sidebar lists Port and never a field called @schema.
 		const item = await sidebarField(page, id, 'Port')
 		await expect(item).toContainText('5432')
-		await expect(page.locator('.secret-detail__extra-item dt', { hasText: '@schema' })).toHaveCount(0)
+		await expect(
+			page.locator('.secret-detail__extra-item dt', { hasText: '@schema' }),
+		).toHaveCount(0)
 
 		// The stored schema comes back in the dialog.
 		dialog = await openEdit(page, id)
 		const again = dialog.getByTestId('additional-field-row-0')
 		await again.getByTestId('additional-field-advanced-0').click()
 		const reread = again.getByTestId('additional-field-schema-0')
-		await expect(reread.locator('[data-testid="schema-minimum"] input, input[data-testid="schema-minimum"]').first()).toHaveValue('1')
-		await expect(reread.locator('[data-testid="schema-maximum"] input, input[data-testid="schema-maximum"]').first()).toHaveValue('65535')
+		await expect(
+			reread
+				.locator(
+					'[data-testid="schema-minimum"] input, input[data-testid="schema-minimum"]',
+				)
+				.first(),
+		).toHaveValue('1')
+		await expect(
+			reread
+				.locator(
+					'[data-testid="schema-maximum"] input, input[data-testid="schema-maximum"]',
+				)
+				.first(),
+		).toHaveValue('65535')
 
 		// Out of range: refused in the field, Save stays disabled.
-		const value = again.locator('[data-testid="additional-field-value-0"] input, input[data-testid="additional-field-value-0"]').first()
+		const value = again
+			.locator(
+				'[data-testid="additional-field-value-0"] input, input[data-testid="additional-field-value-0"]',
+			)
+			.first()
 		await value.fill('70000')
 		await expect(again).toContainText('Enter at most 65535.')
-		await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
+		await expect(
+			dialog.getByRole('button', { name: 'Save', exact: true }),
+		).toBeDisabled()
 		await value.fill('5433')
 		await expect(again).not.toContainText('Enter at most 65535.')
-		await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeEnabled()
+		await expect(
+			dialog.getByRole('button', { name: 'Save', exact: true }),
+		).toBeEnabled()
 		await dialog.getByTestId('secret-edit-cancel').click()
 	})
 
 	// @e2e vault-custom-fields::tightening-a-schema
-	test('a maximum length below the stored value blocks Save until it is raised', async ({ page }) => {
+	test('a maximum length below the stored value blocks Save until it is raised', async ({
+		page,
+	}) => {
 		const id = await storeLogin(page, `__e2e_tight_${RUN}`, {
 			Token: LONG,
 			'@schema': { Token: { type: 'string' } },

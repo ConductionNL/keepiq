@@ -2466,7 +2466,12 @@
         "Next time through the portal?": "Ensi kerralla portaalin kautta?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portaalitilillä %s näkee kaikki käyttötiedot yhdessä paikassa. Ei sähköpostia, ei salalausetta.",
         "Invite %s to the portal": "Kutsu %s portaaliin",
-        "Prefer the portal": "Mieluummin portaalin kautta"
+        "Prefer the portal": "Mieluummin portaalin kautta",
+        "Welcome": "Tervetuloa",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Lyhyt käyttöönotto, joka valmistelee Keepiqin. Mikään tässä ei ole pakollista; voit sulkea sen ja palata myöhemmin.",
+        "Load example data?": "Ladataanko esimerkkitiedot?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Esimerkkijoukko antaa demotyöntekijälle holvin keksityillä salaisuuksilla, jotta näet avatun sovelluksen. Se vaatii OpenRegisterin. Valitse tuotantoasennuksessa \"Ei mitään\".",
+        "All set": "Kaikki valmista"
     },
     "plurals": {}
 }

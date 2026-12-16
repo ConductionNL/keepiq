@@ -51,7 +51,12 @@ export class PassworkClientError extends Error {
  * @return {unknown} The unwrapped body.
  */
 function unwrapBody(body) {
-	if (body && typeof body === 'object' && body.format === 'base64' && typeof body.content === 'string') {
+	if (
+		body
+		&& typeof body === 'object'
+		&& body.format === 'base64'
+		&& typeof body.content === 'string'
+	) {
 		const binary = atob(body.content)
 		const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0))
 		return JSON.parse(new TextDecoder().decode(bytes))
@@ -66,7 +71,10 @@ function unwrapBody(body) {
  * @return {string|null} The code, such as `accessTokenExpired`.
  */
 function passworkErrorCode(body) {
-	const errors = body && typeof body === 'object' && Array.isArray(body.errors) ? body.errors : []
+	const errors =
+		body && typeof body === 'object' && Array.isArray(body.errors)
+			? body.errors
+			: []
 	const first = errors.find((error) => error && typeof error.code === 'string')
 	return first ? first.code : null
 }
@@ -106,7 +114,10 @@ function segment(id) {
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-002
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-004
  */
-export function createPassworkClient({ transport = proxyTransport, batchSize = BATCH_SIZE } = {}) {
+export function createPassworkClient({
+	transport = proxyTransport,
+	batchSize = BATCH_SIZE,
+} = {}) {
 	let hash = null
 
 	/**
@@ -130,14 +141,29 @@ export function createPassworkClient({ transport = proxyTransport, batchSize = B
 		} catch (error) {
 			const status = error?.response?.status ?? null
 			const data = error?.response?.data ?? {}
-			const code = data.code ?? data.error ?? (status === null ? 'network' : `proxy-${status}`)
-			throw new PassworkClientError(String(code), status, `Passwork proxy refused ${method} ${path}`)
+			const code =
+				data.code
+				?? data.error
+				?? (status === null ? 'network' : `proxy-${status}`)
+			throw new PassworkClientError(
+				String(code),
+				status,
+				`Passwork proxy refused ${method} ${path}`,
+			)
 		}
 		if (!answer || typeof answer !== 'object') {
-			throw new PassworkClientError('bad-answer', null, `Passwork proxy gave no answer for ${method} ${path}`)
+			throw new PassworkClientError(
+				'bad-answer',
+				null,
+				`Passwork proxy gave no answer for ${method} ${path}`,
+			)
 		}
 		if (answer.code !== undefined && answer.status === undefined) {
-			throw new PassworkClientError(String(answer.code), null, `Passwork proxy refused ${method} ${path}`)
+			throw new PassworkClientError(
+				String(answer.code),
+				null,
+				`Passwork proxy refused ${method} ${path}`,
+			)
 		}
 		const status = Number(answer.status)
 		const passworkBody = unwrapBody(answer.body)
@@ -176,11 +202,17 @@ export function createPassworkClient({ transport = proxyTransport, batchSize = B
 		async unlock(masterPassword) {
 			hash = null
 			const options = await call('GET', '/api/v1/users/master-key/options')
-			const masterKey = await deriveMasterKey(masterPassword, options?.masterKeyOptions)
+			const masterKey = await deriveMasterKey(
+				masterPassword,
+				options?.masterKeyOptions,
+			)
 			hash = await masterKeyHash(masterKey)
 			try {
 				const keys = await call('GET', '/api/v1/users/keys')
-				const privateKey = await openPrivateKey(keys?.keys?.privateEncrypted, masterKey)
+				const privateKey = await openPrivateKey(
+					keys?.keys?.privateEncrypted,
+					masterKey,
+				)
 				return { masterKey, privateKey }
 			} catch (error) {
 				hash = null
@@ -249,15 +281,25 @@ export function createPassworkClient({ transport = proxyTransport, batchSize = B
 			const results = []
 			for (let start = 0; start < itemIds.length; start += batchSize) {
 				const ids = itemIds.slice(start, start + batchSize)
-				const requests = ids.map((id) => ({ method: 'GET', relativeUrl: `/api/v1/items/${segment(id)}` }))
-				const answer = await call('POST', '/api/v1/batch', { body: { requests } })
-				const responses = Array.isArray(answer?.responses) ? answer.responses : []
+				const requests = ids.map((id) => ({
+					method: 'GET',
+					relativeUrl: `/api/v1/items/${segment(id)}`,
+				}))
+				const answer = await call('POST', '/api/v1/batch', {
+					body: { requests },
+				})
+				const responses = Array.isArray(answer?.responses)
+					? answer.responses
+					: []
 				ids.forEach((id, index) => {
 					const response = responses[index]
 					if (response && Number(response.statusCode) === 200) {
 						results.push({ id, item: unwrapBody(response.body) })
 					} else {
-						results.push({ id, status: response ? Number(response.statusCode) : null })
+						results.push({
+							id,
+							status: response ? Number(response.statusCode) : null,
+						})
 					}
 				})
 			}
@@ -272,7 +314,10 @@ export function createPassworkClient({ transport = proxyTransport, batchSize = B
 		 * @return {Promise<object>} The attachment.
 		 */
 		async getAttachment(itemId, attachmentId) {
-			return call('GET', `/api/v1/items/${segment(itemId)}/attachment/${segment(attachmentId)}`)
+			return call(
+				'GET',
+				`/api/v1/items/${segment(itemId)}/attachment/${segment(attachmentId)}`,
+			)
 		},
 	}
 }

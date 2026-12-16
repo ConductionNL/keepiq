@@ -17,8 +17,10 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import rules from '../../scripts/l10n-plural-rules.js'
 
-function catalogue (locale) {
-  return JSON.parse(readFileSync(resolve(__dirname, `../../l10n/${locale}.json`), 'utf8'))
+function catalogue(locale) {
+	return JSON.parse(
+		readFileSync(resolve(__dirname, `../../l10n/${locale}.json`), 'utf8'),
+	)
 }
 
 /**
@@ -33,14 +35,22 @@ function catalogue (locale) {
 function shown(locale, singular, plural, count) {
 	const doc = catalogue(locale)
 	const rule = doc.pluralForm || rules.pluralFormFor(locale)
-	 
-	const index = Number(new Function('n', `var plural; ${rule.replace(/nplurals=\d+;/, '')} return plural`)(count))
+
+	const index = Number(
+		new Function(
+			'n',
+			`var plural; ${rule.replace(/nplurals=\d+;/, '')} return plural`,
+		)(count),
+	)
 	const forms = doc.translations[rules.pluralKey(singular, plural)]
 	return forms[index].replace('{count}', String(count))
 }
 
 const DELETE = ['Delete {count} secret', 'Delete {count} secrets']
-const ROWS = ['{count} row matches an existing secret.', '{count} rows match an existing secret.']
+const ROWS = [
+	'{count} row matches an existing secret.',
+	'{count} rows match an existing secret.',
+]
 const ATTEMPTS = [
 	'Wrong password. {count} attempt left before the message is destroyed.',
 	'Wrong password. {count} attempts left before the message is destroyed.',
@@ -58,9 +68,24 @@ describe('count nouns take their word form', () => {
 		['it', DELETE, 1, 'Elimina 1 segreto'],
 		['en', ROWS, 1, '1 row matches an existing secret.'],
 		['nl', ROWS, 1, '1 rij komt overeen met een bestaand geheim.'],
-		['en', ATTEMPTS, 1, 'Wrong password. 1 attempt left before the message is destroyed.'],
-		['en', ATTEMPTS, 2, 'Wrong password. 2 attempts left before the message is destroyed.'],
-		['nl', ATTEMPTS, 2, 'Verkeerd wachtwoord: nog 2 pogingen voordat het bericht wordt vernietigd.'],
+		[
+			'en',
+			ATTEMPTS,
+			1,
+			'Wrong password. 1 attempt left before the message is destroyed.',
+		],
+		[
+			'en',
+			ATTEMPTS,
+			2,
+			'Wrong password. 2 attempts left before the message is destroyed.',
+		],
+		[
+			'nl',
+			ATTEMPTS,
+			2,
+			'Verkeerd wachtwoord: nog 2 pogingen voordat het bericht wordt vernietigd.',
+		],
 	])('%s %j at %i reads %s', (locale, [singular, plural], count, expected) => {
 		expect(shown(locale, singular, plural, count)).toBe(expected)
 	})
@@ -68,6 +93,10 @@ describe('count nouns take their word form', () => {
 	it('drops the old single-form keys from the English source', () => {
 		const en = catalogue('en').translations
 		expect(en['Delete {count} secrets']).toBeUndefined()
-		expect(en['Wrong password — {count} attempt(s) left before the message is destroyed.']).toBeUndefined()
+		expect(
+			en[
+				'Wrong password — {count} attempt(s) left before the message is destroyed.'
+			],
+		).toBeUndefined()
 	})
 })

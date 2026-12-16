@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for HandoverDraft: one reveal, the four V1 types and the three expiries (REQ-PHO-001, REQ-PHO-012).
+ * Unit tests for HandoverDraft: one reveal, the four V1 types and the three expiries (REQ-PHO-001, REQ-PHO-012), and the environment login rules (REQ-ELH-001, REQ-ELH-002).
  *
  * @category Test
  * @package  OCA\Keepiq\Tests\Unit\Service\Handover
@@ -113,6 +113,79 @@ class HandoverDraftTest extends TestCase {
 	public function testItemIdsMustBeUuids(): void {
 		$this->assertRefused(body: $this->body(item: ['id' => '1']), check: 'items');
 	}//end testItemIdsMustBeUuids()
+
+	/**
+	 * An environment login carries the named client admin, its username and url (REQ-ELH-001).
+	 *
+	 * @return void
+	 */
+	public function testANamedClientAdminIsAccepted(): void {
+		$draft = new HandoverDraft(body: $this->body(item: $this->environmentLogin()));
+		$this->assertSame(HandoverDraft::ENVIRONMENT_LOGIN, $draft->items[0]['type']);
+		$this->assertSame('fatima.elidrissi', $draft->items[0]['username']);
+		$this->assertSame('https://zuiddrecht.conduction.cloud', $draft->items[0]['url']);
+	}//end testANamedClientAdminIsAccepted()
+
+	/**
+	 * The platform admin is refused in any spelling (REQ-ELH-001).
+	 *
+	 * @return void
+	 */
+	public function testThePlatformAdminIsRefused(): void {
+		$this->assertRefused(body: $this->body(item: $this->environmentLogin(['username' => 'admin'])), check: 'platform_admin');
+		$this->assertRefused(body: $this->body(item: $this->environmentLogin(['username' => ' Admin '])), check: 'platform_admin');
+	}//end testThePlatformAdminIsRefused()
+
+	/**
+	 * An environment login without a username or a https url is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnEnvironmentLoginNeedsUsernameAndUrl(): void {
+		$this->assertRefused(body: $this->body(item: $this->environmentLogin(['username' => ''])), check: 'shape');
+		$this->assertRefused(body: $this->body(item: $this->environmentLogin(['url' => 'zuiddrecht.conduction.cloud'])), check: 'shape');
+	}//end testAnEnvironmentLoginNeedsUsernameAndUrl()
+
+	/**
+	 * A 30-day expiry is refused for an environment login, accepted for other items (REQ-ELH-002).
+	 *
+	 * @return void
+	 */
+	public function testA30DayExpiryIsRefusedForAnEnvironmentLogin(): void {
+		$this->assertRefused(body: $this->body(override: ['expiryHours' => 720], item: $this->environmentLogin()), check: 'expiry');
+		$this->assertSame(24, (new HandoverDraft(body: $this->body(override: ['expiryHours' => 24], item: $this->environmentLogin())))->expiryHours);
+		$this->assertSame(720, (new HandoverDraft(body: $this->body(override: ['expiryHours' => 720])))->expiryHours);
+	}//end testA30DayExpiryIsRefusedForAnEnvironmentLogin()
+
+	/**
+	 * Confirmation cannot be switched off for an environment login (REQ-ELH-002).
+	 *
+	 * @return void
+	 */
+	public function testConfirmationStaysOnForAnEnvironmentLogin(): void {
+		$this->assertRefused(body: $this->body(override: ['confirmationRequired' => false], item: $this->environmentLogin()), check: 'confirmation');
+		$this->assertFalse((new HandoverDraft(body: $this->body(override: ['confirmationRequired' => false])))->confirmationRequired);
+	}//end testConfirmationStaysOnForAnEnvironmentLogin()
+
+	/**
+	 * Item fields of an environment login.
+	 *
+	 * @param array<string, mixed> $override Fields to change
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function environmentLogin(array $override = []): array {
+		return array_merge(
+			[
+				'label' => 'Beheerderslogin zuiddrecht.conduction.cloud',
+				'type' => HandoverDraft::ENVIRONMENT_LOGIN,
+				'fieldLabels' => ['Gebruikersnaam', 'Wachtwoord', 'URL'],
+				'username' => 'fatima.elidrissi',
+				'url' => 'https://zuiddrecht.conduction.cloud',
+			],
+			$override
+		);
+	}//end environmentLogin()
 
 	/**
 	 * Assert a 422 refusal with a check.

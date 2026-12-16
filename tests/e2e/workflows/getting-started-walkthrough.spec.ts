@@ -39,7 +39,11 @@ test.describe('the getting-started tour waits for an unlocked vault', () => {
 		await api.dispose()
 		;({ context, page } = await signedInContext(browser, user))
 		page.on('request', (req) => {
-			if (/\/api\/preferences\/walkthrough[_a-z]*completed[_a-z]*version/i.test(req.url())) {
+			if (
+				/\/api\/preferences\/walkthrough[_a-z]*completed[_a-z]*version/i.test(
+					req.url(),
+				)
+			) {
 				preferenceRequests.push(`${req.method()} ${req.url()}`)
 			}
 		})
@@ -57,7 +61,9 @@ test.describe('the getting-started tour waits for an unlocked vault', () => {
 		test.setTimeout(90_000)
 		await page.goto(APP_BASE, { waitUntil: 'domcontentloaded' })
 		// A new account owns no vault: the lock screen offers the setup form.
-		await expect(page.locator('.lock-screen input[type="password"]')).toHaveCount(2, { timeout: 40_000 })
+		await expect(
+			page.locator('.lock-screen input[type="password"]'),
+		).toHaveCount(2, { timeout: 40_000 })
 		// Give the shell the time it takes to compose and show a tour.
 		await page.waitForTimeout(4_000)
 		await expect(page.locator('.cn-walkthrough')).toHaveCount(0)

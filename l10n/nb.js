@@ -2332,7 +2332,12 @@ OC.L10N.register(
         "Next time through the portal?": "Neste gang via portalen?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Med en konto i portalen ser %s alle tilgangsopplysninger på ett sted. Ingen e-post, ingen passordfrase.",
         "Invite %s to the portal": "Inviter %s til portalen",
-        "Prefer the portal": "Heller via portalen"
+        "Prefer the portal": "Heller via portalen",
+        "Welcome": "Velkommen",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Et kort oppsett som gjør Keepiq klar. Ingenting her er påkrevd; du kan lukke det og komme tilbake senere.",
+        "Load example data?": "Laste inn eksempeldata?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Et eksempelsett gir en demoansatt et hvelv med oppdiktede hemmeligheter, slik at du kan se den opplåste appen. Det krever OpenRegister. Velg \"Ingen\" på en produksjonsinstallasjon.",
+        "All set": "Alt klart"
     },
     "nplurals=2; plural=(n != 1);"
 )

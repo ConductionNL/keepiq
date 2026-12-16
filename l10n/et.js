@@ -2332,7 +2332,12 @@ OC.L10N.register(
         "Next time through the portal?": "Järgmine kord portaali kaudu?",
         "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portaalikontoga näeb %s kõiki juurdepääsuandmeid ühes kohas. Ei e-kirja, ei paroolifraasi.",
         "Invite %s to the portal": "Kutsu %s portaali",
-        "Prefer the portal": "Pigem portaali kaudu"
+        "Prefer the portal": "Pigem portaali kaudu",
+        "Welcome": "Tere tulemast",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Lühike seadistus, et Keepiq valmis seada. Miski siin pole kohustuslik; võid selle sulgeda ja hiljem tagasi tulla.",
+        "Load example data?": "Kas laadida näidisandmed?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Näidiskomplekt annab demotöötajale väljamõeldud saladustega hoidla, et näeksid lukustamata rakendust. Selleks on vaja OpenRegisterit. Vali tootmispaigalduses „Puudub“.",
+        "All set": "Kõik valmis"
     },
     "nplurals=2; plural=(n != 1);"
 )
