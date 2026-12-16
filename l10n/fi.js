@@ -2337,7 +2337,10 @@ OC.L10N.register(
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Lyhyt käyttöönotto, joka valmistelee Keepiqin. Mikään tässä ei ole pakollista; voit sulkea sen ja palata myöhemmin.",
         "Load example data?": "Ladataanko esimerkkitiedot?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Esimerkkijoukko antaa demotyöntekijälle holvin keksityillä salaisuuksilla, jotta näet avatun sovelluksen. Se vaatii OpenRegisterin. Valitse tuotantoasennuksessa \"Ei mitään\".",
-        "All set": "Kaikki valmista"
+        "All set": "Kaikki valmista",
+        "Change this password when you first sign in.": "Vaihda tämä salasana ensimmäisellä kirjautumiskerralla.",
+        "Environment login": "Ympäristön kirjautuminen",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Ympäristön kirjautuminen tarvitsee käyttäjänimen, joka ei ole admin, ja URL-osoitteen: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

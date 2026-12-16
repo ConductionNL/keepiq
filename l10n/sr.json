@@ -2516,7 +2516,10 @@
         "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Кратко подешавање да би Keepiq био спреман. Ништа овде није обавезно; можеш га затворити и вратити се касније.",
         "Load example data?": "Учитати примерне податке?",
         "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Примерни скуп даје демо запосленом трезор са измишљеним тајнама, да би видео откључану апликацију. Потребан је OpenRegister. На продукционој инсталацији изабери „Ниједан“.",
-        "All set": "Све је спремно"
+        "All set": "Све је спремно",
+        "Change this password when you first sign in.": "Promenite ovu lozinku pri prvoj prijavi.",
+        "Environment login": "Пријава у окружење",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Пријава у окружење захтева корисничко име различито од admin и URL: {name}."
     },
     "plurals": {}
 }
