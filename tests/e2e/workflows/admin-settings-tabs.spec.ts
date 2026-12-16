@@ -15,7 +15,9 @@ import { expect, test } from '@playwright/test'
 const ADMIN = '/index.php/settings/admin/keepiq'
 
 test.describe('admin settings tabs', () => {
-	test('a fragment opens its tab, a click writes the fragment', async ({ page }) => {
+	test('a fragment opens its tab, a click writes the fragment', async ({
+		page,
+	}) => {
 		await page.goto(`${ADMIN}#policies`, { waitUntil: 'domcontentloaded' })
 		const tabs = page.getByTestId('cn-admin-settings-tabs')
 		await expect(tabs).toBeVisible({ timeout: 60_000 })
@@ -31,6 +33,8 @@ test.describe('admin settings tabs', () => {
 	test('a link to a section opens its tab', async ({ page }) => {
 		await page.goto(`${ADMIN}#section-siem`, { waitUntil: 'domcontentloaded' })
 		await expect(page).toHaveURL(/\/settings\/admin\/keepiq#audit$/)
-		await expect(page.locator('#section-siem')).toBeInViewport({ timeout: 60_000 })
+		await expect(page.locator('#section-siem')).toBeInViewport({
+			timeout: 60_000,
+		})
 	})
 })

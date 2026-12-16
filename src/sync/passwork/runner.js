@@ -48,7 +48,13 @@ function indexMaps(itemMaps) {
  * @return {Array<object>} The rows of that vault.
  */
 function ofVault(rows, vaultId) {
-	return (rows || []).filter((row) => row && (row.vaultId === undefined || row.vaultId === null || String(row.vaultId) === String(vaultId)))
+	return (rows || []).filter(
+		(row) =>
+			row
+			&& (row.vaultId === undefined
+				|| row.vaultId === null
+				|| String(row.vaultId) === String(vaultId)),
+	)
 }
 
 /**
@@ -59,7 +65,10 @@ function ofVault(rows, vaultId) {
  * @return {string} The reason.
  */
 function reasonOf(error, step) {
-	const code = error && typeof error === 'object' && typeof error.code === 'string' ? error.code : null
+	const code =
+		error && typeof error === 'object' && typeof error.code === 'string'
+			? error.code
+			: null
 	return `${step}: ${code ?? (error instanceof Error ? error.name : 'error')}`
 }
 
@@ -73,7 +82,9 @@ function reasonOf(error, step) {
  */
 async function openAttachments(client, item, itemKey) {
 	const opened = []
-	for (const attachment of Array.isArray(item.attachments) ? item.attachments : []) {
+	for (const attachment of Array.isArray(item.attachments)
+		? item.attachments
+		: []) {
 		const full = await client.getAttachment(item.id, attachment.id)
 		const { name, bytes } = await decryptAttachment(full, itemKey)
 		opened.push({ id: String(attachment.id), name, bytes })
@@ -94,7 +105,10 @@ async function writeItem(context, item, fingerprint) {
 	const decrypted = await decryptItem(item, privateKey)
 	const attachments = await openAttachments(client, item, decrypted.itemKey)
 	const mapped = mapItem(item, decrypted, { folders, attachments })
-	const folderId = await writer.resolveFolder(vaultMap.teamFolderId, mapped.folderPath)
+	const folderId = await writer.resolveFolder(
+		vaultMap.teamFolderId,
+		mapped.folderPath,
+	)
 	const data = { ...mapped.secret, folderId }
 
 	const known = maps.get(String(item.id))
@@ -116,8 +130,14 @@ async function writeItem(context, item, fingerprint) {
 		if (moved.has(String(attachment.passworkId))) {
 			continue
 		}
-		const keepiqId = await writer.uploadAttachment(secretId, { name: attachment.name, bytes: attachment.bytes })
-		pairs.push({ passwork: String(attachment.passworkId), keepiq: String(keepiqId) })
+		const keepiqId = await writer.uploadAttachment(secretId, {
+			name: attachment.name,
+			bytes: attachment.bytes,
+		})
+		pairs.push({
+			passwork: String(attachment.passworkId),
+			keepiq: String(keepiqId),
+		})
 		report.attachments += 1
 	}
 
@@ -127,7 +147,12 @@ async function writeItem(context, item, fingerprint) {
 		fingerprint,
 		attachments: pairs,
 	})
-	maps.set(String(item.id), { passworkItemId: String(item.id), secretId, fingerprint, attachments: pairs })
+	maps.set(String(item.id), {
+		passworkItemId: String(item.id),
+		secretId,
+		fingerprint,
+		attachments: pairs,
+	})
 	return outcome
 }
 
@@ -145,8 +170,22 @@ async function writeItem(context, item, fingerprint) {
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
  */
-export async function runVaultSync({ client, privateKey, vaultMap, itemMaps, writer, onProgress = () => {} }) {
-	const report = { created: 0, updated: 0, unchanged: 0, trashed: 0, attachments: 0, failed: [] }
+export async function runVaultSync({
+	client,
+	privateKey,
+	vaultMap,
+	itemMaps,
+	writer,
+	onProgress = () => {},
+}) {
+	const report = {
+		created: 0,
+		updated: 0,
+		unchanged: 0,
+		trashed: 0,
+		attachments: 0,
+		failed: [],
+	}
 	const vaultId = String(vaultMap.passworkVaultId)
 	const maps = indexMaps(itemMaps)
 
@@ -169,17 +208,26 @@ export async function runVaultSync({ client, privateKey, vaultMap, itemMaps, wri
 	onProgress({ ...report, failed: report.failed.slice() })
 
 	const context = { client, privateKey, vaultMap, folders, maps, writer, report }
-	const fetched = changed.length > 0 ? await client.getItems(changed.map((entry) => entry.id)) : []
+	const fetched =
+		changed.length > 0
+			? await client.getItems(changed.map((entry) => entry.id))
+			: []
 	for (const [index, entry] of changed.entries()) {
 		const result = fetched[index]
 		if (!result || !result.item) {
-			report.failed.push({ passworkItemId: entry.id, reason: `fetch: ${result?.status ?? 'missing'}` })
+			report.failed.push({
+				passworkItemId: entry.id,
+				reason: `fetch: ${result?.status ?? 'missing'}`,
+			})
 			continue
 		}
 		try {
 			report[await writeItem(context, result.item, entry.fingerprint)] += 1
 		} catch (error) {
-			report.failed.push({ passworkItemId: entry.id, reason: reasonOf(error, 'item') })
+			report.failed.push({
+				passworkItemId: entry.id,
+				reason: reasonOf(error, 'item'),
+			})
 		}
 		onProgress({ ...report, failed: report.failed.slice() })
 	}
@@ -198,7 +246,10 @@ export async function runVaultSync({ client, privateKey, vaultMap, itemMaps, wri
 			})
 			report.trashed += 1
 		} catch (error) {
-			report.failed.push({ passworkItemId: id, reason: reasonOf(error, 'trash') })
+			report.failed.push({
+				passworkItemId: id,
+				reason: reasonOf(error, 'trash'),
+			})
 		}
 	}
 	onProgress({ ...report, failed: report.failed.slice() })

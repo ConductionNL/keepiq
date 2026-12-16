@@ -50,32 +50,52 @@ describe('admin areas', () => {
 
 		expect(mounted).toEqual(['policies', 'audit'])
 		expect(mount).toHaveBeenCalledTimes(1)
-		expect(mount).toHaveBeenCalledWith(['policies', 'audit'], '#keepiq-settings-policies')
+		expect(mount).toHaveBeenCalledWith(
+			['policies', 'audit'],
+			'#keepiq-settings-policies',
+		)
 	})
 
 	it('mounts nothing when no area flag is present', () => {
 		const mount = vi.fn()
-		const mounted = mountAdminPage({ loadState: (app, key, fallback) => fallback, mount })
+		const mounted = mountAdminPage({
+			loadState: (app, key, fallback) => fallback,
+			mount,
+		})
 
 		expect(mounted).toEqual([])
 		expect(mount).not.toHaveBeenCalled()
 	})
 
 	it('holds an area only when its flag is exactly true', () => {
-		const provided = { 'area-general': true, 'area-people': 'true', 'area-audit': 1 }
+		const provided = {
+			'area-general': true,
+			'area-people': 'true',
+			'area-audit': 1,
+		}
 
-		expect(heldAreas((app, key, fallback) => provided[key] ?? fallback)).toEqual(['general'])
+		expect(heldAreas((app, key, fallback) => provided[key] ?? fallback)).toEqual(
+			['general'],
+		)
 	})
 
 	it('draws a tab per held area in page order, the area key as the tab id', () => {
-		const tabs = adminTabs(['general', 'people', 'audit'], (label) => 'nl:' + label)
+		const tabs = adminTabs(
+			['general', 'people', 'audit'],
+			(label) => 'nl:' + label,
+		)
 
 		expect(tabs).toEqual([
 			{ id: 'general', label: 'nl:General' },
 			{ id: 'people', label: 'nl:People and offboarding' },
 			{ id: 'audit', label: 'nl:Audit and compliance' },
 		])
-		expect(adminTabs(ADMIN_AREAS.map((area) => area.key), (label) => label).map((tab) => tab.label)).toEqual([
+		expect(
+			adminTabs(
+				ADMIN_AREAS.map((area) => area.key),
+				(label) => label,
+			).map((tab) => tab.label),
+		).toEqual([
 			'General',
 			'Policies',
 			'Applications and machine access',
@@ -90,7 +110,9 @@ describe('admin areas', () => {
 	})
 
 	it('rewrites a link to a section to the tab of its area', () => {
-		const win = fakeWindow('https://cloud.example/index.php/settings/admin/keepiq#section-siem')
+		const win = fakeWindow(
+			'https://cloud.example/index.php/settings/admin/keepiq#section-siem',
+		)
 
 		expect(sectionFromAddress(win, ['general', 'audit'])).toBe('section-siem')
 		expect(win.history.replaceState).toHaveBeenCalledWith(
@@ -107,7 +129,9 @@ describe('admin areas', () => {
 			['', ['general']],
 			['#section-siem', ['general', 'people']],
 		]) {
-			const win = fakeWindow('https://cloud.example/index.php/settings/admin/keepiq' + hash)
+			const win = fakeWindow(
+				'https://cloud.example/index.php/settings/admin/keepiq' + hash,
+			)
 
 			expect(sectionFromAddress(win, areas)).toBe('')
 			expect(win.history.replaceState).not.toHaveBeenCalled()

@@ -145,9 +145,10 @@ export function adminTabs(areas, translate) {
 	if (areas.length < 2) {
 		return []
 	}
-	return ADMIN_AREAS.filter((area) => areas.includes(area.key)).map(
-		(area) => ({ id: area.key, label: translate(area.label) }),
-	)
+	return ADMIN_AREAS.filter((area) => areas.includes(area.key)).map((area) => ({
+		id: area.key,
+		label: translate(area.label),
+	}))
 }
 
 /**
