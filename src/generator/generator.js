@@ -553,12 +553,14 @@ function assertPolicyReachable(policy, pattern) {
 
 /**
  * Generate from a regex: a length within its quantifier, characters from its
- * first class, checked against the pattern itself.
+ * first class with one of every class the policy requires, checked against
+ * the pattern itself.
  *
  * @param {string} regex The pattern.
  * @param {object|null} policy A normalised policy.
  * @param {(min: number, max: number) => number} rand The random-integer source.
  * @return {string}
+ * @spec openspec/specs/org-password-policies/spec.md#requirement-generator-locked-to-policy
  */
 function generateFromRegex(regex, policy, rand) {
 	const pattern = regexPattern(regex)
@@ -568,6 +570,10 @@ function generateFromRegex(regex, policy, rand) {
 			pattern.minLength,
 			Math.min(policy.minLength, pattern.maxLength),
 		)
+		pattern.minimums = requiredClasses(policy).map(([, classSet]) => [
+			classSet,
+			1,
+		])
 	}
 	assertCharsetViable(pattern.charset)
 	return matchingCandidate(pattern, rand)
@@ -578,7 +584,8 @@ function generateFromRegex(regex, policy, rand) {
  * class's characters; a range shorter than the minimum length is refused.
  *
  * @param {string} regex The pattern.
- * @return {{compiled: RegExp, minLength: number, maxLength: number, charset: string}}
+ * @return {{compiled: RegExp, minLength: number, maxLength: number, charset: string, minimums: Array<[string, number]>}}
+ * @spec openspec/specs/key-generator/spec.md#requirement-regex-override
  */
 function regexPattern(regex) {
 	const compiled = compilePattern(regex)
@@ -588,6 +595,7 @@ function regexPattern(regex) {
 		minLength,
 		maxLength,
 		charset: extractCharset(regex),
+		minimums: [],
 	}
 	if (pattern.minLength < MIN_LENGTH) {
 		throw new GeneratorError(
@@ -598,20 +606,32 @@ function regexPattern(regex) {
 }
 
 /**
- * A candidate within the pattern's length range that the pattern itself
- * accepts, after at most MAX_REGEX_ATTEMPTS tries.
+ * A candidate within the pattern's length range that holds the pattern's
+ * minimums and that the pattern itself accepts, after at most
+ * MAX_REGEX_ATTEMPTS tries. A candidate that needed a character forced in
+ * is shuffled, as the server does.
  *
  * @param {object} pattern The pattern.
  * @param {(min: number, max: number) => number} rand The random-integer source.
  * @return {string}
+ * @spec openspec/specs/org-password-policies/spec.md#requirement-generator-locked-to-policy
  */
 function matchingCandidate(pattern, rand) {
 	for (let attempt = 0; attempt < MAX_REGEX_ATTEMPTS; attempt++) {
-		const candidate = buildString(
+		const drawn = buildString(
 			pattern.charset,
 			rand(pattern.minLength, pattern.maxLength),
 			rand,
 		)
+		let candidate = ensureMinimums(
+			drawn,
+			pattern.charset,
+			pattern.minimums,
+			rand,
+		)
+		if (candidate !== drawn) {
+			candidate = shuffle([...candidate], rand).join('')
+		}
 		pattern.compiled.lastIndex = 0
 		if (pattern.compiled.test(candidate)) {
 			return candidate
