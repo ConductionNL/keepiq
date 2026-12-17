@@ -275,6 +275,7 @@ class FederatedCopyRestoreTest extends TestCase {
 	private function bobsTrash(Secret $secret): SecretTrashService {
 		$secrets = $this->createMock(SecretService::class);
 		$secrets->method('findOwned')->willReturn($secret);
+		$secrets->method('inTransaction')->willReturnCallback(static fn (\Closure $write) => $write());
 
 		return new SecretTrashService(
 			mapper: $this->createMock(SecretMapper::class),
