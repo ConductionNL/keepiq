@@ -29,6 +29,8 @@ const BASE = '/apps/keepiq/api/v1/passwork-sync'
  * @param {string} teamFolderId The vault's team folder id.
  * @param {string} path The folder path below it, `''` for the team folder itself.
  * @return {Promise<string>} The folder id.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
  */
 export async function resolveFolderPath(folderStore, teamFolderId, path) {
 	let parentId = teamFolderId
@@ -54,6 +56,8 @@ export async function resolveFolderPath(folderStore, teamFolderId, path) {
  * @param {string} secretId The owning secret.
  * @param {{name: string, bytes: Uint8Array}} file The decrypted attachment.
  * @return {Promise<string>} The Keepiq attachment id.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-fields-totp-and-attachments-map-without-loss-req-pws-006
  */
 export async function uploadAndIdentify(attachmentStore, secretId, file) {
 	await attachmentStore.fetchAttachments(secretId)
@@ -85,6 +89,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * Load the caller's vault maps.
 		 *
 		 * @return {Promise<Array<object>>} The vault maps.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 */
 		async fetchVaultMaps() {
 			const response = await axios.get(generateUrl(`${BASE}/vaults`))
@@ -97,6 +103,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 *
 		 * @param {string} vaultMapId The vault map id.
 		 * @return {Promise<Array<object>>} The item rows.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 */
 		async fetchItemMaps(vaultMapId) {
 			const response = await axios.get(
@@ -113,6 +121,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * @param {string} passworkItemId The Passwork item id.
 		 * @param {object} row `vaultMapId`, `secretId`, `fingerprint`, `attachments`.
 		 * @return {Promise<object>} The saved row.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 */
 		async saveItemMap(passworkItemId, row) {
 			const response = await axios.put(
@@ -126,6 +136,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * The writer the runner uses, bound to Keepiq's stores and this store.
 		 *
 		 * @return {object} The writer.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 */
 		writer() {
 			const secrets = useSecretStore()
