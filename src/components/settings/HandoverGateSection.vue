@@ -322,6 +322,8 @@ export default {
 
 	/**
 	 * Load the gate.
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	async created() {
 		await this.run(() => gateApi.get())

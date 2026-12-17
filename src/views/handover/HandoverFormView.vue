@@ -864,6 +864,8 @@ export default {
 
 	/**
 	 * Load the context and the clients, then apply a prefill from the address.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
 	 */
 	async created() {
 		const query = this.$route?.query ?? {}
@@ -895,6 +897,8 @@ export default {
 
 	/**
 	 * Drop the decrypted values when the page closes.
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-the-content-key-is-handled-so-no-copy-outlives-the-item-req-hhd-004
 	 */
 	beforeUnmount() {
 		clearTimeout(this.searchTimer)
