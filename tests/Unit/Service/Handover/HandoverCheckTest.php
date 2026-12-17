@@ -100,8 +100,8 @@ class HandoverCheckTest extends TestCase {
 	/**
 	 * Assert that a closure is refused by the named check.
 	 *
-	 * @param callable $call  The call that must throw
-	 * @param string   $check The expected check name
+	 * @param callable $call The call that must throw
+	 * @param string $check The expected check name
 	 *
 	 * @return void
 	 */

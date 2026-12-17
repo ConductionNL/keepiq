@@ -91,14 +91,14 @@ class HandoverServiceTest extends TestCase {
 	 * @return HandoverService
 	 */
 	private function service(): HandoverService {
-		$this->check    = $this->createMock(HandoverCheck::class);
-		$this->writer   = $this->createMock(HandoverWriter::class);
-		$this->scope    = $this->createMock(PortalItemScope::class);
-		$this->audit    = $this->createMock(HandoverAudit::class);
-		$this->notices  = $this->createMock(HandoverNotices::class);
+		$this->check = $this->createMock(HandoverCheck::class);
+		$this->writer = $this->createMock(HandoverWriter::class);
+		$this->scope = $this->createMock(PortalItemScope::class);
+		$this->audit = $this->createMock(HandoverAudit::class);
+		$this->notices = $this->createMock(HandoverNotices::class);
 		$this->approval = $this->createMock(RotationApprovalService::class);
-		$this->expiry   = $this->createMock(HandoverExpiry::class);
-		$this->limiter  = $this->createMock(ILimiter::class);
+		$this->expiry = $this->createMock(HandoverExpiry::class);
+		$this->limiter = $this->createMock(ILimiter::class);
 		return new HandoverService($this->check, $this->writer, $this->scope, $this->audit, $this->notices, $this->approval, $this->expiry, $this->limiter);
 	}//end service()
 
@@ -171,7 +171,7 @@ class HandoverServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateWritesAuditsAndNotifies(): void {
-		$service  = $this->service();
+		$service = $this->service();
 		$handover = new Handover();
 		$handover->setId('h-1');
 		$this->check->method('check')->willReturn(['client' => []]);
@@ -210,7 +210,7 @@ class HandoverServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateNotesAResend(): void {
-		$service  = $this->service();
+		$service = $this->service();
 		$handover = new Handover();
 		$handover->setId('h-2');
 		$this->check->method('check')->willReturn([]);
@@ -228,7 +228,7 @@ class HandoverServiceTest extends TestCase {
 	 */
 	public function testRevokeWipesAnUnseenItem(): void {
 		$service = $this->service();
-		$item    = $this->item();
+		$item = $this->item();
 		$this->scope->method('load')->willReturn([$item, new Handover()]);
 		$this->scope->expects($this->once())->method('updateWhereStatus')
 			->with('i-1', [HandoverStatus::SENT], $this->callback(fn (array $set): bool => $set['status'] === HandoverStatus::REVOKED && $set['revoke_reason'] === 'lost' && $set['revoked_by'] === 'alice'))
@@ -262,7 +262,7 @@ class HandoverServiceTest extends TestCase {
 	 */
 	public function testRemindSendsOnceADay(): void {
 		$service = $this->service();
-		$item    = $this->item();
+		$item = $this->item();
 		$this->scope->method('load')->willReturn([$item, new Handover()]);
 		$this->scope->expects($this->once())->method('save');
 		$this->notices->expects($this->once())->method('portal')->with(PortalHandoverNoticeEvent::KIND_REMINDER);
@@ -298,7 +298,7 @@ class HandoverServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateRecordsARotationFollowUp(): void {
-		$service  = $this->service();
+		$service = $this->service();
 		$handover = new Handover();
 		$handover->setId('h-3');
 		$request = new \OCA\Keepiq\Db\RotationRequest();
@@ -316,7 +316,7 @@ class HandoverServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreateIgnoresAResendOfAnUnknownItem(): void {
-		$service  = $this->service();
+		$service = $this->service();
 		$handover = new Handover();
 		$handover->setId('h-4');
 		$this->check->method('check')->willReturn([]);

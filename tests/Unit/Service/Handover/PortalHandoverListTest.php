@@ -70,18 +70,18 @@ class PortalHandoverListTest extends TestCase {
 	 */
 	private function list(): PortalHandoverList {
 		$this->handovers = $this->createMock(HandoverMapper::class);
-		$this->items     = $this->createMock(HandoverItemMapper::class);
-		$this->requests  = $this->createMock(RotationRequestMapper::class);
-		$this->scope     = $this->createMock(PortalItemScope::class);
-		$this->log       = $this->createMock(HandoverLog::class);
+		$this->items = $this->createMock(HandoverItemMapper::class);
+		$this->requests = $this->createMock(RotationRequestMapper::class);
+		$this->scope = $this->createMock(PortalItemScope::class);
+		$this->log = $this->createMock(HandoverLog::class);
 		return new PortalHandoverList($this->handovers, $this->items, $this->requests, $this->scope, $this->createMock(HandoverExpiry::class), $this->log);
 	}//end list()
 
 	/**
 	 * Build a handover.
 	 *
-	 * @param string  $id       The handover id
-	 * @param string  $env      The environment ref
+	 * @param string $id The handover id
+	 * @param string $env The environment ref
 	 * @param boolean $rotation Whether rotation is allowed
 	 *
 	 * @return Handover
@@ -99,7 +99,7 @@ class PortalHandoverListTest extends TestCase {
 	/**
 	 * Build an item.
 	 *
-	 * @param string $id     The item id
+	 * @param string $id The item id
 	 * @param string $parent The handover id
 	 * @param string $status The status
 	 *
@@ -176,9 +176,9 @@ class PortalHandoverListTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogUsesTheScopedItem(): void {
-		$list    = $this->list();
+		$list = $this->list();
 		$subject = new PortalSubject('portal:a', 'org-1', 'high', 'Anna');
-		$item    = $this->item('i-1', 'h-1', HandoverStatus::SENT);
+		$item = $this->item('i-1', 'h-1', HandoverStatus::SENT);
 		$handover = $this->handover('h-1', 'env-1');
 		$this->scope->expects($this->once())->method('find')->with($subject, 'i-1')->willReturn([$item, $handover]);
 		$this->log->expects($this->once())->method('lines')->with($item, $handover)->willReturn([['text' => 'x']]);

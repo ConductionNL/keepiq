@@ -97,10 +97,10 @@ class HandoverJobsRunTest extends TestCase {
 	/**
 	 * Build the reconcile job over a reconciler answer.
 	 *
-	 * @param array<string, mixed>|RuntimeException $answer   The reconciler answer or failure
-	 * @param HandoverNotices                        $notices  The notices mock
-	 * @param LoggerInterface                        $logger   The logger mock
-	 * @param array<int, IUser>                      $admins   The admin users
+	 * @param array<string, mixed>|RuntimeException $answer The reconciler answer or failure
+	 * @param HandoverNotices $notices The notices mock
+	 * @param LoggerInterface $logger The logger mock
+	 * @param array<int, IUser> $admins The admin users
 	 *
 	 * @return HandoverAuditReconcileJob
 	 */

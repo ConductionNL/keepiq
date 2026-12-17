@@ -54,7 +54,7 @@ class HandoverNoticesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPortalDefaultsToEveryRecipientAndReportsAcknowledged(): void {
-		$seen       = null;
+		$seen = null;
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (PortalHandoverNoticeEvent $event) use (&$seen): void {

@@ -85,12 +85,12 @@ class RotationApprovalServiceTest extends TestCase {
 	 */
 	private function service(): RotationApprovalService {
 		$this->requests = $this->createMock(RotationRequestMapper::class);
-		$this->scope    = $this->createMock(PortalItemScope::class);
-		$this->secrets  = $this->createMock(SecretMapper::class);
+		$this->scope = $this->createMock(PortalItemScope::class);
+		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->versions = $this->createMock(SecretVersionMapper::class);
-		$this->audit    = $this->createMock(HandoverAudit::class);
-		$this->alerts   = $this->createMock(RotationAlerts::class);
-		$this->log      = $this->createMock(HandoverLog::class);
+		$this->audit = $this->createMock(HandoverAudit::class);
+		$this->alerts = $this->createMock(RotationAlerts::class);
+		$this->log = $this->createMock(HandoverLog::class);
 		return new RotationApprovalService($this->requests, $this->scope, $this->secrets, $this->versions, $this->audit, $this->alerts, $this->log);
 	}//end service()
 
@@ -153,8 +153,8 @@ class RotationApprovalServiceTest extends TestCase {
 	/**
 	 * Assert that a call is refused by the named check.
 	 *
-	 * @param callable $call  The call that must throw
-	 * @param string   $check The expected check
+	 * @param callable $call The call that must throw
+	 * @param string $check The expected check
 	 *
 	 * @return void
 	 */

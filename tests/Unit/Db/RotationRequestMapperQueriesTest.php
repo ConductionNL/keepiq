@@ -135,7 +135,7 @@ class RotationRequestMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeleteAndFindNamingSubject(): void {
-		$mapper         = $this->mapper();
+		$mapper = $this->mapper();
 		$this->affected = [2];
 		$this->queueRows([$this->row('r-1')]);
 

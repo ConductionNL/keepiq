@@ -40,10 +40,10 @@ class HandoverLogTest extends TestCase {
 	/**
 	 * Build an audit entry.
 	 *
-	 * @param string               $type  The event type
-	 * @param string               $actor The actor type
-	 * @param string               $at    The time
-	 * @param array<string, mixed> $meta  The metadata
+	 * @param string $type The event type
+	 * @param string $actor The actor type
+	 * @param string $at The time
+	 * @param array<string, mixed> $meta The metadata
 	 *
 	 * @return AuditEntry
 	 */

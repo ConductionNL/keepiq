@@ -93,7 +93,7 @@ class HandoverMapperQueriesTest extends TestCase {
 	 */
 	public function testListLookupsFilterAndOrder(): void {
 		$mapper = $this->mapper();
-		$when   = new DateTime('2026-12-01 10:00:00');
+		$when = new DateTime('2026-12-01 10:00:00');
 		$this->queueRows([$this->row('h-1')]);
 		$this->queueRows([$this->row('h-2')]);
 		$this->queueRows([$this->row('h-3')]);

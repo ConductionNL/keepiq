@@ -63,10 +63,10 @@ class HandoverExpiryTest extends TestCase {
 	 * @return HandoverExpiry
 	 */
 	private function service(): HandoverExpiry {
-		$this->items     = $this->createMock(HandoverItemMapper::class);
+		$this->items = $this->createMock(HandoverItemMapper::class);
 		$this->handovers = $this->createMock(HandoverMapper::class);
-		$this->audit     = $this->createMock(HandoverAudit::class);
-		$this->notices   = $this->createMock(HandoverNotices::class);
+		$this->audit = $this->createMock(HandoverAudit::class);
+		$this->notices = $this->createMock(HandoverNotices::class);
 		return new HandoverExpiry($this->items, $this->handovers, $this->audit, $this->notices);
 	}//end service()
 
@@ -103,7 +103,7 @@ class HandoverExpiryTest extends TestCase {
 	 */
 	public function testExpireWipesPayloadAndAudits(): void {
 		$service = $this->service();
-		$now     = new DateTime('2026-12-17 10:00:00');
+		$now = new DateTime('2026-12-17 10:00:00');
 		$this->items->expects($this->once())->method('updateWhereStatus')
 			->with('i-1', [HandoverStatus::SENT], $this->callback(
 				fn (array $set): bool => $set['status'] === HandoverStatus::EXPIRED && $set['ciphertext'] === null && $set['expire_reason'] === HandoverExpiry::REASON_UNSEEN
@@ -152,7 +152,7 @@ class HandoverExpiryTest extends TestCase {
 	 */
 	public function testExpireDueCountsOnlyExpiredItems(): void {
 		$service = $this->service();
-		$orphan  = $this->item();
+		$orphan = $this->item();
 		$orphan->setHandoverId('gone');
 		$this->items->method('findExpiringBetween')->willReturn([$orphan, $this->item()]);
 		$this->items->method('updateWhereStatus')->willReturn(1);

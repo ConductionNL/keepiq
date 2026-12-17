@@ -65,8 +65,8 @@ class PortalHandoverControllerAnswerTest extends TestCase {
 	private function controller(): PortalHandoverController {
 		$this->gate = $this->createMock(PortalRequestGate::class);
 		$this->gate->method('admit')->willReturn(new PortalSubject('portal:a', 'org-1', 'high', 'Anna'));
-		$this->list     = $this->createMock(PortalHandoverList::class);
-		$this->service  = $this->createMock(PortalHandoverService::class);
+		$this->list = $this->createMock(PortalHandoverList::class);
+		$this->service = $this->createMock(PortalHandoverService::class);
 		$this->rotation = $this->createMock(RotationRequestService::class);
 		return new PortalHandoverController(
 			$this->createMock(IRequest::class),
@@ -124,7 +124,7 @@ class PortalHandoverControllerAnswerTest extends TestCase {
 	 */
 	public function testRotationAnswersWithTheReference(): void {
 		$controller = $this->controller();
-		$request    = new RotationRequest();
+		$request = new RotationRequest();
 		$request->setId('r-1');
 		$request->setReference('RV-1');
 		$request->setState('open');
@@ -160,7 +160,7 @@ class PortalHandoverControllerAnswerTest extends TestCase {
 	 */
 	public function testARefusedRevealIsRecordedAndAnswersNotFound(): void {
 		$controller = $this->controller();
-		$context    = ['subjectRef' => 'portal:a', 'clientOrganisationId' => 'org-1'];
+		$context = ['subjectRef' => 'portal:a', 'clientOrganisationId' => 'org-1'];
 		$this->service->method('reveal')->willThrowException(new HandoverException(message: 'secret detail', status: 404, check: 'expired', context: $context));
 		$this->service->expects($this->once())->method('recordRefusedReveal')->with('i-1', $context, 'expired');
 

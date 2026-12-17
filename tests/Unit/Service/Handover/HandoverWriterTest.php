@@ -63,8 +63,8 @@ class HandoverWriterTest extends TestCase {
 		$versions = $this->createMock(SecretVersionMapper::class);
 		$versions->method('nextVersionNumber')->willReturn(4);
 		$this->handovers = $this->createMock(HandoverMapper::class);
-		$this->items     = $this->createMock(HandoverItemMapper::class);
-		$this->db        = $this->createMock(IDBConnection::class);
+		$this->items = $this->createMock(HandoverItemMapper::class);
+		$this->db = $this->createMock(IDBConnection::class);
 		return new HandoverWriter($sealer, $this->handovers, $this->items, $versions, $this->db);
 	}//end writer()
 

@@ -74,7 +74,7 @@ class EnvironmentLoginRequestControllerTest extends TestCase {
 	 */
 	public function testACreatedRequestIsAnswered(): void {
 		$controller = $this->controller();
-		$created    = new SecretRequest();
+		$created = new SecretRequest();
 		$created->setId('q-1');
 		$this->requests->method('create')->with('alice', 'org-1', 'env-1')->willReturn($created);
 

@@ -74,7 +74,7 @@ class HandoverControllerTest extends TestCase {
 	/**
 	 * Build the controller for a signed-in user, staff or not.
 	 *
-	 * @param boolean              $staff  Whether the user is handover staff
+	 * @param boolean $staff Whether the user is handover staff
 	 * @param array<string, mixed> $params The request body
 	 *
 	 * @return HandoverController
@@ -87,10 +87,10 @@ class HandoverControllerTest extends TestCase {
 		$this->permission = $this->createMock(HandoverPermission::class);
 		$this->permission->method('isHandoverStaff')->willReturn($staff);
 		$this->directory = $this->createMock(ClientDirectory::class);
-		$this->service   = $this->createMock(HandoverService::class);
-		$this->list      = $this->createMock(HandoverListService::class);
-		$this->settings  = $this->createMock(HandoverSettings::class);
-		$request         = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(HandoverService::class);
+		$this->list = $this->createMock(HandoverListService::class);
+		$this->settings = $this->createMock(HandoverSettings::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		return new HandoverController($request, $this->session, $this->settings, $this->permission, $this->directory, $this->service, $this->list);
 	}//end controller()
@@ -164,7 +164,7 @@ class HandoverControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->list->expects($this->once())->method('page')->with(['tab' => 'done', 'search' => 's', 'client' => 'c', 'type' => 't', 'page' => 2, 'limit' => 4])->willReturn(['total' => 0]);
 		$this->list->method('detail')->willReturn(['item' => []]);
-		
+
 		$this->assertSame(['total' => 0], $controller->index('done', 's', 'c', 't', 2, 4)->getData());
 		$this->assertSame(['item' => []], $controller->show('i-1')->getData());
 	}//end testIndexShowAndExportDelegate()
@@ -234,7 +234,7 @@ class HandoverControllerTest extends TestCase {
 			'note' => '',
 		];
 		$controller = $this->controller(true, $body);
-		$handover   = new Handover();
+		$handover = new Handover();
 		$handover->setId('h-1');
 		$item = new HandoverItem();
 		$item->setId('i-1');

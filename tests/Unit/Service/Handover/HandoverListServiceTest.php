@@ -71,19 +71,19 @@ class HandoverListServiceTest extends TestCase {
 	 */
 	private function service(): HandoverListService {
 		$this->handovers = $this->createMock(HandoverMapper::class);
-		$this->items     = $this->createMock(HandoverItemMapper::class);
-		$this->requests  = $this->createMock(RotationRequestMapper::class);
-		$this->expiry    = $this->createMock(HandoverExpiry::class);
-		$this->log       = $this->createMock(HandoverLog::class);
+		$this->items = $this->createMock(HandoverItemMapper::class);
+		$this->requests = $this->createMock(RotationRequestMapper::class);
+		$this->expiry = $this->createMock(HandoverExpiry::class);
+		$this->log = $this->createMock(HandoverLog::class);
 		return new HandoverListService($this->handovers, $this->items, $this->requests, $this->expiry, $this->log);
 	}//end service()
 
 	/**
 	 * Build a handover of a client.
 	 *
-	 * @param string $id     The handover id
+	 * @param string $id The handover id
 	 * @param string $client The client id
-	 * @param string $name   The client name
+	 * @param string $name The client name
 	 *
 	 * @return Handover
 	 */
@@ -103,9 +103,9 @@ class HandoverListServiceTest extends TestCase {
 	/**
 	 * Build an item of a handover.
 	 *
-	 * @param string $id     The item id
+	 * @param string $id The item id
 	 * @param string $parent The handover id
-	 * @param string $label  The item label
+	 * @param string $label The item label
 	 * @param string $status The item status
 	 *
 	 * @return HandoverItem

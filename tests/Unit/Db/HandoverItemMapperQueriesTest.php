@@ -107,7 +107,7 @@ class HandoverItemMapperQueriesTest extends TestCase {
 	 */
 	public function testFindExpiringBetween(): void {
 		$mapper = $this->mapper();
-		$until  = new DateTime('2026-12-10 10:00:00');
+		$until = new DateTime('2026-12-10 10:00:00');
 		$this->queueRows([$this->row('i-1')]);
 		$this->queueRows([$this->row('i-2')]);
 
@@ -139,9 +139,9 @@ class HandoverItemMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateWhereStatusTypesEachValue(): void {
-		$mapper         = $this->mapper();
+		$mapper = $this->mapper();
 		$this->affected = [1];
-		$moment         = new DateTime('2026-12-01 10:00:00');
+		$moment = new DateTime('2026-12-01 10:00:00');
 
 		$changed = $mapper->updateWhereStatus('i-1', ['sent'], ['status' => 'shown', 'ciphertext' => null, 'throttled_attempts' => 2, 'revealed_at' => $moment]);
 
@@ -161,7 +161,7 @@ class HandoverItemMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeleteByHandover(): void {
-		$mapper         = $this->mapper();
+		$mapper = $this->mapper();
 		$this->affected = [3];
 
 		$this->assertSame(3, $mapper->deleteByHandover('h-1'));

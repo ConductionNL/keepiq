@@ -91,14 +91,14 @@ class RotationRequestServiceTest extends TestCase {
 	 * @return RotationRequestService
 	 */
 	private function service(): RotationRequestService {
-		$this->requests   = $this->createMock(RotationRequestMapper::class);
-		$this->items      = $this->createMock(HandoverItemMapper::class);
-		$this->scope      = $this->createMock(PortalItemScope::class);
-		$this->directory  = $this->createMock(ClientDirectory::class);
+		$this->requests = $this->createMock(RotationRequestMapper::class);
+		$this->items = $this->createMock(HandoverItemMapper::class);
+		$this->scope = $this->createMock(PortalItemScope::class);
+		$this->directory = $this->createMock(ClientDirectory::class);
 		$this->dispatcher = $this->createMock(IEventDispatcher::class);
-		$this->rotation   = $this->createMock(RotationPolicyServiceInterface::class);
-		$this->audit      = $this->createMock(HandoverAudit::class);
-		$this->alerts     = $this->createMock(RotationAlerts::class);
+		$this->rotation = $this->createMock(RotationPolicyServiceInterface::class);
+		$this->audit = $this->createMock(HandoverAudit::class);
+		$this->alerts = $this->createMock(RotationAlerts::class);
 		return new RotationRequestService($this->requests, $this->items, $this->scope, $this->directory, $this->dispatcher, $this->rotation, $this->audit, $this->alerts);
 	}//end service()
 
@@ -114,7 +114,7 @@ class RotationRequestServiceTest extends TestCase {
 	/**
 	 * Make the scope return an item in a status on a handover that allows rotation.
 	 *
-	 * @param string  $status   The item status
+	 * @param string $status The item status
 	 * @param boolean $rotation Whether rotation is allowed
 	 *
 	 * @return HandoverItem

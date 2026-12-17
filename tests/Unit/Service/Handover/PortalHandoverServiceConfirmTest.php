@@ -73,10 +73,10 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 	 * @return PortalHandoverService
 	 */
 	private function service(): PortalHandoverService {
-		$this->scope    = $this->createMock(PortalItemScope::class);
-		$this->items    = $this->createMock(HandoverItemMapper::class);
-		$this->audit    = $this->createMock(HandoverAudit::class);
-		$this->notices  = $this->createMock(HandoverNotices::class);
+		$this->scope = $this->createMock(PortalItemScope::class);
+		$this->items = $this->createMock(HandoverItemMapper::class);
+		$this->audit = $this->createMock(HandoverAudit::class);
+		$this->notices = $this->createMock(HandoverNotices::class);
 		$this->rotation = $this->createMock(RotationRequestService::class);
 		return new PortalHandoverService(
 			scope: $this->scope,
@@ -101,7 +101,7 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 	/**
 	 * A shown item revealed by the subject, on a handover that wants confirmation.
 	 *
-	 * @param string  $status   The item status
+	 * @param string $status The item status
 	 * @param boolean $required Whether confirmation is required
 	 *
 	 * @return array{0: HandoverItem, 1: Handover}
@@ -157,7 +157,7 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 		);
 		$this->items->method('updateWhereStatus')->willReturn(0);
 		$expected = ['statement', 'confirm', 'confirm', 'race'];
-		$answers  = [false, true, true, true];
+		$answers = [false, true, true, true];
 		foreach ($expected as $index => $check) {
 			try {
 				$service->confirm($this->subject(), 'i-1', $answers[$index]);
