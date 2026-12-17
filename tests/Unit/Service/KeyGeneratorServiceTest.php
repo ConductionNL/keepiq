@@ -653,7 +653,7 @@ class KeyGeneratorServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/key-generator/spec.md#requirement-default-generation
+	 * @spec openspec/specs/key-generator/spec.md#requirement-api-values-hold-every-chosen-kind
 	 */
 	public function testEveryChosenKindAppearsWithoutAPolicy(): void {
 		for ($i = 0; $i < 200; $i++) {
