@@ -103,7 +103,13 @@ class SecretTrashServiceTest extends TestCase {
 		$this->secretService->method('inTransaction')->willReturnCallback(
 			function (\Closure $write): void {
 				$this->calls[] = 'begin';
-				$write();
+				try {
+					$write();
+				} catch (\Throwable $e) {
+					$this->calls[] = 'rollback';
+					throw $e;
+				}
+
 				$this->calls[] = 'commit';
 			}
 		);
@@ -178,7 +184,7 @@ class SecretTrashServiceTest extends TestCase {
 	/**
 	 * A trash refused because a share of the secret waits for the share
 	 * quarantine scan changes nothing: no link share, request, group share or
-	 * delegation goes, and the secret stays out of the trash.
+	 * delegation goes, and the trash write is rolled back with the transaction.
 	 *
 	 * @return void
 	 */
@@ -189,20 +195,27 @@ class SecretTrashServiceTest extends TestCase {
 		$this->requests->expects($this->never())->method('deleteAllForSecret');
 		$this->groupShares->expects($this->never())->method('deleteBySecret');
 		$this->delegations->expects($this->never())->method('deleteBySecret');
-		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->method('update')->willReturnCallback(
+			function () use ($secret): Secret {
+				$this->calls[] = 'update';
+				return $secret;
+			}
+		);
 
 		try {
 			$this->service->trash('s-1', 'alice');
 			$this->fail('the trash went through');
 		} catch (ShareScanPendingException) {
-			$this->assertNull($secret->getTrashedAt());
+			$this->assertSame(['begin', 'update', 'rollback'], $this->calls, 'the trash write is rolled back, never committed');
+			$this->assertSame([], $this->recorded);
 		}
 	}//end testATrashTheShareScanRefusesChangesNothing()
 
 	/**
 	 * The share quarantine scan judges the secret's shares before the trash's
 	 * transaction opens, so a quarantine it makes stays when the trash is
-	 * refused; the revoke and the trash write commit together.
+	 * refused; the trash write and the revoke commit together, the source row
+	 * first, as a share-save locks it, so the two cannot deadlock.
 	 *
 	 * @return void
 	 */
@@ -224,7 +237,7 @@ class SecretTrashServiceTest extends TestCase {
 
 		$this->service->trash('s-1', 'alice');
 
-		$this->assertSame(['judge', 'begin', 'revoke', 'update', 'commit'], $this->calls);
+		$this->assertSame(['judge', 'begin', 'update', 'revoke', 'commit'], $this->calls);
 	}//end testSharesAreJudgedBeforeTheTrashTransaction()
 
 	/**

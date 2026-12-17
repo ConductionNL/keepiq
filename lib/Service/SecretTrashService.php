@@ -116,10 +116,11 @@ class SecretTrashService implements SecretTrashServiceInterface {
 					$this->lockVersion(secret: $secret, userId: $userId);
 				}
 
-				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
 				$secret->setTrashedAt(new DateTime());
 				$secret->setArchivedAt(null);
+				// The source row first, as a share-save locks it, so the two wait for each other instead of deadlocking.
 				$this->mapper->update($secret);
+				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
 			}
 		);
 
