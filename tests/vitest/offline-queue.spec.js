@@ -17,6 +17,7 @@ import {
 	PLAIN_FIELDS,
 	recountMergedPending,
 	replayOrder,
+	keptMineBody,
 	sealEntry,
 	sendableBody,
 	withMergedPendingIds,
@@ -266,6 +267,37 @@ describe('request fills an offline edit merged (keepiq#1268)', () => {
 		const plain = coalesce(upd(writeBack, '1'), upd({ name: 'N' }, '2')).body
 		expect(plain.mergedPendingIds).toEqual(writeBack.mergedPendingIds)
 		expect(plain.mergedPending).toBe(2)
+	})
+
+	it('names nothing without the pending list, and keeps the count', async () => {
+		const body = { additionalFields: 'c', mergedPending: 2 }
+
+		expect(await withMergedPendingIds(body, undefined)).toEqual(body)
+	})
+
+	it('drops the count when the 409 shows no fill, or no list', async () => {
+		const body = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+
+		for (const pending of [[], undefined]) {
+			const recounted = await recountMergedPending(body, pending)
+			expect('mergedPending' in recounted).toBe(false)
+			expect(recounted.mergedPendingIds).toEqual(body.mergedPendingIds)
+		}
+	})
+
+	it('"keep mine" keeps a named count and drops one that names nothing', async () => {
+		const named = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+		const unnamed = { additionalFields: 'c', mergedPending: 2 }
+
+		expect(keptMineBody(named)).toBe(named)
+		expect(keptMineBody(unnamed)).toEqual({ additionalFields: 'c' })
+		expect(keptMineBody({ name: 'N' })).toEqual({ name: 'N' })
 	})
 
 	it('drops nothing for an entry queued before the blobs were named', async () => {

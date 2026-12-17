@@ -1265,6 +1265,37 @@ describe('request fills merged by an offline edit (keepiq#1268)', () => {
 		expect('mergedPending' in log.saves[1].patch).toBe(false)
 	})
 
+	it('"keep mine" that meets a second stale 409 recounts on that one\'s fills', async () => {
+		await editMergingTwoFills()
+		const refusals = [['fill-2', 'fill-3'], ['fill-3']]
+		const log = shareSaveServer({
+			id: 's1',
+			onSave: () => {
+				const pending = refusals.shift()
+				if (pending) {
+					throw httpError(409, {
+						error: 'stale',
+						current: {
+							id: 's1',
+							updatedAt: LATER,
+							pendingAdditionalFields: pending,
+						},
+					})
+				}
+			},
+		})
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+		// Another save dropped fill-2 meanwhile: nothing it merged is left.
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(3)
+		expect(log.saves[1].patch.mergedPending).toBe(1)
+		expect('mergedPending' in log.saves[2].patch).toBe(false)
+		expect(stored.size).toBe(0)
+	})
+
 	it('names the fills of the read the write-back counted, not of an open that replaced it meanwhile', async () => {
 		await goOffline()
 		secrets.currentSecret = {
