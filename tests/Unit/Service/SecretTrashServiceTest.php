@@ -344,13 +344,18 @@ class SecretTrashServiceTest extends TestCase {
 	 * A trash service over the REAL SecretService, so the offline delete
 	 * precondition runs through findOwned as in production.
 	 *
-	 * @param Secret $stored The secret the store holds
+	 * @param Secret      $stored The secret the store holds
+	 * @param Secret|null $later  The row a read after the first one finds, or null for the same row
 	 *
 	 * @return SecretTrashService
 	 */
-	private function serviceOverRealSecretService(Secret $stored): SecretTrashService {
+	private function serviceOverRealSecretService(Secret $stored, ?Secret $later = null): SecretTrashService {
 		$store = $this->createMock(SecretMapper::class);
-		$store->method('findById')->willReturn($stored);
+		if ($later === null) {
+			$store->method('findById')->willReturn($stored);
+		} else {
+			$store->method('findById')->willReturnOnConsecutiveCalls($stored, $later);
+		}
 		$this->secretDb = $this->createMock(IDBConnection::class);
 		$secretService = new SecretService(
 			mapper: $store,
@@ -489,7 +494,10 @@ class SecretTrashServiceTest extends TestCase {
 	 */
 	public function testATrashASaveOvertookChangesNothing(): void {
 		$secret = $this->storedSecret();
-		$service = $this->serviceOverRealSecretService($secret);
+		// The row as the save that overtook the delete left it.
+		$saved = $this->storedSecret();
+		$saved->setUpdatedAt(new DateTime('2026-10-02T10:05:00+00:00'));
+		$service = $this->serviceOverRealSecretService($secret, $saved);
 		$this->mapper->expects($this->once())->method('advanceVersion')->willReturn(0);
 		$this->secretDb->expects($this->once())->method('rollBack');
 		$this->secretDb->expects($this->never())->method('commit');
@@ -501,10 +509,37 @@ class SecretTrashServiceTest extends TestCase {
 			$service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00');
 			$this->fail('the trash went through');
 		} catch (StaleWriteException $e) {
-			$this->assertSame($secret, $e->getCurrent());
+			$this->assertSame($saved, $e->getCurrent(), 'the row is read again after the lock failed');
+			$this->assertEquals(new DateTime('2026-10-02T10:05:00+00:00'), $e->getCurrent()->getUpdatedAt());
 			$this->assertNull($secret->getTrashedAt());
 		}
 	}//end testATrashASaveOvertookChangesNothing()
+
+	/**
+	 * A trash the share quarantine scan refuses while judging the shares
+	 * never opens the transaction: nothing is locked, written or revoked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function testARefusalWhileJudgingOpensNoTransaction(): void {
+		$secret = $this->secret();
+		$this->shares->method('judgeAllForSecret')->willThrowException(new ShareScanPendingException('waits for the share quarantine scan'));
+		$this->shares->expects($this->never())->method('revokeAllForSecret');
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->mapper->expects($this->never())->method('update');
+
+		try {
+			$this->service->trash('s-1', 'alice');
+			$this->fail('the trash went through');
+		} catch (ShareScanPendingException) {
+			$this->assertSame([], $this->calls, 'no transaction was opened');
+			$this->assertNull($secret->getTrashedAt());
+			$this->assertSame([], $this->recorded);
+		}
+	}//end testARefusalWhileJudgingOpensNoTransaction()
 	/**
 	 * Trashing a secret already in the trash changes nothing and records nothing.
 	 *
