@@ -412,6 +412,11 @@ class SecretTrashServiceTest extends TestCase {
 		$service = $this->serviceOverRealSecretService($secret);
 		$this->linkShares->expects($this->never())->method('deleteBySecretId');
 		$this->mapper->expects($this->never())->method('update');
+		// The base check refuses before anything else runs: no share is
+		// judged, no transaction opens, no version lock is tried.
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->secretDb->expects($this->never())->method('beginTransaction');
+		$this->shares->expects($this->never())->method('judgeAllForSecret');
 
 		$this->expectException(\OCA\Keepiq\Exception\StaleWriteException::class);
 		try {
