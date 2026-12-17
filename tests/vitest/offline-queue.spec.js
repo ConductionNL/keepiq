@@ -10,16 +10,19 @@ import {
 	rsaEncrypt,
 } from '../../src/crypto/rsa.js'
 import {
+	keptMineBody,
+	recountMergedPending,
+	sendableBody,
+	withMergedPendingIds,
+} from '../../src/offline/mergedPending.js'
+import {
 	applyQueue,
 	classifyReplayError,
 	coalesce,
 	openEntry,
 	PLAIN_FIELDS,
-	recountMergedPending,
 	replayOrder,
 	sealEntry,
-	sendableBody,
-	withMergedPendingIds,
 } from '../../src/offline/queue.js'
 import {
 	RSA4096_PRIVATE_KEY_PKCS8_PEM,
@@ -231,6 +234,95 @@ describe('request fills an offline edit merged (keepiq#1268)', () => {
 			'mergedPending'
 				in (await recountMergedPending(body, ['fill-3', 'fill-1'])),
 		).toBe(false)
+	})
+
+	describe('coalescing', () => {
+		const upd = (body, at) => ({
+			entryId: 'e-' + at,
+			op: 'update',
+			secretId: 's1',
+			baseUpdatedAt: 'base-' + at,
+			queuedAt: at,
+			body,
+		})
+
+		it('takes the count and names of the change whose fields are sent', async () => {
+			// The dialog's copy was read at [c]; a write-back of a later read
+			// at [c, a] was queued before the dialog's save.
+			const writeBack = await withMergedPendingIds(
+				{ additionalFields: 'with-c-and-a', mergedPending: 2 },
+				['c', 'a'],
+			)
+			const edit = await withMergedPendingIds(
+				{ additionalFields: 'with-c', mergedPending: 1 },
+				['c'],
+			)
+
+			const { body } = coalesce(upd(writeBack, '1'), upd(edit, '2'))
+
+			expect(body.mergedPending).toBe(1)
+			expect(body.mergedPendingIds).toEqual(edit.mergedPendingIds)
+			// The sent fields do not hold a, so a stale 409 must keep it.
+			expect(
+				(await recountMergedPending(body, ['c', 'a', 'd'])).mergedPending,
+			).toBe(1)
+		})
+
+		it('drops the earlier count with the fields a later change replaces', async () => {
+			const writeBack = await withMergedPendingIds(
+				{ additionalFields: 'with-c', mergedPending: 1 },
+				['c'],
+			)
+
+			const { body } = coalesce(
+				upd(writeBack, '1'),
+				upd({ additionalFields: 'without-c' }, '2'),
+			)
+
+			expect(body).toEqual({ additionalFields: 'without-c' })
+		})
+
+		it('keeps the earlier fields, count and names for a change without fields', async () => {
+			const writeBack = await withMergedPendingIds(
+				{ additionalFields: 'with-c', mergedPending: 1 },
+				['c'],
+			)
+
+			const { body } = coalesce(upd(writeBack, '1'), upd({ name: 'N' }, '2'))
+
+			expect(body).toEqual({ ...writeBack, name: 'N' })
+		})
+	})
+
+	it('names nothing without the pending list, and keeps the count', async () => {
+		const body = { additionalFields: 'c', mergedPending: 2 }
+
+		expect(await withMergedPendingIds(body, undefined)).toEqual(body)
+	})
+
+	it('drops the count when the 409 shows no fill, or no list', async () => {
+		const body = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+
+		for (const pending of [[], undefined]) {
+			const recounted = await recountMergedPending(body, pending)
+			expect('mergedPending' in recounted).toBe(false)
+			expect(recounted.mergedPendingIds).toEqual(body.mergedPendingIds)
+		}
+	})
+
+	it('"keep mine" keeps a named count and drops one that names nothing', async () => {
+		const named = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+		const unnamed = { additionalFields: 'c', mergedPending: 2 }
+
+		expect(keptMineBody(named)).toBe(named)
+		expect(keptMineBody(unnamed)).toEqual({ additionalFields: 'c' })
+		expect(keptMineBody({ name: 'N' })).toEqual({ name: 'N' })
 	})
 
 	it('drops nothing for an entry queued before the blobs were named', async () => {

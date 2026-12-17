@@ -1185,10 +1185,11 @@ describe('request fills merged by an offline edit (keepiq#1268)', () => {
 			pendingAdditionalFields: ['fill-1', 'fill-2'],
 			mergedPending: 2,
 		}
-		await secrets.updateSecret('s1', {
-			additionalFields: { pin: '1' },
-			mergedPending: 2,
-		})
+		await secrets.updateSecret(
+			's1',
+			{ additionalFields: { pin: '1' }, mergedPending: 2 },
+			{ mergedFrom: secrets.currentSecret.pendingAdditionalFields },
+		)
 		goOnline()
 	}
 
@@ -1262,6 +1263,95 @@ describe('request fills merged by an offline edit (keepiq#1268)', () => {
 		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
 
 		expect('mergedPending' in log.saves[1].patch).toBe(false)
+	})
+
+	it('"keep mine" that meets a second stale 409 recounts on that one\'s fills', async () => {
+		await editMergingTwoFills()
+		const refusals = [['fill-2', 'fill-3'], ['fill-3']]
+		const log = shareSaveServer({
+			id: 's1',
+			onSave: () => {
+				const pending = refusals.shift()
+				if (pending) {
+					throw httpError(409, {
+						error: 'stale',
+						current: {
+							id: 's1',
+							updatedAt: LATER,
+							pendingAdditionalFields: pending,
+						},
+					})
+				}
+			},
+		})
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+		// Another save dropped fill-2 meanwhile: nothing it merged is left.
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(3)
+		expect(log.saves[1].patch.mergedPending).toBe(1)
+		expect('mergedPending' in log.saves[2].patch).toBe(false)
+		expect(stored.size).toBe(0)
+	})
+
+	it('names the fills of the read the write-back counted, not of an open that replaced it meanwhile', async () => {
+		await goOffline()
+		secrets.currentSecret = {
+			id: 's1',
+			updatedAt: BASE,
+			additionalFields: { pin: '1' },
+			pendingAdditionalFields: ['fill-1', 'fill-2'],
+			mergedPending: 2,
+		}
+		const writeBack = secrets.persistMergedPending('s1')
+		// Opened again while the write-back is encrypted: a fill came in.
+		secrets.currentSecret = {
+			id: 's1',
+			updatedAt: BASE,
+			additionalFields: { pin: '1' },
+			pendingAdditionalFields: ['fill-1', 'fill-2', 'fill-3'],
+			mergedPending: 3,
+		}
+		await writeBack
+		goOnline()
+		// Another device merged the first two; fill-3 is not the write-back's.
+		const log = staleOnce(['fill-3'])
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves[0].patch.mergedPending).toBe(2)
+		expect('mergedPending' in log.saves[1].patch).toBe(false)
+	})
+
+	it('"keep mine" drops the count of a conflict stored before the fills were named', async () => {
+		const { openEntry, sealEntry } = await import('../../src/offline/queue.js')
+		await editMergingTwoFills()
+		// The entry as a version without the names stored it at its 409.
+		const [atRest] = [...stored.values()]
+		const legacy = await openEntry(atRest, session.cryptoKey)
+		delete legacy.body.mergedPendingIds
+		legacy.status = 'conflict'
+		legacy.conflictUpdatedAt = LATER
+		stored.set(
+			atRest.entryId,
+			await sealEntry(legacy, RSA4096_PUBLIC_KEY_SPKI_PEM),
+		)
+		setActivePinia(createPinia())
+		await goOffline()
+		goOnline()
+		await offline.loadQueue()
+		const log = shareSaveServer({ id: 's1' })
+
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(1)
+		expect(log.saves[0].baseUpdatedAt).toBe(LATER)
+		expect('mergedPending' in log.saves[0].patch).toBe(false)
+		expect(stored.size).toBe(0)
 	})
 })
 

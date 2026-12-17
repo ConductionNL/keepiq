@@ -38,6 +38,7 @@ import {
 	openRecoveryEnvelope,
 } from '../crypto/emergencyEnvelope.js'
 import { isRefusal } from '../utils/refusal.js'
+import { coalescedBody } from './mergedPending.js'
 
 /** The fields an entry keeps in plain. Everything else is sealed. */
 export const PLAIN_FIELDS = Object.freeze([
@@ -128,7 +129,7 @@ export async function openEntry(stored, privateKey) {
 export function coalesce(existing, incoming) {
 	if (!existing) return incoming
 	if (existing.op === 'delete') return existing
-	const merged = { ...existing.body, ...incoming.body }
+	const merged = coalescedBody(existing.body, incoming.body)
 	if (existing.op === 'create') {
 		if (incoming.op === 'delete') return null
 		return { ...existing, body: merged, status: 'queued' }
@@ -150,85 +151,6 @@ export function coalesce(existing, incoming) {
 		body: merged,
 		status: 'queued',
 	}
-}
-
-/**
- * A request-filled pending blob by its SHA-256, so the sealed body names it
- * without holding it.
- *
- * @param {string} blob The pending ciphertext.
- * @return {Promise<string>} Hex digest.
- */
-async function pendingId(blob) {
-	const digest = await crypto.subtle.digest(
-		'SHA-256',
-		new TextEncoder().encode(blob),
-	)
-	return [...new Uint8Array(digest)]
-		.map((b) => b.toString(16).padStart(2, '0'))
-		.join('')
-}
-
-/**
- * The body of a queued update with the pending blobs its `mergedPending`
- * count merged named in `mergedPendingIds` (keepiq#1268): the newest of the
- * open secret's list, since a count lowered for a write-back already in
- * flight leaves out the oldest ones, which that write-back drops.
- *
- * @param {object} body The queued body.
- * @param {Array<string>|undefined} pending The pending blobs of the open secret, oldest first.
- * @return {Promise<object>}
- * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
- */
-export async function withMergedPendingIds(body, pending) {
-	if (!(body.mergedPending > 0) || !Array.isArray(pending)) {
-		return body
-	}
-	const merged = pending.slice(-body.mergedPending)
-	return { ...body, mergedPendingIds: await Promise.all(merged.map(pendingId)) }
-}
-
-/**
- * The body to replay after a `stale` 409, with the merge count recounted on
- * the pending list of the row that 409 returned: the server drops the oldest
- * `mergedPending` blobs, so only the leading ones this edit merged may go. A
- * blob another save already dropped is gone from the list, and one filled
- * since is not among the merged, so it stays. Without that list, or without
- * the merged ones named, nothing is dropped: a merged blob that stays is
- * merged again on the next open, where a dropped one would be lost.
- *
- * @param {object} body The queued body.
- * @param {Array<string>|undefined} pending The pending blobs of the 409's row, oldest first.
- * @return {Promise<object>}
- * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
- */
-export async function recountMergedPending(body, pending) {
-	if (body.mergedPending === undefined) {
-		return body
-	}
-	const merged = new Set(body.mergedPendingIds ?? [])
-	let count = 0
-	for (const blob of Array.isArray(pending) ? pending : []) {
-		if (!merged.has(await pendingId(blob))) break
-		count++
-	}
-	const recounted = { ...body, mergedPending: count }
-	if (count === 0) delete recounted.mergedPending
-	return recounted
-}
-
-/**
- * A queued body as the server takes it: without the names of the merged
- * pending blobs, which only the queue keeps.
- *
- * @param {object} body The queued body.
- * @return {object}
- * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
- */
-export function sendableBody(body) {
-	const sendable = { ...body }
-	delete sendable.mergedPendingIds
-	return sendable
 }
 
 /**
