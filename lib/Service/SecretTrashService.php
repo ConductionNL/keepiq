@@ -119,7 +119,8 @@ class SecretTrashService implements SecretTrashServiceInterface {
 		$this->sharingRevoker->judgeAll(secretId: $id);
 		$this->secretService->inTransaction(
 			write: function () use ($secret, $userId, $baseUpdatedAt): void {
-				if ($baseUpdatedAt !== null) {
+				// No base, null or empty as OfflineEditGuard counts it: no version check.
+				if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
 					$this->lockVersion(secret: $secret, userId: $userId);
 				}
 

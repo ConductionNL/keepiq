@@ -461,6 +461,24 @@ class SecretTrashServiceTest extends TestCase {
 	}//end testARetriedOfflineDeleteGetsTheTrashedSecret()
 
 	/**
+	 * An empty base is no base, as OfflineEditGuard counts it: the delete
+	 * takes no version lock and does not move the version.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBaseTakesNoVersionLock(): void {
+		$secret = $this->storedSecret();
+		$service = $this->serviceOverRealSecretService($secret);
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->mapper->expects($this->once())->method('update')->with($secret);
+
+		$service->trash('s-1', 'alice', '');
+
+		$this->assertNotNull($secret->getTrashedAt());
+		$this->assertEquals(new DateTime('2026-10-02T10:00:00+00:00'), $secret->getUpdatedAt());
+	}//end testAnEmptyBaseTakesNoVersionLock()
+
+	/**
 	 * An offline delete whose base matched when the secret was read, but that
 	 * a save overtook before the trash write, changes nothing and answers with
 	 * the row as it is now.
