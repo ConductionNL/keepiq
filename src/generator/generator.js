@@ -570,13 +570,25 @@ function generateFromRegex(regex, policy, rand) {
 			pattern.minLength,
 			Math.min(policy.minLength, pattern.maxLength),
 		)
-		pattern.minimums = requiredClasses(policy).map(([, classSet]) => [
-			classSet,
-			1,
-		])
 	}
+	pattern.minimums = policyMinimums(policy)
 	assertCharsetViable(pattern.charset)
 	return matchingCandidate(pattern, rand)
+}
+
+/**
+ * One of every class the policy requires, as ensureMinimums reads them; none
+ * without a policy.
+ *
+ * @param {object|null} policy A normalised policy.
+ * @return {Array<[string, number]>} Class set and minimum count.
+ * @spec openspec/specs/org-password-policies/spec.md#requirement-generator-locked-to-policy
+ */
+function policyMinimums(policy) {
+	if (policy === null) {
+		return []
+	}
+	return requiredClasses(policy).map(([, classSet]) => [classSet, 1])
 }
 
 /**
@@ -584,7 +596,7 @@ function generateFromRegex(regex, policy, rand) {
  * class's characters; a range shorter than the minimum length is refused.
  *
  * @param {string} regex The pattern.
- * @return {{compiled: RegExp, minLength: number, maxLength: number, charset: string, minimums: Array<[string, number]>}}
+ * @return {{compiled: RegExp, minLength: number, maxLength: number, charset: string}}
  * @spec openspec/specs/key-generator/spec.md#requirement-regex-override
  */
 function regexPattern(regex) {
@@ -595,7 +607,6 @@ function regexPattern(regex) {
 		minLength,
 		maxLength,
 		charset: extractCharset(regex),
-		minimums: [],
 	}
 	if (pattern.minLength < MIN_LENGTH) {
 		throw new GeneratorError(
@@ -603,6 +614,24 @@ function regexPattern(regex) {
 		)
 	}
 	return pattern
+}
+
+/**
+ * One draw within the pattern's length range from its characters, holding
+ * the pattern's minimums (none when it has none). A draw that needed a
+ * character forced in is shuffled.
+ *
+ * @param {object} pattern The pattern.
+ * @param {(min: number, max: number) => number} rand The random-integer source.
+ * @return {string}
+ * @spec openspec/specs/org-password-policies/spec.md#requirement-generator-locked-to-policy
+ */
+function drawCandidate(pattern, rand) {
+	const length = rand(pattern.minLength, pattern.maxLength)
+	const drawn = buildString(pattern.charset, length, rand)
+	const minimums = pattern.minimums ?? []
+	const candidate = ensureMinimums(drawn, pattern.charset, minimums, rand)
+	return candidate === drawn ? drawn : shuffle([...candidate], rand).join('')
 }
 
 /**
@@ -618,20 +647,7 @@ function regexPattern(regex) {
  */
 function matchingCandidate(pattern, rand) {
 	for (let attempt = 0; attempt < MAX_REGEX_ATTEMPTS; attempt++) {
-		const drawn = buildString(
-			pattern.charset,
-			rand(pattern.minLength, pattern.maxLength),
-			rand,
-		)
-		let candidate = ensureMinimums(
-			drawn,
-			pattern.charset,
-			pattern.minimums,
-			rand,
-		)
-		if (candidate !== drawn) {
-			candidate = shuffle([...candidate], rand).join('')
-		}
+		const candidate = drawCandidate(pattern, rand)
 		pattern.compiled.lastIndex = 0
 		if (pattern.compiled.test(candidate)) {
 			return candidate
