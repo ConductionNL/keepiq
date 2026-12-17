@@ -86,7 +86,9 @@ class SecretTrashService implements SecretTrashServiceInterface {
 	 * Link shares, open secret requests, user shares, group shares and
 	 * delegations are revoked; the ciphertext, attachments, versions and
 	 * rotation flags stay, so a restore gives the secret back whole (D2).
-	 * A secret already in the trash is left as it is.
+	 * A secret already in the trash is left as it is and returned, whatever
+	 * base the request names, so a retried offline delete is answered as the
+	 * first one was.
 	 *
 	 * @param string $id The secret ID
 	 * @param string $userId The owner
@@ -94,34 +96,28 @@ class SecretTrashService implements SecretTrashServiceInterface {
 	 *
 	 * @return Secret
 	 *
-	 * @throws StaleWriteException When the secret changed since that version, also after it was read
+	 * @throws StaleWriteException When a secret not in the trash changed since that version, also after it was read
+	 * @throws InvalidArgumentException When the base is not a date
 	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 */
 	public function trash(string $id, string $userId, ?string $baseUpdatedAt=null): Secret {
-		// An offline delete names the version it was made from; a secret
-		// that changed since stays put (offline-edit-queue).
-		$secret = $this->secretService->findOwned($id, $userId, $baseUpdatedAt);
+		$secret = $this->secretService->findOwned($id, $userId);
+		// Before the base check: the trash moves the version, so a retried
+		// offline delete whose first answer was lost would otherwise get a 409.
 		if ($secret->getTrashedAt() !== null) {
 			return $secret;
 		}
 
+		// An offline delete names the version it was made from; a secret
+		// that changed since stays put (offline-edit-queue).
+		(new OfflineEditGuard())->assertUnchangedSince(secret: $secret, baseUpdatedAt: $baseUpdatedAt);
+
 		// Outside the transaction, so a quarantine the scan makes stays when the trash is refused.
 		$this->sharingRevoker->judgeAll(secretId: $id);
-		$this->secretService->inTransaction(
-			write: function () use ($secret, $userId, $baseUpdatedAt): void {
-				if ($baseUpdatedAt !== null) {
-					$this->lockVersion(secret: $secret, userId: $userId);
-				}
-
-				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
-				$secret->setTrashedAt(new DateTime());
-				$secret->setArchivedAt(null);
-				$this->mapper->update($secret);
-			}
-		);
+		$this->writeTrash(secret: $secret, offlineOwner: $this->offlineOwner(userId: $userId, baseUpdatedAt: $baseUpdatedAt));
 
 		// A read-only copy from another organisation: the share it came
 		// from is declined and its owner told (sharing-federated-recipients 4.4).
@@ -130,6 +126,57 @@ class SecretTrashService implements SecretTrashServiceInterface {
 
 		return $secret;
 	}//end trash()
+
+	/**
+	 * The owner whose delete locks the row at its version (lockVersion()):
+	 * an offline delete that names a base. A null or empty base is no base,
+	 * as OfflineEditGuard counts it.
+	 *
+	 * @param string $userId The owner
+	 * @param string|null $baseUpdatedAt The version an offline delete was made from
+	 *
+	 * @return string|null The owner, or null for a delete without a base
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function offlineOwner(string $userId, ?string $baseUpdatedAt): ?string {
+		if ($baseUpdatedAt === null || $baseUpdatedAt === '') {
+			return null;
+		}
+
+		return $userId;
+	}//end offlineOwner()
+
+	/**
+	 * The trash's writes, in one transaction: the version lock of an offline
+	 * delete, the source row, then the end of everybody else's access. All of
+	 * it is rolled back when a step throws.
+	 *
+	 * @param Secret $secret The row as read
+	 * @param string|null $offlineOwner The owner of an offline delete that names a base, or null
+	 *
+	 * @return void
+	 *
+	 * @throws StaleWriteException When the row moved on after it was read
+	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
+	 *
+	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
+	 */
+	private function writeTrash(Secret $secret, ?string $offlineOwner): void {
+		$this->secretService->inTransaction(
+			write: function () use ($secret, $offlineOwner): void {
+				if ($offlineOwner !== null) {
+					$this->lockVersion(secret: $secret, userId: $offlineOwner);
+				}
+
+				$secret->setTrashedAt(new DateTime());
+				$secret->setArchivedAt(null);
+				// The source row first, as a share-save locks it, so the two wait for each other instead of deadlocking.
+				$this->mapper->update($secret);
+				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
+			}
+		);
+	}//end writeTrash()
 
 	/**
 	 * Move the row off the version it was read at, as a save does: when a save
