@@ -238,8 +238,8 @@ class ShareRevocationService {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
 	public function revokeAllForSecret(string $sourceSecretId): void {
-		// Before the transaction, so a quarantine this makes is not rolled
-		// back with a refused delete.
+		// The caller judges first, before its own transaction (judgeAllForSecret()); this judges again
+		// any row that appeared since.
 		$this->judgeAllForSecret(sourceSecretId: $sourceSecretId);
 		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: self::TRASH_REFUSAL);
 	}//end revokeAllForSecret()
