@@ -32,6 +32,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Kernel\Contracts\SecretTrashServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -93,7 +94,7 @@ class SecretTrashService implements SecretTrashServiceInterface {
 	 *
 	 * @return Secret
 	 *
-	 * @throws \OCA\Keepiq\Exception\StaleWriteException When the secret changed since that version
+	 * @throws StaleWriteException When the secret changed since that version, also after it was read
 	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
@@ -107,19 +108,53 @@ class SecretTrashService implements SecretTrashServiceInterface {
 			return $secret;
 		}
 
-		$this->sharingRevoker->revokeAll(secretId: $id);
+		// Outside the transaction, so a quarantine the scan makes stays when the trash is refused.
+		$this->sharingRevoker->judgeAll(secretId: $id);
+		$this->secretService->inTransaction(
+			write: function () use ($secret, $userId, $baseUpdatedAt): void {
+				if ($baseUpdatedAt !== null) {
+					$this->lockVersion(secret: $secret, userId: $userId);
+				}
+
+				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
+				$secret->setTrashedAt(new DateTime());
+				$secret->setArchivedAt(null);
+				$this->mapper->update($secret);
+			}
+		);
+
 		// A read-only copy from another organisation: the share it came
 		// from is declined and its owner told (sharing-federated-recipients 4.4).
 		$this->federatedDeclines?->copyDeleted(secret: $secret, userId: $userId);
-
-		$secret->setTrashedAt(new DateTime());
-		$secret->setArchivedAt(null);
-		$this->mapper->update($secret);
-
 		$this->record(userId: $userId, type: AuditEventTypes::SECRET_TRASHED, secret: $secret);
 
 		return $secret;
 	}//end trash()
+
+	/**
+	 * Move the row off the version it was read at, as a save does: when a save
+	 * committed after the read, the trash is refused instead of moving the
+	 * newer value to the trash. The row stays locked until the transaction ends.
+	 *
+	 * @param Secret $secret The row as read
+	 * @param string $userId The owner
+	 *
+	 * @return void
+	 *
+	 * @throws StaleWriteException When the row moved on after it was read
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function lockVersion(Secret $secret, string $userId): void {
+		$base = $secret->getUpdatedAt() ?? new DateTime('@0');
+		// Whole seconds, and never the base itself: MySQL counts an unchanged row as 0.
+		$savedAt = new DateTime('@'.max(time(), $base->getTimestamp() + 1));
+		if ($this->mapper->advanceVersion(id: $secret->getId(), base: $base, savedAt: $savedAt) === 0) {
+			throw new StaleWriteException(current: $this->secretService->findOwned($secret->getId(), $userId));
+		}
+
+		$secret->setUpdatedAt($savedAt);
+	}//end lockVersion()
 
 	/**
 	 * Take a secret out of the trash. It comes back unshared. A read-only
