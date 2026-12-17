@@ -79,6 +79,49 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testTheCommittedDocumentIsAFreshGeneration()
 
 	/**
+	 * --check fails on a document that lost a response a fresh generation has.
+	 *
+	 * @return void
+	 */
+	public function testCheckFailsOnAStaleDocument(): void {
+		$this->fixture(doc: "\t * @openapi-status 404\n", body: 'return $this->missing();');
+		$this->assertSame(expected: 0, actual: self::generate(arguments: ['--root=' . $this->fixture])[0]);
+		$this->assertSame(expected: 0, actual: self::generate(arguments: ['--check', '--root=' . $this->fixture])[0]);
+
+		$this->editDocument(
+			edit: static function (array $document): array {
+				unset($document['paths']['/things/{id}']['get']['responses']['404']);
+				return $document;
+			}
+		);
+		[$exit, $stderr] = self::generate(arguments: ['--check', '--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 1, actual: $exit);
+		$this->assertStringContainsString(needle: 'openapi.json differs from a fresh generation', haystack: $stderr);
+	}//end testCheckFailsOnAStaleDocument()
+
+	/**
+	 * --check accepts a document whose only difference is info.version.
+	 *
+	 * @return void
+	 */
+	public function testCheckIgnoresInfoVersion(): void {
+		$this->fixture(doc: "\t * @openapi-status 404\n", body: 'return $this->missing();');
+		$this->assertSame(expected: 0, actual: self::generate(arguments: ['--root=' . $this->fixture])[0]);
+
+		$this->editDocument(
+			edit: static function (array $document): array {
+				$document['info']['version'] = '0.0.1';
+				return $document;
+			}
+		);
+		[$exit, $stderr] = self::generate(arguments: ['--check', '--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
+		$this->assertStringContainsString(needle: '"version": "0.0.1"', haystack: (string)file_get_contents($this->fixture . '/openapi.json'));
+	}//end testCheckIgnoresInfoVersion()
+
+	/**
 	 * A status that comes from a helper method fails the run until the route method declares it.
 	 *
 	 * @return void
@@ -380,6 +423,19 @@ class OpenApiGenerationTest extends TestCase {
 
 		return array_map('strval', array_keys($document['paths']['/things/{id}']['get']['responses']));
 	}//end documentedStatuses()
+
+	/**
+	 * Rewrites the fixture's openapi.json in the generator's own encoding.
+	 *
+	 * @param callable(array<string,mixed>):array<string,mixed> $edit Changes the decoded document.
+	 *
+	 * @return void
+	 */
+	private function editDocument(callable $edit): void {
+		$file = $this->fixture . '/openapi.json';
+		$document = $edit(json_decode((string)file_get_contents($file), true));
+		file_put_contents($file, json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+	}//end editDocument()
 
 	/**
 	 * Writes a fixture app with one /api/v1 route to FixtureController::show().
