@@ -30,6 +30,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\SecretRequestService;
@@ -39,6 +40,7 @@ use OCA\Keepiq\Service\SecretTrashService;
 use OCA\Keepiq\Service\ShareService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
+use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -69,6 +71,16 @@ class SecretTrashServiceTest extends TestCase {
 	/** @var SecretDelegationMapper&MockObject */
 	private SecretDelegationMapper $delegations;
 
+	/**
+	 * The order the trash's steps ran in, with the transaction as 'begin' and 'commit'.
+	 *
+	 * @var list<string>
+	 */
+	private array $calls = [];
+
+	/** @var IDBConnection&MockObject */
+	private IDBConnection $secretDb;
+
 	/** @var list<AuditEvent> */
 	private array $recorded = [];
 
@@ -88,6 +100,19 @@ class SecretTrashServiceTest extends TestCase {
 		$this->shares = $this->createMock(ShareService::class);
 		$this->groupShares = $this->createMock(GroupShareMapper::class);
 		$this->delegations = $this->createMock(SecretDelegationMapper::class);
+		$this->secretService->method('inTransaction')->willReturnCallback(
+			function (\Closure $write): void {
+				$this->calls[] = 'begin';
+				try {
+					$write();
+				} catch (\Throwable $e) {
+					$this->calls[] = 'rollback';
+					throw $e;
+				}
+
+				$this->calls[] = 'commit';
+			}
+		);
 
 		$audit = $this->createMock(AuditService::class);
 		$audit->method('record')->willReturnCallback(
@@ -146,6 +171,7 @@ class SecretTrashServiceTest extends TestCase {
 		$this->groupShares->expects($this->once())->method('deleteBySecret')->with('s-1');
 		$this->delegations->expects($this->once())->method('deleteBySecret')->with('s-1');
 		$this->secretService->expects($this->never())->method('delete');
+		$this->mapper->expects($this->never())->method('advanceVersion');
 		$this->mapper->expects($this->once())->method('update')->with($secret);
 
 		$this->service->trash('s-1', 'alice');
@@ -158,7 +184,7 @@ class SecretTrashServiceTest extends TestCase {
 	/**
 	 * A trash refused because a share of the secret waits for the share
 	 * quarantine scan changes nothing: no link share, request, group share or
-	 * delegation goes, and the secret stays out of the trash.
+	 * delegation goes, and the trash write is rolled back with the transaction.
 	 *
 	 * @return void
 	 */
@@ -169,15 +195,50 @@ class SecretTrashServiceTest extends TestCase {
 		$this->requests->expects($this->never())->method('deleteAllForSecret');
 		$this->groupShares->expects($this->never())->method('deleteBySecret');
 		$this->delegations->expects($this->never())->method('deleteBySecret');
-		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->method('update')->willReturnCallback(
+			function () use ($secret): Secret {
+				$this->calls[] = 'update';
+				return $secret;
+			}
+		);
 
 		try {
 			$this->service->trash('s-1', 'alice');
 			$this->fail('the trash went through');
 		} catch (ShareScanPendingException) {
-			$this->assertNull($secret->getTrashedAt());
+			$this->assertSame(['begin', 'update', 'rollback'], $this->calls, 'the trash write is rolled back, never committed');
+			$this->assertSame([], $this->recorded);
 		}
 	}//end testATrashTheShareScanRefusesChangesNothing()
+
+	/**
+	 * The share quarantine scan judges the secret's shares before the trash's
+	 * transaction opens, so a quarantine it makes stays when the trash is
+	 * refused; the trash write and the revoke commit together, the source row
+	 * first, as a share-save locks it, so the two cannot deadlock.
+	 *
+	 * @return void
+	 */
+	public function testSharesAreJudgedBeforeTheTrashTransaction(): void {
+		$secret = $this->secret();
+		$log = function (string $call): \Closure {
+			return function () use ($call): void {
+				$this->calls[] = $call;
+			};
+		};
+		$this->shares->method('judgeAllForSecret')->willReturnCallback($log('judge'));
+		$this->shares->method('revokeAllForSecret')->willReturnCallback($log('revoke'));
+		$this->mapper->method('update')->willReturnCallback(
+			function () use ($secret): Secret {
+				$this->calls[] = 'update';
+				return $secret;
+			}
+		);
+
+		$this->service->trash('s-1', 'alice');
+
+		$this->assertSame(['judge', 'begin', 'update', 'revoke', 'commit'], $this->calls);
+	}//end testSharesAreJudgedBeforeTheTrashTransaction()
 
 	/**
 	 * Another user's secret is refused before anything is revoked.
@@ -283,13 +344,19 @@ class SecretTrashServiceTest extends TestCase {
 	 * A trash service over the REAL SecretService, so the offline delete
 	 * precondition runs through findOwned as in production.
 	 *
-	 * @param Secret $stored The secret the store holds
+	 * @param Secret      $stored The secret the store holds
+	 * @param Secret|null $later  The row a read after the first one finds, or null for the same row
 	 *
 	 * @return SecretTrashService
 	 */
-	private function serviceOverRealSecretService(Secret $stored): SecretTrashService {
+	private function serviceOverRealSecretService(Secret $stored, ?Secret $later = null): SecretTrashService {
 		$store = $this->createMock(SecretMapper::class);
-		$store->method('findById')->willReturn($stored);
+		if ($later === null) {
+			$store->method('findById')->willReturn($stored);
+		} else {
+			$store->method('findById')->willReturnOnConsecutiveCalls($stored, $later);
+		}
+		$this->secretDb = $this->createMock(IDBConnection::class);
 		$secretService = new SecretService(
 			mapper: $store,
 			typeService: $this->createMock(\OCA\Keepiq\Service\SecretTypeService::class),
@@ -297,7 +364,7 @@ class SecretTrashServiceTest extends TestCase {
 			migrationService: $this->createMock(\OCA\Keepiq\Service\MigrationService::class),
 			linkShareService: $this->linkShares,
 			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(\OCP\IDBConnection::class),
+			db: $this->secretDb,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -345,6 +412,11 @@ class SecretTrashServiceTest extends TestCase {
 		$service = $this->serviceOverRealSecretService($secret);
 		$this->linkShares->expects($this->never())->method('deleteBySecretId');
 		$this->mapper->expects($this->never())->method('update');
+		// The base check refuses before anything else runs: no share is
+		// judged, no transaction opens, no version lock is tried.
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->secretDb->expects($this->never())->method('beginTransaction');
+		$this->shares->expects($this->never())->method('judgeAllForSecret');
 
 		$this->expectException(\OCA\Keepiq\Exception\StaleWriteException::class);
 		try {
@@ -362,12 +434,117 @@ class SecretTrashServiceTest extends TestCase {
 	public function testTrashWithAMatchingBaseTrashes(): void {
 		$secret = $this->storedSecret();
 		$service = $this->serviceOverRealSecretService($secret);
+		$this->mapper->expects($this->once())->method('advanceVersion')
+			->with('s-1', $this->equalTo(new DateTime('2026-10-02T10:00:00+00:00')), $this->greaterThan(new DateTime('2026-10-02T10:00:00+00:00')))
+			->willReturn(1);
 		$this->mapper->expects($this->once())->method('update');
+		$this->secretDb->expects($this->once())->method('commit');
+		$this->secretDb->expects($this->never())->method('rollBack');
 
 		$service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00');
 
 		$this->assertNotNull($secret->getTrashedAt());
 	}//end testTrashWithAMatchingBaseTrashes()
+
+	/**
+	 * A retried offline delete, sent again with the same base after the
+	 * first one committed (its answer was lost), gets the trashed secret,
+	 * not a conflict, although the first delete moved the version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	public function testARetriedOfflineDeleteGetsTheTrashedSecret(): void {
+		$secret = $this->storedSecret();
+		$service = $this->serviceOverRealSecretService($secret);
+		$this->mapper->expects($this->once())->method('advanceVersion')->willReturn(1);
+		$this->mapper->expects($this->once())->method('update');
+		$this->shares->expects($this->once())->method('revokeAllForSecret');
+
+		$service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00');
+		$trashedAt = $secret->getTrashedAt();
+		$this->assertNotEquals(new DateTime('2026-10-02T10:00:00+00:00'), $secret->getUpdatedAt(), 'the first delete moved the version');
+
+		$this->assertSame($secret, $service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00'));
+		$this->assertSame($trashedAt, $secret->getTrashedAt());
+	}//end testARetriedOfflineDeleteGetsTheTrashedSecret()
+
+	/**
+	 * An empty base is no base, as OfflineEditGuard counts it: the delete
+	 * takes no version lock and does not move the version.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBaseTakesNoVersionLock(): void {
+		$secret = $this->storedSecret();
+		$service = $this->serviceOverRealSecretService($secret);
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->mapper->expects($this->once())->method('update')->with($secret);
+
+		$service->trash('s-1', 'alice', '');
+
+		$this->assertNotNull($secret->getTrashedAt());
+		$this->assertEquals(new DateTime('2026-10-02T10:00:00+00:00'), $secret->getUpdatedAt());
+	}//end testAnEmptyBaseTakesNoVersionLock()
+
+	/**
+	 * An offline delete whose base matched when the secret was read, but that
+	 * a save overtook before the trash write, changes nothing and answers with
+	 * the row as it is now.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	public function testATrashASaveOvertookChangesNothing(): void {
+		$secret = $this->storedSecret();
+		// The row as the save that overtook the delete left it.
+		$saved = $this->storedSecret();
+		$saved->setUpdatedAt(new DateTime('2026-10-02T10:05:00+00:00'));
+		$service = $this->serviceOverRealSecretService($secret, $saved);
+		$this->mapper->expects($this->once())->method('advanceVersion')->willReturn(0);
+		$this->secretDb->expects($this->once())->method('rollBack');
+		$this->secretDb->expects($this->never())->method('commit');
+		$this->shares->expects($this->never())->method('revokeAllForSecret');
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$this->mapper->expects($this->never())->method('update');
+
+		try {
+			$service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00');
+			$this->fail('the trash went through');
+		} catch (StaleWriteException $e) {
+			$this->assertSame($saved, $e->getCurrent(), 'the row is read again after the lock failed');
+			$this->assertEquals(new DateTime('2026-10-02T10:05:00+00:00'), $e->getCurrent()->getUpdatedAt());
+			$this->assertNull($secret->getTrashedAt());
+		}
+	}//end testATrashASaveOvertookChangesNothing()
+
+	/**
+	 * A trash the share quarantine scan refuses while judging the shares
+	 * never opens the transaction: nothing is locked, written or revoked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function testARefusalWhileJudgingOpensNoTransaction(): void {
+		$secret = $this->secret();
+		$this->shares->method('judgeAllForSecret')->willThrowException(new ShareScanPendingException('waits for the share quarantine scan'));
+		$this->shares->expects($this->never())->method('revokeAllForSecret');
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->mapper->expects($this->never())->method('update');
+
+		try {
+			$this->service->trash('s-1', 'alice');
+			$this->fail('the trash went through');
+		} catch (ShareScanPendingException) {
+			$this->assertSame([], $this->calls, 'no transaction was opened');
+			$this->assertNull($secret->getTrashedAt());
+			$this->assertSame([], $this->recorded);
+		}
+	}//end testARefusalWhileJudgingOpensNoTransaction()
 	/**
 	 * Trashing a secret already in the trash changes nothing and records nothing.
 	 *
