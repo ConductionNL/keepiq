@@ -437,6 +437,30 @@ class SecretTrashServiceTest extends TestCase {
 	}//end testTrashWithAMatchingBaseTrashes()
 
 	/**
+	 * A retried offline delete, sent again with the same base after the
+	 * first one committed (its answer was lost), gets the trashed secret,
+	 * not a conflict, although the first delete moved the version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	public function testARetriedOfflineDeleteGetsTheTrashedSecret(): void {
+		$secret = $this->storedSecret();
+		$service = $this->serviceOverRealSecretService($secret);
+		$this->mapper->expects($this->once())->method('advanceVersion')->willReturn(1);
+		$this->mapper->expects($this->once())->method('update');
+		$this->shares->expects($this->once())->method('revokeAllForSecret');
+
+		$service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00');
+		$trashedAt = $secret->getTrashedAt();
+		$this->assertNotEquals(new DateTime('2026-10-02T10:00:00+00:00'), $secret->getUpdatedAt(), 'the first delete moved the version');
+
+		$this->assertSame($secret, $service->trash('s-1', 'alice', '2026-10-02T10:00:00+00:00'));
+		$this->assertSame($trashedAt, $secret->getTrashedAt());
+	}//end testARetriedOfflineDeleteGetsTheTrashedSecret()
+
+	/**
 	 * An offline delete whose base matched when the secret was read, but that
 	 * a save overtook before the trash write, changes nothing and answers with
 	 * the row as it is now.

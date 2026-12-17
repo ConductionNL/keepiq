@@ -86,7 +86,9 @@ class SecretTrashService implements SecretTrashServiceInterface {
 	 * Link shares, open secret requests, user shares, group shares and
 	 * delegations are revoked; the ciphertext, attachments, versions and
 	 * rotation flags stay, so a restore gives the secret back whole (D2).
-	 * A secret already in the trash is left as it is.
+	 * A secret already in the trash is left as it is and returned, whatever
+	 * base the request names, so a retried offline delete is answered as the
+	 * first one was.
 	 *
 	 * @param string $id The secret ID
 	 * @param string $userId The owner
@@ -94,19 +96,24 @@ class SecretTrashService implements SecretTrashServiceInterface {
 	 *
 	 * @return Secret
 	 *
-	 * @throws StaleWriteException When the secret changed since that version, also after it was read
+	 * @throws StaleWriteException When a secret not in the trash changed since that version, also after it was read
+	 * @throws InvalidArgumentException When the base is not a date
 	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 */
 	public function trash(string $id, string $userId, ?string $baseUpdatedAt=null): Secret {
-		// An offline delete names the version it was made from; a secret
-		// that changed since stays put (offline-edit-queue).
-		$secret = $this->secretService->findOwned($id, $userId, $baseUpdatedAt);
+		$secret = $this->secretService->findOwned($id, $userId);
+		// Before the base check: the trash moves the version, so a retried
+		// offline delete whose first answer was lost would otherwise get a 409.
 		if ($secret->getTrashedAt() !== null) {
 			return $secret;
 		}
+
+		// An offline delete names the version it was made from; a secret
+		// that changed since stays put (offline-edit-queue).
+		(new OfflineEditGuard())->assertUnchangedSince(secret: $secret, baseUpdatedAt: $baseUpdatedAt);
 
 		// Outside the transaction, so a quarantine the scan makes stays when the trash is refused.
 		$this->sharingRevoker->judgeAll(secretId: $id);
