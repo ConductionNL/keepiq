@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Hourly: one reminder for each link share not opened after the configured delay.
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 class LinkShareReminderJob extends HourlyJob {
 	/**
@@ -50,7 +50,7 @@ class LinkShareReminderJob extends HourlyJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 */
 	protected function runHourly(): void {
 		$this->reminders->remindUnopened(now: $this->time->getDateTime());

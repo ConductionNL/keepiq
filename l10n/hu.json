@@ -2462,7 +2462,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Jelszótárolóba mentettem, nem e-mailbe, csevegésbe vagy dokumentumba.",
         "Hide now": "Elrejtés most",
         "Shown at {time}. It hides again in {clock}.": "Megjelenítve: {time}. {clock} múlva újra elrejtjük.",
-        "What the link shows": "Mit mutat a hivatkozás"
+        "What the link shows": "Mit mutat a hivatkozás",
+        "Next time through the portal?": "Legközelebb a portálon keresztül?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portálfiókkal %s minden hozzáférési adatot egy helyen lát. Nincs e-mail, nincs jelmondat.",
+        "Invite %s to the portal": "%s meghívása a portálra",
+        "Prefer the portal": "Inkább a portálon keresztül",
+        "Welcome": "Üdvözlünk",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Rövid beállítás, hogy a Keepiq használatra kész legyen. Semmi sem kötelező; bezárhatod, és később visszatérhetsz.",
+        "Load example data?": "Betöltöd a példaadatokat?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "A példakészlet egy bemutató munkatársnak kitalált titkokat tartalmazó széfet ad, így láthatod a feloldott alkalmazást. OpenRegister szükséges hozzá. Éles telepítésen válaszd a „Nincs” lehetőséget.",
+        "All set": "Minden kész",
+        "Change this password when you first sign in.": "Az első bejelentkezéskor cserélje le ezt a jelszót.",
+        "Environment login": "Környezeti bejelentkezés",
+        "An environment login needs a user name other than admin and a URL: {name}.": "A környezeti bejelentkezéshez az admintól eltérő felhasználónév és egy URL szükséges: {name}."
     },
     "plurals": {}
 }

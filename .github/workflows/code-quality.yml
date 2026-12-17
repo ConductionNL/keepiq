@@ -39,6 +39,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -109,7 +110,7 @@ jobs:
     # `github.event_name != 'pull_request'`, which skipped the quality job on
     # every PR, so nothing verified a change before it reached main. A PR whose
     # head is a leftover `development` branch is still skipped.
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -124,8 +125,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: keepiq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # NO `nextcloud-test-refs` HERE, DELIBERATELY. The shared workflow derives
       # the matrix from appinfo/info.xml when this input is unset, and a derived
       # matrix cannot disagree with the declared range. The override that used to

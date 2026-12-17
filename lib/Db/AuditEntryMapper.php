@@ -81,35 +81,6 @@ class AuditEntryMapper extends QBMapper {
 	}//end findByObject()
 
 	/**
-	 * The `link_share.created` entries of one secret's link shares, newest first.
-	 *
-	 * A link share's row is deleted on revoke and after its last view, so this
-	 * is how the sender's "Delen" tab still finds it (keepiq-share-sender D2).
-	 * The secret id is matched in the entry's JSON metadata.
-	 *
-	 * @param string $secretId The secret
-	 * @param int    $limit    Maximum rows
-	 *
-	 * @return AuditEntry[]
-	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
-	 */
-	public function findLinkSharesCreatedFor(string $secretId, int $limit = 100): array {
-		$qb = $this->db->getQueryBuilder();
-		$needle = '%' . $this->db->escapeLikeParameter('"secretId":' . json_encode($secretId)) . '%';
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('event_type', $qb->createNamedParameter('link_share.created')))
-			->andWhere($qb->expr()->eq('object_type', $qb->createNamedParameter('link_share')))
-			->andWhere($qb->expr()->like('metadata', $qb->createNamedParameter($needle)))
-			->orderBy('occurred_at', 'DESC')
-			->addOrderBy('id', 'DESC')
-			->setMaxResults($limit);
-
-		return $this->findEntities(query: $qb);
-	}//end findLinkSharesCreatedFor()
-
-	/**
 	 * Find entries actored by a given user, newest first.
 	 *
 	 * @param string $actorId The actor's user ID
@@ -160,7 +131,9 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @param array<string,mixed> $filters Optional filters: eventType, actor,
 	 *                                     objectType, objectId, from, to
-	 *                                     (DateTime or ISO string)
+	 *                                     (DateTime or ISO string), and
+	 *                                     metadataContains (a literal
+	 *                                     fragment of the JSON metadata)
 	 * @param int $limit Maximum rows
 	 * @param int $offset Row offset
 	 *
@@ -220,6 +193,11 @@ class AuditEntryMapper extends QBMapper {
 
 		if (empty($filters['objectId']) === false) {
 			$qb->andWhere($qb->expr()->eq('object_id', $qb->createNamedParameter((string)$filters['objectId'])));
+		}
+
+		if (empty($filters['metadataContains']) === false) {
+			$needle = '%' . $this->db->escapeLikeParameter((string)$filters['metadataContains']) . '%';
+			$qb->andWhere($qb->expr()->like('metadata', $qb->createNamedParameter($needle)));
 		}
 
 		if (empty($filters['from']) === false) {

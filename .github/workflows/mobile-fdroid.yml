@@ -21,6 +21,7 @@ on:
       - "mobile/**"
       - ".github/workflows/mobile-fdroid.yml"
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths:
       - "mobile/**"
@@ -38,6 +39,7 @@ env:
 
 jobs:
   free-software:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -81,6 +83,7 @@ jobs:
           echo "No non-free artifact in the fdroid or play release runtime classpath."
 
   build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -125,6 +128,7 @@ jobs:
           retention-days: 14
 
   reproducible:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30

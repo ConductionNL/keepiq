@@ -2462,7 +2462,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "E kam ruajtur në një kasafortë fjalëkalimesh, jo në email, chat ose dokument.",
         "Hide now": "Fshihe tani",
         "Shown at {time}. It hides again in {clock}.": "Shfaqur në {time}. Fshihet sërish pas {clock}.",
-        "What the link shows": "Çfarë tregon lidhja"
+        "What the link shows": "Çfarë tregon lidhja",
+        "Next time through the portal?": "Herën tjetër përmes portalit?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Me një llogari në portal, %s i sheh të gjitha të dhënat e qasjes në një vend. Pa email, pa frazëkalim.",
+        "Invite %s to the portal": "Fto %s në portal",
+        "Prefer the portal": "Më mirë përmes portalit",
+        "Welcome": "Mirë se vini",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Një konfigurim i shkurtër për ta përgatitur Keepiq. Asgjë këtu nuk është e detyrueshme; mund ta mbyllësh dhe të kthehesh më vonë.",
+        "Load example data?": "Të ngarkohen të dhëna shembull?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Një grup shembull i jep një punonjësi demo një kasafortë me sekrete të sajuara, që të shohësh aplikacionin e shkyçur. Kërkon OpenRegister. Zgjidh \"Asnjë\" në një instalim prodhimi.",
+        "All set": "Gjithçka gati",
+        "Change this password when you first sign in.": "Ndryshoje këtë fjalëkalim kur të hysh për herë të parë.",
+        "Environment login": "Hyrja në mjedis",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Hyrja në mjedis kërkon një emër përdoruesi të ndryshëm nga admin dhe një URL: {name}."
     },
     "plurals": {}
 }

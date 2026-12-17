@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Jag har sparat det i ett lösenordsvalv, inte i e-post, chatt eller ett dokument.",
         "Hide now": "Dölj nu",
         "Shown at {time}. It hides again in {clock}.": "Visades kl. {time}. Döljs igen om {clock}.",
-        "What the link shows": "Vad länken visar"
+        "What the link shows": "Vad länken visar",
+        "Next time through the portal?": "Nästa gång via portalen?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Med ett konto i portalen ser %s alla åtkomstuppgifter på ett ställe. Ingen e-post, ingen lösenfras.",
+        "Invite %s to the portal": "Bjud in %s till portalen",
+        "Prefer the portal": "Hellre via portalen",
+        "Welcome": "Välkommen",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "En kort konfiguration som gör Keepiq redo. Inget här är obligatoriskt; du kan stänga den och komma tillbaka senare.",
+        "Load example data?": "Läsa in exempeldata?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "En exempeluppsättning ger en demoanställd ett valv med påhittade hemligheter, så att du kan se den upplåsta appen. Den kräver OpenRegister. Välj \"Inget\" på en produktionsinstallation.",
+        "All set": "Allt klart",
+        "Change this password when you first sign in.": "Byt det här lösenordet när du loggar in första gången.",
+        "Environment login": "Miljöinloggning",
+        "An environment login needs a user name other than admin and a URL: {name}.": "En miljöinloggning behöver ett användarnamn som inte är admin och en URL: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

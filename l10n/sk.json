@@ -2507,7 +2507,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Uložil som to do trezoru hesiel, nie do e-mailu, chatu ani dokumentu.",
         "Hide now": "Skryť teraz",
         "Shown at {time}. It hides again in {clock}.": "Zobrazené o {time}. Znova sa skryje o {clock}.",
-        "What the link shows": "Čo odkaz zobrazuje"
+        "What the link shows": "Čo odkaz zobrazuje",
+        "Next time through the portal?": "Nabudúce cez portál?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "S účtom na portáli vidí %s všetky prístupové údaje na jednom mieste. Žiadny e-mail, žiadna prístupová fráza.",
+        "Invite %s to the portal": "Pozvať %s na portál",
+        "Prefer the portal": "Radšej cez portál",
+        "Welcome": "Vitajte",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Krátke nastavenie, aby bol Keepiq pripravený. Nič z toho nie je povinné; môžeš ho zavrieť a vrátiť sa neskôr.",
+        "Load example data?": "Načítať ukážkové údaje?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ukážková sada dá ukážkovému zamestnancovi trezor s vymyslenými tajomstvami, aby si videl odomknutú aplikáciu. Vyžaduje OpenRegister. V produkčnej inštalácii zvoľ „Žiadny“.",
+        "All set": "Všetko pripravené",
+        "Change this password when you first sign in.": "Pri prvom prihlásení toto heslo zmeňte.",
+        "Environment login": "Prihlásenie do prostredia",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Prihlásenie do prostredia vyžaduje používateľské meno iné ako admin a adresu URL: {name}."
     },
     "plurals": {}
 }

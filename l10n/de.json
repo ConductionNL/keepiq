@@ -2462,7 +2462,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Ich habe es in einem Passworttresor gespeichert, nicht in E-Mail, Chat oder einem Dokument.",
         "Hide now": "Jetzt ausblenden",
         "Shown at {time}. It hides again in {clock}.": "Angezeigt um {time}. Wird in {clock} wieder ausgeblendet.",
-        "What the link shows": "Was der Link zeigt"
+        "What the link shows": "Was der Link zeigt",
+        "Next time through the portal?": "Nächstes Mal über das Portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Mit einem Portalkonto sieht %s alle Zugangsdaten an einem Ort. Keine E-Mail, keine Passphrase.",
+        "Invite %s to the portal": "%s zum Portal einladen",
+        "Prefer the portal": "Lieber über das Portal",
+        "Welcome": "Willkommen",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Eine kurze Einrichtung, um Keepiq startklar zu machen. Nichts davon ist Pflicht; du kannst sie schließen und später zurückkommen.",
+        "Load example data?": "Beispieldaten laden?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Ein Beispielset gibt einem Demo-Mitarbeiter einen Tresor mit erfundenen Geheimnissen, damit du die entsperrte App sehen kannst. Es braucht OpenRegister. Wähle auf einer Produktivinstallation \"Keins\".",
+        "All set": "Alles bereit",
+        "Change this password when you first sign in.": "Ändere dieses Passwort bei der ersten Anmeldung.",
+        "Environment login": "Umgebungs-Login",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Ein Umgebungs-Login braucht einen Benutzernamen außer admin und eine URL: {name}."
     },
     "plurals": {}
 }

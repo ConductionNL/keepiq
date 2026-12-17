@@ -29,14 +29,22 @@ const BASE = '/apps/keepiq/api/v1/passwork-sync'
  * @param {string} teamFolderId The vault's team folder id.
  * @param {string} path The folder path below it, `''` for the team folder itself.
  * @return {Promise<string>} The folder id.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
  */
 export async function resolveFolderPath(folderStore, teamFolderId, path) {
 	let parentId = teamFolderId
-	for (const name of String(path || '').split('/').filter((segment) => segment !== '')) {
+	for (const name of String(path || '')
+		.split('/')
+		.filter((segment) => segment !== '')) {
 		const existing = (folderStore.folders || []).find(
-			(folder) => String(folder.parentId ?? '') === String(parentId) && folder.name === name,
+			(folder) =>
+				String(folder.parentId ?? '') === String(parentId)
+				&& folder.name === name,
 		)
-		parentId = existing ? existing.id : (await folderStore.createFolder(name, parentId)).id
+		parentId = existing
+			? existing.id
+			: (await folderStore.createFolder(name, parentId)).id
 	}
 	return parentId
 }
@@ -48,15 +56,21 @@ export async function resolveFolderPath(folderStore, teamFolderId, path) {
  * @param {string} secretId The owning secret.
  * @param {{name: string, bytes: Uint8Array}} file The decrypted attachment.
  * @return {Promise<string>} The Keepiq attachment id.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-fields-totp-and-attachments-map-without-loss-req-pws-006
  */
 export async function uploadAndIdentify(attachmentStore, secretId, file) {
 	await attachmentStore.fetchAttachments(secretId)
 	const before = new Set((attachmentStore.attachments || []).map((row) => row.id))
 	await attachmentStore.uploadFile(secretId, new File([file.bytes], file.name))
 	await attachmentStore.fetchAttachments(secretId)
-	const added = (attachmentStore.attachments || []).find((row) => !before.has(row.id))
+	const added = (attachmentStore.attachments || []).find(
+		(row) => !before.has(row.id),
+	)
 	if (!added) {
-		throw Object.assign(new Error('Uploaded attachment not listed'), { code: 'attachment-upload' })
+		throw Object.assign(new Error('Uploaded attachment not listed'), {
+			code: 'attachment-upload',
+		})
 	}
 	return added.id
 }
@@ -75,6 +89,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * Load the caller's vault maps.
 		 *
 		 * @return {Promise<Array<object>>} The vault maps.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 */
 		async fetchVaultMaps() {
 			const response = await axios.get(generateUrl(`${BASE}/vaults`))
@@ -87,9 +103,15 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 *
 		 * @param {string} vaultMapId The vault map id.
 		 * @return {Promise<Array<object>>} The item rows.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 */
 		async fetchItemMaps(vaultMapId) {
-			const response = await axios.get(generateUrl(`${BASE}/vault-maps/${encodeURIComponent(vaultMapId)}/items`))
+			const response = await axios.get(
+				generateUrl(
+					`${BASE}/vault-maps/${encodeURIComponent(vaultMapId)}/items`,
+				),
+			)
 			return Array.isArray(response.data) ? response.data : []
 		},
 
@@ -99,9 +121,14 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * @param {string} passworkItemId The Passwork item id.
 		 * @param {object} row `vaultMapId`, `secretId`, `fingerprint`, `attachments`.
 		 * @return {Promise<object>} The saved row.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 */
 		async saveItemMap(passworkItemId, row) {
-			const response = await axios.put(generateUrl(`${BASE}/items/${encodeURIComponent(passworkItemId)}`), row)
+			const response = await axios.put(
+				generateUrl(`${BASE}/items/${encodeURIComponent(passworkItemId)}`),
+				row,
+			)
 			return response.data
 		},
 
@@ -109,6 +136,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * The writer the runner uses, bound to Keepiq's stores and this store.
 		 *
 		 * @return {object} The writer.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 */
 		writer() {
 			const secrets = useSecretStore()
@@ -118,9 +147,12 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 				createSecret: (data) => secrets.createSecret(data),
 				updateSecret: (id, data) => secrets.updateSecret(id, data),
 				trashSecret: (id) => secrets.deleteSecret(id),
-				uploadAttachment: (secretId, file) => uploadAndIdentify(attachments, secretId, file),
-				saveItemMap: (passworkItemId, row) => this.saveItemMap(passworkItemId, row),
-				resolveFolder: (teamFolderId, path) => resolveFolderPath(folders, teamFolderId, path),
+				uploadAttachment: (secretId, file) =>
+					uploadAndIdentify(attachments, secretId, file),
+				saveItemMap: (passworkItemId, row) =>
+					this.saveItemMap(passworkItemId, row),
+				resolveFolder: (teamFolderId, path) =>
+					resolveFolderPath(folders, teamFolderId, path),
 			}
 		},
 
@@ -137,7 +169,9 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 */
 		async run(vaultMap, { client, privateKey, writer = null }) {
 			if (this.running) {
-				throw Object.assign(new Error('A sync is already running'), { code: 'running' })
+				throw Object.assign(new Error('A sync is already running'), {
+					code: 'running',
+				})
 			}
 			this.running = true
 			this.error = null
@@ -156,7 +190,10 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 				})
 				return this.report
 			} catch (error) {
-				this.error = error && typeof error.code === 'string' ? error.code : 'run-failed'
+				this.error =
+					error && typeof error.code === 'string'
+						? error.code
+						: 'run-failed'
 				throw error
 			} finally {
 				this.running = false

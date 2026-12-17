@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * How the passphrase is passed on: a known way is kept on the row, anything
  * else is refused (keepiq-share-sender task 1.1).
  *
- * @spec openspec/changes/keepiq-share-sender/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/tasks.md#task-1.1
  */
 final class NewLinkShareTest extends TestCase {
 	/**

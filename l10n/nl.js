@@ -2333,7 +2333,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Ik heb het opgeslagen in een wachtwoordkluis, niet in mail, chat of een document.",
         "Hide now": "Verberg nu",
         "Shown at {time}. It hides again in {clock}.": "Getoond om {time}. Over {clock} verbergen we het weer.",
-        "What the link shows": "Wat de link toont"
+        "What the link shows": "Wat de link toont",
+        "Next time through the portal?": "Volgende keer via het portaal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Met een account in het portaal ziet %s alle toegangsgegevens op één plek. Geen mail, geen wachtwoordzin.",
+        "Invite %s to the portal": "Nodig %s uit voor het portaal",
+        "Prefer the portal": "Liever via het portaal",
+        "Welcome": "Welkom",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Een korte inrichting om Keepiq klaar te zetten. Niets hiervan is verplicht; je kunt dit sluiten en later terugkomen.",
+        "Load example data?": "Voorbeeldgegevens laden?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Een voorbeeldset geeft een demomedewerker een kluis met verzonnen geheimen, zodat je de ontgrendelde app ziet. Daarvoor is OpenRegister nodig. Kies \"Geen\" op een productie-installatie.",
+        "All set": "Klaar",
+        "Change this password when you first sign in.": "Wijzig dit wachtwoord bij je eerste aanmelding.",
+        "Environment login": "Omgevingslogin",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Een omgevingslogin heeft een andere gebruikersnaam dan admin en een URL nodig: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

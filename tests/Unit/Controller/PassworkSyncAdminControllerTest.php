@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * A refused save answers its status and check; stop passes the acting admin.
  *
  * @covers \OCA\Keepiq\Controller\PassworkSyncAdminController
+ * @uses   \OCA\Keepiq\Exception\PassworkSyncException
  */
 class PassworkSyncAdminControllerTest extends TestCase {
 	/**

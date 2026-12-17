@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Ég hef vistað það í lykilorðageymslu, ekki í tölvupósti, spjalli eða skjali.",
         "Hide now": "Fela núna",
         "Shown at {time}. It hides again in {clock}.": "Sýnt kl. {time}. Falið aftur eftir {clock}.",
-        "What the link shows": "Hvað tengillinn sýnir"
+        "What the link shows": "Hvað tengillinn sýnir",
+        "Next time through the portal?": "Næst í gegnum gáttina?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Með aðgangi að gáttinni sér %s allar aðgangsupplýsingar á einum stað. Enginn póstur, engin aðgangsfrasi.",
+        "Invite %s to the portal": "Bjóða %s í gáttina",
+        "Prefer the portal": "Frekar í gegnum gáttina",
+        "Welcome": "Velkomin",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Stutt uppsetning til að gera Keepiq tilbúið. Ekkert hér er skylda; þú getur lokað henni og komið aftur síðar.",
+        "Load example data?": "Hlaða inn sýnigögnum?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Sýnisett gefur kynningarstarfsmanni hólf með uppdiktuðum leyndarmálum svo þú sjáir ólæsta forritið. Það þarf OpenRegister. Veldu \"Ekkert\" í framleiðsluuppsetningu.",
+        "All set": "Allt tilbúið",
+        "Change this password when you first sign in.": "Breyttu þessu lykilorði þegar þú skráir þig fyrst inn.",
+        "Environment login": "Innskráning í umhverfi",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Innskráning í umhverfi þarf notandanafn annað en admin og vefslóð: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

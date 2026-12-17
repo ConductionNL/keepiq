@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Esmu to saglabājis paroļu glabātuvē, nevis e-pastā, tērzēšanā vai dokumentā.",
         "Hide now": "Paslēpt tagad",
         "Shown at {time}. It hides again in {clock}.": "Parādīts {time}. Tiks atkal paslēpts pēc {clock}.",
-        "What the link shows": "Ko rāda saite"
+        "What the link shows": "Ko rāda saite",
+        "Next time through the portal?": "Nākamreiz caur portālu?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Ar portāla kontu %s redz visus piekļuves datus vienuviet. Bez e-pasta, bez paroles frāzes.",
+        "Invite %s to the portal": "Uzaicināt %s uz portālu",
+        "Prefer the portal": "Labāk caur portālu",
+        "Welcome": "Laipni lūdzam",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Īsa iestatīšana, lai sagatavotu Keepiq. Nekas šeit nav obligāts; vari to aizvērt un atgriezties vēlāk.",
+        "Load example data?": "Ielādēt parauga datus?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Parauga kopa demonstrācijas darbiniekam piešķir glabātuvi ar izdomātiem noslēpumiem, lai tu redzētu atbloķēto lietotni. Tai nepieciešams OpenRegister. Produkcijas instalācijā izvēlies “Nav”.",
+        "All set": "Viss gatavs",
+        "Change this password when you first sign in.": "Mainiet šo paroli pirmajā pieteikšanās reizē.",
+        "Environment login": "Vides pieteikšanās",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Vides pieteikšanās prasa lietotājvārdu, kas nav admin, un URL: {name}."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

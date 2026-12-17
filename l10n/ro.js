@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "L-am salvat într-un seif de parole, nu în e-mail, chat sau într-un document.",
         "Hide now": "Ascunde acum",
         "Shown at {time}. It hides again in {clock}.": "Afișat la {time}. Se ascunde din nou în {clock}.",
-        "What the link shows": "Ce arată linkul"
+        "What the link shows": "Ce arată linkul",
+        "Next time through the portal?": "Data viitoare prin portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Cu un cont în portal, %s vede toate datele de acces într-un singur loc. Fără e-mail, fără frază de acces.",
+        "Invite %s to the portal": "Invită-l pe %s în portal",
+        "Prefer the portal": "Mai bine prin portal",
+        "Welcome": "Bun venit",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "O configurare scurtă pentru a pregăti Keepiq. Nimic de aici nu este obligatoriu; o poți închide și reveni mai târziu.",
+        "Load example data?": "Încarci date de exemplu?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un set de exemplu oferă unui angajat demo un seif cu secrete inventate, ca să vezi aplicația deblocată. Necesită OpenRegister. Alege „Niciunul” pe o instalare de producție.",
+        "All set": "Totul este gata",
+        "Change this password when you first sign in.": "Schimbă această parolă la prima autentificare.",
+        "Environment login": "Autentificare în mediu",
+        "An environment login needs a user name other than admin and a URL: {name}.": "O autentificare în mediu necesită un nume de utilizator diferit de admin și un URL: {name}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

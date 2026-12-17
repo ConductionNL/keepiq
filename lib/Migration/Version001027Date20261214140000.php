@@ -31,7 +31,7 @@ use OCP\Migration\SimpleMigrationStep;
  * it already). Plain text; the passphrase itself never reaches the server
  * (keepiq-share-sender design D1).
  *
- * @spec openspec/changes/keepiq-share-sender/design.md
+ * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
  */
 class Version001027Date20261214140000 extends SimpleMigrationStep {
 	/**
@@ -54,7 +54,7 @@ class Version001027Date20261214140000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Signature fixed by SimpleMigrationStep.
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/design.md
+	 * @spec openspec/changes/archive/2026-12-15-keepiq-share-sender/design.md
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();

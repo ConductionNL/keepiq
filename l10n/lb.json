@@ -2462,7 +2462,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Ech hunn et an engem Passwuertsafe gespäichert, net an enger E-Mail, engem Chat oder engem Dokument.",
         "Hide now": "Elo verstoppen",
         "Shown at {time}. It hides again in {clock}.": "Gewisen um {time}. Gëtt an {clock} erëm verstoppt.",
-        "What the link shows": "Wat de Link weist"
+        "What the link shows": "Wat de Link weist",
+        "Next time through the portal?": "Déi nächst Kéier iwwer de Portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Mat engem Portalkonto gesäit %s all d'Zougangsdaten op enger Plaz. Keng E-Mail, keng Passphrase.",
+        "Invite %s to the portal": "%s op de Portal invitéieren",
+        "Prefer the portal": "Léiwer iwwer de Portal",
+        "Welcome": "Wëllkomm",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Eng kuerz Ariichtung, fir Keepiq prett ze maachen. Näischt dovun ass obligatoresch; du kanns se zoumaachen a méi spéit zeréckkommen.",
+        "Load example data?": "Beispilldaten lueden?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "E Beispillset gëtt engem Demo-Mataarbechter e Coffre mat erfonnte Geheimnisser, fir datt s du déi opgespaart App gesäis. Et brauch OpenRegister. Wiel op enger Produktiounsinstallatioun \"Keen\".",
+        "All set": "Alles prett",
+        "Change this password when you first sign in.": "Ännert dëst Passwuert bei der éischter Umeldung.",
+        "Environment login": "Ëmfeld-Login",
+        "An environment login needs a user name other than admin and a URL: {name}.": "En Ëmfeld-Login brauch e Benotzernumm ausser admin an eng URL: {name}."
     },
     "plurals": {}
 }

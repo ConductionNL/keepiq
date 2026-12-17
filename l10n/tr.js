@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Bunu bir parola kasasına kaydettim; e-postaya, sohbete veya bir belgeye değil.",
         "Hide now": "Şimdi gizle",
         "Shown at {time}. It hides again in {clock}.": "{time} saatinde gösterildi. {clock} sonra yeniden gizlenecek.",
-        "What the link shows": "Bağlantının gösterdikleri"
+        "What the link shows": "Bağlantının gösterdikleri",
+        "Next time through the portal?": "Bir dahaki sefere portal üzerinden mi?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Portal hesabıyla %s tüm erişim bilgilerini tek bir yerde görür. E-posta yok, parola ifadesi yok.",
+        "Invite %s to the portal": "%s kişisini portala davet et",
+        "Prefer the portal": "Portal üzerinden tercih et",
+        "Welcome": "Hoş geldin",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Keepiq'i hazırlamak için kısa bir kurulum. Buradaki hiçbir şey zorunlu değil; kapatıp daha sonra geri dönebilirsin.",
+        "Load example data?": "Örnek veriler yüklensin mi?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Örnek set, bir demo çalışana uydurma sırlar içeren bir kasa verir, böylece kilidi açık uygulamayı görebilirsin. OpenRegister gerektirir. Üretim kurulumunda \"Yok\" seç.",
+        "All set": "Her şey hazır",
+        "Change this password when you first sign in.": "İlk girişinizde bu parolayı değiştirin.",
+        "Environment login": "Ortam girişi",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Bir ortam girişi için admin dışında bir kullanıcı adı ve bir URL gerekir: {name}."
     },
     "nplurals=1; plural=0;"
 )

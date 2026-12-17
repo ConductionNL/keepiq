@@ -64,7 +64,7 @@ class LinkShareSenderDefaultsController extends OCSController {
 	 *
 	 * @return JSONResponse `{ defaultExpiry, expiryChoices, reminderHours, passphraseWords }`
 	 *
-	 * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+	 * @spec openspec/specs/link-sharing/spec.md
 	 *
 	 * @no-admin-idor-exempt app-wide configuration, no object id and no per-user data.
 	 */

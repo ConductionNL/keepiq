@@ -31,7 +31,8 @@ import {
 } from '../../../../src/sync/passwork/crypto.js'
 import { synthetic, upstream } from './fixtures.js'
 
-const UPSTREAM_MASTER_KEY = '/SzdXs1hNVP1H1+8m7AGrcVpbN2AaBV/cEdWYtF7TQwfizY+K1ukUNX6j6rNHvLG0v/wCICkDXSd6yQiD0ou9w=='
+const UPSTREAM_MASTER_KEY =
+	'/SzdXs1hNVP1H1+8m7AGrcVpbN2AaBV/cEdWYtF7TQwfizY+K1ukUNX6j6rNHvLG0v/wCICkDXSd6yQiD0ou9w=='
 
 const expected = synthetic('expected.json')
 const SMTP_RELAY = '6c0000000000000000000001'
@@ -58,7 +59,13 @@ describe('Passwork primitives', () => {
 			bytes: 64,
 			salt: 'abc:def',
 		})
-		for (const bad of ['', 'scrypt:sha256:1:1:s', 'pbkdf:md4:1:1:s', 'pbkdf:sha256:x:64:s', 'pbkdf:sha256:1:64']) {
+		for (const bad of [
+			'',
+			'scrypt:sha256:1:1:s',
+			'pbkdf:md4:1:1:s',
+			'pbkdf:sha256:x:64:s',
+			'pbkdf:sha256:1:64',
+		]) {
 			expect(() => parseMasterKeyOptions(bad)).toThrow(PassworkCryptoError)
 		}
 	})
@@ -85,7 +92,10 @@ describe('Passwork primitives', () => {
 describe('recorded Passwork responses (passwork-python mock_data)', () => {
 	it('opens the PKCS#1 private key, the vault key, the item and its customs', async () => {
 		const keys = upstream('user_keys_response.json')
-		const privateKey = await openPrivateKey(keys.keys.privateEncrypted, UPSTREAM_MASTER_KEY)
+		const privateKey = await openPrivateKey(
+			keys.keys.privateEncrypted,
+			UPSTREAM_MASTER_KEY,
+		)
 		expect(privateKey.pem).toMatch(/^-----BEGIN RSA PRIVATE KEY-----/)
 
 		const vault = upstream('encrypted_vault_response.json')
@@ -98,8 +108,16 @@ describe('recorded Passwork responses (passwork-python mock_data)', () => {
 		expect(decrypted.password).toBe('kzwugR]VH-9KF0:~d8h%')
 		expect(decrypted.customs).toEqual([
 			{ name: 'Custom name', type: 'text', value: 'custom-login' },
-			{ name: 'Custom password', type: 'password', value: 'lANeOlEzJ9f2isl$60=q' },
-			{ name: 'Custom TOTP', type: 'totp', value: 'RNYGXTPKMNW53KSCMLCMMYQ3Z6' },
+			{
+				name: 'Custom password',
+				type: 'password',
+				value: 'lANeOlEzJ9f2isl$60=q',
+			},
+			{
+				name: 'Custom TOTP',
+				type: 'totp',
+				value: 'RNYGXTPKMNW53KSCMLCMMYQ3Z6',
+			},
 		])
 	})
 
@@ -107,7 +125,11 @@ describe('recorded Passwork responses (passwork-python mock_data)', () => {
 		const decrypted = await decryptItem(upstream('item_response.json'), null)
 		expect(decrypted.itemKey).toBe('')
 		expect(decrypted.password).toBe('kzwugR]VH-9KF0:~d8h%')
-		expect(decrypted.customs[2]).toEqual({ name: 'Custom TOTP', type: 'totp', value: 'RNYGXTPKMNW53KSCMLCMMYQ3Z6' })
+		expect(decrypted.customs[2]).toEqual({
+			name: 'Custom TOTP',
+			type: 'totp',
+			value: 'RNYGXTPKMNW53KSCMLCMMYQ3Z6',
+		})
 	})
 })
 
@@ -118,14 +140,23 @@ describe('synthetic test vault (made and read back by passwork-python)', () => {
 		expect(masterKey).toBe(expected.masterKey)
 		const hash = await masterKeyHash(masterKey)
 		expect(hash).toMatch(/^[0-9a-f]{64}$/)
-		expect(hash).toBe(Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(masterKey))).toString('hex'))
+		expect(hash).toBe(
+			Buffer.from(
+				await crypto.subtle.digest(
+					'SHA-256',
+					new TextEncoder().encode(masterKey),
+				),
+			).toString('hex'),
+		)
 	})
 
 	it('stops at the key step on a wrong master password', async () => {
 		const options = synthetic('master-key-options.json').masterKeyOptions
 		const wrongKey = await deriveMasterKey('not-the-master-password', options)
 		const keys = synthetic('users-keys.json')
-		await expect(openPrivateKey(keys.keys.privateEncrypted, wrongKey)).rejects.toMatchObject({
+		await expect(
+			openPrivateKey(keys.keys.privateEncrypted, wrongKey),
+		).rejects.toMatchObject({
 			name: 'PassworkCryptoError',
 			code: 'wrong-master-password',
 		})
@@ -134,16 +165,27 @@ describe('synthetic test vault (made and read back by passwork-python)', () => {
 	it.each([
 		['users-keys.json', 'RSA PRIVATE KEY'],
 		['users-keys-pkcs8.json', 'PRIVATE KEY'],
-	])('opens both vault keys with %s, OAEP and PKCS#1 v1.5', async (file, label) => {
-		const privateKey = await openPrivateKey(synthetic(file).keys.privateEncrypted, expected.masterKey)
-		expect(privateKey.pem.startsWith(`-----BEGIN ${label}-----`)).toBe(true)
-		for (const vault of synthetic('vaults.json')) {
-			expect(await openVaultKey(vault.masterKeyEncrypted, privateKey)).toBe(expected.vaultKeys[vault.id])
-		}
-	})
+	])(
+		'opens both vault keys with %s, OAEP and PKCS#1 v1.5',
+		async (file, label) => {
+			const privateKey = await openPrivateKey(
+				synthetic(file).keys.privateEncrypted,
+				expected.masterKey,
+			)
+			expect(privateKey.pem.startsWith(`-----BEGIN ${label}-----`)).toBe(true)
+			for (const vault of synthetic('vaults.json')) {
+				expect(
+					await openVaultKey(vault.masterKeyEncrypted, privateKey),
+				).toBe(expected.vaultKeys[vault.id])
+			}
+		},
+	)
 
 	it('decrypts every item to its known values', async () => {
-		const privateKey = await openPrivateKey(synthetic('users-keys.json').keys.privateEncrypted, expected.masterKey)
+		const privateKey = await openPrivateKey(
+			synthetic('users-keys.json').keys.privateEncrypted,
+			expected.masterKey,
+		)
 		for (const [id, want] of Object.entries(expected.items)) {
 			const item = synthetic(`items/${id}.json`)
 			const decrypted = await decryptItem(item, privateKey)
@@ -155,7 +197,10 @@ describe('synthetic test vault (made and read back by passwork-python)', () => {
 	})
 
 	it('yields SMTP relay with key T3st!pass (REQ-PWS-004 scenario)', async () => {
-		const privateKey = await openPrivateKey(synthetic('users-keys.json').keys.privateEncrypted, expected.masterKey)
+		const privateKey = await openPrivateKey(
+			synthetic('users-keys.json').keys.privateEncrypted,
+			expected.masterKey,
+		)
 		const item = synthetic(`items/${SMTP_RELAY}.json`)
 		const decrypted = await decryptItem(item, privateKey)
 		expect(item.name).toBe('SMTP relay')
@@ -165,32 +210,60 @@ describe('synthetic test vault (made and read back by passwork-python)', () => {
 			decrypted.itemKey,
 		)
 		expect(attachment.name).toBe('relay-cert.der')
-		expect(attachment.bytes).toEqual(Uint8Array.from({ length: 256 }, (_, i) => i))
+		expect(attachment.bytes).toEqual(
+			Uint8Array.from({ length: 256 }, (_, i) => i),
+		)
 	})
 
 	it('opens the item in the PKCS#1 v1.5 vault and the canary item', async () => {
-		const privateKey = await openPrivateKey(synthetic('users-keys.json').keys.privateEncrypted, expected.masterKey)
-		expect((await decryptItem(synthetic(`items/${LEGACY}.json`), privateKey)).password).toBe('L3gacy-r0uter')
-		expect((await decryptItem(synthetic(`items/${CANARY}.json`), privateKey)).password).toBe('canary-pass-7f3a')
+		const privateKey = await openPrivateKey(
+			synthetic('users-keys.json').keys.privateEncrypted,
+			expected.masterKey,
+		)
+		expect(
+			(await decryptItem(synthetic(`items/${LEGACY}.json`), privateKey))
+				.password,
+		).toBe('L3gacy-r0uter')
+		expect(
+			(await decryptItem(synthetic(`items/${CANARY}.json`), privateKey))
+				.password,
+		).toBe('canary-pass-7f3a')
 	})
 
 	it('decrypts the TOTP attachment item, and refuses the broken attachment hash', async () => {
-		const privateKey = await openPrivateKey(synthetic('users-keys.json').keys.privateEncrypted, expected.masterKey)
-		const github = await openItemKey(synthetic(`items/${GITHUB_ADMIN}.json`), privateKey)
+		const privateKey = await openPrivateKey(
+			synthetic('users-keys.json').keys.privateEncrypted,
+			expected.masterKey,
+		)
+		const github = await openItemKey(
+			synthetic(`items/${GITHUB_ADMIN}.json`),
+			privateKey,
+		)
 		const codes = expected.items[GITHUB_ADMIN].attachments[0]
-		const opened = await decryptAttachment(synthetic(`attachments/${GITHUB_ADMIN}/${codes.id}.json`), github)
+		const opened = await decryptAttachment(
+			synthetic(`attachments/${GITHUB_ADMIN}/${codes.id}.json`),
+			github,
+		)
 		expect(opened.name).toBe('recovery-codes.txt')
 		expect(opened.bytes).toEqual(bytesOf(codes.base64))
 
-		const brokenKey = await openItemKey(synthetic(`items/${BROKEN}.json`), privateKey)
+		const brokenKey = await openItemKey(
+			synthetic(`items/${BROKEN}.json`),
+			privateKey,
+		)
 		const tampered = expected.items[BROKEN].attachments[0]
 		await expect(
-			decryptAttachment(synthetic(`attachments/${BROKEN}/${tampered.id}.json`), brokenKey),
+			decryptAttachment(
+				synthetic(`attachments/${BROKEN}/${tampered.id}.json`),
+				brokenKey,
+			),
 		).rejects.toMatchObject({ code: 'attachment-hash' })
 	})
 
 	it('refuses a value opened with the wrong item key', async () => {
 		const item = synthetic(`items/${SMTP_RELAY}.json`)
-		await expect(decryptAesText(item.passwordEncrypted, 'not-the-item-key')).rejects.toBeInstanceOf(PassworkCryptoError)
+		await expect(
+			decryptAesText(item.passwordEncrypted, 'not-the-item-key'),
+		).rejects.toBeInstanceOf(PassworkCryptoError)
 	})
 })

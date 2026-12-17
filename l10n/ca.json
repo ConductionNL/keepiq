@@ -2462,7 +2462,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "L'he desat en un gestor de contrasenyes, no al correu, a un xat o a un document.",
         "Hide now": "Amaga ara",
         "Shown at {time}. It hides again in {clock}.": "Mostrat a les {time}. Es tornarà a amagar d'aquí a {clock}.",
-        "What the link shows": "Què mostra l'enllaç"
+        "What the link shows": "Què mostra l'enllaç",
+        "Next time through the portal?": "La propera vegada a través del portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Amb un compte al portal, %s veu totes les dades d'accés en un sol lloc. Sense correu, sense frase de pas.",
+        "Invite %s to the portal": "Convida %s al portal",
+        "Prefer the portal": "Millor a través del portal",
+        "Welcome": "Benvingut",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Una configuració breu per preparar Keepiq. Res d'això és obligatori; la pots tancar i tornar més tard.",
+        "Load example data?": "Vols carregar dades d'exemple?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un conjunt d'exemple dona a un empleat de demostració una caixa forta amb secrets inventats, perquè vegis l'aplicació desbloquejada. Necessita OpenRegister. Tria \"Cap\" en una instal·lació de producció.",
+        "All set": "Tot a punt",
+        "Change this password when you first sign in.": "Canvia aquesta contrasenya en el primer inici de sessió.",
+        "Environment login": "Inici de sessió de l'entorn",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Un inici de sessió d'entorn necessita un nom d'usuari diferent d'admin i un URL: {name}."
     },
     "plurals": {}
 }

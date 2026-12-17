@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Я захаваў гэта ў сховішчы пароляў, а не ў пошце, чаце ці дакуменце.",
         "Hide now": "Схаваць зараз",
         "Shown at {time}. It hides again in {clock}.": "Паказана ў {time}. Зноў схаваецца праз {clock}.",
-        "What the link shows": "Што паказвае спасылка"
+        "What the link shows": "Што паказвае спасылка",
+        "Next time through the portal?": "Наступным разам праз партал?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "З уліковым запісам на партале %s бачыць усе даныя доступу ў адным месцы. Без ліста, без парольнай фразы.",
+        "Invite %s to the portal": "Запрасіць %s на партал",
+        "Prefer the portal": "Лепш праз партал",
+        "Welcome": "Сардэчна запрашаем",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Кароткая наладка, каб падрыхтаваць Keepiq. Нічога тут не абавязкова; можна закрыць яе і вярнуцца пазней.",
+        "Load example data?": "Загрузіць прыкладныя даныя?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Прыкладны набор дае дэманстрацыйнаму супрацоўніку сховішча з выдуманымі сакрэтамі, каб вы ўбачылі разблакаваную праграму. Патрэбны OpenRegister. На працоўнай усталёўцы выберыце «Няма».",
+        "All set": "Усё гатова",
+        "Change this password when you first sign in.": "Змяніце гэты пароль пры першым уваходзе.",
+        "Environment login": "Уваход у асяроддзе",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Для ўваходу ў асяроддзе патрэбныя імя карыстальніка, адрознае ад admin, і URL: {name}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

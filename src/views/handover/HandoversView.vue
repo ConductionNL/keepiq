@@ -401,83 +401,24 @@
 			</div>
 		</template>
 
-		<NcDialog
-			:open="revokeRow !== null"
-			:name="t('keepiq', 'Revoke handover item')"
-			data-testid="handovers-revoke-dialog"
-			@update:open="(open) => !open && closeRevoke()">
-			<p v-if="revokeRow">
-				{{
-					t(
-						'keepiq',
-						'Revoke {label} for {client}? The client can no longer show it.',
-						{
-							label: revokeRow.label,
-							client: revokeRow.clientOrganisationName,
-						},
-					)
-				}}
-			</p>
-			<label class="kq-handovers__label">
-				{{ t('keepiq', 'Reason') }}
-				<textarea
-					v-model="revokeReason"
-					rows="3"
-					maxlength="1000"
-					data-testid="handovers-revoke-reason" />
-			</label>
-			<NcNoteCard
-				v-if="revokeError"
-				type="error"
-				data-testid="handovers-revoke-error">
-				{{ revokeError }}
-			</NcNoteCard>
-			<template #actions>
-				<NcButton variant="tertiary" @click="closeRevoke">
-					{{ t('keepiq', 'Cancel') }}
-				</NcButton>
-				<NcButton
-					variant="error"
-					:disabled="revokeReason.trim() === '' || busy !== ''"
-					data-testid="handovers-revoke-confirm"
-					@click="confirmRevoke">
-					{{ t('keepiq', 'Revoke') }}
-				</NcButton>
-			</template>
-		</NcDialog>
+		<HandoverRevokeDialog
+			v-model:reason="revokeReason"
+			:row="revokeRow"
+			:error="revokeError"
+			:busy="busy !== ''"
+			@close="closeRevoke"
+			@confirm="confirmRevoke" />
 
-		<NcDialog
-			:open="detail !== null"
-			:name="detail ? detail.item.label : ''"
-			data-testid="handovers-detail-dialog"
-			@update:open="(open) => !open && (detail = null)">
-			<template v-if="detail">
-				<p class="kq-handovers__muted">
-					{{ detail.item.clientOrganisationName }} ·
-					{{ detail.item.environmentLabel }} ·
-					{{ statusLabel(detail.item.status) }}
-				</p>
-				<h3>{{ t('keepiq', 'Log of this item') }}</h3>
-				<ol class="kq-handovers__log" data-testid="handovers-log">
-					<li v-for="(line, index) in detail.log" :key="index">
-						<span>{{ line.text }}</span>
-						<span class="kq-handovers__sub">{{ when(line.at) }}</span>
-					</li>
-				</ol>
-				<p class="kq-handovers__muted">
-					{{
-						t('keepiq', 'The client reads the same lines in the portal.')
-					}}
-				</p>
-			</template>
-		</NcDialog>
+		<HandoverLogDialog :detail="detail" @close="detail = null" />
 	</div>
 </template>
 
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import HandoverLogDialog from '../../dialogs/HandoverLogDialog.vue'
+import HandoverRevokeDialog from '../../dialogs/HandoverRevokeDialog.vue'
 import { errorMessage, errorStatus, handoverApi } from '../../handover/api.js'
 import {
 	duration,
@@ -499,8 +440,9 @@ export default {
 
 	components: {
 		CnStatusBadge,
+		HandoverLogDialog,
+		HandoverRevokeDialog,
 		NcButton,
-		NcDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 	},
@@ -599,6 +541,8 @@ export default {
 
 	/**
 	 * Load the context and the first page.
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-narrow-the-list-by-tab-search-and-filters-req-hst-006b
 	 */
 	async created() {
 		const tab = this.$route?.query?.tab
@@ -1025,24 +969,6 @@ export default {
 
 	&__list {
 		margin: 0;
-		padding-inline-start: 18px;
-
-		li {
-			margin: 6px 0;
-		}
-	}
-
-	&__label {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-
-		textarea {
-			width: 100%;
-		}
-	}
-
-	&__log {
 		padding-inline-start: 18px;
 
 		li {

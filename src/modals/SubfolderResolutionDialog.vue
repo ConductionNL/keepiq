@@ -198,7 +198,10 @@ export default {
 				await folderStore.deleteFolder(
 					this.folderId,
 					hasSubfolders
-						? { directSecrets: this.directSecrets, subfolders: { ...this.plan } }
+						? {
+								directSecrets: this.directSecrets,
+								subfolders: { ...this.plan },
+							}
 						: { cascade: this.directSecrets },
 				)
 				this.$emit('deleted', this.folderId)

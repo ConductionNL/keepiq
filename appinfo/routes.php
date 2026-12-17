@@ -577,6 +577,11 @@ $extra = [
     ['name' => 'handover#organisations', 'url' => '/api/handovers/organisations', 'verb' => 'GET'],
     ['name' => 'handover#environments', 'url' => '/api/handovers/organisations/{clientId}/environments', 'verb' => 'GET'],
     ['name' => 'handover#contacts', 'url' => '/api/handovers/organisations/{clientId}/contacts', 'verb' => 'GET'],
+    // client-admin-handover REQ-ELH-003: the deposit request for an environment's client admin login.
+    ['name' => 'environmentLoginRequest#create', 'url' => '/api/handovers/organisations/{clientId}/environment-login-requests', 'verb' => 'POST'],
+    // client-admin-handover REQ-ELH-004: the deposit folder per client, set by the People area admin.
+    ['name' => 'depositFolders#index', 'url' => '/api/admin/handover-deposit-folders', 'verb' => 'GET'],
+    ['name' => 'depositFolders#update', 'url' => '/api/admin/handover-deposit-folders/{clientId}', 'verb' => 'PUT'],
     ['name' => 'handover#create', 'url' => '/api/handovers', 'verb' => 'POST'],
     ['name' => 'handover#index', 'url' => '/api/handovers/items', 'verb' => 'GET'],
     ['name' => 'handover#export', 'url' => '/api/handovers/export', 'verb' => 'GET'],

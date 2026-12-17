@@ -277,7 +277,13 @@ describe('ShareLinkDialog fields that go along', () => {
 			note: 'Voor de koppeling met het zaaksysteem',
 		})
 		const shown = JSON.stringify(wrapper.vm.linkShows)
-		for (const value of [secret.login, secret.key, secret.url, secret.totp, 't-9']) {
+		for (const value of [
+			secret.login,
+			secret.key,
+			secret.url,
+			secret.totp,
+			't-9',
+		]) {
 			expect(shown).not.toContain(value)
 		}
 	})
@@ -349,10 +355,19 @@ describe('ShareLinkDialog contact persons (REQ-KSS-006)', () => {
 
 	it('asks for contact persons after typing and fills the recipient from the pick', async () => {
 		const wrapper = await mountDialog()
-		const search = vi.spyOn(useLinkShareStore(), 'searchLinkShareContacts').mockResolvedValue({
-			contacts: [{ name: 'Fatima el Idrissi', email: 'fatima@zuiddrecht.example', phone: '06 1234 5678', organisation: null }],
-			answered: true,
-		})
+		const search = vi
+			.spyOn(useLinkShareStore(), 'searchLinkShareContacts')
+			.mockResolvedValue({
+				contacts: [
+					{
+						name: 'Fatima el Idrissi',
+						email: 'fatima@zuiddrecht.example',
+						phone: '06 1234 5678',
+						organisation: null,
+					},
+				],
+				answered: true,
+			})
 		wrapper.vm.contactSearch = 'fat'
 		wrapper.vm.searchContacts('fat')
 		await vi.advanceTimersByTimeAsync(300)
@@ -370,7 +385,9 @@ describe('ShareLinkDialog contact persons (REQ-KSS-006)', () => {
 
 	it('does not ask below two characters and keeps the text fields when the search fails', async () => {
 		const wrapper = await mountDialog()
-		const search = vi.spyOn(useLinkShareStore(), 'searchLinkShareContacts').mockRejectedValue(new Error('down'))
+		const search = vi
+			.spyOn(useLinkShareStore(), 'searchLinkShareContacts')
+			.mockRejectedValue(new Error('down'))
 		wrapper.vm.searchContacts('f')
 		await vi.advanceTimersByTimeAsync(300)
 		expect(search).not.toHaveBeenCalled()
@@ -406,7 +423,9 @@ describe('ShareLinkDialog call now (board CnKqShareSent)', () => {
 		expect(wrapper.vm.telLink('06 5123 4567')).toBe('tel:0651234567')
 		expect(wrapper.vm.telLink('+31 6 5123-4567')).toBe('tel:+31651234567')
 
-		const action = vi.spyOn(useLinkShareStore(), 'linkShareAction').mockResolvedValue({})
+		const action = vi
+			.spyOn(useLinkShareStore(), 'linkShareAction')
+			.mockResolvedValue({})
 		await wrapper.vm.markReadOut()
 		expect(action).toHaveBeenCalledWith('share-9', 'passphrase-read-out')
 		expect(wrapper.vm.readOut).toBe(true)
@@ -417,11 +436,62 @@ describe('ShareLinkDialog call now (board CnKqShareSent)', () => {
 
 	it('keeps the id of the share it sent for the read-out', async () => {
 		const wrapper = await mountDialog()
-		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue({ id: 'secret-7', name: 'Beheer', login: 'a', password: 'b' })
-		vi.spyOn(useLinkShareStore(), 'createLinkShare').mockResolvedValue({ id: 'share-11' })
+		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue({
+			id: 'secret-7',
+			name: 'Beheer',
+			login: 'a',
+			password: 'b',
+		})
+		vi.spyOn(useLinkShareStore(), 'createLinkShare').mockResolvedValue({
+			id: 'share-11',
+		})
 		wrapper.vm.recipientEmail = 'fatima@zuiddrecht.example'
 		await wrapper.vm.send()
 		expect(wrapper.vm.sent).toBe(true)
 		expect(wrapper.vm.sentShareId).toBe('share-11')
+	})
+})
+
+describe('ShareLinkDialog portal (board CnKqShareCreate, CnKqShareSent, REQ-KSS-007)', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+	})
+
+	it('offers no portal when no app keeps the clients', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: false,
+			isStaff: false,
+		})
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.portalAvailable).toBe(false)
+	})
+
+	it('hands over through the portal with this item and the chosen client, and invites after sending', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: true,
+			isStaff: true,
+		})
+		vi.spyOn(handoverApi, 'organisations').mockResolvedValue({
+			results: [{ id: 'org-1', name: 'Gemeente Zuiddrecht' }],
+		})
+		vi.spyOn(handoverApi, 'environments').mockResolvedValue({ results: [] })
+		const wrapper = await mountDialog()
+		expect(wrapper.vm.portalAvailable).toBe(true)
+		expect(wrapper.vm.portalHandoverUrl).toMatch(
+			/\/apps\/keepiq\/handovers\/new\?secretId=secret-7$/,
+		)
+
+		wrapper.vm.clientId = 'org-1'
+		expect(wrapper.vm.portalHandoverUrl).toMatch(
+			/\?secretId=secret-7&clientId=org-1$/,
+		)
+
+		wrapper.vm.recipientName = 'Fatima el Idrissi'
+		expect(wrapper.vm.portalInviteLabel).toBe('Invite Fatima to the portal')
+		expect(wrapper.vm.portalInviteText).toContain(
+			'Fatima sees all access details',
+		)
+		expect(wrapper.vm.portalInviteUrl).toMatch(/\/apps\/pipelinq\/$/)
 	})
 })

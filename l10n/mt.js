@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Issejvjajtu f'kaxxa forti tal-passwords, mhux f'email, chat jew dokument.",
         "Hide now": "Aħbi issa",
         "Shown at {time}. It hides again in {clock}.": "Muri fil-{time}. Jerġa' jinħeba fi {clock}.",
-        "What the link shows": "X'juri l-link"
+        "What the link shows": "X'juri l-link",
+        "Next time through the portal?": "Id-darba li jmiss permezz tal-portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "B'kont fil-portal, %s jara d-dettalji kollha tal-aċċess f'post wieħed. L-ebda email, l-ebda frażi ta' aċċess.",
+        "Invite %s to the portal": "Stieden lil %s għall-portal",
+        "Prefer the portal": "Aħjar permezz tal-portal",
+        "Welcome": "Merħba",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Konfigurazzjoni qasira biex Keepiq ikun lest. Xejn minn dan mhu obbligatorju; tista' tagħlaqha u terġa' lura aktar tard.",
+        "Load example data?": "Tgħabbi data ta' eżempju?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Sett ta' eżempju jagħti lil impjegat tad-demo kaxxa-forti b'sigrieti inventati, biex tara l-app miftuħa. Jeħtieġ OpenRegister. Agħżel \"Xejn\" fuq installazzjoni ta' produzzjoni.",
+        "All set": "Kollox lest",
+        "Change this password when you first sign in.": "Biddel din il-password meta tidħol għall-ewwel darba.",
+        "Environment login": "Login tal-ambjent",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Login tal-ambjent jeħtieġ isem tal-utent differenti minn admin u URL: {name}."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

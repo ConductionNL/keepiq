@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Lo he guardado en un gestor de contraseñas, no en el correo, un chat o un documento.",
         "Hide now": "Ocultar ahora",
         "Shown at {time}. It hides again in {clock}.": "Mostrado a las {time}. Se ocultará de nuevo en {clock}.",
-        "What the link shows": "Qué muestra el enlace"
+        "What the link shows": "Qué muestra el enlace",
+        "Next time through the portal?": "¿La próxima vez a través del portal?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Con una cuenta en el portal, %s ve todos sus datos de acceso en un solo lugar. Sin correo, sin frase de contraseña.",
+        "Invite %s to the portal": "Invitar a %s al portal",
+        "Prefer the portal": "Mejor a través del portal",
+        "Welcome": "Bienvenido",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Una configuración breve para preparar Keepiq. Nada de esto es obligatorio; puedes cerrarla y volver más tarde.",
+        "Load example data?": "¿Cargar datos de ejemplo?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Un conjunto de ejemplo da a un empleado de demostración una bóveda con secretos inventados, para que veas la aplicación desbloqueada. Necesita OpenRegister. Elige \"Ninguno\" en una instalación de producción.",
+        "All set": "Todo listo",
+        "Change this password when you first sign in.": "Cambia esta contraseña en tu primer inicio de sesión.",
+        "Environment login": "Acceso al entorno",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Un acceso al entorno necesita un nombre de usuario distinto de admin y una URL: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

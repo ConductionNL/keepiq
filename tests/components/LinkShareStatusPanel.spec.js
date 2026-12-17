@@ -4,7 +4,7 @@
  *
  * keepiq-share-sender REQ-KSS-003/004: the "Delen" panel.
  *
- * @spec openspec/changes/keepiq-share-sender/specs/link-sharing/spec.md
+ * @spec openspec/specs/link-sharing/spec.md
  */
 
 import axios from '@nextcloud/axios'

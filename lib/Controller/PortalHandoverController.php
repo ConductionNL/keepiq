@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\Handover\PortalHandoverService;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
@@ -86,6 +87,7 @@ class PortalHandoverController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
 	public function index(string $environmentRef=''): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_LIST,
@@ -108,6 +110,7 @@ class PortalHandoverController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 30, period: 60)]
 	public function reveal(string $itemId=''): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_REVEAL,
@@ -130,6 +133,7 @@ class PortalHandoverController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
 	public function log(string $itemId=''): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_LOG,
@@ -152,6 +156,7 @@ class PortalHandoverController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 30, period: 60)]
 	public function confirm(string $itemId='', mixed $statement=null): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_CONFIRM,
@@ -181,6 +186,7 @@ class PortalHandoverController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 60)]
 	public function rotation(string $itemId='', string $reason='', string $urgency='', string $note='', array $notify=[]): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_ROTATION,

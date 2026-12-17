@@ -2328,7 +2328,19 @@ OC.L10N.register(
         "I have saved it in a password vault, not in mail, chat or a document.": "Запазих го в хранилище за пароли, не в имейл, чат или документ.",
         "Hide now": "Скрий сега",
         "Shown at {time}. It hides again in {clock}.": "Показано в {time}. Скрива се отново след {clock}.",
-        "What the link shows": "Какво показва връзката"
+        "What the link shows": "Какво показва връзката",
+        "Next time through the portal?": "Следващия път през портала?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "С акаунт в портала %s вижда всички данни за достъп на едно място. Без имейл, без парола-фраза.",
+        "Invite %s to the portal": "Поканете %s в портала",
+        "Prefer the portal": "По-добре през портала",
+        "Welcome": "Добре дошли",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Кратка настройка, за да подготвите Keepiq. Нищо тук не е задължително; можете да я затворите и да се върнете по-късно.",
+        "Load example data?": "Да се заредят ли примерни данни?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Примерният набор дава на демонстрационен служител трезор с измислени тайни, за да видите отключеното приложение. Нужен е OpenRegister. Изберете „Няма“ при продукционна инсталация.",
+        "All set": "Всичко е готово",
+        "Change this password when you first sign in.": "Сменете тази парола при първото влизане.",
+        "Environment login": "Вход в средата",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Входът в средата изисква потребителско име, различно от admin, и URL адрес: {name}."
     },
     "nplurals=2; plural=(n != 1);"
 )

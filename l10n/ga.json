@@ -2507,7 +2507,19 @@
         "I have saved it in a password vault, not in mail, chat or a document.": "Shábháil mé é i stór pasfhocal, ní i ríomhphost, comhrá ná doiciméad.",
         "Hide now": "Folaigh anois",
         "Shown at {time}. It hides again in {clock}.": "Taispeánadh ag {time}. Beidh sé i bhfolach arís i gceann {clock}.",
-        "What the link shows": "Cad a thaispeánann an nasc"
+        "What the link shows": "Cad a thaispeánann an nasc",
+        "Next time through the portal?": "An chéad uair eile tríd an tairseach?",
+        "With a portal account, %s sees all access details in one place. No mail, no passphrase.": "Le cuntas ar an tairseach, feiceann %s na sonraí rochtana go léir in aon áit amháin. Gan ríomhphost, gan frása faire.",
+        "Invite %s to the portal": "Tabhair cuireadh do %s chuig an tairseach",
+        "Prefer the portal": "B'fhearr tríd an tairseach",
+        "Welcome": "Fáilte",
+        "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later.": "Socrú gearr chun Keepiq a ullmhú. Níl aon rud anseo riachtanach; is féidir leat é a dhúnadh agus teacht ar ais níos déanaí.",
+        "Load example data?": "Sonraí samplacha a lódáil?",
+        "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install.": "Tugann tacar samplach cruinneachán le rúin chumtha d'fhostaí taispeántais, ionas go bhfeicfidh tú an aip díghlasáilte. Teastaíonn OpenRegister uaidh. Roghnaigh \"Dada\" ar shuiteáil táirgeachta.",
+        "All set": "Gach rud réidh",
+        "Change this password when you first sign in.": "Athraigh an focal faire seo an chéad uair a logálann tú isteach.",
+        "Environment login": "Logáil isteach don timpeallacht",
+        "An environment login needs a user name other than admin and a URL: {name}.": "Tá ainm úsáideora seachas admin agus URL de dhíth ar logáil isteach timpeallachta: {name}."
     },
     "plurals": {}
 }
