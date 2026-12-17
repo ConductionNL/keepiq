@@ -117,11 +117,56 @@ class SecretTrashService implements SecretTrashServiceInterface {
 
 		// Outside the transaction, so a quarantine the scan makes stays when the trash is refused.
 		$this->sharingRevoker->judgeAll(secretId: $id);
+		$this->writeTrash(secret: $secret, offlineOwner: $this->offlineOwner(userId: $userId, baseUpdatedAt: $baseUpdatedAt));
+
+		// A read-only copy from another organisation: the share it came
+		// from is declined and its owner told (sharing-federated-recipients 4.4).
+		$this->federatedDeclines?->copyDeleted(secret: $secret, userId: $userId);
+		$this->record(userId: $userId, type: AuditEventTypes::SECRET_TRASHED, secret: $secret);
+
+		return $secret;
+	}//end trash()
+
+	/**
+	 * The owner whose delete locks the row at its version (lockVersion()):
+	 * an offline delete that names a base. A null or empty base is no base,
+	 * as OfflineEditGuard counts it.
+	 *
+	 * @param string $userId The owner
+	 * @param string|null $baseUpdatedAt The version an offline delete was made from
+	 *
+	 * @return string|null The owner, or null for a delete without a base
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function offlineOwner(string $userId, ?string $baseUpdatedAt): ?string {
+		if ($baseUpdatedAt === null || $baseUpdatedAt === '') {
+			return null;
+		}
+
+		return $userId;
+	}//end offlineOwner()
+
+	/**
+	 * The trash's writes, in one transaction: the version lock of an offline
+	 * delete, the source row, then the end of everybody else's access. All of
+	 * it is rolled back when a step throws.
+	 *
+	 * @param Secret $secret The row as read
+	 * @param string|null $offlineOwner The owner of an offline delete that names a base, or null
+	 *
+	 * @return void
+	 *
+	 * @throws StaleWriteException When the row moved on after it was read
+	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
+	 *
+	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
+	 */
+	private function writeTrash(Secret $secret, ?string $offlineOwner): void {
 		$this->secretService->inTransaction(
-			write: function () use ($secret, $userId, $baseUpdatedAt): void {
-				// No base, null or empty as OfflineEditGuard counts it: no version check.
-				if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
-					$this->lockVersion(secret: $secret, userId: $userId);
+			write: function () use ($secret, $offlineOwner): void {
+				if ($offlineOwner !== null) {
+					$this->lockVersion(secret: $secret, userId: $offlineOwner);
 				}
 
 				$secret->setTrashedAt(new DateTime());
@@ -131,14 +176,7 @@ class SecretTrashService implements SecretTrashServiceInterface {
 				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
 			}
 		);
-
-		// A read-only copy from another organisation: the share it came
-		// from is declined and its owner told (sharing-federated-recipients 4.4).
-		$this->federatedDeclines?->copyDeleted(secret: $secret, userId: $userId);
-		$this->record(userId: $userId, type: AuditEventTypes::SECRET_TRASHED, secret: $secret);
-
-		return $secret;
-	}//end trash()
+	}//end writeTrash()
 
 	/**
 	 * Move the row off the version it was read at, as a save does: when a save
