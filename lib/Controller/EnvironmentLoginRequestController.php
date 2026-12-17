@@ -24,6 +24,7 @@ use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Service\Handover\EnvironmentLoginRequest;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
@@ -63,6 +64,8 @@ class EnvironmentLoginRequestController extends Controller {
 	 *
 	 * @return JSONResponse The secret request, with its fill token, 201
 	 *
+	 * @openapi-status 400 403 409 410 422 423
+	 *
 	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
 	 */
 	#[NoAdminRequired]
@@ -70,7 +73,7 @@ class EnvironmentLoginRequestController extends Controller {
 	public function create(string $clientId, string $environmentRef=''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(data: ['message' => 'Not found', 'check' => 'staff'], statusCode: 404);
+			return new JSONResponse(data: ['message' => 'Not found', 'check' => 'staff'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		try {
@@ -86,6 +89,6 @@ class EnvironmentLoginRequestController extends Controller {
 			return new JSONResponse(data: ['message' => $refused->getMessage()], statusCode: $status);
 		}
 
-		return new JSONResponse(data: $request->jsonSerialize(), statusCode: 201);
+		return new JSONResponse(data: $request->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
 }//end class

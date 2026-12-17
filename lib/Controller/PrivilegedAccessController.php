@@ -70,6 +70,9 @@ class PrivilegedAccessController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 400 403
+	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	#[NoAdminRequired]
@@ -86,6 +89,9 @@ class PrivilegedAccessController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request body.
 	 *
@@ -112,6 +118,9 @@ class PrivilegedAccessController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 404
+	 * @openapi-status-unreachable 403
+	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	#[NoAdminRequired]
@@ -137,6 +146,9 @@ class PrivilegedAccessController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
+	 * @openapi-status-unreachable 400 403 404
+	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	#[NoAdminRequired]
@@ -155,6 +167,9 @@ class PrivilegedAccessController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 404
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
@@ -181,6 +196,9 @@ class PrivilegedAccessController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 404
+	 * @openapi-status-unreachable 403
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */

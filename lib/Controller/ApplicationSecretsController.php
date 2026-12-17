@@ -188,6 +188,8 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 304 403 404
+	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 */
 	#[PublicPage]
@@ -219,6 +221,8 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 * @param string $name The exact secret name
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 304 403 404
 	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 */
@@ -324,6 +328,8 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 * @param string $id The secret ID
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 304 403 404
 	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 * @spec openspec/specs/secret-store-api/spec.md#requirement-conditional-machine-write-back

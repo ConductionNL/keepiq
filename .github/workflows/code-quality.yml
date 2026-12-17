@@ -337,6 +337,8 @@ jobs:
       # a branch creation or a dispatch all run everything, and a filtered
       # skip is a declared state in the Quality Report, not a missing one.
       enable-path-filtering: true
+      # The default of path-filter-code-globs in ConductionNL/.github quality.yml (keep this copy in step with it) plus openapi.json and its generator: PHPUnit's OpenApiGenerationTest checks the document, so a diff that touches only those two must still run it.
+      path-filter-code-globs: "lib/** src/** tests/** appinfo/** composer.json composer.lock package.json package-lock.json .github/workflows/** openapi.json scripts/generate-openapi.php"
       # PR-time PHPUnit runs the primary PHP against the newest declared
       # Nextcloud; the full matrix still runs on every push to a default
       # branch and on the release PR into beta. Breadth moves from

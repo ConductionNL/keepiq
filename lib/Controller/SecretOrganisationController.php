@@ -68,6 +68,9 @@ class SecretOrganisationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 400
+	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-favourite-items-per-holder
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request body
@@ -86,6 +89,8 @@ class SecretOrganisationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 404
+	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	#[NoAdminRequired]
@@ -99,6 +104,8 @@ class SecretOrganisationController extends Controller {
 	 * The caller's tags with how many live secrets carry each.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
@@ -114,6 +121,9 @@ class SecretOrganisationController extends Controller {
 	 * @param string $id The secret ID
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 400
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-sort-by-date-last-used
 	 */

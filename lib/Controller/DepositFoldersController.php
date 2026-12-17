@@ -23,6 +23,7 @@ use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Service\Handover\DepositFolders;
 use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -74,7 +75,7 @@ class DepositFoldersController extends Controller {
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]
 	public function update(string $clientId, string $folderId=''): JSONResponse {
 		if (trim($clientId) === '' || mb_strlen($clientId) > 64 || mb_strlen($folderId) > 64) {
-			return new JSONResponse(data: ['message' => 'Invalid client or folder', 'check' => 'input'], statusCode: 422);
+			return new JSONResponse(data: ['message' => 'Invalid client or folder', 'check' => 'input'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$folder = null;
