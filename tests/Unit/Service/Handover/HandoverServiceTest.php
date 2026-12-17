@@ -291,4 +291,39 @@ class HandoverServiceTest extends TestCase {
 		$this->expectException(HandoverException::class);
 		$service->remind('i-1', $this->staff());
 	}//end testRemindRefusesAnExpiredItem()
+
+	/**
+	 * A follow-up of a rotation request is checked first and recorded after the write.
+	 *
+	 * @return void
+	 */
+	public function testCreateRecordsARotationFollowUp(): void {
+		$service  = $this->service();
+		$handover = new Handover();
+		$handover->setId('h-3');
+		$request = new \OCA\Keepiq\Db\RotationRequest();
+		$this->check->method('check')->willReturn([]);
+		$this->writer->method('write')->willReturn([$handover, [$this->item()]]);
+		$this->approval->expects($this->once())->method('assertFollowUpAllowed')->with('5b0c8f3e-7a1d-4c2e-9f00-1234567890cd', ['secret-1'])->willReturn($request);
+		$this->approval->expects($this->once())->method('recordFollowUp')->with($request, $handover, 'alice');
+
+		$service->create($this->draft(['rotationRequestId' => '5b0c8f3e-7a1d-4c2e-9f00-1234567890cd']), $this->staff());
+	}//end testCreateRecordsARotationFollowUp()
+
+	/**
+	 * A resend whose old item is gone is skipped without an audit entry.
+	 *
+	 * @return void
+	 */
+	public function testCreateIgnoresAResendOfAnUnknownItem(): void {
+		$service  = $this->service();
+		$handover = new Handover();
+		$handover->setId('h-4');
+		$this->check->method('check')->willReturn([]);
+		$this->writer->method('write')->willReturn([$handover, []]);
+		$this->scope->method('load')->willThrowException(new HandoverException('Not found'));
+		$this->audit->expects($this->never())->method('item');
+
+		$service->create($this->draft(['resendOf' => '5b0c8f3e-7a1d-4c2e-9f00-1234567890ab']), $this->staff());
+	}//end testCreateIgnoresAResendOfAnUnknownItem()
 }//end class

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\HandoverController;
+use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Service\Handover\ClientDirectory;
@@ -73,11 +74,12 @@ class HandoverControllerTest extends TestCase {
 	/**
 	 * Build the controller for a signed-in user, staff or not.
 	 *
-	 * @param boolean $staff Whether the user is handover staff
+	 * @param boolean              $staff  Whether the user is handover staff
+	 * @param array<string, mixed> $params The request body
 	 *
 	 * @return HandoverController
 	 */
-	private function controller(bool $staff = true): HandoverController {
+	private function controller(bool $staff = true, array $params = ['clientOrganisationId' => 'org-1']): HandoverController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session = $this->createMock(IUserSession::class);
@@ -89,7 +91,7 @@ class HandoverControllerTest extends TestCase {
 		$this->list      = $this->createMock(HandoverListService::class);
 		$this->settings  = $this->createMock(HandoverSettings::class);
 		$request         = $this->createMock(IRequest::class);
-		$request->method('getParams')->willReturn(['clientOrganisationId' => 'org-1']);
+		$request->method('getParams')->willReturn($params);
 		return new HandoverController($request, $this->session, $this->settings, $this->permission, $this->directory, $this->service, $this->list);
 	}//end controller()
 
@@ -203,4 +205,47 @@ class HandoverControllerTest extends TestCase {
 		$this->assertSame(429, $refused->getStatus());
 		$this->assertSame('remind_limit', $refused->getData()['check']);
 	}//end testRevokeAndRemind()
+
+	/**
+	 * A valid draft answers 201 with the handover id and the item rows.
+	 *
+	 * @return void
+	 */
+	public function testCreateAnswersCreatedWithTheItemRows(): void {
+		$body = [
+			'clientOrganisationId' => 'org-1',
+			'environmentRef' => 'env-1',
+			'recipients' => ['portal:a'],
+			'items' => [
+				[
+					'id' => '5b0c8f3e-7a1d-4c2e-9f00-1234567890ab',
+					'secretId' => 'secret-1',
+					'label' => 'API key',
+					'type' => 'api_key',
+					'fieldLabels' => ['Key'],
+					'ciphertext' => base64_encode(random_bytes(64)),
+					'nonce' => base64_encode(random_bytes(12)),
+					'key' => base64_encode(random_bytes(32)),
+				],
+			],
+			'expiryHours' => 24,
+			'confirmationRequired' => true,
+			'rotationAllowed' => true,
+			'note' => '',
+		];
+		$controller = $this->controller(true, $body);
+		$handover   = new Handover();
+		$handover->setId('h-1');
+		$item = new HandoverItem();
+		$item->setId('i-1');
+		$item->setLabel('API key');
+		$item->setStatus(HandoverStatus::SENT);
+		$this->service->method('create')->willReturn(['handover' => $handover, 'items' => [$item]]);
+
+		$response = $controller->create();
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame('h-1', $response->getData()['handoverId']);
+		$this->assertSame('i-1', $response->getData()['items'][0]['id']);
+		$this->assertNull($response->getData()['items'][0]['expiresAt']);
+	}//end testCreateAnswersCreatedWithTheItemRows()
 }//end class
