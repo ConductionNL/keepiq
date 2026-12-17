@@ -4,8 +4,9 @@
  *
  * The request-filled pending blobs a queued update merged (keepiq#1268), as
  * pure functions: naming them in the sealed body by digest, recounting the
- * merge count on the list a stale 409 returns, coalescing two changes, and the body the server takes or "keep mine" replays. The queue
- * (queue.js) keeps the names; the replay never sends them.
+ * merge count on the list a stale 409 returns, coalescing two changes, and
+ * the body the server takes or "keep mine" replays. The queue (queue.js)
+ * keeps the names; the replay never sends them.
  */
 
 /** The keys that describe the request fills an `additionalFields` merged. */
