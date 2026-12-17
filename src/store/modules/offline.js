@@ -31,6 +31,7 @@ import {
 	applyQueue,
 	classifyReplayError,
 	coalesce,
+	keptMineBody,
 	openEntry,
 	recountMergedPending,
 	replayOrder,
@@ -1119,6 +1120,7 @@ export const useOfflineStore = defineStore('offline', {
 			// refused again. A version the 409 gave none of keeps the entry's.
 			const updated = {
 				...entry,
+				body: keptMineBody(entry.body),
 				baseUpdatedAt:
 					entry.conflictUpdatedAt ?? entry.baseUpdatedAt ?? null,
 				sourceBaseUpdatedAt:

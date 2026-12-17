@@ -1263,6 +1263,33 @@ describe('request fills merged by an offline edit (keepiq#1268)', () => {
 
 		expect('mergedPending' in log.saves[1].patch).toBe(false)
 	})
+
+	it('"keep mine" drops the count of a conflict stored before the fills were named', async () => {
+		const { openEntry, sealEntry } = await import('../../src/offline/queue.js')
+		await editMergingTwoFills()
+		// The entry as a version without the names stored it at its 409.
+		const [atRest] = [...stored.values()]
+		const legacy = await openEntry(atRest, session.cryptoKey)
+		delete legacy.body.mergedPendingIds
+		legacy.status = 'conflict'
+		legacy.conflictUpdatedAt = LATER
+		stored.set(
+			atRest.entryId,
+			await sealEntry(legacy, RSA4096_PUBLIC_KEY_SPKI_PEM),
+		)
+		setActivePinia(createPinia())
+		await goOffline()
+		goOnline()
+		await offline.loadQueue()
+		const log = shareSaveServer({ id: 's1' })
+
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(1)
+		expect(log.saves[0].baseUpdatedAt).toBe(LATER)
+		expect('mergedPending' in log.saves[0].patch).toBe(false)
+		expect(stored.size).toBe(0)
+	})
 })
 
 describe('a login seed changed offline (keepiq#1326)', () => {

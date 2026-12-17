@@ -232,6 +232,27 @@ export function sendableBody(body) {
 }
 
 /**
+ * The body "keep mine" replays on the conflict's version: a merge count
+ * that names no blobs is dropped. A 409 recounts the count on the blobs it
+ * names, so such a count is one stored before they were named, still the
+ * count of the version the change was made from; on the conflict's version
+ * it could drop fills the change never held. Kept, a merged fill is merged
+ * again on the next open; dropped, it is lost.
+ *
+ * @param {object} body The queued body.
+ * @return {object}
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+ */
+export function keptMineBody(body) {
+	if (body.mergedPending === undefined || body.mergedPendingIds) {
+		return body
+	}
+	const kept = { ...body }
+	delete kept.mergedPending
+	return kept
+}
+
+/**
  * The cached secrets with the pending changes on top, each changed one
  * marked `pendingSync`.
  *
