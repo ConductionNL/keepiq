@@ -718,10 +718,7 @@ async function queueUpdate(offline, change) {
 		secretId: change.id,
 		baseUpdatedAt: change.given ?? cached?.updatedAt ?? null,
 		sourceBaseUpdatedAt: change.sourceBase,
-		body: await withMergedPendingIds(
-			change.payload,
-			change.options.mergedFrom,
-		),
+		body: await withMergedPendingIds(change.payload, change.options.mergedFrom),
 	})
 	return { ...(cached || { id: change.id }), ...change.payload, pendingSync: true }
 }
