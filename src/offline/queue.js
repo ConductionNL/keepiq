@@ -119,6 +119,26 @@ export async function openEntry(stored, privateKey) {
 }
 
 /**
+ * The body of two coalesced changes: the later values, and the request
+ * fills both merged named together (keepiq#1268). Only the later count is
+ * kept, as before; the names of the earlier one stay with it, so a stale
+ * 409 can still drop the fills the earlier change merged.
+ *
+ * @param {object} existing The pending body.
+ * @param {object} incoming The new body.
+ * @return {object}
+ */
+function coalescedBody(existing, incoming) {
+	const body = { ...existing, ...incoming }
+	const ids = [
+		...(existing.mergedPendingIds ?? []),
+		...(incoming.mergedPendingIds ?? []),
+	]
+	if (ids.length > 0) body.mergedPendingIds = [...new Set(ids)]
+	return body
+}
+
+/**
  * Combine a new change with the pending change for the same secret (D4).
  *
  * @param {object|null} existing The opened pending entry for the secret, or null.
@@ -128,7 +148,7 @@ export async function openEntry(stored, privateKey) {
 export function coalesce(existing, incoming) {
 	if (!existing) return incoming
 	if (existing.op === 'delete') return existing
-	const merged = { ...existing.body, ...incoming.body }
+	const merged = coalescedBody(existing.body, incoming.body)
 	if (existing.op === 'create') {
 		if (incoming.op === 'delete') return null
 		return { ...existing, body: merged, status: 'queued' }

@@ -233,6 +233,41 @@ describe('request fills an offline edit merged (keepiq#1268)', () => {
 		).toBe(false)
 	})
 
+	it('keeps the fills both coalesced changes merged named, with the later count', async () => {
+		const upd = (body, at) => ({
+			entryId: 'e-' + at,
+			op: 'update',
+			secretId: 's1',
+			baseUpdatedAt: 'base-' + at,
+			queuedAt: at,
+			body,
+		})
+		const pending = ['fill-1', 'fill-2', 'fill-3']
+		// A write-back of the first two, then an edit that merged the third.
+		const writeBack = await withMergedPendingIds(
+			{ additionalFields: 'a', mergedPending: 2 },
+			pending.slice(0, 2),
+		)
+		const edit = await withMergedPendingIds(
+			{ additionalFields: 'b', mergedPending: 1 },
+			pending,
+		)
+
+		const { body } = coalesce(upd(writeBack, '1'), upd(edit, '2'))
+
+		// The count is the later one's, as it was before the names.
+		expect(body.mergedPending).toBe(1)
+		expect(body.mergedPendingIds).toEqual([
+			...writeBack.mergedPendingIds,
+			...edit.mergedPendingIds,
+		])
+		expect((await recountMergedPending(body, pending)).mergedPending).toBe(3)
+		// Without a count of its own, the later change keeps the earlier one.
+		const plain = coalesce(upd(writeBack, '1'), upd({ name: 'N' }, '2')).body
+		expect(plain.mergedPendingIds).toEqual(writeBack.mergedPendingIds)
+		expect(plain.mergedPending).toBe(2)
+	})
+
 	it('drops nothing for an entry queued before the blobs were named', async () => {
 		const recounted = await recountMergedPending(
 			{ additionalFields: 'c', mergedPending: 2 },
