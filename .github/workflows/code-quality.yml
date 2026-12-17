@@ -126,7 +126,7 @@ jobs:
     with:
       app-name: keepiq
       php-version: "8.4"
-      php-test-versions: '["8.3", "8.4"]'
+      php-test-versions: '["8.4"]'
       # NO `nextcloud-test-refs` HERE, DELIBERATELY. The shared workflow derives
       # the matrix from appinfo/info.xml when this input is unset, and a derived
       # matrix cannot disagree with the declared range. The override that used to
