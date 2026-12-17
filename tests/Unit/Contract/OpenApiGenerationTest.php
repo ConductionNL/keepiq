@@ -546,7 +546,7 @@ class OpenApiGenerationTest extends TestCase {
 	 */
 	private static function generate(array $arguments): array {
 		$process = proc_open(
-			[PHP_BINARY, dirname(__DIR__, 3) . '/scripts/generate-openapi.php', ...$arguments],
+			[PHP_BINARY, '-d', 'max_execution_time=10', dirname(__DIR__, 3) . '/scripts/generate-openapi.php', ...$arguments],
 			[1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']],
 			$pipes
 		);
