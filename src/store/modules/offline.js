@@ -32,8 +32,10 @@ import {
 	classifyReplayError,
 	coalesce,
 	openEntry,
+	recountMergedPending,
 	replayOrder,
 	sealEntry,
+	sendableBody,
 } from '../../offline/queue.js'
 import { decryptSnapshot, encryptSnapshot } from '../../offline/snapshot.js'
 import {
@@ -934,7 +936,7 @@ export const useOfflineStore = defineStore('offline', {
 				)
 			} else if (entry.op === 'update') {
 				await axios.put(generateUrl(`${base}/${entry.secretId}`), {
-					...entry.body,
+					...sendableBody(entry.body),
 					baseUpdatedAt: entry.baseUpdatedAt ?? undefined,
 				})
 			} else if (entry.op === 'delete') {
@@ -967,10 +969,15 @@ export const useOfflineStore = defineStore('offline', {
 					[entry.entryId]: answer?.current ?? null,
 				}
 				// Stored with the entry, so keeping the change replays on
-				// this 409's versions, also after a reload.
+				// this 409's versions, also after a reload, and drops only the
+				// merged request fills that row still holds back.
 				await this.setStatus(
 					{
 						...entry,
+						body: await recountMergedPending(
+							entry.body,
+							answer?.current?.pendingAdditionalFields,
+						),
 						conflictUpdatedAt: answer?.current?.updatedAt ?? null,
 						conflictSourceUpdatedAt: conflictSource(answer),
 					},
@@ -1007,10 +1014,11 @@ export const useOfflineStore = defineStore('offline', {
 			patch = entry.body,
 			sourceBaseUpdatedAt = null,
 		) {
+			const sendable = sendableBody(patch)
 			const result = await saveShared({
 				id: entry.secretId,
-				plainDiff: await this.plaintextOf(patch),
-				patch,
+				plainDiff: await this.plaintextOf(sendable),
+				patch: sendable,
 				baseUpdatedAt,
 				sourceBaseUpdatedAt,
 			})

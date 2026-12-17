@@ -15,8 +15,11 @@ import {
 	coalesce,
 	openEntry,
 	PLAIN_FIELDS,
+	recountMergedPending,
 	replayOrder,
 	sealEntry,
+	sendableBody,
+	withMergedPendingIds,
 } from '../../src/offline/queue.js'
 import {
 	RSA4096_PRIVATE_KEY_PKCS8_PEM,
@@ -186,5 +189,56 @@ describe('the offline view and replay helpers', () => {
 				response: { status: 409, data: { error: 'share_scan_pending' } },
 			}),
 		).toBe('failed')
+	})
+})
+
+describe('request fills an offline edit merged (keepiq#1268)', () => {
+	it('names the blobs the count merged, newest first, by digest, not the blobs', async () => {
+		const all = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+		// A count lowered for a write-back in flight leaves out the oldest.
+		const rest = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 1 },
+			['fill-1', 'fill-2'],
+		)
+
+		expect(all.mergedPendingIds).toHaveLength(2)
+		expect(all.mergedPendingIds[0]).toMatch(/^[0-9a-f]{64}$/)
+		expect(rest.mergedPendingIds).toEqual([all.mergedPendingIds[1]])
+		expect(JSON.stringify(all)).not.toContain('fill-')
+		expect(sendableBody(all)).toEqual({
+			additionalFields: 'c',
+			mergedPending: 2,
+		})
+	})
+
+	it('recounts only the leading blobs it merged', async () => {
+		const body = await withMergedPendingIds(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+
+		expect(
+			(await recountMergedPending(body, ['fill-1', 'fill-2', 'fill-3']))
+				.mergedPending,
+		).toBe(2)
+		expect(
+			(await recountMergedPending(body, ['fill-2', 'fill-3'])).mergedPending,
+		).toBe(1)
+		expect(
+			'mergedPending'
+				in (await recountMergedPending(body, ['fill-3', 'fill-1'])),
+		).toBe(false)
+	})
+
+	it('drops nothing for an entry queued before the blobs were named', async () => {
+		const recounted = await recountMergedPending(
+			{ additionalFields: 'c', mergedPending: 2 },
+			['fill-1', 'fill-2'],
+		)
+
+		expect('mergedPending' in recounted).toBe(false)
 	})
 })

@@ -2,6 +2,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { importPublicKey, rsaDecrypt, rsaEncrypt } from '../../crypto/index.js'
+import { withMergedPendingIds } from '../../offline/queue.js'
 import { PASSKEY_TYPE_NAME, passkeyRpId } from '../../passkey/passkey.js'
 import { copyCiphertext, recipientFields } from '../../services/recipientCopy.js'
 import {
@@ -707,16 +708,17 @@ async function encryptValueChange(payload, input) {
  *
  * @param {object} offline The offline store.
  * @param {object} change The update.
+ * @param {Array<string>|undefined} pending The pending blobs of the open secret its merge count counts.
  * @return {Promise<object>} The secret as it will be, marked pendingSync.
  */
-async function queueUpdate(offline, change) {
+async function queueUpdate(offline, change, pending) {
 	const cached = offline.vault?.secrets?.find((x) => x.id === change.id)
 	await offline.enqueue({
 		op: 'update',
 		secretId: change.id,
 		baseUpdatedAt: change.given ?? cached?.updatedAt ?? null,
 		sourceBaseUpdatedAt: change.sourceBase,
-		body: change.payload,
+		body: await withMergedPendingIds(change.payload, pending),
 	})
 	return { ...(cached || { id: change.id }), ...change.payload, pendingSync: true }
 }
@@ -1338,7 +1340,11 @@ export const useSecretStore = defineStore('secret', {
 			// runs at replay time, never from here (offline-edit-queue).
 			const offline = useOfflineStore()
 			if (offline.servedFromCache) {
-				return queueUpdate(offline, change)
+				// The snapshot keeps no pending blobs: a merge count comes from
+				// a secret opened online, before the app fell back to the cache.
+				const opened =
+					this.currentSecret?.id === id ? this.currentSecret : null
+				return queueUpdate(offline, change, opened?.pendingAdditionalFields)
 			}
 
 			const saved = await saveChange(this, change)

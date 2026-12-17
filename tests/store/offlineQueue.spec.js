@@ -1170,6 +1170,101 @@ describe('replay', () => {
 	})
 })
 
+describe('request fills merged by an offline edit (keepiq#1268)', () => {
+	const LATER = '2026-10-02T09:00:00+00:00'
+
+	/**
+	 * An edit of the extra fields of a secret opened online, which merged both
+	 * fills, saved after the app fell back to the cache.
+	 */
+	async function editMergingTwoFills() {
+		await goOffline()
+		secrets.currentSecret = {
+			id: 's1',
+			updatedAt: BASE,
+			pendingAdditionalFields: ['fill-1', 'fill-2'],
+			mergedPending: 2,
+		}
+		await secrets.updateSecret('s1', {
+			additionalFields: { pin: '1' },
+			mergedPending: 2,
+		})
+		goOnline()
+	}
+
+	/** A server whose row moved on and now holds `pending`, refusing the first save. */
+	function staleOnce(pending) {
+		let refused = false
+		return shareSaveServer({
+			id: 's1',
+			onSave: () => {
+				if (!refused) {
+					refused = true
+					throw httpError(409, {
+						error: 'stale',
+						current: {
+							id: 's1',
+							updatedAt: LATER,
+							...(pending ? { pendingAdditionalFields: pending } : {}),
+						},
+					})
+				}
+			},
+		})
+	}
+
+	it('sends the count it merged, and never which fills, when nothing changed meanwhile', async () => {
+		await editMergingTwoFills()
+		const log = shareSaveServer({ id: 's1' })
+
+		await offline.replayQueue()
+
+		expect(log.saves).toHaveLength(1)
+		expect(log.saves[0].patch.mergedPending).toBe(2)
+		expect(Object.keys(log.saves[0].patch)).not.toContain('mergedPendingIds')
+		expect(stored.size).toBe(0)
+	})
+
+	it('"keep mine" drops none of a fill that came after another device merged them', async () => {
+		await editMergingTwoFills()
+		const log = staleOnce(['fill-3'])
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves[1].baseUpdatedAt).toBe(LATER)
+		expect('mergedPending' in log.saves[1].patch).toBe(false)
+		expect(stored.size).toBe(0)
+	})
+
+	it('"keep mine" drops the fills it merged that the server still holds, also after a reload', async () => {
+		await editMergingTwoFills()
+		const log = staleOnce(['fill-2', 'fill-3'])
+		await offline.replayQueue()
+
+		setActivePinia(createPinia())
+		await goOffline()
+		goOnline()
+		await offline.loadQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves[1].patch.mergedPending).toBe(1)
+		expect(stored.size).toBe(0)
+	})
+
+	it('"keep mine" drops nothing when the conflict does not show what the server holds back', async () => {
+		await editMergingTwoFills()
+		const log = staleOnce(null)
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect('mergedPending' in log.saves[1].patch).toBe(false)
+	})
+})
+
 describe('a login seed changed offline (keepiq#1326)', () => {
 	const SEED = 'otpauth://totp/Bank:alice?secret=JBSWY3DPEHPK3PXP'
 
