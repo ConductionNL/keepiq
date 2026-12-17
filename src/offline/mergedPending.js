@@ -52,11 +52,12 @@ async function pendingId(blob) {
 /**
  * The body of a queued update with the pending blobs its `mergedPending`
  * count merged named in `mergedPendingIds` (keepiq#1268): the newest of the
- * open secret's list, since a count lowered for a write-back already in
- * flight leaves out the oldest ones, which that write-back drops.
+ * caller's `mergedFrom` list, the copy the count was taken from, since a
+ * count lowered for a write-back already in flight leaves out the oldest
+ * ones, which that write-back drops. Without that list it names none.
  *
  * @param {object} body The queued body.
- * @param {Array<string>|undefined} pending The pending blobs of the open secret, oldest first.
+ * @param {Array<string>|undefined} pending The caller's `mergedFrom`: the pending blobs of the copy whose count the body carries, oldest first.
  * @return {Promise<object>}
  * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
  */

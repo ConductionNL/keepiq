@@ -606,7 +606,6 @@ export function failureText(failure) {
 
 let lockHookRegistered = false
 
-
 /**
  * A conflict entry queued again with "keep mine". It overrides only the
  * versions the 409 left: a row or source that moves again before the replay
@@ -652,6 +651,7 @@ async function conflictEntry(entry, answer) {
 		conflictSourceUpdatedAt: conflictSource(answer),
 	}
 }
+
 export const useOfflineStore = defineStore('offline', {
 	state: () => ({
 		/** @type {boolean} Whether the browser reports a network connection. */
