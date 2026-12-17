@@ -253,7 +253,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 
 		$this->assertCharsetViable(charset: $charset);
 
-		return $this->shuffle(
+		return $this->fisherYates(
 			value: $this->includeClasses(
 				value: $this->buildString(charset: $charset, length: $length),
 				classes: $classes,
@@ -314,7 +314,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 *
 	 * @return string
 	 */
-	private function shuffle(string $value): string {
+	private function fisherYates(string $value): string {
 		for ($index = (strlen($value) - 1); $index > 0; $index--) {
 			$other = $this->randomInt(min: 0, max: $index);
 			$swap = $value[$index];
@@ -323,7 +323,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		}
 
 		return $value;
-	}//end shuffle()
+	}//end fisherYates()
 
 	/**
 	 * A uniform random integer from the CSPRNG; tests override this with a seeded source.
@@ -496,7 +496,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			$drawn = $this->buildString(charset: $charset, length: $length);
 			$candidate = $this->includeClasses(value: $drawn, classes: $required, charset: $charset);
 			if ($candidate !== $drawn) {
-				$candidate = $this->shuffle(value: $candidate);
+				$candidate = $this->fisherYates(value: $candidate);
 			}
 
 			if (preg_match($delimited, $candidate) === 1) {

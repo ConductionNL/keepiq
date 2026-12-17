@@ -327,6 +327,9 @@ class KeyGeneratorServiceTest extends TestCase {
 		$this->assertSame(0, preg_match('/\bmt_rand\s*\(/', $source));
 		$this->assertSame(0, preg_match('/\brand\s*\(/', $source));
 		$this->assertSame(0, preg_match('/\barray_rand\s*\(/', $source));
+		$this->assertSame(0, preg_match('/\b(str_)?shuffle\s*\(/', $source));
+		$this->assertSame(0, preg_match('/\bmt_srand\s*\(/', $source));
+		$this->assertSame(0, preg_match('/\blcg_value\s*\(/', $source));
 	}//end testSourceUsesNoWeakRandomness()
 
 	/**
