@@ -31,7 +31,7 @@ use RuntimeException;
  * All randomness is derived from PHP's CSPRNG via random_int(); no non-CSPRNG
  * randomness source is used anywhere in this service.
  *
- * The character-set rules match src/generator/generator.js draw for draw, pinned by tests/vectors/generator/cases.json.
+ * For a request without a regex, the character-set rules match src/generator/generator.js draw for draw, pinned by tests/vectors/generator/cases.json.
  */
 class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	/**
