@@ -113,8 +113,11 @@ describe('merging a duplicate group', () => {
 
 	it('carries the request-filled pending count with a field change', async () => {
 		secrets.a.mergedPending = 2
+		secrets.a.pendingAdditionalFields = ['fill-1', 'fill-2']
 		await mergeGroup(secrets.a, [secrets.b])
 		expect(calls[1][2].mergedPending).toBe(2)
+		// The list that count counted, so a queued save names those fills.
+		expect(calls[1][3].mergedFrom).toEqual(['fill-1', 'fill-2'])
 	})
 
 	it('stops at the first refused delete', async () => {

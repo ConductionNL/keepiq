@@ -372,6 +372,7 @@ async function joinWriteBack(current, running) {
 function writeBackOptions(current, run) {
 	return {
 		baseUpdatedAt: current.updatedAt,
+		mergedFrom: current.pendingAdditionalFields,
 		writeBack: true,
 		onWait: (ms) => {
 			run.inFlight.waiting = ms
@@ -708,17 +709,19 @@ async function encryptValueChange(payload, input) {
  *
  * @param {object} offline The offline store.
  * @param {object} change The update.
- * @param {Array<string>|undefined} pending The pending blobs of the open secret its merge count counts.
  * @return {Promise<object>} The secret as it will be, marked pendingSync.
  */
-async function queueUpdate(offline, change, pending) {
+async function queueUpdate(offline, change) {
 	const cached = offline.vault?.secrets?.find((x) => x.id === change.id)
 	await offline.enqueue({
 		op: 'update',
 		secretId: change.id,
 		baseUpdatedAt: change.given ?? cached?.updatedAt ?? null,
 		sourceBaseUpdatedAt: change.sourceBase,
-		body: await withMergedPendingIds(change.payload, pending),
+		body: await withMergedPendingIds(
+			change.payload,
+			change.options.mergedFrom,
+		),
 	})
 	return { ...(cached || { id: change.id }), ...change.payload, pendingSync: true }
 }
@@ -1308,6 +1311,7 @@ export const useSecretStore = defineStore('secret', {
 		 * @param {object} [options] Options.
 		 * @param {string} [options.baseUpdatedAt] The version the edit was made from.
 		 * @param {string|null} [options.sourceBaseUpdatedAt] On a copy, the source version the edit was made from.
+		 * @param {Array<string>} [options.mergedFrom] The pending blobs, oldest first, of the copy whose `mergedPending` the data carries: a change queued offline names the ones that count merged (keepiq#1268), none without this list.
 		 * @param {Array<string>} [options.withoutUnreachable] The partner shares (ids) the user agreed to suspend when they cannot be reached.
 		 * @param {boolean} [options.writeBack] This is the merge write-back itself, so it does not wait for one.
 		 * @param {(ms: number) => void} [options.onWait] Called when the save waits on the partner lookup limit, its own or that of a merge write-back it is held behind.
@@ -1340,11 +1344,7 @@ export const useSecretStore = defineStore('secret', {
 			// runs at replay time, never from here (offline-edit-queue).
 			const offline = useOfflineStore()
 			if (offline.servedFromCache) {
-				// The snapshot keeps no pending blobs: a merge count comes from
-				// a secret opened online, before the app fell back to the cache.
-				const opened =
-					this.currentSecret?.id === id ? this.currentSecret : null
-				return queueUpdate(offline, change, opened?.pendingAdditionalFields)
+				return queueUpdate(offline, change)
 			}
 
 			const saved = await saveChange(this, change)

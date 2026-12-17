@@ -128,7 +128,10 @@ export async function mergeGroup(kept, others) {
 		if (kept.mergedPending > 0) {
 			data.mergedPending = kept.mergedPending
 		}
-		await store.updateSecret(kept.id, data, { baseUpdatedAt: kept.updatedAt })
+		await store.updateSecret(kept.id, data, {
+			baseUpdatedAt: kept.updatedAt,
+			mergedFrom: kept.pendingAdditionalFields,
+		})
 	}
 	const removed = []
 	for (const other of others) {
