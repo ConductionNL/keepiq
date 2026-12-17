@@ -4,16 +4,20 @@
  *
  * The request-filled pending blobs a queued update merged (keepiq#1268), as
  * pure functions: naming them in the sealed body by digest, recounting the
- * merge count on the list a stale 409 returns, coalescing the names of two
- * changes, and the body the server takes or "keep mine" replays. The queue
+ * merge count on the list a stale 409 returns, coalescing two changes, and the body the server takes or "keep mine" replays. The queue
  * (queue.js) keeps the names; the replay never sends them.
  */
 
+/** The keys that describe the request fills an `additionalFields` merged. */
+const MERGE_KEYS = ['mergedPending', 'mergedPendingIds']
+
 /**
- * The body of two coalesced changes: the later values, and the request
- * fills both merged named together (keepiq#1268). Only the later count is
- * kept, as before; the names of the earlier one stay with it, so a stale
- * 409 can still drop the fills the earlier change merged.
+ * The body of two coalesced changes: the later values, with the merge count
+ * and its names of the body whose `additionalFields` are sent (keepiq#1268).
+ * A later change with extra fields brings its own count and names, or none:
+ * those of the earlier one describe fields it replaces, and dropping a fill
+ * the sent fields do not hold would lose it. Without extra fields, the
+ * earlier fields, count and names stay together.
  *
  * @param {object} existing The pending body.
  * @param {object} incoming The new body.
@@ -21,9 +25,10 @@
  */
 export function coalescedBody(existing, incoming) {
 	const body = { ...existing, ...incoming }
-	const ids = new Set(existing.mergedPendingIds)
-	for (const id of incoming.mergedPendingIds ?? []) ids.add(id)
-	if (ids.size > 0) body.mergedPendingIds = Array.from(ids)
+	if (incoming.additionalFields === undefined) return body
+	for (const key of MERGE_KEYS) {
+		if (incoming[key] === undefined) delete body[key]
+	}
 	return body
 }
 

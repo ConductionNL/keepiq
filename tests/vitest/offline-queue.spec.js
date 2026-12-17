@@ -236,7 +236,7 @@ describe('request fills an offline edit merged (keepiq#1268)', () => {
 		).toBe(false)
 	})
 
-	it('keeps the fills both coalesced changes merged named, with the later count', async () => {
+	describe('coalescing', () => {
 		const upd = (body, at) => ({
 			entryId: 'e-' + at,
 			op: 'update',
@@ -245,30 +245,53 @@ describe('request fills an offline edit merged (keepiq#1268)', () => {
 			queuedAt: at,
 			body,
 		})
-		const pending = ['fill-1', 'fill-2', 'fill-3']
-		// A write-back of the first two, then an edit that merged the third.
-		const writeBack = await withMergedPendingIds(
-			{ additionalFields: 'a', mergedPending: 2 },
-			pending.slice(0, 2),
-		)
-		const edit = await withMergedPendingIds(
-			{ additionalFields: 'b', mergedPending: 1 },
-			pending,
-		)
 
-		const { body } = coalesce(upd(writeBack, '1'), upd(edit, '2'))
+		it('takes the count and names of the change whose fields are sent', async () => {
+			// The dialog's copy was read at [c]; a write-back of a later read
+			// at [c, a] was queued before the dialog's save.
+			const writeBack = await withMergedPendingIds(
+				{ additionalFields: 'with-c-and-a', mergedPending: 2 },
+				['c', 'a'],
+			)
+			const edit = await withMergedPendingIds(
+				{ additionalFields: 'with-c', mergedPending: 1 },
+				['c'],
+			)
 
-		// The count is the later one's, as it was before the names.
-		expect(body.mergedPending).toBe(1)
-		expect(body.mergedPendingIds).toEqual([
-			...writeBack.mergedPendingIds,
-			...edit.mergedPendingIds,
-		])
-		expect((await recountMergedPending(body, pending)).mergedPending).toBe(3)
-		// Without a count of its own, the later change keeps the earlier one.
-		const plain = coalesce(upd(writeBack, '1'), upd({ name: 'N' }, '2')).body
-		expect(plain.mergedPendingIds).toEqual(writeBack.mergedPendingIds)
-		expect(plain.mergedPending).toBe(2)
+			const { body } = coalesce(upd(writeBack, '1'), upd(edit, '2'))
+
+			expect(body.mergedPending).toBe(1)
+			expect(body.mergedPendingIds).toEqual(edit.mergedPendingIds)
+			// The sent fields do not hold a, so a stale 409 must keep it.
+			expect(
+				(await recountMergedPending(body, ['c', 'a', 'd'])).mergedPending,
+			).toBe(1)
+		})
+
+		it('drops the earlier count with the fields a later change replaces', async () => {
+			const writeBack = await withMergedPendingIds(
+				{ additionalFields: 'with-c', mergedPending: 1 },
+				['c'],
+			)
+
+			const { body } = coalesce(
+				upd(writeBack, '1'),
+				upd({ additionalFields: 'without-c' }, '2'),
+			)
+
+			expect(body).toEqual({ additionalFields: 'without-c' })
+		})
+
+		it('keeps the earlier fields, count and names for a change without fields', async () => {
+			const writeBack = await withMergedPendingIds(
+				{ additionalFields: 'with-c', mergedPending: 1 },
+				['c'],
+			)
+
+			const { body } = coalesce(upd(writeBack, '1'), upd({ name: 'N' }, '2'))
+
+			expect(body).toEqual({ ...writeBack, name: 'N' })
+		})
 	})
 
 	it('names nothing without the pending list, and keeps the count', async () => {
