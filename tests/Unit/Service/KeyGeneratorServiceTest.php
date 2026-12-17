@@ -327,6 +327,9 @@ class KeyGeneratorServiceTest extends TestCase {
 		$this->assertSame(0, preg_match('/\bmt_rand\s*\(/', $source));
 		$this->assertSame(0, preg_match('/\brand\s*\(/', $source));
 		$this->assertSame(0, preg_match('/\barray_rand\s*\(/', $source));
+		$this->assertSame(0, preg_match('/\b(str_)?shuffle\s*\(/', $source));
+		$this->assertSame(0, preg_match('/\bmt_srand\s*\(/', $source));
+		$this->assertSame(0, preg_match('/\blcg_value\s*\(/', $source));
 	}//end testSourceUsesNoWeakRandomness()
 
 	/**
@@ -653,7 +656,7 @@ class KeyGeneratorServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/key-generator/spec.md#requirement-default-generation
+	 * @spec openspec/specs/key-generator/spec.md#requirement-api-values-hold-every-chosen-kind
 	 */
 	public function testEveryChosenKindAppearsWithoutAPolicy(): void {
 		for ($i = 0; $i < 200; $i++) {

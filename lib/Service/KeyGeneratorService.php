@@ -31,7 +31,8 @@ use RuntimeException;
  * All randomness is derived from PHP's CSPRNG via random_int(); no non-CSPRNG
  * randomness source is used anywhere in this service.
  *
- * The character-set rules match src/generator/generator.js draw for draw, pinned by tests/vectors/generator/cases.json.
+ * For a request without a regex, the character-set rules match src/generator/generator.js
+ * draw for draw, pinned by tests/vectors/generator/cases.json.
  */
 class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	/**
@@ -252,7 +253,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 
 		$this->assertCharsetViable(charset: $charset);
 
-		return $this->shuffle(
+		return $this->fisherYates(
 			value: $this->includeClasses(
 				value: $this->buildString(charset: $charset, length: $length),
 				classes: $classes,
@@ -313,7 +314,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 *
 	 * @return string
 	 */
-	private function shuffle(string $value): string {
+	private function fisherYates(string $value): string {
 		for ($index = (strlen($value) - 1); $index > 0; $index--) {
 			$other = $this->randomInt(min: 0, max: $index);
 			$swap = $value[$index];
@@ -322,7 +323,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		}
 
 		return $value;
-	}//end shuffle()
+	}//end fisherYates()
 
 	/**
 	 * A uniform random integer from the CSPRNG; tests override this with a seeded source.
@@ -331,6 +332,8 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 * @param int $max Highest value, inclusive
 	 *
 	 * @return int
+	 *
+	 * @spec exclude Random primitive; behaviour covered through generate().
 	 */
 	protected function randomInt(int $min, int $max): int {
 		return random_int(min: $min, max: $max);
@@ -493,7 +496,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			$drawn = $this->buildString(charset: $charset, length: $length);
 			$candidate = $this->includeClasses(value: $drawn, classes: $required, charset: $charset);
 			if ($candidate !== $drawn) {
-				$candidate = $this->shuffle(value: $candidate);
+				$candidate = $this->fisherYates(value: $candidate);
 			}
 
 			if (preg_match($delimited, $candidate) === 1) {
