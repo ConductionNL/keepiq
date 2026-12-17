@@ -541,6 +541,8 @@ export default {
 
 	/**
 	 * Load the context and the first page.
+	 *
+	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-narrow-the-list-by-tab-search-and-filters-req-hst-006b
 	 */
 	async created() {
 		const tab = this.$route?.query?.tab

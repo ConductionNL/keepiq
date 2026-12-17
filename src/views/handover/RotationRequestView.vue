@@ -477,6 +477,8 @@ export default {
 
 	/**
 	 * Load the request.
+	 *
+	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-staff-approve-in-three-steps-or-decline-with-a-reason-req-crr-004
 	 */
 	async created() {
 		try {
