@@ -331,6 +331,8 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 * @param int $max Highest value, inclusive
 	 *
 	 * @return int
+	 *
+	 * @spec exclude Random primitive; behaviour covered through generate().
 	 */
 	protected function randomInt(int $min, int $max): int {
 		return random_int(min: $min, max: $max);
