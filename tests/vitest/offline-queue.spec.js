@@ -10,17 +10,19 @@ import {
 	rsaEncrypt,
 } from '../../src/crypto/rsa.js'
 import {
+	keptMineBody,
+	recountMergedPending,
+	sendableBody,
+	withMergedPendingIds,
+} from '../../src/offline/mergedPending.js'
+import {
 	applyQueue,
 	classifyReplayError,
 	coalesce,
-	keptMineBody,
 	openEntry,
 	PLAIN_FIELDS,
-	recountMergedPending,
 	replayOrder,
 	sealEntry,
-	sendableBody,
-	withMergedPendingIds,
 } from '../../src/offline/queue.js'
 import {
 	RSA4096_PRIVATE_KEY_PKCS8_PEM,

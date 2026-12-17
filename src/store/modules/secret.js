@@ -2,7 +2,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { importPublicKey, rsaDecrypt, rsaEncrypt } from '../../crypto/index.js'
-import { withMergedPendingIds } from '../../offline/queue.js'
+import { withMergedPendingIds } from '../../offline/mergedPending.js'
 import { PASSKEY_TYPE_NAME, passkeyRpId } from '../../passkey/passkey.js'
 import { copyCiphertext, recipientFields } from '../../services/recipientCopy.js'
 import {

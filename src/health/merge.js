@@ -108,6 +108,27 @@ export async function peopleLosingAccess(ids) {
 }
 
 /**
+ * Save the kept secret with the folded fields, once its merge write-back
+ * settled, with the request-filled pending blobs its copy merged.
+ *
+ * @param {object} kept The kept secret, decrypted.
+ * @param {object} fields The folded extra fields.
+ * @return {Promise<void>}
+ */
+async function saveFolded(kept, fields) {
+	const store = useSecretStore()
+	await store.writeBackSettled(kept.id)
+	const data = { additionalFields: fields }
+	if (kept.mergedPending > 0) {
+		data.mergedPending = kept.mergedPending
+	}
+	await store.updateSecret(kept.id, data, {
+		baseUpdatedAt: kept.updatedAt,
+		mergedFrom: kept.pendingAdditionalFields,
+	})
+}
+
+/**
  * Merge: save the kept secret with the folded fields when they changed, then
  * delete the others. Stops at the first failure, so the kept secret is never
  * left without the fields of an item that was removed.
@@ -123,15 +144,7 @@ export async function mergeGroup(kept, others) {
 	// Compared with the kept blob read the same way, so a reordered schema
 	// member alone does not cause a write.
 	if (JSON.stringify(fields) !== JSON.stringify(mergedFields(kept, []))) {
-		await store.writeBackSettled(kept.id)
-		const data = { additionalFields: fields }
-		if (kept.mergedPending > 0) {
-			data.mergedPending = kept.mergedPending
-		}
-		await store.updateSecret(kept.id, data, {
-			baseUpdatedAt: kept.updatedAt,
-			mergedFrom: kept.pendingAdditionalFields,
-		})
+		await saveFolded(kept, fields)
 	}
 	const removed = []
 	for (const other of others) {
