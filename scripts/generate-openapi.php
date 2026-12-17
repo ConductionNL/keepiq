@@ -12,12 +12,14 @@
  *
  * The run also checks the route method and the methods of its own controller class it calls through `$this->`, `self::` or `static::`, directly or through each other:
  * - a status code such a called method mentions fails the run when the operation does not document it, tagged or not.
- *   A mention is any `Http::STATUS_*` or class STATUS_* constant as above anywhere in the method's code, so a comparison or a comment counts too, not only a response the method answers.
+ *   A mention is any `Http::STATUS_*` or class STATUS_* constant as above anywhere in the method's code,
+ *   so a comparison or a comment counts too, not only a response the method answers.
  *   A code the route cannot reach goes in `@openapi-status-unreachable 403 409`, which silences only those codes.
  *   A code both documented and declared unreachable fails, and so does an unreachable code no called method mentions.
  * - a status passed to a response constructor or setStatus() that is not such a constant fails the run until the route method carries an `@openapi-status` tag.
  *   `@openapi-status none` is that tag when the expression takes no code beyond the documented ones.
- *   Any `@openapi-status` tag, `none` or one added for a helper's code included, accepts every status expression in the route's call tree, also ones added later: the script does not check that the tag still covers them.
+ *   Any `@openapi-status` tag, `none` or one added for a helper's code included, accepts every status expression in the route's call tree,
+ *   also ones added later: the script does not check that the tag still covers them.
  * It does not follow methods of other classes, `parent::` calls, callables such as `[$this, 'x']` or methods declared without a visibility keyword, and it does not see a response class's own default status, such as the 404 of `new NotFoundResponse()`: a status from those needs the tag by hand.
  * Statuses that middleware answers, such as 428 from #[VaultKeyProofRequired] or 429 from a rate limit, are not described in the document.
  *
