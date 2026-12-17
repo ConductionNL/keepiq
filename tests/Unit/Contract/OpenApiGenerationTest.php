@@ -79,6 +79,49 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testTheCommittedDocumentIsAFreshGeneration()
 
 	/**
+	 * --check fails on a document that lost a response a fresh generation has.
+	 *
+	 * @return void
+	 */
+	public function testCheckFailsOnAStaleDocument(): void {
+		$this->fixture(doc: "\t * @openapi-status 404\n", body: 'return $this->missing();');
+		$this->assertSame(expected: 0, actual: self::generate(arguments: ['--root=' . $this->fixture])[0]);
+		$this->assertSame(expected: 0, actual: self::generate(arguments: ['--check', '--root=' . $this->fixture])[0]);
+
+		$this->editDocument(
+			edit: static function (array $document): array {
+				unset($document['paths']['/things/{id}']['get']['responses']['404']);
+				return $document;
+			}
+		);
+		[$exit, $stderr] = self::generate(arguments: ['--check', '--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 1, actual: $exit);
+		$this->assertStringContainsString(needle: 'openapi.json differs from a fresh generation', haystack: $stderr);
+	}//end testCheckFailsOnAStaleDocument()
+
+	/**
+	 * --check accepts a document whose only difference is info.version.
+	 *
+	 * @return void
+	 */
+	public function testCheckIgnoresInfoVersion(): void {
+		$this->fixture(doc: "\t * @openapi-status 404\n", body: 'return $this->missing();');
+		$this->assertSame(expected: 0, actual: self::generate(arguments: ['--root=' . $this->fixture])[0]);
+
+		$this->editDocument(
+			edit: static function (array $document): array {
+				$document['info']['version'] = '0.0.1';
+				return $document;
+			}
+		);
+		[$exit, $stderr] = self::generate(arguments: ['--check', '--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 0, actual: $exit, message: $stderr);
+		$this->assertStringContainsString(needle: '"version": "0.0.1"', haystack: (string)file_get_contents($this->fixture . '/openapi.json'));
+	}//end testCheckIgnoresInfoVersion()
+
+	/**
 	 * A status that comes from a helper method fails the run until the route method declares it.
 	 *
 	 * @return void
@@ -272,6 +315,78 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testAHelpersStatusConstantNeedsDocumenting()
 
 	/**
+	 * A helper reached only through another helper, by a self:: call, is checked like a direct one.
+	 *
+	 * @return void
+	 */
+	public function testAHelperReachedThroughAnotherHelperIsChecked(): void {
+		$this->fixture(
+			doc: '',
+			body: 'return $this->first();',
+			helpers: "\n\tprivate function first(): JSONResponse {\n\t\treturn self::second();\n\t}\n"
+				. "\n\tprivate static function second(): JSONResponse {\n"
+				. "\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in second()', haystack: $stderr);
+	}//end testAHelperReachedThroughAnotherHelperIsChecked()
+
+	/**
+	 * A helper called through static:: is checked.
+	 *
+	 * @return void
+	 */
+	public function testAStaticCallIsFollowed(): void {
+		$this->fixture(doc: '', body: 'return static::conflict();', helpers: self::CONFLICT_HELPER);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in conflict()', haystack: $stderr);
+	}//end testAStaticCallIsFollowed()
+
+	/**
+	 * Helpers that call each other end the walk, and the code one of them mentions is still reported.
+	 *
+	 * @return void
+	 */
+	public function testACallCycleEndsAndStillReports(): void {
+		$this->fixture(
+			doc: '',
+			body: 'return $this->first();',
+			helpers: "\n\tprivate function first(): JSONResponse {\n\t\treturn \$this->second();\n\t}\n"
+				. "\n\tprivate function second(): JSONResponse {\n"
+				. "\t\tif (\$this->retry === true) {\n\t\t\treturn \$this->first();\n\t\t}\n\n"
+				. "\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in second()', haystack: $stderr);
+	}//end testACallCycleEndsAndStillReports()
+
+	/**
+	 * A status expression passed to setStatus() needs a tag.
+	 *
+	 * @return void
+	 */
+	public function testASetStatusExpressionNeedsATag(): void {
+		$this->fixture(
+			doc: '',
+			body: '$response = new JSONResponse(data: []); $status = 409; $response->setStatus($status); return $response;'
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: 'status $status', haystack: $stderr);
+	}//end testASetStatusExpressionNeedsATag()
+
+	/**
 	 * An unreachable code that no method the route calls names fails the run.
 	 *
 	 * @return void
@@ -283,7 +398,7 @@ class OpenApiGenerationTest extends TestCase {
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(
-			needle: '@openapi-status-unreachable names 409, which no method of its class it calls names',
+			needle: '@openapi-status-unreachable names 409, which no method of its class it calls mentions',
 			haystack: $stderr
 		);
 	}//end testAStaleUnreachableCodeFails()
@@ -382,6 +497,19 @@ class OpenApiGenerationTest extends TestCase {
 	}//end documentedStatuses()
 
 	/**
+	 * Rewrites the fixture's openapi.json in the generator's own encoding.
+	 *
+	 * @param callable(array<string,mixed>):array<string,mixed> $edit Changes the decoded document.
+	 *
+	 * @return void
+	 */
+	private function editDocument(callable $edit): void {
+		$file = $this->fixture . '/openapi.json';
+		$document = $edit(json_decode((string)file_get_contents($file), true));
+		file_put_contents($file, json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+	}//end editDocument()
+
+	/**
 	 * Writes a fixture app with one /api/v1 route to FixtureController::show().
 	 *
 	 * @param string $doc Docblock lines after the summary.
@@ -418,7 +546,7 @@ class OpenApiGenerationTest extends TestCase {
 	 */
 	private static function generate(array $arguments): array {
 		$process = proc_open(
-			[PHP_BINARY, dirname(__DIR__, 3) . '/scripts/generate-openapi.php', ...$arguments],
+			[PHP_BINARY, '-d', 'max_execution_time=10', dirname(__DIR__, 3) . '/scripts/generate-openapi.php', ...$arguments],
 			[1 => ['file', '/dev/null', 'w'], 2 => ['pipe', 'w']],
 			$pipes
 		);
