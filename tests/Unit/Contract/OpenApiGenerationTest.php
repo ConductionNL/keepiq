@@ -315,6 +315,78 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testAHelpersStatusConstantNeedsDocumenting()
 
 	/**
+	 * A helper reached only through another helper, by a self:: call, is checked like a direct one.
+	 *
+	 * @return void
+	 */
+	public function testAHelperReachedThroughAnotherHelperIsChecked(): void {
+		$this->fixture(
+			doc: '',
+			body: 'return $this->first();',
+			helpers: "\n\tprivate function first(): JSONResponse {\n\t\treturn self::second();\n\t}\n"
+				. "\n\tprivate static function second(): JSONResponse {\n"
+				. "\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in second()', haystack: $stderr);
+	}//end testAHelperReachedThroughAnotherHelperIsChecked()
+
+	/**
+	 * A helper called through static:: is checked.
+	 *
+	 * @return void
+	 */
+	public function testAStaticCallIsFollowed(): void {
+		$this->fixture(doc: '', body: 'return static::conflict();', helpers: self::CONFLICT_HELPER);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in conflict()', haystack: $stderr);
+	}//end testAStaticCallIsFollowed()
+
+	/**
+	 * Helpers that call each other end the walk, and the code one of them names is still reported.
+	 *
+	 * @return void
+	 */
+	public function testACallCycleEndsAndStillReports(): void {
+		$this->fixture(
+			doc: '',
+			body: 'return $this->first();',
+			helpers: "\n\tprivate function first(): JSONResponse {\n\t\treturn \$this->second();\n\t}\n"
+				. "\n\tprivate function second(): JSONResponse {\n"
+				. "\t\tif (\$this->retry === true) {\n\t\t\treturn \$this->first();\n\t\t}\n\n"
+				. "\t\treturn new JSONResponse(data: [], statusCode: Http::STATUS_CONFLICT);\n\t}\n"
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: '409 in second()', haystack: $stderr);
+	}//end testACallCycleEndsAndStillReports()
+
+	/**
+	 * A status expression passed to setStatus() needs a tag.
+	 *
+	 * @return void
+	 */
+	public function testASetStatusExpressionNeedsATag(): void {
+		$this->fixture(
+			doc: '',
+			body: '$response = new JSONResponse(data: []); $status = 409; $response->setStatus($status); return $response;'
+		);
+
+		[$exit, $stderr] = self::generate(arguments: ['--root=' . $this->fixture]);
+
+		$this->assertSame(expected: 2, actual: $exit);
+		$this->assertStringContainsString(needle: 'status $status', haystack: $stderr);
+	}//end testASetStatusExpressionNeedsATag()
+
+	/**
 	 * An unreachable code that no method the route calls names fails the run.
 	 *
 	 * @return void
