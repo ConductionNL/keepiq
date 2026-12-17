@@ -349,7 +349,7 @@ class OpenApiGenerationTest extends TestCase {
 	}//end testAStaticCallIsFollowed()
 
 	/**
-	 * Helpers that call each other end the walk, and the code one of them names is still reported.
+	 * Helpers that call each other end the walk, and the code one of them mentions is still reported.
 	 *
 	 * @return void
 	 */
@@ -398,7 +398,7 @@ class OpenApiGenerationTest extends TestCase {
 
 		$this->assertSame(expected: 2, actual: $exit);
 		$this->assertStringContainsString(
-			needle: '@openapi-status-unreachable names 409, which no method of its class it calls names',
+			needle: '@openapi-status-unreachable names 409, which no method of its class it calls mentions',
 			haystack: $stderr
 		);
 	}//end testAStaleUnreachableCodeFails()

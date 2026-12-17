@@ -11,9 +11,10 @@
  * The tag lists status codes separated by spaces, may appear more than once, and is merged with the codes the body names; a code this script does not know fails the run.
  *
  * The run also checks the route method and the methods of its own controller class it calls through `$this->`, `self::` or `static::`, directly or through each other:
- * - a status code such a called method names fails the run when the operation does not document it, tagged or not.
+ * - a status code such a called method mentions fails the run when the operation does not document it, tagged or not.
+ *   A mention is any `Http::STATUS_*` or class STATUS_* constant as above anywhere in the method's code, so a comparison or a comment counts too, not only a response the method answers.
  *   A code the route cannot reach goes in `@openapi-status-unreachable 403 409`, which silences only those codes.
- *   A code both documented and declared unreachable fails, and so does an unreachable code no called method names.
+ *   A code both documented and declared unreachable fails, and so does an unreachable code no called method mentions.
  * - a status passed to a response constructor or setStatus() that is not such a constant fails the run until the route method carries an `@openapi-status` tag.
  *   `@openapi-status none` is that tag when the expression takes no code beyond the documented ones.
  *   Any `@openapi-status` tag, `none` or one added for a helper's code included, accepts every status expression in the route's call tree, also ones added later: the script does not check that the tag still covers them.
@@ -598,7 +599,7 @@ foreach ($routes as $route) {
 		$problems[] = "$label: @openapi-status-unreachable names $code, which the operation documents";
 	}
 
-	// A helper's status code is always checked, and an unreachable one must be a code a helper names.
+	// A status code a helper mentions is always checked, and an unreachable one must be a code a helper mentions.
 	[$expressions, $literals] = hiddenStatuses(methods: $methods, action: $action, codes: $codes);
 	$undocumented = array_keys(array_diff($literals, array_keys($unreachable)));
 	if ($undocumented !== []) {
@@ -608,7 +609,7 @@ foreach ($routes as $route) {
 
 	$stale = array_diff(array_keys($unreachable), $literals, array_keys($codes));
 	if ($stale !== []) {
-		$problems[] = "$label: @openapi-status-unreachable names " . implode(' ', $stale) . ', which no method of its class it calls names; remove it';
+		$problems[] = "$label: @openapi-status-unreachable names " . implode(' ', $stale) . ', which no method of its class it calls mentions; remove it';
 	}
 
 	// A status expression is accepted once the method declares its codes in an @openapi-status tag.
