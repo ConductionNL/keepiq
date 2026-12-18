@@ -1,0 +1,140 @@
+{
+	"comment": "Canonical federated cloud ids; CloudIdForm (PHP), the web app and the browser extension all test against these. Split at the last @ before the first / or :, as Nextcloud's CloudIdManager does; '' means no canonical form.",
+	"cases": [
+		{
+			"name": "plain",
+			"input": "alice@cloud.example",
+			"canonical": "alice@cloud.example"
+		},
+		{
+			"name": "scheme dropped",
+			"input": "alice@https://cloud.example",
+			"canonical": "alice@cloud.example"
+		},
+		{
+			"name": "uppercase http scheme and trailing slash",
+			"input": "alice@HTTP://Cloud.Example/",
+			"canonical": "alice@cloud.example"
+		},
+		{
+			"name": "trailing slashes",
+			"input": "alice@cloud.example//",
+			"canonical": "alice@cloud.example"
+		},
+		{
+			"name": "user part keeps case",
+			"input": "Alice@Cloud.Example",
+			"canonical": "Alice@cloud.example"
+		},
+		{
+			"name": "path keeps case",
+			"input": "bob@Cloud.Example/NC/",
+			"canonical": "bob@cloud.example/NC"
+		},
+		{
+			"name": "port and path",
+			"input": "Bob@https://Cloud.Example:8443/nc",
+			"canonical": "Bob@cloud.example:8443/nc"
+		},
+		{
+			"name": "email-style user",
+			"input": "alice@example.com@Cloud.Example",
+			"canonical": "alice@example.com@cloud.example"
+		},
+		{
+			"name": "email-style user on http",
+			"input": "alice@example.com@http://Cloud.Example/",
+			"canonical": "alice@example.com@cloud.example"
+		},
+		{
+			"name": "at sign in the path",
+			"input": "bob@Host/a@B",
+			"canonical": "bob@host/a@B"
+		},
+		{
+			"name": "only non-ASCII letters keep their case",
+			"input": "a@ÉX.example",
+			"canonical": "a@Éx.example"
+		},
+		{
+			"name": "Kelvin sign keeps its case",
+			"input": "a@\u212a.example",
+			"canonical": "a@\u212a.example"
+		},
+		{
+			"name": "userinfo after a port",
+			"input": "bob@hostB:443@hostA",
+			"canonical": ""
+		},
+		{
+			"name": "userinfo after the scheme",
+			"input": "a@http://b@c.example",
+			"canonical": ""
+		},
+		{
+			"name": "only at sign after a slash",
+			"input": "host/a@b",
+			"canonical": ""
+		},
+		{
+			"name": "only at sign after a colon",
+			"input": "host:443@b",
+			"canonical": ""
+		},
+		{
+			"name": "no at sign",
+			"input": "alice",
+			"canonical": ""
+		},
+		{
+			"name": "leading at sign",
+			"input": "@cloud.example",
+			"canonical": ""
+		},
+		{
+			"name": "empty remote",
+			"input": "alice@",
+			"canonical": ""
+		},
+		{
+			"name": "remote only a scheme",
+			"input": "alice@https://",
+			"canonical": ""
+		},
+		{
+			"name": "remote only a scheme and slash",
+			"input": "alice@https:///",
+			"canonical": ""
+		},
+		{
+			"name": "empty host before a path",
+			"input": "alice@https:///x",
+			"canonical": ""
+		},
+		{
+			"name": "path without host",
+			"input": "alice@/x",
+			"canonical": ""
+		},
+		{
+			"name": "port without host",
+			"input": "bob@:443",
+			"canonical": ""
+		},
+		{
+			"name": "backslash before an at sign",
+			"input": "bob@a.example\\x@b.example",
+			"canonical": ""
+		},
+		{
+			"name": "backslash in the user part",
+			"input": "bob\\@cloud.example",
+			"canonical": ""
+		},
+		{
+			"name": "backslash in the path",
+			"input": "bob@cloud.example\\nc",
+			"canonical": ""
+		}
+	]
+}

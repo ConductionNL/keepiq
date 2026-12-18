@@ -3,13 +3,16 @@
 /**
  * Keepiq Cloud Id Form
  *
- * The form two federated cloud ids are compared in
- * (sharing-federated-recipients). Nextcloud writes a user's own cloud id on
- * an http instance with the scheme (`bob@http://cloud.example`) and without
- * it on https, while a typed or resolved cloud id has none. Compared as
- * `user@host[:port][/path]`, with the scheme and a trailing slash dropped
- * and the host part lowercased, they name the same user. The user part stays
- * as it is.
+ * The form two federated cloud ids are compared in (sharing-federated-recipients).
+ * A cloud id splits into user and remote at the last `@` before its first `/` or `:`, as Nextcloud's CloudIdManager splits it.
+ * A user part may therefore hold an `@`, as in `alice@example.com@cloud.example`.
+ * Nextcloud writes a user's own cloud id with the scheme on an http instance (`bob@http://cloud.example`) and without it on https.
+ * A typed or resolved cloud id has none.
+ * They are compared as `user@host[:port][/path]`, with the scheme and trailing slashes dropped and only the host's ASCII letters lowercased.
+ * The user part and the path keep their case.
+ * A remote whose host is empty or holds an `@` has no canonical form, as that `@` would move the split once the scheme's `:` is gone.
+ * So `a@http://b@c.example` is not `a@b@c.example`.
+ * Nor has an id with a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
  *
  * @category Service
  * @package  OCA\Keepiq\Service
@@ -34,7 +37,7 @@ namespace OCA\Keepiq\Service;
  */
 final class CloudIdForm {
 	/**
-	 * The canonical form, or '' when there is no `user@remote`.
+	 * The canonical form, or '' when there is no `user@remote`, the id holds a `\`, or the remote's host is empty or holds an `@`.
 	 *
 	 * @param string $cloudId A cloud id
 	 *
@@ -43,19 +46,39 @@ final class CloudIdForm {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
 	 */
 	public function canonical(string $cloudId): string {
-		$atSign = strrpos($cloudId, '@');
-		if ($atSign === false || $atSign === 0) {
+		$parts = $this->split(cloudId: $cloudId);
+		if ($parts === null || str_contains($cloudId, '\\') === true) {
 			return '';
 		}
 
-		$remote = (string)preg_replace('#^https?://#i', '', substr($cloudId, $atSign + 1));
-		$remote = strtolower(rtrim($remote, '/'));
-		if ($remote === '') {
+		$remote = rtrim((string)preg_replace('#^https?://#i', '', $parts[1]), '/');
+		$host = strstr($remote, '/', true);
+		if ($host === false) {
+			$host = $remote;
+		}
+
+		if ($host === '' || $host[0] === ':' || str_contains($host, '@') === true) {
 			return '';
 		}
 
-		return substr($cloudId, 0, $atSign) . '@' . $remote;
+		return $parts[0] . '@' . strtolower($host) . substr($remote, strlen($host));
 	}//end canonical()
+
+	/**
+	 * User and remote, split at the last `@` before the first `/` or `:` as Nextcloud does, or null when either is empty.
+	 *
+	 * @param string $cloudId A cloud id
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function split(string $cloudId): ?array {
+		$atSign = strrpos(substr($cloudId, 0, strcspn($cloudId, '/:')), '@');
+		if ($atSign === false || $atSign === 0 || $atSign === strlen($cloudId) - 1) {
+			return null;
+		}
+
+		return [substr($cloudId, 0, $atSign), substr($cloudId, $atSign + 1)];
+	}//end split()
 
 	/**
 	 * Whether two cloud ids name the same user on the same instance.

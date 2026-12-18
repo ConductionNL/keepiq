@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use InvalidArgumentException;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Db\FederatedShare;
@@ -28,6 +29,8 @@ use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Service\FederationPartnerChanges;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\PartnerShareAdoption;
+use OCP\Federation\ICloudId;
+use OCP\Federation\ICloudIdManager;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,6 +42,21 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/federated-sharing/spec.md#scenario-a-re-added-partner-takes-its-shares-back
  */
 class PartnerShareAdoptionTest extends TestCase {
+	/**
+	 * The remote Nextcloud 35's CloudIdManager resolves each cloud id to; other ids are invalid.
+	 */
+	private const REMOTES = [
+		'bob@http://nc2.example:8081' => 'http://nc2.example:8081',
+		'carol@elsewhere.example' => 'https://elsewhere.example',
+		'alice@nc2.example:8081' => 'https://nc2.example:8081',
+		'alice@nc2.example' => 'https://nc2.example',
+		'alice@example.com@nc2.example' => 'https://nc2.example',
+		'bob@NC2.example/a@other.example' => 'https://NC2.example/a@other.example',
+		'carol@other.example/a@nc2.example' => 'https://other.example/a@nc2.example',
+		'dave@nc2.example\\x@other.example' => 'https://nc2.example/x@other.example',
+		'erin@other.example\\x@nc2.example' => 'https://other.example/x@nc2.example',
+	];
+
 	private FederationPartnerMapper&MockObject $partnerMapper;
 	private FederatedShareMapper&MockObject $shareMapper;
 	private FederatedInboundMapper&MockObject $inboundMapper;
@@ -53,11 +71,23 @@ class PartnerShareAdoptionTest extends TestCase {
 			clientService: $this->createMock(IClientService::class),
 			config: $this->createMock(IConfig::class),
 		);
+		$cloudIdManager = $this->createMock(ICloudIdManager::class);
+		$cloudIdManager->method('resolveCloudId')->willReturnCallback(function (string $id): ICloudId {
+			if (isset(self::REMOTES[$id]) === false) {
+				throw new InvalidArgumentException('Invalid cloud id');
+			}
+
+			$cloudId = $this->createMock(ICloudId::class);
+			$cloudId->method('getRemote')->willReturn(self::REMOTES[$id]);
+
+			return $cloudId;
+		});
 		$this->adoption = new PartnerShareAdoption(
 			partnerMapper: $this->partnerMapper,
 			shareMapper: $this->shareMapper,
 			inboundMapper: $this->inboundMapper,
 			partners: $partners,
+			cloudIdManager: $cloudIdManager,
 		);
 	}
 
@@ -110,6 +140,36 @@ class PartnerShareAdoptionTest extends TestCase {
 			->with('i1', 'old-id', 'new-id')->willReturn(1);
 
 		$this->assertSame(2, $this->adoption->adopt(partner: $added));
+	}
+
+	public function testTheHostComesFromTheRemoteNextcloudSplitsOff(): void {
+		$added = $this->partner('new-id', 'nc2.example');
+		$this->partnerMapper->method('findAllPartners')->willReturn([$added]);
+
+		$this->shareMapper->expects($this->once())->method('findWithoutPartner')
+			->willReturn([
+				$this->share('s1', 'old-id', 'alice@example.com@nc2.example'),
+				$this->share('s2', 'old-id', 'bob@NC2.example/a@other.example'),
+				$this->share('s3', 'old-id', 'carol@other.example/a@nc2.example'),
+			]);
+		$this->shareMapper->expects($this->exactly(2))->method('repointPartner')
+			->willReturnCallback(function (string $id, string $from, string $to): int {
+				$this->assertContains($id, ['s1', 's2']);
+				$this->assertSame(['old-id', 'new-id'], [$from, $to]);
+
+				return 1;
+			});
+
+		$this->inboundMapper->expects($this->once())->method('findWithoutPartner')
+			->willReturn([
+				$this->inbound('i1', 'old-id', 'dave@nc2.example\\x@other.example'),
+				$this->inbound('i2', 'old-id', 'erin@other.example\\x@nc2.example'),
+				$this->inbound('i3', 'old-id', 'nobody'),
+			]);
+		$this->inboundMapper->expects($this->once())->method('repointPartner')
+			->with('i1', 'old-id', 'new-id')->willReturn(1);
+
+		$this->assertSame(3, $this->adoption->adopt(partner: $added));
 	}
 
 	public function testAPartnerWithoutHostTakesNothing(): void {

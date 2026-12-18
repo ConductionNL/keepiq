@@ -1352,18 +1352,21 @@ describe('verifyFederatedCertificate on chains built here', () => {
 })
 
 describe('canonicalCloudId', () => {
-	it.each([
-		['bob@http://Cloud.Partner.example/', 'bob@cloud.partner.example'],
-		[
-			'Bob@https://cloud.partner.example:8443/nc',
-			'Bob@cloud.partner.example:8443/nc',
-		],
-		['bob@Cloud.Partner.example/NC/', 'bob@cloud.partner.example/NC'],
-		['bob', ''],
-		['bob@', ''],
-		['bob@https://', ''],
-		[null, ''],
-	])('%s → %s', (input, expected) => {
-		expect(canonicalCloudId(input)).toBe(expected)
+	const { cases } = JSON.parse(
+		readFileSync(
+			new URL('../vectors/cloud-id/canonical.json', import.meta.url),
+			'utf8',
+		),
+	)
+
+	it.each(cases.map((c) => [c.name, c.input, c.canonical]))(
+		'%s: %s → %s',
+		(_, input, expected) => {
+			expect(canonicalCloudId(input)).toBe(expected)
+		},
+	)
+
+	it('gives nothing for null', () => {
+		expect(canonicalCloudId(null)).toBe('')
 	})
 })

@@ -821,20 +821,21 @@ async function sha256Hex(der) {
 }
 
 /**
- * A cloud id as `user@host[:port][/path]`: Nextcloud writes the user's own
- * cloud id on an http instance with the scheme (`bob@http://host`), which
- * is the common name of their certificate, while the owner types `bob@host`.
- * The scheme and a trailing slash are dropped and the host lowercased; the
- * user part and the path stay as they are.
+ * A cloud id as `user@host[:port][/path]`, split into user and remote at the last `@` before the first `/` or `:`, as Nextcloud's CloudIdManager splits it.
+ * Nextcloud writes the user's own cloud id on an http instance with the scheme (`bob@http://host`), which is the common name of their certificate, while the owner types `bob@host`.
+ * The scheme and trailing slashes are dropped and the host's ASCII letters lowercased, as PHP's strtolower does; the user part and the path stay as they are.
+ * A host that is empty or holds an `@` gives '': without the scheme's `:`, that `@` would move the split (`a@http://b@c.example` is not `a@b@c.example`).
+ * So does a `\`, which Nextcloud reads as `/` before it splits: the share store's resolvedForm() rewrites it in a typed id, and the ids Nextcloud gives out never hold one.
  *
  * @param {string} cloudId A cloud id.
- * @return {string} The canonical form, or '' without `user@remote`.
+ * @return {string} The canonical form, or '' without `user@host`.
  * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
  */
 export function canonicalCloudId(cloudId) {
 	const text = String(cloudId ?? '')
-	const at = text.lastIndexOf('@')
-	if (at <= 0) {
+	const end = text.search(/[/:]/)
+	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
+	if (at <= 0 || text.includes('\\')) {
 		return ''
 	}
 	const remote = text
@@ -842,9 +843,11 @@ export function canonicalCloudId(cloudId) {
 		.replace(/^https?:\/\//i, '')
 		.replace(/\/+$/, '')
 	const host = remote.split('/', 1)[0]
-	return remote === ''
-		? ''
-		: `${text.slice(0, at)}@${host.toLowerCase()}${remote.slice(host.length)}`
+	if (host === '' || host.startsWith(':') || host.includes('@')) {
+		return ''
+	}
+	const lowered = host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())
+	return `${text.slice(0, at)}@${lowered}${remote.slice(host.length)}`
 }
 
 /**

@@ -409,14 +409,20 @@ async function sha256Hex(der: Uint8Array<ArrayBuffer>): Promise<string> {
 	return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-/** `user@host[:port][/path]`: an http instance names its users `bob@http://host`, which is their certificate's common name, while the share holds `bob@host`. Only the host's case is folded. */
+/**
+ * `user@host[:port][/path]`, split at the last `@` before the first `/` or `:` as Nextcloud's CloudIdManager splits it: an http instance names its users `bob@http://host`, which is their certificate's common name, while the share holds `bob@host`.
+ * Only the host's ASCII letters are lowercased, as PHP's strtolower does. A host that is empty or holds an `@` gives '': without the scheme's `:`, that `@` would move the split.
+ * So does a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
+ */
 export function canonicalCloudId(cloudId: unknown): string {
 	const text = String(cloudId ?? '')
-	const at = text.lastIndexOf('@')
-	if (at <= 0) return ''
+	const end = text.search(/[/:]/)
+	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
+	if (at <= 0 || text.includes('\\')) return ''
 	const remote = text.slice(at + 1).replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 	const host = remote.split('/', 1)[0]!
-	return remote === '' ? '' : `${text.slice(0, at)}@${host.toLowerCase()}${remote.slice(host.length)}`
+	if (host === '' || host.startsWith(':') || host.includes('@')) return ''
+	return `${text.slice(0, at)}@${host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())}${remote.slice(host.length)}`
 }
 
 export interface FederatedCertificateInput {
