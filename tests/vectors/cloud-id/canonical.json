@@ -155,6 +155,16 @@
 			"name": "empty port",
 			"input": "bob@HTTPS://Cloud.Example:/nc",
 			"canonical": ""
+		},
+		{
+			"name": "//index.php reaching into the scheme",
+			"input": "bob@http://index.php.evil.example",
+			"canonical": ""
+		},
+		{
+			"name": "//index.php after the scheme",
+			"input": "alice@example.com@https://index.php/hostA:443/x",
+			"canonical": ""
 		}
 	]
 }

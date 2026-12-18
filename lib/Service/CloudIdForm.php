@@ -15,6 +15,8 @@
  * Nor has a host that ends in `:`, as an empty port or a second scheme (`bob@http://https://x`) leaves it, where Nextcloud reads another host.
  * Nor has an id with a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
  * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path here, so such an id does not match the id without it.
+ * An id with `//index.php` has no canonical form: there Nextcloud's cut can reach into the scheme,
+ * so it reads another host (`bob@http://index.php.evil.example` is `bob@http:` to Nextcloud).
  *
  * @category Service
  * @package  OCA\Keepiq\Service
@@ -50,7 +52,7 @@ final class CloudIdForm {
 	 */
 	public function canonical(string $cloudId): string {
 		$parts = $this->split(cloudId: $cloudId);
-		if ($parts === null || str_contains($cloudId, '\\') === true) {
+		if ($parts === null || $this->refusedText(cloudId: $cloudId) === true) {
 			return '';
 		}
 
@@ -62,6 +64,17 @@ final class CloudIdForm {
 
 		return $parts[0] . '@' . strtolower($host) . substr($remote, strlen($host));
 	}//end canonical()
+
+	/**
+	 * Whether the cloud id holds a `\`, which Nextcloud reads as `/`, or `//index.php`, where Nextcloud's cut can reach into the scheme.
+	 *
+	 * @param string $cloudId A cloud id
+	 *
+	 * @return bool
+	 */
+	private function refusedText(string $cloudId): bool {
+		return str_contains($cloudId, '\\') === true || str_contains($cloudId, '//index.php') === true;
+	}//end refusedText()
 
 	/**
 	 * Whether a remote's host is not empty, does not start or end with `:` and holds no `@`.
