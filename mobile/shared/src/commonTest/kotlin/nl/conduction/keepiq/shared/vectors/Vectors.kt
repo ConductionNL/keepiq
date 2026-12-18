@@ -27,6 +27,9 @@ internal object Vectors {
     val federationChain: JsonObject by lazy { load(GeneratedCertificateFixtures.federation) }
     val caConstraintsChain: JsonObject by lazy { load(GeneratedCertificateFixtures.caConstraints) }
     val phpseclibChain: JsonObject by lazy { load(GeneratedCertificateFixtures.phpseclib) }
+
+    /** tests/vectors/cloud-id/canonical.json: canonical cloud ids the server, the web app and the extension also test. */
+    val cloudIds: JsonObject by lazy { load(GeneratedCloudIdVectors.cases) }
 }
 
 internal fun JsonObject.str(name: String): String = getValue(name).jsonPrimitive.content
