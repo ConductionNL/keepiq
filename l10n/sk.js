@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Všetko pripravené",
         "Change this password when you first sign in.": "Pri prvom prihlásení toto heslo zmeňte.",
         "Environment login": "Prihlásenie do prostredia",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Prihlásenie do prostredia vyžaduje používateľské meno iné ako admin a adresu URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Prihlásenie do prostredia vyžaduje používateľské meno iné ako admin a adresu URL: {name}.",
+        "Deposit folders": "Priečinky pre vklady",
+        "The deposit folders could not be saved.": "Priečinky pre vklady sa nepodarilo uložiť.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Tímový priečinok, do ktorého sa ukladajú žiadosti o prihlásenie klienta. Klienta bez priečinka nemožno požiadať o prihlásenie."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

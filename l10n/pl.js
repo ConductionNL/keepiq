@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Wszystko gotowe",
         "Change this password when you first sign in.": "Zmień to hasło przy pierwszym logowaniu.",
         "Environment login": "Logowanie do środowiska",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Logowanie do środowiska wymaga nazwy użytkownika innej niż admin oraz adresu URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Logowanie do środowiska wymaga nazwy użytkownika innej niż admin oraz adresu URL: {name}.",
+        "Deposit folders": "Foldery depozytów",
+        "The deposit folders could not be saved.": "Nie udało się zapisać folderów depozytów.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Folder zespołu, w którym zapisywane są prośby o dane logowania klienta. Klienta bez folderu nie można poprosić o dane logowania."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

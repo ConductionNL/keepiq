@@ -32,6 +32,16 @@ export function gateUrl(path = '') {
 	return generateUrl('/apps/keepiq/api/admin/handover-gate' + path)
 }
 
+/**
+ * The URL of a deposit folder endpoint.
+ *
+ * @param {string} path The path below /apps/keepiq/api/admin/handover-deposit-folders.
+ * @return {string}
+ */
+export function depositFoldersUrl(path = '') {
+	return generateUrl('/apps/keepiq/api/admin/handover-deposit-folders' + path)
+}
+
 const data = (response) => response.data
 
 /**
@@ -121,4 +131,12 @@ export const gateApi = {
 	recordAcceptance: (body) => axios.post(gateUrl('/acceptance'), body).then(data),
 	enable: () => axios.post(gateUrl('/enable')).then(data),
 	disable: () => axios.post(gateUrl('/disable')).then(data),
+}
+
+export const depositFoldersApi = {
+	get: () => axios.get(depositFoldersUrl()).then(data),
+	set: (clientId, folderId) =>
+		axios
+			.put(depositFoldersUrl('/' + encodeURIComponent(clientId)), { folderId })
+			.then(data),
 }

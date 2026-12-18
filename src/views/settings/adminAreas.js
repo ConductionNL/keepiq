@@ -70,6 +70,7 @@ export const ADMIN_AREAS = [
 			'AdminSuiteSection',
 			'AccountRecoverySection',
 			'HandoverGateSection',
+			'DepositFoldersSection',
 		],
 	},
 	{

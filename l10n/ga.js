@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Gach rud réidh",
         "Change this password when you first sign in.": "Athraigh an focal faire seo an chéad uair a logálann tú isteach.",
         "Environment login": "Logáil isteach don timpeallacht",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Tá ainm úsáideora seachas admin agus URL de dhíth ar logáil isteach timpeallachta: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Tá ainm úsáideora seachas admin agus URL de dhíth ar logáil isteach timpeallachta: {name}.",
+        "Deposit folders": "Fillteáin taisceadta",
+        "The deposit folders could not be saved.": "Níorbh fhéidir na fillteáin taisceadta a shábháil.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "An fillteán foirne ina gcuirtear iarratais logála isteach cliaint. Ní féidir logáil isteach a iarraidh ar chliant gan fillteán."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
