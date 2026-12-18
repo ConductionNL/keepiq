@@ -549,7 +549,7 @@ All certificates issued by Keepiq MUST include a complete X.509 Distinguished Na
 
 When a certificate is re-signed during CA renewal, the original `commonName` MUST be preserved.
 
-The `commonName` MUST be a UTF8String, whatever the `string_mask` of the host's openssl configuration. A cloud id holds an `@`, which a PrintableString can't hold, and a host mask such as `default` or `pkix` would make it a T61String or a BMPString, which clients that read it as UTF-8 refuse or misread.
+The `commonName` MUST be a UTF8String, whatever the `string_mask` of the host's openssl configuration. A cloud id holds an `@`, which a PrintableString can't hold, and a host mask such as `default` or `pkix` would make it a T61String or a BMPString, which clients that read it as UTF-8 refuse or misread. A certificate re-signed during CA renewal gets a UTF8String `commonName` too: a T61String or BMPString name of a certificate issued before is re-encoded as a UTF8String with the same text, and a name that is already a UTF8String or a PrintableString is kept byte for byte.
 
 #### Scenario: Issued certificate carries the full DN
 @e2e exclude Server-side certificate-issuance contract — DN fields and commonName are set by the signing service; covered by PHPUnit, not browser-observable.
@@ -558,6 +558,7 @@ The `commonName` MUST be a UTF8String, whatever the `string_mask` of the host's 
 - THEN it MUST include the complete X.509 Distinguished Name with the default organizational fields
 - AND the `commonName` MUST identify the certificate owner, and MUST be preserved when re-signed during CA renewal
 - AND the `commonName` MUST be a UTF8String, also when the host's openssl configuration sets `string_mask` to `default` or `pkix`
+- AND when a certificate whose `commonName` is a T61String or a BMPString is re-signed during CA renewal, the re-signed `commonName` MUST be a UTF8String with the same text
 
 ### Requirement: CA Bootstrap
 The system MUST generate a private CA (root + intermediate) on first setup if no CA has been configured. If bootstrap fails, the app MUST boot in a degraded state rather than failing installation.
