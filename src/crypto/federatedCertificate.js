@@ -872,7 +872,12 @@ function splitCloudId(text) {
  * @return {boolean} Whether it is not empty, does not start or end with `:` and holds no `@`.
  */
 function validHost(host) {
-	return host !== '' && !host.startsWith(':') && !host.endsWith(':') && !host.includes('@')
+	return (
+		host !== ''
+		&& !host.startsWith(':')
+		&& !host.endsWith(':')
+		&& !host.includes('@')
+	)
 }
 
 /**
