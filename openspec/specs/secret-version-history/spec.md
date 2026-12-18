@@ -38,6 +38,11 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 - WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`
 - THEN the system MUST answer 428 with `error` `view_only`, and Bob's copy and its version list MUST stay as they were
 
+#### Scenario: A read-only copy's version cannot be restored
+- GIVEN a read-only copy from another organisation in Bob's vault with a prior version `V`
+- WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`, or a share-save of the copy with `restoredFrom` set to `V`
+- THEN the system MUST answer 428 with `error` `forbidden` on both routes, and Bob's copy and its version list MUST stay as they were
+
 #### Scenario: A restore of the TOTP seed and passkeys
 @e2e exclude Asserted on the persisted head and the share-save body; covered by PHPUnit (SecretVersionServiceTest, ShareSaveRequestTest, ShareSaveServiceTest).
 - GIVEN a version records an empty `totp` or `passkeys` as `''` and a version made before the fields existed holds null
@@ -81,7 +86,7 @@ The system MUST dispatch a typed `SecretVersionRestoredEvent` on restore carryin
 
 ### Requirement: Compare two versions side by side
 
-The system MUST let the owner of a secret pick two entries in the version history panel, two earlier versions or one earlier version and the current value, and show them side by side. Both MUST be decrypted in the browser with the key already in session, the same way a single version is viewed. Every field that differs (name, address, username, value, notes and each additional field, including one added or removed) MUST be marked, and a secret value MUST stay masked until the owner reveals it. No decrypted value and no comparison result MUST be sent to the server. A recipient of a shared copy MUST NOT be offered the comparison, as recipients get no version history.
+The system MUST let the owner of a secret pick two entries in the version history panel, two earlier versions or one earlier version and the current value, and show them side by side. Both MUST be decrypted in the browser with the key already in session, the same way a single version is viewed. Every field that differs (name, address, username, value, notes and each additional field, including one added or removed) MUST be marked, and a secret value MUST stay masked until the owner reveals it. No decrypted value and no comparison result MUST be sent to the server. A recipient of a shared copy MUST NOT be offered the comparison, as recipients get no version history. The holder of a read-only copy from another organisation (federated-sharing, "Remote copies are read-only") or of a view-only copy (user-sharing, "View-Only Copies") MAY list and view its versions (see "List, view, and restore versions") but MUST NOT be offered the comparison.
 
 #### Scenario: An owner sees what changed between two versions
 
@@ -95,6 +100,13 @@ The system MUST let the owner of a secret pick two entries in the version histor
 - **GIVEN** two versions of a secret that differ only in their timestamps
 - **WHEN** the owner compares them
 - **THEN** the comparison says that no field changed
+
+#### Scenario: A read-only copy offers no comparison
+
+- **GIVEN** a read-only copy from another organisation in Bob's vault with two earlier versions
+- **WHEN** Bob opens the version history panel in the secret detail sidebar
+- **THEN** both versions are listed and each can be viewed
+- **AND** the panel offers no Compare
 
 ### Requirement: A restore is one share-save of the version
 The web app MUST restore a version by decrypting it in the browser and sending it as one share-save with `restoredFrom` and the version's whole value, based on the head's `updatedAt`. A refused or failed share-save MUST leave the head, every copy and the version history unchanged and MUST show an error. The version restore route, `POST /api/v1/versions/{id}/restore`, changes one row only and records the restore too; the web app doesn't use it. That route MUST accept an optional `baseUpdatedAt` and, when it differs from the row's `updatedAt`, change nothing and answer 409 as a stale update does. With or without a base, a save that changes the row between the route's read and its write MUST make the route change nothing and answer 409 too.
