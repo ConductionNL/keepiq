@@ -141,15 +141,7 @@ class SecretVersionService implements SecretVersionServiceInterface {
 		$version->setId(Uuid::uuid4()->toString());
 		$version->setSecretId($preUpdate->getId());
 		$version->setVersionNumber($this->mapper->nextVersionNumber(secretId: $preUpdate->getId()));
-		$version->setName($preUpdate->getName());
-		$version->setUrl($preUpdate->getUrl());
-		$version->setKey($preUpdate->getKey());
-		$version->setLogin($preUpdate->getLogin());
-		$version->setAdditionalFields($preUpdate->getAdditionalFields());
-		// `''`, not null, for an empty field: a restore tells "cleared then"
-		// apart from a version made before these fields existed.
-		$version->setTotp($preUpdate->getTotp() ?? '');
-		$version->setPasskeys($preUpdate->getPasskeys() ?? '');
+		$this->copyValues(version: $version, secret: $preUpdate);
 		$version->setEncryptionSuiteId($preUpdate->getEncryptionSuiteId());
 		$version->setActorType($actorType);
 		$version->setActorId($actorId);
@@ -157,6 +149,26 @@ class SecretVersionService implements SecretVersionServiceInterface {
 
 		return $this->mapper->insert($version);
 	}//end snapshot()
+
+	/**
+	 * Copy a secret's values onto a new version, ciphertext verbatim.
+	 *
+	 * @param SecretVersion $version The version, changed in place
+	 * @param Secret        $secret  The secret row BEFORE the head overwrite
+	 *
+	 * @return void
+	 */
+	private function copyValues(SecretVersion $version, Secret $secret): void {
+		$version->setName($secret->getName());
+		$version->setUrl($secret->getUrl());
+		$version->setKey($secret->getKey());
+		$version->setLogin($secret->getLogin());
+		$version->setAdditionalFields($secret->getAdditionalFields());
+		// `''`, not null, for an empty field: a restore tells "cleared then"
+		// apart from a version made before these fields existed.
+		$version->setTotp($secret->getTotp() ?? '');
+		$version->setPasskeys($secret->getPasskeys() ?? '');
+	}//end copyValues()
 
 	/**
 	 * Snapshot a secret's pre-update state when the update is a revision: a
@@ -181,17 +193,25 @@ class SecretVersionService implements SecretVersionServiceInterface {
 			return null;
 		}
 
-		$hadValues = (string)$preUpdate->getKey() !== ''
-			|| (string)$preUpdate->getLogin() !== ''
-			|| (string)$preUpdate->getAdditionalFields() !== ''
-			|| (string)$preUpdate->getTotp() !== ''
-			|| (string)$preUpdate->getPasskeys() !== '';
-		if ($hadValues === false || $this->fieldsChanged(before: $preUpdate, after: $after) === false) {
+		if ($this->holdsValue(secret: $preUpdate) === false || $this->fieldsChanged(before: $preUpdate, after: $after) === false) {
 			return null;
 		}
 
 		return $this->snapshot(preUpdate: $preUpdate, actorType: $actorType, actorId: $actorId);
 	}//end snapshotIfChanged()
+
+	/**
+	 * Whether a secret row holds any value: a key, login, additional fields, TOTP or passkeys.
+	 *
+	 * @param Secret $secret The secret row
+	 *
+	 * @return bool
+	 */
+	private function holdsValue(Secret $secret): bool {
+		$values = [$secret->getKey(), $secret->getLogin(), $secret->getAdditionalFields(), $secret->getTotp(), $secret->getPasskeys()];
+
+		return implode('', $values) !== '';
+	}//end holdsValue()
 
 	/**
 	 * Whether any versioned field differs between two states of a secret row
