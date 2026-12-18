@@ -63,11 +63,27 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	private const LEGACY_TAG = 'KEEPIQ_LEGACY_CN_TAG';
 
 	/**
+	 * The environment variable that names the common name to issue, set
+	 * when the test runs in a child PHP.
+	 *
+	 * @var string
+	 */
+	private const LEGACY_CN = 'KEEPIQ_LEGACY_CN';
+
+	/**
 	 * A cloud id with a character outside ASCII but inside Latin-1.
 	 *
 	 * @var string
 	 */
 	private const COMMON_NAME = 'jürgen@cloud.example';
+
+	/**
+	 * A cloud id with characters above 0xFF, a BMPString under any mask
+	 * but utf8only, so a decode that drops a high byte misreads it.
+	 *
+	 * @var string
+	 */
+	private const WIDE_COMMON_NAME = '東京@x.example';
 
 	/**
 	 * A suite certificate issued with the host's string_mask is renewed
@@ -77,7 +93,8 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenewalWritesALegacyNameAsAUtf8String(): void {
-		$legacy = self::suiteCertificate(options: ['digest_alg' => 'sha256']);
+		$commonName = self::legacyCommonName();
+		$legacy = self::suiteCertificate(options: ['digest_alg' => 'sha256'], commonName: $commonName);
 		$renewed = $this->renew(certificate: $legacy);
 		$legacyTags = self::subjectTags(pem: $legacy);
 		$renewedTags = self::subjectTags(pem: $renewed);
@@ -86,7 +103,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 		$this->assertSame(expected: array_map(self::renewedTag(...), $legacyTags), actual: $renewedTags);
 		$this->assertSame(expected: self::UTF8_STRING, actual: $renewedTags['id-at-commonName']);
 		$this->assertSame(expected: self::PRINTABLE_STRING, actual: $renewedTags['id-at-countryName']);
-		$this->assertSame(expected: self::COMMON_NAME, actual: openssl_x509_parse($renewed)['subject']['CN']);
+		$this->assertSame(expected: $commonName, actual: openssl_x509_parse($renewed)['subject']['CN']);
 		$this->assertSame(expected: openssl_x509_parse($legacy)['subject'], actual: openssl_x509_parse($renewed)['subject']);
 	}//end testRenewalWritesALegacyNameAsAUtf8String()
 
@@ -97,7 +114,7 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenewalKeepsAUtf8SubjectByteForByte(): void {
-		$current = self::suiteCertificate(options: CertificateIssuanceService::CSR_OPTIONS);
+		$current = self::suiteCertificate(options: CertificateIssuanceService::CSR_OPTIONS, commonName: self::COMMON_NAME);
 		$renewed = $this->renew(certificate: $current);
 
 		$this->assertSame(expected: self::UTF8_STRING, actual: self::subjectTags(pem: $current)['id-at-commonName']);
@@ -108,15 +125,16 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	}//end testRenewalKeepsAUtf8SubjectByteForByte()
 
 	/**
-	 * The host string masks that encode the cloud id other than as a
-	 * UTF8String, with the tag each gives it.
+	 * The host string masks that encode a cloud id other than as a
+	 * UTF8String, with the cloud id and the tag the mask gives it.
 	 *
-	 * @return array<string,array{string,int}>
+	 * @return array<string,array{string,array{cn:string,tag:int}}>
 	 */
 	public static function hostStringMasks(): array {
 		return [
-			'default: a T61String' => ['default', 0x14],
-			'pkix: a BMPString' => ['pkix', 0x1E],
+			'default: a T61String' => ['default', ['cn' => self::COMMON_NAME, 'tag' => 0x14]],
+			'pkix: a BMPString' => ['pkix', ['cn' => self::COMMON_NAME, 'tag' => 0x1E]],
+			'default: a BMPString above Latin-1' => ['default', ['cn' => self::WIDE_COMMON_NAME, 'tag' => 0x1E]],
 		];
 	}//end hostStringMasks()
 
@@ -126,17 +144,19 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	 * openssl reads OPENSSL_CONF once, when PHP starts, so the first test
 	 * runs again in a PHP started with such a config.
 	 *
-	 * @param string $mask      The host's string_mask
-	 * @param int    $legacyTag The tag that mask gives the common name
+	 * @param string                     $mask   The host's string_mask
+	 * @param array{cn:string,tag:int}   $legacy The common name and the tag that mask gives it
 	 *
 	 * @return void
 	 */
 	#[DataProvider('hostStringMasks')]
-	public function testRenewalWritesAUtf8StringUnderAnotherHostStringMask(string $mask, int $legacyTag): void {
+	public function testRenewalWritesAUtf8StringUnderAnotherHostStringMask(string $mask, array $legacy): void {
 		$config = (string)tempnam(sys_get_temp_dir(), 'keepiq-mask');
 		file_put_contents($config, "[req]\ndistinguished_name = dn\nstring_mask = $mask\n\n[dn]\n");
 		try {
-			[$status, $output] = self::runInPhpWith(environment: ['OPENSSL_CONF' => $config, self::LEGACY_TAG => (string)$legacyTag]);
+			[$status, $output] = self::runInPhpWith(
+				environment: ['OPENSSL_CONF' => $config, self::LEGACY_CN => $legacy['cn'], self::LEGACY_TAG => (string)$legacy['tag']]
+			);
 		} finally {
 			unlink($config);
 		}
@@ -161,6 +181,20 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	}//end assertLegacyTagAsExpected()
 
 	/**
+	 * The cloud id to issue: the child PHP's, else the Latin-1 one.
+	 *
+	 * @return string
+	 */
+	private static function legacyCommonName(): string {
+		$commonName = getenv(self::LEGACY_CN);
+		if ($commonName === false) {
+			return self::COMMON_NAME;
+		}
+
+		return $commonName;
+	}//end legacyCommonName()
+
+	/**
 	 * The tag a renewal gives a name: a UTF8String for a T61String or a
 	 * BMPString, else the tag it had.
 	 *
@@ -177,7 +211,8 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 	}//end renewedTag()
 
 	/**
-	 * Re-sign a certificate with a test intermediate, as a CA renewal does.
+	 * Re-sign a certificate with a test intermediate, as a CA renewal does,
+	 * and check the renewal verifies against that intermediate.
 	 *
 	 * @param string $certificate The certificate to renew
 	 *
@@ -193,20 +228,22 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 		$assembler = new X509CertificateAssembler(logger: $this->createMock(originalClassName: LoggerInterface::class));
 		$renewed = $assembler->resignPreservingSubject($certificate, $intermediatePem, $intermediateKeyPem);
 		$this->assertNotNull(actual: $renewed);
+		$this->assertSame(expected: 1, actual: openssl_x509_verify($renewed, $intermediatePem));
 
 		return $renewed;
 	}//end renew()
 
 	/**
-	 * A self-signed suite certificate for the cloud id.
+	 * A self-signed suite certificate for a cloud id.
 	 *
-	 * @param array<string,string> $options The openssl_csr_new() options
+	 * @param array<string,string> $options    The openssl_csr_new() options
+	 * @param string               $commonName The cloud id
 	 *
 	 * @return string The certificate
 	 */
-	private static function suiteCertificate(array $options): string {
+	private static function suiteCertificate(array $options, string $commonName): string {
 		$key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-		$dn = array_merge(CertificateIssuanceService::DEFAULT_DN, ['commonName' => self::COMMON_NAME]);
+		$dn = array_merge(CertificateIssuanceService::DEFAULT_DN, ['commonName' => $commonName]);
 		openssl_x509_export(openssl_csr_sign(openssl_csr_new($dn, $key, $options), null, $key, 30, $options, 2), $pem);
 
 		return $pem;
