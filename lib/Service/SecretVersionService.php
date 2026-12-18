@@ -35,6 +35,7 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareSaveRequiredException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleWriteException;
@@ -129,9 +130,13 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	 *
 	 * @return SecretVersion
 	 *
+	 * @throws ForbiddenException When it is a read-only copy from another organisation
+	 *
 	 * @spec openspec/changes/secret-version-history/specs/secret-version-history/spec.md
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
 	 */
 	public function snapshot(Secret $preUpdate, string $actorType, string $actorId): SecretVersion {
+		$preUpdate->assertNotReadOnly();
 		$version = new SecretVersion();
 		$version->setId(Uuid::uuid4()->toString());
 		$version->setSecretId($preUpdate->getId());
@@ -158,6 +163,7 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	 * versioned field changes and the row held a value. A placeholder's first
 	 * fill is not one: there is no earlier value to return to, so the version
 	 * would say "nothing" in the history panel.
+	 * A read-only copy from another organisation gets no new versions, as none could ever be restored.
 	 *
 	 * @param Secret $preUpdate The secret row BEFORE the head overwrite
 	 * @param Secret $after The row about to be written
@@ -168,8 +174,13 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-prior-encrypted-values-are-retained-on-update
 	 * @spec openspec/specs/secrets/spec.md#requirement-unfilled-request-placeholder
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
 	 */
 	public function snapshotIfChanged(Secret $preUpdate, Secret $after, string $actorType, string $actorId): ?SecretVersion {
+		if ($preUpdate->getReadOnly() === true) {
+			return null;
+		}
+
 		$hadValues = (string)$preUpdate->getKey() !== ''
 			|| (string)$preUpdate->getLogin() !== ''
 			|| (string)$preUpdate->getAdditionalFields() !== ''

@@ -2,11 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A read-only copy from another organisation in the secret sidebar
- * (sharing-federated-recipients tasks 3.5 and 4.4): Bob may file it in a
- * folder and delete it, and still cannot edit, archive or share it.
+ * A read-only copy from another organisation in the secret sidebar (sharing-federated-recipients tasks 3.5 and 4.4): Bob may file it in a folder and delete it, and still cannot edit, archive, share it or restore a version of it.
  *
  * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-files-his-copy-in-a-folder
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
  */
 
 import axios from '@nextcloud/axios'
@@ -45,6 +44,10 @@ const sidebarStubs = {
 		template:
 			'<div data-testid="attachments" :data-manage="String(canManage)" />',
 	},
+	VersionHistoryPanel: {
+		props: ['canManage'],
+		template: '<div data-testid="versions" :data-manage="String(canManage)" />',
+	},
 }
 
 async function mountCopy(readOnly) {
@@ -68,6 +71,9 @@ async function mountCopy(readOnly) {
 }
 
 const has = (wrapper, id) => wrapper.find(`[data-testid="${id}"]`).exists()
+function managesVersions(wrapper) {
+	return wrapper.find('[data-testid="versions"]').attributes('data-manage')
+}
 
 beforeEach(() => {
 	setActivePinia(createPinia())
@@ -86,6 +92,12 @@ describe('a read-only copy from another organisation', () => {
 		expect(has(wrapper, 'secret-detail-archive')).toBe(false)
 	})
 
+	it('lists its versions without offering a compare or restore', async () => {
+		const wrapper = await mountCopy(true)
+
+		expect(managesVersions(wrapper)).toBe('false')
+	})
+
 	it('leaves an ordinary secret with every action', async () => {
 		const wrapper = await mountCopy(false)
 
@@ -93,5 +105,6 @@ describe('a read-only copy from another organisation', () => {
 		expect(has(wrapper, 'secret-detail-move')).toBe(true)
 		expect(has(wrapper, 'secret-detail-archive')).toBe(true)
 		expect(has(wrapper, 'secret-detail-edit')).toBe(true)
+		expect(managesVersions(wrapper)).toBe('true')
 	})
 })

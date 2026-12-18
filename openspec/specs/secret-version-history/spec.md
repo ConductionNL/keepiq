@@ -13,14 +13,20 @@ Keepiq overwrites a secret's encrypted fields in place (`lib/Service/SecretServi
 
 ### Requirement: Prior encrypted values are retained on update
 The system MUST snapshot a secret's pre-update state as an immutable version whenever an update changes any stored field, capturing plaintext metadata and encrypted blobs exactly as stored, without decrypting anything server-side.
+A read-only copy from another organisation (federated-sharing, "Remote copies are read-only") is the exception: an update of it MUST NOT keep a version, because its versions can never be restored and the next value the sharing organisation sends overwrites it without one.
 
 #### Scenario: Update snapshots the pre-update state
 - GIVEN a secret whose current key blob is `C0`
 - WHEN the owner updates it so the key blob becomes `C1`
 - THEN a version row MUST retain `C0` with the actor and prior encryption_suite_id, and the head MUST hold `C1`
 
+#### Scenario: A read-only copy keeps no version
+- GIVEN a read-only copy from another organisation in Bob's vault
+- WHEN Bob moves it to one of his folders
+- THEN the system MUST store the new folder and MUST NOT add a version row
+
 ### Requirement: List, view, and restore versions
-The system MUST let a user list versions newest-first (metadata only), view a version via client-side decryption identical to a head read, and restore a version — creating a new head version and reaching every copy in the same share-save. The holder of a view-only copy (user-sharing, "View-Only Copies") MAY list and view its versions but MUST NOT restore one: the web app MUST NOT offer Restore on it, and `POST /api/v1/versions/{id}/restore` MUST answer 428 with `error` `view_only` and change nothing.
+The system MUST let a user list versions newest-first (metadata only), view a version via client-side decryption identical to a head read, and restore a version — creating a new head version and reaching every copy in the same share-save. The holder of a view-only copy (user-sharing, "View-Only Copies") MAY list and view its versions but MUST NOT restore one: the web app MUST NOT offer Restore on it, and `POST /api/v1/versions/{id}/restore` MUST answer 428 with `error` `view_only` and change nothing. The holder of a read-only copy from another organisation (federated-sharing, "Remote copies are read-only") MAY list and view its versions but MUST NOT restore one: the web app MUST NOT offer Restore on it, and `POST /api/v1/versions/{id}/restore` and a share-save with `restoredFrom` MUST answer 428 with `error` `forbidden` and change nothing.
 
 #### Scenario: Restore becomes a new head and syncs
 - GIVEN a secret shared with a recipient and a prior version `V`
