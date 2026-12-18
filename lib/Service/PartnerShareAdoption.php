@@ -24,12 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
-use InvalidArgumentException;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
-use OCP\Federation\ICloudIdManager;
 
 /**
  * Hands the shares of a removed partner to the same organisation once it is a partner again.
@@ -43,15 +41,13 @@ class PartnerShareAdoption {
 	 * @param FederationPartnerMapper $partnerMapper The partners
 	 * @param FederatedShareMapper $shareMapper Shares from users here
 	 * @param FederatedInboundMapper $inboundMapper Shares to users here
-	 * @param FederationPartnerService $partners For the host of a cloud id's remote
-	 * @param ICloudIdManager $cloudIdManager Splits a cloud id as the share's partner was chosen
+	 * @param CloudIdHost $cloudIdHost The host of a cloud id's remote
 	 */
 	public function __construct(
 		private FederationPartnerMapper $partnerMapper,
 		private FederatedShareMapper $shareMapper,
 		private FederatedInboundMapper $inboundMapper,
-		private FederationPartnerService $partners,
-		private ICloudIdManager $cloudIdManager,
+		private CloudIdHost $cloudIdHost,
 	) {
 	}//end __construct()
 
@@ -77,35 +73,17 @@ class PartnerShareAdoption {
 
 		$count = 0;
 		foreach ($this->shareMapper->findWithoutPartner(partnerIds: $live) as $row) {
-			if ($this->hostOfCloudId(cloudId: (string)$row->getRecipientCloudId()) === $host) {
+			if ($this->cloudIdHost->hostOf(cloudId: (string)$row->getRecipientCloudId()) === $host) {
 				$count += $this->shareMapper->repointPartner(id: (string)$row->getId(), from: (string)$row->getPartnerId(), to: (string)$partner->getId());
 			}
 		}
 
 		foreach ($this->inboundMapper->findWithoutPartner(partnerIds: $live) as $row) {
-			if ($this->hostOfCloudId(cloudId: (string)$row->getSenderCloudId()) === $host) {
+			if ($this->cloudIdHost->hostOf(cloudId: (string)$row->getSenderCloudId()) === $host) {
 				$count += $this->inboundMapper->repointPartner(id: (string)$row->getId(), from: (string)$row->getPartnerId(), to: (string)$partner->getId());
 			}
 		}
 
 		return $count;
 	}//end adopt()
-
-	/**
-	 * The host of a cloud id's remote, as partners store it.
-	 * Nextcloud resolves the cloud id, as it did when the share's partner was chosen.
-	 *
-	 * @param string $cloudId The cloud id
-	 *
-	 * @return string|null
-	 */
-	private function hostOfCloudId(string $cloudId): ?string {
-		try {
-			$remote = $this->cloudIdManager->resolveCloudId($cloudId)->getRemote();
-		} catch (InvalidArgumentException) {
-			return null;
-		}
-
-		return $this->partners->hostOf(url: $remote);
-	}//end hostOfCloudId()
 }//end class

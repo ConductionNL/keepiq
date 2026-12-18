@@ -833,21 +833,35 @@ async function sha256Hex(der) {
  */
 export function canonicalCloudId(cloudId) {
 	const text = String(cloudId ?? '')
-	const end = text.search(/[/:]/)
-	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
-	if (at <= 0 || text.includes('\\')) {
+	const parts = splitCloudId(text)
+	if (parts === null || text.includes('\\')) {
 		return ''
 	}
-	const remote = text
-		.slice(at + 1)
-		.replace(/^https?:\/\//i, '')
-		.replace(/\/+$/, '')
+	const remote = parts[1].replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 	const host = remote.split('/', 1)[0]
-	if (host === '' || host.startsWith(':') || host.includes('@')) {
+	if (!validHost(host)) {
 		return ''
 	}
 	const lowered = host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())
-	return `${text.slice(0, at)}@${lowered}${remote.slice(host.length)}`
+	return `${parts[0]}@${lowered}${remote.slice(host.length)}`
+}
+
+/**
+ * @param {string} text A cloud id.
+ * @return {[string, string]|null} User and remote, or null when the user is empty.
+ */
+function splitCloudId(text) {
+	const end = text.search(/[/:]/)
+	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
+	return at <= 0 ? null : [text.slice(0, at), text.slice(at + 1)]
+}
+
+/**
+ * @param {string} host The remote up to its first `/`.
+ * @return {boolean} Whether it is not empty, does not start with `:` and holds no `@`.
+ */
+function validHost(host) {
+	return host !== '' && !host.startsWith(':') && !host.includes('@')
 }
 
 /**

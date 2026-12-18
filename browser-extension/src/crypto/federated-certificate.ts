@@ -416,13 +416,23 @@ async function sha256Hex(der: Uint8Array<ArrayBuffer>): Promise<string> {
  */
 export function canonicalCloudId(cloudId: unknown): string {
 	const text = String(cloudId ?? '')
+	const parts = splitCloudId(text)
+	if (parts === null || text.includes('\\')) return ''
+	const remote = parts[1].replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+	const host = remote.split('/', 1)[0]!
+	if (!validHost(host)) return ''
+	return `${parts[0]}@${host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())}${remote.slice(host.length)}`
+}
+
+/** User and remote, or null when the user is empty. */
+function splitCloudId(text: string): [string, string] | null {
 	const end = text.search(/[/:]/)
 	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
-	if (at <= 0 || text.includes('\\')) return ''
-	const remote = text.slice(at + 1).replace(/^https?:\/\//i, '').replace(/\/+$/, '')
-	const host = remote.split('/', 1)[0]!
-	if (host === '' || host.startsWith(':') || host.includes('@')) return ''
-	return `${text.slice(0, at)}@${host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())}${remote.slice(host.length)}`
+	return at <= 0 ? null : [text.slice(0, at), text.slice(at + 1)]
+}
+
+function validHost(host: string): boolean {
+	return host !== '' && !host.startsWith(':') && !host.includes('@')
 }
 
 export interface FederatedCertificateInput {

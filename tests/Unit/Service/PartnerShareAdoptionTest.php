@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
+use OCA\Keepiq\Service\CloudIdHost;
 use OCA\Keepiq\Service\FederationPartnerChanges;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\PartnerShareAdoption;
@@ -86,8 +87,7 @@ class PartnerShareAdoptionTest extends TestCase {
 			partnerMapper: $this->partnerMapper,
 			shareMapper: $this->shareMapper,
 			inboundMapper: $this->inboundMapper,
-			partners: $partners,
-			cloudIdManager: $cloudIdManager,
+			cloudIdHost: new CloudIdHost(cloudIdManager: $cloudIdManager, partners: $partners),
 		);
 	}
 

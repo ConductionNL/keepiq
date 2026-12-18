@@ -52,17 +52,24 @@ final class CloudIdForm {
 		}
 
 		$remote = rtrim((string)preg_replace('#^https?://#i', '', $parts[1]), '/');
-		$host = strstr($remote, '/', true);
-		if ($host === false) {
-			$host = $remote;
-		}
-
-		if ($host === '' || $host[0] === ':' || str_contains($host, '@') === true) {
+		$host = explode('/', $remote, 2)[0];
+		if ($this->validHost(host: $host) === false) {
 			return '';
 		}
 
 		return $parts[0] . '@' . strtolower($host) . substr($remote, strlen($host));
 	}//end canonical()
+
+	/**
+	 * Whether a remote's host is not empty, does not start with `:` and holds no `@`.
+	 *
+	 * @param string $host The remote up to its first `/`
+	 *
+	 * @return bool
+	 */
+	private function validHost(string $host): bool {
+		return $host !== '' && $host[0] !== ':' && str_contains($host, '@') === false;
+	}//end validHost()
 
 	/**
 	 * User and remote, split at the last `@` before the first `/` or `:` as Nextcloud does, or null when either is empty.
