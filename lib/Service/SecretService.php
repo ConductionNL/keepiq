@@ -1577,6 +1577,23 @@ class SecretService implements SecretServiceInterface {
 	}//end writeLocked()
 
 	/**
+	 * Run `$write` in one transaction, so a row lock it takes with
+	 * SecretMapper::advanceVersion() holds until the rest of it commits.
+	 *
+	 * @param \Closure $write The work; it is rolled back when it throws
+	 *
+	 * @phpstan-param \Closure(): void $write
+	 * @psalm-param \Closure(): void $write
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	public function inTransaction(\Closure $write): void {
+		$this->atomic(fn: $write, db: $this->db);
+	}//end inTransaction()
+
+	/**
 	 * Snapshot the head and write the updated row at its new version.
 	 *
 	 * @param Secret $secret The row with the update applied
