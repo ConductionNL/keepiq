@@ -8,7 +8,7 @@
   @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Delete item type')"
 		:open="open"
 		size="small"
@@ -36,19 +36,19 @@
 				@cancel="onUpdateOpen(false)"
 				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnDialogActions } from '@conduction/nextcloud-vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcNoteCard } from '@nextcloud/vue'
 import { useSecretTypeStore } from '../store/modules/secretType.js'
 
 export default {
 	name: 'SecretTypeDeleteDialog',
 
-	components: { CnDialogActions, NcDialog, NcNoteCard },
+	components: { CnDialogActions, CnDialog, NcNoteCard },
 
 	props: {
 		open: {

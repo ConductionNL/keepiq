@@ -13,7 +13,7 @@
  *
  * A group share goes through the sidebar's group-share form instead.
  *
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
  * @spec openspec/specs/sharing-group/spec.md#requirement-a-group-member-saves-for-everyone-it-is-shared-with
  */
 import type { APIRequestContext, BrowserContext, Page } from '@playwright/test'
@@ -629,6 +629,8 @@ test.describe('atomic share-save, end to end', () => {
 	})
 
 	test('an owner edit reaches the recipient and keeps the untouched fields', async () => {
+		// @e2e user-sharing::owner-updates-shared-secret
+		// @e2e user-sharing::only-the-changed-fields-reach-the-copies
 		const value = original('one')
 		const name = `Owner edit ${alice.user.uid}`
 		const sourceId = await createSecret(alice, name, value)
@@ -712,6 +714,8 @@ test.describe('atomic share-save, end to end', () => {
 	})
 
 	test('a direct-share recipient sees their copy as view only and still files and archives it', async () => {
+		// @e2e user-sharing::a-direct-share-recipient-cannot-change-the-value
+		// @e2e user-sharing::a-view-only-holder-still-files-their-copy
 		const value = original('view')
 		const sourceId = await createSecret(
 			alice,
@@ -1175,6 +1179,7 @@ test.describe('atomic share-save, end to end', () => {
 	})
 
 	test('a share added during the save is caught by another incomplete round', async () => {
+		// @e2e user-sharing::a-recipient-added-during-the-save-is-caught
 		const value = original('six')
 		const name = `Incomplete ${alice.user.uid}`
 		const sourceId = await createSecret(alice, name, value)
@@ -1307,6 +1312,7 @@ test.describe('atomic share-save, end to end', () => {
 		}
 	})
 
+	// @e2e offline-edit-queue::a-shared-secret-edited-offline-reaches-every-copy
 	test('an offline edit is replayed through the share-save', async () => {
 		test.setTimeout(240_000)
 		const settings = await admin.get(
@@ -1396,5 +1402,260 @@ test.describe('atomic share-save, end to end', () => {
 			...value,
 			key: 'Saved-offline-7!',
 		})
+	})
+})
+
+/**
+ * The offline edit queue as a vault owner meets it in the browser: the admin
+ * switch, the read-only cache without it, the sharing lock and the sealed
+ * queue entry. Each test syncs online first (an online unlock writes the
+ * snapshot the offline unlock opens), then goes offline in the browser.
+ */
+test.describe('offline edit queue in the browser', () => {
+	let admin: APIRequestContext
+	let owner: Session
+	const users = [newVaultUser('oeqowner')]
+	let wasEnabled = false
+
+	const setEdits = async (enabled: boolean) => {
+		const response = await admin.put(
+			'/index.php/apps/keepiq/api/settings/admin/general',
+			{ data: { offline_edits_enabled: enabled } },
+		)
+		expect(response.status(), await response.text()).toBe(200)
+	}
+
+	/** Unlock online so the snapshot (and the edits switch) is fresh, then unlock offline. */
+	async function goOffline(): Promise<void> {
+		await owner.context.setOffline(false)
+		const before = await withStore<string | null>(
+			owner.page,
+			'offline',
+			'async (s) => s.syncedAt',
+		)
+		await lockAndUnlock(owner)
+		await expect
+			.poll(
+				() =>
+					withStore<string | null>(
+						owner.page,
+						'offline',
+						'async (s) => s.syncedAt',
+					),
+				{ timeout: 30_000 },
+			)
+			.not.toBe(before ?? null)
+		await owner.context.setOffline(true)
+		await lockAndUnlock(owner)
+		expect(
+			await withStore<boolean>(
+				owner.page,
+				'offline',
+				'async (s) => s.servedFromCache',
+			),
+		).toBe(true)
+	}
+
+	test.beforeAll(async ({ browser }) => {
+		test.setTimeout(300_000)
+		admin = await adminApi(BASE_URL)
+		const settings = await admin.get(
+			'/index.php/apps/keepiq/api/settings/admin/general',
+		)
+		wasEnabled = (await settings.json())?.offline_edits_enabled === true
+		await createUsers(admin, users)
+		owner = await startSession(browser, users[0])
+	})
+
+	// Back online AND unlocked online: until the next online unlock the page
+	// still serves from the cache and would queue the next test's create.
+	test.afterEach(async () => {
+		await owner?.context.setOffline(false)
+		if (
+			owner
+			&& (await withStore<boolean>(
+				owner.page,
+				'offline',
+				'async (s) => s.servedFromCache',
+			).catch(() => true))
+		) {
+			await lockAndUnlock(owner)
+			await expect
+				.poll(
+					() =>
+						withStore<number>(
+							owner.page,
+							'offline',
+							'async (s) => s.pendingCount',
+						),
+					{ timeout: 60_000 },
+				)
+				.toBe(0)
+		}
+	})
+
+	test.afterAll(async () => {
+		test.setTimeout(300_000)
+		await owner?.context.close().catch(() => undefined)
+		await setEdits(wasEnabled)
+		await deleteUsers(admin, users)
+		await admin.dispose()
+	})
+
+	// @e2e offline-edit-queue::administrator-enables-offline-edits
+	test('an administrator turns on offline edits and the next offline view allows editing', async ({
+		page,
+	}) => {
+		test.setTimeout(180_000)
+		await setEdits(false)
+		const id = await createSecret(
+			owner,
+			`Admin switch ${owner.user.uid}`,
+			original('admin'),
+		)
+
+		await page.goto('/index.php/settings/admin/keepiq', {
+			waitUntil: 'domcontentloaded',
+		})
+		const box = page.getByTestId('offline-edits-enabled')
+		await expect(box).toBeVisible({ timeout: 30_000 })
+		await expect(box).not.toBeChecked()
+		const saved = page.waitForResponse(
+			(r) =>
+				r.url().includes('/api/settings/admin/')
+				&& r.request().method() !== 'GET',
+		)
+		await box.check()
+		expect((await saved).status()).toBe(200)
+
+		// The user's next online sync reports it.
+		await owner.context.setOffline(false)
+		const manifest = await api(owner.page, 'GET', '/offline/manifest')
+		expect(manifest.status).toBe(200)
+		expect(manifest.body.offlineEditsEnabled).toBe(true)
+
+		await goOffline()
+		await openDetail(owner.page, id)
+		await expect(
+			owner.page.getByTestId('secret-detail-offline-note'),
+		).toContainText(
+			'Offline. Edits, moves and deletes stay on this device and sync when you are back online.',
+		)
+		await expect(owner.page.getByTestId('secret-detail-edit')).toBeVisible()
+	})
+
+	// @e2e offline-edit-queue::offline-edits-disabled-keeps-the-cache-read-only
+	test('with offline edits off the offline vault is read-only and says so', async () => {
+		test.setTimeout(180_000)
+		await setEdits(false)
+		const id = await createSecret(
+			owner,
+			`Read only ${owner.user.uid}`,
+			original('readonly'),
+		)
+		await goOffline()
+		expect(
+			await withStore<boolean>(
+				owner.page,
+				'offline',
+				'async (s) => s.editsEnabled',
+			),
+		).toBe(false)
+		await openDetail(owner.page, id)
+		await expect(
+			owner.page.getByTestId('secret-detail-offline-note'),
+		).toContainText(
+			'Read-only while offline. Reconnect to edit, move, share, or delete.',
+		)
+		await expect(owner.page.getByTestId('secret-detail-edit')).toHaveCount(0)
+	})
+
+	// @e2e offline-edit-queue::share-is-disabled-offline
+	test('offline, sharing is disabled and the button says it needs a connection', async () => {
+		test.setTimeout(180_000)
+		await setEdits(true)
+		const id = await createSecret(
+			owner,
+			`No share ${owner.user.uid}`,
+			original('noshare'),
+		)
+		await goOffline()
+		await openDetail(owner.page, id)
+		const shareButton = owner.page.getByTestId('secret-detail-share')
+		await expect(shareButton).toBeDisabled()
+		await expect(shareButton).toHaveAttribute(
+			'title',
+			'Sharing needs a connection',
+		)
+		// Editing stays possible: only sharing is held back.
+		await expect(owner.page.getByTestId('secret-detail-edit')).toBeVisible()
+	})
+
+	// @e2e offline-edit-queue::a-field-worker-rotates-a-password-with-no-signal
+	test('a password changed offline shows Not synced yet and is queued sealed', async () => {
+		test.setTimeout(240_000)
+		await setEdits(true)
+		const name = `Pump station router ${owner.user.uid}`
+		const id = await createSecret(owner, name, original('pump'))
+		await goOffline()
+		await editPassword(owner.page, id, 'Rotated-in-the-field-9!')
+
+		await expect(owner.page.getByTestId('secret-detail-pending')).toHaveText(
+			'Not synced yet',
+		)
+		await openList(owner.page)
+		await expect(
+			owner.page
+				.locator('.secret-list-view')
+				.getByText(`${name} (Not synced yet)`),
+		).toBeVisible()
+
+		const stored = await owner.page.evaluate(
+			() =>
+				new Promise<string[]>((resolve, reject) => {
+					const open = indexedDB.open('keepiq-offline')
+					open.onerror = () => reject(open.error)
+					open.onsuccess = () => {
+						const all = open.result
+							.transaction('queue', 'readonly')
+							.objectStore('queue')
+							.getAll()
+						all.onsuccess = () =>
+							resolve(
+								all.result.map((e: unknown) =>
+									JSON.stringify(e, (_k, v) =>
+										v instanceof ArrayBuffer
+										|| ArrayBuffer.isView(v)
+											? new TextDecoder().decode(
+													v as ArrayBuffer,
+												)
+											: v,
+									),
+								),
+							)
+						all.onerror = () => reject(all.error)
+					}
+				}),
+		)
+		expect(stored).toHaveLength(1)
+		expect(stored[0]).not.toContain('Rotated-in-the-field-9!')
+		expect(stored[0]).not.toContain('Pump station router')
+
+		// Back online, the change syncs and the mark goes.
+		await owner.context.setOffline(false)
+		await lockAndUnlock(owner)
+		await expect
+			.poll(
+				() =>
+					withStore<number>(
+						owner.page,
+						'offline',
+						'async (s) => s.pendingCount',
+					),
+				{ timeout: 60_000 },
+			)
+			.toBe(0)
+		await openDetail(owner.page, id)
+		await expect(owner.page.getByTestId('secret-detail-pending')).toHaveCount(0)
 	})
 })

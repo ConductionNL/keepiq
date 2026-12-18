@@ -16,7 +16,7 @@
   @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Version details')"
 		:open="version !== null"
 		size="normal"
@@ -66,11 +66,12 @@
 				</dd>
 			</div>
 		</dl>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 import PasskeyList from '../components/PasskeyList.vue'
 import { passkeyEntries } from '../passkey/loginPasskeys.js'
 
@@ -79,7 +80,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		PasskeyList,
 	},
 
@@ -109,7 +110,7 @@ export default {
 		 * Whether this version carries passkeys to list.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+		 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 		 */
 		hasPasskeys() {
 			return passkeyEntries(this.version?.passkeys).length > 0

@@ -300,7 +300,6 @@ Owner and suite scoping MUST be enforced server-side on every re-encryption writ
 
 #### Scenario: Secret requests are locked and re-pointed, not stranded
 
-@e2e exclude The lock/re-point transition is server-side request state; the fill-in page's "temporarily unavailable" surface belongs to the secret-requests spec. Covered by PHPUnit on the request lifecycle.
 - **GIVEN** a user has pending SecretRequests when they declare their master password compromised
 - **WHEN** the migration starts
 - **THEN** those requests MUST be set to `locked` and the fill-in link MUST report the request as temporarily unavailable
@@ -516,7 +515,6 @@ The system MUST allow a user or administrator to revoke an EncryptionSuite. Revo
 The system MUST allow an administrator to reinstate a revoked EncryptionSuite. Because revocation does not assume key compromise, reinstatement re-signs the existing public key with the active CA intermediate — no new key pair is generated and no migration is required. The user's secrets become accessible again immediately after reinstatement, requiring only their master password.
 
 #### Scenario: Reinstate revoked suite
-@e2e exclude No suite-reinstatement UI is built in v0.1; reinstatement is an API-only action (POST /api/v1/suites/{id}/reinstate) verified by PHPUnit, not a Playwright flow.
 - GIVEN an EncryptionSuite has status `revoked`
 - WHEN an administrator reinstates it
 - THEN the system MUST sign a new certificate for the existing public key using the active CA intermediate
@@ -603,7 +601,6 @@ The system MUST manage CA certificate expiry and renewal to ensure uninterrupted
 - THEN the system MUST generate a new intermediate, re-sign all active EncryptionSuites, and notify the admin
 
 #### Scenario: Forced intermediate renewal
-@e2e exclude The "Force renew intermediate" button and its result are tested within admin-settings::force-intermediate-renewal where the admin settings page is the UI entry point.
 - GIVEN an admin triggers forced intermediate renewal
 - WHEN the operation completes
 - THEN the old intermediate MUST be immediately revoked
@@ -621,7 +618,6 @@ The admin panel MUST display the current CA status at all times.
 | Action required | Root within 90 days of expiry, or intermediate revoked |
 
 #### Scenario: Admin panel reflects current CA status
-@e2e exclude CA health status is rendered inside the admin settings page; the admin-facing display is covered by the admin-settings spec scenarios.
 - GIVEN an administrator opens the Keepiq admin panel
 - WHEN the CA health status is evaluated
 - THEN the panel MUST display the current status (Not configured, Healthy, Expiring soon, or Action required)
@@ -688,7 +684,6 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** on a single sign-on backend, where Nextcloud skips this guard, the typed confirmation below is the guard that holds
 
 #### Scenario: A missing or wrong typed confirmation is refused
-@e2e exclude Admin API refusal; covered by PHPUnit on EncryptionSuiteController and vitest on AdminSuiteSection.
 
 - **GIVEN** an administrator who has passed the admin guard (and sudo, where the backend applies it)
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` without `confirmSuiteId`, or with a `confirmSuiteId` that is not exactly `{id}`
@@ -734,7 +729,6 @@ Once the named suite is revoked, its containment MUST run even when revoking the
 Every force-revoke, compromise or not, that deletes usable emergency contacts MUST notify the suite's owner with the number deleted (both ends of a terminated migration counted together), because revocation leaves the owner nothing to look at afterwards (keepiq#876). The response MUST report the other end's count as `alsoRevokedEmergencyContactsDestroyed` (keepiq#877).
 
 #### Scenario: A copy on the second suite of a migration warns its source owner
-@e2e exclude Needs two vault users and an open migration; covered by PHPUnit on CompromiseContainmentService with the real revoke listener.
 - **GIVEN** user A holds a copy of C's secret, sealed under B, the new end of A's in-progress migration
 - **WHEN** an administrator force-revokes A's old suite with `markCompromised: true`
 - **THEN** C MUST be warned about the source secret
@@ -783,7 +777,6 @@ Every force-revoke, compromise or not, that deletes usable emergency contacts MU
 - **THEN** A MUST get one notification naming the first secret and counting the two others
 
 #### Scenario: Grantors and share recipients are warned
-@e2e exclude Needs several vault users; covered by PHPUnit on CompromiseContainmentService.
 - **GIVEN** D designated A as emergency contact and approved A's request, and B holds a copy of A's secret
 - **WHEN** an administrator force-revokes A's suite with `markCompromised: true`
 - **THEN** D MUST be warned that their vault may be exposed
@@ -823,7 +816,6 @@ The admin UI MUST NOT offer Reinstate for a suite it has just revoked as comprom
 - **THEN** the system MUST refuse with `409` and `error: owner_has_active_suite`
 
 #### Scenario: No Reinstate button after a compromise revoke
-@e2e exclude Covered by vitest on AdminSuiteSection; the live flow needs sudo.
 - **GIVEN** an administrator just force-revoked a suite with `markCompromised: true`
 - **WHEN** the result is shown
 - **THEN** the Reinstate button MUST NOT be shown
@@ -841,7 +833,6 @@ Accounts that cannot confirm a password (single sign-on) pass the sudo guard. Fo
 - **AND** MUST NOT create a suite
 
 #### Scenario: Re-enrolment after a password confirmation
-@e2e exclude Needs the Nextcloud password confirmation dialog; covered by PHPUnit and vitest.
 - **GIVEN** user A's only suite was revoked
 - **WHEN** A confirms their Nextcloud password and posts the new suite to `/api/v1/suites/reenrol`
 - **THEN** the system MUST create the suite

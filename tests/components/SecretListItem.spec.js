@@ -10,7 +10,7 @@
  *    parent list can navigate to /secrets/{id})
  *  - render the type-icon fallback when the URL has no favicon AND no
  *    favicon service is configured (the default privacy posture)
- *  - render a "Locked — suite revoked" badge instead of the copy button
+ *  - render a "Locked: suite revoked" badge instead of the copy button
  *    when secret.blocked is true (revoked-suite handling per ADR-007)
  *  - NOT bubble the inner CopyButton click as an `open` event (stop
  *    propagation on the actions slot — clicking copy must not navigate)
@@ -134,7 +134,7 @@ describe('SecretListItem', () => {
 			},
 		})
 
-		expect(wrapper.text()).toContain('Locked — suite revoked')
+		expect(wrapper.text()).toContain('Locked: suite revoked')
 		expect(wrapper.find('.secret-list-item__blocked').exists()).toBe(true)
 		expect(wrapper.classes()).toContain('secret-list-item--blocked')
 		// The copy actions area MUST NOT render when blocked.
@@ -158,7 +158,7 @@ describe('SecretListItem', () => {
 			wrapper.find('[data-testid="secret-possibly-compromised"]').exists(),
 		).toBe(true)
 		expect(wrapper.text()).toContain('Assume this value was exposed')
-		expect(wrapper.text()).toContain('change it at its source')
+		expect(wrapper.text()).toContain('Change it at its source')
 	})
 
 	it('shows no compromise warning when the flag is absent', () => {

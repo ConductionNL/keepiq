@@ -31,8 +31,10 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Exception\StaleWriteException;
+use OCA\Keepiq\Kernel\Contracts\ShareSaveServiceInterface;
 use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
 use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
+use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
@@ -51,9 +53,9 @@ use Throwable;
  *   save, the copy fan-out, the partner shares and the stages meet; each is
  *   its own service and the coupling is the orchestration itself.
  *
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
  */
-class ShareSaveService {
+class ShareSaveService implements ShareSaveServiceInterface {
 	use TTransactional;
 
 	/**
@@ -75,8 +77,12 @@ class ShareSaveService {
 	 * @param ShareSaveScope $scope The rows to write
 	 * @param ShareSaveStages $stages Staged chunks
 	 * @param IDBConnection $db The transaction
+	 * @param PrivilegedCopyGate|null $privilegedGate Withholds a privileged copy outside its approved window
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Container-injected
+	 *   collaborators, not a call signature anyone writes by hand.
 	 *
 	 * @spec exclude Constructor wiring only.
 	 */
@@ -90,6 +96,7 @@ class ShareSaveService {
 		private ShareSaveScope $scope,
 		private ShareSaveStages $stages,
 		private IDBConnection $db,
+		private ?PrivilegedCopyGate $privilegedGate = null,
 	) {
 	}//end __construct()
 
@@ -102,7 +109,7 @@ class ShareSaveService {
 	 *
 	 * @return array{stageId:string,expiresAt:string,staged:array{copies:int,federated:int}}
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function stage(string $id, ShareSaveRequest $request, string $userId): array {
 		[$path, $entries, $expiresAt, $chunks] = $this->open(id: $id, request: $request, userId: $userId, fields: self::CHUNK_FIELDS);
@@ -140,8 +147,9 @@ class ShareSaveService {
 	 * @throws StaleWriteException When `{id}` changed since the base
 	 * @throws ShareSaveRefusal A refusal with its code; nothing was written
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-shares-made-from-a-copy-are-reported
 	 */
 	public function save(string $id, ShareSaveRequest $request, string $userId): array {
 		$fields = array_keys((array)$request->patch);
@@ -186,7 +194,10 @@ class ShareSaveService {
 		$notified = $this->notify(rows: $written['federatedRows']);
 
 		return [
-			'secret' => $written['secret']->jsonSerialize(),
+			// A privileged copy outside its window comes back without its
+			// ciphertext (capability-requirements-from-the-matrix 3.1).
+			'secret' => $this->privilegedGate?->serialisedFor(secret: $written['secret'], userId: $userId)
+				?? $written['secret']->jsonSerialize(),
 			'sourceUpdatedAt' => $savedAt->format(DATE_ATOM),
 			'copies' => ['written' => $written['copies'], 'skipped' => count($entries->skipped)],
 			'federated' => [
@@ -195,6 +206,7 @@ class ShareSaveService {
 				'notified' => $notified,
 				'queued' => count($written['federatedRows']) - $notified,
 				'ownerOnly' => $written['ownerOnly'],
+				'notReached' => $written['notReached'],
 			],
 		];
 	}//end save()
@@ -217,21 +229,7 @@ class ShareSaveService {
 			userId: $userId
 		);
 
-		if ($path->isCopyEditor() === true) {
-			if ($request->entries->federatedCount() > 0) {
-				throw new ShareSaveRefusal(
-					error: 'federated_owner_only',
-					message: 'Only the owner writes partner shares'
-				);
-			}
-
-			if ($request->sourceBaseUpdatedAt === null) {
-				throw new ShareSaveRefusal(
-					error: 'source_base_required',
-					message: 'sourceBaseUpdatedAt is required when saving through a copy'
-				);
-			}
-		}
+		$this->assertCopyEditorRequest(path: $path, request: $request);
 
 		$entries = $request->entries;
 		$expiresAt = null;
@@ -252,26 +250,68 @@ class ShareSaveService {
 		$this->dropStageWhenStale(
 			request: $request,
 			step: function () use ($path, $request): void {
-				if ($this->movedOn(row: $path->row, base: $request->baseUpdatedAt) === true) {
-					// Name the source only as this copy was written with it: a source that moved alone was not in the conflict.
-					$sourceVersion = $request->sourceBaseUpdatedAt;
-					if ($this->movedOn(row: $path->source, base: $path->row->getUpdatedAt()) === false) {
-						$sourceVersion = $path->source->getUpdatedAt();
-					}
-
-					throw $this->staleRow(path: $path, current: $path->row, sourceVersion: $sourceVersion);
-				}
-
-				if ($path->isCopyEditor() === true
-					&& $this->movedOn(row: $path->source, base: $request->sourceBaseUpdatedAt) === true
-				) {
-					throw $this->staleSource(current: $path->source);
-				}
+				$this->assertBasesCurrent(path: $path, request: $request);
 			}
 		);
 
+		// Before a stage's reach check too, so every call of a caller who does not own the source gets the one answer.
+		$this->scope->assertMayNamePartners(path: $path, entries: $entries, userId: $userId);
+
 		return [$path, $entries, $expiresAt, $chunks];
 	}//end open()
+
+	/**
+	 * A copy editor must name the source version the edit was made from.
+	 * Nothing to check for the owner saving the source itself.
+	 *
+	 * @param ShareSavePath $path The path
+	 * @param ShareSaveRequest $request The request
+	 *
+	 * @throws ShareSaveRefusal source_base_required
+	 *
+	 * @return void
+	 */
+	private function assertCopyEditorRequest(ShareSavePath $path, ShareSaveRequest $request): void {
+		if ($path->isCopyEditor() === false) {
+			return;
+		}
+
+		if ($request->sourceBaseUpdatedAt === null) {
+			throw new ShareSaveRefusal(
+				error: 'source_base_required',
+				message: 'sourceBaseUpdatedAt is required when saving through a copy'
+			);
+		}
+	}//end assertCopyEditorRequest()
+
+	/**
+	 * Refuse the save when the row, or for a copy editor the source, is no
+	 * longer at the version the edit was made from.
+	 *
+	 * @param ShareSavePath $path The path
+	 * @param ShareSaveRequest $request The request
+	 *
+	 * @throws StaleWriteException|ShareSaveRefusal When a base moved on
+	 *
+	 * @return void
+	 */
+	private function assertBasesCurrent(ShareSavePath $path, ShareSaveRequest $request): void {
+		if ($this->movedOn(row: $path->row, base: $request->baseUpdatedAt) === true) {
+			// Name the source only as this copy was written with it: a source that moved alone was not in the conflict.
+			$sourceVersion = $request->sourceBaseUpdatedAt;
+			if ($this->movedOn(row: $path->source, base: $path->row->getUpdatedAt()) === false) {
+				$sourceVersion = $path->source->getUpdatedAt();
+			}
+
+			throw $this->staleRow(path: $path, current: $path->row, sourceVersion: $sourceVersion);
+		}
+
+		if ($path->isCopyEditor() === true
+			&& $this->movedOn(row: $path->source, base: $request->sourceBaseUpdatedAt) === true
+		) {
+			throw $this->staleSource(current: $path->source);
+		}
+	}//end assertBasesCurrent()
 
 	/**
 	 * The transaction body: lock both versions, check the write grade and the
@@ -287,7 +327,7 @@ class ShareSaveService {
 	 * @param SecretVersion|null $version The version a restore comes from
 	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
 	 *
-	 * @return array{secret:Secret,copies:int,federatedRows:list<FederatedShare>,ownerOnly:bool}
+	 * @return array{secret:Secret,copies:int,federatedRows:list<FederatedShare>,ownerOnly:bool,notReached:int}
 	 */
 	private function write(
 		ShareSavePath $path,
@@ -346,11 +386,14 @@ class ShareSaveService {
 			$this->stages->drop(stageId: $request->stageId);
 		}
 
+		$writtenCopies = array_values(array_intersect(array_column($entries->copies, 'secretId'), array_keys($required['copies'])));
+
 		return [
 			'secret' => $secret,
 			'copies' => $copies,
 			'federatedRows' => $federatedRows,
 			'ownerOnly' => $required['ownerOnly'],
+			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $userId),
 		];
 	}//end write()
 
@@ -458,7 +501,7 @@ class ShareSaveService {
 	 *
 	 * @return StaleWriteException
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
 	private function staleRow(ShareSavePath $path, Secret $current, ?DateTime $sourceVersion): StaleWriteException {
 		if ($path->isCopyEditor() === false) {

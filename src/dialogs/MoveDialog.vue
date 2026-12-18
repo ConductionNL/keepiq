@@ -23,7 +23,7 @@
   interleaved routine: they share a picker and a frame, not a mechanism.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		:open="open"
 		size="normal"
@@ -47,7 +47,7 @@
 					isEmpty
 						? t(
 								'keepiq',
-								'This vault is empty — there is nothing to move.',
+								'This vault is empty. There is nothing to move.',
 							)
 						: t(
 								'keepiq',
@@ -80,11 +80,12 @@
 				{{ t('keepiq', 'Move') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import FolderMove from 'vue-material-design-icons/FolderMove.vue'
 import DestinationSelect from '../components/DestinationSelect.vue'
 import { useFolderStore } from '../store/modules/folder.js'
@@ -101,7 +102,7 @@ export default {
 		DestinationSelect,
 		FolderMove,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 	},
@@ -383,32 +384,27 @@ export default {
 				// source vault — and per item is also the abort granularity:
 				// a dismissal mid-transfer stops before the next PUT rather
 				// than churning on invisibly after the dialog is gone.
-				for (const secret of secrets) {
-					if (this.cancelled) {
-						return
-					}
-					try {
-						await secretStore.updateSecret(secret.id, {
+				const movedSecrets = await this.moveEach(
+					secrets,
+					(secret) =>
+						secretStore.updateSecret(secret.id, {
 							folderId: this.target,
-						})
-					} catch (e) {
-						failures.push(this.describeFailure(secret, e))
-					}
+						}),
+					failures,
+				)
+				if (!movedSecrets) {
+					return
 				}
-				for (const subfolder of subfolders) {
-					if (this.cancelled) {
-						return
-					}
-					try {
-						await folderStore.updateFolder(subfolder.id, {
+				const movedSubfolders = await this.moveEach(
+					subfolders,
+					(subfolder) =>
+						folderStore.updateFolder(subfolder.id, {
 							parentId: this.target,
 							move: true,
-						})
-					} catch (e) {
-						failures.push(this.describeFailure(subfolder, e))
-					}
-				}
-				if (this.cancelled) {
+						}),
+					failures,
+				)
+				if (!movedSubfolders || this.cancelled) {
 					return
 				}
 
@@ -416,7 +412,7 @@ export default {
 					this.failures = failures
 					this.error = t(
 						'keepiq',
-						'Failed to move the vault contents — some items may have moved already.',
+						'Failed to move the vault contents. Some items may have moved already.',
 					)
 					return
 				}
@@ -431,7 +427,7 @@ export default {
 					e?.response?.data?.message
 					|| t(
 						'keepiq',
-						'Failed to move the vault contents — some items may have moved already.',
+						'Failed to move the vault contents. Some items may have moved already.',
 					)
 			} finally {
 				// The full-vault fetch replaced the shared list state; restore
@@ -443,6 +439,29 @@ export default {
 				}
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Move each item on its own, recording a failure and carrying on, and
+		 * stop before the next item once the dialog was dismissed.
+		 *
+		 * @param {Array<object>} items The secrets or subfolders to move.
+		 * @param {function(object): Promise<unknown>} move Moves one item.
+		 * @param {Array<object>} failures The items that stayed behind, appended to.
+		 * @return {Promise<boolean>} False when the run was cancelled.
+		 */
+		async moveEach(items, move, failures) {
+			for (const item of items) {
+				if (this.cancelled) {
+					return false
+				}
+				try {
+					await move(item)
+				} catch (e) {
+					failures.push(this.describeFailure(item, e))
+				}
+			}
+			return true
 		},
 
 		/**

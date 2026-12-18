@@ -1,3 +1,3 @@
 # Screens
 
-- KqBevestigMetHoofdwachtwoord https://identity.conduction.nl/screens/board?id=keepiq/KqBevestigMetHoofdwachtwoord
+- KqConfirmWithMasterPassword https://identity.conduction.nl/screens/board?id=keepiq/KqConfirmWithMasterPassword

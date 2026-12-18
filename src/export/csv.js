@@ -14,6 +14,8 @@
  * The CSV is generated in the browser and never transmitted to the server.
  */
 
+import { fieldsOf } from '../utils/fieldSchema.js'
+
 /** The fixed column order, matching the generic CSV import mapping. */
 export const CSV_COLUMNS = [
 	'name',
@@ -44,7 +46,8 @@ function quoteField(value) {
 }
 
 /**
- * Pull the notes value out of a secret's additionalFields, if present.
+ * Pull the notes value out of a secret's additionalFields, if present: the
+ * `notes` member, else the other fields as JSON, without their schemas.
  *
  * @param {object} secret The serialized secret row.
  * @return {string} The notes string (empty when absent).
@@ -58,10 +61,11 @@ function notesOf(secret) {
 		return af
 	}
 	if (typeof af === 'object') {
-		if (typeof af.notes === 'string') {
-			return af.notes
+		const fields = fieldsOf(af)
+		if (typeof fields.notes === 'string') {
+			return fields.notes
 		}
-		return JSON.stringify(af)
+		return Object.keys(fields).length === 0 ? '' : JSON.stringify(fields)
 	}
 	return ''
 }

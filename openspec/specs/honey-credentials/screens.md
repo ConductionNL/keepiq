@@ -1,4 +1,4 @@
 # Screens
 
-- KqBeheerAudit https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAudit
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
+- KqAdminAudit https://identity.conduction.nl/screens/board?id=keepiq/KqAdminAudit
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret

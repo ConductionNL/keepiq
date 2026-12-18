@@ -15,7 +15,6 @@ Keepiq SHALL declare one tour, `keepiq:getting-started`, in the `walkthrough` bl
 
 #### Scenario: A first visit starts the tour
 
-@e2e exclude The e2e global setup (tests/e2e/global-setup.ts) suppresses the tour for every automated run, so no browser test sees it; the tour logic is CnWalkthrough's, tested in @conduction/nextcloud-vue.
 
 - **WHEN** a user who has never finished the tour opens Keepiq with the vault unlocked
 - **THEN** the welcome step of `keepiq:getting-started` SHALL appear
@@ -34,7 +33,6 @@ Every menu entry that Keepiq renders in its own navigation SHALL carry `data-cn-
 
 #### Scenario: A nav-item step highlights its entry
 
-@e2e exclude Suppressed in e2e runs by tests/e2e/global-setup.ts; the attribute is rendered at src/components/KeepiqAppNav/KeepiqAppNav.vue:52, :179 and :219.
 
 - **WHEN** the tour shows the step that targets `SecretList`
 - **THEN** the step SHALL anchor to the menu entry rendered with `data-cn-route="SecretList"`
@@ -45,7 +43,6 @@ Keepiq SHALL withhold the `walkthrough` block from the manifest it passes to the
 
 #### Scenario: The lock screen shows no tour
 
-@e2e exclude Covered by vitest tests/router/guards.spec.js 'withholds the walkthrough while the vault is locked' and by tests/e2e/workflows/vault-unlock.spec.ts, which fails on any preference request behind the lock screen.
 
 - **WHEN** a user opens Keepiq and the vault is locked
 - **THEN** the manifest passed to the shell SHALL have no `walkthrough` block
@@ -53,7 +50,6 @@ Keepiq SHALL withhold the `walkthrough` block from the manifest it passes to the
 
 #### Scenario: Unlocking brings the tour
 
-@e2e exclude Covered by vitest tests/router/guards.spec.js 'offers the walkthrough once the vault is unlocked'; src/main.js:236 reads the lock state in the root render, so the manifest updates on unlock.
 
 - **WHEN** the user unlocks the vault on a first visit
 - **THEN** the shell SHALL receive the manifest with its `walkthrough` block and the tour SHALL start
@@ -72,7 +68,6 @@ Keepiq SHALL serve `GET` and `PUT /api/preferences/{key}` for the signed-in user
 
 #### Scenario: Another user still gets the tour
 
-@e2e exclude Covered by PHPUnit tests/Unit/Controller/AppShellControllersTest.php testPreferencesArePerUser.
 
 - **WHEN** alice has finished the tour and bob opens Keepiq for the first time
 - **THEN** bob's `GET /api/preferences/walkthrough_completed_version` SHALL return `{"value": null}`

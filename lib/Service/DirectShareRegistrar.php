@@ -36,10 +36,12 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\GroupShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretVersionLock;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Exception\StaleShareSourceException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
@@ -63,6 +65,13 @@ class DirectShareRegistrar {
 	 * @var ShareAuditTrail
 	 */
 	private ShareAuditTrail $auditTrail;
+
+	/**
+	 * The source version check, made on first use.
+	 *
+	 * @var ShareSourceVersion|null
+	 */
+	private ?ShareSourceVersion $sourceVersions = null;
 
 	/**
 	 * Constructor for DirectShareRegistrar.
@@ -123,21 +132,49 @@ class DirectShareRegistrar {
 			$entry = $this->registerDirectShare(userId: $userId, row: $row);
 			$report[] = $entry;
 			if ($entry['status'] === 'created') {
-				$newRecipients[$entry['targetUserId']] = true;
+				$newRecipients[$entry['targetUserId']][] = $entry;
 			}
 		}
 
-		// One notification per recipient per run — not per secret.
-		foreach (array_keys($newRecipients) as $recipientId) {
+		// One notification per recipient per run — not per secret. A recipient
+		// who got one secret reads its name and opens their copy from it.
+		foreach ($newRecipients as $recipientId => $entries) {
 			$this->notificationService->notify(
 				subject: 'secret_shared',
 				recipientId: (string)$recipientId,
-				params: ['shared_by' => $userId],
+				params: $this->sharedNotificationParams(userId: $userId, entries: $entries),
 			);
 		}
 
 		return $report;
 	}//end registerDirectShares()
+
+	/**
+	 * The parameters of a recipient's "shared with you" notification: the
+	 * sharer, and when this run gave them one secret, its name and their copy.
+	 *
+	 * @param string $userId The sharing owner
+	 * @param array<int,array<string,string>> $entries The recipient's created report entries
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-notification-on-share-received
+	 */
+	private function sharedNotificationParams(string $userId, array $entries): array {
+		$params = ['shared_by' => $userId];
+		if (count($entries) !== 1) {
+			return $params;
+		}
+
+		try {
+			$params['secret_name'] = $this->secretMapper->findById($entries[0]['sourceSecretId'])->getName();
+		} catch (\Throwable) {
+			return $params;
+		}
+
+		$params['secret_id'] = (string)($entries[0]['recipientSecretId'] ?? '');
+		return $params;
+	}//end sharedNotificationParams()
 
 	/**
 	 * The active-suite PEM certificate of a share recipient — public key
@@ -178,114 +215,93 @@ class DirectShareRegistrar {
 	 * @return array{sourceSecretId:string,targetUserId:string,status:string,recipientSecretId?:string}
 	 */
 	private function registerDirectShare(string $userId, array $row): array {
-		$sourceSecretId = (string)($row['sourceSecretId'] ?? '');
-		$targetUserId = (string)($row['targetUserId'] ?? '');
-		$encryptedKey = (string)($row['encryptedKey'] ?? '');
-		if ($sourceSecretId === '' || $targetUserId === '' || $encryptedKey === '') {
-			return [
-				'sourceSecretId' => $sourceSecretId,
-				'targetUserId' => $targetUserId,
-				'status' => 'invalid',
-			];
-		}
-
-		if ($targetUserId === $userId) {
-			return [
-				'sourceSecretId' => $sourceSecretId,
-				'targetUserId' => $targetUserId,
-				'status' => 'self',
-			];
-		}
-
-		return $this->createDirectShare(
+		$share = new DirectShareRow(
 			userId: $userId,
-			sourceSecretId: $sourceSecretId,
-			targetUserId: $targetUserId,
-			encryptedKey: $encryptedKey,
-			row: $row
+			sourceSecretId: (string)($row['sourceSecretId'] ?? ''),
+			targetUserId: (string)($row['targetUserId'] ?? ''),
+			encryptedKey: (string)($row['encryptedKey'] ?? ''),
+			row: $row,
 		);
+		if ($share->isIncomplete() === true) {
+			return $share->outcome(status: 'invalid');
+		}
+
+		if ($share->targetUserId === $userId) {
+			return $share->outcome(status: 'self');
+		}
+
+		return $this->createDirectShare(share: $share);
 	}//end registerDirectShare()
 
 	/**
 	 * Create the recipient copy and the ShareTarget row for one validated
 	 * bulk-share row, enforcing the owner guard and idempotency.
 	 *
-	 * @param string $userId The sharing owner
-	 * @param string $sourceSecretId The owner's source secret
-	 * @param string $targetUserId The recipient
-	 * @param string $encryptedKey Recipient-encrypted key blob
-	 * @param array<string,mixed> $row The original row (optional blobs)
+	 * @param DirectShareRow $share The validated row
 	 *
 	 * @return array{sourceSecretId:string,targetUserId:string,status:string,recipientSecretId?:string}
 	 */
-	private function createDirectShare(
-		string $userId,
-		string $sourceSecretId,
-		string $targetUserId,
-		string $encryptedKey,
-		array $row,
-	): array {
+	private function createDirectShare(DirectShareRow $share): array {
 		// Per-item owner guard: a foreign secret is skipped, never a
 		// whole-batch failure and never an oracle. A use-only or expiring
 		// copy is never a share source (D4), and a malformed restriction is
 		// reported, not guessed.
-		$source = $this->loadOwnedSource(sourceSecretId: $sourceSecretId, userId: $userId);
-		$restriction = $this->parseRestriction(row: $row);
-		$refusal = $this->refusalFor(source: $source, restriction: $restriction, userId: $userId, row: $row);
+		$source = $this->loadOwnedSource(sourceSecretId: $share->sourceSecretId, userId: $share->userId);
+		$restriction = $this->parseRestriction(row: $share->row);
+		$refusal = $this->refusalFor(source: $source, restriction: $restriction, userId: $share->userId, row: $share->row);
 		if ($refusal !== null || $source === null || $restriction === null) {
-			return [
-				'sourceSecretId' => $sourceSecretId,
-				'targetUserId' => $targetUserId,
-				'status' => ($refusal ?? 'invalid'),
-			];
+			return $share->outcome(status: ($refusal ?? 'invalid'));
 		}
 
-		// Idempotency: a live share of the source with this recipient, of any
-		// provenance, is `exists`; a quarantined row does not count.
+		$mint = new DirectShareMint(share: $share, source: $source, restriction: $restriction);
+		if ($this->alreadyShared(mint: $mint) === true) {
+			return $share->outcome(status: 'exists');
+		}
+
+		if ($this->sourceVersions()?->sent(row: $share->row) === '') {
+			return $share->outcome(status: 'invalid');
+		}
+
 		try {
-			$this->mapper->findBySourceSecretAndTargetUser(
-				sourceSecretId: $source->getId(),
-				targetUserId: $targetUserId
-			);
-			return [
-				'sourceSecretId' => $sourceSecretId,
-				'targetUserId' => $targetUserId,
-				'status' => 'exists',
-			];
-		} catch (DoesNotExistException) {
-			// No existing share — create below.
+			$copy = $this->mintAndLink(mint: $mint);
+		} catch (StaleShareSourceException $stale) {
+			return $share->stale(current: $stale->currentVersion());
 		}
 
-		$copy = $this->mintAndLink(
-			source: $source,
-			restriction: $restriction,
-			userId: $userId,
-			targetUserId: $targetUserId,
-			encryptedKey: $encryptedKey,
-			row: $row
-		);
 		if (is_string($copy) === true) {
-			return [
-				'sourceSecretId' => $sourceSecretId,
-				'targetUserId' => $targetUserId,
-				'status' => $copy,
-			];
+			return $share->outcome(status: $copy);
 		}
 
 		$this->auditTrail->recordBulkShareGranted(
-			userId: $userId,
+			userId: $share->userId,
 			sourceSecretId: $source->getId(),
 			secretName: $source->getName(),
-			recipientId: $targetUserId,
+			recipientId: $share->targetUserId,
 		);
 
-		return [
-			'sourceSecretId' => $sourceSecretId,
-			'targetUserId' => $targetUserId,
-			'status' => 'created',
-			'recipientSecretId' => $copy->getId(),
-		];
+		return $share->created(copy: $copy);
 	}//end createDirectShare()
+
+	/**
+	 * Idempotency: a live share of the source with this recipient, of any
+	 * provenance, is `exists`; a quarantined row does not count.
+	 *
+	 * @param DirectShareMint $mint The row and its resolved source
+	 *
+	 * @return bool
+	 */
+	private function alreadyShared(DirectShareMint $mint): bool {
+		try {
+			$this->mapper->findBySourceSecretAndTargetUser(
+				sourceSecretId: $mint->source->getId(),
+				targetUserId: $mint->share->targetUserId
+			);
+			return true;
+		} catch (DoesNotExistException) {
+			// No existing share — create below.
+			return false;
+		}
+	}//end alreadyShared()
 
 	/**
 	 * Mint the recipient copy, link it and give it its restriction in one
@@ -294,62 +310,30 @@ class DirectShareRegistrar {
 	 * revoke it, and a use-only or expiring share never commits a full copy
 	 * (GHSA-m5p9-6pw7-pf3g).
 	 *
-	 * @param Secret $source The source secret
-	 * @param ShareRestriction $restriction The restriction of a direct row
-	 * @param string $userId The sharer
-	 * @param string $targetUserId The recipient
-	 * @param string $encryptedKey Recipient-encrypted key blob
-	 * @param array<string,mixed> $row The original row (optional blobs)
+	 * @param DirectShareMint $mint The row, its resolved source and its restriction
 	 *
 	 * @return Secret|string The copy, or the status when neither it nor its row was written:
 	 *   `copy_fields_mismatch` when the row's totp or passkeys does not mirror the source's, `no_suite`, `exists`
+	 *
+	 * @throws StaleShareSourceException When the row names a source version that is no longer current; nothing is written
 	 */
-	private function mintAndLink(
-		Secret $source,
-		ShareRestriction $restriction,
-		string $userId,
-		string $targetUserId,
-		string $encryptedKey,
-		array $row,
-	): Secret|string {
+	private function mintAndLink(DirectShareMint $mint): Secret|string {
 		// A copy without the source's TOTP seed or passkeys, or with ones it
 		// does not hold, would show the recipient another value.
-		$carried = ['totp' => ($row['encryptedTotp'] ?? null), 'passkeys' => ($row['encryptedPasskeys'] ?? null)];
-		if ((new CredentialFields())->notMirrored(source: $source, copy: $carried) !== []) {
+		if ((new CredentialFields())->notMirrored(source: $mint->source, copy: $mint->share->carriedFields()) !== []) {
 			return 'copy_fields_mismatch';
 		}
 
 		$this->connection?->beginTransaction();
 		try {
-			$copy = $this->copyFactory->create(
-				source: $source,
-				targetUserId: $targetUserId,
-				encryptedKey: $encryptedKey,
-				encryptedLogin: $this->optionalString(value: ($row['encryptedLogin'] ?? null)),
-				encryptedExtras: $this->optionalString(value: ($row['encryptedAdditionalFields'] ?? null)),
-				encryptedTotp: $this->optionalString(value: ($row['encryptedTotp'] ?? null)),
-				encryptedPasskeys: $this->optionalString(value: ($row['encryptedPasskeys'] ?? null)),
-			);
+			$this->assertSourceCurrent(mint: $mint);
+			$copy = $this->mintCopy(mint: $mint);
 			if ($copy === null) {
 				$this->connection?->rollBack();
 				return 'no_suite';
 			}
 
-			$entity = new ShareTarget();
-			$entity->setId(Uuid::uuid4()->toString());
-			$entity->setSourceSecretId($source->getId());
-			$entity->setTargetUserId($targetUserId);
-			$entity->setSecretId($copy->getId());
-			$entity->setGroupShareId($this->optionalString(value: ($row['groupShareId'] ?? null)));
-			$entity->setCreatedBy($userId);
-			$entity->setCreatedAt(new DateTime());
-			if ($entity->getGroupShareId() === null) {
-				// A group-linked row takes its restriction from the group share.
-				$entity->setUseOnly($restriction->useOnly);
-				$entity->setExpiresAt($restriction->expiresAt);
-			}
-
-			$persisted = $this->mapper->insert($entity);
+			$persisted = $this->mapper->insert($this->shareTargetFor(mint: $mint, copy: $copy));
 			$this->restrictions?->resolveMinted(target: $persisted);
 			$this->connection?->commit();
 		} catch (Throwable $exception) {
@@ -368,6 +352,96 @@ class DirectShareRegistrar {
 
 		return $copy;
 	}//end mintAndLink()
+
+	/**
+	 * The source version check over this registrar's connection, made on first use; none without one.
+	 *
+	 * @return ShareSourceVersion|null
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-is-made-from-the-current-version
+	 */
+	private function sourceVersions(): ?ShareSourceVersion {
+		if ($this->connection === null) {
+			return null;
+		}
+
+		return $this->sourceVersions ??= new ShareSourceVersion(locks: new SecretVersionLock(db: $this->connection));
+	}//end sourceVersions()
+
+	/**
+	 * Refuse a row encrypted from an older version of the row it was encrypted from, under the source's row
+	 * lock, the lock a share-save takes first. That is the source itself, or the caller's own copy of it when a
+	 * delegate shares from their copy: a share-save writes that copy in the same transaction, so its version
+	 * is read after the source's lock, in the order a share-save takes them. A row that names no version (an
+	 * older client) is not checked.
+	 *
+	 * @param DirectShareMint $mint The row and its resolved source
+	 *
+	 * @return void
+	 *
+	 * @throws StaleShareSourceException When the row it was encrypted from moved on since
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-is-made-from-the-current-version
+	 */
+	private function assertSourceCurrent(DirectShareMint $mint): void {
+		$versions = $this->sourceVersions();
+		$sent     = $versions?->sent(row: $mint->share->row);
+		if ($versions === null || $sent === null || $sent === '') {
+			return;
+		}
+
+		$current = $versions->lockedVersion(sourceId: $mint->source->getId(), readId: $mint->share->sourceSecretId);
+		if ($versions->isCurrent(sent: $sent, current: $current) === false) {
+			throw new StaleShareSourceException(current: $current);
+		}
+	}//end assertSourceCurrent()
+
+	/**
+	 * Mint the recipient's copy of the source from the row's ciphertexts.
+	 *
+	 * @param DirectShareMint $mint The row and its resolved source
+	 *
+	 * @return Secret|null The copy, or null when the recipient has no active suite
+	 */
+	private function mintCopy(DirectShareMint $mint): ?Secret {
+		$row = $mint->share->row;
+
+		return $this->copyFactory->create(
+			source: $mint->source,
+			targetUserId: $mint->share->targetUserId,
+			encryptedKey: $mint->share->encryptedKey,
+			encryptedLogin: $this->optionalString(value: ($row['encryptedLogin'] ?? null)),
+			encryptedExtras: $this->optionalString(value: ($row['encryptedAdditionalFields'] ?? null)),
+			encryptedTotp: $this->optionalString(value: ($row['encryptedTotp'] ?? null)),
+			encryptedPasskeys: $this->optionalString(value: ($row['encryptedPasskeys'] ?? null)),
+		);
+	}//end mintCopy()
+
+	/**
+	 * The ShareTarget row linking the source to the recipient's copy. A
+	 * group-linked row takes its restriction from the group share.
+	 *
+	 * @param DirectShareMint $mint The row, its resolved source and its restriction
+	 * @param Secret $copy The recipient's copy
+	 *
+	 * @return ShareTarget
+	 */
+	private function shareTargetFor(DirectShareMint $mint, Secret $copy): ShareTarget {
+		$entity = new ShareTarget();
+		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setSourceSecretId($mint->source->getId());
+		$entity->setTargetUserId($mint->share->targetUserId);
+		$entity->setSecretId($copy->getId());
+		$entity->setGroupShareId($this->optionalString(value: ($mint->share->row['groupShareId'] ?? null)));
+		$entity->setCreatedBy($mint->share->userId);
+		$entity->setCreatedAt(new DateTime());
+		if ($entity->getGroupShareId() === null) {
+			$entity->setUseOnly($mint->restriction->useOnly);
+			$entity->setExpiresAt($mint->restriction->expiresAt);
+		}
+
+		return $entity;
+	}//end shareTargetFor()
 
 	/**
 	 * The source secret the caller may share — one they own or hold an active

@@ -1,4 +1,4 @@
 # Screens
 
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret

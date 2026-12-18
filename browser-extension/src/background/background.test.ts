@@ -377,6 +377,16 @@ describe('background entrypoint', () => {
 				expect(await deliver({ kind: 'capture.reshow' }, barSender)).toBeUndefined()
 			})
 
+			it('relays the notice page\'s Close to the top frame as notice.hide, from the bar page only', async () => {
+				expect(await deliver({ kind: 'notice.close' }, top)).toBeUndefined()
+				expect(await deliver({ kind: 'notice.close' }, { ...barSender, url: `${barSender.url}?notice=no_login_form` })).toBeUndefined()
+				await vi.waitFor(() => expect(toTab.at(-1)).toEqual({ message: { kind: 'notice.hide' }, frameId: 0 }))
+				expect(toTab.filter(({ message }) => message.kind === 'notice.hide')).toHaveLength(1)
+				// The page opened outside a tab has nowhere to relay to.
+				expect(await deliver({ kind: 'notice.close' }, { ...barSender, tab: undefined })).toBeUndefined()
+				expect(toTab.filter(({ message }) => message.kind === 'notice.hide')).toHaveLength(1)
+			})
+
 			it('relays the focus_notification_bar command to the top frame', async () => {
 				menus.command('focus_notification_bar', tab as never)
 				await vi.waitFor(() => expect(toTab.at(-1)).toEqual({ message: { kind: 'capture.focus' }, frameId: 0 }))
@@ -512,5 +522,15 @@ describe('background entrypoint', () => {
 		await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
 		await deliver({ kind: 'vault.lock', accountId: account.id }, popupSender)
 		expect(await browser.alarms.get(SYNC_ALARM)).toBeUndefined()
+	})
+
+	it('listens for the system lock where the browser has the idle API', () => {
+		const onStateChanged = browser.idle.onStateChanged as unknown as ReturnType<typeof fakeEvent<(state: string) => void>>
+		expect(onStateChanged.trigger('active')).toHaveLength(1)
+	})
+
+	it('starts without the idle API, as on Safari', () => {
+		Object.assign(browser, { idle: undefined })
+		expect(() => background.main()).not.toThrow()
 	})
 })

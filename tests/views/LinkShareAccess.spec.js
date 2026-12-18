@@ -16,8 +16,8 @@
  *  - On unlock — delegates to `decryptPublicSnapshot(share, password)`,
  *    stores the decrypted snapshot, and POSTs Phase 2 via
  *    `confirmPublicLinkShare(token)`.
- *  - A failed decrypt records `priorFailure=true` and re-fetches with
- *    `failed=true` so the server-side brute-force counter ticks.
+ *  - A failed decrypt is retried against the blob already fetched: the
+ *    server counts the use and the attempt when it serves the blob.
  *  - A load failure surfaces a 404-style "not available" message via
  *    `loadError` (the controller emits 404 for not-found / expired /
  *    used-up so this is the recipient-side terminal state).
@@ -68,7 +68,7 @@ describe('LinkShareAccess', () => {
 		const wrapper = mount(LinkShareAccess)
 		await flushPromises()
 
-		expect(store.fetchPublicLinkShare).toHaveBeenCalledWith('tok-abc', false)
+		expect(store.fetchPublicLinkShare).toHaveBeenCalledWith('tok-abc')
 		expect(wrapper.vm.share).toBeTruthy()
 		expect(wrapper.vm.share.encryptedSecretSnapshot).toBe('CIPHERTEXT_B64')
 		// Password form is on screen, snapshot is not yet.
@@ -188,25 +188,14 @@ describe('LinkShareAccess', () => {
 		expect(extra.text()).not.toContain('client-9')
 	})
 
-	it('wrong password: surfaces error and re-fetches with failed=true (brute-force counter)', async () => {
+	it('wrong password: surfaces the error and keeps the fetched blob for a retry', async () => {
 		const store = useLinkShareStore()
-		// First fetch: returns the share.
-		// After a failed decrypt the view calls loadShare again with
-		// priorFailure=true, which translates to failed=true on the API.
-		store.fetchPublicLinkShare = vi
-			.fn()
-			.mockResolvedValueOnce({
-				encryptedSecretSnapshot: 'CIPHERTEXT_B64',
-				argon2idSalt: 'SALT_B64',
-				usageLimit: 3,
-				usageCount: 0,
-			})
-			.mockResolvedValueOnce({
-				encryptedSecretSnapshot: 'CIPHERTEXT_B64',
-				argon2idSalt: 'SALT_B64',
-				usageLimit: 3,
-				usageCount: 0,
-			})
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({
+			encryptedSecretSnapshot: 'CIPHERTEXT_B64',
+			argon2idSalt: 'SALT_B64',
+			usageLimit: 3,
+			usageCount: 1,
+		})
 		store.decryptPublicSnapshot = vi
 			.fn()
 			.mockRejectedValue(new Error('OperationError'))
@@ -220,10 +209,33 @@ describe('LinkShareAccess', () => {
 
 		expect(wrapper.vm.unlockError).toContain('Invalid password')
 		expect(store.confirmPublicLinkShare).not.toHaveBeenCalled()
-		// The re-fetch was triggered with failed=true.
-		expect(store.fetchPublicLinkShare).toHaveBeenCalledTimes(2)
-		expect(store.fetchPublicLinkShare.mock.calls[1]).toEqual(['tok-abc', true])
+		// Each fetch is a counted use on the server, so no second fetch.
+		expect(store.fetchPublicLinkShare).toHaveBeenCalledTimes(1)
+		expect(wrapper.vm.share.encryptedSecretSnapshot).toBe('CIPHERTEXT_B64')
 		expect(wrapper.vm.snapshot).toBeNull()
+	})
+
+	it('a share used up by this serve still opens when its confirm answers 404', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({
+			encryptedSecretSnapshot: 'CIPHERTEXT_B64',
+			argon2idSalt: 'SALT_B64',
+			usageLimit: 1,
+			usageCount: 1,
+		})
+		store.decryptPublicSnapshot = vi.fn().mockResolvedValue({ name: 'Secret' })
+		store.confirmPublicLinkShare = vi
+			.fn()
+			.mockRejectedValue({ response: { status: 404 } })
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		wrapper.vm.password = 'right-password'
+		await wrapper.vm.onUnlock()
+
+		expect(wrapper.vm.unlockError).toBe('')
+		expect(wrapper.vm.snapshot).toEqual({ name: 'Secret' })
 	})
 
 	it('404 on load: surfaces the not-available message and does not render the form', async () => {
@@ -243,5 +255,124 @@ describe('LinkShareAccess', () => {
 			true,
 		)
 		expect(wrapper.find('[data-testid="link-share-form"]').exists()).toBe(false)
+	})
+
+	it('404 on load: names every reason a link stops working, never which one', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockRejectedValue({
+			response: {
+				status: 404,
+				data: { message: 'Link not found or expired' },
+			},
+		})
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		const reasons = wrapper.findAll('[data-testid="link-share-gone-reasons"] li')
+		expect(reasons).toHaveLength(3)
+		expect(reasons[0].text()).toContain('Already shown')
+		expect(reasons[1].text()).toContain('Expired')
+		expect(reasons[2].text()).toContain('Withdrawn')
+		expect(wrapper.find('h2').text()).toBe('This link no longer works')
+		expect(wrapper.find('[data-testid="link-share-gone-next"]').exists()).toBe(
+			true,
+		)
+	})
+
+	it('I have saved it: the value leaves the page, the done state says when (task 2.3)', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({
+			encryptedSecretSnapshot: 'CIPHERTEXT_B64',
+			argon2idSalt: 'SALT_B64',
+			usageLimit: 1,
+			usageCount: 0,
+		})
+		store.decryptPublicSnapshot = vi.fn().mockResolvedValue({
+			name: 'GitHub PAT',
+			key: 'ghp_AAA',
+		})
+		store.confirmPublicLinkShare = vi.fn().mockResolvedValue({ remaining: 0 })
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		wrapper.vm.password = 'correct-horse-battery-staple-x'
+		await wrapper.vm.onUnlock()
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(false)
+		await wrapper
+			.find('[data-testid="secret-reveal-confirm-box"]')
+			.setValue(true)
+		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="link-share-done"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="link-share-snapshot"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="link-share-form"]').exists()).toBe(false)
+		expect(wrapper.html()).not.toContain('ghp_AAA')
+		expect(wrapper.vm.snapshot).toBeNull()
+		expect(wrapper.vm.password).toBe('')
+		expect(wrapper.find('h2').text()).toBe('Saved and confirmed')
+		expect(
+			wrapper.find('[data-testid="link-share-done-shown"]').text(),
+		).not.toBe('')
+		expect(
+			wrapper.find('[data-testid="link-share-done-confirmed"]').text(),
+		).not.toBe('')
+		// The confirm went out once, on unlock; saving adds no request.
+		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
+	})
+
+	it('the steps follow the recipient: read, show, confirm; none on the gone page (task 2.1)', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockResolvedValue({
+			encryptedSecretSnapshot: 'CIPHERTEXT_B64',
+			argon2idSalt: 'SALT_B64',
+			usageLimit: 1,
+			usageCount: 0,
+		})
+		store.decryptPublicSnapshot = vi
+			.fn()
+			.mockResolvedValue({ name: 'X', key: 'k' })
+		store.confirmPublicLinkShare = vi.fn().mockResolvedValue({ remaining: 0 })
+
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		const current = () => wrapper.find('[aria-current="step"]')
+		expect(current().attributes('data-testid')).toBe('link-share-step-1')
+		expect(
+			wrapper
+				.findAll('[data-testid^="link-share-step-"]')
+				.map((s) => s.text().trim()),
+		).toEqual(['1 Read', '2 Show', '3 Confirm'])
+
+		wrapper.vm.password = 'pw'
+		await wrapper.vm.onUnlock()
+		await flushPromises()
+		expect(current().attributes('data-testid')).toBe('link-share-step-2')
+		expect(
+			wrapper.find('[data-testid="link-share-step-1"]').classes(),
+		).toContain('keepiq-link-share-access__step--done')
+
+		await wrapper
+			.find('[data-testid="secret-reveal-confirm-box"]')
+			.setValue(true)
+		await wrapper.find('[data-testid="link-share-saved"]').trigger('click')
+		await flushPromises()
+		expect(current().exists()).toBe(false)
+		expect(
+			wrapper.findAll('.keepiq-link-share-access__step--done'),
+		).toHaveLength(3)
+	})
+
+	it('no steps on the gone page', async () => {
+		const store = useLinkShareStore()
+		store.fetchPublicLinkShare = vi.fn().mockRejectedValue(new Error('404'))
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		expect(wrapper.find('[data-testid="link-share-steps"]').exists()).toBe(false)
 	})
 })

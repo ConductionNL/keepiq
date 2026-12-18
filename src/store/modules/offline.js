@@ -28,6 +28,11 @@ import {
 	writeSnapshot,
 } from '../../offline/cache.js'
 import {
+	keptMineBody,
+	recountMergedPending,
+	sendableBody,
+} from '../../offline/mergedPending.js'
+import {
 	applyQueue,
 	classifyReplayError,
 	coalesce,
@@ -37,7 +42,9 @@ import {
 } from '../../offline/queue.js'
 import { decryptSnapshot, encryptSnapshot } from '../../offline/snapshot.js'
 import {
-	notifyOwnerOnly,
+	notifyPartnerNotes,
+	pausedForAnotherReason,
+	pausedPartnersText,
 	saveShared,
 	ShareSaveError,
 	shareSaveErrorText,
@@ -66,13 +73,16 @@ class UnknownQueueOpError extends Error {
 /**
  * How a replay error settles its entry. A queued entry has no "save without
  * them", so an unreachable partner, a partner lookup limit that outlasted the
- * wait or a malformed share save fails the entry instead of holding up every
- * later one. So does a copy without a write grade, which no retry can save.
+ * wait, a partner certificate this device's clock rejects or a malformed
+ * share save fails the entry instead of holding up every later one. So does a
+ * copy without a write grade, which no retry can save.
+ * A partner share that is not the owner's is a 409 but no version conflict:
+ * keeping the change would only be refused again until an administrator repairs the partner shares, so it fails the entry too.
  *
  * @param {Error|object} e The error.
  * @return {string} conflict, failed or retry.
- * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
- * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
  */
 function replayKind(e) {
 	if (e instanceof UnknownQueueOpError) {
@@ -84,6 +94,7 @@ function replayKind(e) {
 				stale: 'conflict',
 				partner_unreachable: 'failed',
 				partner_lookup_limit: 'failed',
+				partner_clock: 'failed',
 				view_only: 'failed',
 				partner_upgrade_required: 'failed',
 			}[e.code] ?? 'retry'
@@ -92,7 +103,9 @@ function replayKind(e) {
 	if (
 		e?.fromShareSave === true
 		&& (e.response?.status === 400
-			|| e.response?.data?.error === 'partner_upgrade_required')
+			|| ['partner_upgrade_required', 'partner_share_owner_mismatch'].includes(
+				e.response?.data?.error,
+			))
 	) {
 		return 'failed'
 	}
@@ -107,7 +120,7 @@ function replayKind(e) {
  *
  * @param {object} [answer] The 409's body.
  * @return {string|null}
- * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
  */
 function conflictSource(answer) {
 	return answer?.error === 'stale' || answer?.error === 'stale_source'
@@ -116,50 +129,335 @@ function conflictSource(answer) {
 }
 
 /**
+ * @param {Error|object} e The error.
+ * @return {Array<string>} The cloud ids of the partners it names.
+ */
+function partnerIdsOf(e) {
+	return (e.partners ?? []).map((p) => p.recipientCloudId)
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether a share save found a partner unreachable.
+ */
+function isUnreachablePartner(e) {
+	return e instanceof ShareSaveError && e.code === 'partner_unreachable'
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether a share save stopped at the partner lookup
+ *   limit, at this device's clock or at a view-only copy.
+ */
+function isLookupLimitClockOrViewOnly(e) {
+	return (
+		e instanceof ShareSaveError
+		&& ['partner_lookup_limit', 'partner_clock', 'view_only'].includes(e.code)
+	)
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether a partner must upgrade before it can store this.
+ */
+function needsPartnerUpgrade(e) {
+	return (
+		e?.code === 'partner_upgrade_required'
+		|| e?.response?.data?.error === 'partner_upgrade_required'
+	)
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether a partner share of the secret is not its owner's.
+ */
+function isPartnerOwnerMismatch(e) {
+	return e?.response?.data?.error === 'partner_share_owner_mismatch'
+}
+
+/**
+ * @return {object} The stored failure of a save a partner share not the owner's stopped.
+ */
+function partnerOwnerMismatchFailure() {
+	return { code: 'partner_share_owner_mismatch' }
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether the server refused the share save as malformed.
+ */
+function isRefusedShareSave(e) {
+	return e?.fromShareSave === true && e.response?.status === 400
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether the write waits for the share quarantine scan.
+ */
+function isScanPending(e) {
+	return e?.response?.data?.error === 'share_scan_pending'
+}
+
+/**
+ * @param {Error|object} e The error.
+ * @return {boolean} Whether the share save has its own words for it.
+ */
+function hasShareSaveText(e) {
+	return shareSaveErrorText(e) !== null
+}
+
+/**
+ * @param {Error|object} e A share save error naming the partners it stopped for.
+ * @return {object} Its stored failure, with each partner's cloud id and reason.
+ */
+function unreachableFailure(e) {
+	return {
+		code: 'partner_unreachable',
+		partners: (e.partners ?? []).map((p) => ({
+			cloudId: p.recipientCloudId,
+			reason: p.reason ?? 'partner_unreachable',
+		})),
+	}
+}
+
+/**
+ * @param {Error|object} e A share save error whose code is its reason.
+ * @return {object} Its stored failure.
+ */
+function codeFailure(e) {
+	return { code: e.code }
+}
+
+/**
+ * @param {Error|object} e An error naming partners that must upgrade.
+ * @return {object} Its stored failure, with the version they need.
+ */
+function upgradeFailure(e) {
+	return {
+		code: 'partner_upgrade_required',
+		partners: partnerIdsOf(e),
+		requiredVersion: e.response?.data?.requiredVersion ?? null,
+	}
+}
+
+/**
+ * @param {Error|object} e A share save the server refused as malformed.
+ * @return {object} Its stored failure, with the server's code.
+ */
+function refusedFailure(e) {
+	return { code: 'refused', reason: e.response.data?.error ?? '' }
+}
+
+/**
+ * @param {Error|object} e A write the share quarantine scan holds back.
+ * @return {object} Its stored failure, with the server's words.
+ */
+function scanPendingFailure(e) {
+	return {
+		code: 'share_scan_pending',
+		message: e.response.data.message ?? null,
+	}
+}
+
+/**
+ * @return {object} The stored failure of a write the share save refused.
+ */
+function notAllowedFailure() {
+	return { code: 'not_allowed' }
+}
+
+/** The failure each kind of replay error is stored as, first match wins. */
+const FAILURE_RULES = [
+	[isUnreachablePartner, unreachableFailure],
+	[isLookupLimitClockOrViewOnly, codeFailure],
+	[needsPartnerUpgrade, upgradeFailure],
+	[isRefusedShareSave, refusedFailure],
+	[isScanPending, scanPendingFailure],
+	[isPartnerOwnerMismatch, partnerOwnerMismatchFailure],
+	[hasShareSaveText, notAllowedFailure],
+]
+
+/**
  * Why a replayed entry failed, as a code with its details, so it is stored
  * with the entry and translated only when shown.
  *
  * @param {Error|object} e The error.
  * @return {object} `{ code, partners?, reason?, message? }`.
- * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
  */
 function failureOf(e) {
-	if (e instanceof ShareSaveError && e.code === 'partner_unreachable') {
-		return {
-			code: 'partner_unreachable',
-			partners: (e.partners ?? []).map((p) => p.recipientCloudId),
-		}
-	}
-	if (
-		e instanceof ShareSaveError
-		&& ['partner_lookup_limit', 'view_only'].includes(e.code)
-	) {
-		return { code: e.code }
-	}
-	if (
-		e?.code === 'partner_upgrade_required'
-		|| e?.response?.data?.error === 'partner_upgrade_required'
-	) {
-		return {
-			code: 'partner_upgrade_required',
-			partners: (e.partners ?? []).map((p) => p.recipientCloudId),
-			requiredVersion: e.response?.data?.requiredVersion ?? null,
-		}
-	}
-	if (e?.fromShareSave === true && e.response?.status === 400) {
-		return { code: 'refused', reason: e.response.data?.error ?? '' }
-	}
-	if (e?.response?.data?.error === 'share_scan_pending') {
-		return {
-			code: 'share_scan_pending',
-			message: e.response.data.message ?? null,
-		}
-	}
-	if (shareSaveErrorText(e) !== null) {
-		return { code: 'not_allowed' }
-	}
+	const rule = FAILURE_RULES.find(([matches]) => matches(e))
 	// The server's own words, already in the user's language.
-	return { code: 'server', message: e?.response?.data?.message ?? null }
+	return rule
+		? rule[1](e)
+		: { code: 'server', message: e?.response?.data?.message ?? null }
+}
+
+/**
+ * Whether a replay must wait: one already runs, Keepiq is offline, the
+ * vault was opened from the cache, or it is locked.
+ *
+ * @param {object} store The offline store.
+ * @return {boolean}
+ */
+function replayBlocked(store) {
+	const session = useSessionStore()
+	return (
+		store.replaying || !store.online || store.servedFromCache || session.isLocked
+	)
+}
+
+/**
+ * @param {object} entry A queued entry.
+ * @return {boolean} Whether it waits for the user: failed or in conflict.
+ */
+function awaitsUser(entry) {
+	return entry.status === 'failed' || entry.status === 'conflict'
+}
+
+/**
+ * Replay the loaded queue oldest first, passing over entries that wait for
+ * the user; a retry stops the replay and keeps the rest.
+ *
+ * @param {object} store The offline store.
+ * @return {Promise<{synced: number, stopped: boolean}>}
+ */
+async function replayInOrder(store) {
+	let synced = 0
+	for (const entry of replayOrder(store.entries)) {
+		if (awaitsUser(entry)) {
+			continue
+		}
+		const outcome = await store.replayOne(entry)
+		if (outcome === 'done') {
+			synced++
+		} else if (outcome === 'retry') {
+			return { synced, stopped: true }
+		}
+	}
+	return { synced, stopped: false }
+}
+
+/**
+ * Fetch the manifest and write it as an encrypted snapshot; a manifest the
+ * two-factor vault policy blocks drops any stored snapshot instead, so it
+ * cannot open offline either.
+ *
+ * @param {object} store The offline store.
+ * @param {object} session The session store, whose key seals the snapshot.
+ * @return {Promise<boolean>} Whether a snapshot was written.
+ */
+async function writeThroughSnapshot(store, session) {
+	const response = await axios.get(
+		generateUrl('/apps/keepiq/api/v1/offline/manifest'),
+	)
+	if (response.data?.unlockBlocked) {
+		await purge().catch(() => {})
+		return false
+	}
+	const snapshot = await encryptSnapshot(session.aesKey, response.data)
+	const written = await writeSnapshot(snapshot)
+	if (written) {
+		store.servedFromCache = false
+		store.syncedAt = response.data.syncedAt
+	}
+	return written
+}
+
+/**
+ * Admin disabled offline caching org-wide: purge the snapshot, and the queue
+ * when nothing in it is still pending. Any other failure keeps both.
+ *
+ * @param {object} store The offline store.
+ * @param {Error|object} e Why the refresh failed.
+ * @return {Promise<void>}
+ */
+async function evictWhenRefused(store, e) {
+	if (!isRefusal(e)) {
+		return
+	}
+	await purge().catch(() => {})
+	if (store.pendingCount === 0) {
+		await clearQueue().catch(() => {})
+	}
+}
+
+/**
+ * The entry a change is queued as, before it is merged with the one queued
+ * for the same secret.
+ *
+ * @param {object} change { op, secretId, body, baseUpdatedAt, sourceBaseUpdatedAt }
+ * @param {string} suiteId The suite the entry is sealed under.
+ * @return {object}
+ */
+function incomingEntry(change, suiteId) {
+	return {
+		op: change.op,
+		secretId: change.secretId,
+		baseUpdatedAt: change.baseUpdatedAt ?? null,
+		sourceBaseUpdatedAt: change.sourceBaseUpdatedAt ?? null,
+		suiteId,
+		status: 'queued',
+		body: change.body || {},
+	}
+}
+
+/**
+ * Merge a change into the entry queued for its secret, store what is kept
+ * sealed, and drop the entry it replaced.
+ *
+ * @param {object} store The offline store.
+ * @param {object} change The change.
+ * @return {Promise<object|null>} The kept entry, or null when it cancelled out.
+ */
+async function queueChange(store, change) {
+	const session = useSessionStore()
+	const existing = store.entries.find(
+		(e) => e.secretId === change.secretId && e.status !== 'failed',
+	)
+	const kept = coalesce(existing || null, incomingEntry(change, session.suiteId))
+	if (existing && (!kept || kept.entryId !== existing.entryId)) {
+		await deleteQueueEntry(existing.entryId)
+	}
+	store.entries = store.entries.filter((e) => e !== existing)
+	if (kept) {
+		await storeQueued(store, kept)
+	}
+	return kept
+}
+
+/**
+ * Seal and store a kept entry, and list it with its stored id and time.
+ *
+ * @param {object} store The offline store.
+ * @param {object} kept The kept entry.
+ * @return {Promise<void>}
+ */
+async function storeQueued(store, kept) {
+	const stored = await sealEntry(kept, useSessionStore().certificate)
+	await putQueueEntry(stored)
+	store.entries.push({
+		...kept,
+		entryId: stored.entryId,
+		queuedAt: stored.queuedAt,
+	})
+}
+
+/**
+ * The vault's rows with a queued change shown on its secret's row: the row
+ * as the kept entry leaves it, or none when the change cancelled out.
+ *
+ * @param {Array<object>} secrets The vault's rows.
+ * @param {{secretId: string, kept: ?object}} queued The secret and what was kept.
+ * @return {Array<object>}
+ */
+function secretsWithQueued(secrets, queued) {
+	const base = secrets.filter((s) => s.id !== queued.secretId)
+	const current = secrets.find((s) => s.id === queued.secretId)
+	const withThis = queued.kept
+		? applyQueue(current ? [current] : [], [queued.kept])
+		: []
+	return [...base, ...withThis]
 }
 
 /**
@@ -175,14 +473,45 @@ function unknownOpText() {
 }
 
 /**
- * The text for a stored unreachable-partner failure, naming the partners
- * it recorded.
+ * The partners a stored failure names, as share-save partners. A failure
+ * stored as plain cloud ids names unreachable partners.
+ *
+ * @param {object} failure The stored failure.
+ * @return {Array<{recipientCloudId: string, reason: string}>}
+ */
+function storedPartners(failure) {
+	return (failure.partners ?? []).map((partner) =>
+		typeof partner === 'string'
+			? { recipientCloudId: partner, reason: 'partner_unreachable' }
+			: { recipientCloudId: partner?.cloudId, reason: partner?.reason },
+	)
+}
+
+/**
+ * The text for a stored failure of partners the save stopped for, naming
+ * the partners it recorded and why for each when one is not merely
+ * unreachable.
  *
  * @param {object} failure The stored failure.
  * @return {string}
+ * @spec openspec/changes/partner-share-temporary-refusals/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
  */
 function unreachableText(failure) {
-	const partners = (failure.partners ?? []).filter(Boolean).join(', ')
+	const named = storedPartners(failure)
+	if (pausedForAnotherReason(named)) {
+		// Each sentence escaped its own partners already.
+		return t(
+			'keepiq',
+			'{reasons} Make the change again online, where you can save without them.',
+			{ reasons: pausedPartnersText(named) },
+			undefined,
+			{ escape: false },
+		)
+	}
+	const partners = named
+		.map((partner) => partner.recipientCloudId)
+		.filter(Boolean)
+		.join(', ')
 	if (partners === '') {
 		return t(
 			'keepiq',
@@ -255,7 +584,9 @@ const FAILURE_TEXTS = new Map([
 	['unknown_op', unknownOpText],
 	['partner_unreachable', unreachableText],
 	['partner_lookup_limit', shareSaveCodeText],
+	['partner_clock', shareSaveCodeText],
 	['view_only', shareSaveCodeText],
+	['partner_share_owner_mismatch', shareSaveCodeText],
 	['partner_upgrade_required', upgradeText],
 	['refused', refusedText],
 	['not_allowed', notAllowedText],
@@ -266,7 +597,7 @@ const FAILURE_TEXTS = new Map([
  *
  * @param {object|undefined} failure The entry's `failure`.
  * @return {string|null}
- * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
  */
 export function failureText(failure) {
 	const text = FAILURE_TEXTS.get(failure?.code)
@@ -274,6 +605,52 @@ export function failureText(failure) {
 }
 
 let lockHookRegistered = false
+
+/**
+ * A conflict entry queued again with "keep mine". It overrides only the
+ * versions the 409 left: a row or source that moves again before the replay
+ * is refused again. A version the 409 gave none of keeps the entry's. A
+ * merge count that names no blobs is dropped (keptMineBody).
+ *
+ * @param {object} entry The opened conflict entry.
+ * @return {object}
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+ */
+function keptMineEntry(entry) {
+	return {
+		...entry,
+		body: keptMineBody(entry.body),
+		baseUpdatedAt: entry.conflictUpdatedAt ?? entry.baseUpdatedAt ?? null,
+		sourceBaseUpdatedAt:
+			entry.conflictSourceUpdatedAt ?? entry.sourceBaseUpdatedAt ?? null,
+		conflictUpdatedAt: null,
+		conflictSourceUpdatedAt: null,
+		status: 'queued',
+	}
+}
+
+/**
+ * An entry a 409 stopped, as it is stored: with that 409's versions, so
+ * keeping the change replays on them, also after a reload, and with the
+ * merge count recounted, so it drops only the merged request fills that row
+ * still holds back (keepiq#1268).
+ *
+ * @param {object} entry The opened entry.
+ * @param {object|undefined} answer The 409's answer.
+ * @return {Promise<object>}
+ * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+ */
+async function conflictEntry(entry, answer) {
+	return {
+		...entry,
+		body: await recountMergedPending(
+			entry.body,
+			answer?.current?.pendingAdditionalFields,
+		),
+		conflictUpdatedAt: answer?.current?.updatedAt ?? null,
+		conflictSourceUpdatedAt: conflictSource(answer),
+	}
+}
 
 export const useOfflineStore = defineStore('offline', {
 	state: () => ({
@@ -420,31 +797,10 @@ export const useOfflineStore = defineStore('offline', {
 				return false
 			}
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/keepiq/api/v1/offline/manifest'),
-				)
-				// The two-factor vault policy leaves the suite out: drop any
-				// stored snapshot so it cannot open offline either.
-				if (response.data?.unlockBlocked) {
-					await purge().catch(() => {})
-					return false
-				}
-				const snapshot = await encryptSnapshot(session.aesKey, response.data)
-				const written = await writeSnapshot(snapshot)
-				if (written) {
-					this.servedFromCache = false
-					this.syncedAt = response.data.syncedAt
-				}
-				return written
+				return await writeThroughSnapshot(this, session)
 			} catch (e) {
-				if (isRefusal(e)) {
-					// Admin disabled offline caching org-wide: the queue was
-					// replayed above; purge the snapshot and what is left.
-					await purge().catch(() => {})
-					if (this.pendingCount === 0) {
-						await clearQueue().catch(() => {})
-					}
-				}
+				// The queue was replayed above.
+				await evictWhenRefused(this, e)
 				return false
 			}
 		},
@@ -523,44 +879,12 @@ export const useOfflineStore = defineStore('offline', {
 					),
 				)
 			}
-			const session = useSessionStore()
-			const existing = this.entries.find(
-				(e) => e.secretId === change.secretId && e.status !== 'failed',
-			)
-			const incoming = {
-				op: change.op,
-				secretId: change.secretId,
-				baseUpdatedAt: change.baseUpdatedAt ?? null,
-				sourceBaseUpdatedAt: change.sourceBaseUpdatedAt ?? null,
-				suiteId: session.suiteId,
-				status: 'queued',
-				body: change.body || {},
-			}
-			const kept = coalesce(existing || null, incoming)
-			if (existing && (!kept || kept.entryId !== existing.entryId)) {
-				await deleteQueueEntry(existing.entryId)
-			}
-			this.entries = this.entries.filter((e) => e !== existing)
-			if (kept) {
-				const stored = await sealEntry(kept, session.certificate)
-				await putQueueEntry(stored)
-				this.entries.push({
-					...kept,
-					entryId: stored.entryId,
-					queuedAt: stored.queuedAt,
-				})
-			}
+			const kept = await queueChange(this, change)
 			if (this.vault) {
-				const base = this.vault.secrets.filter(
-					(s) => s.id !== change.secretId,
-				)
-				const current = this.vault.secrets.find(
-					(s) => s.id === change.secretId,
-				)
-				const withThis = kept
-					? applyQueue(current ? [current] : [], [kept])
-					: []
-				this.vault.secrets = [...base, ...withThis]
+				this.vault.secrets = secretsWithQueued(this.vault.secrets, {
+					secretId: change.secretId,
+					kept,
+				})
 			}
 			return kept
 		},
@@ -602,33 +926,13 @@ export const useOfflineStore = defineStore('offline', {
 		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
 		 */
 		async replayQueue() {
-			const session = useSessionStore()
-			if (
-				this.replaying
-				|| !this.online
-				|| this.servedFromCache
-				|| session.isLocked
-			) {
+			if (replayBlocked(this)) {
 				return { synced: 0, stopped: true }
 			}
 			this.replaying = true
-			let synced = 0
 			try {
 				await this.loadQueue()
-				for (const entry of replayOrder(this.entries)) {
-					if (entry.status === 'failed' || entry.status === 'conflict') {
-						continue
-					}
-					const outcome = await this.replayOne(entry)
-					if (outcome === 'done') {
-						synced++
-						continue
-					}
-					if (outcome === 'retry') {
-						return { synced, stopped: true }
-					}
-				}
-				return { synced, stopped: false }
+				return await replayInOrder(this)
 			} finally {
 				this.replaying = false
 			}
@@ -640,7 +944,7 @@ export const useOfflineStore = defineStore('offline', {
 		 * @param {object} entry The opened entry.
 		 * @return {Promise<string>}
 		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-runs-through-the-online-paths-with-a-fresh-fan-out
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async replayOne(entry) {
 			try {
@@ -661,7 +965,7 @@ export const useOfflineStore = defineStore('offline', {
 		 *
 		 * @param {object} entry The queued entry.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async sendEntry(entry) {
 			const base = `/apps/keepiq/api/v1/secrets`
@@ -681,7 +985,7 @@ export const useOfflineStore = defineStore('offline', {
 				)
 			} else if (entry.op === 'update') {
 				await axios.put(generateUrl(`${base}/${entry.secretId}`), {
-					...entry.body,
+					...sendableBody(entry.body),
 					baseUpdatedAt: entry.baseUpdatedAt ?? undefined,
 				})
 			} else if (entry.op === 'delete') {
@@ -703,7 +1007,7 @@ export const useOfflineStore = defineStore('offline', {
 		 * @param {object} entry The queued entry.
 		 * @param {Error|object} error The thrown error.
 		 * @return {Promise<string>} 'conflict', 'failed' or 'retry'.
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
 		 */
 		async replayFailure(entry, error) {
 			const kind = replayKind(error)
@@ -713,16 +1017,7 @@ export const useOfflineStore = defineStore('offline', {
 					...this.conflicts,
 					[entry.entryId]: answer?.current ?? null,
 				}
-				// Stored with the entry, so keeping the change replays on
-				// this 409's versions, also after a reload.
-				await this.setStatus(
-					{
-						...entry,
-						conflictUpdatedAt: answer?.current?.updatedAt ?? null,
-						conflictSourceUpdatedAt: conflictSource(answer),
-					},
-					'conflict',
-				)
+				await this.setStatus(await conflictEntry(entry, answer), 'conflict')
 				return 'conflict'
 			}
 			if (kind === 'failed') {
@@ -746,7 +1041,7 @@ export const useOfflineStore = defineStore('offline', {
 		 * @param {object} [patch] The own-row patch; the queued body by default.
 		 * @param {string|null} [sourceBaseUpdatedAt] Through a copy, the source version the change was made from; null takes the source version of replay time.
 		 * @return {Promise<object>} The share-save answer.
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async shareSave(
 			entry,
@@ -757,11 +1052,11 @@ export const useOfflineStore = defineStore('offline', {
 			const result = await saveShared({
 				id: entry.secretId,
 				plainDiff: await this.plaintextOf(patch),
-				patch,
+				patch: sendableBody(patch),
 				baseUpdatedAt,
 				sourceBaseUpdatedAt,
 			})
-			await notifyOwnerOnly(result)
+			await notifyPartnerNotes(result)
 			return result
 		},
 
@@ -773,7 +1068,7 @@ export const useOfflineStore = defineStore('offline', {
 		 *
 		 * @param {object} entry The opened entry.
 		 * @return {Promise<string>} done.
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async replayPendingSync(entry) {
 			const row = (
@@ -805,8 +1100,8 @@ export const useOfflineStore = defineStore('offline', {
 		 * @param {string} status The new status.
 		 * @param {object} [failure] Why it failed; any other status clears it.
 		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async setStatus(entry, status, failure) {
 			const session = useSessionStore()
@@ -843,7 +1138,7 @@ export const useOfflineStore = defineStore('offline', {
 		 * @param {'mine'|'server'} choice The user's choice.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async resolveConflict(entryId, choice) {
 			const entry = this.entries.find((e) => e.entryId === entryId)
@@ -853,21 +1148,8 @@ export const useOfflineStore = defineStore('offline', {
 				return
 			}
 			// Read from the entry, not the 409 held in memory, so a reload
-			// changes nothing. Keeping mine overrides only the versions the 409
-			// left: a row or source that moves again before the replay is
-			// refused again. A version the 409 gave none of keeps the entry's.
-			const updated = {
-				...entry,
-				baseUpdatedAt:
-					entry.conflictUpdatedAt ?? entry.baseUpdatedAt ?? null,
-				sourceBaseUpdatedAt:
-					entry.conflictSourceUpdatedAt
-					?? entry.sourceBaseUpdatedAt
-					?? null,
-				conflictUpdatedAt: null,
-				conflictSourceUpdatedAt: null,
-				status: 'queued',
-			}
+			// changes nothing.
+			const updated = keptMineEntry(entry)
 			const session = useSessionStore()
 			await putQueueEntry(await sealEntry(updated, session.certificate))
 			this.entries = this.entries.map((e) =>
@@ -895,7 +1177,7 @@ export const useOfflineStore = defineStore('offline', {
 		 *
 		 * @param {string} entryId The entry.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-failed-entries-are-kept-never-dropped-silently
 		 */
 		async retryEntry(entryId) {
 			const entry = this.entries.find((e) => e.entryId === entryId)

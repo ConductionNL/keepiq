@@ -10,7 +10,7 @@ import { envelope, suiteRow } from '@/src/testing/vectors'
 import { clearKey, putKey } from '@/src/vault/key-store'
 import { writeSnapshot } from '@/src/vault/store'
 import { lock } from '@/src/vault/unlock'
-import { createItem } from '@/src/vault/write'
+import { createItem, updateItem } from '@/src/vault/write'
 import {
 	CAPTURE_LIFESPAN_MS, captureSubmitted, dropAllCaptures, focusBar, handleNotification, registerCaptureQueue, reshow, SAVED_CLOSE_MS, SHOW_DELAY_MS, showPending,
 } from './capture-queue'
@@ -19,7 +19,7 @@ import { rememberedItem, rememberItem } from './tab-items'
 
 vi.mock('@/src/vault/write', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('@/src/vault/write')>()
-	return { ...actual, createItem: vi.fn(actual.createItem) }
+	return { ...actual, createItem: vi.fn(actual.createItem), updateItem: vi.fn(actual.updateItem) }
 })
 
 const TAB = 7
@@ -1106,6 +1106,33 @@ describe('capture.update', () => {
 		expect(await state()).toBeNull()
 	})
 
+	it('hands the bar what the save left to partner shares, and keeps the bar until Close', async () => {
+		routes['PUT /api/v1/secrets/a/share-save'] = () => json({ secret: row, federated: { ownerOnly: false, notReached: 1 } })
+		expect(await update()).toEqual({ ok: true, value: { shareSave: { notReached: 1 } } })
+		vi.advanceTimersByTime(SAVED_CLOSE_MS)
+		expect(kinds()).toEqual([['capture.verify', 0]])
+		expect(await ask({ kind: 'capture.expand' })).toBeNull()
+		expect(kinds()).toEqual([['capture.verify', 0], ['capture.expand', 0]])
+		expect(await ask({ kind: 'capture.dismiss', never: false })).toBeNull()
+		expect(kinds()).toEqual([['capture.verify', 0], ['capture.expand', 0], ['capture.hide', 0]])
+	})
+
+	it('relays no capture.expand for a key it no longer keeps, on a bar kept for its note', async () => {
+		routes['PUT /api/v1/secrets/a/share-save'] = () => json({ secret: row, federated: { ownerOnly: false, notReached: 1 } })
+		await update()
+		expect(await ask({ kind: 'capture.expand', key: 'f'.repeat(32) })).toBeNull()
+		expect(await ask({ kind: 'capture.dismiss', never: false })).toBeNull()
+		expect(await ask({ kind: 'capture.expand' })).toBeNull()
+		expect(kinds()).toEqual([['capture.verify', 0], ['capture.hide', 0]])
+	})
+
+	it('closes the bar after three seconds for a note with nothing the bar can word, which it then never gets', async () => {
+		vi.mocked(updateItem).mockResolvedValueOnce({ ok: true, value: { id: 'a', shareSave: { notReached: 0, suspended: [] } } })
+		expect(await update()).toEqual({ ok: true, value: null })
+		vi.advanceTimersByTime(SAVED_CLOSE_MS)
+		expect(kinds()).toEqual([['capture.verify', 0], ['capture.hide', 0]])
+	})
+
 	it('does nothing for a press the host could not confirm', async () => {
 		visible = false
 		expect(await update()).toEqual({ refused: 'not_visible' })
@@ -1117,6 +1144,13 @@ describe('capture.update', () => {
 		routes['PUT /api/v1/secrets/a/share-save'] = () => json({ error: 'incomplete', copies: { required: [], skipRefused: [] }, federated: { required: [{ shareId: 'fs-bob', recipientCloudId: 'bob@cloud.partner.example' }] } }, 409)
 		expect(await update()).toEqual({ ok: false, error: { code: 'unverified' } })
 		expect(requests().map(({ path }) => path)).not.toContain('/api/v1/federation/recipient-certificate')
+		expect(await state()).toMatchObject({ mode: 'update' })
+	})
+
+	it('fails an item waiting for the share scan as share_scan_pending, once per press, keeping the update', async () => {
+		routes['PUT /api/v1/secrets/a/share-save'] = () => json({ error: 'share_scan_pending', message: 'This secret waits for the share quarantine scan' }, 409)
+		expect(await update()).toEqual({ ok: false, error: { code: 'share_scan_pending' } })
+		expect(writes()).toEqual(['PUT /api/v1/secrets/a/share-save'])
 		expect(await state()).toMatchObject({ mode: 'update' })
 	})
 
@@ -1133,6 +1167,63 @@ describe('capture.update', () => {
 		routes['POST /api/v1/secrets'] = () => json(secretRow({ id: 'new' }), 201)
 		expect(await ask({ kind: 'capture.save', folderId: null, input: press() })).toEqual({ ok: true, value: null })
 		expect(await decrypt(bodyOf('POST /api/v1/secrets')!.key)).toBe('hunter2')
+	})
+
+	describe('on a row the server has its holder save alone, whose share-save answers 404', () => {
+		/** The answers to the item's reads, the first before the save and the second after its 404. */
+		const reads = (...answers: Array<() => Response>) => {
+			routes['GET /api/v1/secrets/a'] = () => (answers.shift() ?? (() => json(row)))()
+		}
+
+		beforeEach(() => {
+			routes['GET /api/v1/secrets/a/write-context'] = () => json({ sourceSecretId: null, effectiveGrade: 'none', ownerCertificate: null, sourceUpdatedAt: null })
+			routes['PUT /api/v1/secrets/a/share-save'] = () => json({ message: 'Secret not found' }, 404)
+		})
+
+		it('keeps the update and offers no add while the row is still there, as for a row two share rows name', async () => {
+			reads(() => json(row), () => json(row))
+			expect(await update()).toEqual({ ok: false, error: { code: 'forbidden' } })
+			expect(await state()).toMatchObject({ mode: 'update' })
+			expect(await ask({ kind: 'capture.save', folderId: null, input: press() })).toEqual({ ok: false, error: { code: 'invalid' } })
+			expect(writes()).toEqual(['PUT /api/v1/secrets/a/share-save'])
+		})
+
+		it('turns into a new login once the row reads as gone', async () => {
+			reads(() => json(row), () => json({ message: 'Not found' }, 404))
+			expect(await update()).toEqual({ ok: false, error: { code: 'not_found' } })
+			expect(await state()).toMatchObject({ mode: 'add' })
+		})
+
+		it.each([
+			['a network failure', (): Response => {
+				throw new TypeError('Failed to fetch')
+			}],
+			['a server error', () => json({ message: 'Internal error' }, 500)],
+		])('keeps the update after %s on the second read', async (_, failed) => {
+			reads(() => json(row), failed)
+			expect((await update() as { error: { code: string } }).error.code).not.toBe('not_found')
+			expect(await state()).toMatchObject({ mode: 'update' })
+		})
+	})
+
+	describe('on a row whose write-context answers 404, as one two share rows name with copies of its own', () => {
+		beforeEach(() => {
+			routes['GET /api/v1/secrets/a/write-context'] = () => json({ message: 'Secret not found' }, 404)
+		})
+
+		it('keeps the update and offers no add while the row is still there', async () => {
+			expect(await update()).toEqual({ ok: false, error: { code: 'forbidden' } })
+			expect(await state()).toMatchObject({ mode: 'update' })
+			expect(await ask({ kind: 'capture.save', folderId: null, input: press() })).toEqual({ ok: false, error: { code: 'invalid' } })
+			expect(writes()).toEqual([])
+		})
+
+		it('turns into a new login once the row reads as gone', async () => {
+			let reads = 0
+			routes['GET /api/v1/secrets/a'] = () => (++reads === 1 ? json(row) : json({ message: 'Not found' }, 404))
+			expect(await update()).toEqual({ ok: false, error: { code: 'not_found' } })
+			expect(await state()).toMatchObject({ mode: 'add' })
+		})
 	})
 
 	it('turns into a new login when a sync dropped the item before the bar asked, always naming the item in update mode', async () => {

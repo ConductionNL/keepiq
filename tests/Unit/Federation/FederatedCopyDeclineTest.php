@@ -37,6 +37,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Federation\KeepiqSecretFederationProvider;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\FederatedCopyDeclineService;
@@ -162,7 +163,9 @@ class FederatedCopyDeclineTest extends TestCase {
 
 	private function crypto(): ICrypto {
 		$crypto = $this->createMock(ICrypto::class);
-		$crypto->method('decrypt')->willReturnCallback(static fn (string $c): string => substr($c, 4, -1));
+		$crypto->method('decrypt')->willReturnCallback(
+			static fn (string $c): string => ($c === 'undecryptable') ? throw new \RuntimeException('bad key') : substr($c, 4, -1)
+		);
 
 		return $crypto;
 	}
@@ -196,7 +199,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		);
 	}
 
-	private function declines(): FederatedCopyDeclineService {
+	private function declines(?FederatedCopyService $copies = null): FederatedCopyDeclineService {
 		$factory = $this->createMock(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
 
@@ -207,6 +210,7 @@ class FederatedCopyDeclineTest extends TestCase {
 			factory: $factory,
 			cloudIdManager: $this->cloudIdManager(),
 			audit: $this->auditTrail(),
+			copies: $copies,
 		);
 	}
 
@@ -216,6 +220,7 @@ class FederatedCopyDeclineTest extends TestCase {
 	private function bobsTrash(Secret $secret): SecretTrashService {
 		$secrets = $this->createMock(SecretService::class);
 		$secrets->method('findOwned')->willReturn($secret);
+		$secrets->method('inTransaction')->willReturnCallback(static fn (\Closure $write) => $write());
 		$audit = $this->createMock(AuditService::class);
 
 		return new SecretTrashService(
@@ -362,7 +367,7 @@ class FederatedCopyDeclineTest extends TestCase {
 			foreach (['CIPHER-KEY-FOR-BOB', self::SHARED_SECRET, hash('sha256', self::SHARED_SECRET)] as $secret) {
 				$this->assertStringNotContainsString($secret, $entry);
 			}
-			$this->assertSame([], array_diff(array_keys($event->getMetadata()), AuditEventTypes::WHITELIST[$event->getEventType()]));
+			$this->assertSame([], array_diff(array_keys($event->getMetadata()), AuditMetadataPolicy::WHITELIST[$event->getEventType()]));
 		}
 	}
 
@@ -458,6 +463,61 @@ class FederatedCopyDeclineTest extends TestCase {
 		$this->assertSame(FederatedInbound::STATUS_DECLINED, $this->inbound->getStatus());
 		$this->assertNull($this->inbound->getSecretId());
 		$this->assertOneDeclineSent();
+	}
+
+	public function testPurgingAnOrdinarySecretLeavesEveryShareLinked(): void {
+		$this->copy->setReadOnly(false);
+
+		$this->declines()->copyPurged($this->copy, 'bob');
+
+		$this->assertSame('copy-1', $this->inbound->getSecretId());
+		$this->assertSame(FederatedInbound::STATUS_ACCEPTED, $this->inbound->getStatus());
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testPurgingLeavesAnotherUsersShareLinked(): void {
+		$this->inbound->setRecipientUid('carol');
+
+		$this->declines()->copyPurged($this->copy, 'bob');
+
+		$this->assertSame('copy-1', $this->inbound->getSecretId());
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testRestoringACopyOfAnotherUsersShareEndsNothingAndSendsNothing(): void {
+		$this->inbound->setRecipientUid('carol');
+		$this->inbound->setStatus(FederatedInbound::STATUS_DECLINED);
+
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_ENDED, $this->declines()->copyRestored($this->copy, 'bob'));
+		$this->assertSame(FederatedInbound::STATUS_DECLINED, $this->inbound->getStatus());
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testRestoringACopyOfAStillAcceptedShareResumesWithoutTellingTheOwner(): void {
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_RESUMED, $this->declines()->copyRestored($this->copy, 'bob'));
+		$this->assertSame([], $this->sent);
+	}
+
+	public function testATakenBackShareResumesEvenWhenItsPullFails(): void {
+		$this->inbound->setStatus(FederatedInbound::STATUS_DECLINED);
+		$copies = $this->createMock(FederatedCopyService::class);
+		$copies->expects($this->once())->method('refresh')->with(row: $this->inbound)->willThrowException(new \RuntimeException('pull failed'));
+
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_RESUMED, $this->declines($copies)->copyRestored($this->copy, 'bob'));
+		$this->assertSame(FederatedInbound::STATUS_ACCEPTED, $this->inbound->getStatus());
+		$this->assertCount(1, $this->sent);
+		$this->assertSame(AuditEventTypes::FEDERATED_SHARE_ACCEPTED, $this->audit[0]->getEventType());
+	}
+
+	public function testAnOwnerThatCannotBeAddressedIsUnreachable(): void {
+		$this->inbound->setStatus(FederatedInbound::STATUS_DECLINED);
+		$this->inbound->setSharedSecretEnc('undecryptable');
+
+		$declines = $this->declines();
+		$this->assertSame(FederatedCopyDeclineService::RESTORE_UNREACHABLE, $declines->copyRestored($this->copy, 'bob'));
+		$this->assertFalse($declines->tellOwner($this->inbound));
+		$this->assertSame(FederatedInbound::STATUS_DECLINED, $this->inbound->getStatus());
+		$this->assertSame([], $this->sent);
 	}
 
 	public function testTrashingAnOrdinarySecretTellsNoOne(): void {
@@ -614,13 +674,16 @@ class FederatedCopyDeclineTest extends TestCase {
 	}
 
 	/**
-	 * Only the owner ends a suspension. A decline that made the share
-	 * declined would let Bob's later accept make it live again. The trail
-	 * still tells Alice that Bob's copy is gone.
+	 * A decline of a suspended share declines it for good (decision of
+	 * 25 Nov 2026): its ciphertext goes, so neither Bob's later accept nor
+	 * Alice's Resume can serve it again. The trail tells Alice that Bob's
+	 * copy is gone and that the share was suspended.
 	 *
 	 * @dataProvider suspensions
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
 	 */
-	public function testADeclineLeavesASuspendedShareSuspended(bool $meanwhile): void {
+	public function testADeclineEndsASuspendedShareForGood(bool $meanwhile): void {
 		$this->signer = 'cloud.partner.example';
 		$suspend = function (): void {
 			$this->outbound->setStatus(FederatedShare::STATUS_SUSPENDED);
@@ -635,12 +698,27 @@ class FederatedCopyDeclineTest extends TestCase {
 		$result = $provider->notificationReceived('SHARE_DECLINED', self::SHARE_ID, ['sharedSecret' => self::SHARED_SECRET, 'providerId' => self::SHARE_ID]);
 
 		$this->assertSame([], $result);
-		$this->assertSame(FederatedShare::STATUS_SUSPENDED, $this->outbound->getStatus());
+		$this->assertSame(
+			expected: [FederatedShare::STATUS_DECLINED, null, null, null, null, null],
+			actual: [
+				$this->outbound->getStatus(),
+				$this->outbound->getKey(),
+				$this->outbound->getLogin(),
+				$this->outbound->getAdditionalFields(),
+				$this->outbound->getTotp(),
+				$this->outbound->getPasskeys(),
+			]
+		);
 		$this->assertCount(1, $this->audit);
 		$this->assertSame(AuditEventTypes::FEDERATED_SHARE_RECIPIENT_DECLINED, $this->audit[0]->getEventType());
 		$this->assertNull($this->audit[0]->getActorId());
 		$this->assertSame(
-			['federatedShareId' => self::SHARE_ID, 'recipientCloudId' => 'bob@cloud.partner.example', 'partnerId' => 'p-cloud.partner.example', 'kept' => 'suspended'],
+			[
+				'federatedShareId' => self::SHARE_ID,
+				'recipientCloudId' => 'bob@cloud.partner.example',
+				'partnerId' => 'p-cloud.partner.example',
+				'was' => 'suspended',
+			],
 			$this->audit[0]->getMetadata()
 		);
 		$this->assertIdentifiersOnly();

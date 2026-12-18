@@ -5,7 +5,9 @@ import {
 } from '@/src/messages'
 import { typeIcon } from '@/src/vault/icons'
 import { folderPath, launchUrl } from '@/src/vault/list'
-import { cardBrand, cardLast4, parseObject, parsePayload, text } from '@/src/vault/payloads'
+import { cardBrand, formatCardNumber, maskCardNumber } from '@/src/vault/cards'
+import { fieldTexts, shownFields } from '@/src/vault/fields'
+import { parseObject, parsePayload, text } from '@/src/vault/payloads'
 import { Button, IconButton } from '../components/Button'
 import { Banner, ErrorBanner } from '../components/ErrorBanner'
 import { Icon, type IconName } from '../components/Icon'
@@ -31,7 +33,7 @@ interface Props {
 	webAppUrl: string
 	/** What the last save of this item left to others; held by Shell. */
 	shareSave?: Note
-	/** The active tab, set when the item is one of its Autofill suggestions; offers Fill. */
+	/** The active tab, set when the item is one of its Autofill suggestions or a card or identity on a web page; offers Fill. */
 	fillTab?: CurrentTab
 }
 
@@ -70,7 +72,7 @@ function Card({ payload }: { payload: Record<string, unknown> }) {
 	] as const
 	return (
 		<Section title={i18n.t('detail.cardDetails')}>
-			{number && <MaskedField label={brand ? i18n.t('detail.numberWithBrand', { brand }) : i18n.t('detail.number')} what={i18n.t('detail.cardNumber')} value={number} masked maskedText={`•••• •••• •••• ${cardLast4(number)}`} />}
+			{number && <MaskedField label={brand ? i18n.t('detail.numberWithBrand', { brand }) : i18n.t('detail.number')} what={i18n.t('detail.cardNumber')} value={number} masked maskedText={maskCardNumber(number)} shownText={formatCardNumber(number)} />}
 			{fields.map(([label, value, masked]) => value && <MaskedField key={label} label={label} value={value} masked={masked} />)}
 		</Section>
 	)
@@ -193,7 +195,8 @@ function Values({ item, type, values, passkeys }: { item: ItemMeta; type: TypeMe
 	let extra: Array<[string, string]> | null = []
 	if (values.additionalFields) {
 		const parsed = parseObject(values.additionalFields)
-		extra = parsed && Object.entries(parsed).map(([field, value]) => [field, typeof value === 'string' ? value : JSON.stringify(value)])
+		// The schemas are not a field; a `@schema` holding none is, under the name the edit form gives it.
+		extra = parsed && shownFields(fieldTexts(parsed))
 	}
 	const notes = [...(name === 'note' && key ? [key] : []), ...(extra ?? []).filter(([field]) => field.toLowerCase() === 'notes').map(([, value]) => value)]
 	const fields = (extra ?? []).filter(([field]) => field.toLowerCase() !== 'notes')
@@ -285,7 +288,7 @@ export function ItemDetail({ item, type, folders, webAppUrl, shareSave, fillTab 
 			live = false
 		}
 	}, [accountId, item.id, item.blocked, item.useOnly, item.readOnly])
-	const actions = itemActions(item, type, offline, items, viewOnly)
+	const actions = itemActions({ item, type, offline, actions: items, viewOnly })
 	return (
 		<div className="stack">
 			<header className="detail-head">

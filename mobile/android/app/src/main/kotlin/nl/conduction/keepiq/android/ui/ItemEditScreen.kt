@@ -69,6 +69,7 @@ import nl.conduction.keepiq.shared.vault.OpenResult
 import nl.conduction.keepiq.shared.vault.SecretType
 import nl.conduction.keepiq.shared.vault.VaultIndex
 import nl.conduction.keepiq.shared.vault.WriteProblem
+import nl.conduction.keepiq.shared.vault.WriteProblemKind
 import nl.conduction.keepiq.shared.vault.WriteResult
 
 /**
@@ -201,26 +202,31 @@ fun ItemEditScreen(
 
         problem?.let { Text(writeProblemText(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         error("fields")?.let { Text(draftProblemText(it), color = MaterialTheme.colorScheme.error) }
+        fun save(withoutUnreachable: Set<String>) {
+            focus.clearFocus()
+            showErrors = true
+            if (errors.isNotEmpty()) return
+            busy = true
+            problem = null
+            scope.launch {
+                val current = item
+                val result = io { if (current == null) repository.create(draft, type) else repository.update(current, draft, withoutUnreachable) }
+                busy = false
+                when (result) {
+                    is WriteResult.Saved -> onSaved(result.id)
+                    is WriteResult.Refused -> problem = result.problem
+                }
+            }
+        }
+        // Leaving out the partners that can't be reached pauses sharing with them until the item is shared with them again.
+        val unreachable = problem?.takeIf { it.kind == WriteProblemKind.PARTNER_UNREACHABLE }?.partners
+        if (!unreachable.isNullOrEmpty()) {
+            OutlinedButton(enabled = !busy && !repository.state.offline, onClick = { save(unreachable.map { it.shareId }.toSet()) }) {
+                Text(stringResource(R.string.action_save_without_them))
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                enabled = !busy && !repository.state.offline,
-                onClick = {
-                    focus.clearFocus()
-                    showErrors = true
-                    if (errors.isNotEmpty()) return@Button
-                    busy = true
-                    problem = null
-                    scope.launch {
-                        val current = item
-                        val result = io { if (current == null) repository.create(draft, type) else repository.update(current, draft) }
-                        busy = false
-                        when (result) {
-                            is WriteResult.Saved -> onSaved(result.id)
-                            is WriteResult.Refused -> problem = result.problem
-                        }
-                    }
-                },
-            ) { Text(stringResource(R.string.action_save)) }
+            Button(enabled = !busy && !repository.state.offline, onClick = { save(emptySet()) }) { Text(stringResource(R.string.action_save)) }
             OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
         }
         if (repository.state.offline) Text(stringResource(R.string.write_offline), style = MaterialTheme.typography.bodySmall)
@@ -249,21 +255,27 @@ fun ItemEditScreen(
 private fun ExtraFields(draft: ItemDraft, error: (String) -> DraftProblem?, onChange: (ItemDraft) -> Unit) {
     Text(stringResource(R.string.detail_extra_fields), style = MaterialTheme.typography.titleSmall)
     draft.fields.forEachIndexed { i, (name, value) ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                TextInput(stringResource(R.string.edit_field_name), name, error("field-$i")) { n ->
-                    onChange(draft.copy(fields = draft.fields.toMutableList().also { it[i] = n to value }))
+        // Keyed by the row count too, so a removed row's Show state never passes to the row taking its place.
+        key(draft.fields.size, i) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    TextInput(stringResource(R.string.edit_field_name), name, error("field-$i")) { n ->
+                        onChange(draft.copy(fields = draft.fields.toMutableList().also { it[i] = n to value }))
+                    }
+                    val update: (String) -> Unit = { v -> onChange(draft.copy(fields = draft.fields.toMutableList().also { it[i] = name to v })) }
+                    if (ItemCodec.masksField(name, draft.schemaOf(i))) {
+                        SecretInput(stringResource(R.string.edit_field_value), value, null, onGenerate = null, onChange = update)
+                    } else {
+                        TextInput(stringResource(R.string.edit_field_value), value, null, onChange = update)
+                    }
                 }
-                TextInput(stringResource(R.string.edit_field_value), value, null) { v ->
-                    onChange(draft.copy(fields = draft.fields.toMutableList().also { it[i] = name to v }))
+                IconButton(onClick = { onChange(draft.withoutField(i)) }) {
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cd_remove_field, name))
                 }
-            }
-            IconButton(onClick = { onChange(draft.copy(fields = draft.fields.filterIndexed { j, _ -> j != i })) }) {
-                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.cd_remove_field, name))
             }
         }
     }
-    TextButton(onClick = { onChange(draft.copy(fields = draft.fields + ("" to ""))) }) { Text(stringResource(R.string.edit_add_field)) }
+    TextButton(onClick = { onChange(draft.withField()) }) { Text(stringResource(R.string.edit_add_field)) }
 }
 
 @Composable

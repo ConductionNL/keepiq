@@ -7,6 +7,7 @@
 import type { Browser } from 'wxt/browser'
 import { setUnauthorizedHandler } from '@/src/api/client'
 import { accountStatus, getAccount, markLoggedOut } from '@/src/accounts/store'
+import { clearIntent } from '@/src/add-intent'
 import { captureSubmitted, dropAllCaptures, focusBar, handleNotification, registerCaptureQueue, reshow, showPending } from '@/src/autofill/capture-queue'
 import { registerDefaultManager } from '@/src/autofill/default-manager'
 import { handleFillRequest } from '@/src/autofill/fill'
@@ -20,11 +21,13 @@ import { onBroadcast } from '@/src/background/broadcast'
 import { CLIPBOARD_ALARM, clearClipboard, clearCodeAfterLock } from '@/src/clipboard'
 import { rebuildMenus, registerMenus } from '@/src/menus'
 import {
-	PASSKEY_POPUP_KINDS, POPUP_PORT, POPUP_REQUEST_KINDS,
-	type ContentToBackground, type FillRequest, type InlineListToBackground, type NotificationToBackground, type PasskeyPopupRequest, type PopupToBackground,
+	PASSKEY_POPUP_KINDS, POPUP_PORT, POPUP_REQUEST_KINDS, VAULT_PASSKEY_KINDS,
+	type BackgroundToContent, type ContentToBackground, type FillRequest, type InlineListToBackground, type NoticeToBackground, type NotificationToBackground, type PasskeyPopupRequest, type PopupToBackground, type VaultPasskeyRequest,
 } from '@/src/messages'
 import { endForAccountChange, handlePasskeyContent, handlePasskeyWindow, registerPasskeyCeremonies } from '@/src/passkey/ceremony'
+import { hasIdle } from '@/src/platform'
 import { refreshToolbar, registerToolbarListeners } from '@/src/toolbar-icon'
+import { handleVaultPasskey } from '@/src/vault/passkey-api'
 import { SYNC_ALARM } from '@/src/vault/sync'
 import { enforce, onIdleStateChanged, onPopupClosed, onPopupOpened, syncAlarm, TIMEOUT_ALARM } from '@/src/vault/timeout'
 
@@ -47,7 +50,7 @@ function onPageReady(msg: Extract<ContentToBackground, { kind: 'page_ready' }>, 
 }
 
 type Sender = Browser.runtime.MessageSender
-type PopupMessage = PopupToBackground | HandledRequest | FillRequest | PasskeyPopupRequest
+type PopupMessage = PopupToBackground | HandledRequest | FillRequest | PasskeyPopupRequest | VaultPasskeyRequest
 
 /** The reply to a content script's question; `null` for the fire-and-forget kinds. */
 function contentReply(m: ContentToBackground, sender: Sender): Promise<unknown> | null {
@@ -88,7 +91,13 @@ function onInlineListMessage(m: InlineListToBackground, sender: Sender, respond:
 	return true
 }
 
-function onNotificationMessage(m: NotificationToBackground, sender: Sender, respond: (reply: unknown) => void): true {
+function onNotificationMessage(m: NotificationToBackground | NoticeToBackground, sender: Sender, respond: (reply: unknown) => void): true | undefined {
+	if (m.kind === 'notice.close') {
+		const hide: BackgroundToContent = { kind: 'notice.hide' }
+		const tabId = sender.tab?.id
+		if (tabId !== undefined) void browser.tabs.sendMessage(tabId, hide, { frameId: 0 }).catch(() => {})
+		return undefined
+	}
 	void handleNotification(m, sender).catch((error: unknown) => {
 		console.error('[keepiq] save bar', m.kind, error)
 		return m.kind === 'capture.save' || m.kind === 'capture.update' ? { ok: false, error: { code: 'unknown' } } : null
@@ -100,6 +109,7 @@ function applyPopupChanges(kind: string): void {
 	if (MENU_CHANGES.has(kind)) void rebuildMenus()
 	if (TOOLBAR_CHANGES.has(kind)) refreshToolbar('state')
 	if (ACCOUNT_CHANGES.has(kind)) {
+		clearIntent()
 		void closeAllSessions()
 		dropAllCaptures()
 		void endForAccountChange().catch(() => {})
@@ -108,6 +118,7 @@ function applyPopupChanges(kind: string): void {
 
 function popupReply(m: PopupMessage, sender: Sender): Promise<unknown> {
 	if (PASSKEY_POPUP_KINDS.has(m.kind)) return handlePasskeyWindow(m as PasskeyPopupRequest, sender)
+	if (VAULT_PASSKEY_KINDS.has(m.kind)) return handleVaultPasskey(m as VaultPasskeyRequest)
 	if (m.kind === 'fill.request') return handleFillRequest(m as FillRequest)
 	if (POPUP_REQUEST_KINDS.has(m.kind)) return handlePopupRequest(m as HandledRequest)
 	return handlePopupMessage(m as PopupToBackground)
@@ -130,7 +141,7 @@ export default defineBackground(() => {
 		const page = senderPage(sender)
 		if (page === 'content') return onContentMessage(msg as ContentToBackground, sender, sendResponse)
 		if (page === 'inline-list') return onInlineListMessage(msg as InlineListToBackground, sender, sendResponse)
-		if (page === 'notification') return onNotificationMessage(msg as NotificationToBackground, sender, sendResponse)
+		if (page === 'notification') return onNotificationMessage(msg as NotificationToBackground | NoticeToBackground, sender, sendResponse)
 		if (page === 'popup') return onPopupMessage(msg as PopupMessage, sender, sendResponse)
 	})
 
@@ -167,7 +178,8 @@ export default defineBackground(() => {
 		if (alarm.name === CLIPBOARD_ALARM) void clearClipboard()
 	})
 
-	browser.idle.onStateChanged.addListener((state) => void onIdleStateChanged(state))
+	// Safari has no `idle`; the popup hides On system lock there.
+	if (hasIdle()) browser.idle.onStateChanged.addListener((state) => void onIdleStateChanged(state))
 
 	browser.runtime.onConnect.addListener((port) => {
 		if (port.name !== POPUP_PORT) return

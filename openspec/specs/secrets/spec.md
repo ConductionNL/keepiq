@@ -9,8 +9,6 @@
 
 ## Purpose
 
-@e2e exclude No secrets CRUD UI is built in v0.1; all scenarios exercise the encrypted REST API or WebCrypto client logic — covered by integration tests (Postman/PHPUnit), not Playwright UI flows.
-
 Secrets are the core data entity in Keepiq. A secret holds sensitive information (passwords, API keys, tokens, etc.) for a user or application. All sensitive fields are encrypted at rest using the owner's EncryptionSuite public certificate. Only the secret's name and URL are stored in plain text to allow listing and searching without decryption. Secrets can be organised into a folder hierarchy per user.
 
 ## Data Model
@@ -72,7 +70,9 @@ Folders are owned per user or application and form a tree via `parent_id`. Folde
 | `migration_error` | text | No | Set when re-encryption fails during compromise recovery; null on success. Cleared on successful retry. |
 | `created_at` | datetime | No | |
 | `updated_at` | datetime | No | |
+
 ## Requirements
+
 ### Requirement: Create Secret
 The system MUST allow an authenticated user to create a secret with at minimum a name and a key value.
 
@@ -100,6 +100,9 @@ The system MUST decrypt and return secret fields when the user has their master 
 - THEN the system MUST return all decrypted fields
 
 #### Scenario: API list without master password
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a user does NOT have their master password in session
 - WHEN they call the list secrets API directly
 - THEN the system MUST return only name, url, and folder_id (no decrypted values)
@@ -130,6 +133,9 @@ The system MUST allow a user to update any field of a secret they own, including
 - AND any updated encrypted fields MUST be re-encrypted before storage
 
 #### Scenario: A new value for a view-only copy is refused
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a copy shared with Bob to view only
 - WHEN Bob sends `PUT /api/v1/secrets/{id}` with a new `key` and a new `folderId`
 - THEN the system MUST answer 428 with `code` and `error` `view_only` and the message "Shared with you to view only. Ask its owner for edit rights to change it."
@@ -250,12 +256,18 @@ System types are built-in and cannot be modified or deleted. Users may create th
 - THEN the secret MUST default to the `login` system type
 
 #### Scenario: TOTP is a seeded system type
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - GIVEN the app's secret-type seeding has run
 - WHEN the system secret types are listed
 - THEN `totp` ("Authenticator (TOTP)") MUST be present as a system type alongside the other six
 - AND it MUST be a system type that cannot be modified or deleted
 
 #### Scenario: TOTP secret stores its seed as ciphertext in the existing key field
+
+@e2e exclude pure data rule: what the register stores (schema, seed, import, version), no screen of its own
+
 - GIVEN a user creates a secret of type `totp` with an `otpauth://totp` seed
 - WHEN the secret is stored
 - THEN the seed MUST be persisted in the existing encrypted `key` field as ciphertext
@@ -339,6 +351,9 @@ The three subfolder actions have recursive semantics:
 - **`keep`** — re-parent the subfolder to the deleted folder's parent (or root); all contents remain inside it unchanged
 
 #### Scenario: Delete folder with subfolders — API contract
+
+@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes; belongs to Newman
+
 - GIVEN a folder has subfolders
 - WHEN the user sends `DELETE /folders/{id}` with a JSON body
 - THEN the body MUST have this shape:
@@ -476,7 +491,6 @@ A `totp` secret whose decrypted `key` is not a parseable `otpauth://totp` URI or
 TOTP seeds MUST be excluded from password-health strength, reuse, and breach analysis (high-entropy machine material, not a password).
 
 #### Scenario: Current code is generated in the browser
-@e2e exclude In-memory WebCrypto computation over the decrypted vault — asserting the RFC 6238 code value and that no HTTP request or browser-storage write carries the seed/HMAC-key/code is a wire-shape and cryptographic-vector assertion, not a DOM flow; covered by vitest (RFC 6238 published test vectors + no-leak request/storage guard).
 - **GIVEN** the vault is unlocked and a `totp` secret holds a known `otpauth://totp` seed
 - **WHEN** the TOTP generator computes the code for a fixed timestamp matching an RFC 6238 test vector
 - **THEN** it MUST produce the vector's expected code
@@ -489,7 +503,6 @@ TOTP seeds MUST be excluded from password-health strength, reuse, and breach ana
 - **THEN** all seeds, derived keys, generated codes, and countdown timers MUST be discarded from memory
 
 #### Scenario: Invalid seed shows an error, never a fabricated code
-@e2e exclude Parser contract over decrypted in-memory value — asserting the invalid-seed branch renders no code is covered by vitest (parser + component test with a malformed seed).
 - **GIVEN** a `totp` secret whose decrypted `key` is not a valid `otpauth://totp` URI or base32 secret
 - **WHEN** the secret is viewed with the vault unlocked
 - **THEN** the UI MUST show an explicit "not a valid authenticator secret" state
@@ -531,6 +544,17 @@ Known limitation, stated rather than implied: an EXPIRED request remains `pendin
 - **GIVEN** a pending request that created its own unfilled Secret
 - **WHEN** the request is revoked
 - **THEN** the unfilled Secret MUST be deleted, so no keyless Secret outlives the request that justified it
+
+### Requirement: A secure note holds text without a login
+
+A vault user MUST be able to store a secure note: a secret of the system type `note` whose value is free text. When the user picks Secure note in the new secret dialog, the dialog MUST label the value field Note. Username and website address MUST stay optional. The note text MUST be encrypted in the browser like any other secret value. The detail sidebar MUST show the value under the label Note.
+
+#### Scenario: A vault user keeps the alarm codes as a secure note
+
+- **GIVEN** a vault user in the new secret dialog on /secrets
+- **WHEN** the user picks the type Secure note, enters a name and the codes as text, and saves without a username or address
+- **THEN** the secret is stored with type `note` and its text encrypted
+- **AND** the detail sidebar shows the text under Note
 
 ## User Stories
 

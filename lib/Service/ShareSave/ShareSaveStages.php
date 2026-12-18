@@ -23,6 +23,7 @@ use DateInterval;
 use DateTime;
 use OCA\Keepiq\Db\ShareSaveStage;
 use OCA\Keepiq\Db\ShareSaveStageMapper;
+use OCA\Keepiq\Kernel\Contracts\ShareSaveStagesInterface;
 use OCP\AppFramework\Http;
 use Ramsey\Uuid\Uuid;
 
@@ -30,9 +31,9 @@ use Ramsey\Uuid\Uuid;
  * The chunks of a share-save too large for one request. A stage belongs to
  * one user, one row and one base version, and lives 30 minutes.
  *
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
  */
-class ShareSaveStages {
+class ShareSaveStages implements ShareSaveStagesInterface {
 	/**
 	 * How long a stage lives after its first chunk.
 	 *
@@ -66,18 +67,10 @@ class ShareSaveStages {
 	 *
 	 * @throws ShareSaveRefusal `stage_unknown` or `stage_mismatch`
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function load(string $stageId, string $userId, string $secretId, DateTime $base, ?DateTime $sourceBase): array {
-		$chunks = $this->mapper->findLiveByStage(stageId: $stageId, now: new DateTime());
-		if ($chunks === []) {
-			throw new ShareSaveRefusal(
-				error: 'stage_unknown',
-				message: 'The stage does not exist or expired',
-				status: Http::STATUS_NOT_FOUND
-			);
-		}
-
+		$chunks = $this->liveChunks(stageId: $stageId);
 		$entries = new ShareSaveEntries();
 		foreach ($chunks as $chunk) {
 			if ($chunk->getUserId() !== $userId || $chunk->getSecretId() !== $secretId
@@ -91,15 +84,7 @@ class ShareSaveStages {
 				);
 			}
 
-			$lists = json_decode($chunk->getEntries(), true, 16, JSON_THROW_ON_ERROR);
-			$entries = $entries->merge(
-				new ShareSaveEntries(
-					copies: $lists['copies'],
-					skipped: $lists['skipped'],
-					federated: $lists['federated'],
-					suspend: $lists['suspend'],
-				)
-			);
+			$entries = $entries->merge($this->chunkEntries(chunk: $chunk));
 		}
 
 		return [
@@ -108,6 +93,49 @@ class ShareSaveStages {
 			'chunks' => count($chunks),
 		];
 	}//end load()
+
+	/**
+	 * The live chunks of a stage, or a refusal when it does not exist or expired.
+	 *
+	 * @param string $stageId The stage
+	 *
+	 * @return non-empty-list<ShareSaveStage>
+	 *
+	 * @throws ShareSaveRefusal `stage_unknown`
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 */
+	private function liveChunks(string $stageId): array {
+		$chunks = $this->mapper->findLiveByStage(stageId: $stageId, now: new DateTime());
+		if ($chunks === []) {
+			throw new ShareSaveRefusal(
+				error: 'stage_unknown',
+				message: 'The stage does not exist or expired',
+				status: Http::STATUS_NOT_FOUND
+			);
+		}
+
+		return $chunks;
+	}//end liveChunks()
+
+	/**
+	 * The entries one chunk stored.
+	 *
+	 * @param ShareSaveStage $chunk The chunk
+	 *
+	 * @return ShareSaveEntries
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 */
+	private function chunkEntries(ShareSaveStage $chunk): ShareSaveEntries {
+		$lists = json_decode($chunk->getEntries(), true, 16, JSON_THROW_ON_ERROR);
+		return new ShareSaveEntries(
+			copies: $lists['copies'],
+			skipped: $lists['skipped'],
+			federated: $lists['federated'],
+			suspend: $lists['suspend'],
+		);
+	}//end chunkEntries()
 
 	/**
 	 * Store one chunk. Without a stage id it opens a new stage, which
@@ -123,7 +151,7 @@ class ShareSaveStages {
 	 *
 	 * @return array{stageId:string,expiresAt:DateTime}
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function add(
 		?string $stageId,
@@ -165,7 +193,7 @@ class ShareSaveStages {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function drop(string $stageId): void {
 		$this->mapper->deleteByStage(stageId: $stageId);
@@ -178,7 +206,7 @@ class ShareSaveStages {
 	 *
 	 * @return int The number of chunks removed
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function dropExpired(DateTime $now): int {
 		return $this->mapper->deleteExpired(now: $now);

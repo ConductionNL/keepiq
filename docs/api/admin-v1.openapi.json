@@ -1159,6 +1159,533 @@
         },
         "x-keepiq-area": "audit"
       }
+    },
+    "/api/v1/admin/handover-deposit-folders": {
+      "get": {
+        "operationId": "depositFoldersIndex",
+        "summary": "Read the deposit folder per client",
+        "description": "The customer-service team folder per client organisation that environment logins are deposited in, as folders keyed by client organisation id. Never a secret. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The folders by client organisation id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
+    },
+    "/api/v1/admin/handover-deposit-folders/{clientId}": {
+      "put": {
+        "operationId": "depositFoldersUpdate",
+        "summary": "Set or clear the deposit folder of a client",
+        "description": "Sets the team folder a client's environment logins are deposited in; an empty folderId clears it. A client or folder id that is empty or longer than 64 characters answers 422 and writes nothing. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          },
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The folders by client organisation id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "folderId": {
+                    "type": "string",
+                    "description": "The team folder id; empty clears it"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/handover-gate": {
+      "get": {
+        "operationId": "handoverGateShow",
+        "summary": "Read the client handover release gate",
+        "description": "Whether client handovers are on, the staff groups, the trust floor, every gate item with its recorded evidence, and the recorded acceptance. Never a secret. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      },
+      "put": {
+        "operationId": "handoverGateUpdate",
+        "summary": "Set handover staff groups and the trust floor",
+        "description": "The groups whose members may hand over to clients, and the portal trust a reveal needs: substantial or high, never lower. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "staffGroups": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "minTrust": {
+                    "type": "string",
+                    "enum": [
+                      "substantial",
+                      "high"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/handover-gate/evidence": {
+      "post": {
+        "operationId": "handoverGateEvidence",
+        "summary": "Record the evidence of a gate item",
+        "description": "Where the evidence of one gate item is, with a short note. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "link": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/handover-gate/evidence/{item}": {
+      "delete": {
+        "operationId": "handoverGateClearEvidence",
+        "summary": "Clear the evidence of a gate item",
+        "description": "Clears the evidence of one gate item and turns client handovers off. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
+    },
+    "/api/v1/admin/handover-gate/acceptance": {
+      "post": {
+        "operationId": "handoverGateAcceptance",
+        "summary": "Record the acceptance of the gate",
+        "description": "Who accepted the gate, with their statement and any accepted findings. Refused while a gate item has no evidence. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "acceptedBy": {
+                    "type": "string"
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/handover-gate/enable": {
+      "post": {
+        "operationId": "handoverGateEnable",
+        "summary": "Turn client handovers on",
+        "description": "Refused with 409 and the open items while the gate is open. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
+    },
+    "/api/v1/admin/handover-gate/disable": {
+      "post": {
+        "operationId": "handoverGateDisable",
+        "summary": "Turn client handovers off",
+        "description": "Always possible. Reveals stop at once; pending items stay sealed until they expire. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate: enabled, staffGroups, minTrust, items with their evidence, acceptance, openItems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
+    },
+    "/api/v1/admin/passwork-sync": {
+      "get": {
+        "operationId": "passworkSyncShow",
+        "summary": "Read the Passwork sync settings",
+        "description": "The sync owners (the users whose browsers may sync Passwork vaults) and whether an administrator stopped the sync, when and by whom. Never a secret. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings: owners, stopped, stoppedAt, stoppedBy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      },
+      "put": {
+        "operationId": "passworkSyncUpdate",
+        "summary": "Set the Passwork sync owners",
+        "description": "Replace the sync owners. Every entry must be an existing user; an unknown user or a non-string answers 400 and writes nothing. Answers 409 once the sync is stopped. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings: owners, stopped, stoppedAt, stoppedBy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "owners": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/passwork-sync/stop": {
+      "post": {
+        "operationId": "passworkSyncStop",
+        "summary": "Stop the Passwork sync at cutover",
+        "description": "One-way: records who stopped it and when, and disables every vault map. Synced secrets and the mapping stay as a record of origin; the sync proxy answers 409 stopped from then on. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The settings: owners, stopped, stoppedAt, stoppedBy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
     }
   }
 }

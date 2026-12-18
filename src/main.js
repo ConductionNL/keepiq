@@ -22,6 +22,7 @@
 import {
 	buildManifest,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	invalidateEndpointSourceCache,
 	registerBuiltinDashboardWidgets,
@@ -50,8 +51,9 @@ import registry from './registry.js'
 import { createVaultGuard, manifestForLockState } from './router/guards.js'
 import { useSessionStore } from './store/modules/session.js'
 
-// Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
-import '@conduction/nextcloud-vue/css/index.css'
+// Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
+// webpack.config.js), so the sheet stays parsed between page loads instead of being
+// inserted from this bundle as text.
 // Global (unscoped) app styles
 import './assets/app.css'
 
@@ -168,8 +170,12 @@ function routerBase() {
 // BEFORE createRouter(): the history reads the location at construction.
 applyHashRouteHandoff()
 
+// createLeanWebHistory keeps vue-router's saved scroll position from the
+// window's scroll events, so leaving a page no longer forces a restyle and
+// layout of the page being left (specified in nextcloud-vue, change
+// lean-web-history; released in 2.249.0).
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes: routesFromManifest(mergedManifest),
 })
 

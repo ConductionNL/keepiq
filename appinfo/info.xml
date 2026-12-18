@@ -36,7 +36,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl.
     ]]></description>
-    <version>0.3.9-unstable.20261028130000</version>
+    <version>0.4.0-beta.2</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>Keepiq</namespace>
@@ -87,12 +87,14 @@ Vrij en open source onder de EUPL-1.2-licentie.
         name per app, taken ahead of the App Store launch.
     -->
     <dependencies>
-        <php min-version="8.3"/>
+        <php min-version="8.4.28"/>
         <database min-version="10">pgsql</database>
         <database>sqlite</database>
         <database min-version="8.0">mysql</database>
         <!--
-            Floor is 32, fleet-wide, so PHP 8.3 is guaranteed by the platform.
+            Floor is 32, fleet-wide. The PHP minimum above is a patch release,
+            8.4.28, matching composer's config.platform.php: the platform alone
+            does not guarantee it.
 
             31 was never actually deliverable: the CI matrix is derived from
             this `<nextcloud>` range (no leg below 32), and OpenRegister, whose
@@ -114,14 +116,19 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <job>OCA\Keepiq\BackgroundJob\RenewIntermediateCertificate</job>
         <job>OCA\Keepiq\BackgroundJob\CheckRootCertificateExpiry</job>
         <job>OCA\Keepiq\BackgroundJob\PurgeAuditLogJob</job>
+        <job>OCA\Keepiq\BackgroundJob\RefreshSiteDirectoryJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireSecretRequestsJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireSharesJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireDeviceApprovalsJob</job>
+        <job>OCA\Keepiq\BackgroundJob\PurgeExtensionChallengesJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireShareSaveStagesJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireRecoveryRequestsJob</job>
         <job>OCA\Keepiq\BackgroundJob\ApproveElapsedEmergencyRequests</job>
         <job>OCA\Keepiq\BackgroundJob\PruneSecretVersionsJob</job>
         <job>OCA\Keepiq\BackgroundJob\RetryFederatedNotificationsJob</job>
+        <job>OCA\Keepiq\BackgroundJob\RetryRootRenewalNoticesJob</job>
+        <job>OCA\Keepiq\BackgroundJob\PartnerRootRenewalRemindersJob</job>
+        <job>OCA\Keepiq\BackgroundJob\LinkShareReminderJob</job>
         <job>OCA\Keepiq\BackgroundJob\PurgeTrashedSecretsJob</job>
         <job>OCA\Keepiq\BackgroundJob\ScanExpiringSecretsJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireMachineLeasesJob</job>
@@ -131,6 +138,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <job>OCA\Keepiq\BackgroundJob\ScanCertificateExpiryJob</job>
         <job>OCA\Keepiq\BackgroundJob\ScheduledVaultBackupJob</job>
         <job>OCA\Keepiq\BackgroundJob\ShareQuarantineScanJob</job>
+        <job>OCA\Keepiq\BackgroundJob\ExpireHandoversJob</job>
+        <job>OCA\Keepiq\BackgroundJob\HandoverAuditReconcileJob</job>
+        <job>OCA\Keepiq\BackgroundJob\HandoverRetentionJob</job>
     </background-jobs>
 
     <!--

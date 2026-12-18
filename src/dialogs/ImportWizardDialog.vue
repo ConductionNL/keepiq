@@ -16,7 +16,7 @@
   @spec openspec/specs/secret-import/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Import secrets')"
 		:open="open"
 		size="large"
@@ -67,9 +67,11 @@
 			<div v-else-if="store.step === 'mapping'" class="import-wizard__mapping">
 				<p>
 					{{
-						t(
+						n(
 							'keepiq',
+							'{count} row parsed. Review the field mapping before importing.',
 							'{count} rows parsed. Review the field mapping before importing.',
+							store.rows.length,
 							{ count: store.rows.length },
 						)
 					}}
@@ -145,9 +147,11 @@
 
 				<NcNoteCard v-if="store.rejected.length" type="warning">
 					{{
-						t(
+						n(
 							'keepiq',
+							'{count} row was rejected and will be listed in the summary.',
 							'{count} rows were rejected and will be listed in the summary.',
+							store.rejected.length,
 							{ count: store.rejected.length },
 						)
 					}}
@@ -178,9 +182,15 @@
 				<template v-if="store.duplicates.length">
 					<p>
 						{{
-							t('keepiq', '{count} rows match an existing secret.', {
-								count: store.duplicates.length,
-							})
+							n(
+								'keepiq',
+								'{count} row matches an existing secret.',
+								'{count} rows match an existing secret.',
+								store.duplicates.length,
+								{
+									count: store.duplicates.length,
+								},
+							)
 						}}
 					</p>
 					<div class="import-wizard__bulk">
@@ -336,14 +346,14 @@
 				{{ nextLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -370,7 +380,7 @@ export default {
 		LoginExtrasMarkers,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcEmptyContent,
 		NcLoadingIcon,
 		NcNoteCard,
@@ -496,6 +506,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Mask a sensitive cell value unless it has been revealed.

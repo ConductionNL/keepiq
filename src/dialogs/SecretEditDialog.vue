@@ -8,7 +8,7 @@
   edits skip encryption (zero-knowledge, ADR-003).
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Edit secret')"
 		:open="open"
 		size="normal"
@@ -51,73 +51,99 @@
 				}}
 			</NcNoteCard>
 
-			<NcTextField
-				v-model="name"
-				:label="t('keepiq', 'Name')"
-				:required="true" />
+			<!-- Once saved, only the files still to upload remain. -->
+			<template v-if="!savedSecret">
+				<NcTextField
+					v-model="name"
+					:label="t('keepiq', 'Name')"
+					:required="true" />
 
-			<!--
-				Type is READ-ONLY once a secret exists, and deliberately so.
-				The payload shape is type-dependent — the card and identity
-				composites below render conditionally on `isCard` / `isIdentity`
-				and serialize into `key` differently — so switching a Login to a
-				Card left the card fields empty and the login fields
-				unreachable, while the diff happily sent the new `typeId`.
-				Bitwarden and 1Password both make type immutable after creation
-				for the same reason. It stays a select in the CREATE dialog,
-				where there is no existing payload to invalidate.
-			-->
-			<div class="secret-form__readonly">
-				<span class="secret-form__readonly-label">
-					{{ t('keepiq', 'Type') }}
-				</span>
-				<span
-					class="secret-form__readonly-value"
-					data-testid="secret-edit-type">
-					{{ typeLabel }}
-				</span>
-			</div>
+				<!--
+					Type is READ-ONLY once a secret exists, and deliberately so.
+					The payload shape is type-dependent — the card and identity
+					composites below render conditionally on `isCard` / `isIdentity`
+					and serialize into `key` differently — so switching a Login to a
+					Card left the card fields empty and the login fields
+					unreachable, while the diff happily sent the new `typeId`.
+					Bitwarden and 1Password both make type immutable after creation
+					for the same reason. It stays a select in the CREATE dialog,
+					where there is no existing payload to invalidate.
+				-->
+				<div class="secret-form__readonly">
+					<span class="secret-form__readonly-label">
+						{{ t('keepiq', 'Type') }}
+					</span>
+					<span
+						class="secret-form__readonly-value"
+						data-testid="secret-edit-type">
+						{{ typeLabel }}
+					</span>
+				</div>
 
-			<SecretPayloadFields v-bind="payloadFields" v-on="payloadFieldEvents" />
+				<SecretPayloadFields
+					v-bind="payloadFields"
+					v-on="payloadFieldEvents" />
 
-			<!-- The saved seed is never loaded into the form: the field only
-			     says one is saved and offers Replace and Remove. -->
-			<AuthenticatorKeyField
-				v-if="showAuthenticator"
-				v-model:mode="totpMode"
-				v-model:value="totpInput"
-				:saved="totpSaved"
-				:removeOnly="!totpEditable"
-				:disabled="saving || loading || viewOnly" />
+				<!-- The saved seed is never loaded into the form: the field only
+				     says one is saved and offers Replace and Remove. -->
+				<AuthenticatorKeyField
+					v-if="showAuthenticator"
+					v-model:mode="totpMode"
+					v-model:value="totpInput"
+					:saved="totpSaved"
+					:removeOnly="!totpEditable"
+					:disabled="saving || loading || viewOnly" />
 
-			<NcTextField v-model="url" :label="t('keepiq', 'URL (optional)')" />
+				<NcTextField
+					v-if="showUrl"
+					v-model="url"
+					:label="t('keepiq', 'URL (optional)')" />
 
-			<NcTextField v-model="login" :label="t('keepiq', 'Login (optional)')" />
+				<!-- On a type without a URL, only addresses already stored show. -->
+				<AdditionalUrlsField
+					v-if="showUrl || additionalUrls.length > 0"
+					v-model="additionalUrls"
+					:disabled="saving || loading || viewOnly || isCopy" />
 
-			<TypedFieldsForm
-				v-if="typedFields.length > 0"
-				:fields="typedFields"
-				:values="typedValues"
-				:missing="typedMissing"
-				:disabled="saving || loading"
-				@update:values="onTypedValues" />
+				<NcTextField v-if="showLogin" v-model="login" :label="loginLabel" />
 
-			<AdditionalFieldsEditor
-				:members="additionalFields"
-				:disabled="saving || loading"
-				@update:members="additionalFields = $event" />
+				<TypedFieldsForm
+					v-if="typedFields.length > 0"
+					:fields="typedFields"
+					:values="typedValues"
+					:schemas="storedSchemas"
+					:missing="typedMissing"
+					:disabled="saving || loading"
+					@update:values="onTypedValues" />
 
-			<SecretTagsField
-				:modelValue="tags"
-				:disabled="saving || loading"
-				@update:modelValue="tags = $event" />
+				<AdditionalFieldsEditor
+					:members="additionalFields"
+					:disabled="saving || loading"
+					:reservedNames="reservedMemberNames"
+					@update:members="additionalFields = $event" />
 
-			<NcNoteCard
-				v-if="!policyVerdict.compliant"
-				type="warning"
-				data-testid="policy-blocked">
-				{{ policyVerdict.reason }}
-			</NcNoteCard>
+				<SecretTagsField
+					:modelValue="tags"
+					:disabled="saving || loading"
+					@update:modelValue="tags = $event" />
+
+				<!-- Ask for the master password before this item is used (crypto-item-reprompt). -->
+				<RepromptSwitch
+					:modelValue="reprompt"
+					:disabled="saving || loading"
+					@update:modelValue="reprompt = $event" />
+
+				<PolicyBlockedNote :verdict="policyVerdict" />
+			</template>
+
+			<AttachmentDropZone
+				v-if="canAddFiles || pendingFiles > 0"
+				ref="dropZone"
+				:unavailable="filesUnavailable"
+				:disabled="saving"
+				:secretId="savedSecret ? secretId : null"
+				@update:pending="pendingFiles = $event"
+				@update:busy="filesBusy = $event" />
 		</div>
 
 		<template #actions>
@@ -134,23 +160,22 @@
 					<NcLoadingIcon v-if="saving" :size="20" />
 					<ContentSave v-else :size="20" />
 				</template>
-				{{ t('keepiq', 'Save') }}
+				{{ savedSecret ? t('keepiq', 'Retry upload') : t('keepiq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import {
-	NcButton,
-	NcDialog,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import ContentSave from 'vue-material-design-icons/ContentSave.vue'
 import AdditionalFieldsEditor from '../components/AdditionalFieldsEditor.vue'
+import AdditionalUrlsField from '../components/AdditionalUrlsField.vue'
+import AttachmentDropZone from '../components/AttachmentDropZone.vue'
 import AuthenticatorKeyField from '../components/AuthenticatorKeyField.vue'
+import PolicyBlockedNote from '../components/PolicyBlockedNote.vue'
+import RepromptSwitch from '../components/RepromptSwitch.vue'
 import SecretPayloadFields from '../components/SecretPayloadFields.vue'
 import SecretTagsField from '../components/SecretTagsField.vue'
 import TypedFieldsForm from '../components/TypedFieldsForm.vue'
@@ -160,8 +185,10 @@ import {
 	parsePayload,
 } from '../cardIdentity/cardIdentity.js'
 import { secretPayloadForm } from '../mixins/secretPayloadForm.js'
-import { evaluateHibp, evaluateScore, fetchPolicy } from '../policy/policy.js'
+import { secretSaveGuards } from '../mixins/secretSaveGuards.js'
+import { evaluateScore } from '../policy/policy.js'
 import { shareSaveErrorText } from '../services/shareSave.js'
+import { SSH_FINGERPRINT_MEMBER, SSH_PUBLIC_KEY_MEMBER } from '../ssh/sshKey.js'
 import { useOfflineStore } from '../store/modules/offline.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { useSecretTypeStore } from '../store/modules/secretType.js'
@@ -170,15 +197,18 @@ import {
 	authenticatorKeyError,
 	normaliseAuthenticatorKey,
 } from '../totp/authenticatorKey.js'
-import { membersToObject, objectToMembers } from '../utils/additionalFields.js'
+import {
+	membersToObject,
+	membersValid,
+	objectToMembers,
+} from '../utils/additionalFields.js'
+import { sameUrls } from '../utils/additionalUrls.js'
+import { leavesOut } from '../utils/builtinTypeFields.js'
 import { isViewOnlyCopy } from '../utils/copyGrade.js'
+import { cleanSchema, schemasOf, valuesFit } from '../utils/fieldSchema.js'
 import { secretTypeLabel } from '../utils/secretTypes.js'
 import { sameTags } from '../utils/tags.js'
-import {
-	mergeTypedValues,
-	missingRequired,
-	splitTypedValues,
-} from '../utils/typedFields.js'
+import { mergeTypedValues, splitTypedValues } from '../utils/typedFields.js'
 import { valueFieldsSupported } from '../utils/valueFields.js'
 
 /**
@@ -191,19 +221,23 @@ export default {
 
 	components: {
 		AdditionalFieldsEditor,
+		AdditionalUrlsField,
+		AttachmentDropZone,
 		AuthenticatorKeyField,
+		PolicyBlockedNote,
+		RepromptSwitch,
 		SecretPayloadFields,
 		SecretTagsField,
 		TypedFieldsForm,
 		ContentSave,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcTextField,
 	},
 
-	mixins: [secretPayloadForm],
+	mixins: [secretPayloadForm, secretSaveGuards],
 
 	props: {
 		/** The ID of the secret to edit. */
@@ -224,6 +258,12 @@ export default {
 	data() {
 		return {
 			open: true,
+			/** The saved secret while files are still to upload to it. */
+			savedSecret: null,
+			/** How many files the drop zone lists. */
+			pendingFiles: 0,
+			/** Whether a file is uploading on its own Retry. */
+			filesBusy: false,
 			loading: true,
 			saving: false,
 			waitingForPartners: false,
@@ -237,18 +277,38 @@ export default {
 			name: '',
 			typeId: null,
 			url: '',
+			/** The extra website addresses (vault-website-addresses). */
+			additionalUrls: [],
+			/** A received copy: its addresses are the owner's to change. */
+			isCopy: false,
 			login: '',
 			/** What happens to a saved authenticator key: keep, replace or remove. */
 			totpMode: 'keep',
 			/** A new authenticator key being entered; the saved one is never loaded here. */
 			totpInput: '',
 			additionalFields: [],
+			/** The type fields' values as loaded, so only a changed one must fit. */
+			loadedTypedValues: {},
+			/** The custom fields as loaded, so only a changed one must fit. */
+			loadedMembers: [],
 			tags: [],
+			reprompt: false,
 			policy: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * The schemas stored on the secret being edited, so a type's own
+		 * field they hide is masked in the form.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-each-schema-has-its-own-input-and-display
+		 */
+		storedSchemas() {
+			return schemasOf(this.original?.additionalFields)
+		},
+
 		/**
 		 * This secret's type as translated display text. Replaces the type
 		 * SELECT this dialog used to render — see the template comment on why
@@ -259,6 +319,34 @@ export default {
 		 */
 		typeLabel() {
 			return secretTypeLabel(useSecretTypeStore().typesById[this.typeId])
+		},
+
+		/**
+		 * Whether the login field is shown: when the type uses it, or when the
+		 * secret already holds a login, so it never becomes unreachable.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/builtin-type-fields/spec.md#requirement-built-in-types-carry-their-own-fields
+		 */
+		showLogin() {
+			return (
+				!leavesOut(this.selectedTypeName, 'login')
+				|| Boolean(this.original?.login)
+			)
+		},
+
+		/**
+		 * Whether the URL field is shown: when the type uses it, or when the
+		 * secret already holds a URL.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/builtin-type-fields/spec.md#requirement-built-in-types-carry-their-own-fields
+		 */
+		showUrl() {
+			return (
+				!leavesOut(this.selectedTypeName, 'url')
+				|| Boolean(this.original?.url)
+			)
 		},
 
 		/**
@@ -273,6 +361,7 @@ export default {
 			if (
 				this.isCard
 				|| this.isIdentity
+				|| this.isSshKey
 				|| this.value === (this.original?.key || '')
 			) {
 				return { compliant: true, reason: null }
@@ -284,7 +373,7 @@ export default {
 		 * Whether a key can be entered: on a login only.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+		 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 		 */
 		totpEditable() {
 			return this.selectedTypeName === 'login'
@@ -296,7 +385,7 @@ export default {
 		 * that key can be removed.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+		 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 		 */
 		showAuthenticator() {
 			return (this.totpEditable || this.totpSaved) && valueFieldsSupported()
@@ -307,7 +396,7 @@ export default {
 		 * presence is read; the seed itself never reaches the form.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+		 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 		 */
 		totpSaved() {
 			return Boolean(this.original?.totp)
@@ -317,7 +406,7 @@ export default {
 		 * Why the entered authenticator key blocks the save, '' when it does not.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+		 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 		 */
 		totpError() {
 			if (!this.showAuthenticator || !this.totpEditable) {
@@ -334,7 +423,7 @@ export default {
 		 * one, or undefined to leave it as it is.
 		 *
 		 * @return {string|undefined}
-		 * @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+		 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 		 */
 		totpChange() {
 			if (!this.showAuthenticator) {
@@ -358,16 +447,101 @@ export default {
 
 		/**
 		 * @spec openspec/specs/org-password-policies/spec.md#requirement-client-side-save-enforcement
+		 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-value-must-fit-its-schema
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
 		 */
 		canSubmit() {
+			// Once saved, the button only retries the uploads.
+			if (this.savedSecret) {
+				return !this.saving && !this.filesBusy
+			}
 			return (
 				!this.loading
 				&& !this.saving
 				&& !this.viewOnly
+				// Listed files that can no longer be added must be removed first.
+				&& (this.canAddFiles || this.pendingFiles === 0)
 				&& this.name.trim() !== ''
 				&& this.policyVerdict.compliant
 				&& this.totpError === ''
+				&& valuesFit(
+					this.changedMembers,
+					this.changedTypedFields,
+					this.typedValues,
+				)
+				&& membersValid(
+					this.additionalFields,
+					this.reservedMemberNames,
+					this.changedMembers,
+				)
 			)
+		},
+
+		/**
+		 * The custom fields added or changed in this dialog, by name, value or
+		 * schema. Only those must fit, as for the type's own fields: a value
+		 * written elsewhere that does not fit its schema shows its warning but
+		 * does not block an unrelated change.
+		 *
+		 * @return {Array<object>} The members.
+		 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-value-must-fit-its-schema
+		 */
+		changedMembers() {
+			const key = (m) =>
+				JSON.stringify([m.name, m.value, cleanSchema(m.schema)])
+			const loaded = new Set(this.loadedMembers.map(key))
+			return this.additionalFields.filter((m) => !loaded.has(key(m)))
+		},
+
+		/**
+		 * The type's fields whose value changed in this dialog. Only those must
+		 * fit their schema to save: a value stored before the field had one,
+		 * such as a Database Port of "default", shows its warning but does not
+		 * block a rename or a password change.
+		 *
+		 * @return {Array<object>} The fields.
+		 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-value-must-fit-its-schema
+		 */
+		changedTypedFields() {
+			return this.typedFields.filter(
+				(f) =>
+					(this.typedValues[f.key] ?? '')
+					!== (this.loadedTypedValues[f.key] ?? ''),
+			)
+		},
+
+		/**
+		 * Files can be added where the sidebar allows uploads: the user owns
+		 * the secret and it is not served from the offline cache.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
+		 */
+		canAddFiles() {
+			const ownerId = this.original?.ownerId
+			return (
+				Boolean(ownerId)
+				&& ownerId === (window.OC?.currentUser ?? null)
+				&& !this.viewOnly
+				&& !this.isCopy
+				&& !useOfflineStore().readOnly
+			)
+		},
+	},
+
+	watch: {
+		/**
+		 * After the save, the dialog closes once no file is left: the last
+		 * one uploaded on its own Retry, or removed.
+		 *
+		 * @param {number} count The files the drop zone lists.
+		 * @return {void}
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
+		 */
+		pendingFiles(count) {
+			if (this.savedSecret && count === 0 && !this.saving) {
+				this.onUpdateOpen(false)
+			}
 		},
 	},
 
@@ -375,11 +549,7 @@ export default {
 	 * @spec openspec/specs/secrets-write-ui/spec.md#requirement-edit-a-secret-from-the-ui
 	 */
 	async mounted() {
-		this.policy = await fetchPolicy()
-		const typeStore = useSecretTypeStore()
-		if (typeStore.types.length === 0) {
-			await typeStore.fetchTypes()
-		}
+		await this.loadPolicyAndTypes()
 		await this.load()
 	},
 
@@ -414,8 +584,12 @@ export default {
 				this.typeId = secret.typeId || null
 				this.value = secret.key || ''
 				this.url = secret.url || ''
+				this.additionalUrls = Array.isArray(secret.additionalUrls)
+					? [...secret.additionalUrls]
+					: []
 				this.login = secret.login || ''
 				this.tags = Array.isArray(secret.tags) ? [...secret.tags] : []
+				this.reprompt = secret.reprompt === true
 				// From the DECRYPTED blob the store already parsed. Pre-filling from
 				// the current decrypted copy is also what bounds the known
 				// last-writer-wins window: the whole blob is rewritten on save, so an
@@ -428,7 +602,12 @@ export default {
 					this.typedFields,
 				)
 				this.typedValues = split.values
-				this.additionalFields = objectToMembers(split.rest)
+				this.loadedTypedValues = { ...split.values }
+				// An SSH key's public key and fingerprint have their own fields.
+				this.additionalFields = objectToMembers(
+					this.takeSshMembers(split.rest),
+				)
+				this.loadedMembers = this.additionalFields.map((m) => ({ ...m }))
 
 				// Seed the per-type composite fields from the decrypted
 				// payload (card-identity-items §3.1); a legacy plain value
@@ -470,8 +649,8 @@ export default {
 		 * only, so it cannot be saved.
 		 *
 		 * @return {Promise<string|null>}
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-replay-saves-value-changes-through-the-share-save
 		 */
 		async sourceVersion() {
 			const offline = useOfflineStore()
@@ -488,6 +667,9 @@ export default {
 				useSecretStore().writeBackSettled(this.secretId),
 			])
 			this.viewOnly = isViewOnlyCopy(context, this.secretId)
+			this.isCopy =
+				Boolean(context?.sourceSecretId)
+				&& context.sourceSecretId !== this.secretId
 			if (context?.sourceSecretId === this.secretId) {
 				return null
 			}
@@ -499,7 +681,7 @@ export default {
 		 * the error named: only those shares are suspended.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+		 * @spec openspec/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
 		 */
 		async saveWithoutUnreachable() {
 			await this.submit({ withoutUnreachable: this.unreachablePartners })
@@ -513,16 +695,15 @@ export default {
 		 * @return {Promise<void>}
 		 *
 		 * @spec openspec/specs/secrets-write-ui/spec.md#requirement-edit-a-secret-from-the-ui
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/secrets-write-ui/spec.md#requirement-a-failed-share-save-is-shown-and-nothing-is-saved
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+		 * @spec openspec/specs/vault-ssh-key-item/spec.md#requirement-ssh-key-item-form
+		 * @spec openspec/specs/secrets-write-ui/spec.md#requirement-a-failed-share-save-is-shown-and-nothing-is-saved
+		 * @spec openspec/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
 		 */
 		async submit(options = {}) {
-			if (!this.canSubmit) {
-				return
+			if (this.savedSecret) {
+				return this.retryUploads()
 			}
-			// A required field of the type blocks the save and is marked (admin-18).
-			this.typedMissing = missingRequired(this.typedFields, this.typedValues)
-			if (this.typedMissing.length > 0) {
+			if (this.saveBlocked()) {
 				return
 			}
 			this.saving = true
@@ -530,27 +711,28 @@ export default {
 			this.error = ''
 			this.unreachablePartners = []
 			try {
+				// A malformed SSH key is refused on its field; nothing is saved.
+				const ssh = this.isSshKey ? await this.sshKeyToSave() : {}
+				if (ssh === null) {
+					return
+				}
 				// HIBP block on a changed manual value (§4.2) — before encryption.
 				if (
 					!this.isCard
 					&& !this.isIdentity
+					&& !this.isSshKey
 					&& this.value !== (this.original?.key || '')
+					&& (await this.breachBlocked())
 				) {
-					const hibpReason = await evaluateHibp(
-						this.policy,
-						this.selectedTypeName,
-						this.value,
-					)
-					if (hibpReason !== null) {
-						this.error = hibpReason
-						this.saving = false
-						return
-					}
+					return
 				}
 				const diff = {}
 				const o = this.original
 				if (this.name.trim() !== (o.name || '')) {
 					diff.name = this.name.trim()
+				}
+				if (this.reprompt !== (o.reprompt === true)) {
+					diff.reprompt = this.reprompt
 				}
 				// No `typeId` branch: type is read-only in this dialog (see the
 				// template), so it cannot differ from the original — and if a
@@ -559,6 +741,12 @@ export default {
 				// with a payload built for the old shape.
 				if ((this.url || '') !== (o.url || '')) {
 					diff.url = this.url || null
+				}
+				if (
+					!this.isCopy
+					&& !sameUrls(this.additionalUrls, o.additionalUrls)
+				) {
+					diff.additionalUrls = [...this.additionalUrls]
 				}
 				if ((this.effectiveValue || '') !== (o.key || '')) {
 					diff.key = this.effectiveValue
@@ -577,22 +765,46 @@ export default {
 				// rather than null when the last member is removed: null would mean
 				// "not provided", which the store reads as "leave the stored blob
 				// alone" — the opposite of what removing the last field means.
-				const nextMembers = mergeTypedValues(
-					membersToObject(this.additionalFields),
-					this.typedFields,
-					this.typedValues,
-				)
-				// The prior blob in the same shape (free members, then typed values),
-				// so a blob whose typed members only moved is not read as changed.
+				const nextMembers = {
+					...mergeTypedValues(
+						membersToObject(this.additionalFields),
+						this.typedFields,
+						this.typedValues,
+						o.additionalFields,
+					),
+
+					...ssh,
+				}
+				// The prior blob in the same shape (free members, then typed values,
+				// then an SSH key's own), so a blob whose members only moved is not
+				// read as changed.
 				const priorSplit = splitTypedValues(
 					o.additionalFields,
 					this.typedFields,
 				)
-				const priorMembers = mergeTypedValues(
-					membersToObject(objectToMembers(priorSplit.rest)),
-					this.typedFields,
-					priorSplit.values,
-				)
+				const priorFree = membersToObject(objectToMembers(priorSplit.rest))
+				const priorSsh = {}
+				if (this.isSshKey) {
+					for (const member of [
+						SSH_PUBLIC_KEY_MEMBER,
+						SSH_FINGERPRINT_MEMBER,
+					]) {
+						if (Object.hasOwn(priorFree, member)) {
+							priorSsh[member] = priorFree[member]
+							delete priorFree[member]
+						}
+					}
+				}
+				const priorMembers = {
+					...mergeTypedValues(
+						priorFree,
+						this.typedFields,
+						priorSplit.values,
+						o.additionalFields,
+					),
+
+					...priorSsh,
+				}
 				if (JSON.stringify(nextMembers) !== JSON.stringify(priorMembers)) {
 					diff.additionalFields = nextMembers
 				}
@@ -613,6 +825,7 @@ export default {
 					}
 					updated = await store.updateSecret(this.secretId, diff, {
 						baseUpdatedAt: o.updatedAt,
+						mergedFrom: o.pendingAdditionalFields,
 						sourceBaseUpdatedAt,
 						withoutUnreachable: options?.withoutUnreachable ?? [],
 						onWait,
@@ -623,11 +836,8 @@ export default {
 				if (!sameTags(this.tags, o.tags)) {
 					await useSecretStore().setTags(this.secretId, this.tags)
 				}
-				this.$emit('saved', updated)
-				if (this.onSaved) {
-					this.onSaved(updated)
-				}
-				this.onUpdateOpen(false)
+				this.savedSecret = updated
+				await this.uploadFiles()
 			} catch (e) {
 				this.unreachablePartners =
 					e?.code === 'partner_unreachable'
@@ -642,18 +852,75 @@ export default {
 				this.saving = false
 			}
 		},
+
+		/**
+		 * Upload the waiting files to the saved secret, then tell the caller
+		 * it was saved, so the sidebar reloads with the new attachments. Stays
+		 * open with the refused files listed; never saves the secret again.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
+		 */
+		async uploadFiles() {
+			const zone = this.$refs.dropZone
+			// Without the zone, listed files can no longer be sent: not a success.
+			const uploaded = zone
+				? await zone.uploadPending(this.secretId)
+				: this.pendingFiles === 0
+			if (!uploaded) {
+				this.error = t(
+					'keepiq',
+					'The secret was saved, but some files could not be added.',
+				)
+				return
+			}
+			this.onUpdateOpen(false)
+		},
+
+		/**
+		 * Retry the refused files of the saved secret.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
+		 */
+		async retryUploads() {
+			this.saving = true
+			this.error = ''
+			try {
+				await this.uploadFiles()
+			} finally {
+				this.saving = false
+			}
+		},
+
+		/**
+		 * Close the dialog. After a save it reports the secret saved, once:
+		 * the uploads that will run have run by then, so the caller reloads
+		 * once and sees every file that was added.
+		 *
+		 * @param {boolean} value The new open state.
+		 * @return {void}
+		 * @spec openspec/specs/secrets-write-ui/spec.md#requirement-edit-a-secret-from-the-ui
+		 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-add-attachments-from-the-create-and-edit-secret-dialogs
+		 */
+		onUpdateOpen(value) {
+			if (!value && this.savedSecret) {
+				const saved = this.savedSecret
+				this.savedSecret = null
+				this.$emit('saved', saved)
+				if (this.onSaved) {
+					this.onSaved(saved)
+				}
+			}
+			secretPayloadForm.methods.onUpdateOpen.call(this, value)
+		},
 	},
 }
 </script>
 
-<style scoped>
-.secret-form {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	padding: 4px 0;
-}
+<style scoped src="./secretForm.css"></style>
 
+<style scoped>
 .secret-form__readonly {
 	display: flex;
 	flex-direction: column;

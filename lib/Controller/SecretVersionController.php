@@ -26,11 +26,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use InvalidArgumentException;
-use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Exception\ShareSaveRequiredException;
 use OCA\Keepiq\Exception\StaleWriteException;
-use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Kernel\Contracts\SecretVersionServiceInterface;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -41,23 +43,26 @@ use OCP\IUserSession;
 
 /**
  * Authenticated API controller for version history.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Each refusal a restore can
+ *   meet is an exception of its own, mapped to its own answer here.
  */
 class SecretVersionController extends OCSController {
 	/**
 	 * Constructor for SecretVersionController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param SecretVersionService $versionService The version service
+	 * @param SecretVersionServiceInterface $versionService The version service
 	 * @param IUserSession $userSession The user session
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private SecretVersionService $versionService,
+		private SecretVersionServiceInterface $versionService,
 		private IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -104,6 +109,8 @@ class SecretVersionController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404
+	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
 	 */
 	#[NoAdminRequired]
@@ -115,6 +122,13 @@ class SecretVersionController extends OCSController {
 
 		try {
 			$version = $this->versionService->getVersion(versionId: $id, userId: $userId);
+		} catch (PrivilegedAccessRequiredException $exception) {
+			// A privileged copy outside its window carries a code, so the
+			// client offers to ask for access (capability-requirements-from-the-matrix 3.1).
+			return new JSONResponse(
+				data: ['message' => $exception->getMessage(), 'code' => $exception->policyCode()],
+				statusCode: Http::STATUS_FORBIDDEN
+			);
 		} catch (InvalidArgumentException $exception) {
 			$status = Http::STATUS_NOT_FOUND;
 			if (str_contains($exception->getMessage(), 'locked') === true) {
@@ -130,7 +144,8 @@ class SecretVersionController extends OCSController {
 	/**
 	 * Restore a version onto this one row. The web app restores through
 	 * share-save (`restoredFrom`). A copy whose holder may not write its
-	 * source is view-only and its restore is refused.
+	 * source is view-only and its restore is refused, and a restore that
+	 * changes the value of a shared secret answers 409 `share_save_required`.
 	 *
 	 * @param string $id The version UUID
 	 * @param string|null $baseUpdatedAt The head version the restore was chosen on
@@ -141,6 +156,7 @@ class SecretVersionController extends OCSController {
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-value-change-of-a-shared-secret-goes-through-the-share-save
 	 */
 	#[NoAdminRequired]
 	public function restore(string $id, ?string $baseUpdatedAt = null): JSONResponse {
@@ -156,6 +172,9 @@ class SecretVersionController extends OCSController {
 				data: ['message' => $exception->getMessage(), 'current' => $exception->getCurrent()->jsonSerialize()],
 				statusCode: Http::STATUS_CONFLICT
 			);
+		} catch (ShareSaveRequiredException $exception) {
+			$code = ShareSaveRequiredException::CODE;
+			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
 		} catch (ForbiddenException $exception) {
 			$body = ['message' => $exception->getMessage()];
 			if ($exception->policyCode() !== null) {

@@ -218,6 +218,39 @@ class MachineSecretEnvelopeServiceTest extends TestCase {
 	}//end testCertificateFingerprintMatchesDer()
 
 	/**
+	 * No suite id means no fingerprint, and the suite table is not asked.
+	 *
+	 * @return void
+	 */
+	public function testNoSuiteIdHasNoFingerprint(): void {
+		$this->suiteMapper->expects($this->never())->method('findById');
+
+		$this->assertNull($this->service->certificateFingerprint(''));
+	}//end testNoSuiteIdHasNoFingerprint()
+
+	/**
+	 * A certificate that is not a PEM, or whose body is not base64 or is
+	 * empty, has no fingerprint.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedCertificateHasNoFingerprint(): void {
+		foreach ([
+			'not a pem'       => 'just some text',
+			'not base64'      => "-----BEGIN CERTIFICATE-----\n!!!*&^\n-----END CERTIFICATE-----",
+			'empty body'      => "-----BEGIN CERTIFICATE-----\n \n-----END CERTIFICATE-----",
+		] as $case => $pem) {
+			$suite = new EncryptionSuite();
+			$suite->setCertificate($pem);
+			$mapper = $this->createMock(EncryptionSuiteMapper::class);
+			$mapper->method('findById')->with('suite-1')->willReturn($suite);
+			$service = new MachineSecretEnvelopeService(suiteMapper: $mapper, folderMapper: $this->folderMapper);
+
+			$this->assertNull($service->certificateFingerprint('suite-1'), $case);
+		}
+	}//end testAMalformedCertificateHasNoFingerprint()
+
+	/**
 	 * The ETag is stable across no-op reads and changes when ciphertext
 	 * changes.
 	 *

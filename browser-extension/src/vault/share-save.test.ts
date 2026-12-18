@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createClient } from '@/src/api/client'
-import { FederatedCertificateError, importPrivateKey, pemToPkcs8, rsaDecrypt, verifyFederatedCertificate } from '@/src/crypto'
+import { FederatedCertificateError, importPrivateKey, importSpki, pemToPkcs8, rsaDecrypt, verifyFederatedCertificate } from '@/src/crypto'
 import { decodePem, extractSpki } from '@/src/crypto/rsa'
 import { encrypt, secretRow } from '@/src/testing/vault'
 import { envelope, federationChain } from '@/src/testing/vectors'
@@ -11,7 +11,7 @@ import { writeError } from './write-error'
 
 vi.mock('@/src/crypto', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('@/src/crypto')>()
-	return { ...actual, verifyFederatedCertificate: vi.fn(actual.verifyFederatedCertificate) }
+	return { ...actual, verifyFederatedCertificate: vi.fn(actual.verifyFederatedCertificate), importSpki: vi.fn(actual.importSpki) }
 })
 
 const F = federationChain()
@@ -48,6 +48,10 @@ interface World {
 	/** Copies whose holder has a vault key, so the server refuses their skip. */
 	keyed: Set<string>
 	ownerOnly: boolean
+	/** On the copy-editor path: the editor owns the source, so its partner shares are required. */
+	ownsSource: boolean
+	/** The answer's count of partner shares hanging off a copy the save wrote. */
+	notReached?: unknown
 	ownerCertificate: string | null
 	effectiveGrade: string
 	/** Per user id; absent or `null` is not shareable. */
@@ -72,6 +76,14 @@ const lastFinal = () => finalCalls().at(-1)!
 const sent = () => fetchMock.mock.calls.map(([input, init]) => `${init?.method ?? 'GET'} ${new URL(String(input)).pathname.replace('/index.php/apps/keepiq', '')}`)
 const bodiesOf = (line: string) => fetchMock.mock.calls.filter((_, i) => sent()[i] === line).map(([, init]) => JSON.parse(String(init!.body)) as Record<string, unknown>)
 
+/** The 409 `incomplete` answer, with the copies and partner shares the world requires. */
+function incomplete(shares: Array<typeof BOB>, skipRefused: string[] = [], unexpectedShares: string[] = []): Response {
+	return json({
+		error: 'incomplete', path: world.copyPath ? 'copy' : 'owner', sourceUpdatedAt: SOURCE_AT,
+		copies: { required: world.copies, missing: [], unexpected: [], skipRefused }, federated: { required: shares, missing: [], unexpected: unexpectedShares },
+	}, 409)
+}
+
 function judge(body: Body): Response {
 	saves.push(body)
 	const local = body.copies.length + body.skipped.length
@@ -80,6 +92,8 @@ function judge(body: Body): Response {
 	if (body.stage?.id && !stages.has(body.stage.id)) return json({ error: 'stage_unknown', message: 'The stage does not exist or expired' }, 404)
 	if (body.stage?.final === false) {
 		if (local + remote === 0) return json({ error: 'empty_chunk' }, 400)
+		// A copy editor who does not own the source names no partner share, on a chunk either.
+		if (world.copyPath && !world.ownsSource && remote > 0) return incomplete([], [], [...body.federated ?? [], ...body.suspend ?? []].map((entry) => entry.shareId))
 		const id = body.stage.id ?? crypto.randomUUID()
 		if (!body.stage.id) stages.clear()
 		stages.set(id, [...stages.get(id) ?? [], body])
@@ -103,18 +117,17 @@ function judge(body: Body): Response {
 	if (new Set(named).size !== named.length || new Set(shareIds).size !== shareIds.length) return json({ error: 'duplicate_entry' }, 400)
 	const skipRefused = skipped.filter((skip) => world.keyed.has(skip.secretId)).map((skip) => skip.secretId)
 	const required = world.copies.map((copy) => copy.secretId)
-	const shares = world.copyPath ? [] : world.shares
-	const incomplete = required.some((id) => !named.includes(id)) || named.some((id) => !required.includes(id)) || skipRefused.length > 0
+	const shares = world.copyPath && !world.ownsSource ? [] : world.shares
+	const missesOrAdds = required.some((id) => !named.includes(id)) || named.some((id) => !required.includes(id)) || skipRefused.length > 0
 		|| shares.some((share) => !shareIds.includes(share.shareId)) || shareIds.some((id) => !shares.some((share) => share.shareId === id))
-	if (incomplete) {
-		return json({
-			error: 'incomplete', path: world.copyPath ? 'copy' : 'owner', sourceUpdatedAt: SOURCE_AT,
-			copies: { required: world.copies, missing: [], unexpected: [], skipRefused }, federated: { required: shares, missing: [], unexpected: [] },
-		}, 409)
-	}
+	if (missesOrAdds) return incomplete(shares, skipRefused)
 	return json({
 		secret: secretRow(), sourceUpdatedAt: '2026-03-02T10:00:01+00:00', copies: { written: copies.length, skipped: skipped.length },
-		federated: { written: federated.length, suspended: suspend.length, notified: federated.length, queued: 0, ownerOnly: world.ownerOnly },
+		federated: {
+			// As ShareSaveScope: a copy editor who doesn't own the source hears whether partner shares exist.
+			written: federated.length, suspended: suspend.length, notified: federated.length, queued: 0, ownerOnly: world.ownerOnly || (world.copyPath && !world.ownsSource && world.shares.length > 0),
+			...('notReached' in world && { notReached: world.notReached }),
+		},
 	})
 }
 
@@ -144,7 +157,7 @@ beforeEach(async () => {
 	vi.spyOn(console, 'error').mockImplementation(() => {})
 	privateKey ??= await importPrivateKey(pemToPkcs8(envelope.privateKeyPem))
 	world = {
-		copyPath: false, copies: [], shares: [], keyed: new Set(), ownerOnly: false, ownerCertificate: CERT, effectiveGrade: 'owner',
+		copyPath: false, copies: [], shares: [], keyed: new Set(), ownerOnly: false, ownsSource: false, ownerCertificate: CERT, effectiveGrade: 'owner',
 		certificates: { bob: CERT, carol: CERT, dan: CERT, erin: CERT }, lookups: {}, valueFields: [],
 	}
 	saves = []
@@ -426,6 +439,72 @@ describe('the copy-editor path', () => {
 		expect(sent()).not.toContain('POST /api/v1/federation/recipient-certificate')
 	})
 
+	describe('by the item\'s owner, as after team offboarding or account deletion', () => {
+		beforeEach(() => {
+			world.ownsSource = true
+			world.effectiveGrade = 'owner'
+			world.shares = [BOB]
+		})
+
+		it('looks up and verifies the partner shares the server requires and sends their whole value', async () => {
+			expect(await save({ opened: await openedX() })).toBeUndefined()
+			expect(bodiesOf('POST /api/v1/federation/recipient-certificate')).toEqual([{ cloudId: BOB.recipientCloudId }])
+			const body = lastFinal()
+			expect(body.sourceBaseUpdatedAt).toBe(SOURCE_AT)
+			expect(body.copies.map((copy) => copy.secretId)).toEqual(['src', 'c-carol'])
+			const [entry] = body.federated!
+			expect(entry!.shareId).toBe(BOB.shareId)
+			expect(entry!.certFingerprint).toMatch(/^[0-9a-f]{64}$/)
+			expect(body.suspend).toEqual([])
+		})
+
+		it('suspends a partner share the partner no longer knows, and names it on the note', async () => {
+			world.lookups[BOB.recipientCloudId] = () => json({ message: 'unknown_recipient' }, 404)
+			expect(await save({ opened: await openedX() })).toEqual({ suspended: [BOB.recipientCloudId] })
+			expect(lastFinal().federated).toEqual([])
+			expect(lastFinal().suspend).toEqual([{ shareId: BOB.shareId, reason: 'unknown_recipient' }])
+		})
+
+		describe('once the item passed on between two attempts', () => {
+			it('drops the partner shares the server no longer requires and saves again as a copy editor', async () => {
+				world.onFinal = (attempt) => {
+					if (attempt === 2) world.ownsSource = false
+				}
+				expect(await save({ opened: await openedX() })).toEqual({ ownerOnly: true })
+				const [, named, without] = finalCalls()
+				expect(named!.federated!.map((entry) => entry.shareId)).toEqual([BOB.shareId])
+				expect(without).not.toHaveProperty('federated')
+				expect(without).not.toHaveProperty('suspend')
+				expect(without!.copies.map((copy) => copy.secretId)).toEqual(['src', 'c-carol'])
+			})
+
+			it.each([
+				['a verified partner share', 'federated', false],
+				['a suspend', 'suspend', true],
+			] as const)('drops %s when a stage chunk is answered incomplete, and stages the copies without it', async (_, list, unknown) => {
+				world.copies = [{ secretId: 'src', holder: 'owner', targetUserId: null }, ...Array.from({ length: 101 }, (_, i) => recipient(`c${i}`, `user${i}`))]
+				world.certificates = Object.fromEntries(world.copies.slice(1).map((copy) => [copy.targetUserId, CERT]))
+				// The lookup runs after the answer that required the share and before the chunk that names it.
+				world.lookups[BOB.recipientCloudId] = () => {
+					world.ownsSource = false
+					if (unknown) return json({ message: 'unknown_recipient' }, 404)
+					return json({ cloudId: BOB.recipientCloudId, certificate: F.bob, chain: [F.intermediateA, F.rootA], partnerRootFingerprint: F.rootAFingerprint, valueFields: [] })
+				}
+				expect(await save({ opened: await openedX() })).toEqual({ ownerOnly: true })
+				const [, refused, chunk, final] = saves
+				expect(refused!.stage).toEqual({ final: false })
+				expect(refused![list]!.map((entry) => entry.shareId)).toEqual([BOB.shareId])
+				for (const body of [chunk!, final!]) {
+					expect(body).not.toHaveProperty('federated')
+					expect(body).not.toHaveProperty('suspend')
+				}
+				expect(chunk!.stage).toEqual({ final: false })
+				expect(final!.stage).toEqual({ id: expect.any(String), final: true })
+				expect([...chunk!.copies, ...final!.copies]).toHaveLength(102)
+			})
+		})
+	})
+
 	it('skips the source when its owner has no vault key, and reads write-context again when that skip is refused', async () => {
 		world.ownerCertificate = null
 		world.keyed.add('src')
@@ -443,6 +522,11 @@ describe('the copy-editor path', () => {
 		expect(await failure(save())).toEqual({ code: 'stale_source' })
 	})
 
+	it('refuses a form opened while its row was saved alone as stale_source, sending nothing, rather than name the source\'s current version', async () => {
+		expect(await failure(save({ opened: await openedX({ sourceUpdatedAt: null }) }))).toEqual({ code: 'stale_source' })
+		expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context'])
+	})
+
 	it.each(['read', 'none'])('refuses a view-only copy on a %s grade with view_only, sending nothing', async (grade) => {
 		world.effectiveGrade = grade
 		expect(await failure(save())).toEqual({ code: 'view_only' })
@@ -450,8 +534,167 @@ describe('the copy-editor path', () => {
 	})
 })
 
+describe('what a save tells about partner shares it did not write', () => {
+	it('reads a partner share the owner does not own as its own refusal, sending nothing more', async () => {
+		world.onFinal = () => json({ error: 'partner_share_owner_mismatch', message: 'x' }, 409)
+		expect(await failure(save())).toEqual({ code: 'partner_share_owner_mismatch' })
+		expect(saves).toHaveLength(1)
+	})
+
+	it('counts the partner shares made from a copy the save wrote', async () => {
+		world.notReached = 2
+		expect(await save()).toEqual({ notReached: 2 })
+	})
+
+	it('adds the count to the copy editor\'s note', async () => {
+		world.copyPath = true
+		world.effectiveGrade = 'write'
+		world.copies = [{ secretId: 'src', holder: 'owner', targetUserId: null }]
+		world.ownerOnly = true
+		world.notReached = 1
+		expect(await save()).toEqual({ ownerOnly: true, notReached: 1 })
+	})
+
+	it.each([['none', 0], ['an older Keepiq\'s answer', undefined], ['a count that is no number', '2'], ['a negative count', -1]])('says nothing for %s', async (_, notReached) => {
+		world.notReached = notReached
+		expect(await save()).toBeUndefined()
+	})
+})
+
+describe('the own-row write context', () => {
+	const OWN_ROW = { sourceSecretId: null, effectiveGrade: 'none', ownerCertificate: null, sourceUpdatedAt: null }
+	const answer = (body: unknown) => {
+		const route = fetchMock.getMockImplementation()!
+		fetchMock.mockImplementation(async (input, init) => (new URL(String(input)).pathname.endsWith('/write-context') ? json(body) : route(input, init)))
+	}
+
+	it('reads a null source as the caller\'s own row, whatever else the answer names', async () => {
+		answer({ ...OWN_ROW, effectiveGrade: 'owner', ownerCertificate: CERT, sourceUpdatedAt: SOURCE_AT })
+		expect(await readWriteContext(client, 's1')).toEqual({ ownRow: true, ownerCertificate: null, sourceUpdatedAt: null })
+	})
+
+	it('reads a named source as no own row, even when it is the row itself', async () => {
+		expect(await readWriteContext(client, 's1')).toEqual({ ownRow: false, sourceSecretId: 's1', effectiveGrade: 'owner', ownerCertificate: CERT, sourceUpdatedAt: SOURCE_AT })
+	})
+
+	it('saves the row alone on the owner path, naming no source version', async () => {
+		answer(OWN_ROW)
+		expect(await save()).toBeUndefined()
+		expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context', 'PUT /api/v1/secrets/s1/share-save'])
+		expect(saves).toEqual([{ baseUpdatedAt: BASE, patch: { key: 'own:key' }, copies: [], skipped: [], federated: [], suspend: [] }])
+	})
+
+	it.each([
+		['a row waiting for the share scan', json({ error: 'share_scan_pending', message: 'This secret waits for the share quarantine scan' }, 409), { code: 'share_scan_pending' }],
+		['a copy whose source the caller may not write', json({ error: 'not_allowed', message: 'Only the owner…' }, 403), { code: 'forbidden' }],
+	])('words the share-save\'s refusal of %s', async (_, refusal, error) => {
+		answer(OWN_ROW)
+		world.onFinal = () => refusal
+		expect(await failure(save())).toEqual(error)
+	})
+
+	describe('a share-save 404, which a row two share rows name gets too', () => {
+		const ROW = '/api/v1/secrets/s1'
+		/** The read of the row after the share-save's 404. */
+		const reread = (respond: () => Response | Promise<Response>) => {
+			const route = fetchMock.getMockImplementation()!
+			fetchMock.mockImplementation(async (input, init) => (new URL(String(input)).pathname.endsWith(ROW) && (init?.method ?? 'GET') === 'GET' ? respond() : route(input, init)))
+		}
+
+		beforeEach(() => {
+			answer(OWN_ROW)
+			world.onFinal = () => json({ message: 'Secret not found' }, 404)
+		})
+
+		it('is not_found once Keepiq answers the row itself with 404', async () => {
+			reread(() => json({ message: 'Secret not found' }, 404))
+			expect(await failure(save())).toEqual({ code: 'not_found' })
+			expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context', 'PUT /api/v1/secrets/s1/share-save', `GET ${ROW}`])
+		})
+
+		it('is a refusal while the row is still there', async () => {
+			reread(() => json(secretRow()))
+			expect(await failure(save())).toEqual({ code: 'forbidden' })
+		})
+
+		it.each([
+			['a network failure', () => Promise.reject(new TypeError('Failed to fetch')), 'offline'],
+			['a server error', () => json({ message: 'Internal error' }, 500), 'server_error'],
+			['Nextcloud\'s page for a route it does not have', () => new Response('<html>Not found</html>', { status: 404 }), 'server_error'],
+			['a refusal', () => json({ message: 'Forbidden' }, 403), 'forbidden'],
+			['an answer without a row', () => json(null), 'server_error'],
+		])('is never not_found after %s', async (_, respond, code) => {
+			reread(respond)
+			expect(await failure(save())).toEqual({ code })
+		})
+
+		it('is not_found at once on a row that names a source, reading nothing more', async () => {
+			fetchMock.mockImplementation(async (input, init) => {
+				const url = new URL(String(input))
+				return route(init?.method ?? 'GET', url.pathname.replace('/index.php/apps/keepiq', ''), init?.body ? JSON.parse(String(init.body)) : undefined)
+			})
+			expect(await failure(save())).toEqual({ code: 'not_found' })
+			expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context', 'PUT /api/v1/secrets/s1/share-save'])
+		})
+	})
+
+	describe('a write-context 404, which a row two share rows name gets too when it has copies of its own', () => {
+		/** The write-context's 404 and the read of the row after it. */
+		const answers = (row: () => Response | Promise<Response>) => {
+			fetchMock.mockImplementation(async (input) => {
+				const path = new URL(String(input)).pathname
+				if (path.endsWith('/write-context')) return json({ message: 'Secret not found' }, 404)
+				return path.endsWith('/api/v1/secrets/s1') ? row() : json({ message: 'Not found' }, 404)
+			})
+		}
+
+		it('is not_found once Keepiq answers the row itself with 404', async () => {
+			answers(() => json({ message: 'Secret not found' }, 404))
+			expect(await failure(readWriteContext(client, 's1'))).toEqual({ code: 'not_found' })
+			expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context', 'GET /api/v1/secrets/s1'])
+		})
+
+		it('is a refusal while the row is still there, saving nothing', async () => {
+			answers(() => json(secretRow()))
+			expect(await failure(save())).toEqual({ code: 'forbidden' })
+			expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context', 'GET /api/v1/secrets/s1'])
+		})
+
+		it.each([
+			['a network failure', () => Promise.reject(new TypeError('Failed to fetch')), 'offline'],
+			['a server error', () => json({ message: 'Internal error' }, 500), 'server_error'],
+			['Nextcloud\'s page for a route it does not have', () => new Response('<html>Not found</html>', { status: 404 }), 'server_error'],
+		])('is never not_found after %s', async (_, row, code) => {
+			answers(row)
+			expect(await failure(readWriteContext(client, 's1'))).toEqual({ code })
+		})
+
+		it('reads Nextcloud\'s page on the write-context as a server error, neither gone nor refused', async () => {
+			fetchMock.mockImplementation(async (input) => (new URL(String(input)).pathname.endsWith('/api/v1/secrets/s1') ? json(secretRow()) : new Response('<html>Not found</html>', { status: 404 })))
+			expect(await failure(readWriteContext(client, 's1'))).toEqual({ code: 'server_error' })
+			expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context'])
+		})
+	})
+
+	it.each([
+		['no answer', null],
+		['an answer without a source', { effectiveGrade: 'none' }],
+		['an empty source', { ...OWN_ROW, sourceSecretId: '' }],
+		['a source that is no id', { ...OWN_ROW, sourceSecretId: 7 }],
+		['a list', [OWN_ROW]],
+	])('refuses %s as unknown, saving nothing', async (_, body) => {
+		answer(body)
+		expect(await failure(save())).toEqual({ code: 'unknown' })
+		expect(sent()).toEqual(['GET /api/v1/secrets/s1/write-context'])
+	})
+})
+
 describe('isViewOnly', () => {
-	const context = (sourceSecretId: string, effectiveGrade: string) => ({ sourceSecretId, effectiveGrade, ownerCertificate: null, sourceUpdatedAt: null })
+	const context = (sourceSecretId: string, effectiveGrade: string) => ({ ownRow: false as const, sourceSecretId, effectiveGrade, ownerCertificate: null, sourceUpdatedAt: null })
+
+	it('never calls an own row view-only', () => {
+		expect(isViewOnly('s1', { ownRow: true, ownerCertificate: null, sourceUpdatedAt: null })).toBe(false)
+	})
 
 	it.each([
 		['a copy on a read grade', true, 'src', 'read'],
@@ -606,7 +849,6 @@ describe('partner shares', () => {
 	})
 
 	it.each([
-		['a chain to another root', () => json({ cloudId: BOB.recipientCloudId, certificate: F.bobOtherRoot, chain: [F.intermediateB, F.rootB], partnerRootFingerprint: F.rootAFingerprint }), 'untrusted_root'],
 		['someone else\'s certificate', () => json({ cloudId: 'mallory@cloud.partner.example', certificate: F.mallory, chain: [F.intermediateA, F.rootA], partnerRootFingerprint: F.rootAFingerprint }), 'name_mismatch'],
 		['garbage', () => json({ cloudId: BOB.recipientCloudId, certificate: 'garbage', chain: [F.intermediateA, F.rootA], partnerRootFingerprint: F.rootAFingerprint }), 'malformed'],
 		['a recipient the partner does not know', () => json({ message: 'unknown_recipient' }, 404), 'unknown_recipient'],
@@ -633,8 +875,69 @@ describe('partner shares', () => {
 
 	it('stops on an unreachable partner, naming it, and sends nothing more', async () => {
 		world.lookups[BOB.recipientCloudId] = () => json({ message: 'partner_unreachable' }, 502)
-		expect(await failure(save({ opened: await openedX() }))).toEqual({ code: 'partner_unreachable', partners: [{ shareId: BOB.shareId, cloudId: BOB.recipientCloudId }] })
+		expect(await failure(save({ opened: await openedX() }))).toEqual({ code: 'partner_unreachable', partners: [{ shareId: BOB.shareId, cloudId: BOB.recipientCloudId, reason: 'partner_unreachable' }] })
 		expect(saves).toHaveLength(1)
+	})
+
+	describe('a refusal that may be temporary', () => {
+		const otherRoot = () => json({ cloudId: BOB.recipientCloudId, certificate: F.bobOtherRoot, chain: [F.intermediateB, F.rootB], partnerRootFingerprint: F.rootAFingerprint })
+		const sharingOff = () => json({ message: 'outbound_disabled' }, 403)
+
+		beforeEach(() => {
+			vi.mocked(importSpki).mockClear()
+		})
+
+		it('imports the key of a verified certificate to encrypt for it', async () => {
+			await save({ opened: await openedX() })
+			expect(importSpki).toHaveBeenCalledOnce()
+		})
+
+		it.each([
+			['a chain to another root than the pinned one', otherRoot, 'untrusted_root'],
+			['sharing to the partner turned off', sharingOff, 'outbound_disabled'],
+		])('stops on %s, naming Bob with the reason, and encrypts nothing for him', async (_, answer, reason) => {
+			world.lookups[BOB.recipientCloudId] = answer
+			expect(await failure(save({ opened: await openedX() }))).toEqual({ code: 'partner_unreachable', partners: [{ shareId: BOB.shareId, cloudId: BOB.recipientCloudId, reason }] })
+			expect(saves).toHaveLength(1)
+			expect(importSpki).not.toHaveBeenCalled()
+		})
+
+		it.each([
+			['a chain to another root than the pinned one', otherRoot, 'untrusted_root'],
+			['sharing to the partner turned off', sharingOff, 'outbound_disabled'],
+		])('suspends Bob on Save without them for %s with that reason, names him as paused, and encrypts nothing for him', async (_, answer, reason) => {
+			world.lookups[BOB.recipientCloudId] = answer
+			expect(await save({ opened: await openedX(), withoutUnreachable: new Set([BOB.shareId]) })).toEqual({ paused: [BOB.recipientCloudId] })
+			expect(lastFinal().federated).toEqual([])
+			expect(lastFinal().suspend).toEqual([{ shareId: BOB.shareId, reason }])
+			expect(importSpki).not.toHaveBeenCalled()
+		})
+
+		it('names every partner a save stopped for with its own reason, and suspends each with it on Save without them', async () => {
+			const DAVE = { shareId: 'fs-dave', recipientCloudId: 'dave@cloud.off.example' }
+			world.shares = [BOB, CAROL, DAVE]
+			world.lookups[BOB.recipientCloudId] = otherRoot
+			world.lookups[CAROL.recipientCloudId] = () => json({ message: 'partner_unreachable' }, 502)
+			world.lookups[DAVE.recipientCloudId] = sharingOff
+			const stopped = await failure(save({ opened: await openedX() }))
+			expect(stopped).toEqual({
+				code: 'partner_unreachable',
+				partners: [
+					{ shareId: BOB.shareId, cloudId: BOB.recipientCloudId, reason: 'untrusted_root' },
+					{ shareId: CAROL.shareId, cloudId: CAROL.recipientCloudId, reason: 'partner_unreachable' },
+					{ shareId: DAVE.shareId, cloudId: DAVE.recipientCloudId, reason: 'outbound_disabled' },
+				],
+			})
+			expect(await save({ opened: await openedX(), withoutUnreachable: new Set(stopped.partners!.map((partner) => partner.shareId)) })).toEqual({
+				paused: [BOB.recipientCloudId, CAROL.recipientCloudId, DAVE.recipientCloudId],
+			})
+			expect(lastFinal().suspend).toEqual([
+				{ shareId: BOB.shareId, reason: 'untrusted_root' },
+				{ shareId: CAROL.shareId, reason: 'partner_unreachable' },
+				{ shareId: DAVE.shareId, reason: 'outbound_disabled' },
+			])
+			expect(importSpki).not.toHaveBeenCalled()
+		})
 	})
 
 	it('suspends an unreachable partner the user saves without, and names it on the note as paused', async () => {
@@ -655,7 +958,7 @@ describe('partner shares', () => {
 		world.lookups[BOB.recipientCloudId] = () => json({ message: 'partner_unreachable' }, 502)
 		world.lookups[CAROL.recipientCloudId] = () => json({ message: 'partner_unreachable' }, 502)
 		expect(await failure(save({ opened: await openedX(), withoutUnreachable: new Set([BOB.shareId]) }))).toEqual({
-			code: 'partner_unreachable', partners: [{ shareId: BOB.shareId, cloudId: BOB.recipientCloudId }, { shareId: CAROL.shareId, cloudId: CAROL.recipientCloudId }],
+			code: 'partner_unreachable', partners: [{ shareId: BOB.shareId, cloudId: BOB.recipientCloudId, reason: 'partner_unreachable' }, { shareId: CAROL.shareId, cloudId: CAROL.recipientCloudId, reason: 'partner_unreachable' }],
 		})
 		expect(saves).toHaveLength(1)
 	})
@@ -677,6 +980,8 @@ describe('partner shares', () => {
 		['another 409', () => json({ message: 'Conflict' }, 409), 'server_error'],
 		['a verdict reason with another status than its own', () => json({ message: 'not_a_partner' }, 404), 'not_found'],
 		['bad_chain with a 500', () => json({ message: 'bad_chain' }, 500), 'server_error'],
+		['outbound_disabled with a 500', () => json({ message: 'outbound_disabled' }, 500), 'server_error'],
+		['outbound_disabled with a 502', () => json({ message: 'outbound_disabled' }, 502), 'server_error'],
 		['no answer', () => Promise.reject(new TypeError('Failed to fetch')), 'offline'],
 		['a 200 without a certificate', () => json({ cloudId: BOB.recipientCloudId, chain: [F.intermediateA, F.rootA], partnerRootFingerprint: F.rootAFingerprint }), 'server_error'],
 		['a 200 with a chain of one', () => json({ cloudId: BOB.recipientCloudId, certificate: F.bob, chain: [F.intermediateA], partnerRootFingerprint: F.rootAFingerprint }), 'server_error'],
@@ -811,6 +1116,31 @@ describe('verified partner certificates', () => {
 		await saveWithoutCarol()
 		expect(lookups()).toEqual([bob, carol, bob, carol])
 	})
+
+	describe('once the stop is lifted', () => {
+		const MALLORY = { shareId: 'fs-mallory', recipientCloudId: 'mallory@cloud.partner.example' }
+		const mallory = MALLORY.recipientCloudId
+		const malloryVerified = () => json({ cloudId: mallory, certificate: F.mallory, chain: [F.intermediateA, F.rootA], partnerRootFingerprint: F.rootAFingerprint })
+		const bobOtherRoot = (pinned: string) => () => json({ cloudId: bob, certificate: F.bobOtherRoot, chain: [F.intermediateB, F.rootB], partnerRootFingerprint: pinned })
+
+		it.each([
+			['an administrator re-pinned the renewed partner root', bobOtherRoot(F.rootAFingerprint), bobOtherRoot(F.rootBFingerprint), 'untrusted_root'],
+			['an administrator turned outbound sharing on again', () => json({ message: 'outbound_disabled' }, 403), undefined, 'outbound_disabled'],
+		])('after %s, the next save looks the stopped partner up again and encrypts for it, the other from the kept certificate', async (_, stopped, lifted, reason) => {
+			world.shares = [BOB, MALLORY]
+			world.lookups = { [bob]: stopped, [mallory]: malloryVerified }
+			expect(await failure(save({ opened: await openedX() }))).toEqual({
+				code: 'partner_unreachable', partners: [{ shareId: BOB.shareId, cloudId: bob, reason }],
+			})
+
+			world.lookups = { [mallory]: malloryVerified, ...(lifted ? { [bob]: lifted } : {}) }
+			expect(await save({ opened: await openedX() })).toBeUndefined()
+
+			expect(lookups()).toEqual([bob, mallory, bob])
+			expect(lastFinal().federated!.map((entry) => entry.shareId).sort()).toEqual([BOB.shareId, MALLORY.shareId].sort())
+			expect(lastFinal().suspend).toEqual([])
+		})
+	})
 })
 
 describe('failures', () => {
@@ -823,6 +1153,7 @@ describe('failures', () => {
 		['a 400', json({ error: 'copy_fields_mismatch' }, 400), { code: 'invalid' }],
 		['Nextcloud\'s page for a route this Keepiq lacks', new Response('<html/>', { status: 404 }), { code: 'keepiq_outdated' }],
 		['Keepiq\'s own 404', json({ message: 'Secret not found' }, 404), { code: 'not_found' }],
+		['a share row waiting for the share scan', json({ error: 'share_scan_pending', message: 'This secret waits for the share quarantine scan' }, 409), { code: 'share_scan_pending' }],
 	])('maps %s through writeError', async (_, answer, error) => {
 		world.onFinal = () => answer
 		expect(await failure(save())).toEqual(error)

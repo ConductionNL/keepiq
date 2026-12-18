@@ -8,7 +8,7 @@ import { CARD_FIELDS, IDENTITY_FIELDS, shownInFull } from '@/src/vault/fields'
 import { setLocale } from '@/src/testing/i18n'
 import { DEFAULT_SHELL, ShellContext } from '../shell-context'
 import { editableItem, fakeBackground, sentOf, snapshotReply, types, type UnlockedSnapshot } from '../testing'
-import { ItemForm, type FormMode } from './ItemForm'
+import { ItemForm, type FixedType, type FormMode } from './ItemForm'
 
 vi.mock('@/src/totp/qr-scan', () => ({ scanVisibleTab: vi.fn() }))
 
@@ -25,6 +25,7 @@ const folders: FolderMeta[] = [{ id: 'w', name: 'Work', parentId: null }, { id: 
 
 interface Options {
 	mode?: FormMode
+	fixedType?: FixedType
 	id?: string
 	snapshot?: UnlockedSnapshot
 	tabUrl?: string
@@ -34,7 +35,7 @@ interface Options {
 	unanswered?: string[]
 }
 
-function renderForm({ mode = 'add', id, snapshot = snapshotReply({ folders }), tabUrl, offline = false, items, replies, unanswered }: Options = {}) {
+function renderForm({ mode = 'add', fixedType, id, snapshot = snapshotReply({ folders }), tabUrl, offline = false, items, replies, unanswered }: Options = {}) {
 	const sent = fakeBackground({ snapshot, items, replies, unanswered })
 	const shell = { ...DEFAULT_SHELL, footer, offline, toast: vi.fn(), refreshState: vi.fn(), syncNow: vi.fn(), setLeaveGuard: vi.fn(), generate: vi.fn() }
 	const onSaved = vi.fn()
@@ -42,7 +43,7 @@ function renderForm({ mode = 'add', id, snapshot = snapshotReply({ folders }), t
 	const onGone = vi.fn()
 	render(
 		<ShellContext.Provider value={shell}>
-			<ItemForm mode={mode} id={id} snapshot={snapshot} tabUrl={tabUrl} onSaved={onSaved} onCancel={onCancel} onGone={onGone} />
+			<ItemForm mode={mode} fixedType={fixedType} id={id} snapshot={snapshot} tabUrl={tabUrl} onSaved={onSaved} onCancel={onCancel} onGone={onGone} />
 		</ShellContext.Provider>,
 	)
 	return { sent, shell, onSaved, onCancel, onGone, user: userEvent.setup() }
@@ -51,6 +52,29 @@ function renderForm({ mode = 'add', id, snapshot = snapshotReply({ folders }), t
 const save = () => within(footer).getByRole('button', { name: 'Save' })
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement
 const created = (sent: ReturnType<typeof fakeBackground>) => sentOf(sent, 'item.create').map((message) => message.draft)
+
+describe('adding one fixed type', () => {
+	it.each([
+		['login', 't-login', ['Username', 'Password', 'Website URL']],
+		['card', 't-card', ['Number', 'Expiry', 'Cardholder']],
+		['identity', 't-identity', ['First name', 'Email', 'Address']],
+	] as const)('opens a %s form without the Type select, whatever the default type', async (fixedType, typeId, labels) => {
+		const { sent, onSaved, user } = renderForm({ fixedType, tabUrl: 'https://example.test/login', snapshot: snapshotReply({ folders, defaultSecretType: 'note' }) })
+		expect(screen.queryByLabelText('Type')).toBeNull()
+		for (const label of labels) expect(screen.getByLabelText(label)).toBeTruthy()
+		expect(field('Website URL').value).toBe('https://example.test/login')
+		await user.type(field('Name'), 'Mine')
+		await user.click(save())
+		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new', undefined))
+		expect(created(sent)[0]).toMatchObject({ typeId, name: 'Mine' })
+	})
+
+	it('goes back on Cancel', async () => {
+		const { onCancel, user } = renderForm({ fixedType: 'card' })
+		await user.click(within(footer).getByRole('button', { name: 'Cancel' }))
+		expect(onCancel).toHaveBeenCalledOnce()
+	})
+})
 
 describe('adding', () => {
 	it('opens on a tab with its URL, No folder and the login type', () => {
@@ -144,15 +168,15 @@ describe('adding', () => {
 		expect(sentOf(sent, 'item.update')[0]).toMatchObject({ patch: { key: 'otpauth://totp/GitHub?secret=JBSWY3DPEHPK3PXP&algorithm=SHA1&digits=8&period=30' } })
 	})
 
-	it('offers the TOTP options and writes a picked algorithm and period into the seed, labelled with the new name', async () => {
-		const { sent, onSaved, user } = renderForm({ mode: 'edit', id: 'i1', items: { i1: editableItem({ typeId: 't-totp', typeName: 'totp', name: '', key: '', login: null }) } })
-		await user.type(await screen.findByLabelText('Name'), 'Authenticator')
-		await user.type(field('Authenticator key'), 'JBSWY3DPEHPK3PXP')
-		await user.click(screen.getByText('Advanced'))
+	it('offers the TOTP options and writes a picked algorithm and period into the seed, labelled with the name as typed', async () => {
+		const { sent, onSaved, user } = renderForm({ mode: 'edit', id: 'i1', items: { i1: editableItem({ typeId: 't-totp', typeName: 'totp', name: 'GitHub', key: 'JBSWY3DPEHPK3PXP', login: null }) } })
+		await user.click(await screen.findByText('Advanced'))
 		const options = (label: string) => [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((option) => option.value)
 		expect([options('Algorithm'), options('Digits'), options('Period in seconds')]).toEqual([['SHA1', 'SHA256', 'SHA512'], ['6', '8'], ['30', '60']])
 		await user.selectOptions(screen.getByLabelText('Algorithm'), 'SHA256')
 		await user.selectOptions(screen.getByLabelText('Period in seconds'), '60')
+		await user.clear(field('Name'))
+		await user.type(field('Name'), 'Authenticator')
 		await user.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalled())
 		expect(sentOf(sent, 'item.update').map((message) => message.patch)).toEqual([
@@ -182,6 +206,19 @@ describe('adding', () => {
 		await user.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalled())
 		expect(JSON.parse((created(sent)[0] as { key: string }).key)).toEqual({ number: '4111111111111111', expiry: '12/29', cvv: '', pin: '', cardholder: 'Alice Doe' })
+	})
+
+	it('hints at an American Express number and code of the wrong length, and still saves', async () => {
+		const { onSaved, user } = renderForm()
+		await user.selectOptions(screen.getByLabelText('Type'), 't-card')
+		await user.type(field('Name'), 'Amex')
+		await user.type(field('Number'), '37828224631000')
+		await user.type(field('CVV'), '123')
+		expect(screen.getByText('American Express doesn\'t issue card numbers of this length. You can still save.')).toBeTruthy()
+		expect(field('CVV').getAttribute('aria-describedby')).toBeTruthy()
+		expect(screen.getByText('American Express cards use a 4-digit CID. You can still save.')).toBeTruthy()
+		await user.click(save())
+		await waitFor(() => expect(onSaved).toHaveBeenCalled())
 	})
 
 	it('keeps a note and the notes from the spell checker, which may send them to a third party', async () => {
@@ -480,6 +517,25 @@ describe('editing', () => {
 		expect(within(alert).queryByRole('button')).toBeNull()
 		expect(field(locale === 'en' ? 'Username' : 'Gebruikersnaam').value).toBe('alice2')
 		expect(onSaved).not.toHaveBeenCalled()
+	})
+
+	it('says a save waits for the share scan, keeping the values and offering no Try again', async () => {
+		const { onSaved, user } = renderForm({ mode: 'edit', id: 'i1', items: { i1: editableItem() }, replies: { 'item.update': { ok: false, error: { code: 'share_scan_pending' } } } })
+		await user.type(await screen.findByLabelText('Username'), '2')
+		await user.click(save())
+		const alert = await screen.findByRole('alert')
+		expect(alert.textContent).toBe('This item is waiting for a check of its shares that has not finished. Nothing was saved; try again later.')
+		expect(within(alert).queryByRole('button')).toBeNull()
+		expect(field('Username').value).toBe('alice2')
+		expect(onSaved).not.toHaveBeenCalled()
+	})
+
+	it('says an item waiting for the share scan does not open for editing yet, offering no Try again', async () => {
+		renderForm({ mode: 'edit', id: 'i1', replies: { 'item.fetch': { ok: false, error: { code: 'share_scan_pending' } } } })
+		const alert = await screen.findByRole('alert')
+		expect(alert.textContent).toBe('This item is waiting for a check of its shares and can\'t be edited yet. Try again later.')
+		expect(within(alert).queryByRole('button')).toBeNull()
+		expect(screen.queryByLabelText('Name')).toBeNull()
 	})
 
 	it('says why a view-only copy does not open for editing', async () => {

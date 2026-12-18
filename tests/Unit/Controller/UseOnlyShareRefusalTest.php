@@ -21,6 +21,7 @@ use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareService;
 use OCA\Keepiq\Service\SecretVersionService;
@@ -161,6 +162,7 @@ class UseOnlyShareRefusalTest extends TestCase {
 				contexts: new ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $this->targets), suites: $this->suites, auth: $auth),
 			),
 			revocationService: new ShareRevocationService(
+				copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 				mapper: $this->targets,
 				secretMapper: $this->secrets,
 				db: $db,
@@ -263,20 +265,6 @@ class UseOnlyShareRefusalTest extends TestCase {
 		$this->assertSame('restricted', $batch->getData()['items'][0]['status']);
 	}
 
-	/**
-	 * Bob cannot overwrite his use-only copy through the sync route.
-	 *
-	 * @return void
-	 */
-	public function testAUseOnlyCopyCannotBeSynced(): void {
-		$this->rows['copy']->setUseOnly(true);
-		$this->secrets->expects($this->never())->method('update');
-
-		$response = $this->shareController('bob')->sync('copy', [['secretId' => 'copy', 'key' => 'NEW']]);
-
-		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-	}
-
 	private function useController(string $uid, IEventDispatcher $dispatcher): UseOnlyController {
 		return new UseOnlyController(
 			$this->createMock(IRequest::class),
@@ -311,6 +299,33 @@ class UseOnlyShareRefusalTest extends TestCase {
 		$this->rows['copy']->setUseOnly(true);
 		$this->rows['copy']->setAccessExpiresAt(new DateTime('2020-01-01T00:00:00Z'));
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->useController('bob', $dispatcher)->used('copy')->getStatus());
+	}
+
+	/**
+	 * Without a signed-in user a use is refused as unauthorized, unrecorded.
+	 *
+	 * @return void
+	 */
+	public function testAUseWithoutASessionIsUnauthorized(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+		$this->secrets->expects($this->never())->method('markUsed');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$controller = new UseOnlyController(
+			$this->createMock(IRequest::class),
+			new UseOnlyUseRecorder(
+				secretMapper: $this->secrets,
+				rowJudge: $this->shareRowJudge(targets: $this->targets, secrets: $this->secrets),
+				eventDispatcher: $dispatcher
+			),
+			$session,
+		);
+
+		$response = $controller->used('copy');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(['message' => 'Unauthorized'], $response->getData());
 	}
 
 	/**

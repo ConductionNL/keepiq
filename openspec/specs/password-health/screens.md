@@ -1,5 +1,5 @@
 # Screens
 
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
-- KqRapporten https://identity.conduction.nl/screens/board?id=keepiq/KqRapporten
-- KqWachtwoordgezondheid https://identity.conduction.nl/screens/board?id=keepiq/KqWachtwoordgezondheid
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral
+- KqReports https://identity.conduction.nl/screens/board?id=keepiq/KqReports
+- KqPasswordHealth https://identity.conduction.nl/screens/board?id=keepiq/KqPasswordHealth

@@ -34,11 +34,13 @@ final class BackupTableRegistry {
 
 	/**
 	 * Tables a backup leaves out and a restore leaves alone: short-lived
-	 * working state that is worthless once restored.
+	 * working state that is worthless once restored. Client handovers are
+	 * among them: a sealed item must not outlive its reveal, revoke or
+	 * expiry in an archive, and a restore must not bring one back (ADR-008).
 	 *
 	 * @var string[]
 	 */
-	public const NOT_BACKED_UP = ['share_save_stages'];
+	public const NOT_BACKED_UP = ['share_save_stages', 'handovers', 'handover_items', 'rotation_requests'];
 
 	/**
 	 * Every other Keepiq table, unprefixed, in a stable order.
@@ -46,11 +48,13 @@ final class BackupTableRegistry {
 	 * @var string[]
 	 */
 	public const TABLES = [
+		'access_requests',
 		'app_lease_policies',
 		'applications',
 		'attachment_grants',
 		'attachments',
 		'audit_log',
+		'broker_mints',
 		'ca_certs',
 		'certificate_metadata',
 		'compliance_reports',
@@ -71,9 +75,13 @@ final class BackupTableRegistry {
 		'machine_leases',
 		'migration_failures',
 		'passkey_credentials',
+		'passwork_item_map',
+		'passwork_vault_map',
+		'privileged_logins',
 		'recovery_approvals',
 		'recovery_enrolments',
 		'recovery_keys',
+		'recovery_kits',
 		'recovery_officers',
 		'recovery_requests',
 		'rotation_flags',
@@ -81,6 +89,7 @@ final class BackupTableRegistry {
 		'secret_requests',
 		'secret_tags',
 		'secret_types',
+		'secret_urls',
 		'secret_versions',
 		'secrets',
 		'share_targets',
@@ -97,5 +106,5 @@ final class BackupTableRegistry {
 	 *
 	 * @var string[]
 	 */
-	public const AUTOINCREMENT = ['audit_log', 'migration_failures', 'secret_tags', 'used_proofs'];
+	public const AUTOINCREMENT = ['audit_log', 'migration_failures', 'secret_tags', 'secret_urls', 'used_proofs'];
 }//end class

@@ -17,7 +17,7 @@
   @spec openspec/specs/secret-version-history/spec.md#requirement-restores-are-auditable
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Restore version')"
 		:open="version !== null"
 		size="small"
@@ -43,18 +43,19 @@
 				{{ t('keepiq', 'Restore') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'VersionRestoreDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

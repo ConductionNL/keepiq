@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { patchAccountPolicy } from '@/src/accounts/policy'
 import { addAccount, folderNoticeKey, markLoggedOut, removeAccount, updateAccount } from '@/src/accounts/store'
 import { DEFAULT_SETTINGS, readSettings, settingsKey, writeSettings } from '@/src/accounts/settings'
-import { CLIPBOARD_ALARM } from '@/src/clipboard'
+import { setIntent } from '@/src/add-intent'
+import { CLIPBOARD_ALARM, CLIPBOARD_COUNT_KEY } from '@/src/clipboard'
 import { importPublicKey, pemToPkcs8, rsaEncrypt, toBase64 } from '@/src/crypto'
 import { addHistory } from '@/src/generator/history'
 import { defaultOptions, type GeneratorPolicy } from '@/src/generator/options'
@@ -90,6 +91,43 @@ describe('vault.snapshot', () => {
 		expect(await ids()).toEqual(['work', 'personal'])
 		await writeSettings(accountId, { uriMatch: 'host' })
 		expect(await ids()).toEqual(['work'])
+	})
+
+	describe('cards and identities', () => {
+		beforeEach(async () => {
+			await snapshot([
+				secretRow({ id: 'id-b', name: 'B identity', url: null, typeId: 't-identity' }),
+				secretRow({ id: 'card-z', name: 'Z card', url: 'https://bank.test', typeId: 't-card' }),
+				secretRow({ id: 'login', name: 'Shop', url: 'https://shop.test' }),
+				secretRow({ id: 'card-a', name: 'A card', url: null, typeId: 't-card', useOnly: true }),
+				secretRow({ id: 'id-a', name: 'A identity', url: null, typeId: 't-identity' }),
+				blockedRow({ id: 'card-blocked', typeId: 't-card' }),
+			])
+		})
+		async function reply(tabUrl?: string) {
+			const { suggestionIds, formIds } = await send({ kind: 'vault.snapshot', tabUrl }) as { suggestionIds: string[]; formIds: string[] }
+			return { suggestionIds, formIds }
+		}
+
+		it('lists the matching logins, then every card, then every identity, each last used first, on any web page', async () => {
+			await browser.storage.local.set({ [`lastUsed.${accountId}`]: { 'card-z': 5, 'id-b': 3 } })
+			expect(await reply('https://shop.test/checkout')).toEqual({
+				suggestionIds: ['login', 'card-z', 'card-a', 'id-b', 'id-a'],
+				formIds: ['card-z', 'card-a', 'id-b', 'id-a'],
+			})
+			expect((await reply('http://localhost:8100/')).suggestionIds).toEqual(['card-z', 'card-a', 'id-b', 'id-a'])
+		})
+
+		it('leaves out the kinds whose Vault view setting is off, but still lets their detail view fill', async () => {
+			await writeSettings(accountId, { vaultCards: false })
+			expect(await reply('https://shop.test/')).toEqual({ suggestionIds: ['login', 'id-a', 'id-b'], formIds: ['card-a', 'card-z', 'id-a', 'id-b'] })
+			await writeSettings(accountId, { vaultCards: true, vaultIdentities: false })
+			expect((await reply('https://shop.test/')).suggestionIds).toEqual(['login', 'card-a', 'card-z'])
+		})
+
+		it.each([undefined, 'about:blank', 'chrome://newtab/', 'moz-extension://abc/popup.html', 'file:///tmp/a.html'])('offers none on %s', async (tabUrl) => {
+			expect(await reply(tabUrl)).toEqual({ suggestionIds: [], formIds: [] })
+		})
 	})
 
 	it('starts a first sync and says so when there is no snapshot', async () => {
@@ -341,6 +379,23 @@ describe('last tab', () => {
 	})
 })
 
+describe('popup.intent', () => {
+	it('answers the context menu\'s Add once', async () => {
+		setIntent('card')
+		expect(await send({ kind: 'popup.intent' })).toEqual({ add: 'card' })
+		expect(await send({ kind: 'popup.intent' })).toBeNull()
+	})
+
+	it('answers null while locked, and uses the intent up', async () => {
+		setIntent('identity')
+		await lock(accountId)
+		setIntent('identity')
+		expect(await send({ kind: 'popup.intent' })).toBeNull()
+		await putKey(accountId, toBase64(pemToPkcs8(envelope.privateKeyPem)))
+		expect(await send({ kind: 'popup.intent' })).toBeNull()
+	})
+})
+
 describe('settings', () => {
 	it('reads and writes the theme while locked', async () => {
 		await lock(accountId)
@@ -400,7 +455,7 @@ describe('account settings', () => {
 			maxIdleMinutes: null,
 			exportDisabled: false,
 			pin: false,
-			autofillFeatures: ['pageLoad', 'uriMatch', 'inlineSuggestions', 'contextMenu', 'savePrompts', 'passkeys'],
+			autofillFeatures: ['pageLoad', 'uriMatch', 'inlineSuggestions', 'contextMenu', 'savePrompts', 'passkeys', 'cards', 'identities'],
 			shortcut: null,
 			serverUrl: 'https://cloud.example.org',
 			webAppUrl: 'https://cloud.example.org/index.php/apps/keepiq/',
@@ -455,6 +510,19 @@ describe('account settings', () => {
 	it('moves the Never key onto disk with the timeout', async () => {
 		await send({ kind: 'account.settings.set', accountId, patch: { vaultTimeout: 'never' } })
 		expect((await browser.storage.local.get(neverLockKey(accountId)))[neverLockKey(accountId)]).toBe(toBase64(pemToPkcs8(envelope.privateKeyPem)))
+	})
+
+	it.each([
+		['with the idle API', { onStateChanged: {} }, 'onSystemLock'],
+		['without it, as on Safari, keeping the rest of the patch', undefined, 15],
+	])('takes On system lock only %s', async (_, idle, stored) => {
+		const before = (browser as { idle?: unknown }).idle
+		Object.assign(browser, { idle })
+		onTestFinished(() => {
+			Object.assign(browser, { idle: before })
+		})
+		await send({ kind: 'account.settings.set', accountId, patch: { vaultTimeout: 'onSystemLock', askToAdd: false } })
+		expect(await readSettings(accountId)).toMatchObject({ vaultTimeout: stored, askToAdd: false })
 	})
 
 	it.each<[string, () => Promise<unknown>]>([
@@ -618,6 +686,24 @@ describe('clipboard.copied', () => {
 		await browser.storage.local.set({ [settingsKey(accountId)]: { vaultTimeout: 15, vaultTimeoutAction: 'lock', clearClipboardMs: 0 } })
 		await send({ kind: 'clipboard.copied' })
 		expect(await browser.alarms.get(CLIPBOARD_ALARM)).toBeUndefined()
+	})
+
+	it.each<[string, unknown, number | undefined]>([
+		['a count', 8, 8],
+		['zero', 0, 0],
+		['a negative count', -1, undefined],
+		['a fraction', 1.5, undefined],
+		['text', '8', undefined],
+		['no count', undefined, undefined],
+	])('keeps Safari\'s count only when it is a non-negative integer: %s', async (_, changeCount, kept) => {
+		vi.stubEnv('BROWSER', 'safari')
+		onTestFinished(() => {
+			vi.unstubAllEnvs()
+		})
+		await browser.storage.session.set({ [CLIPBOARD_COUNT_KEY]: 3 })
+		await send({ kind: 'clipboard.copied', changeCount } as never)
+		expect((await browser.storage.session.get(CLIPBOARD_COUNT_KEY))[CLIPBOARD_COUNT_KEY]).toBe(kept)
+		expect(await browser.alarms.get(CLIPBOARD_ALARM)).toBeDefined()
 	})
 })
 
@@ -964,5 +1050,51 @@ describe('send', () => {
 		expect(await send({ kind: 'send.list' } as never)).toEqual({ ok: false, error: { code: 'invalid' } })
 		expect(await send({ kind: 'send.list', accountId: 'another' })).toEqual({ ok: false, error: { code: 'account_changed' } })
 		expect(fetchMock).not.toHaveBeenCalled()
+	})
+})
+
+describe('a request kind this background does not know', () => {
+	it.each(['item.bogus', 'folder.bogus', 'constructor', 'toString', '__proto__', 'generator.bogus', 'generator.constructor'])('answers %s with nothing, sending no request', async (kind) => {
+		expect(await handlePopupRequest({ kind, accountId } as unknown as HandledRequest)).toBeUndefined()
+		expect(fetchMock).not.toHaveBeenCalled()
+	})
+})
+
+describe('what counts as interaction', () => {
+	async function touches(message: HandledRequest): Promise<boolean> {
+		await browser.storage.session.remove('lastInteractionAt')
+		await handlePopupRequest(message)
+		return (await browser.storage.session.get('lastInteractionAt')).lastInteractionAt !== undefined
+	}
+
+	it.each<[string, HandledRequest, boolean]>([
+		['settings.get', { kind: 'settings.get' }, false],
+		['account.settings.get', { kind: 'account.settings.get', accountId: 'x' } as HandledRequest, false],
+		['defaultManager.get', { kind: 'defaultManager.get' }, false],
+		['popup.intent', { kind: 'popup.intent' }, false],
+		['vault.snapshot on open', { kind: 'vault.snapshot', opened: true }, true],
+		['vault.snapshot re-read', { kind: 'vault.snapshot' }, false],
+		['item.decrypt', { kind: 'item.decrypt', ids: [], fields: ['key'] }, true],
+		['item.decrypt passive', { kind: 'item.decrypt', ids: [], fields: ['key'], passive: true }, false],
+		['item.passkeys', { kind: 'item.passkeys', id: 'nope' }, true],
+		['item.passkeys passive', { kind: 'item.passkeys', id: 'nope', passive: true }, false],
+		['popup.lastTab.set', { kind: 'popup.lastTab.set', tab: 'vault' } as HandledRequest, true],
+	])('%s → %s', async (_name, message, expected) => {
+		await snapshot([])
+		expect(await touches(message)).toBe(expected)
+	})
+
+	it('counts a copy only while the vault is unlocked', async () => {
+		await snapshot([])
+		expect(await touches({ kind: 'clipboard.copied', changeCount: 1 } as HandledRequest)).toBe(true)
+		await lock(accountId)
+		expect(await touches({ kind: 'clipboard.copied', changeCount: 1 } as HandledRequest)).toBe(false)
+	})
+
+	it('answers undefined and logs a request that throws', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+		vi.spyOn(browser.storage.local, 'get').mockRejectedValue(new Error('disk'))
+		expect(await handlePopupRequest({ kind: 'settings.get' })).toBeUndefined()
+		expect(error).toHaveBeenCalledWith('[keepiq]', 'settings.get', expect.any(Error))
 	})
 })

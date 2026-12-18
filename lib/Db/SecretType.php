@@ -110,6 +110,9 @@ class SecretType extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'ownerId', type: 'string');
 		$this->addType(fieldName: 'fields', type: 'string');
 		$this->addType(fieldName: 'createdAt', type: 'datetime');
+		// The column has no database default, and the setter skips a value equal to the
+		// default, so setScope('user') alone would insert NULL. Rows read back are reset.
+		$this->markFieldUpdated(attribute: 'scope');
 	}//end __construct()
 
 	/**

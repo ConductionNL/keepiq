@@ -1,6 +1,6 @@
 # Screens
 
-- KqBevestigMetHoofdwachtwoord https://identity.conduction.nl/screens/board?id=keepiq/KqBevestigMetHoofdwachtwoord
-- KqNoodtoegang https://identity.conduction.nl/screens/board?id=keepiq/KqNoodtoegang
+- KqConfirmWithMasterPassword https://identity.conduction.nl/screens/board?id=keepiq/KqConfirmWithMasterPassword
+- KqEmergencyAccess https://identity.conduction.nl/screens/board?id=keepiq/KqEmergencyAccess
 - KqDashboard https://identity.conduction.nl/screens/board?id=keepiq/KqDashboard
-- KqMeldingen https://identity.conduction.nl/screens/board?id=keepiq/KqMeldingen
+- KqNotices https://identity.conduction.nl/screens/board?id=keepiq/KqNotices

@@ -1,8 +1,8 @@
 # Screens
 
-- KqBeheerBeleid https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerBeleid
+- KqAdminPolicy https://identity.conduction.nl/screens/board?id=keepiq/KqAdminPolicy
 - KqDashboard https://identity.conduction.nl/screens/board?id=keepiq/KqDashboard
-- KqGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqGeheim
-- KqGeheimVarianten https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimVarianten
-- KqWachtwoordgezondheid https://identity.conduction.nl/screens/board?id=keepiq/KqWachtwoordgezondheid
-- KqInstellingen https://identity.conduction.nl/screens/board?id=keepiq/KqInstellingen
+- KqSecret https://identity.conduction.nl/screens/board?id=keepiq/KqSecret
+- KqSecretVariants https://identity.conduction.nl/screens/board?id=keepiq/KqSecretVariants
+- KqPasswordHealth https://identity.conduction.nl/screens/board?id=keepiq/KqPasswordHealth
+- KqSettings https://identity.conduction.nl/screens/board?id=keepiq/KqSettings

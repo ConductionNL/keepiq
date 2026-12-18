@@ -171,4 +171,25 @@ class AdminAreaAuthorizerTest extends TestCase {
 		$this->assertFalse($areas->holds(userId: 'auditor', areaClass: AuditAdminSettings::class));
 		$this->assertTrue($areas->holds(userId: 'root', areaClass: AuditAdminSettings::class));
 	}//end testAFailingLookupGrantsNothing()
+	/**
+	 * A user id the user manager does not know holds no delegated area, and
+	 * the delegation lookup is never asked.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownUserHoldsNoDelegatedArea(): void {
+		$users = $this->createMock(IUserManager::class);
+		$users->expects($this->once())->method('get')->with('ghost')->willReturn(null);
+		$settings = $this->createMock(IManager::class);
+		$settings->expects($this->never())->method('getAllowedAdminSettings');
+
+		$areas = new AdminAreaAuthorizer(
+			groupManager: $this->groupDirectory(),
+			userManager: $users,
+			settingsManager: $settings,
+			logger: $this->createStub(LoggerInterface::class),
+		);
+
+		$this->assertFalse($areas->holds(userId: 'ghost', areaClass: AuditAdminSettings::class));
+	}//end testAnUnknownUserHoldsNoDelegatedArea()
 }//end class

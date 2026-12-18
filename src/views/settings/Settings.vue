@@ -2,10 +2,10 @@
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
-  Keepiq admin-settings sections of ONE admin area (admin-scoped-roles D3).
-  Nextcloud mounts the bundle once per area the viewer holds, so a
-  delegated admin sees only the sections of their areas. The area-to-section
-  table lives in adminAreas.js.
+  Keepiq admin-settings sections of ONE admin area (admin-scoped-roles D3):
+  the panel of that area's tab in AdminRoot.vue. The page holds a tab per
+  area the viewer holds, so a delegated admin sees only the sections of
+  their areas. The area-to-section table lives in adminAreas.js.
 
   @spec openspec/changes/implement-dashboard-settings/tasks.md#4.4
   @spec openspec/changes/implement-dashboard-settings/tasks.md#4.5
@@ -24,6 +24,7 @@
 import AccountRecoverySection from '../../components/settings/AccountRecoverySection.vue'
 import AdminAreasSection from '../../components/settings/AdminAreasSection.vue'
 import AdminAuditSection from '../../components/settings/AdminAuditSection.vue'
+import AdminFlowTriggersSection from '../../components/settings/AdminFlowTriggersSection.vue'
 import AdminSuiteSection from '../../components/settings/AdminSuiteSection.vue'
 import ApplicationQueueSection from '../../components/settings/ApplicationQueueSection.vue'
 import AttachmentLimitsSection from '../../components/settings/AttachmentLimitsSection.vue'
@@ -33,6 +34,7 @@ import ComplianceSection from '../../components/settings/ComplianceSection.vue'
 import DeviceApprovalSection from '../../components/settings/DeviceApprovalSection.vue'
 import ExtensionSection from '../../components/settings/ExtensionSection.vue'
 import FederationPartnersSection from '../../components/settings/FederationPartnersSection.vue'
+import HandoverGateSection from '../../components/settings/HandoverGateSection.vue'
 import HoneySection from '../../components/settings/HoneySection.vue'
 import ItemTypesSection from '../../components/settings/ItemTypesSection.vue'
 import MachineLeaseSection from '../../components/settings/MachineLeaseSection.vue'
@@ -44,6 +46,8 @@ import PasswordPolicySection from '../../components/settings/PasswordPolicySecti
 import RetentionPolicySection from '../../components/settings/RetentionPolicySection.vue'
 import RotationPolicySection from '../../components/settings/RotationPolicySection.vue'
 import SiemSection from '../../components/settings/SiemSection.vue'
+import SiteDirectorySection from '../../components/settings/SiteDirectorySection.vue'
+import SiteImagesSection from '../../components/settings/SiteImagesSection.vue'
 import TeamFolderAutoConfirmSection from '../../components/settings/TeamFolderAutoConfirmSection.vue'
 import VaultBackupSection from '../../components/settings/VaultBackupSection.vue'
 import VaultPolicySection from '../../components/settings/VaultPolicySection.vue'
@@ -58,6 +62,8 @@ export default {
 		OrgPasswordPolicySection,
 		TeamFolderAutoConfirmSection,
 		BreachCheckSection,
+		SiteDirectorySection,
+		SiteImagesSection,
 		CaHealthSection,
 		ApplicationQueueSection,
 		AttachmentLimitsSection,
@@ -72,10 +78,12 @@ export default {
 		AccountRecoverySection,
 		ExtensionSection,
 		FederationPartnersSection,
+		HandoverGateSection,
 		MemberOverviewSection,
 		OffboardingSection,
 		AdminSuiteSection,
 		AdminAuditSection,
+		AdminFlowTriggersSection,
 		VaultPolicySection,
 		VaultBackupSection,
 	},

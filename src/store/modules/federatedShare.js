@@ -185,6 +185,30 @@ async function encryptForVerified(secret, recipient) {
 }
 
 /**
+ * Encrypt a secret for a verified partner recipient. A login with a one-time
+ * code or passkeys is refused with a PartnerUpgradeRequiredError, before
+ * anything is encrypted, when the partner did not advertise it stores them:
+ * the server would take the field as null, so the partner's copy would
+ * quietly lack it.
+ *
+ * @param {object} secret The decrypted secret.
+ * @param {{spki: Uint8Array, valueFields?: Array<string>}} recipient From lookup().
+ * @return {Promise<object>} The ciphertext for the recipient.
+ * @throws {PartnerUpgradeRequiredError} The partner cannot store a field the login holds.
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
+ */
+async function encryptForPartner(secret, recipient) {
+	if (
+		BLOB_FIELDS.some(
+			(field) => secret?.[field] && !partnerStores(recipient, field),
+		)
+	) {
+		throw new PartnerUpgradeRequiredError()
+	}
+	return encryptForVerified(secret, recipient)
+}
+
+/**
  * The server's 409 `partner_upgrade_required` as a PartnerUpgradeRequiredError;
  * any other error as it is.
  *
@@ -209,6 +233,104 @@ function upgradeRefusal(error) {
  * against the pinned partner root and the cloud id, and only then encrypts.
  * Only ciphertext goes to the server.
  */
+/**
+ * What a federated share sends: the recipient, the certificate it was
+ * verified against, and only ciphertext, with null for what the secret lacks.
+ *
+ * @param {{cloudId: string, fingerprint: string}} recipient The verified recipient.
+ * @param {object} encrypted The fields encrypted for it.
+ * @return {object}
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
+ */
+function federatedShareBody(recipient, encrypted) {
+	return {
+		recipientCloudId: recipient.cloudId,
+		certFingerprint: fingerprintHex(recipient.fingerprint),
+		key: encrypted.key ?? '',
+		login: encrypted.login ?? null,
+		additionalFields: encrypted.additionalFields ?? null,
+		totp: encrypted.totp ?? null,
+		passkeys: encrypted.passkeys ?? null,
+	}
+}
+
+/**
+ * Every recipient at another organisation is a new party, so the server asks
+ * for the vault key proof (keepiq#818): send the same body once more with
+ * it. Any other refusal, and a refusal of the retry, is passed on, a partner
+ * too old for a field as the partner-upgrade error.
+ *
+ * @param {object} refusal The first post's failure.
+ * @param {{url: string, body: object, secretId: string, recipient: object}} attempt The share being sent.
+ * @return {Promise<object>} The federated share.
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
+ */
+async function postWithKeyProof(refusal, attempt) {
+	if (refusal?.response?.data?.error !== 'key_proof_required') {
+		throw upgradeRefusal(refusal)
+	}
+	const { headers } = await sessionKeyProofHeaders({
+		purpose: PROOF_PURPOSE.SHARE_NEW_RECIPIENT,
+		reason: t(
+			'keepiq',
+			'You are sharing with someone new. Enter your master password to confirm.',
+		),
+		boundValues: [attempt.secretId, attempt.recipient.cloudId],
+	})
+	try {
+		return (await axios.post(attempt.url, attempt.body, { headers })).data
+	} catch (e) {
+		throw upgradeRefusal(e)
+	}
+}
+
+/**
+ * One share's refusal in a batch certificate lookup, shaped like the axios
+ * error the single lookup rejects with, so share-save reads both alike.
+ */
+export class PartnerLookupRefusal extends Error {
+	/**
+	 * @param {{status: number, message: string}} refusal The server's status and reason.
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-looks-up-their-partner-shares-certificates-in-one-request
+	 */
+	constructor(refusal) {
+		super(`Partner lookup refused: ${refusal?.message ?? 'unknown'}`)
+		this.name = 'PartnerLookupRefusal'
+		this.response = {
+			status: Number(refusal?.status) || 0,
+			data: { message: refusal?.message },
+		}
+	}
+}
+
+/**
+ * Verify one certificate answer for the cloud id that was asked: it must be
+ * for that cloud id and chain to the pinned partner root. Only the verified
+ * key goes on, never the certificate text.
+ *
+ * @param {string} requested The cloud id that was asked.
+ * @param {object} answer The server's answer.
+ * @return {Promise<{cloudId: string, fingerprint: string, spki: Uint8Array, valueFields: Array<string>}>}
+ * @throws {CloudIdMismatchError} The answer is for another cloud id.
+ * @spec openspec/specs/federated-sharing/spec.md#scenario-a-verified-remote-certificate
+ */
+async function verifiedAnswer(requested, answer) {
+	const expected = canonicalCloudId(resolvedForm(requested))
+	if (expected === '' || canonicalCloudId(answer?.cloudId) !== expected) {
+		throw new CloudIdMismatchError(requested)
+	}
+	const { fingerprint, spki } = await verifyFederatedCertificate({
+		certificate: answer.certificate,
+		chain: answer.chain,
+		partnerRootFingerprint: answer.partnerRootFingerprint,
+		cloudId: answer.cloudId,
+	})
+	const valueFields = Array.isArray(answer.valueFields)
+		? answer.valueFields.filter((field) => BLOB_FIELDS.includes(field))
+		: []
+	return { cloudId: answer.cloudId, fingerprint, spki, valueFields }
+}
+
 export const useFederatedShareStore = defineStore('federatedShare', {
 	state: () => ({
 		/** @type {boolean|null} Whether any outbound partner exists; null until asked. */
@@ -257,21 +379,54 @@ export const useFederatedShareStore = defineStore('federatedShare', {
 				generateUrl('/apps/keepiq/api/v1/federation/recipient-certificate'),
 				{ cloudId: requested },
 			)
-			const answer = response.data
-			const expected = canonicalCloudId(resolvedForm(requested))
-			if (expected === '' || canonicalCloudId(answer?.cloudId) !== expected) {
-				throw new CloudIdMismatchError(requested)
+			return verifiedAnswer(requested, response.data)
+		},
+
+		/**
+		 * Fetch and verify the certificates of the user's own partner shares
+		 * in one request, at most 100 (keepiq#1256). Each share comes back
+		 * either with its verified recipient, as lookup() returns it, or with
+		 * the error lookup() would have thrown for it: a CloudIdMismatchError
+		 * or FederatedCertificateError when its answer does not verify, or a
+		 * PartnerLookupRefusal carrying the server's status and reason. A
+		 * share the answer leaves out is refused as `unknown_share`. The
+		 * request itself rejects as lookup() does, a 429 included.
+		 *
+		 * @param {Array<{shareId: string, recipientCloudId: string}>} shares The partner shares.
+		 * @return {Promise<Map<string, {recipient?: object, error?: Error}>>} By share id.
+		 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-looks-up-their-partner-shares-certificates-in-one-request
+		 */
+		async lookupShares(shares) {
+			const response = await axios.post(
+				generateUrl('/apps/keepiq/api/v1/federation/recipient-certificates'),
+				{ shareIds: shares.map((share) => share.shareId) },
+			)
+			const certificates = response.data?.certificates ?? {}
+			const refused = response.data?.refused ?? {}
+			const results = new Map()
+			for (const share of shares) {
+				const own = (map) => Object.hasOwn(map, share.shareId)
+				let result
+				if (own(certificates)) {
+					try {
+						result = {
+							recipient: await verifiedAnswer(
+								share.recipientCloudId,
+								certificates[share.shareId],
+							),
+						}
+					} catch (error) {
+						result = { error }
+					}
+				} else {
+					const refusal = own(refused)
+						? refused[share.shareId]
+						: { status: 404, message: 'unknown_share' }
+					result = { error: new PartnerLookupRefusal(refusal) }
+				}
+				results.set(share.shareId, result)
 			}
-			const { fingerprint, spki } = await verifyFederatedCertificate({
-				certificate: answer.certificate,
-				chain: answer.chain,
-				partnerRootFingerprint: answer.partnerRootFingerprint,
-				cloudId: answer.cloudId,
-			})
-			const valueFields = Array.isArray(answer.valueFields)
-				? answer.valueFields.filter((field) => BLOB_FIELDS.includes(field))
-				: []
-			return { cloudId: answer.cloudId, fingerprint, spki, valueFields }
+			return results
 		},
 
 		/**
@@ -306,6 +461,50 @@ export const useFederatedShareStore = defineStore('federatedShare', {
 		},
 
 		/**
+		 * Resume a suspended share (keepiq#1262): encrypt the current value
+		 * for the recipient's certificate, verified again, and send it with
+		 * the version it was encrypted from. The server answers 409
+		 * `stale_source` when the secret changed meanwhile; read it again and
+		 * resume once more.
+		 *
+		 * @param {object} share The suspended federated share.
+		 * @param {object} secret The decrypted secret, with its `updatedAt`.
+		 * @param {{cloudId: string, fingerprint: string, spki: Uint8Array, valueFields?: Array<string>}} recipient From lookup() of the share's recipient.
+		 * @return {Promise<object>} The live federated share.
+		 * @throws {PartnerUpgradeRequiredError} The partner cannot store a field the login holds.
+		 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-resumes-a-suspended-partner-share
+		 */
+		async resume(share, secret, recipient) {
+			if (recipient.cloudId !== share.recipientCloudId) {
+				throw new CloudIdMismatchError(share.recipientCloudId)
+			}
+			const encrypted = await encryptForPartner(secret, recipient)
+			// The share names its recipient already.
+			const body = {
+				...federatedShareBody(recipient, encrypted),
+				sourceUpdatedAt: secret.updatedAt ?? '',
+			}
+			delete body.recipientCloudId
+			let row
+			try {
+				row = (
+					await axios.post(
+						generateUrl(
+							`/apps/keepiq/api/v1/federated-shares/${share.id}/resume`,
+						),
+						body,
+					)
+				).data
+			} catch (e) {
+				throw upgradeRefusal(e)
+			}
+			this.shares = this.shares.map((current) =>
+				current.id === row.id ? row : current,
+			)
+			return row
+		},
+
+		/**
 		 * Encrypt a secret for a verified recipient and send the ciphertext.
 		 *
 		 * A login with a one-time code or passkeys is refused with a
@@ -320,49 +519,15 @@ export const useFederatedShareStore = defineStore('federatedShare', {
 		 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 		 */
 		async share(secretId, secret, recipient) {
-			// The server would take the field as null, so the partner's copy
-			// would quietly lack it.
-			if (
-				BLOB_FIELDS.some(
-					(field) => secret?.[field] && !partnerStores(recipient, field),
-				)
-			) {
-				throw new PartnerUpgradeRequiredError()
-			}
-			const encrypted = await encryptForVerified(secret, recipient)
+			const encrypted = await encryptForPartner(secret, recipient)
 			const url = generateUrl(
 				`/apps/keepiq/api/v1/secrets/${secretId}/federated-shares`,
 			)
-			const body = {
-				recipientCloudId: recipient.cloudId,
-				certFingerprint: fingerprintHex(recipient.fingerprint),
-				key: encrypted.key ?? '',
-				login: encrypted.login ?? null,
-				additionalFields: encrypted.additionalFields ?? null,
-				totp: encrypted.totp ?? null,
-				passkeys: encrypted.passkeys ?? null,
-			}
+			const body = federatedShareBody(recipient, encrypted)
 			try {
 				return (await axios.post(url, body)).data
 			} catch (refusal) {
-				// Every recipient at another organisation is a new party, so the
-				// server asks for the vault key proof (keepiq#818).
-				if (refusal?.response?.data?.error !== 'key_proof_required') {
-					throw upgradeRefusal(refusal)
-				}
-				const { headers } = await sessionKeyProofHeaders({
-					purpose: PROOF_PURPOSE.SHARE_NEW_RECIPIENT,
-					reason: t(
-						'keepiq',
-						'You are sharing with someone new. Enter your master password to confirm.',
-					),
-					boundValues: [secretId, recipient.cloudId],
-				})
-				try {
-					return (await axios.post(url, body, { headers })).data
-				} catch (e) {
-					throw upgradeRefusal(e)
-				}
+				return postWithKeyProof(refusal, { url, body, secretId, recipient })
 			}
 		},
 	},

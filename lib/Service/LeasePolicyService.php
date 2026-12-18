@@ -26,8 +26,8 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use InvalidArgumentException;
-use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Db\ApplicationLeasePolicyMapper;
+use OCA\Keepiq\Kernel\AppIdentity;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 
@@ -62,7 +62,7 @@ class LeasePolicyService {
 	 * @spec openspec/changes/machine-secret-leases/specs/machine-secret-leases/spec.md
 	 */
 	public function effectivePolicy(string $applicationId): array {
-		$appId = Application::APP_ID;
+		$appId = AppIdentity::APP_ID;
 		$defaultTtl = $this->appConfig->getValueInt($appId, 'lease_default_ttl_seconds', 900);
 		$maxTtl = $this->appConfig->getValueInt($appId, 'lease_max_ttl_seconds', 86400);
 		$renewable = $this->appConfig->getValueBool($appId, 'lease_renewable', true);
@@ -84,9 +84,13 @@ class LeasePolicyService {
 			// No override — instance defaults apply.
 		}
 
+		$maxTtl = max(60, $maxTtl);
+
+		// The maximum bounds every grant, the default one included: a stricter
+		// per-application maximum must not be outlived by the inherited default.
 		return [
-			'defaultTtl' => max(60, $defaultTtl),
-			'maxTtl' => max(60, $maxTtl),
+			'defaultTtl' => min(max(60, $defaultTtl), $maxTtl),
+			'maxTtl' => $maxTtl,
 			'renewable' => $renewable,
 			'blockOnRevoke' => $this->appConfig->getValueBool($appId, 'lease_revocation_blocks_refetch', false),
 		];
@@ -100,7 +104,7 @@ class LeasePolicyService {
 	 * @spec openspec/specs/machine-secret-leases/spec.md#requirement-admin-lease-ttl-policy
 	 */
 	public function instancePolicy(): array {
-		$appId = Application::APP_ID;
+		$appId = AppIdentity::APP_ID;
 
 		return [
 			'defaultTtl' => max(60, $this->appConfig->getValueInt($appId, 'lease_default_ttl_seconds', 900)),
@@ -143,13 +147,17 @@ class LeasePolicyService {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException On non-positive TTLs
+	 * @throws InvalidArgumentException On TTLs under 60 seconds, or a default above the maximum
 	 *
 	 * @spec openspec/changes/machine-secret-leases/specs/machine-secret-leases/spec.md
 	 */
 	public function setPolicyOverride(string $applicationId, ?int $defaultTtl, ?int $maxTtl, ?bool $renewable): void {
 		if (($defaultTtl !== null && $defaultTtl < 60) || ($maxTtl !== null && $maxTtl < 60)) {
 			throw new InvalidArgumentException('Lease TTLs must be at least 60 seconds');
+		}
+
+		if ($defaultTtl !== null && $maxTtl !== null && $defaultTtl > $maxTtl) {
+			throw new InvalidArgumentException('The default lease TTL cannot exceed the maximum TTL');
 		}
 
 		$this->policyMapper->upsert(

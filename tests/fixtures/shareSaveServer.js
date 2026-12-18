@@ -78,14 +78,16 @@ export async function settleWithTimers(promise) {
  * @param {string} options.id The row being saved.
  * @param {object} [options.context] Write-context fields over an owner default.
  * @param {Array<object>|((n: number) => Array<object>)} [options.required] Required copies, or a function of the save number.
- * @param {Array<object>} [options.partners] Required partner shares.
+ * @param {Array<object>|((n: number) => Array<object>)} [options.partners] Required partner shares, or a function of the save number.
  * @param {object} [options.suites] userId to certificate for users with a vault key.
  * @param {object} [options.lookup] cloudId to a lookup answer, or `{ reject }`.
  * @param {object} [options.rows] GET answers by the URL's last segment.
  * @param {object} [options.posts] Other POST answers by URL suffix, or a function of the body that may throw.
  * @param {{perMinute: number, retryAfter?: string}} [options.lookupLimit] The partner lookup limit, a 429 above it.
  * @param {(body: object, n: number) => void} [options.onSave] Called with each save body; may throw.
- * @return {{saves: Array, lookups: Array, plainPuts: Array, partnerLookups: Array}}
+ * @param {number} [options.notReached] The partner shares hanging off a copy the save wrote, as the answer counts them.
+ * @param {boolean|((n: number) => boolean)} [options.ownerOnly] The answer's `federated.ownerOnly`, or a function of the save number; defaults to `context.ownerOnly`.
+ * @return {{saves: Array, lookups: Array, plainPuts: Array, partnerLookups: Array, partnerBatches: Array}}
  */
 export function shareSaveServer({
 	id,
@@ -98,10 +100,42 @@ export function shareSaveServer({
 	posts = {},
 	lookupLimit = null,
 	onSave = null,
+	notReached = 0,
+	ownerOnly = context.ownerOnly === true,
 }) {
-	const log = { saves: [], lookups: [], plainPuts: [], partnerLookups: [] }
+	const log = {
+		saves: [],
+		lookups: [],
+		plainPuts: [],
+		partnerLookups: [],
+		partnerBatches: [],
+	}
 	let stage = null
 	const lookupTimes = []
+	const partnersAt = (n) =>
+		typeof partners === 'function' ? partners(n) : partners
+
+	/**
+	 * Count one partner lookup call against the limit, a 429 above it.
+	 *
+	 * @return {void}
+	 */
+	const limitLookup = () => {
+		if (!lookupLimit) {
+			return
+		}
+		const recent = lookupTimes.filter((at) => Date.now() - at < 60000)
+		if (recent.length >= lookupLimit.perMinute) {
+			throw httpError(
+				429,
+				{ message: 'Too Many Requests' },
+				lookupLimit.retryAfter === undefined
+					? {}
+					: { 'retry-after': lookupLimit.retryAfter },
+			)
+		}
+		lookupTimes.push(Date.now())
+	}
 
 	vi.spyOn(axios, 'get').mockImplementation(async (url) => {
 		if (url.endsWith('/write-context')) {
@@ -143,21 +177,55 @@ export function shareSaveServer({
 				},
 			}
 		}
+		if (url.endsWith('/federation/recipient-certificates')) {
+			// The batch over the owner's own partner shares: one call against
+			// the limit, each recipient asked once, a refusal per share.
+			log.partnerBatches.push(body.shareIds)
+			const byShare = new Map(
+				partnersAt(log.saves.length).map((p) => [
+					p.shareId,
+					p.recipientCloudId,
+				]),
+			)
+			const cloudIds = [
+				...new Set(
+					body.shareIds
+						.map((shareId) => byShare.get(shareId))
+						.filter(Boolean),
+				),
+			]
+			log.partnerLookups.push(...cloudIds)
+			limitLookup()
+			const limited = cloudIds
+				.map((cloudId) => lookup[cloudId]?.reject)
+				.find((reject) => reject?.response?.status === 429)
+			if (limited) {
+				throw limited
+			}
+			const certificates = {}
+			const refused = {}
+			for (const shareId of body.shareIds) {
+				const cloudId = byShare.get(shareId)
+				const answer = cloudId === undefined ? undefined : lookup[cloudId]
+				if (cloudId === undefined) {
+					refused[shareId] = { status: 404, message: 'unknown_share' }
+				} else if (!answer || answer.reject) {
+					const reject = answer?.reject?.response
+					refused[shareId] = reject
+						? { status: reject.status, message: reject.data?.message }
+						: { status: 502, message: 'partner_unreachable' }
+				} else {
+					certificates[shareId] = {
+						cloudId: echoedCloudId(cloudId),
+						...answer,
+					}
+				}
+			}
+			return { data: { certificates, refused } }
+		}
 		if (url.endsWith('/federation/recipient-certificate')) {
 			log.partnerLookups.push(body.cloudId)
-			if (lookupLimit) {
-				const recent = lookupTimes.filter((at) => Date.now() - at < 60000)
-				if (recent.length >= lookupLimit.perMinute) {
-					throw httpError(
-						429,
-						{ message: 'Too Many Requests' },
-						lookupLimit.retryAfter === undefined
-							? {}
-							: { 'retry-after': lookupLimit.retryAfter },
-					)
-				}
-				lookupTimes.push(Date.now())
-			}
+			limitLookup()
 			const answer = lookup[body.cloudId]
 			if (!answer || answer.reject) {
 				throw (
@@ -189,6 +257,7 @@ export function shareSaveServer({
 		}
 		const req =
 			typeof required === 'function' ? required(log.saves.length) : required
+		const partnersNow = partnersAt(log.saves.length)
 		if (body.stage && body.stage.final === false) {
 			if ('patch' in body || 'restoredFrom' in body) {
 				throw httpError(400, { error: 'invalid_body' })
@@ -205,7 +274,7 @@ export function shareSaveServer({
 					...Object.fromEntries(LISTS.map((k) => [k, []])),
 				}
 			}
-			const reach = Math.max(req.length, partners.length)
+			const reach = Math.max(req.length, partnersNow.length)
 			if (++stage.chunks > Math.ceil(reach / BOUND)) {
 				throw httpError(400, { error: 'too_many_chunks' })
 			}
@@ -230,7 +299,7 @@ export function shareSaveServer({
 		}
 		const reqIds = req.map((r) => r.secretId)
 		const sent = [...all('copies'), ...all('skipped')].map((e) => e.secretId)
-		const fedIds = partners.map((p) => p.shareId)
+		const fedIds = partnersNow.map((p) => p.shareId)
 		const fedSent = [...all('federated'), ...all('suspend')].map(
 			(e) => e.shareId,
 		)
@@ -246,7 +315,7 @@ export function shareSaveServer({
 				.map((e) => e.secretId),
 		}
 		const federated = {
-			required: partners,
+			required: partnersNow,
 			missing: fedIds.filter((x) => !fedSent.includes(x)),
 			unexpected: fedSent.filter((x) => !fedIds.includes(x)),
 		}
@@ -270,7 +339,11 @@ export function shareSaveServer({
 				federated: {
 					written: all('federated').length,
 					suspended: all('suspend').length,
-					ownerOnly: context.ownerOnly === true,
+					ownerOnly:
+						(typeof ownerOnly === 'function'
+							? ownerOnly(log.saves.length)
+							: ownerOnly) === true,
+					notReached,
 				},
 			},
 		}

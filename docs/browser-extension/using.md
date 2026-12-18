@@ -6,17 +6,28 @@ The extension is in development. You can browse, fill in, save, copy, add, edit,
 
 ## Getting the extension
 
-The extension runs on Chrome and other Chromium browsers, such as Edge and Brave, and on Firefox 109 or later. Your server needs Keepiq 0.3.12 or later; [Supported Keepiq versions](supported-keepiq-versions.md) lists which versions are supported and until when.
+The extension runs on Chrome and other Chromium browsers, such as Edge and Brave, on Firefox 109 or later, and on Safari 26 or later on macOS 14 or later. Your server needs Keepiq 0.3.12 or later; [Supported Keepiq versions](supported-keepiq-versions.md) lists which versions are supported and until when.
 
-It is not in the Chrome Web Store or on Firefox Add-ons yet. Until it is, you build it from the Keepiq source:
+It is not in the Chrome Web Store, on Firefox Add-ons or in the Mac App Store yet. Until it is, you build it from the Keepiq source:
 
 1. Install [Node.js](https://nodejs.org). Keepiq is tested with version 24.
-2. In the `browser-extension` folder of the Keepiq repository, run `npm install`, then `npm run build` for Chrome or `npm run build:firefox` for Firefox.
+2. In the `browser-extension` folder of the Keepiq repository, run `npm install`, then `npm run build` for Chrome, `npm run build:firefox` for Firefox or `npm run build:safari` for Safari.
 3. Load the build:
    - **Chrome:** open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `.output/chrome-mv3` folder.
    - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and pick `.output/firefox-mv2/manifest.json`. Firefox removes a temporary add-on when it restarts.
+   - **Safari:** on a Mac with Xcode, run `npm run package:safari`, unzip `.output/keepiq-safari.zip` and open **Keepiq.app** once. In Safari, choose **Safari** > **Settings**, then **Advanced**, and turn on **Show features for web developers**; then choose **Developer**, turn on **Allow unsigned extensions**, and turn Keepiq on under **Extensions**. Safari turns **Allow unsigned extensions** off when it quits, so repeat that step after a restart.
 
 Pin the Keepiq icon to the toolbar so it is one click away. The icon shows your active account at a glance: grey when it is logged out, with a lock when it is locked, and in colour when it is unlocked. While unlocked, a number on the icon says how many of your logins match the page you are on; hover the icon to read the state in words.
+
+### Website access in Safari
+
+Safari runs Keepiq only on the websites you allow. Elsewhere there is no list under login fields, no save card and no Keepiq passkeys.
+
+- **Let Keepiq work on websites:** until Keepiq may run on every website, the **Vault** tab shows this card above **Autofill suggestions**. **Allow on every website** asks Safari; **Not now** hides the card for good.
+- **When Safari doesn't allow it:** the card shows the steps. In Safari, choose **Safari** > **Settings**, then **Websites**, select Keepiq in the list and set **When visiting other websites** to **Allow**.
+- **One site at a time:** click the Keepiq button on that site and choose to always allow it.
+- **Keepiq can't reach *server*:** Safari doesn't let Keepiq reach your server, so your vault can't sync. **Allow *server*** asks Safari again. This card can't be hidden.
+- **Settings, Autofill, Website access** reads **Every website**, **Only websites you allowed** or **Not your Keepiq server**, with the same button, also after **Not now**.
 
 ## Adding an account
 
@@ -24,9 +35,16 @@ Before you start, open the Keepiq web app once and set your master password.
 
 1. Click the Keepiq icon. The extension shows **Add account**.
 2. Enter your **Server URL**. The address of any Nextcloud page works; the extension keeps only the server part.
-3. Enter your Nextcloud **Username**.
-4. Enter an **App password**. Create one in Nextcloud under **Settings**, then **Security**. Once you have entered the server, the form links straight to that page. Never enter your Nextcloud login password here.
-5. Choose **Add account**. The browser asks whether Keepiq may reach your server. Allow it.
+3. Choose **Sign in through Nextcloud**. The browser asks whether Keepiq may reach your server. Allow it.
+4. A Nextcloud page opens in a new tab. Sign in there as you always do and grant access. Keepiq adds the account when you are done; the tab tells you to finish there. If you close the tab, or do not finish within 20 minutes, nothing is added.
+
+Keepiq never sees your Nextcloud password: Nextcloud gives it an app password of its own. After adding the account, the extension reminds you that Keepiq needs no file access. In Nextcloud, under **Settings**, **Security**, **Devices & sessions**, you can switch off file access for that app password, or revoke it.
+
+**Or enter an app password** instead, when signing in through Nextcloud does not suit you:
+
+1. Enter your Nextcloud **Username**.
+2. Enter an **App password**. Create one in Nextcloud under **Settings**, then **Security**. Once you have entered the server, the form links straight to that page. Never enter your Nextcloud login password here.
+3. Choose **Add account**. The browser asks whether Keepiq may reach your server. Allow it.
 
 The extension checks the details with your server before it stores anything. When something is wrong, it says what:
 
@@ -45,13 +63,25 @@ The extension checks the details with your server before it stores anything. Whe
 | This account is already added | This user on this server is already in the extension. |
 | Maximum of 5 accounts reached | Log out of an account you no longer need first. |
 
-You can add up to five accounts, on the same server or on different ones. Your Nextcloud security settings list each app password you made. Revoke it there to cut the browser off.
+You can add up to five accounts, on the same server or on different ones. Your Nextcloud security settings list each app password, under **Devices & sessions**. Revoke it there to cut the browser off; that also removes the browser's fingerprint or face unlock (see [Fingerprint or face unlock](#fingerprint-or-face-unlock)).
 
 ## Unlocking
 
 Enter your master password and choose **Unlock**. Your master password never leaves the browser, and the extension does not store it.
 
 When you set a PIN in [Settings](#settings), the lock screen asks for it instead, with **Use master password** beside it. After a browser restart you enter your master password once; then your PIN works again.
+
+### Fingerprint or face unlock
+
+You can also unlock with your fingerprint, your face or your device PIN, through a passkey your device keeps. It needs Chrome or Edge 122 or later, or Firefox 150 or later, and a device that can do it; otherwise the extension says so and you use your master password.
+
+- **Set it up:** in [Settings](#settings), **Account security**, turn on **Unlock with fingerprint or face**. A Keepiq window opens: confirm your master password, and your browser asks for your fingerprint, face or device PIN twice. The window then says **Fingerprint or face unlock is set up for this browser**.
+- **Unlock:** on the lock screen choose **Unlock with fingerprint or face**. A Keepiq window opens and your browser asks for your fingerprint, face or device PIN. Your master password keeps working as well.
+- **Turn it off:** revoke the passkey in the Keepiq web app. Revoking the extension's app password in Nextcloud's **Devices & sessions** also removes it.
+
+The passkey belongs to this browser's app password: it unlocks only this account in this browser. Your server keeps your vault key only in a form your passkey alone can open; your master password and your fingerprint or face never reach it.
+
+Your administrator can switch fingerprint or face unlock off for everyone; the extension then asks for your master password.
 
 **Invalid master password** means the password did not open your vault. When you changed your master password in the web app, the extension notices and takes the new one.
 
@@ -129,9 +159,11 @@ An item someone shared with you keeps the limits they set. One shared for signin
 
 When you change the password, user name or fields of an item you own and shared, the extension saves it for everyone it is shared with in one go, directly, through a group or team folder, or at a partner organisation, before it says **Item saved**. Either everyone gets the change or nothing is saved: when a save fails, the form stays open with your change and the reason, and you save again. A new name, website or folder stays your own.
 
-- **Team editor or delegate:** when you edit an item through a team folder where you may write, or as the owner's delegate, the owner's item and the copies in your own organisation are updated too. Recipients at a partner organisation get it with the owner's next save, and the item says so.
-- **Partner organisation can't be reached:** nothing is saved, and the form names the recipients there. **Save without them** saves anyway and pauses sharing with them until the item is shared with them again, and the item says so.
-- **Partner certificate can't be verified, or their organisation no longer accepts the share:** sharing with them is paused, the save goes through, and the item says so; the Keepiq web app shows the share.
+- **Team editor or delegate:** when you edit an item through a team folder where you may write, or as the owner's delegate, the owner's item and the copies in your own organisation are updated too. Recipients at a partner organisation get it with the owner's next save, and the item says so. A password update from the notification bar and a passkey you save to the item say so too, as they and a passkey sign-in do for partner shares that are paused or suspended. Once the item is yours, for example after its owner left and it passed to you, your save reaches them too, unless your own copy was shared with limits such as an end date.
+- **Partner organisation that got the item from a copy:** someone you shared with may have passed their copy on to a partner organisation before Keepiq stopped allowing that. Those recipients don't get your change, and the item says how many there are. A password update from the notification bar, and a passkey you save to the item or an imported passkey you sign in with, say so too, and the bar or the passkey window stays open until you close it.
+- **Partner share still belongs to the previous owner:** nothing is saved and the form says why; ask your administrator to repair the partner shares, then save again.
+- **Partner organisation can't be reached, its certificate no longer matches the one pinned here, or your administrator turned off sharing with it:** nothing is saved, and the form names the recipients there and why. **Save without them** saves anyway and pauses sharing with them until the item is shared with them again, and the item says so. A certificate that no longer matches can mean the partner renewed it; your administrator checks the new fingerprint with the partner's administrator and re-pins the partner in the Keepiq admin settings. After that, or once sharing is turned on again, the next save reaches them.
+- **Partner certificate can't be verified for another reason, or their organisation no longer accepts the share:** sharing with them is paused, the save goes through, and the item says so; the Keepiq web app shows the share.
 - **Partner certificate isn't valid by your computer's clock:** nothing is saved and nothing is paused, since your clock may be wrong; check your computer's date and time, or make the change in the Keepiq web app.
 - **Your server can't share with partner organisations:** an item shared with one can't be saved in the extension; ask your administrator.
 - **Part of the item the form doesn't show:** for an item shared with a partner organisation, such as a card with a detail the form has no field for, the extension can't confirm they would get the item exactly as you saw it, so nothing is saved; make the change in the Keepiq web app.
@@ -159,7 +191,7 @@ Keepiq fills in the user name and password of a login whose website matches the 
 
 - **From the extension:** click a login under **Autofill suggestions**, or its **Fill** button, or **Fill** on an opened login. The extension closes once it has filled, unless it is popped out. **Unable to autofill on this page. Copy and paste instead.** means it found no login form there. On a page that isn't a website, such as the browser's own pages, the section says **Autofill is not available on this page**.
 - **Under the login field:** click in, or move to, an empty user name or password field and Keepiq lists the logins for the site beneath it. Click one to fill it in. With the keyboard, press Down Arrow to move into the list, Up and Down Arrow to choose, and Enter to fill; Escape or Tab closes it. While the vault is locked the list shows **Unlock**, and with no matching login it says so. Turn it off with **Show autofill suggestions on form fields** in [Settings](#settings).
-- **Right-click a field:** the **Keepiq** menu has **Autofill** with up to 10 matching logins, **Copy username** and **Copy password** of a matching login, and **Generate password and copy**, or **Unlock vault** while locked. Copied values are cleared from the clipboard like any other copy. Turn the menu off with **Enable context menu options** in [Settings](#settings).
+- **Right-click anywhere on the page:** the **Keepiq** menu has **Autofill login** with up to 10 matching logins, **Copy username**, **Copy password** and **Copy verification code** of a matching login, **Autofill identity**, **Autofill card**, and **Generate password and copy**, or **Unlock vault** while locked. Each opens a list, which says so when it has nothing to offer. The Autofill lists end with **Add login**, **Add identity** or **Add card**, which open Keepiq on a new item of that type, and **Open Keepiq**. Items show by name only, so two with the same name look alike there. When a fill finds no form on the page, Keepiq says so in the page's corner. Copied values are cleared from the clipboard like any other copy. Turn the menu off with **Enable context menu options** in [Settings](#settings).
 - **Keyboard shortcut:** `Ctrl+Shift+L` (`Cmd+Shift+L` on a Mac) fills the login you used last on the site, or its only login. Otherwise, or while locked, it opens Keepiq. Change the keys under **Autofill keyboard shortcut** in [Settings](#settings).
 - **On page load:** turn on **Autofill on page load** in [Settings](#settings) and Keepiq fills the login you used last, or the only one, as soon as a login page opens. Only turn it on if you trust the sites you visit: a compromised site could take advantage of it.
 - **Insecure sites:** before it fills a login saved for an `https` site into a plain `http` page, Keepiq asks.
@@ -168,13 +200,26 @@ What Keepiq counts as the same site is **Default URI match detection** in [Setti
 
 Logins are filled in frames of a page too, but only in frames from the login's own site.
 
+## Filling in cards and identities
+
+Keepiq fills in a card on a payment form and an identity on an address or personal-details form, from the same three places as a login. It never does this by itself: only after you chose the card or identity, and never on page load or with the keyboard shortcut.
+
+- **From the extension:** your cards and then your identities show under **Autofill suggestions**, on any website, whatever the item's address. Click one, or its **Fill** button, or **Fill** on an opened card or identity. A card or identity that is blocked has no **Fill**.
+- **Under the field:** click in an empty card number, name on card, expiry or security code field, or an empty name, email, phone or address field of an address form, and Keepiq lists your cards or identities beneath it. With a card the list shows its brand and the last four digits. Turn the lists off with **Display cards as suggestions** and **Display identities as suggestions** in [Settings](#settings).
+- **Right-click anywhere on the page:** the **Keepiq** menu has **Autofill identity** and **Autofill card**, each with up to 10 items, then **Add identity** or **Add card**.
+- **What is filled:** the card's number, name, expiry and security code, in the format each field asks for (two or four digits, a month or year list, a number split over several fields), and the identity's name, email, phone and address. A card's PIN and an identity's BSN are never filled in.
+- **Insecure sites:** before it fills a card into a page that is not secure (a plain `http` page), Keepiq asks. An identity is filled in without asking.
+- **Payment frames from another site:** many shops show the card fields in a frame from their payment provider. Before it fills a frame from another site, Keepiq asks, for example, **Also fill on pay.example.net?**, and **Only shop.example.com** fills the rest of the page and leaves that frame empty. If the page adds another frame later, Keepiq asks again.
+- **Only what you can see:** Keepiq leaves out fields that are hidden, covered, or out of reach of scrolling.
+
 ### When the list does not show
 
-- **No list in frames from another site:** a login form embedded from another website gets no list, in Chrome or Firefox. Fill it from the extension, the right-click menu or the shortcut.
+- **No list in frames from another site:** a login form embedded from another website gets no list, in any browser. Fill it from the extension, the right-click menu or the shortcut.
 - **No list in small frames, or where the page blocks the extension's frame:** the same alternatives work there.
 - **Keepiq can't fill here because this page changes how it is shown. Use the Keepiq button in the toolbar.** The list refuses a choice while the page hides, covers or alters it, so a site can't trick you into choosing a login you can't see. Fill from the toolbar button instead.
-- **Page filters refuse every pick:** a zoom extension does so in every browser; in Firefox, so does a filter on the whole page, such as "Invert the page" or Dark Reader's filter mode.
-- **In Firefox the check is best effort:** Chrome tells Keepiq whether the list is really visible, Firefox doesn't, so Firefox may miss a page that covers the list with a see-through layer.
+- **Page filters refuse every pick:** a zoom extension does so in every browser; in Firefox and Safari, so does a filter on the whole page, such as "Invert the page" or Dark Reader's filter mode.
+- **In Firefox and Safari the check is best effort:** Chrome tells Keepiq whether the list is really visible, Firefox and Safari don't, so they may miss a page that covers the list with a see-through layer.
+- **In Safari, on a site Keepiq may not run on:** allow it, see [Website access in Safari](#website-access-in-safari), or fill from the toolbar button or the right-click menu.
 
 ## Saving logins
 
@@ -203,7 +248,7 @@ A passkey signs you in to a website without a password. Keepiq keeps your passke
 - **Confirm it's you:** when a site asks for extra proof, Keepiq asks for your master password, or your PIN if you set one. Unlocking in the same window counts as that proof.
 - **Your own device instead:** **Use your device or hardware key** hands the request to the browser, for a passkey on your computer, phone or security key. **Cancel** stops the request.
 
-The window closes when you sign in, save, cancel or leave the page. Keepiq makes the signed answer in your browser, and the site gets only that answer, never the passkey itself.
+The window closes when you sign in, save, cancel or leave the page. When saving the passkey left recipients at a partner organisation without the change, or paused sharing with them, the window says so first and closes when you choose **Close**. Signing in with an imported passkey does the same for the counter it saves, but doesn't stop to say that recipients get the change with the owner's next save. Keepiq makes the signed answer in your browser, and the site gets only that answer, never the passkey itself.
 
 Keepiq leaves the request to the browser when **Ask to save and use passkeys** is off in [Settings](#settings), on sites in **Excluded domains**, and when you are logged out. It does the same on a plain `http` site other than `localhost`, in a frame from another site, and when the site asks for a security key or a key type Keepiq doesn't make.
 
@@ -252,20 +297,22 @@ The extension checks your server for changes every 15 minutes while the vault is
 The **Settings** tab has a section per topic. Your choices are kept per account, except Appearance, which applies to every account and stays when you log out.
 
 - **Account security:**
-  - **Vault timeout:** Immediately, 1 minute to 4 hours, On system lock, On browser restart, Never or Custom; 15 minutes by default. **Never** keeps the key that opens your vault on disk, and asks first.
+  - **Vault timeout:** Immediately, 1 minute to 4 hours, On system lock, On browser restart, Never or Custom; 15 minutes by default. **Never** keeps the key that opens your vault on disk, and asks first. On system lock is not offered in Safari.
   - **Your organisation's maximum:** the vault never stays unlocked longer without use than your organisation allows, 4 hours unless your administrator chose less. Longer options, On browser restart and Never are not offered, and On system lock and Immediately also lock after the maximum. A longer choice you made before shows the maximum with **Set by your organisation**, and comes back when the maximum rises.
   - **Timeout action:** **Lock**, or **Log out**, after which you need the app password again.
   - **Unlock with PIN:** enter your master password and a PIN of at least 6 characters, twice. Don't reuse the PIN of your phone or bank card.
   - **After a browser restart you enter your master password once; then your PIN works again.** Locking keeps the PIN; five wrong PINs in a row, logging out and a changed vault key forget it, and you unlock with your master password.
-  - **Unlock with biometrics** is not available yet.
+  - **Unlock with fingerprint or face:** see [Fingerprint or face unlock](#fingerprint-or-face-unlock). Once it is on, the setting says to revoke the passkey in the Keepiq web app to turn it off.
   - **Lock now**, **Log out**, and **Change master password**, which opens the Keepiq web app.
 - **Autofill:**
   - **Autofill on page load,** off by default, and **Default autofill setting for login items**, see [Filling in logins](#filling-in-logins).
   - **Default URI match detection:** **Base domain** by default, or **Host**, **Starts with**, **Exact**, **Regular expression** or **Never**. Under **Regular expression**, a login whose URL is an ordinary address, such as `https://bank.com`, still matches by base domain, and one that is no web address, such as an `ftp://` or app address, matches no page; only a URL written as a pattern, one that starts with `^` or has characters such as `*` or `(` in its host, is read as one.
-  - **Show autofill suggestions on form fields** turns the list under login fields on or off; **Enable context menu options** the right-click menu.
+  - **Show autofill suggestions on form fields** turns the list under login fields on or off; **Display cards as suggestions** and **Display identities as suggestions** do the same for the card and identity lists, and only work while it is on; **Enable context menu options** the right-click menu.
+  - **Always show cards as Autofill suggestions on Vault view** and **Always show identities as Autofill suggestions on Vault view** list them under **Autofill suggestions** in the extension.
   - **Make Keepiq your default password manager,** Chrome only, turns off Chrome's own password saving and address autofill, so its dropdown no longer covers Keepiq's list. Chrome asks for permission to change its settings; turning it off gives them back.
-  - **Autofill keyboard shortcut** shows the keys, with **Change**.
-  - **Clear clipboard**, from 10 seconds to 5 minutes or Never, 30 seconds by default.
+  - **Autofill keyboard shortcut** shows the keys, with **Change**. In Safari, open **Safari** > **Settings**, choose **Extensions**, then select Keepiq to change them.
+  - **Website access,** Safari only, see [Website access in Safari](#website-access-in-safari).
+  - **Clear clipboard**, from 10 seconds to 5 minutes or Never, 30 seconds by default. In Safari it clears only what Keepiq copied, so text you copied since stays.
 - **Notifications:** **Ask to add login**, **Ask to update existing login**, **Ask to save and use passkeys** (see [Passkeys](#passkeys)), and **Excluded domains**, the sites where the save bar never asks and passkeys go to the browser. **Keepiq on the web** links to Keepiq on Nextcloud, where its own notifications, import and export and your master password are managed.
 - **Vault:**
   - **Sync now**, with the time of the last sync.
@@ -278,9 +325,24 @@ The **Settings** tab has a section per topic. Your choices are kept per account,
   - **Language** shows your browser's language, see [Language](#language).
 - **About:** the extension's version, your server and its Keepiq version, and links to help, bug reports, support, the privacy policy and the Keepiq web app.
 
+## For administrators
+
+Under **Administration settings**, **Keepiq**, **Browser extension**:
+
+- **Longest idle time before the extension locks**, from 1 minute to 4 hours. Users can pick a shorter time, not a longer one.
+- **Allow passkey unlock in the extension** turns fingerprint or face unlock on or off for every user. Off, the server refuses every extension passkey set-up and unlock, and users unlock with their master password.
+- **Official extension builds** lists the extension origins of Keepiq's own store builds. Keepiq trusts these without any setting.
+- **Other extension builds allowed to use passkeys:** the origins of builds you made or approved yourself, one per line, exactly as the browser reports them: `chrome-extension://` followed by the 32-letter extension id, or `moz-extension://` followed by the 64-letter id. Wildcards and anything else are refused. Remove a line and the passkeys set up from that build stop unlocking at their next try.
+
+A refused passkey set-up or unlock is logged with the check that failed; the user sees one general message and can still unlock with the master password.
+
+When a user, or you, revokes an extension's app password in Nextcloud under **Devices & sessions**, Keepiq deletes the fingerprint or face unlock set up under it, and writes an audit event. Another app password of the same user is not affected.
+
 ## Language
 
-The extension speaks your browser's language. It is available in English and Dutch; in any other language it uses English. To change it, change your browser's language. Item names, folder names and item types come from your vault and stay as they are.
+The extension speaks your browser's language. It is available in the official languages of the EU except Maltese; in any other language it uses English. Irish isn't available in Chrome, as Chrome doesn't offer it as a browser language. To change it, change your browser's language. Safari follows the preferred languages of macOS, under **System Settings**, **General**, **Language & Region**. Item names, folder names and item types come from your vault and stay as they are.
+
+Translations other than English and Dutch are machine translations. If you find a mistake, report it as an [issue](https://github.com/ConductionNL/keepiq/issues).
 
 ## Privacy
 
@@ -288,4 +350,4 @@ The extension talks to your own Nextcloud and sends nothing to Conduction. It ha
 
 ## Coming next
 
-- **Chrome Web Store and Firefox Add-ons.** Install and update the extension from a store.
+- **Chrome Web Store, Firefox Add-ons and the Mac App Store.** Install and update the extension from a store.

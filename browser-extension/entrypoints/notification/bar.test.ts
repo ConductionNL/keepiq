@@ -160,7 +160,7 @@ describe('key hand-off', () => {
 	})
 
 	it('shows nothing when the background refuses, answers nonsense or cannot be reached', async () => {
-		for (const reply of [null, { mode: 'add' }, { ...update(), itemName: undefined }, { ...update(), username: 3 }, { ...add(), folders: [{ id: 1 }] }, { ...add(), theme: 'pink' }, 'add']) {
+		for (const reply of [null, { mode: 'add' }, { ...update(), itemName: undefined }, { ...update(), username: 3 }, { ...add(), folders: [{ id: 1 }] }, { ...add(), theme: 'pink' }, { ...add(), host: 3 }, { ...add(), tabHost: 3 }, { ...add(), shortcut: 3 }, { ...add(), folders: 'f1' }, { ...add(), mode: 'remove' }, 'add']) {
 			document.body.innerHTML = BODY
 			await open(reply)
 			expect(bar().children).toHaveLength(0)
@@ -582,6 +582,46 @@ describe('saved', () => {
 		expect(bar().textContent).toBe('Password updated')
 	})
 
+	it('says what an update left to partner shares, as the popup words it, and keeps Close', async () => {
+		writeReply = { ok: true, value: { shareSave: { ownerOnly: true, notReached: 2 } } }
+		await open(update())
+		await click(button('Update'))
+		const notes = [...bar().querySelectorAll('.bar__note')].map((note) => note.textContent)
+		expect(notes).toEqual([
+			'Saved. Recipients at partner organisations get this change when the owner next saves it.',
+			'Saved, but 2 recipients at partner organisations got this item from a copy and didn\'t get this change.',
+		])
+		expect(bar().querySelector('.bar__saved')!.textContent).toBe('Password updated')
+		expect(bar().className).toBe('bar bar--notice')
+		expect(buttonNames()).toEqual(['Close'])
+		await wait(250)
+		expect(status().textContent).toBe(['Password updated', ...notes].join(' '))
+		await click(button('Close'))
+		expect(kinds()).toEqual(['capture.state', 'capture.update', 'capture.dismiss'])
+	})
+
+	it('lets a note longer than the bar scroll from the keyboard', async () => {
+		vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+			return this.classList.contains('bar__notice') ? 120 : 0
+		})
+		vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+			return this.classList.contains('bar__notice') ? 80 : 0
+		})
+		writeReply = { ok: true, value: { shareSave: { ownerOnly: true, notReached: 2, paused: ['bob@cloud.partner.example'] } } }
+		await open(update())
+		await click(button('Update'))
+		expect(bar().querySelector<HTMLElement>('.bar__notice')!.tabIndex).toBe(0)
+	})
+
+	it('reads one partner recipient left out in the singular, and leaves out a note field of the wrong shape', async () => {
+		writeReply = { ok: true, value: { shareSave: { notReached: 1, ownerOnly: 'yes', paused: [3] } } }
+		await open(update())
+		await click(button('Update'))
+		expect([...bar().querySelectorAll('.bar__note')].map((note) => note.textContent)).toEqual([
+			'Saved, but 1 recipient at a partner organisation got this item from a copy and didn\'t get this change.',
+		])
+	})
+
 	it('announces it when focus was not in the bar', async () => {
 		await open()
 		await click(button('Save'))
@@ -651,6 +691,7 @@ describe('errors', () => {
 		['stale_source', 'The original of this shared login changed. Nothing was saved; try again.'],
 		['incomplete', 'The people this login is shared with kept changing. Nothing was saved; try again.'],
 		['bad_certificate', 'A recipient\'s encryption key could not be read. Nothing was saved.'],
+		['share_scan_pending', 'This login is waiting for a check of its shares. Nothing was saved; try again later.'],
 	])('words an update failing with %s', async (code, text) => {
 		await open(update())
 		writeReply = failure(code)
@@ -719,12 +760,34 @@ describe('errors', () => {
 			expect(bar().textContent).toBe('Login saved')
 		})
 
+		it('leaves the focus where it was when the bar had none', async () => {
+			await open(update())
+			writeReply = failure('not_found')
+			await click(button('Update'))
+			expect(buttonNames()).toEqual(['Never for this site', 'Save', 'Close'])
+			expect(document.activeElement).toBe(document.body)
+			await wait(250)
+			expect(status().textContent).toBe('This login no longer exists. Save it as a new login?')
+		})
+
 		it('on Save, names the folder instead', async () => {
 			await open()
 			writeReply = failure('not_found')
 			await click(button('Save'))
 			expect(error()!.textContent).toBe('This folder no longer exists')
 			expect(buttonNames()).toEqual(['Never for this site', 'Save', 'Close'])
+		})
+
+		it('on Save, keeps the folder chosen and the focus, as the bar is not built anew', async () => {
+			await open()
+			writeReply = failure('not_found')
+			select()!.value = 'f-work'
+			button('Save').focus()
+			key(button('Save'), 'Enter')
+			await flush()
+			expect(error()!.textContent).toBe('This folder no longer exists')
+			expect(select()!.value).toBe('f-work')
+			expect(document.activeElement).toBe(button('Save'))
 		})
 	})
 })
@@ -844,6 +907,22 @@ describe('compact', () => {
 		act()
 		await flush()
 		expect(expands()).toEqual([{ kind: 'capture.expand', key: KEY }])
+	})
+
+	it('grows a bar kept for its note from the expand control, where only one line of the note shows', async () => {
+		writeReply = { ok: true, value: { shareSave: { notReached: 2 } } }
+		await open(update())
+		await click(button('Update'))
+		expect(bar().className).toBe('bar bar--notice')
+		expect(expandControl().getAttribute('aria-label')).toBe('Show options')
+		// The press on Update grew the bar; the host shrank it again once focus and the pointer left.
+		resize(128)
+		resize(40)
+		const before = expands().length
+		expandControl().focus()
+		await flush()
+		expect(expands()).toHaveLength(before + 1)
+		expect(expands().at(-1)).toEqual({ kind: 'capture.expand', key: KEY })
 	})
 
 	it('closes on Escape rather than expanding', async () => {

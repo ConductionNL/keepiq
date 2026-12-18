@@ -26,14 +26,14 @@ namespace OCA\Keepiq\Controller;
 use DateTime;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Attribute\VaultKeyProofRequired;
 use OCA\Keepiq\Exception\ConflictException;
-use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Kernel\Contracts\ShareServiceInterface;
+use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
 use OCA\Keepiq\Service\ShareRestrictionRules;
-use OCA\Keepiq\Service\ShareService;
-use OCA\Keepiq\Service\VaultKeyProofService;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -68,17 +68,17 @@ class ShareController extends OCSController {
 	 * Constructor for ShareController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param ShareService $shareService The share service
+	 * @param ShareServiceInterface $shareService The share service
 	 * @param IUserSession $userSession The user session
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private ShareService $shareService,
+		private ShareServiceInterface $shareService,
 		private IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -211,52 +211,6 @@ class ShareController extends OCSController {
 	}//end destroy()
 
 	/**
-	 * Push an updated encrypted blob to every recipient.
-	 *
-	 * @param string $secretId The source secret ID
-	 * @param array $updates The per-recipient blobs
-	 * @param string $expectedUpdatedAt The owner-side expected ISO timestamp
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/implement-user-sharing/tasks.md#9.1
-	 */
-	#[NoAdminRequired]
-	public function sync(
-		string $secretId,
-		array $updates,
-		string $expectedUpdatedAt = '',
-	): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$written = $this->shareService->syncUpdate(
-				secretId: $secretId,
-				updates: $updates,
-				expectedUpdatedAt: $expectedUpdatedAt,
-				userId: $user->getUID()
-			);
-		} catch (ForbiddenException $exception) {
-			// A copy from another organisation (sharing-federated-recipients task 3.4).
-			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ShareScanPendingException $exception) {
-			return new JSONResponse(
-				data: ['error' => 'share_scan_pending', 'message' => $exception->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (InvalidArgumentException $exception) {
-			return new MessageResponse(error: $exception, status: Http::STATUS_CONFLICT);
-		}
-
-		return new JSONResponse(data: ['updated' => $written]);
-	}//end sync()
-
-	/**
 	 * Register a batch of DIRECT user shares from client-encrypted blobs
 	 * (bulk-actions §6.1/§7.1). Idempotent per (secret × recipient); the
 	 * per-item report never aborts on a skipped row.
@@ -272,7 +226,7 @@ class ShareController extends OCSController {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-sharing-with-a-new-party-requires-a-verified-key-proof
 	 */
 	#[NoAdminRequired]
-	#[VaultKeyProofRequired(purpose: VaultKeyProofService::PURPOSE_SHARE_REGISTER_BATCH)]
+	#[VaultKeyProofRequired(purpose: VaultKeyProofServiceInterface::PURPOSE_SHARE_REGISTER_BATCH)]
 	public function registerBatch(array $shares = []): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -304,10 +258,16 @@ class ShareController extends OCSController {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-recipient-shareability-lookup
 	 */
 	#[NoAdminRequired]
-	public function recipientCertificate(string $userId): JSONResponse {
+	public function recipientCertificate(string $userId = ''): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		// Optional in the signature so a call without it reaches this line: a required parameter the
+		// request lacks is refused by the framework with an empty HTML 400 the client cannot read.
+		if (trim($userId) === '') {
+			return new JSONResponse(data: ['message' => 'userId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		// Goes through the batch lookup so both endpoints resolve a recipient

@@ -2,14 +2,17 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { importPublicKey, rsaDecrypt, rsaEncrypt } from '../../crypto/index.js'
+import { withMergedPendingIds } from '../../offline/mergedPending.js'
 import { PASSKEY_TYPE_NAME, passkeyRpId } from '../../passkey/passkey.js'
 import { copyCiphertext, recipientFields } from '../../services/recipientCopy.js'
 import {
 	encryptSparse,
-	notifyOwnerOnly,
+	notifyPartnerNotes,
 	saveShared,
 	VALUE_FIELDS,
 } from '../../services/shareSave.js'
+import { mergeFilledBlob } from '../../utils/fieldSchema.js'
+import { secretPlacement } from '../../utils/secretPlacement.js'
 import { isAccessExpired } from '../../utils/shareRestriction.js'
 import { BLOB_FIELDS } from '../../utils/valueFields.js'
 import { useOfflineStore } from './offline.js'
@@ -290,7 +293,8 @@ async function decryptBlobFields(decrypted, cryptoKey) {
 
 /**
  * Merge the request-filled pending blobs into the decrypted extra fields,
- * and count them as merged only when every blob merged.
+ * and count them as merged only when every blob merged. Each blob comes with
+ * the schemas its request carried, which the server stored with it.
  *
  * @param {object} decrypted The decrypted secret.
  * @param {CryptoKey} cryptoKey The session private key.
@@ -305,6 +309,9 @@ async function mergePendingInto(decrypted, cryptoKey) {
 		decrypted.additionalFields,
 		pending,
 		cryptoKey,
+		Array.isArray(decrypted.pendingFieldSchemas)
+			? decrypted.pendingFieldSchemas
+			: [],
 	)
 	decrypted.additionalFields = merged.fields
 	decrypted.mergedPending = merged.complete ? pending.length : 0
@@ -365,6 +372,7 @@ async function joinWriteBack(current, running) {
 function writeBackOptions(current, run) {
 	return {
 		baseUpdatedAt: current.updatedAt,
+		mergedFrom: current.pendingAdditionalFields,
 		writeBack: true,
 		onWait: (ms) => {
 			run.inFlight.waiting = ms
@@ -427,21 +435,6 @@ async function encryptCopies(fields, recipients) {
 		})
 	}
 	return copies
-}
-
-/**
- * The plain name, url, type and folder of a new secret.
- *
- * @param {object} data The new secret.
- * @return {{name: string, url: string|null, typeId: string|null, folderId: string|null}}
- */
-function placementOf(data) {
-	return {
-		name: data.name,
-		url: data.url ?? null,
-		typeId: data.typeId ?? null,
-		folderId: data.folderId ?? null,
-	}
 }
 
 /** The owner row's ciphertext fields, each with its value when absent. */
@@ -581,10 +574,13 @@ async function awaitWriteBack(store, save) {
  */
 function plainPatch(store, data) {
 	const payload = {}
-	for (const field of ['name', 'url', 'typeId', 'folderId']) {
+	for (const field of ['name', 'url', 'additionalUrls', 'typeId', 'folderId']) {
 		if (data[field] !== undefined) {
 			payload[field] = data[field]
 		}
+	}
+	if (data.reprompt !== undefined) {
+		payload.reprompt = data.reprompt === true
 	}
 	const rpId = mirroredRpId(store, data)
 	if (rpId) {
@@ -722,7 +718,7 @@ async function queueUpdate(offline, change) {
 		secretId: change.id,
 		baseUpdatedAt: change.given ?? cached?.updatedAt ?? null,
 		sourceBaseUpdatedAt: change.sourceBase,
-		body: change.payload,
+		body: await withMergedPendingIds(change.payload, change.options.mergedFrom),
 	})
 	return { ...(cached || { id: change.id }), ...change.payload, pendingSync: true }
 }
@@ -769,7 +765,7 @@ async function saveValueChange(store, change) {
 		onWait: options.onWait ?? null,
 	})
 	options.onSourceSaved?.(result.sourceUpdatedAt ?? null)
-	await notifyOwnerOnly(result)
+	await notifyPartnerNotes(result)
 	return result.secret
 }
 
@@ -790,40 +786,62 @@ function keepOpenVersion(store, save) {
 /**
  * Merge request-filled extra-field blobs into the owner's own extra fields
  * (keepiq#750). Each pending blob is the JSON object of the members one fill
- * supplied; later fills win for a member they both name. A blob that cannot
- * be decrypted is skipped and makes the merge incomplete, so it is not
- * dropped from the server.
+ * supplied; later fills win for a member they both name. A `@schema` in a
+ * filled blob is ignored, because the filler seals the blob and can put
+ * anything in it: a filled field keeps the owner's schema, or gets the one
+ * its request carried. A blob that cannot be decrypted is skipped and makes
+ * the merge incomplete, so it is not dropped from the server.
  *
  * @param {object|string|null|undefined} own The owner's decrypted extra fields.
  * @param {Array<string>} pending The pending ciphertexts, oldest first.
  * @param {CryptoKey} cryptoKey The session private key.
+ * @param {Array<object>} schemas Each blob's request schemas by field name, in the same order.
  * @return {Promise<{fields: object|string|null, complete: boolean}>}
  * @spec openspec/specs/secret-requests/spec.md#requirement-requestable-fields
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
  */
-async function mergePendingFields(own, pending, cryptoKey) {
-	if (
-		own !== null
-		&& own !== undefined
-		&& (typeof own !== 'object' || Array.isArray(own))
-	) {
+async function mergePendingFields(own, pending, cryptoKey, schemas) {
+	if (own !== null && own !== undefined && !isMemberObject(own)) {
 		// Not a member object: there is nothing to merge into safely.
 		return { fields: own, complete: false }
 	}
-	const fields = { ...(own || {}) }
+	let fields = { ...own }
 	let complete = true
-	for (const ciphertext of pending) {
-		try {
-			const members = JSON.parse(await rsaDecrypt(ciphertext, cryptoKey))
-			if (members && typeof members === 'object' && !Array.isArray(members)) {
-				Object.assign(fields, members)
-			} else {
-				complete = false
-			}
-		} catch {
+	for (const [index, ciphertext] of pending.entries()) {
+		const members = await filledMembers(ciphertext, cryptoKey)
+		if (members === null) {
 			complete = false
+		} else {
+			fields = mergeFilledBlob(fields, members, schemas[index] ?? {})
 		}
 	}
 	return { fields, complete }
+}
+
+/**
+ * The members of one request-filled blob, or null when it cannot be
+ * decrypted or holds no member object.
+ *
+ * @param {string} ciphertext The pending ciphertext.
+ * @param {CryptoKey} cryptoKey The session private key.
+ * @return {Promise<object|null>}
+ * @spec openspec/specs/secret-requests/spec.md#requirement-requestable-fields
+ */
+async function filledMembers(ciphertext, cryptoKey) {
+	try {
+		const members = JSON.parse(await rsaDecrypt(ciphertext, cryptoKey))
+		return isMemberObject(members) ? members : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * @param {unknown} value A decrypted value.
+ * @return {boolean} Whether it is an object of members, not null or an array.
+ */
+function isMemberObject(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 export const useSecretStore = defineStore('secret', {
@@ -1115,7 +1133,7 @@ export const useSecretStore = defineStore('secret', {
 		 * @param {object|null} [runningAtSend] The write-back in flight when the open's read went out.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/secret-requests/spec.md#requirement-requestable-fields
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 		 */
 		async persistMergedPending(id, runningAtSend = null) {
 			const current = this.currentSecret
@@ -1155,7 +1173,7 @@ export const useSecretStore = defineStore('secret', {
 		 * @param {string} id The secret ID.
 		 * @param {((ms: number) => void)|null} [onWait] Told when the write-back waits on the partner lookup limit, also of a wait already begun.
 		 * @return {Promise<{sourceUpdatedAt: string|null}|null>} The source version the write-back wrote, null when it saved only the own copy; null when none was in flight or it failed.
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 		 */
 		async writeBackSettled(id, onWait = null) {
 			const inFlight = writeBacks.get(id)
@@ -1221,7 +1239,7 @@ export const useSecretStore = defineStore('secret', {
 					`/apps/keepiq/api/v1/team-folders/${teamFolderId}/secrets`,
 				),
 				{
-					...placementOf(data),
+					...secretPlacement(data),
 					...ownerCiphertext(owner),
 					copies,
 				},
@@ -1251,6 +1269,19 @@ export const useSecretStore = defineStore('secret', {
 				folderId: data.folderId ?? null,
 				key: await rsaEncrypt(String(data.key ?? ''), publicKey),
 			}
+			// Plain metadata, not a value: ask for the master password again
+			// before the item is used (crypto-item-reprompt D1). Sent only when
+			// set, so an unflagged create carries exactly what it did before.
+			if (data.reprompt === true) {
+				payload.reprompt = true
+			}
+			// Plain text like `url`, so search and the extension match (vault-website-addresses D1).
+			if (
+				Array.isArray(data.additionalUrls)
+				&& data.additionalUrls.length > 0
+			) {
+				payload.additionalUrls = data.additionalUrls
+			}
 			await encryptOptionalFields(payload, { data, publicKey })
 
 			// Offline: the same payload goes into the sealed queue and is
@@ -1277,6 +1308,7 @@ export const useSecretStore = defineStore('secret', {
 		 * @param {object} [options] Options.
 		 * @param {string} [options.baseUpdatedAt] The version the edit was made from.
 		 * @param {string|null} [options.sourceBaseUpdatedAt] On a copy, the source version the edit was made from.
+		 * @param {Array<string>} [options.mergedFrom] The pending blobs, oldest first, of the copy whose `mergedPending` the data carries: a change queued offline names the ones that count merged (keepiq#1268), none without this list.
 		 * @param {Array<string>} [options.withoutUnreachable] The partner shares (ids) the user agreed to suspend when they cannot be reached.
 		 * @param {boolean} [options.writeBack] This is the merge write-back itself, so it does not wait for one.
 		 * @param {(ms: number) => void} [options.onWait] Called when the save waits on the partner lookup limit, its own or that of a merge write-back it is held behind.
@@ -1284,7 +1316,7 @@ export const useSecretStore = defineStore('secret', {
 		 * @return {Promise<object>} The updated secret row.
 		 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 		 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-offline-changes-go-into-a-sealed-local-queue
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 		 */
 		async updateSecret(id, data, options = {}) {
 			await awaitWriteBack(this, { id, options })
@@ -1326,7 +1358,7 @@ export const useSecretStore = defineStore('secret', {
 		 * @return {string}
 		 * @throws {Error} When no version is known: fetching the current one
 		 *   now would switch the stale check off.
-		 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+		 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 		 */
 		baseOf(id, given) {
 			const known =

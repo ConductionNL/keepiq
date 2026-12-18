@@ -8,7 +8,7 @@
  * click on the acknowledgement is what releases it. Set GOLDEN_RECORD=1 to
  * rewrite the fixture, then run again without it.
  *
- * @spec openspec/changes/portability-export-choice-and-restore-fidelity/specs/export-selection-and-restore/spec.md#requirement-nothing-is-left-out-of-an-export-in-silence
+ * @spec openspec/specs/export-selection-and-restore/spec.md#requirement-nothing-is-left-out-of-an-export-in-silence
  */
 
 import { mount } from '@vue/test-utils'
@@ -30,6 +30,8 @@ const recorded = {}
 const expected = RECORD ? {} : JSON.parse(readFileSync(FIXTURE, 'utf8'))
 
 const stubs = {
+	// The recovery kit beside the backup has its own spec (RecoveryKitPanel.spec.js).
+	RecoveryKitPanel: { template: '<div data-testid="recovery-kit" />' },
 	NcDialog: {
 		props: ['name', 'open', 'size'],
 		template:

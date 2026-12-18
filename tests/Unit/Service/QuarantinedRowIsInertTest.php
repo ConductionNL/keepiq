@@ -52,12 +52,14 @@ use OCA\Keepiq\Listener\HoneyTripwireListener;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\DelegationService;
 use OCA\Keepiq\Service\DirectShareRegistrar;
+use OCA\Keepiq\Service\HoneyAccess;
 use OCA\Keepiq\Service\HoneyTripwireService;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
@@ -268,9 +270,9 @@ class QuarantinedRowIsInertTest extends TestCase {
 		$alerted = [];
 		$honey   = $this->createMock(HoneyTripwireService::class);
 		$honey->method('raiseAlert')->willReturnCallback(
-			function (string $secretId) use (&$alerted): bool {
-				$alerted[] = $secretId;
-				return $secretId === $this->sourceA->getId();
+			function (HoneyAccess $access) use (&$alerted): bool {
+				$alerted[] = $access->secretId;
+				return $access->secretId === $this->sourceA->getId();
 			}
 		);
 		$listener = new HoneyTripwireListener(
@@ -375,6 +377,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 		$row     = $this->plant(quarantined: $quarantined);
 		$secrets = new SecretMapper(db: $this->db);
 		$service = new ShareRevocationService(
+			copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: $secrets,
 			db: $this->db,
@@ -417,6 +420,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 		$this->plant(quarantined: $quarantined);
 		$secrets = new SecretMapper(db: $this->db);
 		(new ShareRevocationService(
+			copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 			mapper: new ShareTargetMapper(db: $this->db),
 			secretMapper: $secrets,
 			db: $this->db,

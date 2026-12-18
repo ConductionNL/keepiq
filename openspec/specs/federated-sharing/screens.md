@@ -1,8 +1,8 @@
 # Screens
 
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
-- KqBinnengekomen https://identity.conduction.nl/screens/board?id=keepiq/KqBinnengekomen
-- KqLinkDelen https://identity.conduction.nl/screens/board?id=keepiq/KqLinkDelen
-- KqInstellingen https://identity.conduction.nl/screens/board?id=keepiq/KqInstellingen
-- KqGeheimVarianten https://identity.conduction.nl/screens/board?id=keepiq/KqGeheimVarianten
-- KqMeldingen https://identity.conduction.nl/screens/board?id=keepiq/KqMeldingen
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral
+- KqReceived https://identity.conduction.nl/screens/board?id=keepiq/KqReceived
+- KqShareLink https://identity.conduction.nl/screens/board?id=keepiq/KqShareLink
+- KqSettings https://identity.conduction.nl/screens/board?id=keepiq/KqSettings
+- KqSecretVariants https://identity.conduction.nl/screens/board?id=keepiq/KqSecretVariants
+- KqNotices https://identity.conduction.nl/screens/board?id=keepiq/KqNotices

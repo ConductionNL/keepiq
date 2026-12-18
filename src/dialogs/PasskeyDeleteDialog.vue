@@ -8,10 +8,10 @@
 
   Lives in its own file per ADR-004.
 
-  @spec openspec/changes/vault-login-totp-codes/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
+  @spec openspec/specs/login-one-time-codes/spec.md#requirement-a-login-can-carry-its-own-totp-seed
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Delete passkey')"
 		:open="passkey !== null"
 		size="small"
@@ -37,18 +37,19 @@
 				{{ t('keepiq', 'Delete') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'PasskeyDeleteDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

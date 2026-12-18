@@ -336,4 +336,20 @@ class SeedDevelopmentLinkSharesTest extends TestCase {
 
 		$this->assertCount(3, array_unique($tokens));
 	}//end testSeedsThreeLinkSharesOnHappyPath()
+	/**
+	 * The repair step names itself as a debug-only seed.
+	 *
+	 * @return void
+	 */
+	public function testNameSaysItIsADebugOnlySeed(): void {
+		$step = new SeedDevelopmentLinkShares(
+			linkShareMapper: $this->createMock(LinkShareMapper::class),
+			secretMapper: $this->createMock(SecretMapper::class),
+			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			seedGate: new SeedVersionGate(config: $this->createMock(IConfig::class), appConfig: $this->unseededAppConfig()),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->assertSame('Seed Keepiq development link shares (debug only)', $step->getName());
+	}//end testNameSaysItIsADebugOnlySeed()
 }//end class

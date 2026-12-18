@@ -67,6 +67,13 @@ class ShareRevocationService {
 	private const REVOKE_REFUSAL = 'This share waits for the share quarantine scan and cannot be revoked yet';
 
 	/**
+	 * The refusal of a trash one of whose rows the pending quarantine scan cannot judge.
+	 *
+	 * @var string
+	 */
+	private const TRASH_REFUSAL = 'A share of this secret waits for the share quarantine scan, so the secret cannot be deleted yet';
+
+	/**
 	 * The share audit trail.
 	 *
 	 * @var ShareAuditTrail
@@ -82,7 +89,7 @@ class ShareRevocationService {
 	 * @param LoggerInterface $logger The logger interface
 	 * @param ShareAuthorizationService $auth The share authorization service
 	 * @param ShareQuarantineScanner $quarantineScan Holds back the rows the pending scan catches or cannot judge
-	 * @param AttachmentService|null $attachmentService The attachment service (revoke cascade)
+	 * @param RecipientCopyCleanup $copyCleanup What goes with a deleted copy: its partner shares and attachment grants
 	 * @param ShareAuditTrail|null $auditTrail The share audit trail
 	 * @param QuarantinedShareTargetMapper|null $quarantined Tells an owner their revoke hit a quarantined row
 	 *
@@ -97,7 +104,7 @@ class ShareRevocationService {
 		private LoggerInterface $logger,
 		private ShareAuthorizationService $auth,
 		private ShareQuarantineScanner $quarantineScan,
-		private ?AttachmentService $attachmentService = null,
+		private RecipientCopyCleanup $copyCleanup,
 		?ShareAuditTrail $auditTrail = null,
 		private ?QuarantinedShareTargetMapper $quarantined = null,
 	) {
@@ -231,15 +238,31 @@ class ShareRevocationService {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
 	public function revokeAllForSecret(string $sourceSecretId): void {
-		$refusal = 'A share of this secret waits for the share quarantine scan, so the secret cannot be deleted yet';
-		// Before the transaction, so a quarantine this makes is not rolled
-		// back with a refused delete.
-		foreach ($this->mapper->findBySourceSecret($sourceSecretId) as $share) {
-			$this->quarantineScan->refuseUnjudged(row: $share, refusal: $refusal);
-		}
-
-		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: $refusal);
+		// The caller judges first, before its own transaction (judgeAllForSecret()); this judges again
+		// any row that appeared since.
+		$this->judgeAllForSecret(sourceSecretId: $sourceSecretId);
+		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: self::TRASH_REFUSAL);
 	}//end revokeAllForSecret()
+
+	/**
+	 * Have the pending quarantine scan judge every share row of a secret
+	 * about to be trashed. A caller that revokes them in a transaction of its
+	 * own calls this first, so a quarantine made here commits even when the
+	 * trash is refused.
+	 *
+	 * @param string $sourceSecretId The source secret ID
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of its rows
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function judgeAllForSecret(string $sourceSecretId): void {
+		foreach ($this->mapper->findBySourceSecret($sourceSecretId) as $share) {
+			$this->quarantineScan->refuseUnjudged(row: $share, refusal: self::TRASH_REFUSAL);
+		}
+	}//end judgeAllForSecret()
 
 	/**
 	 * Delete every share row of a secret and the copies they hold, in one
@@ -297,13 +320,28 @@ class ShareRevocationService {
 				return;
 			}
 
+			$this->endCopyPartnerShares(copyId: $copyId);
 			$this->secretMapper->delete($copy);
 		} catch (DoesNotExistException) {
 			// Already gone; its leftover grants go with it below.
 		}
 
-		$this->attachmentService?->deleteGrantsForSecretCopy($copyId);
+		$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
 	}//end deleteRecipientCopy()
+
+	/**
+	 * End the partner shares a recipient made of their copy, before the copy is deleted for good, so no partner keeps a copy of it.
+	 * Each SHARE_UNSHARED is left to the retry job: a copy can go inside a transaction.
+	 *
+	 * @param string $copyId The copy about to be deleted
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-received-copy-deleted-for-good-ends-its-partner-shares
+	 */
+	public function endCopyPartnerShares(string $copyId): void {
+		$this->copyCleanup->endPartnerShares(copyId: $copyId);
+	}//end endCopyPartnerShares()
 
 	/**
 	 * Whether a revoke or cascade keeps a row's copy: its target does not

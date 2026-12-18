@@ -39,10 +39,11 @@ use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\Secret;
-use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
+use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Federation\ICloudIdManager;
@@ -61,13 +62,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
-class FederatedShareService {
-	/**
-	 * The OCM resource type Keepiq registers and sends.
-	 *
-	 * @var string
-	 */
-	public const RESOURCE_TYPE = 'keepiq-secret';
+class FederatedShareService implements FederatedShareServiceInterface {
 
 	/**
 	 * Length of a share's shared secret.
@@ -84,10 +79,17 @@ class FederatedShareService {
 	private readonly FederatedValueFields $valueFields;
 
 	/**
+	 * Ends partner shares: one its owner revokes, or all of a secret deleted for good.
+	 *
+	 * @var PartnerShareRevoker
+	 */
+	private readonly PartnerShareRevoker $revoker;
+
+	/**
 	 * Constructor for FederatedShareService.
 	 *
 	 * @param FederatedShareMapper $shareMapper Outbound share rows
-	 * @param SecretMapper $secretMapper The owner's secrets
+	 * @param FederatedShareSources $sources The owner's secrets, and whether one to share is a received copy
 	 * @param FederationPartnerService $partners The partner allowlist
 	 * @param FederationRootService $root Whether this Nextcloud can federate
 	 * @param ICloudIdManager $cloudIdManager Cloud id parsing
@@ -105,7 +107,7 @@ class FederatedShareService {
 	 */
 	public function __construct(
 		private FederatedShareMapper $shareMapper,
-		private SecretMapper $secretMapper,
+		private FederatedShareSources $sources,
 		private FederationPartnerService $partners,
 		private FederationRootService $root,
 		private ICloudIdManager $cloudIdManager,
@@ -116,13 +118,14 @@ class FederatedShareService {
 		private ?LoggerInterface $logger = null,
 	) {
 		$this->valueFields = new FederatedValueFields();
+		$this->revoker = new PartnerShareRevoker(shareMapper: $shareMapper, delivery: $delivery, audit: $audit, partners: $partners);
 	}//end __construct()
 
 	/**
 	 * Store the browser-made ciphertext for a federated recipient and announce
 	 * the share over OCM.
 	 *
-	 * @param string $secretId The owner's secret
+	 * @param string $secretId The owner's secret, or the owner's own received copy of it, whose source is then shared
 	 * @param string $userId The owner
 	 * @param string $recipientCloudId The recipient, `bob@cloud.partner.example`
 	 * @param string $certFingerprint SHA-256 of the certificate the browser verified and encrypted for
@@ -131,12 +134,16 @@ class FederatedShareService {
 	 * @return FederatedShare
 	 *
 	 * @throws NotFoundException When the secret is not the user's own
-	 * @throws InvalidArgumentException `invalid`, `not_a_partner`, `unknown_recipient`, `already_shared`, or
-	 *   `copy_fields_mismatch` when its totp or passkeys does not mirror the source's
+	 * @throws InvalidArgumentException `invalid`, `not_a_partner`, `outbound_disabled`, `unknown_recipient`, `already_shared`,
+	 *   `not_shareable` when the secret is a received copy of a secret the user does not own,
+	 *   or `copy_fields_mismatch` when its totp or passkeys does not mirror the source's
+	 * @throws ShareScanPendingException When the pending quarantine scan cannot judge the row that may name it a copy
 	 * @throws PartnerUpgradeRequiredException When it carries a value field the partner has not advertised
 	 * @throws RuntimeException `federation_unavailable`, or `delivery_failed` when the partner refused it
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-a-received-copy-is-not-shared-with-a-partner
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-new-owner-shares-their-own-copy-with-a-partner
 	 */
 	public function create(
 		string $secretId,
@@ -149,9 +156,13 @@ class FederatedShareService {
 			throw new RuntimeException('federation_unavailable');
 		}
 
-		$source = $this->ownedSecret(secretId: $secretId, userId: $userId);
+		$secret = $this->ownedSecret(secretId: $secretId, userId: $userId);
+		// The new owner of a secret shares it through their own copy: the partner share goes on the source.
+		$source = ($this->sources->ownedSourceOf(copy: $secret, userId: $userId) ?? $secret);
 		// A read-only or restricted copy never leaves (task 3.4).
 		$source->assertOnwardShareable();
+		// Nor does a full one: partner shares hang off the original, which only its owner's save writes.
+		$this->sources->assertNotReceivedCopy(source: $source);
 
 		$certFingerprint = $this->assertCiphertext(certFingerprint: $certFingerprint, ciphertext: $ciphertext);
 
@@ -161,20 +172,18 @@ class FederatedShareService {
 			throw new InvalidArgumentException('unknown_recipient');
 		}
 
-		$partner = $this->partners->outboundPartnerForRemote(remote: $recipient->getRemote());
-		if ($partner === null) {
-			throw new InvalidArgumentException('not_a_partner');
-		}
+		$partner = $this->partners->requireOutboundPartner(remote: $recipient->getRemote());
 
 		$this->valueFields->assertPartnerStores(partner: $partner, ciphertext: $ciphertext);
 		$this->valueFields->assertMirrorsSource(partner: $partner, source: $source, ciphertext: $ciphertext);
-		$this->assertNotSharedWith(secretId: $secretId, recipientCloudId: $recipient->getId());
+		// A share made from the owner's copy before D3 counts too: they revoke it first.
+		$this->assertNotSharedWith(secretIds: array_unique([$source->getId(), $secretId]), recipientCloudId: $recipient->getId());
 
 		$sharedSecret = $this->random->generate(self::SHARED_SECRET_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
 		$now = new DateTime();
 		$row = new FederatedShare();
 		$row->setId(Uuid::uuid4()->toString());
-		$row->setSourceSecretId($secretId);
+		$row->setSourceSecretId($source->getId());
 		$row->setOwnerId($userId);
 		$row->setRecipientCloudId($recipient->getId());
 		$row->setPartnerId($partner->getId());
@@ -202,53 +211,6 @@ class FederatedShareService {
 	}//end create()
 
 	/**
-	 * Replace a share's ciphertext after the owner changed the secret, and
-	 * tell the recipient's instance to pull again (task 4.1). The owner's
-	 * browser made the new ciphertext for a freshly verified certificate.
-	 *
-	 * @param string $shareId The federated share
-	 * @param string $userId The owner
-	 * @param string $certFingerprint SHA-256 of the certificate the browser verified now
-	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext For the recipient,
-	 *   see writeCiphertext() for an absent `totp` or `passkeys`
-	 *
-	 * @return FederatedShare
-	 *
-	 * @throws NotFoundException When it is not the user's live share
-	 * @throws InvalidArgumentException `invalid`, or `copy_fields_mismatch` when its totp or passkeys does not mirror
-	 *   the source's
-	 * @throws PartnerUpgradeRequiredException When it carries a value field the partner has not advertised
-	 *
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-password-change-reaches-bob
-	 */
-	public function update(string $shareId, string $userId, string $certFingerprint, array $ciphertext): FederatedShare {
-		$row = $this->ownedShare(shareId: $shareId, userId: $userId);
-		if ($row->getStatus() !== FederatedShare::STATUS_ACTIVE) {
-			throw new NotFoundException(message: 'Share not found');
-		}
-
-		$certFingerprint = $this->assertCiphertext(certFingerprint: $certFingerprint, ciphertext: $ciphertext);
-		// The same checks, in the same order, as a new share of this secret.
-		$this->valueFields->assertUpdateMirrorsSource(
-			partner: $this->partners->find(id: (string)$row->getPartnerId()),
-			source: $this->ownedSecret(secretId: $row->getSourceSecretId(), userId: $userId),
-			row: $row,
-			ciphertext: $ciphertext,
-			certFingerprint: $certFingerprint
-		);
-
-		$row = $this->writeCiphertext(
-			row: $row,
-			certFingerprint: $certFingerprint,
-			ciphertext: $ciphertext,
-			savedAt: new DateTime()
-		);
-		$this->delivery->deliver(row: $row, type: FederatedNotificationDelivery::SHARE_UPDATED);
-
-		return $row;
-	}//end update()
-
-	/**
 	 * Store a share's new ciphertext and queue the SHARE_UPDATED notification
 	 * on the row itself. A share-save calls this inside its transaction and
 	 * sends after the commit; should that send never happen, the retry job
@@ -273,7 +235,7 @@ class FederatedShareService {
 	 * @throws NotFoundException When the share stopped being active meanwhile or its partner is gone
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-password-change-reaches-bob
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
 	 */
 	public function writeCiphertext(
 		FederatedShare $row,
@@ -314,6 +276,42 @@ class FederatedShareService {
 
 		return $row;
 	}//end writeCiphertext()
+
+	/**
+	 * Make a suspended share live with a value encrypted now (sharing-atomic-share-save 3.4). Call it inside the
+	 * transaction that holds the source's row lock. A revoke or a decline that landed meanwhile wins: the share is
+	 * then not found. The recipient is told by the caller after the commit; the row carries `SHARE_UPDATED`.
+	 *
+	 * @param FederatedShare $row The owner's suspended share
+	 * @param string $certFingerprint SHA-256 of the certificate the browser verified now
+	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
+	 * @param DateTime $savedAt The source's current version
+	 *
+	 * @return FederatedShare
+	 *
+	 * @throws NotFoundException When it stopped being suspended meanwhile or its partner is gone
+	 * @throws InvalidArgumentException `invalid`
+	 * @throws PartnerUpgradeRequiredException When it carries a value field the partner has not advertised
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-resumes-a-suspended-partner-share
+	 */
+	public function resumeSuspended(FederatedShare $row, string $certFingerprint, array $ciphertext, DateTime $savedAt): FederatedShare {
+		$row->setStatus(FederatedShare::STATUS_ACTIVE);
+		$row->stamp(now: new DateTime());
+		if ($this->shareMapper->updateIfStatus(
+			share: $row,
+			status: FederatedShare::STATUS_SUSPENDED,
+			ending: FederatedNotificationDelivery::SHARE_UNSHARED
+		) === 0
+		) {
+			throw new NotFoundException(message: 'Share not found');
+		}
+
+		$row = $this->writeCiphertext(row: $row, certFingerprint: $certFingerprint, ciphertext: $ciphertext, savedAt: $savedAt);
+		$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RESUMED, row: $row, actorId: $row->getOwnerId());
+
+		return $row;
+	}//end resumeSuspended()
 
 	/**
 	 * Refuse a fingerprint that is no SHA-256 hex or a ciphertext without a key.
@@ -366,7 +364,10 @@ class FederatedShareService {
 	/**
 	 * Revoke a share: nothing is served any more, and the recipient's
 	 * instance is told to delete its copy (task 4.2). The row goes once that
-	 * notification arrives; until then the retry job keeps trying.
+	 * notification arrives.
+	 * A failed notification is tried up to 6 times in all while the secret exists, after which the owner sees the share failed.
+	 * Once the secret is deleted for good it is tried for 30 days, but a refusal (a 4xx other than 429) from the 6th try on drops the share.
+	 * A partner removed meanwhile is not told: the retry job drops the share unsent.
 	 *
 	 * @param string $shareId The federated share
 	 * @param string $userId The owner
@@ -378,13 +379,7 @@ class FederatedShareService {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-revocation-removes-bobs-copy
 	 */
 	public function revoke(string $shareId, string $userId): void {
-		$row = $this->ownedShare(shareId: $shareId, userId: $userId);
-		$row->setStatus(FederatedShare::STATUS_REVOKED);
-		$row->stamp(now: new DateTime());
-		$this->shareMapper->update(entity: $row);
-
-		$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_REVOKED, row: $row, actorId: $userId);
-		$this->delivery->deliver(row: $row, type: FederatedNotificationDelivery::SHARE_UNSHARED);
+		$this->revoker->revoke(row: $this->ownedShare(shareId: $shareId, userId: $userId), actorId: $userId);
 	}//end revoke()
 
 	/**
@@ -401,7 +396,7 @@ class FederatedShareService {
 	 * @throws NotFoundException When it is not the user's live share
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-owner-updates-reach-the-remote-copy-and-revocation-removes-it
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
 	 */
 	public function suspend(string $shareId, string $userId, string $reason): FederatedShare {
 		$row = $this->ownedShare(shareId: $shareId, userId: $userId);
@@ -497,17 +492,21 @@ class FederatedShareService {
 	/**
 	 * Refuse a second live share to the same recipient. After a suspended,
 	 * failed or revoked one the owner shares again, as the share list tells
-	 * them to.
+	 * them to. The owner sharing through their own copy is checked on the
+	 * source and on that copy, whose list shows both.
 	 *
-	 * @param string $secretId The owner's secret
+	 * @param array<array-key,string> $secretIds The owner's secret, and the owner's copy it was shared through
 	 * @param string $recipientCloudId The recipient
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException `already_shared`
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-new-owner-shares-their-own-copy-with-a-partner
 	 */
-	private function assertNotSharedWith(string $secretId, string $recipientCloudId): void {
-		foreach ($this->shareMapper->findBySourceSecret(sourceSecretId: $secretId) as $existing) {
+	private function assertNotSharedWith(array $secretIds, string $recipientCloudId): void {
+		$shares = array_map(fn (string $id): array => $this->shareMapper->findBySourceSecret(sourceSecretId: $id), $secretIds);
+		foreach (array_merge(...array_values($shares)) as $existing) {
 			if ($existing->getRecipientCloudId() === $recipientCloudId
 				&& $existing->getStatus() === FederatedShare::STATUS_ACTIVE
 			) {
@@ -517,7 +516,9 @@ class FederatedShareService {
 	}//end assertNotSharedWith()
 
 	/**
-	 * The federated shares of one of the user's own secrets.
+	 * The federated shares of one of the user's own secrets. For the user's own received copy of a secret they own,
+	 * the source's shares, which create() makes from that copy, come first, followed by those made from the copy
+	 * before such shares were refused, which the user revokes from here.
 	 *
 	 * @param string $secretId The owner's secret
 	 * @param string $userId The owner
@@ -527,11 +528,16 @@ class FederatedShareService {
 	 * @throws NotFoundException When the secret is not the user's own
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-owner-updates-reach-the-remote-copy-and-revocation-removes-it
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-new-owner-shares-their-own-copy-with-a-partner
 	 */
 	public function listForSecret(string $secretId, string $userId): array {
-		$this->ownedSecret(secretId: $secretId, userId: $userId);
+		$secret = $this->ownedSecret(secretId: $secretId, userId: $userId);
+		$source = ($this->sources->ownedSourceOf(copy: $secret, userId: $userId) ?? $secret);
+		$ids = array_unique([$source->getId(), $secretId]);
 
-		return $this->shareMapper->findBySourceSecret(sourceSecretId: $secretId);
+		return array_merge(
+			...array_map(fn (string $id): array => $this->shareMapper->findBySourceSecret(sourceSecretId: $id), $ids)
+		);
 	}//end listForSecret()
 
 	/**
@@ -545,7 +551,7 @@ class FederatedShareService {
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#scenario-bobs-share-follows-the-secret-to-a-new-owner
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bobs-share-follows-the-secret-to-a-new-owner
 	 */
 	public function answerPull(?string $signer, string $shareId, array $payload): ?array {
 		$sharedSecret = $payload['sharedSecret'] ?? null;
@@ -555,7 +561,7 @@ class FederatedShareService {
 
 		try {
 			$row = $this->shareMapper->findById(id: $shareId);
-			$source = $this->secretMapper->findById($row->getSourceSecretId());
+			$source = $this->sources->find(secretId: $row->getSourceSecretId());
 		} catch (DoesNotExistException) {
 			return null;
 		}
@@ -617,7 +623,7 @@ class FederatedShareService {
 	 */
 	private function ownedSecret(string $secretId, string $userId): Secret {
 		try {
-			$secret = $this->secretMapper->findById($secretId);
+			$secret = $this->sources->find(secretId: $secretId);
 		} catch (DoesNotExistException) {
 			throw new NotFoundException(message: 'Secret not found');
 		}

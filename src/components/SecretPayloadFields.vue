@@ -3,12 +3,14 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
   The value part of the create and edit secret dialogs: the card or identity
-  fields for those types (card-identity-items 3.1), otherwise the secret
-  value with its key generator. The dialog owns the values; this component
+  fields for those types (card-identity-items 3.1), a text area for a value
+  that spans several lines, otherwise the secret value with its key
+  generator. The dialog owns the values; this component
   only edits them through update events.
 
   @spec openspec/specs/card-identity-items/spec.md#requirement-composite-payload-stored-as-ciphertext-in-the-key-field
   @spec openspec/specs/key-generator/spec.md#requirement-frontend-integration
+  @spec openspec/specs/vault-ssh-key-item/spec.md#requirement-ssh-key-item-form
 -->
 <template>
 	<template v-if="isCard || isIdentity">
@@ -17,32 +19,46 @@
 				v-if="field.secret"
 				:modelValue="payload[field.key]"
 				:label="field.label"
+				:helperText="hints[field.key]"
 				:data-testid="field.testid"
 				@update:modelValue="setField(field.key, $event)" />
 			<NcTextField
 				v-else
 				:modelValue="payload[field.key]"
 				:label="field.label"
+				:helperText="hints[field.key]"
 				:data-testid="field.testid"
 				@update:modelValue="setField(field.key, $event)" />
-			<NcNoteCard
-				v-if="field.key === 'number' && luhnHint"
-				type="warning"
-				data-testid="card-luhn-hint">
-				{{
-					t(
-						'keepiq',
-						'This number does not pass the card checksum — double-check it (saving is not blocked).',
-					)
-				}}
-			</NcNoteCard>
 		</template>
 	</template>
+	<SshKeyFields
+		v-else-if="isSshKey"
+		:privateKey="value"
+		:publicKey="sshKey.publicKey"
+		:fingerprint="sshKey.fingerprint"
+		:privateKeyError="sshErrors.privateKey"
+		:publicKeyError="sshErrors.publicKey"
+		:required="valueRequired"
+		:disabled="disabled"
+		@update:privateKey="$emit('update:value', $event)"
+		@update:keys="$emit('update:sshKey', $event)" />
+	<!-- A certificate or note is several lines: a password input would
+	     drop the line breaks of a PEM block. A secret one starts masked. -->
+	<MaskedTextArea
+		v-else-if="valueMultiline"
+		:modelValue="value"
+		:label="valueLabel"
+		:public="valuePublic"
+		:required="valueRequired"
+		rows="6"
+		data-testid="secret-value-multiline"
+		@update:modelValue="$emit('update:value', $event)" />
 	<div v-else class="secret-form__value-row">
 		<NcPasswordField
 			:modelValue="value"
 			class="secret-form__value-field"
 			:label="valueLabel"
+			:required="valueRequired"
 			@update:modelValue="$emit('update:value', $event)" />
 		<NcButton
 			variant="tertiary-no-background"
@@ -64,10 +80,12 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcNoteCard, NcPasswordField, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcPasswordField, NcTextField } from '@nextcloud/vue'
 import Dice5 from 'vue-material-design-icons/Dice5.vue'
 import KeyGeneratorModal from '../dialogs/KeyGeneratorModal.vue'
-import { luhnValid } from '../cardIdentity/cardIdentity.js'
+import MaskedTextArea from './MaskedTextArea.vue'
+import SshKeyFields from './SshKeyFields.vue'
+import { cardNumberHint, securityCodeHint } from '../cardIdentity/cardIdentity.js'
 
 export default {
 	name: 'SecretPayloadFields',
@@ -75,10 +93,11 @@ export default {
 	components: {
 		Dice5,
 		KeyGeneratorModal,
+		MaskedTextArea,
 		NcButton,
-		NcNoteCard,
 		NcPasswordField,
 		NcTextField,
+		SshKeyFields,
 	},
 
 	props: {
@@ -90,6 +109,30 @@ export default {
 
 		/** Whether the secret is an identity. */
 		isIdentity: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Whether the secret is an SSH key. */
+		isSshKey: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** The SSH key's public key and fingerprint. */
+		sshKey: {
+			type: Object,
+			default: () => ({ publicKey: '', fingerprint: '' }),
+		},
+
+		/** Why the SSH key fields were refused on save, by field. */
+		sshErrors: {
+			type: Object,
+			default: () => ({ privateKey: '', publicKey: '' }),
+		},
+
+		/** Whether editing is blocked (a save in flight). */
+		disabled: {
 			type: Boolean,
 			default: false,
 		},
@@ -118,14 +161,26 @@ export default {
 			required: true,
 		},
 
-		/** Whether the key generator dialog is open. */
-		generatorOpen: {
+		/** Whether the value field is marked as required. */
+		valueRequired: {
 			type: Boolean,
 			default: false,
 		},
 
-		/** Whether to hint at a card number that fails the checksum. */
-		checkLuhn: {
+		/** Whether the value spans several lines, such as a certificate. */
+		valueMultiline: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Whether the value is public, as a certificate is, so never masked. */
+		valuePublic: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Whether the key generator dialog is open. */
+		generatorOpen: {
 			type: Boolean,
 			default: false,
 		},
@@ -135,6 +190,7 @@ export default {
 		'update:value',
 		'update:card',
 		'update:identity',
+		'update:sshKey',
 		'update:generatorOpen',
 		'generate',
 		'generated',
@@ -203,22 +259,60 @@ export default {
 		},
 
 		/**
-		 * Best-effort checksum hint on a card number; it never blocks saving (3.2).
+		 * The non-blocking hints under the card number and security code,
+		 * by field name; empty for every other field.
 		 *
-		 * @return {boolean}
-		 * @spec openspec/specs/card-identity-items/spec.md#requirement-payment-card-and-identity-system-types
+		 * @return {{number?: string, cvv?: string}}
+		 * @spec openspec/specs/card-identity-items/spec.md#requirement-non-blocking-card-format-hints
 		 */
-		luhnHint() {
-			return (
-				this.checkLuhn
-				&& this.card.number !== ''
-				&& !luhnValid(this.card.number)
-			)
+		hints() {
+			if (!this.isCard) {
+				return {}
+			}
+			const number = cardNumberHint(this.card.number)
+			const code = securityCodeHint(this.card.number, this.card.cvv)
+			return {
+				number: number ? this.numberHintText(number) : '',
+				cvv: code
+					? t(
+							'keepiq',
+							'{brand} cards use a {size}-digit {name}. Saving is not blocked.',
+							code,
+						)
+					: '',
+			}
 		},
 	},
 
 	methods: {
 		t,
+
+		/**
+		 * The text of a card number hint.
+		 *
+		 * @param {{code: string, brand?: string}} hint From `cardNumberHint`.
+		 * @return {string}
+		 * @spec openspec/specs/card-identity-items/spec.md#requirement-non-blocking-card-format-hints
+		 */
+		numberHintText(hint) {
+			if (hint.code === 'length') {
+				return t(
+					'keepiq',
+					'{brand} does not issue card numbers of this length. Saving is not blocked.',
+					{ brand: hint.brand },
+				)
+			}
+			if (hint.code === 'lengthUnknown') {
+				return t(
+					'keepiq',
+					'Card numbers have 12 to 19 digits. Saving is not blocked.',
+				)
+			}
+			return t(
+				'keepiq',
+				'This number does not pass the card checksum. Double-check it (saving is not blocked).',
+			)
+		},
 
 		/**
 		 * Emit the card or identity with one field changed.

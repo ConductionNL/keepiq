@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Db;
 
+use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
@@ -108,6 +109,35 @@ class LinkShareMapper extends QBMapper {
 
 		return $this->findEntities(query: $qb);
 	}//end findBySecretId()
+
+	/**
+	 * Live, never-served link shares with a recipient address, created at or
+	 * before a moment: the candidates for the one reminder (keepiq-share-sender REQ-KSS-005).
+	 *
+	 * @param DateTime $before The latest creation moment
+	 * @param DateTime $now    Shares expired by now are left out
+	 * @param int      $limit  Maximum rows per run
+	 *
+	 * @return LinkShare[]
+	 */
+	public function findUnservedCreatedBefore(DateTime $before, DateTime $now, int $limit = 200): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->lte('created_at', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->andWhere($qb->expr()->eq('usage_count', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->isNotNull('recipient_email'))
+			->andWhere(
+				$qb->expr()->orX(
+					$qb->expr()->isNull('expires_at'),
+					$qb->expr()->gt('expires_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE))
+				)
+			)
+			->orderBy('created_at', 'ASC')
+			->setMaxResults($limit);
+
+		return $this->findEntities(query: $qb);
+	}//end findUnservedCreatedBefore()
 
 	/**
 	 * Find all link shares a given user holds.
@@ -321,4 +351,44 @@ class LinkShareMapper extends QBMapper {
 
 		return $qb->executeStatement();
 	}//end incrementUsageIfBelowLimit()
+
+	/**
+	 * Atomically count one serve of the snapshot as a use and an attempt,
+	 * but only while the usage count is below the limit and the attempts
+	 * since the last confirmed decrypt are below the cap. Returns the
+	 * number of rows affected: 1 when the snapshot may be served, 0 when
+	 * the token is unknown, used up, or out of attempts.
+	 *
+	 * @param string $token       The access token
+	 * @param int    $attemptsCap The attempt cap
+	 *
+	 * @return int The number of affected rows
+	 */
+	public function countServeIfAllowed(string $token, int $attemptsCap): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('usage_count', $qb->createFunction('usage_count + 1'))
+			->set('failed_attempts', $qb->createFunction('failed_attempts + 1'))
+			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)))
+			->andWhere($qb->expr()->lt('usage_count', 'usage_limit'))
+			->andWhere($qb->expr()->lt('failed_attempts', $qb->createNamedParameter($attemptsCap, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)));
+
+		return $qb->executeStatement();
+	}//end countServeIfAllowed()
+
+	/**
+	 * Reset the attempts of a token after a confirmed decrypt.
+	 *
+	 * @param string $token The access token
+	 *
+	 * @return int The number of affected rows
+	 */
+	public function resetFailedAttempts(string $token): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('failed_attempts', $qb->createNamedParameter(0, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
+
+		return $qb->executeStatement();
+	}//end resetFailedAttempts()
 }//end class

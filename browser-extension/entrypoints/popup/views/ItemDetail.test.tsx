@@ -155,6 +155,30 @@ describe('additional fields and notes', () => {
 		expect([...section('Notes').querySelectorAll('.notes')].map((note) => note.textContent)).toEqual(['a\nb\nc', 'a\nb\nc'])
 	})
 
+	it('shows a hidden field masked and, on Show, as its value rather than its JSON (Keepiq vault-custom-fields)', async () => {
+		renderDetail(itemMeta(), { key: 'pw', additionalFields: JSON.stringify({ 'Recovery code': { value: 'r-1', kind: 'hidden' }, tenant: 'acme' }) })
+		const fields = await screen.findByRole('heading', { name: 'Additional fields' }).then((h) => h.closest('section')!)
+		expect(within(fields).queryByText('r-1')).toBeNull()
+		expect(fields.textContent).not.toContain('"kind"')
+		await userEvent.click(within(fields).getByRole('button', { name: /^Show recovery code$/i }))
+		expect(within(fields).getByText('r-1')).toBeTruthy()
+		expect(fields.textContent).not.toContain('{')
+	})
+
+	it('shows a field someone named @schema under the name the web app gives it', async () => {
+		renderDetail(itemMeta(), { key: 'pw', additionalFields: JSON.stringify({ pin: '1234', '@schema': 'my value' }) })
+		const fields = await screen.findByRole('heading', { name: 'Additional fields' }).then((h) => h.closest('section')!)
+		expect(within(fields).getByText('@schema (imported)')).toBeTruthy()
+		expect(within(fields).getAllByRole('button', { name: /^Show / })).toHaveLength(2)
+	})
+
+	it('does not show a schema map as a field', async () => {
+		renderDetail(itemMeta(), { key: 'pw', additionalFields: JSON.stringify({ pin: '1234', '@schema': { pin: { type: 'string' } } }) })
+		const fields = await screen.findByRole('heading', { name: 'Additional fields' }).then((h) => h.closest('section')!)
+		expect(fields.textContent).not.toContain('@schema')
+		expect(within(fields).getAllByRole('button', { name: /^Show / })).toHaveLength(1)
+	})
+
 	it('says when the fields do not parse', async () => {
 		renderDetail(itemMeta(), { key: 'pw', additionalFields: '[1,2]' })
 		expect(await screen.findByText('Could not read additional fields')).toBeTruthy()
@@ -186,6 +210,16 @@ describe('card and identity', () => {
 		expect(within(card).getByText('08/29')).toBeTruthy()
 		expect(within(card).queryByText('123')).toBeNull()
 		expect(within(card).queryByText('0000')).toBeNull()
+	})
+
+	it('groups an American Express number 4-6-5, masked and revealed', async () => {
+		const user = userEvent.setup()
+		renderDetail(itemMeta({ typeId: 't-card', hasLogin: false, url: null }), { key: JSON.stringify({ number: '378282246310005' }) })
+		const card = await screen.findByRole('heading', { name: 'Card details' }).then((h) => h.closest('section')!)
+		expect(within(card).getByText('Number · American Express')).toBeTruthy()
+		expect(within(card).getByText('•••• •••••• •0005')).toBeTruthy()
+		await user.click(within(card).getByRole('button', { name: /^Show/ }))
+		expect(within(card).getByText('3782 822463 10005')).toBeTruthy()
 	})
 
 	it('shows identity fields plainly and masks the BSN', async () => {

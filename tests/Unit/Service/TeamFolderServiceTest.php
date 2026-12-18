@@ -40,9 +40,12 @@ use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RecipientSecretCopyService;
+use OCA\Keepiq\Service\PartnerShareRevoker;
+use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
@@ -106,6 +109,8 @@ class TeamFolderServiceTest extends TestCase {
 
 	private IGroupManager&MockObject $groupManager;
 
+	private \OCP\Group\ISubAdmin&MockObject $subAdmin;
+
 	private IUserManager&MockObject $userManager;
 
 	private NotificationService&MockObject $notificationService;
@@ -159,6 +164,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->delegationMapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
 		$this->typeService = $this->createMock(originalClassName: SecretTypeService::class);
 		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->subAdmin = $this->createMock(originalClassName: \OCP\Group\ISubAdmin::class);
 		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
 		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
 		$this->scanner = $this->createMock(originalClassName: ShareQuarantineScanner::class);
@@ -179,8 +185,8 @@ class TeamFolderServiceTest extends TestCase {
 			bulkGrantMapper: $this->bulkGrantMapper,
 			copies: new RecipientSecretCopyService(
 				secretMapper: $this->secretMapper,
-				suiteMapper: $this->suiteMapper,
-				typeService: $this->typeService,
+				copies: new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->suiteMapper, typeService: $this->typeService),
+				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $this->notificationService,
 			db: $this->createMock(originalClassName: IDBConnection::class),
@@ -197,6 +203,7 @@ class TeamFolderServiceTest extends TestCase {
 				secretMapper: $this->secretMapper,
 				groupManager: $this->groupManager,
 				memberships: $memberships,
+				subAdmin: $this->subAdmin,
 			),
 			memberships: $memberships,
 			shares: $shares,
@@ -299,10 +306,11 @@ class TeamFolderServiceTest extends TestCase {
 	 * Build an IGroup mock returning the given user ids.
 	 *
 	 * @param string[] $userIds The member user ids
+	 * @param string   $groupId The group's id (getGID)
 	 *
 	 * @return IGroup
 	 */
-	private function buildGroup(array $userIds): IGroup {
+	private function buildGroup(array $userIds, string $groupId = ''): IGroup {
 		$users = [];
 		foreach ($userIds as $userId) {
 			$user = $this->createMock(originalClassName: IUser::class);
@@ -312,6 +320,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		$group = $this->createMock(originalClassName: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
+		$group->method('getGID')->willReturn($groupId);
 		return $group;
 	}//end buildGroup()
 
@@ -1092,7 +1101,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->assertSame(['finance-team'], $metadata['coveringGroupIds']);
 
 		// Every key the auditor sends survives the whitelist: none is dropped.
-		$whitelist = AuditEventTypes::WHITELIST[AuditEventTypes::TEAM_FOLDER_OFFBOARDED];
+		$whitelist = AuditMetadataPolicy::WHITELIST[AuditEventTypes::TEAM_FOLDER_OFFBOARDED];
 		$this->assertSame([], array_values(array_diff(array_keys($metadata), $whitelist)));
 	}//end testOffboardAuditCarriesRemovedCountAndCoveringGroups()
 
@@ -1321,11 +1330,14 @@ class TeamFolderServiceTest extends TestCase {
 
 	/**
 	 * A team folder `tf-1` on `folder-1` owned by alice, with Olga as
-	 * manager, Ed as editor, Vic as viewer and Mia as a second manager.
+	 * manager, Ed as editor, Vic as viewer and Mia as a second manager, plus
+	 * any extra memberships given.
+	 *
+	 * @param array<string,TeamFolderMember> $extra Further memberships, keyed by member id
 	 *
 	 * @return array<string,TeamFolderMember>
 	 */
-	private function managedFolder(): array {
+	private function managedFolder(array $extra = []): array {
 		$teamFolder = $this->buildTeamFolder();
 		$this->mapper->method('findById')->willReturn($teamFolder);
 		$this->mapper->method('findByFolder')->willReturn($teamFolder);
@@ -1342,6 +1354,7 @@ class TeamFolderServiceTest extends TestCase {
 			$members[$uid] = $member;
 		}
 
+		$members += $extra;
 		$this->memberMapper->method('findByTeamFolder')->willReturn(array_values($members));
 		$this->memberMapper->method('findById')->willReturnCallback(
 			static fn (string $id) => $members[substr($id, 4)] ?? throw new DoesNotExistException('')
@@ -1579,6 +1592,661 @@ class TeamFolderServiceTest extends TestCase {
 	}//end managerHoldsACopyOfTheFirstSecret()
 
 	/**
+	 * managedFolder() with Olga's own membership ending tomorrow, Mia's in a
+	 * month, a use-only group membership `ops` (Olga and Vic) ending in a
+	 * week, and a read membership `crew` (Mia and Bob) ending in a week.
+	 * Memberships are found by type and id. Groups that are not members yet:
+	 * `night-shift` (Olga, Bob), `leads` (Mia, Bob), `rota` (Bob; Olga is
+	 * its subadmin), `audit` (Bob; Mia is its subadmin) and `support` (Bob,
+	 * Vic; no manager in it or over it).
+	 *
+	 * @return array<string,TeamFolderMember>
+	 */
+	private function managedFolderWithRestrictions(): array {
+		$ops = new TeamFolderMember();
+		$ops->setId('mem-ops');
+		$ops->setTeamFolderId('tf-1');
+		$ops->setMemberType('group');
+		$ops->setMemberId('ops');
+		$ops->setGrade('read');
+		$ops->setUseOnly(true);
+		$ops->setExpiresAt(new DateTime('+1 week'));
+
+		$crew = new TeamFolderMember();
+		$crew->setId('mem-crew');
+		$crew->setTeamFolderId('tf-1');
+		$crew->setMemberType('group');
+		$crew->setMemberId('crew');
+		$crew->setGrade('read');
+		$crew->setExpiresAt(new DateTime('+1 week'));
+
+		$members = $this->managedFolder(extra: ['ops' => $ops, 'crew' => $crew]);
+		$members['olga']->setExpiresAt(new DateTime('+1 day'));
+		$members['mia']->setExpiresAt(new DateTime('+1 month'));
+
+		$this->memberMapper->method('findMembership')->willReturnCallback(
+			static function (string $teamFolderId, string $memberType, string $memberId) use ($members): TeamFolderMember {
+				foreach ($members as $member) {
+					if ($member->getMemberType() === $memberType && $member->getMemberId() === $memberId) {
+						return $member;
+					}
+				}
+
+				throw new DoesNotExistException('');
+			}
+		);
+		$groups = [
+			'ops' => ['olga', 'vic'],
+			'night-shift' => ['olga', 'bob'],
+			'leads' => ['mia', 'bob'],
+			'crew' => ['mia', 'bob'],
+			'rota' => ['bob'],
+			'audit' => ['bob'],
+			'support' => ['bob', 'vic'],
+		];
+		$subAdmins = ['rota' => ['olga'], 'audit' => ['mia']];
+		$this->groupManager->method('get')->willReturnCallback(
+			fn (string $groupId) => isset($groups[$groupId]) === true
+				? $this->buildGroup(userIds: $groups[$groupId], groupId: $groupId)
+				: null
+		);
+		$this->groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $userId, string $groupId): bool => in_array($userId, $groups[$groupId] ?? [], true)
+		);
+		$this->subAdmin->method('getGroupsSubAdmins')->willReturnCallback(
+			fn (IGroup $group): array => array_map(
+				function (string $uid): IUser {
+					$user = $this->createMock(originalClassName: IUser::class);
+					$user->method('getUID')->willReturn($uid);
+					return $user;
+				},
+				$subAdmins[$group->getGID()] ?? []
+			)
+		);
+		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+
+		return $members;
+	}//end managedFolderWithRestrictions()
+
+	/**
+	 * A manager whose membership ends tomorrow cannot re-add themselves
+	 * without an end date (GHSA-xmrr-247r-hh35): the owner governs a member's
+	 * own access, and the end date stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerCannotLiftTheirOwnEndDate(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$ends    = $members['olga']->getExpiresAt();
+		$this->memberMapper->expects($this->never())->method('update');
+
+		$this->expectException(\OCA\Keepiq\Exception\OwnerOnlyException::class);
+		try {
+			$this->service->addMember(
+				teamFolderId: 'tf-1',
+				memberType: 'user',
+				memberId: 'olga',
+				userId: 'olga',
+				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null),
+			);
+		} finally {
+			$this->assertEquals($ends, $members['olga']->getExpiresAt());
+		}
+	}//end testAManagerCannotLiftTheirOwnEndDate()
+
+	/**
+	 * A manager cannot add a membership that covers themselves either, so a
+	 * fresh row without an end date cannot outlive the one the owner set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerCannotAddAMembershipThatCoversThemselves(): void {
+		$this->managedFolderWithRestrictions();
+		$this->memberMapper->expects($this->never())->method('insert');
+
+		foreach (['user' => 'olga', 'group' => 'night-shift'] as $type => $id) {
+			try {
+				$this->service->addMember(teamFolderId: 'tf-1', memberType: $type, memberId: $id, userId: 'olga');
+				$this->fail('olga must not add the '.$type.' '.$id.' that covers her');
+			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+				$this->addToAssertionCount(1);
+			}
+		}
+	}//end testAManagerCannotAddAMembershipThatCoversThemselves()
+
+	/**
+	 * A manager cannot change another manager's restriction through
+	 * addMember, for example to end a co-manager's access.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerCannotRestrictAnotherManagerThroughAddMember(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$ends    = $members['mia']->getExpiresAt();
+		$this->memberMapper->expects($this->never())->method('update');
+
+		try {
+			$this->service->addMember(
+				teamFolderId: 'tf-1',
+				memberType: 'user',
+				memberId: 'mia',
+				userId: 'olga',
+				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: new DateTime('+1 hour')),
+			);
+			$this->fail('olga must not restrict mia');
+		} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+			$this->assertEquals($ends, $members['mia']->getExpiresAt());
+		}
+	}//end testAManagerCannotRestrictAnotherManagerThroughAddMember()
+
+	/**
+	 * A manager cannot lift the use-only flag or end date of a group
+	 * membership that covers them, through either path; the owner can.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerCannotChangeAGroupMembershipThatCoversThem(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$ends    = $members['ops']->getExpiresAt();
+		$lifted  = new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null);
+
+		foreach ([
+			'setMemberGrade' => fn () => $this->service->setMemberGrade(
+				teamFolderId: 'tf-1',
+				memberId: 'mem-ops',
+				grade: 'read',
+				ownerId: 'olga',
+				restriction: $lifted
+			),
+			'addMember' => fn () => $this->service->addMember(
+				teamFolderId: 'tf-1',
+				memberType: 'group',
+				memberId: 'ops',
+				userId: 'olga',
+				restriction: $lifted
+			),
+		] as $path => $change) {
+			try {
+				$change();
+				$this->fail('olga must not lift the ops restriction through '.$path);
+			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+				$this->assertTrue($members['ops']->getUseOnly(), $path);
+				$this->assertEquals($ends, $members['ops']->getExpiresAt(), $path);
+			}
+		}
+
+		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-ops', grade: 'read', ownerId: 'alice', restriction: $lifted);
+		$this->assertFalse($owner->getUseOnly());
+		$this->assertNull($owner->getExpiresAt());
+	}//end testAManagerCannotChangeAGroupMembershipThatCoversThem()
+
+	/**
+	 * A manager still restricts a viewer, through addMember as through
+	 * setMemberGrade.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-managers-keep-the-membership-current
+	 */
+	public function testAManagerStillRestrictsAViewer(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
+		$end = new DateTime('+3 days');
+
+		$this->service->addMember(
+			teamFolderId: 'tf-1',
+			memberType: 'user',
+			memberId: 'vic',
+			userId: 'olga',
+			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
+		);
+
+		$this->assertTrue($members['vic']->getUseOnly());
+		$this->assertEquals($end, $members['vic']->getExpiresAt());
+	}//end testAManagerStillRestrictsAViewer()
+
+	/**
+	 * A manager cannot lift a co-manager's end date through a group the
+	 * co-manager is in and the caller is not (review of GHSA-xmrr-247r-hh35):
+	 * grants are unioned, so neither a new group nor a lifted existing one
+	 * may cover another manager. The owner still can.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerCannotLiftACoManagersEndDateThroughAGroup(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$ends    = $members['crew']->getExpiresAt();
+		$lifted  = new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null);
+		$this->memberMapper->expects($this->never())->method('insert');
+
+		foreach ([
+			'setMemberGrade on crew' => fn () => $this->service->setMemberGrade(
+				teamFolderId: 'tf-1',
+				memberId: 'mem-crew',
+				grade: 'read',
+				ownerId: 'olga',
+				restriction: $lifted
+			),
+			'addMember of crew' => fn () => $this->service->addMember(
+				teamFolderId: 'tf-1',
+				memberType: 'group',
+				memberId: 'crew',
+				userId: 'olga',
+				restriction: $lifted
+			),
+			'addMember of leads' => fn () => $this->service->addMember(
+				teamFolderId: 'tf-1',
+				memberType: 'group',
+				memberId: 'leads',
+				userId: 'olga'
+			),
+		] as $path => $change) {
+			try {
+				$change();
+				$this->fail('olga must not cover mia through '.$path);
+			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+				$this->assertEquals($ends, $members['crew']->getExpiresAt(), $path);
+			}
+		}
+
+		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-crew', grade: 'read', ownerId: 'alice', restriction: $lifted);
+		$this->assertNull($owner->getExpiresAt());
+	}//end testAManagerCannotLiftACoManagersEndDateThroughAGroup()
+
+	/**
+	 * A manager cannot add a group that they, or a co-manager, are a subadmin
+	 * of: a subadmin can join the group afterwards and be covered by a
+	 * membership the owner never set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerCannotAddAGroupAManagerMayJoin(): void {
+		$this->managedFolderWithRestrictions();
+		$this->memberMapper->expects($this->never())->method('insert');
+
+		foreach (['rota' => 'olga is its subadmin', 'audit' => 'mia is its subadmin'] as $groupId => $why) {
+			try {
+				$this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: $groupId, userId: 'olga');
+				$this->fail('olga must not add '.$groupId.': '.$why);
+			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+				$this->addToAssertionCount(1);
+			}
+		}
+	}//end testAManagerCannotAddAGroupAManagerMayJoin()
+
+	/**
+	 * A manager still adds a group no manager is in or over.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-managers-keep-the-membership-current
+	 */
+	public function testAManagerStillAddsAGroupWithoutAManager(): void {
+		$this->managedFolderWithRestrictions();
+		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
+		$this->memberMapper->expects($this->once())->method('insert')->willReturnCallback(static fn ($row) => $row);
+
+		$payload = $this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: 'support', userId: 'olga');
+
+		$this->assertSame('support', $payload['member']->getMemberId());
+	}//end testAManagerStillAddsAGroupWithoutAManager()
+
+	/**
+	 * A manager whose end date has passed no longer manages, also before
+	 * ExpireSharesJob removes the row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerPastTheirEndDateNoLongerManages(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$members['olga']->setExpiresAt(new DateTime('-1 minute'));
+		$this->memberMapper->expects($this->never())->method('update');
+
+		$this->expectException(\OCA\Keepiq\Exception\ManagerOnlyException::class);
+		$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+	}//end testAManagerPastTheirEndDateNoLongerManages()
+
+	/**
+	 * A restriction changed by adding a member again is audited with the
+	 * grade, use-only flag and end date after the change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
+	 */
+	public function testARestrictionChangedByAReAddIsAudited(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
+		$events = [];
+		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function ($event) use (&$events): void {
+				$events[] = $event;
+			}
+		);
+		$end = new DateTime('+3 days');
+
+		$this->serviceWithShareTargets(audit: new TeamFolderAuditor(eventDispatcher: $dispatcher))->addMember(
+			teamFolderId: 'tf-1',
+			memberType: 'user',
+			memberId: 'vic',
+			userId: 'olga',
+			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
+		);
+
+		$this->assertCount(1, $events);
+		$this->assertSame('olga', $events[0]->getActorId());
+		$metadata = $events[0]->getMetadata();
+		$this->assertSame('vic', $metadata['memberId']);
+		$this->assertSame('read', $metadata['grade']);
+		$this->assertTrue($metadata['useOnly']);
+		$this->assertSame($end->format('c'), $metadata['expiresAt']);
+		$this->assertTrue($members['vic']->getUseOnly());
+	}//end testARestrictionChangedByAReAddIsAudited()
+
+	/**
+	 * A manager's folder listing names the rows only the owner may change:
+	 * the managers' own rows and the groups that cover a manager. The owner's
+	 * listing names none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagersListingNamesTheOwnerOnlyRows(): void {
+		$members = $this->managedFolderWithRestrictions();
+		$this->memberMapper->method('findUserMemberships')->willReturn([$members['olga']]);
+		$this->mapper->method('findByOwner')->willReturnCallback(
+			fn (string $ownerId) => $ownerId === 'alice' ? [$this->buildTeamFolder()] : []
+		);
+
+		$listing = $this->service->listForUser(userId: 'olga');
+		$this->assertSame(['mem-olga', 'mem-mia', 'mem-ops', 'mem-crew'], $listing['memberOf'][0]['ownerOnlyMemberIds']);
+
+		$owner = $this->service->listForUser(userId: 'alice');
+		$this->assertArrayNotHasKey('ownerOnlyMemberIds', $owner['owned'][0]);
+	}//end testAManagersListingNamesTheOwnerOnlyRows()
+
+	/**
+	 * Three nested team folders owned by alice: tf-0 on folder-0 with Pat as
+	 * manager; tf-1 on folder-1 (under folder-0) with Olga as manager, the
+	 * group `admins` (Gina and alice) as manager, Eve as a manager whose end
+	 * date passed yesterday and Vic as viewer; tf-2 on folder-2 (under
+	 * folder-1) with Mia as manager ending tomorrow. Groups that are not
+	 * members: `pats` (Pat, Bob), `ginas` (Gina, Bob), `evers` (Eve, Bob),
+	 * `mias` (Mia, Bob), `board` (alice, Bob) and `support` (Bob, Vic).
+	 *
+	 * @return array<string,TeamFolderMember> Every membership, keyed by member id
+	 */
+	private function nestedFolders(): array {
+		$parents = ['folder-0' => null, 'folder-1' => 'folder-0', 'folder-2' => 'folder-1'];
+		$subtrees = [
+			'folder-0' => ['folder-0', 'folder-1', 'folder-2'],
+			'folder-1' => ['folder-1', 'folder-2'],
+			'folder-2' => ['folder-2'],
+		];
+		$teamFolders = [];
+		foreach (['tf-0' => 'folder-0', 'tf-1' => 'folder-1', 'tf-2' => 'folder-2'] as $id => $folderId) {
+			$teamFolders[$id] = $this->buildTeamFolder(id: $id, folderId: $folderId);
+		}
+
+		$rows = [
+			'pat' => ['tf-0', 'user', 'manage', null],
+			'olga' => ['tf-1', 'user', 'manage', null],
+			'admins' => ['tf-1', 'group', 'manage', null],
+			'eve' => ['tf-1', 'user', 'manage', new DateTime('-1 day')],
+			'vic' => ['tf-1', 'user', 'read', null],
+			'mia' => ['tf-2', 'user', 'manage', new DateTime('+1 day')],
+		];
+		$members = [];
+		foreach ($rows as $memberId => [$teamFolderId, $type, $grade, $expiresAt]) {
+			$member = new TeamFolderMember();
+			$member->setId('mem-' . $memberId);
+			$member->setTeamFolderId($teamFolderId);
+			$member->setMemberType($type);
+			$member->setMemberId($memberId);
+			$member->setGrade($grade);
+			$member->setExpiresAt($expiresAt);
+			$members[$memberId] = $member;
+		}
+
+		$groups = [
+			'admins' => ['gina', 'alice'],
+			'pats' => ['pat', 'bob'],
+			'ginas' => ['gina', 'bob'],
+			'evers' => ['eve', 'bob'],
+			'mias' => ['mia', 'bob'],
+			'board' => ['alice', 'bob'],
+			'support' => ['bob', 'vic'],
+		];
+
+		$this->mapper->method('findById')->willReturnCallback(
+			static fn (string $id) => $teamFolders[$id] ?? throw new DoesNotExistException('')
+		);
+		$this->mapper->method('findByFolder')->willReturnCallback(
+			static function (string $folderId) use ($teamFolders): TeamFolder {
+				foreach ($teamFolders as $teamFolder) {
+					if ($teamFolder->getFolderId() === $folderId) {
+						return $teamFolder;
+					}
+				}
+
+				throw new DoesNotExistException('');
+			}
+		);
+		$this->folderMapper->method('findById')->willReturnCallback(
+			fn (string $id) => array_key_exists($id, $parents) === true
+				? $this->buildFolder(id: $id, parentId: $parents[$id])
+				: throw new DoesNotExistException('')
+		);
+		$this->folderMapper->method('getSubtreeIds')->willReturnCallback(
+			static fn (string $folderId): array => $subtrees[$folderId] ?? [$folderId]
+		);
+		$this->memberMapper->method('findByTeamFolder')->willReturnCallback(
+			static fn (string $teamFolderId): array => array_values(
+				array_filter($members, static fn (TeamFolderMember $m): bool => $m->getTeamFolderId() === $teamFolderId)
+			)
+		);
+		$this->memberMapper->method('findById')->willReturnCallback(
+			static fn (string $id) => $members[substr($id, 4)] ?? throw new DoesNotExistException('')
+		);
+		$this->memberMapper->method('findMembership')->willReturnCallback(
+			static function (string $teamFolderId, string $memberType, string $memberId) use ($members): TeamFolderMember {
+				foreach ($members as $member) {
+					if ($member->getTeamFolderId() === $teamFolderId
+						&& $member->getMemberType() === $memberType
+						&& $member->getMemberId() === $memberId
+					) {
+						return $member;
+					}
+				}
+
+				throw new DoesNotExistException('');
+			}
+		);
+		$this->memberMapper->method('insert')->willReturnCallback(static fn ($row) => $row);
+		$this->groupManager->method('get')->willReturnCallback(
+			fn (string $groupId) => isset($groups[$groupId]) === true
+				? $this->buildGroup(userIds: $groups[$groupId], groupId: $groupId)
+				: null
+		);
+		$this->groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $userId, string $groupId): bool => in_array($userId, $groups[$groupId] ?? [], true)
+		);
+		$this->userManager->method('get')->willReturn($this->createMock(IUser::class));
+
+		return $members;
+	}//end nestedFolders()
+
+	/**
+	 * Olga adds a member to tf-1 and is refused as owner-only.
+	 *
+	 * @param string $memberType The member type
+	 * @param string $memberId   The user or group id
+	 * @param string $why        What the case shows
+	 *
+	 * @return void
+	 */
+	private function assertOlgaMayNotAdd(string $memberType, string $memberId, string $why): void {
+		try {
+			$this->service->addMember(teamFolderId: 'tf-1', memberType: $memberType, memberId: $memberId, userId: 'olga');
+			$this->fail('olga must not add the ' . $memberType . ' ' . $memberId . ': ' . $why);
+		} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+			$this->addToAssertionCount(1);
+		}
+	}//end assertOlgaMayNotAdd()
+
+	/**
+	 * A manager of a parent team folder cannot cover a manager of a team
+	 * folder nested under it: a row on the parent covers the nested folder too
+	 * (review round 2 of GHSA-xmrr-247r-hh35).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerOfTheParentCannotCoverAManagerOfANestedTeamFolder(): void {
+		$this->nestedFolders();
+
+		$this->assertOlgaMayNotAdd(memberType: 'user', memberId: 'mia', why: 'she manages the nested tf-2');
+		$this->assertOlgaMayNotAdd(memberType: 'group', memberId: 'mias', why: 'it covers the nested manager');
+	}//end testAManagerOfTheParentCannotCoverAManagerOfANestedTeamFolder()
+
+	/**
+	 * A manager through an ancestor team folder counts as a manager.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerOfAnAncestorTeamFolderCounts(): void {
+		$this->nestedFolders();
+
+		$this->assertOlgaMayNotAdd(memberType: 'user', memberId: 'pat', why: 'he manages the ancestor tf-0');
+		$this->assertOlgaMayNotAdd(memberType: 'group', memberId: 'pats', why: 'it covers the ancestor manager');
+	}//end testAManagerOfAnAncestorTeamFolderCounts()
+
+	/**
+	 * A member of a `manage` group row counts as a manager, whether the new
+	 * row is that user's own or a group they are in. A different case of the
+	 * same user id is the same user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAMemberOfAManageGroupCounts(): void {
+		$this->nestedFolders();
+
+		$this->assertOlgaMayNotAdd(memberType: 'user', memberId: 'gina', why: 'she manages through admins');
+		$this->assertOlgaMayNotAdd(memberType: 'group', memberId: 'ginas', why: 'it covers a manager through admins');
+		$this->assertOlgaMayNotAdd(memberType: 'user', memberId: 'MIA', why: 'user ids ignore case');
+	}//end testAMemberOfAManageGroupCounts()
+
+	/**
+	 * A manager whose end date has passed is still the owner's to cover again:
+	 * the owner set that end date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerPastTheirEndDateIsStillTheOwnersToCover(): void {
+		$this->nestedFolders();
+
+		$this->assertOlgaMayNotAdd(memberType: 'user', memberId: 'eve', why: 'her end date is the owner\'s');
+		$this->assertOlgaMayNotAdd(memberType: 'group', memberId: 'evers', why: 'it covers an ended manager');
+	}//end testAManagerPastTheirEndDateIsStillTheOwnersToCover()
+
+	/**
+	 * The owner is not a manager: a manager still adds a group the owner is
+	 * in, also when the owner is in a `manage` group, and a group with no
+	 * manager in it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-managers-keep-the-membership-current
+	 */
+	public function testAManagerStillAddsAGroupTheOwnerIsIn(): void {
+		$this->nestedFolders();
+
+		foreach (['board', 'support'] as $groupId) {
+			$payload = $this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: $groupId, userId: 'olga');
+			$this->assertSame($groupId, $payload['member']->getMemberId());
+		}
+	}//end testAManagerStillAddsAGroupTheOwnerIsIn()
+
+	/**
+	 * A manager does not approve their own join, in any case of their id; the
+	 * owner does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
+	 */
+	public function testAManagerDoesNotApproveTheirOwnJoin(): void {
+		$this->managedFolderWithRestrictions();
+		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
+
+		foreach (['olga', 'Olga'] as $newMemberId) {
+			try {
+				$this->service->approveJoin(teamFolderId: 'tf-1', newMemberId: $newMemberId, userId: 'olga');
+				$this->fail('olga must not approve her own join as ' . $newMemberId);
+			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
+				$this->addToAssertionCount(1);
+			}
+		}
+
+		$payload = $this->service->approveJoin(teamFolderId: 'tf-1', newMemberId: 'olga', userId: 'alice');
+		$this->assertArrayHasKey('recipients', $payload);
+	}//end testAManagerDoesNotApproveTheirOwnJoin()
+
+	/**
+	 * A user no membership of the folder covers cannot be approved.
+	 *
+	 * @return void
+	 */
+	public function testApprovingAnUncoveredUserIsRefused(): void {
+		$this->managedFolderWithRestrictions();
+		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('User is not covered by this team folder\'s membership');
+
+		$this->service->approveJoin(teamFolderId: 'tf-1', newMemberId: 'stranger', userId: 'alice');
+	}//end testApprovingAnUncoveredUserIsRefused()
+
+	/**
+	 * The owner lists the folder's memberships.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerListsTheMembers(): void {
+		$members = $this->managedFolderWithRestrictions();
+
+		$ids = array_map(static fn (TeamFolderMember $m): string => $m->getMemberId(), $this->service->listMembers(teamFolderId: 'tf-1', userId: 'alice'));
+
+		$this->assertContains('ops', $ids);
+		$this->assertContains('crew', $ids);
+		$this->assertSame([], $this->service->listMembers(teamFolderId: 'tf-1', userId: 'stranger'));
+		$this->assertNotEmpty($members);
+	}//end testTheOwnerListsTheMembers()
+
+	/**
 	 * Member added by a manager is audited with the manager as actor.
 	 *
 	 * @return void
@@ -1632,8 +2300,8 @@ class TeamFolderServiceTest extends TestCase {
 			bulkGrantMapper: $this->bulkGrantMapper,
 			copies: new RecipientSecretCopyService(
 				secretMapper: $this->secretMapper,
-				suiteMapper: $this->suiteMapper,
-				typeService: $this->typeService,
+				copies: new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->suiteMapper, typeService: $this->typeService),
+				partnerShares: $this->createStub(PartnerShareRevoker::class),
 			),
 			notificationService: $this->notificationService,
 			db: $this->createMock(originalClassName: IDBConnection::class),
@@ -1650,6 +2318,7 @@ class TeamFolderServiceTest extends TestCase {
 				secretMapper: $this->secretMapper,
 				groupManager: $this->groupManager,
 				memberships: $memberships,
+				subAdmin: $this->subAdmin,
 			),
 			memberships: $memberships,
 			shares: $shares,
@@ -1660,4 +2329,223 @@ class TeamFolderServiceTest extends TestCase {
 			rowJudge: new ShareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper, scanner: ($scanner ?? $this->createMock(ShareQuarantineScanner::class))),
 		);
 	}//end serviceWithShareTargets()
+	/**
+	 * shareFolder attaches a new TeamFolder to a folder that is not shared yet,
+	 * owned by the caller and pointing at that folder.
+	 *
+	 * @return void
+	 */
+	public function testShareFolderCreatesATeamFolderForAnUnsharedFolder(): void {
+		$this->folderMapper->method('findById')->willReturn($this->buildFolder(id: 'folder-1'));
+		$this->mapper->method('findByFolder')->willThrowException(new DoesNotExistException(''));
+		$inserted = [];
+		$this->mapper->expects($this->once())->method('insert')->willReturnCallback(
+			static function (TeamFolder $entity) use (&$inserted): TeamFolder {
+				$inserted[] = $entity;
+				return $entity;
+			}
+		);
+
+		$result = $this->service->shareFolder(folderId: 'folder-1', userId: 'alice');
+
+		$this->assertSame($inserted[0], $result);
+		$this->assertSame('folder-1', $result->getFolderId());
+		$this->assertSame('alice', $result->getOwnerId());
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/', $result->getId());
+		$this->assertInstanceOf(DateTime::class, $result->getCreatedAt());
+		$this->assertInstanceOf(DateTime::class, $result->getUpdatedAt());
+	}//end testShareFolderCreatesATeamFolderForAnUnsharedFolder()
+
+	/**
+	 * shareFolder refuses a folder that does not exist.
+	 *
+	 * @return void
+	 */
+	public function testShareFolderRejectsAMissingFolder(): void {
+		$this->folderMapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Folder not found');
+		$this->service->shareFolder(folderId: 'folder-1', userId: 'alice');
+	}//end testShareFolderRejectsAMissingFolder()
+
+	/**
+	 * unshareFolder revokes the folder's derived rows, removes its memberships
+	 * and the TeamFolder in one committed transaction, and returns the count.
+	 *
+	 * @return void
+	 */
+	public function testUnshareFolderRevokesRowsAndRemovesTheTeamFolder(): void {
+		$teamFolder = $this->buildTeamFolder();
+		$this->mapper->method('findById')->willReturn($teamFolder);
+		$this->bulkGrantMapper->method('findByTeamFolder')->willReturn([$this->carolsRow()]);
+		$this->secretMapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$deleted = [];
+		$this->shareTargetMapper->method('delete')->willReturnCallback(
+			static function (ShareTarget $row) use (&$deleted) {
+				$deleted[] = $row->getId();
+				return $row;
+			}
+		);
+		$this->memberMapper->expects($this->once())->method('deleteByTeamFolder')->with('tf-1');
+		$this->mapper->expects($this->once())->method('delete')->with($this->identicalTo($teamFolder));
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('commit');
+		$this->db->expects($this->never())->method('rollBack');
+
+		$this->assertSame(1, $this->service->unshareFolder(teamFolderId: 'tf-1', userId: 'alice'));
+		$this->assertSame(['st-carol'], $deleted);
+	}//end testUnshareFolderRevokesRowsAndRemovesTheTeamFolder()
+
+	/**
+	 * A failure inside the unshare cascade rolls the transaction back and is
+	 * rethrown; the TeamFolder row stays.
+	 *
+	 * @return void
+	 */
+	public function testUnshareFolderRollsBackWhenTheCascadeFails(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->bulkGrantMapper->method('findByTeamFolder')->willReturn([]);
+		$this->memberMapper->method('deleteByTeamFolder')->willThrowException(new \RuntimeException('db gone'));
+		$this->mapper->expects($this->never())->method('delete');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('db gone');
+		$this->service->unshareFolder(teamFolderId: 'tf-1', userId: 'alice');
+	}//end testUnshareFolderRollsBackWhenTheCascadeFails()
+
+	/**
+	 * unshareFolder refuses a caller who does not own the team folder, before
+	 * any transaction starts.
+	 *
+	 * @return void
+	 */
+	public function testUnshareFolderRejectsANonOwner(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder(ownerId: 'alice'));
+		$this->db->expects($this->never())->method('beginTransaction');
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Not authorized to manage this team folder');
+		$this->service->unshareFolder(teamFolderId: 'tf-1', userId: 'mallory');
+	}//end testUnshareFolderRejectsANonOwner()
+
+	/**
+	 * unshareFolder refuses a team folder that does not exist.
+	 *
+	 * @return void
+	 */
+	public function testUnshareFolderRejectsAMissingTeamFolder(): void {
+		$this->mapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$this->db->expects($this->never())->method('beginTransaction');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Team folder not found');
+		$this->service->unshareFolder(teamFolderId: 'tf-1', userId: 'alice');
+	}//end testUnshareFolderRejectsAMissingTeamFolder()
+
+	/**
+	 * Removing a membership id that does not exist is refused.
+	 *
+	 * @return void
+	 */
+	public function testRemoveMemberRejectsAMissingMembership(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->memberMapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$this->memberMapper->expects($this->never())->method('delete');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Membership not found');
+		$this->service->removeMember(teamFolderId: 'tf-1', membershipId: 'm-x', userId: 'alice');
+	}//end testRemoveMemberRejectsAMissingMembership()
+
+	/**
+	 * A membership of another team folder cannot be removed through this one.
+	 *
+	 * @return void
+	 */
+	public function testRemoveMemberRejectsAMembershipOfAnotherTeamFolder(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->memberMapper->method('findById')->willReturn($this->buildMember(type: 'user', id: 'carol', tfId: 'tf-other'));
+		$this->memberMapper->expects($this->never())->method('delete');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Membership does not belong to this team folder');
+		$this->service->removeMember(teamFolderId: 'tf-1', membershipId: 'm-user-carol', userId: 'alice');
+	}//end testRemoveMemberRejectsAMembershipOfAnotherTeamFolder()
+
+	/**
+	 * setMemberGrade refuses a membership id that does not exist, and one that
+	 * belongs to another team folder, with the same message.
+	 *
+	 * @return void
+	 */
+	public function testSetMemberGradeRejectsAnUnknownOrForeignMembership(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->memberMapper->method('findById')->willReturnOnConsecutiveCalls(
+			$this->throwException(new DoesNotExistException('')),
+			$this->buildMember(type: 'user', id: 'carol', tfId: 'tf-other')
+		);
+		$this->memberMapper->expects($this->never())->method('update');
+
+		$messages = [];
+		foreach (['m-missing', 'm-user-carol'] as $memberId) {
+			try {
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $memberId, grade: 'read', ownerId: 'alice');
+			} catch (InvalidArgumentException $exception) {
+				$messages[] = $exception->getMessage();
+			}
+		}
+
+		$this->assertSame(['Membership not found', 'Membership not found'], $messages);
+	}//end testSetMemberGradeRejectsAnUnknownOrForeignMembership()
+
+	/**
+	 * A group join skips a membership whose team folder is gone and one whose
+	 * owner is the joining user, and notifies the owner of every other one.
+	 *
+	 * @return void
+	 */
+	public function testGroupJoinSkipsAVanishedFolderAndTheOwnersOwnJoin(): void {
+		$this->memberMapper->method('findGroupMemberships')->willReturn([
+			$this->buildMember(type: 'group', id: 'devops', tfId: 'tf-gone'),
+			$this->buildMember(type: 'group', id: 'devops', tfId: 'tf-own'),
+			$this->buildMember(type: 'group', id: 'devops', tfId: 'tf-1'),
+		]);
+		$this->mapper->method('findById')->willReturnCallback(
+			function (string $id): TeamFolder {
+				if ($id === 'tf-gone') {
+					throw new DoesNotExistException('');
+				}
+
+				return $this->buildTeamFolder(id: $id, ownerId: $id === 'tf-own' ? 'bob' : 'alice');
+			}
+		);
+		$this->notificationService->expects($this->once())->method('notify')->with(
+			'team_folder_join_request',
+			'alice',
+			['newMemberId' => 'bob', 'groupId' => 'devops', 'teamFolderId' => 'tf-1'],
+			'team_folder',
+			'tf-1'
+		);
+
+		$this->assertSame(1, $this->service->handleGroupMemberJoin(userId: 'bob', groupId: 'devops'));
+	}//end testGroupJoinSkipsAVanishedFolderAndTheOwnersOwnJoin()
+	/**
+	 * Offboarding a user onto themself is refused before anything moves.
+	 *
+	 * @return void
+	 */
+	public function testOffboardRefusesTheLeaverAsTheirOwnSuccessor(): void {
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->memberMapper->expects($this->never())->method('findUserMemberships');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Successor must differ from the leaving user');
+		$this->service->offboard(leavingUserId: 'dave', successorUserId: 'dave', adminId: 'admin');
+	}//end testOffboardRefusesTheLeaverAsTheirOwnSuccessor()
 }//end class

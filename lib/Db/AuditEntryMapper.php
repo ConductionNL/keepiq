@@ -131,7 +131,9 @@ class AuditEntryMapper extends QBMapper {
 	 *
 	 * @param array<string,mixed> $filters Optional filters: eventType, actor,
 	 *                                     objectType, objectId, from, to
-	 *                                     (DateTime or ISO string)
+	 *                                     (DateTime or ISO string), and
+	 *                                     metadataContains (a literal
+	 *                                     fragment of the JSON metadata)
 	 * @param int $limit Maximum rows
 	 * @param int $offset Row offset
 	 *
@@ -191,6 +193,11 @@ class AuditEntryMapper extends QBMapper {
 
 		if (empty($filters['objectId']) === false) {
 			$qb->andWhere($qb->expr()->eq('object_id', $qb->createNamedParameter((string)$filters['objectId'])));
+		}
+
+		if (empty($filters['metadataContains']) === false) {
+			$needle = '%' . $this->db->escapeLikeParameter((string)$filters['metadataContains']) . '%';
+			$qb->andWhere($qb->expr()->like('metadata', $qb->createNamedParameter($needle)));
 		}
 
 		if (empty($filters['from']) === false) {

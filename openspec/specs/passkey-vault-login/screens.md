@@ -1,5 +1,5 @@
 # Screens
 
-- KqExtensie https://identity.conduction.nl/screens/board?id=keepiq/KqExtensie
-- KqInstellingen https://identity.conduction.nl/screens/board?id=keepiq/KqInstellingen
-- KqOntgrendelen https://identity.conduction.nl/screens/board?id=keepiq/KqOntgrendelen
+- KqExtension https://identity.conduction.nl/screens/board?id=keepiq/KqExtension
+- KqSettings https://identity.conduction.nl/screens/board?id=keepiq/KqSettings
+- KqUnlock https://identity.conduction.nl/screens/board?id=keepiq/KqUnlock

@@ -35,10 +35,14 @@ use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
+use OCA\Keepiq\Service\FederatedShareService;
+use OCA\Keepiq\Service\SecretDeleteCascade;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
+use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -119,7 +123,9 @@ class SecretServiceTest extends TestCase {
 			logger: $logger,
 			db: $this->createMock(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $this->folderOwnership,
+			deleteCascade: $this->createStub(SecretDeleteCascade::class),
 		);
 	}//end setUp()
 
@@ -379,6 +385,7 @@ class SecretServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			db: $this->createMock(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			versionService: $versionService,
 		);
 	}//end serviceWithVersions()
@@ -978,10 +985,12 @@ class SecretServiceTest extends TestCase {
 			logger: $logger,
 			db: $this->createMock(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			secretRequestService: null,
 			shareService: null,
 			groupShareMapper: $groupShareMapper,
 			secretDelegationMapper: $delegationMapper,
+			deleteCascade: $this->createStub(SecretDeleteCascade::class),
 		);
 
 		$this->mapper->method('findById')->willReturn($this->makeSecret());
@@ -1133,6 +1142,152 @@ class SecretServiceTest extends TestCase {
 		$this->assertSame(0, $result['total']);
 		$this->assertSame([], $result['items']);
 	}//end testSearchEmptyTerm()
+
+	/**
+	 * A search with a non-positive limit pages with the default limit, and an
+	 * empty scan page ends the Levenshtein stage at once.
+	 *
+	 * @return void
+	 */
+	public function testSearchClampsTheLimitAndStopsOnAnEmptyPage(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$this->makeSecret()]);
+		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: ' GitHub ', page: 0, limit: 0);
+
+		$this->assertSame(1, $result['total']);
+		$this->assertSame(1, $result['page']);
+		$this->assertSame(50, $result['limit']);
+		$this->assertSame('s-1', $result['items'][0]['id']);
+		$this->assertSame([], $result['items'][0]['tags']);
+	}//end testSearchClampsTheLimitAndStopsOnAnEmptyPage()
+
+	/**
+	 * The scan stops once the requested window is filled twice over, and the
+	 * page returned is sliced from the matches.
+	 *
+	 * @return void
+	 */
+	public function testSearchStopsScanningOnceTheWindowIsFilledWithMargin(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([
+			$this->makeNamedSecret(id: 'a', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'b', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'd', name: 'GitHub'),
+		]);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 2, limit: 1);
+
+		$this->assertSame(4, $result['total']);
+		$this->assertCount(1, $result['items']);
+		$this->assertSame('b', $result['items'][0]['id']);
+	}//end testSearchStopsScanningOnceTheWindowIsFilledWithMargin()
+
+	/**
+	 * A search under a list filter keeps only the hits the same filtered list
+	 * would show (folder, type incl. Passkey, star, tag), counts only those,
+	 * and scans to the ceiling instead of stopping at the window.
+	 *
+	 * @return void
+	 */
+	public function testSearchKeepsTheListFilters(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([
+			$this->makeNamedSecret(id: 'a', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'b', name: 'GitHub'),
+			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
+		]);
+		$this->mapper->method('countByOwner')
+			->with('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work')
+			->willReturn(2);
+		$this->mapper->method('findByOwner')->willReturnCallback(
+			function (...$args): array {
+				if (($args[7] ?? null) === null) {
+					// The fuzzy scan's unfiltered page.
+					return [];
+				}
+
+				$this->assertSame(['user', 'alice', 'folder-1', null, 'asc', 2, 0, 'type-passkey', 'live', true, 'work'], $args);
+				return [$this->makeNamedSecret(id: 'b', name: 'GitHub'), $this->makeNamedSecret(id: 'x', name: 'Other')];
+			}
+		);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10, folderId: 'folder-1', typeId: 'type-passkey', favourite: true, tag: ' Work ');
+
+		$this->assertSame(1, $result['total']);
+		$this->assertSame(['b'], array_column($result['items'], 'id'));
+	}//end testSearchKeepsTheListFilters()
+
+	/**
+	 * A filter nothing in the vault satisfies leaves no hits.
+	 *
+	 * @return void
+	 */
+	public function testSearchUnderAnEmptyFilterFindsNothing(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$this->makeNamedSecret(id: 'a', name: 'GitHub')]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+		$this->mapper->method('countByOwner')->willReturn(0);
+
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10, typeId: 'type-passkey');
+
+		$this->assertSame(0, $result['total']);
+		$this->assertSame([], $result['items']);
+	}//end testSearchUnderAnEmptyFilterFindsNothing()
+
+	/**
+	 * A typo matches a single word of a longer name, skipping the empty words
+	 * that leading separators split off.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyMatchesASingleWordOfTheName(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->method('findByOwner')->willReturn([$this->makeNamedSecret(id: 'w', name: '/ My GitHub account')]);
+
+		$matched = $this->service->fuzzyMatch(userId: 'alice', term: 'Githb');
+
+		$this->assertSame(['w'], array_map(static fn (Secret $s): string => $s->getId(), $matched));
+	}//end testFuzzyMatchesASingleWordOfTheName()
+
+	/**
+	 * A listed secret whose suite row is gone is served blocked, without its
+	 * ciphertext.
+	 *
+	 * @return void
+	 */
+	public function testListServesASecretWithAMissingSuiteBlocked(): void {
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$this->makeSecret()]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
+
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10)['items'][0];
+
+		$this->assertTrue($item['blocked']);
+		$this->assertSame('Encryption suite not found', $item['blockedReason']);
+		$this->assertArrayNotHasKey('key', $item);
+	}//end testListServesASecretWithAMissingSuiteBlocked()
+
+	/**
+	 * A secret that failed to migrate off a compromised suite says so instead
+	 * of the generic suite reason.
+	 *
+	 * @return void
+	 */
+	public function testListExplainsAFailedCompromiseMigration(): void {
+		$secret = $this->makeSecret();
+		$secret->setMigrationError('decrypt failed');
+		$this->mapper->method('searchByNameOrUrl')->willReturn([$secret]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'compromised'));
+
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10)['items'][0];
+
+		$this->assertTrue($item['blocked']);
+		$this->assertStringContainsString('did not migrate', $item['blockedReason']);
+	}//end testListExplainsAFailedCompromiseMigration()
 
 	/**
 	 * createForApplication resolves the application's active suite and persists
@@ -1313,6 +1468,7 @@ class SecretServiceTest extends TestCase {
 			versionService: $versions,
 			db: $db,
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
 
 		try {
@@ -1355,7 +1511,7 @@ class SecretServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
 	public function testUpdateTakesTheVersionAShareSaveLockedIn(): void {
 		$this->migrationService->method('isWriteLocked')->willReturn(false);
@@ -1437,7 +1593,7 @@ class SecretServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
 	public function testLoadForUpdateRefusesWhatUpdateRefuses(): void {
 		$this->migrationService->method('isWriteLocked')->willReturn(false);
@@ -1488,6 +1644,7 @@ class SecretServiceTest extends TestCase {
 			db: $this->createMock(\OCP\IDBConnection::class),
 			folderOwnership: $this->folderOwnership,
 			viewOnlyCopies: $guard,
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
 	}//end serviceWithViewOnlyGuard()
 
@@ -1629,6 +1786,7 @@ class SecretServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			db: $this->createMock(\OCP\IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $this->folderOwnership,
 			federatedShares: $federated,
 		);
@@ -1637,4 +1795,28 @@ class SecretServiceTest extends TestCase {
 		$service->update(id: 's-1', data: ['name' => 'Renamed', 'passkeys' => 'NEW-PASSKEYS'], userId: 'alice');
 		$service->update(id: 's-1', data: ['name' => 'Renamed'], userId: 'alice');
 	}//end testARenameWithANewTotpOrPasskeysSendsNoDetailsNotice()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A name that cannot be split into words is only compared as a whole: the per-word typo match is skipped.
+	 *
+	 * @return void
+	 */
+	public function testFuzzyWithoutWordSplitComparesOnlyTheWholeName(): void {
+		$secret = $this->makeSecret();
+		$secret->setName('Work GitHub Token');
+		$secret->setUrl(null);
+		$this->mapper->method('searchByNameOrUrl')->willReturn([]);
+		$this->mapper->method('countByOwner')->willReturn(1);
+		$this->mapper->method('findByOwner')->willReturn([$secret]);
+		$this->assertCount(1, $this->service->fuzzyMatch(userId: 'alice', term: 'Githb'), 'the word "github" is one typo away');
+
+		FunctionShadow::override('preg_split', static fn (): bool => false);
+
+		$this->assertCount(0, $this->service->fuzzyMatch(userId: 'alice', term: 'Githb'));
+	}//end testFuzzyWithoutWordSplitComparesOnlyTheWholeName()
 }//end class

@@ -10,6 +10,7 @@ import { ItemCard } from '../components/ItemCard'
 import { SearchField } from '../components/SearchField'
 import { Suggestions } from '../components/Suggestions'
 import { TypeFilterChips } from '../components/TypeFilterChips'
+import { WebsiteAccessCard } from '../components/WebsiteAccess'
 import type { CurrentTab } from '../hooks/useCurrentTab'
 import { blockedText } from '../errors'
 import { loginKey, useLazyLogins } from '../hooks/useDecryptedFields'
@@ -25,11 +26,13 @@ type Unlocked = Extract<VaultSnapshotReply, { state: 'unlocked' }>
 interface Props {
 	snapshot: Unlocked
 	tab: CurrentTab
+	/** The active account's, for Safari's website access card. */
+	serverUrl: string
 	syncNow: () => void
 	onOpen: (id: string) => void
 }
 
-export function VaultList({ snapshot, tab, syncNow, onOpen }: Props) {
+export function VaultList({ snapshot, tab, serverUrl, syncNow, onOpen }: Props) {
 	const [search, setSearch] = useState('')
 	const [folder, setFolder] = useState<FolderFilter>('all')
 	const [typeName, setTypeName] = useState<string | null>(null)
@@ -80,6 +83,8 @@ export function VaultList({ snapshot, tab, syncNow, onOpen }: Props) {
 				<TypeFilterChips types={types} value={typeName} onChange={setTypeName} disabled={firstSync} />
 			</div>
 			{allBlocked && <AllBlocked reason={sorted[0]?.blockedReason} webApp={webApp} />}
+			{/* Inline, not isSafari(), so other builds drop the card. */}
+			{import.meta.env.BROWSER === 'safari' && <WebsiteAccessCard serverUrl={serverUrl} />}
 			{!firstSync && <Suggestions host={tab.host} items={suggestions} types={typesById} logins={logins} onOpen={onOpen} onFill={fill} />}
 			{body}
 			{dialog}
@@ -87,7 +92,6 @@ export function VaultList({ snapshot, tab, syncNow, onOpen }: Props) {
 	)
 }
 
-/** The first sync's state, while the vault has no rows yet: failed, or still running. */
 function FirstSync({ failed, syncNow }: { failed: boolean; syncNow: () => void }) {
 	if (!failed) return <p className="loading" role="status"><span className="spinner" aria-hidden="true" />{i18n.t('vault.syncing')}</p>
 	return (
@@ -97,7 +101,6 @@ function FirstSync({ failed, syncNow }: { failed: boolean; syncNow: () => void }
 	)
 }
 
-/** No row passes the filters; the search hint only for a search that is not blank. */
 function NoMatch({ search, clearFilters }: { search: string; clearFilters: () => void }) {
 	return (
 		<EmptyState icon="search" title={i18n.t('vault.noMatch')}>
@@ -107,7 +110,6 @@ function NoMatch({ search, clearFilters }: { search: string; clearFilters: () =>
 	)
 }
 
-/** The rows that pass the filters, up to MAX_ROWS. */
 function ItemRows({ shown, card }: { shown: ItemMeta[]; card: (item: ItemMeta) => ReactNode }) {
 	return (
 		<section className="section" aria-labelledby="items-title">
@@ -120,7 +122,6 @@ function ItemRows({ shown, card }: { shown: ItemMeta[]; card: (item: ItemMeta) =
 	)
 }
 
-/** Every row is blocked: says why, by the first row's reason when it has one. */
 function AllBlocked({ reason, webApp }: { reason: BlockReason | undefined; webApp: ReactNode }) {
 	return (
 		<Banner tone="error" role="status">
@@ -129,7 +130,6 @@ function AllBlocked({ reason, webApp }: { reason: BlockReason | undefined; webAp
 	)
 }
 
-/** After the first sync: offline since a known sync, or the server too busy to answer. */
 function SyncBanner({ sync, syncNow }: { sync: Unlocked['sync']; syncNow: () => void }) {
 	if (sync.offline && sync.syncedAt) {
 		return (

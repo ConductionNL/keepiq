@@ -172,4 +172,23 @@ class AdminAuditControllerTest extends TestCase {
 		$this->assertSame(['deleted' => true], $this->controller()->destroySink(id: 'sink-1')->getData());
 		$this->assertSame(404, $this->controller()->destroySink(id: 'nope')->getStatus());
 	}//end testSinkWrites()
+
+	/**
+	 * A created sink is 201 with its metadata.
+	 *
+	 * @return void
+	 */
+	public function testACreatedSinkIs201(): void {
+		$sink = new SiemSink();
+		$sink->setId('sink-2');
+		$sink->setName('soc');
+		$sink->setType('webhook');
+		$sink->setEndpoint('https://soc.example/hook');
+		$this->siem->expects($this->once())->method('createSink')->with('svc-audit', $this->anything())->willReturn($sink);
+
+		$response = $this->controller(params: ['name' => 'soc', 'type' => 'webhook', 'endpoint' => 'https://soc.example/hook'])->createSink();
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame('sink-2', $response->getData()['id']);
+	}//end testACreatedSinkIs201()
 }//end class

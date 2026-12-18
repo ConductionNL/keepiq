@@ -12,11 +12,11 @@
  * each holder. Partner certificates are verified in this browser
  * (`federatedShare.lookup()`); the server only ever receives ciphertext.
  *
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
  */
 
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { FederatedCertificateError } from '../crypto/federatedCertificate.js'
 import { importPublicKey, rsaDecrypt, rsaEncrypt } from '../crypto/index.js'
@@ -63,10 +63,32 @@ const PARTNER_GONE = new Map([
 ])
 
 /**
+ * Partner lookup refusals that may be temporary, so they stop the save as an
+ * unreachable partner does, each with the status this server answers it with.
+ */
+const PARTNER_PAUSED = new Map([
+	['partner_unreachable', 502],
+	['outbound_disabled', 403],
+])
+
+/**
+ * Certificate check failures in this browser that stop the save as an
+ * unreachable partner does: a renewed partner root waits for an
+ * administrator to re-pin it.
+ */
+const CERTIFICATE_PAUSED = new Set(['untrusted_root'])
+
+/**
  * How long one save waits in total on the partner lookup limit (60 per
  * minute per user) before it gives up.
  */
 export const PARTNER_LIMIT_WAIT_CAP_MS = 5 * 60 * 1000
+
+/**
+ * Partner shares per batch certificate lookup, the server's bound
+ * (`PartnerCertificateBatchService::MAX_SHARES`).
+ */
+export const PARTNER_LOOKUP_BATCH = 100
 
 /** The wait when a 429 names no `Retry-After`. */
 const PARTNER_LIMIT_FALLBACK_MS = 60 * 1000
@@ -89,7 +111,7 @@ let lockEpoch = 0
  * Forget every kept partner certificate; runs on every vault lock.
  *
  * @return {void}
- * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
  */
 export function forgetVerifiedPartners() {
 	verifiedPartners.clear()
@@ -114,31 +136,15 @@ function retryAfterMs(response) {
 }
 
 /**
- * Whether a lookup failed at the partner rather than on this server: only
- * then may the user choose to suspend the share and save without it.
+ * Whether a lookup refusal is one of the given reasons with its own status.
  *
+ * @param {Map<string, number>} reasons Reasons by the status this server answers them with.
  * @param {object} error The lookup's axios error.
  * @return {boolean}
  */
-function partnerUnreachable(error) {
-	return (
-		error?.response?.status === 502
-		&& error.response.data?.message === 'partner_unreachable'
-	)
-}
-
-/**
- * Whether a lookup refusal says the partner share is gone for good.
- *
- * @param {object} error The lookup's axios error.
- * @return {boolean}
- */
-function partnerGone(error) {
+function refusedFor(reasons, error) {
 	const reason = error?.response?.data?.message
-	return (
-		PARTNER_GONE.has(reason)
-		&& PARTNER_GONE.get(reason) === error.response.status
-	)
+	return reasons.has(reason) && reasons.get(reason) === error.response.status
 }
 
 /**
@@ -148,7 +154,9 @@ function partnerGone(error) {
  * on before the partner value was built), `partner_lookup_limit` (the partner
  * lookup limit held for longer than the save waits), `view_only` (the caller's
  * copy has no write grade), `partner_unreachable` (`partners` names them,
- * each with its `reason`) or `partner_upgrade_required` (`partners` names the
+ * each with its `reason`: `partner_unreachable`, `untrusted_root` or
+ * `outbound_disabled`), `partner_clock` (a partner certificate is not valid by
+ * this device's clock) or `partner_upgrade_required` (`partners` names the
  * ones whose Keepiq cannot store a one-time code or passkeys the change gives
  * the login).
  */
@@ -157,7 +165,7 @@ export class ShareSaveError extends Error {
 	 * @param {string} code The reason.
 	 * @param {Array<{shareId: string, recipientCloudId: string, reason: string}>} [partners] Unreachable partner shares.
 	 * @param {{cause?: Error}} [options] The error this one stands for.
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/secrets-write-ui/spec.md#requirement-a-failed-share-save-is-shown-and-nothing-is-saved
+	 * @spec openspec/specs/secrets-write-ui/spec.md#requirement-a-failed-share-save-is-shown-and-nothing-is-saved
 	 */
 	constructor(code, partners = [], options = undefined) {
 		super(code, options)
@@ -175,7 +183,7 @@ export class ShareSaveError extends Error {
  * @param {object} plainDiff Changed fields as strings, `null` for cleared (`''` too for `totp` and `passkeys`).
  * @param {string} certificate The holder's PEM certificate.
  * @return {Promise<object>}
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
  */
 export async function encryptSparse(plainDiff, certificate) {
 	const publicKey = await importPublicKey(certificate)
@@ -201,7 +209,7 @@ export async function encryptSparse(plainDiff, certificate) {
  *
  * @param {object} row A secret row with ciphertext.
  * @return {Promise<object>} `{ key, login, additionalFields, totp, passkeys }`, `null` where empty.
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
  */
 export async function plainOf(row) {
 	const session = useSessionStore()
@@ -223,7 +231,7 @@ export async function plainOf(row) {
  *
  * @param {string} id The secret.
  * @return {Promise<object>} The plain value fields plus `updatedAt`.
- * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
  */
 async function loadRow(id) {
 	const row = (await axios.get(generateUrl(`/apps/keepiq/api/v1/secrets/${id}`)))
@@ -236,7 +244,7 @@ async function loadRow(id) {
  *
  * @param {Array<string>} userIds The holders.
  * @return {Promise<Map<string, string|null>>} userId to certificate, `null` when not shareable.
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
  */
 async function fetchCertificates(userIds) {
 	const found = new Map()
@@ -272,9 +280,11 @@ function idsOf(list, key) {
 /**
  * Save a value change of `{id}` for every holder in one transaction.
  *
- * On the copy-editor path partner shares are never written; the answer's
- * `federated.ownerOnly` counts them. A copy holder without a write grade is
- * refused before anything is sent, for an edit and a restore alike.
+ * On the copy-editor path partner shares are written only when the caller owns the secret,
+ * which the server's `incomplete` answer shows by requiring them;
+ * for anyone else the answer's `federated.ownerOnly` says they exist.
+ * A copy holder without a write grade is refused before anything is sent,
+ * for an edit and a restore alike.
  *
  * @param {object} options The save.
  * @param {string} options.id The caller's own row.
@@ -289,12 +299,13 @@ function idsOf(list, key) {
  * @return {Promise<object>} The 200 body; `secret` is the saved row.
  * @throws {ShareSaveError|Error} Nothing was written. An error the share-save
  *   request itself answered carries `fromShareSave`.
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
- * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
- * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
- * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
- * @spec openspec/changes/sharing-atomic-share-save/specs/secret-version-history/spec.md#requirement-a-restore-is-one-share-save-of-the-version
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
+ * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+ * @spec openspec/specs/secret-version-history/spec.md#requirement-a-restore-is-one-share-save-of-the-version
+ * @spec openspec/specs/federated-sharing/spec.md#scenario-the-owners-save-through-their-own-copy-reaches-partners
  */
 export async function saveShared({
 	id,
@@ -323,33 +334,18 @@ export async function saveShared({
 	let waited = 0
 
 	/**
-	 * A partner's verified certificate: one a failed save kept, or a fresh
-	 * lookup that waits out the lookup limit up to the cap.
+	 * Run a lookup, waiting out the partner lookup limit up to the cap that
+	 * one save shares across all its lookups.
 	 *
-	 * @param {{shareId: string, recipientCloudId: string}} share The partner share.
-	 * @return {Promise<{cloudId: string, fingerprint: string, spki: Uint8Array}>}
+	 * @param {() => Promise<object>} lookup The lookup request.
+	 * @return {Promise<object>} The lookup's answer.
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-many-partner-shares-wait-out-the-lookup-limit
 	 */
-	const partnerCertificate = async (share) => {
-		const kept = verifiedPartners.get(share.shareId)
-		if (
-			kept?.recipientCloudId === share.recipientCloudId
-			&& Date.now() - kept.at < VERIFIED_PARTNER_TTL_MS
-		) {
-			verifiedNow.set(share.shareId, kept)
-			return kept.recipient
-		}
+	const withinLookupLimit = async (lookup) => {
 		for (;;) {
 			let limited
 			try {
-				const recipient = await useFederatedShareStore().lookup(
-					share.recipientCloudId,
-				)
-				verifiedNow.set(share.shareId, {
-					recipientCloudId: share.recipientCloudId,
-					recipient,
-					at: Date.now(),
-				})
-				return recipient
+				return await lookup()
 			} catch (e) {
 				if (e?.response?.status !== 429) {
 					throw e
@@ -369,6 +365,79 @@ export async function saveShared({
 				throw new Error('Vault is locked')
 			}
 		}
+	}
+
+	/**
+	 * A kept certificate a failed save verified for this share, still fresh.
+	 *
+	 * @param {{shareId: string, recipientCloudId: string}} share The partner share.
+	 * @return {object|undefined} The kept entry.
+	 */
+	const keptFor = (share) => {
+		const kept = verifiedPartners.get(share.shareId)
+		return kept?.recipientCloudId === share.recipientCloudId
+			&& Date.now() - kept.at < VERIFIED_PARTNER_TTL_MS
+			? kept
+			: undefined
+	}
+
+	/** Batch lookup results by share id, each `{recipient}` or `{error}`. */
+	const prefetched = new Map()
+
+	/**
+	 * Look the given partner shares up in batches of at most 100, one call
+	 * each against the lookup limit, before they are filled (keepiq#1256).
+	 * Shares a failed save kept a certificate for are not asked again.
+	 *
+	 * @param {Array<{shareId: string, recipientCloudId: string}>} shares The partner shares to fill.
+	 * @return {Promise<void>}
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-looks-up-their-partner-shares-certificates-in-one-request
+	 */
+	const prefetchPartners = async (shares) => {
+		const ask = shares.filter(
+			(share) => !keptFor(share) && !prefetched.has(share.shareId),
+		)
+		for (let i = 0; i < ask.length; i += PARTNER_LOOKUP_BATCH) {
+			const chunk = ask.slice(i, i + PARTNER_LOOKUP_BATCH)
+			const results = await withinLookupLimit(() =>
+				useFederatedShareStore().lookupShares(chunk),
+			)
+			for (const [shareId, result] of results) {
+				prefetched.set(shareId, result)
+			}
+		}
+	}
+
+	/**
+	 * A partner's verified certificate: one a failed save kept, one the batch
+	 * lookup fetched, or a single lookup that waits out the lookup limit up
+	 * to the cap.
+	 *
+	 * @param {{shareId: string, recipientCloudId: string}} share The partner share.
+	 * @return {Promise<{cloudId: string, fingerprint: string, spki: Uint8Array}>}
+	 */
+	const partnerCertificate = async (share) => {
+		const kept = keptFor(share)
+		if (kept) {
+			verifiedNow.set(share.shareId, kept)
+			return kept.recipient
+		}
+		const batched = prefetched.get(share.shareId)
+		prefetched.delete(share.shareId)
+		if (batched?.error) {
+			throw batched.error
+		}
+		const recipient =
+			batched?.recipient
+			?? (await withinLookupLimit(() =>
+				useFederatedShareStore().lookup(share.recipientCloudId),
+			))
+		verifiedNow.set(share.shareId, {
+			recipientCloudId: share.recipientCloudId,
+			recipient,
+			at: Date.now(),
+		})
+		return recipient
 	}
 
 	const url = generateUrl(`/apps/keepiq/api/v1/secrets/${id}/share-save`)
@@ -394,13 +463,14 @@ export async function saveShared({
 				.map(([key, entry]) => ({ key: prefix + key, entry }))
 		let local = [...unsent(copies, 'c:'), ...unsent(skipped, 's:')]
 		let remote = [...unsent(federated, 'f:'), ...unsent(suspend, 'p:')]
+		// A copy editor sends partner lists only when the server required them, which it does only of the secret's owner.
 		const listsOf = (localPart, remotePart) => {
 			const pick = (part, prefix) =>
 				part.filter((x) => x.key.startsWith(prefix)).map((x) => x.entry)
 			return {
 				copies: pick(localPart, 'c:'),
 				skipped: pick(localPart, 's:'),
-				...(copyPath
+				...(copyPath && remotePart.length === 0
 					? {}
 					: {
 							federated: pick(remotePart, 'f:'),
@@ -508,7 +578,7 @@ export async function saveShared({
 		for (const share of found.unreachable) {
 			suspend.set(share.shareId, {
 				shareId: share.shareId,
-				reason: 'partner_unreachable',
+				reason: share.reason,
 			})
 		}
 	}
@@ -521,6 +591,7 @@ export async function saveShared({
 			(r) => !federated.has(r.shareId) && !suspend.has(r.shareId),
 		)
 		const found = { unreachable: [], tooOld: [] }
+		await prefetchPartners(todo)
 		for (const share of todo) {
 			await fillPartner(share, found)
 		}
@@ -626,9 +697,8 @@ export async function saveShared({
 		await lookUpCertificates(todo)
 		await fillCopies(todo)
 
-		if (!copyPath) {
-			await fillPartners(answer.federated?.required ?? [], drop)
-		}
+		// The owner's partner shares, also when they save through their own copy; the server requires none of anyone else.
+		await fillPartners(answer.federated?.required ?? [], drop)
 		if (stageDirty) {
 			stage = { id: null, sent: new Set() }
 		}
@@ -701,20 +771,29 @@ function isUnverifiedPartner(error) {
 
 /**
  * What a failed partner lookup means for its share: suspended (unverified or
- * gone for good) or unreachable, each with its reason. Any other failure is
- * this server's, not the partner's, so suspending would be wrong: it is
- * thrown on.
+ * gone for good) or paused like an unreachable partner (a refusal that may be
+ * temporary), each with its reason. A certificate not valid by this device's
+ * clock stops the save for every partner alike. Any other failure is this
+ * server's, not the partner's, so suspending would be wrong: it is thrown on.
  *
  * @param {Error} error The lookup error.
  * @return {{suspend: boolean, reason: string|undefined}}
  */
 function partnerLookupFailure(error) {
-	const unverified = isUnverifiedPartner(error)
-	const reason = unverified ? error.reason : error?.response?.data?.message
-	if (unverified || partnerGone(error)) {
+	if (isUnverifiedPartner(error)) {
+		if (error.reason === 'not_valid_now') {
+			throw new ShareSaveError('partner_clock', [], { cause: error })
+		}
+		return {
+			suspend: !CERTIFICATE_PAUSED.has(error.reason),
+			reason: error.reason,
+		}
+	}
+	const reason = error?.response?.data?.message
+	if (refusedFor(PARTNER_GONE, error)) {
 		return { suspend: true, reason }
 	}
-	if (partnerUnreachable(error)) {
+	if (refusedFor(PARTNER_PAUSED, error)) {
 		return { suspend: false, reason }
 	}
 	throw error
@@ -764,17 +843,23 @@ async function encryptWhole(value, recipient) {
 }
 
 /**
- * Tell a copy editor that partner shares get the change only when the owner
- * saves next, since partners stay owner-only.
+ * Tell the user which recipients at partner organisations a save did not reach.
+ * Those only the owner's next save reaches, when a copy editor who does not own the secret saved,
+ * and those who got the secret from a copy, which no save reaches.
  *
  * @param {object} result A share-save answer.
  * @return {Promise<void>}
- * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-shares-made-from-a-copy-are-reported
  */
-export async function notifyOwnerOnly(result) {
-	if (result?.federated?.ownerOnly === true) {
-		// Loaded on use: the toast library needs a DOM at import time.
-		const { showInfo } = await import('@nextcloud/dialogs')
+export async function notifyPartnerNotes(result) {
+	const notReached = result?.federated?.notReached ?? 0
+	if (result?.federated?.ownerOnly !== true && !(notReached > 0)) {
+		return
+	}
+	// Loaded on use: the toast library needs a DOM at import time.
+	const { showInfo, showWarning } = await import('@nextcloud/dialogs')
+	if (result.federated.ownerOnly === true) {
 		showInfo(
 			t(
 				'keepiq',
@@ -782,6 +867,26 @@ export async function notifyOwnerOnly(result) {
 			),
 		)
 	}
+	if (notReached > 0) {
+		showWarning(notReachedText(notReached))
+	}
+}
+
+/**
+ * The note for recipients at partner organisations who got the secret from a copy, which no save reaches.
+ * The count is of partner shares, one per recipient.
+ *
+ * @param {number} count How many partner shares hang off a copy the save wrote.
+ * @return {string}
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-shares-made-from-a-copy-are-reported
+ */
+export function notReachedText(count) {
+	return n(
+		'keepiq',
+		'Saved, but %n recipient at a partner organisation got this secret from a copy and did not get this change.',
+		'Saved, but %n recipients at partner organisations got this secret from a copy and did not get this change.',
+		count,
+	)
 }
 
 /**
@@ -856,6 +961,31 @@ function viewOnlyText() {
 	)
 }
 
+/**
+ * The text for the `partner_clock` share save refusal.
+ *
+ * @return {string}
+ */
+function partnerClockText() {
+	return t(
+		'keepiq',
+		"The certificate of a partner organisation this secret is shared with is not valid by this device's clock. Nothing was saved; check this device's date and time.",
+	)
+}
+
+/**
+ * The text for the `partner_share_owner_mismatch` share save refusal.
+ *
+ * @return {string}
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-a-partner-share-the-owner-does-not-own-stops-the-save
+ */
+function partnerOwnerMismatchText() {
+	return t(
+		'keepiq',
+		'Nothing was saved: a share of this secret with a partner organisation still belongs to its previous owner. An administrator must repair the partner shares before this change can be saved.',
+	)
+}
+
 /** The text for each share save refusal that needs no more than its code. */
 const CODE_TEXTS = new Map([
 	['stale', staleText],
@@ -863,7 +993,9 @@ const CODE_TEXTS = new Map([
 	['version_refused', versionRefusedText],
 	['incomplete', incompleteText],
 	['partner_lookup_limit', lookupLimitText],
+	['partner_clock', partnerClockText],
 	['view_only', viewOnlyText],
+	['partner_share_owner_mismatch', partnerOwnerMismatchText],
 	[SHARE_SCAN_PENDING, shareScanPendingText],
 ])
 
@@ -883,13 +1015,110 @@ function shareSaveCode(error) {
 	return code
 }
 
+// The sentence naming the partners a save stopped for, by the reason it stopped.
+const PAUSED_SENTENCES = new Map([
+	[
+		'partner_unreachable',
+		(partners) =>
+			t(
+				'keepiq',
+				'These partner organisations cannot be reached: {partners}.',
+				{ partners },
+			),
+	],
+	[
+		'untrusted_root',
+		(partners) =>
+			t(
+				'keepiq',
+				'The certificate of these partner organisations no longer matches the one pinned here. This can mean they renewed it; an administrator here has to check it with them before sharing resumes: {partners}.',
+				{ partners },
+			),
+	],
+	[
+		'outbound_disabled',
+		(partners) =>
+			t(
+				'keepiq',
+				'An administrator turned off sharing with these partner organisations: {partners}.',
+				{ partners },
+			),
+	],
+])
+
 /**
- * The text for a save stopped by unreachable partner organisations.
+ * The cloud ids of the named partners a save stopped for, by reason; an
+ * unknown reason counts as unreachable.
+ *
+ * @param {Array<{recipientCloudId?: string, reason?: string}>} partners The partner shares.
+ * @return {Map<string, Array<string>>}
+ */
+function pausedByReason(partners) {
+	const byReason = new Map()
+	for (const share of partners) {
+		if (!share?.recipientCloudId) {
+			continue
+		}
+		const reason = PAUSED_SENTENCES.has(share.reason)
+			? share.reason
+			: 'partner_unreachable'
+		byReason.set(reason, [
+			...(byReason.get(reason) ?? []),
+			share.recipientCloudId,
+		])
+	}
+	return byReason
+}
+
+/**
+ * The sentences naming the partners a save stopped for, one per reason, or
+ * an empty string when it names none. Each sentence escapes its partners.
+ *
+ * @param {Array<{recipientCloudId?: string, reason?: string}>} [partners] The partner shares.
+ * @return {string}
+ *
+ * @spec openspec/changes/partner-share-temporary-refusals/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+ */
+export function pausedPartnersText(partners) {
+	return [...pausedByReason(partners ?? [])]
+		.map(([reason, names]) => PAUSED_SENTENCES.get(reason)(names.join(', ')))
+		.join(' ')
+}
+
+/**
+ * Whether a save stopped for a named partner for another reason than its
+ * being unreachable.
+ *
+ * @param {Array<{recipientCloudId?: string, reason?: string}>} [partners] The partner shares.
+ * @return {boolean}
+ *
+ * @spec openspec/changes/partner-share-temporary-refusals/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+ */
+export function pausedForAnotherReason(partners) {
+	return [...pausedByReason(partners ?? []).keys()].some(
+		(reason) => reason !== 'partner_unreachable',
+	)
+}
+
+/**
+ * The text for a save stopped by partner organisations, naming why for each
+ * when one is not merely unreachable.
  *
  * @param {Error|object} error The thrown error, with its `partners` when it names them.
  * @return {string}
  */
 function partnerUnreachableText(error) {
+	if (pausedForAnotherReason(error.partners)) {
+		const reasons = pausedPartnersText(error.partners)
+		// Each sentence escaped its own partners already.
+		return t(
+			'keepiq',
+			'Nothing was saved. {reasons} Try again later, or save without them, which stops sharing this secret with them until you share it with them again.',
+			{ reasons },
+			undefined,
+			{ escape: false },
+		)
+	}
 	const partners = (error.partners ?? [])
 		.map((share) => share.recipientCloudId)
 		.filter(Boolean)
@@ -930,8 +1159,8 @@ function isShareSaveRefusal(error) {
  *
  * @param {Error|object} error The thrown error.
  * @return {string|null}
- * @spec openspec/changes/sharing-atomic-share-save/specs/secrets-write-ui/spec.md#requirement-a-failed-share-save-is-shown-and-nothing-is-saved
- * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
+ * @spec openspec/specs/secrets-write-ui/spec.md#requirement-a-failed-share-save-is-shown-and-nothing-is-saved
+ * @spec openspec/specs/federated-sharing/spec.md#requirement-an-unreachable-partner-stops-the-save-unless-the-user-saves-without-them
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
 export function shareSaveErrorText(error) {

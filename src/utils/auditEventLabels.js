@@ -16,6 +16,7 @@ export function auditEventLabel(eventType) {
 		...federatedCopyEventLabels(),
 		...requestAndSuiteEventLabels(),
 		...applicationAndVaultEventLabels(),
+		...handoverEventLabels(),
 	}
 	return labels[eventType] || eventType
 }
@@ -49,6 +50,8 @@ function secretEventLabels() {
 		'secret.purged': t('keepiq', 'Secret deleted for good'),
 		'secret.archived': t('keepiq', 'Secret archived'),
 		'secret.unarchived': t('keepiq', 'Secret unarchived'),
+		'secret.rotation_flagged': t('keepiq', 'Secret flagged for rotation'),
+		'secret.rotation_dismissed': t('keepiq', 'Rotation flag dismissed'),
 	}
 }
 
@@ -77,11 +80,41 @@ function shareEventLabels() {
  */
 function linkShareEventLabels() {
 	return {
+		...linkShareLifecycleLabels(),
+		...linkShareDeliveryLabels(),
+	}
+}
+
+/**
+ * The labels of a link share's own lifecycle: created, used, revoked, deleted.
+ *
+ * @return {object} Event type to localized label.
+ */
+function linkShareLifecycleLabels() {
+	return {
 		'link_share.created': t('keepiq', 'Link share created'),
 		'link_share.accessed': t('keepiq', 'Link share accessed'),
 		'link_share.access_failed': t('keepiq', 'Link share access failed'),
 		'link_share.revoked': t('keepiq', 'Link share revoked'),
 		'link_share.auto_deleted': t('keepiq', 'Link share auto-deleted'),
+	}
+}
+
+/**
+ * The labels of delivering a link share to its recipient.
+ *
+ * @return {object} Event type to localized label.
+ */
+function linkShareDeliveryLabels() {
+	return {
+		'link_share.opened': t('keepiq', 'Link page opened'),
+		'link_share.confirmed': t('keepiq', 'Receipt confirmed'),
+		'link_share.resent': t('keepiq', 'Mail sent again'),
+		'link_share.reminded': t('keepiq', 'Reminder sent'),
+		'link_share.passphrase_read_out': t(
+			'keepiq',
+			'Passphrase read out by phone',
+		),
 	}
 }
 
@@ -118,7 +151,7 @@ function sentFederatedShareEventLabels() {
 }
 
 /**
- * The labels of events on a send that stopped or failed.
+ * The labels of a share with another organisation that stopped, or a change it did not get.
  *
  * @return {object} Event type to localized label.
  */
@@ -127,6 +160,10 @@ function stoppedFederatedShareEventLabels() {
 		'federated_share.suspended': t(
 			'keepiq',
 			'Sharing with another organisation stopped',
+		),
+		'federated_share.resumed': t(
+			'keepiq',
+			'Sharing with another organisation resumed',
 		),
 		'federated_share.failed': t(
 			'keepiq',
@@ -154,7 +191,7 @@ function receivedFederatedShareEventLabels() {
 }
 
 /**
- * The labels of events on copies held by another organisation, and partner changes.
+ * The labels of events on the copies either side holds, and partner changes.
  *
  * @return {object} Event type to localized label.
  */
@@ -167,7 +204,7 @@ function federatedCopyEventLabels() {
 }
 
 /**
- * The labels of events on a received copy.
+ * The labels of a secret from another organisation declined here, or its copy here updated.
  *
  * @return {object} Event type to localized label.
  */
@@ -185,7 +222,7 @@ function heldFederatedCopyEventLabels() {
 }
 
 /**
- * The labels of a received copy removed, or declined by its recipient.
+ * The labels of a copy removed: ours of another organisation's secret, or theirs of ours.
  *
  * @return {object} Event type to localized label.
  */
@@ -216,6 +253,10 @@ function partnerEventLabels() {
 		'federation_partner.value_fields_changed': t(
 			'keepiq',
 			'Another organisation changed the fields it stores',
+		),
+		'federation_partner.repinned': t(
+			'keepiq',
+			"Another organisation's root re-pinned",
 		),
 	}
 }
@@ -288,6 +329,41 @@ function applicationAndVaultEventLabels() {
 }
 
 /**
+ * The labels of client credential handover events (portal-handover,
+ * handover-receipt-and-status, client-rotation-request, handover-hardening;
+ * lib/Event/Audit/AuditEventTypes.php).
+ *
+ * @return {object} Event type to localized label.
+ */
+function handoverEventLabels() {
+	return {
+		'handover.created': t('keepiq', 'Handover created'),
+		'handover_item.revealed': t('keepiq', 'Handover item revealed'),
+		'handover_item.reveal_failed': t('keepiq', 'Handover item reveal failed'),
+		'handover_item.reveal_throttled': t(
+			'keepiq',
+			'Handover item reveal throttled',
+		),
+		'handover_item.confirmed': t('keepiq', 'Handover item receipt confirmed'),
+		'handover_item.revoked': t('keepiq', 'Handover item revoked'),
+		'handover_item.expired': t('keepiq', 'Handover item expired'),
+		'handover_item.reminded': t('keepiq', 'Handover reminder sent'),
+		'handover_item.resent': t('keepiq', 'Handover item sent again'),
+		'handover_item.replaced': t('keepiq', 'Handover item replaced'),
+		'rotation_request.created': t('keepiq', 'Rotation request created'),
+		'rotation_request.added': t('keepiq', 'Secret added to a rotation request'),
+		'rotation_request.step_recorded': t(
+			'keepiq',
+			'Rotation request step recorded',
+		),
+		'rotation_request.handed_over': t('keepiq', 'Rotation request handed over'),
+		'rotation_request.declined': t('keepiq', 'Rotation request declined'),
+		'rotation_request.closed': t('keepiq', 'Rotation request closed'),
+		'handover_gate.changed': t('keepiq', 'Handover release gate changed'),
+	}
+}
+
+/**
  * Every audit event type the admin filter offers.
  */
 const AUDIT_EVENT_TYPES = [
@@ -300,6 +376,8 @@ const AUDIT_EVENT_TYPES = [
 	'secret.purged',
 	'secret.archived',
 	'secret.unarchived',
+	'secret.rotation_flagged',
+	'secret.rotation_dismissed',
 	'folder.deleted_cascade',
 	'share.granted',
 	'share.revoked',
@@ -313,10 +391,16 @@ const AUDIT_EVENT_TYPES = [
 	'link_share.access_failed',
 	'link_share.revoked',
 	'link_share.auto_deleted',
+	'link_share.opened',
+	'link_share.confirmed',
+	'link_share.resent',
+	'link_share.reminded',
+	'link_share.passphrase_read_out',
 	'federated_share.sent',
 	'federated_share.updated',
 	'federated_share.revoked',
 	'federated_share.suspended',
+	'federated_share.resumed',
 	'federated_share.failed',
 	'federated_share.received',
 	'federated_share.accepted',
@@ -326,6 +410,7 @@ const AUDIT_EVENT_TYPES = [
 	'federated_share.recipient_declined',
 	'federated_share.recipient_resumed',
 	'federation_partner.value_fields_changed',
+	'federation_partner.repinned',
 	'request.created',
 	'request.fulfilled',
 	'request.re_requested',
@@ -348,6 +433,23 @@ const AUDIT_EVENT_TYPES = [
 	'vault.exported',
 	'vault.gdpr_exported',
 	'vault.account_deleted',
+	'handover.created',
+	'handover_item.revealed',
+	'handover_item.reveal_failed',
+	'handover_item.reveal_throttled',
+	'handover_item.confirmed',
+	'handover_item.revoked',
+	'handover_item.expired',
+	'handover_item.reminded',
+	'handover_item.resent',
+	'handover_item.replaced',
+	'rotation_request.created',
+	'rotation_request.added',
+	'rotation_request.step_recorded',
+	'rotation_request.handed_over',
+	'rotation_request.declined',
+	'rotation_request.closed',
+	'handover_gate.changed',
 ]
 
 /**
@@ -375,6 +477,9 @@ export function auditActorLabel(entry) {
 	}
 	if (entry.actorType === 'system') {
 		return t('keepiq', 'System')
+	}
+	if (entry.actorType === 'portal_subject') {
+		return t('keepiq', 'Client (portal)')
 	}
 	if (entry.actorId === 'deleted-account' || entry.actorId === null) {
 		return t('keepiq', 'Deleted account')

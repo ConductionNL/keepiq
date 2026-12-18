@@ -21,6 +21,7 @@
  *
  * @spec openspec/specs/cxf-import-export/spec.md#requirement-cxf-entity-to-keepiq-type-mapping
  * @spec openspec/specs/cxf-import-export/spec.md#requirement-unmapped-item-report
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-schemas-survive-export-and-import
  */
 
 import {
@@ -32,10 +33,21 @@ import { makeRow, rejectRow, validateRow } from '../import/model.js'
 import { passkeyEntries } from '../passkey/loginPasskeys.js'
 import { buildPasskeyCredential, parsePasskey } from '../passkey/passkey.js'
 import {
+	parsePublicKey,
+	SSH_FINGERPRINT_MEMBER,
+	SSH_PUBLIC_KEY_MEMBER,
+} from '../ssh/sshKey.js'
+import {
 	authenticatorKeyError,
 	authenticatorKeyFromParts,
 } from '../totp/authenticatorKey.js'
 import { parseOtpauth } from '../totp/totp.js'
+import { fieldValueOf, mergeBlobs } from '../utils/fieldSchema.js'
+import {
+	customFieldsCredential,
+	readCustomFields,
+	withoutClashes,
+} from './cxfCustomFields.js'
 
 /** The CXF version this module targets (Proposed Standard, Aug 2025 line). */
 export const CXF_VERSION = { major: 1, minor: 0 }
@@ -245,7 +257,9 @@ function sshKeyFields(credential, title) {
 		name: title !== '' ? title : 'SSH key',
 		password: fieldValue(credential.privateKey),
 		type: 'ssh_key',
-		additionalFields: publicKey ? { publicKey } : null,
+		// The fingerprint is not read from the file: it is derived from the
+		// public key when the row is committed (vault-ssh-key-item D3).
+		additionalFields: publicKey ? { [SSH_PUBLIC_KEY_MEMBER]: publicKey } : null,
 	}
 }
 
@@ -334,11 +348,16 @@ function itemToRows(item, folder, firstRow) {
 		rows: [],
 		seeds: [],
 		passkeys: [],
+		custom: [],
 	}
 	for (const [index, credential] of item.credentials.entries()) {
 		readCredential(ctx, { credential, sourceRow: firstRow + index })
 	}
-	if (ctx.seeds.length === 0 && ctx.passkeys.length === 0) {
+	if (
+		ctx.seeds.length === 0
+		&& ctx.passkeys.length === 0
+		&& ctx.custom.length === 0
+	) {
 		return ctx.rows
 	}
 	attachExtras(ctx)
@@ -362,8 +381,8 @@ function rejectEntry(ctx, entry) {
 }
 
 /**
- * Read one credential of the item: a TOTP seed and a passkey wait for the
- * row they go on, anything else becomes a row of its own.
+ * Read one credential of the item: a TOTP seed, a passkey and custom fields
+ * wait for the row they go on, anything else becomes a row of its own.
  *
  * @param {object} ctx The item being read (itemToRows).
  * @param {{credential: object, sourceRow: number}} entry The credential and its source row.
@@ -375,6 +394,11 @@ function readCredential(ctx, entry) {
 		readTotp(ctx, entry)
 	} else if (type === 'passkey') {
 		readPasskey(ctx, entry)
+	} else if (type === 'custom-fields') {
+		ctx.custom.push({
+			blob: readCustomFields(entry.credential),
+			sourceRow: entry.sourceRow,
+		})
 	} else {
 		ctx.rows.push(
 			credentialToRow(entry.credential, ctx.item, ctx.folder, entry.sourceRow),
@@ -450,7 +474,9 @@ function extrasTarget(ctx) {
 				type: 'login',
 			},
 			Math.min(
-				...[...ctx.seeds, ...ctx.passkeys].map((entry) => entry.sourceRow),
+				...[...ctx.seeds, ...ctx.passkeys, ...ctx.custom].map(
+					(entry) => entry.sourceRow,
+				),
 			),
 		),
 	)
@@ -459,14 +485,22 @@ function extrasTarget(ctx) {
 }
 
 /**
- * Put the item's TOTP seeds and passkeys on its target row, rejecting a
- * seed or passkey that row cannot take.
+ * Put the item's TOTP seeds, passkeys and custom fields on its target row,
+ * rejecting a seed or passkey that row cannot take. Custom fields join the
+ * row's own, each with its schema.
  *
  * @param {object} ctx The item being read (itemToRows).
  * @return {void}
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-schemas-survive-export-and-import
  */
 function attachExtras(ctx) {
 	const target = extrasTarget(ctx)
+	for (const { blob } of ctx.custom) {
+		target.additionalFields = mergeBlobs(
+			target.additionalFields || {},
+			withoutClashes(target.additionalFields, blob),
+		)
+	}
 	for (const { seed, sourceRow } of ctx.seeds) {
 		const reason = attachTotp(target, seed)
 		if (reason !== null) {
@@ -713,10 +747,8 @@ function apiKeyCredential(row) {
  * @return {object}
  */
 function sshKeyCredential(row) {
-	const fields = row.additionalFields
-	const publicKey =
-		fields && typeof fields === 'object' ? (fields.publicKey ?? '') : ''
-	return {
+	const publicKey = memberText(row, SSH_PUBLIC_KEY_MEMBER)
+	const credential = {
 		type: 'ssh-key',
 		privateKey: {
 			fieldType: 'concealed-string',
@@ -724,6 +756,31 @@ function sshKeyCredential(row) {
 		},
 		publicKey: { fieldType: 'string', value: publicKey },
 	}
+	try {
+		const parsed = parsePublicKey(publicKey)
+		credential.keyType = parsed.type
+		if (parsed.comment !== '') {
+			credential.keyComment = parsed.comment
+		}
+	} catch {
+		// No usable public key: the private key is still exported.
+	}
+	return credential
+}
+
+/**
+ * The text of one additional field of a row, '' when absent.
+ *
+ * @param {object} row The serialized secret.
+ * @param {string} name The member name.
+ * @return {string}
+ */
+function memberText(row, name) {
+	const fields = row.additionalFields
+	if (!fields || typeof fields !== 'object') {
+		return ''
+	}
+	return fieldValueOf(fields[name])
 }
 
 /**
@@ -793,6 +850,7 @@ const TYPE_NAMES = new Set([
  *   name map, used when a row's `type` carries an id rather than a name.
  * @param {string} [options.accountUserName] The exporting account's user name.
  * @return {{document: object, unmapped: Array<string>, itemCount: number}}
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-schemas-survive-export-and-import
  */
 export function buildCxfDocument(serializedSecrets, options = {}) {
 	const unmapped = []
@@ -800,16 +858,29 @@ export function buildCxfDocument(serializedSecrets, options = {}) {
 	const collections = new Map()
 
 	for (const [index, row] of serializedSecrets.entries()) {
-		const credential = rowToCredential(row, typeNameOf(row, options), unmapped)
+		const typeName = typeNameOf(row, options)
+		const credential = rowToCredential(row, typeName, unmapped)
 		if (credential === null) {
 			continue
 		}
 
 		const itemId = `item-${index + 1}`
+		// The SSH key entity carries the public key itself.
+		const custom = customFieldsCredential(
+			row.additionalFields,
+			credential.type === 'ssh-key'
+				? [SSH_PUBLIC_KEY_MEMBER, SSH_FINGERPRINT_MEMBER]
+				: [],
+			typeName,
+		)
 		items.push({
 			id: itemId,
 			title: row.name ?? '',
-			credentials: [credential, ...valueFieldCredentials(row, unmapped)],
+			credentials: [
+				credential,
+				...valueFieldCredentials(row, unmapped),
+				...(custom === null ? [] : [custom]),
+			],
 		})
 		addToCollection(collections, { folder: row.folder, itemId })
 	}

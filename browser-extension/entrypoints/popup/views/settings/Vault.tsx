@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { i18n } from '#i18n'
-import type { VaultSnapshotReply } from '@/src/messages'
+import type { SyncStatus, VaultSnapshotReply } from '@/src/messages'
 import { isNewItemType } from '@/src/vault/fields'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { Icon } from '../../components/Icon'
@@ -23,40 +23,54 @@ interface Props {
 }
 
 /** Bitwarden's Settings → Vault; Import and Export open the Keepiq web app (ADR-003). */
+type AccountSettings = ReturnType<typeof useAccountSettings>
+
 export function Vault({ onOpen, snapshot, snapshotFailed, reload }: Props) {
 	const id = useId()
-	const { snapshot: settings, failed, update } = useAccountSettings()
-	const webAppUrl = snapshot?.webAppUrl ?? settings?.webAppUrl
+	const account = useAccountSettings()
+	const webAppUrl = snapshot?.webAppUrl ?? account.snapshot?.webAppUrl
+	const unanswered = account.failed || (snapshotFailed && !snapshot)
 
 	return (
 		<div className="stack">
-			{(failed || (snapshotFailed && !snapshot)) && <ErrorBanner>{errorText('not_responding', '')}</ErrorBanner>}
+			<NotResponding shown={unanswered} />
 			<ul className="card menu">
-				<li>
-					<button type="button" className="menu__item" onClick={() => onOpen('folders')}>
-						<Icon name="folder" />
-						<span className="menu__label">{i18n.t('settings.folders')}</span>
-						<Icon name="chevronRight" />
-					</button>
-				</li>
+				<FoldersItem onOpen={onOpen} />
 				<SyncItem id={id} sync={snapshot?.sync} />
-				{webAppUrl && <WebAppItems id={id} webAppUrl={webAppUrl} exportDisabled={settings?.exportDisabled ?? false} />}
+				<WebAppItems id={id} webAppUrl={webAppUrl} exportDisabled={account.snapshot?.exportDisabled ?? false} />
 			</ul>
-			{settings && snapshot
-				? <DefaultType settings={settings} types={snapshot.types} update={update} reload={reload} />
-				: <LoadingUnlessFailed failed={failed || snapshotFailed} />}
+			<DefaultTypeCard account={account} snapshot={snapshot} snapshotFailed={snapshotFailed} reload={reload} />
 		</div>
 	)
 }
 
-/** The spinner while the settings or the snapshot load, gone once either read failed. */
-function LoadingUnlessFailed({ failed }: { failed: boolean }) {
-	return failed ? null : <Loading />
+function NotResponding({ shown }: { shown: boolean }) {
+	return shown ? <ErrorBanner>{errorText('not_responding', '')}</ErrorBanner> : null
 }
 
-type SyncStatus = Extract<VaultSnapshotReply, { state: 'unlocked' }>['sync']
+function FoldersItem({ onOpen }: Pick<Props, 'onOpen'>) {
+	return (
+		<li>
+			<button type="button" className="menu__item" onClick={() => onOpen('folders')}>
+				<Icon name="folder" />
+				<span className="menu__label">{i18n.t('settings.folders')}</span>
+				<Icon name="chevronRight" />
+			</button>
+		</li>
+	)
+}
 
-/** What a sync started here reports when it ends: nothing when it went well. */
+interface DefaultTypeCardProps extends Pick<Props, 'snapshot' | 'snapshotFailed' | 'reload'> {
+	account: AccountSettings
+}
+
+/** The default type once both the settings and the snapshot are in; the spinner while either still loads. */
+function DefaultTypeCard({ account, snapshot, snapshotFailed, reload }: DefaultTypeCardProps) {
+	const { snapshot: settings, failed, update } = account
+	if (settings && snapshot) return <DefaultType settings={settings} types={snapshot.types} update={update} reload={reload} />
+	return !failed && !snapshotFailed ? <Loading /> : null
+}
+
 function syncErrorOf(after: VaultSnapshotReply | undefined): string | null {
 	const ended = after?.state === 'unlocked' ? after.sync : undefined
 	if (!ended) return errorText('not_responding', '')
@@ -64,8 +78,23 @@ function syncErrorOf(after: VaultSnapshotReply | undefined): string | null {
 	return ended.lastError ? i18n.t('settings.syncFailed') : null
 }
 
-/** Sync now with the last sync's time; `id` is the page's, which the item's ids extend. */
-function SyncItem({ id, sync }: { id: string; sync: SyncStatus | undefined }) {
+function lastSyncText(syncedAt: string | null): string {
+	return syncedAt
+		? i18n.t('settings.lastSync', { time: new Date(syncedAt).toLocaleString(language(), { dateStyle: 'short', timeStyle: 'short' }) })
+		: i18n.t('settings.lastSyncNever')
+}
+
+interface SyncProps {
+	id: string
+	sync: SyncStatus | undefined
+}
+
+function SyncHint({ id, sync }: SyncProps) {
+	return sync ? <span className="menu__hint" id={`${id}-sync`}>{lastSyncText(sync.syncedAt)}</span> : null
+}
+
+/** `id` is the page's, which the item's ids extend. */
+function SyncItem({ id, sync }: SyncProps) {
 	const { syncNow } = useShell()
 	// Only the sync started here reports its failure here, not one a later re-read shows.
 	const [syncError, setSyncError] = useState<string | null>(null)
@@ -83,13 +112,7 @@ function SyncItem({ id, sync }: { id: string; sync: SyncStatus | undefined }) {
 				<Icon name="refresh" />
 				<span className="menu__label">
 					<span id={`${id}-sync-label`}>{i18n.t('vault.syncNow')}</span>
-					{sync && (
-						<span className="menu__hint" id={`${id}-sync`}>
-							{sync.syncedAt
-								? i18n.t('settings.lastSync', { time: new Date(sync.syncedAt).toLocaleString(language(), { dateStyle: 'short', timeStyle: 'short' }) })
-								: i18n.t('settings.lastSyncNever')}
-						</span>
-					)}
+					<SyncHint id={id} sync={sync} />
 				</span>
 			</button>
 			{syncError && <p className="field__error menu__error" role="alert">{syncError}</p>}
@@ -97,8 +120,9 @@ function SyncItem({ id, sync }: { id: string; sync: SyncStatus | undefined }) {
 	)
 }
 
-/** Import and Export, which open the web app (ADR-003). */
-function WebAppItems({ id, webAppUrl, exportDisabled }: { id: string; webAppUrl: string; exportDisabled: boolean }) {
+/** Nothing until the web app's address is known. */
+function WebAppItems({ id, webAppUrl, exportDisabled }: { id: string; webAppUrl: string | undefined; exportDisabled: boolean }) {
+	if (!webAppUrl) return null
 	return (
 		<>
 			<li>
@@ -113,7 +137,6 @@ function WebAppItems({ id, webAppUrl, exportDisabled }: { id: string; webAppUrl:
 	)
 }
 
-/** Export opens the web app, unless the organisation turned it off; then it says so and stays focusable. */
 function ExportItem({ id, webAppUrl, disabled }: { id: string; webAppUrl: string; disabled: boolean }) {
 	return (
 		<li>

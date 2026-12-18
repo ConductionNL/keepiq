@@ -1,6 +1,6 @@
 # Screens
 
-- KqBeheerAlgemeen https://identity.conduction.nl/screens/board?id=keepiq/KqBeheerAlgemeen
-- KqItemtypeBewerken https://identity.conduction.nl/screens/board?id=keepiq/KqItemtypeBewerken
-- KqNieuwGeheim https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwGeheim
-- KqNieuwGeheimTypen https://identity.conduction.nl/screens/board?id=keepiq/KqNieuwGeheimTypen
+- KqAdminGeneral https://identity.conduction.nl/screens/board?id=keepiq/KqAdminGeneral
+- KqEditItemType https://identity.conduction.nl/screens/board?id=keepiq/KqEditItemType
+- KqNewSecret https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecret
+- KqNewSecretTypes https://identity.conduction.nl/screens/board?id=keepiq/KqNewSecretTypes

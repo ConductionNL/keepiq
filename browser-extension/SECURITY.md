@@ -37,12 +37,13 @@ The extension uses the same end-to-end encryption as the Keepiq web app and is b
 | Link of a password send | Popup memory with the list; holds no secret, the background rebuilds it from the token the server lists | Closing the popup, lock, timeout, account switch |
 | The list of sends | Popup memory, fetched per popup session | Closing the popup, lock, timeout, account switch |
 | The credential of a fill | Background memory for the fill; the page's fields once filled | The fill's end; the content script drops it after writing the fields |
+| A card's or identity's members for a fill, the probe replies, the frame plan and the answers to its questions | Background memory for the one fill request; each frame's content script holds only the members its own fields ask for, until written. The inline list holds the answers while a question is open | The request's end; the content script drops the members after writing the fields. Nothing of it is stored |
 | A login's TOTP seed and its code | Background memory for one fill, list refresh or menu click; popup memory while the detail view shows the code, never the seed; the code also in the page's code field once filled | That handler's end or the view closing; the content script drops a code it has no code field for |
 | A new authenticator key, typed or scanned | Popup memory in the form; background memory while it is saved; never sent back to the form once saved | Save, closing the form or the popup; the save's end |
 | The picture Scan QR code on page takes of the tab | Popup memory while it is read | The read's end; it is never stored, logged or sent |
 | When each item was last filled or signed in with a passkey (`lastUsed.<id>`), no other history | `storage.local` | Logout, account removal |
 | Inline list session: a random key, the tab, frame and frame URL, the offered item ids, and during a conditional passkey request the offered login and credential ids; no plaintext | `storage.session`, like the private key | The list closing, the next list in the tab, tab close or navigation, lock, timeout, logout, account switch, browser restart, extension reload |
-| Names, usernames and verification codes in the inline list, and the login names and user names of its passkey rows | The list page's memory while shown | The list closing |
+| Names, usernames and verification codes in the inline list, a card's brand and last four digits, an identity's full name or email, and the login names and user names of its passkey rows | The list page's memory while shown | The list closing |
 | A passkey's private key, decrypted `passkeys`, or a new key pair being saved | Background memory for the one sign-in or save | That handler's end; never stored, and sent to the server only inside the encrypted `passkeys` |
 | Passkey ceremony (`passkeyCeremony.<tabId>`): ids, the site's origin and frame URL, the request's challenge, RP ID, `rp.name` and user, the deadline, the window, whether you confirmed it's you, and after a failed step the login, typed name and folder Retry needs; no ciphertext, key or decrypted value | `storage.session`, like the private key | The ceremony's end ([ARCHITECTURE.md](ARCHITECTURE.md#passkeys)), browser restart, extension reload. A lock keeps it, so the window can go on after the unlock. |
 | Every login's passkeys as the inline list offers them: login ids, credential ids, login names, user names, relying parties | Background memory, once per vault version | A vault change, lock, logout, account switch, turning passkeys off, an MV3 worker restart |
@@ -51,6 +52,8 @@ The extension uses the same end-to-end encryption as the Keepiq web app and is b
 | The credential a passkey ceremony returns | The relay's and the page script's memory, then the page's | The call settling |
 | Which account's code is on the clipboard (`clipboardCode`), never the code | `storage.session`, like the private key | The clear, any other copy, that account's lock or logout, browser restart, extension reload |
 | How many logins match each tab, shown on the toolbar badge while unlocked | Never stored; the browser holds the painted badge per tab | Lock, timeout, logout, switching to an account that isn't unlocked, turning the counter off, the tab navigating, browser restart, extension reload |
+| Context menu titles: item names, which are stored in plaintext anyway, and fixed texts; never a username or other decrypted value | On Chrome the browser's extension state on disk, as for every extension with a service worker; on Firefox memory | The next menu rebuild |
+| The type the context menu's Add asked for | Background memory | The next popup reading it, 10 seconds, lock, account switch, an MV3 worker restart |
 | A submitted login waiting for Save or Update, password included | Background memory only, never storage | The answer, 5 minutes, tab close, leaving the site, lock, timeout, logout, account switch, an MV3 worker restart |
 
 - Nothing derived from the master password is written to disk, with one exception: the **"Never"** timeout, which keeps the private key in `storage.local` so it survives a restart. Settings warns about it when you pick it.
@@ -72,7 +75,8 @@ The extension uses the same end-to-end encryption as the Keepiq web app and is b
 - Every popup field turns off the browser's spell check, so cloud spelling services, such as Chrome's Enhanced spell check or Edge's Microsoft Editor, never receive vault text.
 - Requests go from the background only, with Basic auth on an app password and `credentials: 'omit'`, so browser cookies are never sent.
 - Server URLs must be `https`. Plain `http` is allowed only for `localhost`, `127.0.0.1` and `.test` hosts, for development.
-- Host access is requested per server, when you add an account. The extension holds no other host permissions.
+- Host access is requested per server, when you add an account. On Chrome and Firefox the extension holds no other host permissions.
+- On Safari the content scripts run only where you allowed Keepiq, so the popup asks for every website. That grant also lets the background reach any site; it still calls your server only.
 - `activeTab` lets Scan QR code on page take a picture of the tab under the toolbar popup, on your click only. It shows no install prompt and gives no access to other tabs or to pages you never opened Keepiq on.
 - On Chrome, `privacy` is requested only when you turn on "Make Keepiq your default password manager", and given back when you turn it off.
 
@@ -90,10 +94,25 @@ There is no remote wipe, so these checks stand in for it:
 
 - The background answers each sender only its own message kinds (`src/background/sender.ts`): popup kinds only from `/popup.html`, the save bar's only from `/notification.html`, the inline list's only from `/inline-list.html`, and from content scripts only the page-ready signal, opening and closing the list, a submitted login, a request to show the bar again, and starting, aborting or asking about a passkey ceremony.
 - Tab, frame and URL come from the browser's `sender`, never from the message.
-- Content scripts hold no vault state and never see the key. URL matching and decryption stay in the background. A fill hands the page exactly one credential, after you picked it, and only to frames whose address matches the item.
+- Content scripts hold no vault state and never see the key. URL matching and decryption stay in the background. A fill hands the page exactly one item, after you picked it: a login's credential only to frames whose address matches it, a card's or identity's members as [Cards and identities](#cards-and-identities) says.
 - Content scripts run on every page, as in Bitwarden. That is safe only because of the rule above ([ADR-001](openspec/architecture/adr-001-bitwarden-parity.md), ADR-002).
 - The popup gets item metadata and ids. It gets decrypted fields only on request, and ciphertext never. Of a use-only copy it gets only the login; the background refuses its value and additional fields. Of a login's passkeys it gets only the relying party, user name and date.
 - No remote code is loaded, and no extension page renders HTML from vault data.
+
+### Cards and identities
+
+The details are in `openspec/changes/ext-card-identity-fill/`. A card or identity matches no site, so the rules that keep a login from the wrong page are replaced by these.
+
+- **Only by choice:** a card or identity is filled only after you picked it in the popup, the inline list or the context menu, never on page load or by the shortcut.
+- **Per frame, per role:** the background asks each frame which fields of the kind its chosen group has (`fill.probe`, which carries only the kind and reveals nothing), then sends each frame only the members those roles need. A frame with no such field gets nothing.
+- **`pin` and `bsn` are never filled,** read into a value, or sent to a content script.
+- **Two questions come before any decryption:** a card on a page that is not a secure context asks first ("Fill this card on an insecure site?"; `localhost`, `*.localhost`, `127.0.0.0/8` and `[::1]` count as secure; an identity asks nothing). A frame on another base domain than the page asks ("Also fill on {hosts}?"), naming the hosts, with "Only {host}" to leave them out. A frame added after the answer is asked about again.
+- **An answer belongs to one origin:** it carries the top frame's origin and counts as no answer for another origin, or for the same host over another scheme or port, so a "yes" cannot be replayed on another site.
+- **Frame origin:** the probe's reply carries the frame's origin, and a frame that moved to another origin since it was recorded reports no roles; a frame that navigates after the probe fills nothing, since each content script checks its own origin and the list's anchor.
+- **Only fields you can see:** a card or identity role needs a field that is not under `aria-hidden` or `inert`, not faded below 10% opacity, at least 10 px on each side, not clipped, reachable by scrolling (a `position: fixed` field, or a field on a page that cannot scroll, counts only inside the viewport; a scrolling box needs a visible area of its own), and in the viewport the one an element hit test finds at its centre (its own label and Keepiq's list excepted). A field further down a page or box you can scroll to counts as seen, and an overlay that scrolls along inside the same box over a clipped field is not caught. A page can still draw an in-view field you cannot see (transparent text, a `pointer-events:none` cover, an invisible iframe); the test stops accidental and honeypot fills, not a determined page, and the page is the one you chose to fill.
+- **Card wording needs company:** a field whose `autocomplete` token is not a `cc-*` token takes no card role from its label, and wording alone counts only beside a `cc-*` token, a second card role, a split number, a lone "Name on card" or a password-typed CVC; so a "Security code" two-factor field stays a one-time code and a card is never taken for a login. A card field is never reported to the capture queue.
+- **A locked vault** lists, counts and decrypts nothing: the card and identity list is one row tall with an unlock line.
+- **Unintended clicks:** the popup's cross-site question counts Fill and "Only {host}" only 500 ms after it appeared, Cancel at once; the inline list's questions start on Cancel and restart its guard for each step.
 
 ### Passkeys
 
@@ -114,15 +133,16 @@ The inline list and the save bar show inside web pages. The reasoning is in [ADR
 
 - **Isolated:** each is an extension page in an iframe inside a closed shadow root; the page can neither read it nor restyle it, and any change the content script didn't make closes it.
 - **Key handshake:** the content script posts a random key to its own iframe at the extension origin; the background answers only the first frame of that page, tab and frame to present it, so a copy the page frames itself gets nothing.
-- **What the page learns:** the content script never gets names or usernames; the list's height is one row when the vault is locked, when no login matches and when one does, so one row doesn't tell them apart; two to five rows show that many matches (five for more) and so that the vault is unlocked, which is accepted as useless to a site; the not-visible notice and the insecure-site question size to their text, but only after the user picked a row; and the save card's size depends on the window only.
+- **What the page learns:** the content script never gets names, usernames, a card's brand or last four, or an identity's name or email; the login list's height is one row when the vault is locked, when no login matches and when one does, so one row doesn't tell them apart; two to five rows show that many matches (five for more) and so that the vault is unlocked, which is accepted as useless to a site; the card and identity lists size the same way, but list every card or identity rather than a site's matches, so their height shows how many the vault holds (two to five, five for more) and is the same on every site, which is accepted for lists that fit their rows; the not-visible notice and the insecure-site question size to their text, but only after the user picked a row; and the save card's size depends on the window only.
 - **Passkey rows** show in the list only while the frame's conditional passkey request is pending and the vault is unlocked, and count toward its height as logins do. A request that names credentials gets none, so the page can't use the list to test which of its credential ids your vault holds.
 - **Visibility guard:** a pick, Save, Update or Never counts only when the list or bar stayed untouched and on top for the 500 ms before the press, and is what the press point hits. Otherwise it is refused, and the list or bar says so.
-- **Frames:** no inline list in a frame with a cross-origin ancestor, on either browser, since the extension couldn't check that ancestor's styling.
+- **Frames:** no inline list in a frame with a cross-origin ancestor, on any browser, since the extension couldn't check that ancestor's styling.
 - **Chrome** adds IntersectionObserver v2, which also sees overlays that let clicks through.
-- **Firefox** has no such report, so the guard samples every frame and is best effort: an overlay that lets clicks through, or a style changed only between samples, goes unnoticed. A `filter` on `<html>`, such as "Invert the page" or Dark Reader's filter mode, refuses every pick there.
-- **Assistive styling:** a zoom extension's `zoom` on `<html>` refuses every pick on both browsers.
+- **Firefox and Safari** have no such report, so the guard samples every frame and is best effort: an overlay that lets clicks through, or a style changed only between samples, goes unnoticed. A `filter` on `<html>`, such as "Invert the page" or Dark Reader's filter mode, refuses every pick on both: it reaches Firefox's top layer, and whether it reaches Safari's is unverified.
+- **Assistive styling:** a zoom extension's `zoom` on `<html>` refuses every pick on every browser.
 - **Trusted submissions:** a login is offered for saving only after a trusted submit with user activation, at most once per activation, since whether a bar appears tells the page whether that login is saved.
 - **The bar never gets the password,** which stays in background memory until you answer.
+- **The no-form notice** after a context menu fill gets only a code, which it words itself; it offers no action, so it has no visibility guard, and never takes focus.
 
 ## Saving
 
@@ -144,10 +164,11 @@ The inline list and the save bar show inside web pages. The reasoning is in [ADR
 ## Clipboard
 
 - Copy happens in the popup, under your click, or from the context menu and after a fill of a login with a verification code, where the background writes it.
-- The background writes and clears the clipboard through an offscreen document on Chrome, and from the background page on Firefox.
+- The background writes and clears the clipboard through an offscreen document on Chrome, and from the background page on Firefox. On Safari the popup and the background write it, and the background clears it, through the Keepiq app that installs the extension, over native messaging; the app keeps nothing and logs no value.
 - On Chrome the background reaches the offscreen document with a runtime message, so `offscreen.writeClipboard` and the copied value reach every open extension view; only the offscreen document acts on it.
 - The delay is 30 seconds by default, and every copy replaces the pending clear. Settings changes it per account, or sets it to Never.
-- The clear is unconditional: anything you copy in those 30 seconds is cleared too. Checking first would need the `clipboardRead` permission and its install warning.
+- On Chrome and Firefox the clear is unconditional: anything you copy in those 30 seconds is cleared too. Checking first would need the `clipboardRead` permission and its install warning.
+- On Safari the clear only clears while the pasteboard's `changeCount` is still that of Keepiq's write, so nothing is read back. Copied values are marked `org.nspasteboard.ConcealedType`, which clipboard managers keep out of their history. The exception is a dev build without the app, whose popup falls back to `navigator.clipboard`, unmarked; a release build reports the copy as failed instead, and when the app may still have written (no answer in time) it schedules the clear anyway.
 
 ## Known limits
 

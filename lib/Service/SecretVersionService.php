@@ -35,8 +35,10 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ShareSaveRequiredException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleWriteException;
+use OCA\Keepiq\Kernel\Contracts\SecretVersionServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\TTransactional;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -54,7 +56,7 @@ use Ramsey\Uuid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A restore joins the version,
  *   the head, the read gate, the stale check and the audit in one step.
  */
-class SecretVersionService {
+class SecretVersionService implements SecretVersionServiceInterface {
 	use TTransactional;
 
 	/**
@@ -66,6 +68,7 @@ class SecretVersionService {
 	 * @param LoggerInterface $logger The logger
 	 * @param IDBConnection $db The restore's transaction
 	 * @param ViewOnlyCopyGuard $viewOnlyCopies Refuses a restore of a copy its holder may not write
+	 * @param ShareSaveRequiredGuard $shareSaveRequired Refuses a restore of a shared secret's value onto one row (keepiq#1300)
 	 * @param IEventDispatcher|null $eventDispatcher The audit event dispatcher
 	 * @param AuditEventFactory $auditEvents The audit-event factory
 	 * @param OfflineEditGuard $editGuard Refuses a restore over a head that moved on
@@ -83,6 +86,7 @@ class SecretVersionService {
 		private LoggerInterface $logger,
 		private IDBConnection $db,
 		private ViewOnlyCopyGuard $viewOnlyCopies,
+		private ShareSaveRequiredGuard $shareSaveRequired,
 		private ?IEventDispatcher $eventDispatcher = null,
 		private AuditEventFactory $auditEvents = new AuditEventFactory(),
 		private OfflineEditGuard $editGuard = new OfflineEditGuard(),
@@ -232,6 +236,7 @@ class SecretVersionService {
 	 * @return SecretVersion
 	 *
 	 * @throws \InvalidArgumentException On not found / not owned / suite blocked
+	 * @throws \OCA\Keepiq\Exception\PrivilegedAccessRequiredException When it is a version of a privileged copy outside its approved window
 	 *
 	 * @spec openspec/changes/secret-version-history/specs/secret-version-history/spec.md
 	 */
@@ -241,8 +246,8 @@ class SecretVersionService {
 
 	/**
 	 * Restore a version on the head row alone, after snapshotting the head.
-	 * Copies are not written here: a restore that must reach them is a
-	 * share-save with `restoredFrom`. The head is moved off the version just
+	 * Copies are not written here, so a restore that changes the value of a
+	 * shared secret is refused: it is a share-save with `restoredFrom`. The head is moved off the version just
 	 * read (the base, when one is given) by a compare-and-set inside the
 	 * transaction, as a share-save does, so a save that commits after the
 	 * read is refused here rather than overwritten unsnapshotted.
@@ -258,9 +263,11 @@ class SecretVersionService {
 	 * @throws \OCA\Keepiq\Exception\NotFoundException When the head is a copy whose source cannot be resolved
 	 * @throws StaleWriteException When the head moved on from `$baseUpdatedAt`, or from the version read
 	 * @throws ShareScanPendingException When the head is a copy whose share row waits for the share quarantine scan
+	 * @throws ShareSaveRequiredException When the restore changes the value of a shared secret
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-value-change-of-a-shared-secret-goes-through-the-share-save
 	 */
 	public function restore(string $versionId, string $userId, ?string $baseUpdatedAt = null): Secret {
 		$version = $this->getVersion(versionId: $versionId, userId: $userId);
@@ -272,6 +279,7 @@ class SecretVersionService {
 			fields: ViewOnlyCopyGuard::VALUE_FIELDS,
 			userId: $userId
 		);
+		$this->shareSaveRequired->assertSavedAlone(row: $secret, fields: $this->changedValueFields(secret: $secret, version: $version));
 		$this->editGuard->assertUnchangedSince(secret: $secret, baseUpdatedAt: $baseUpdatedAt);
 
 		$restored = $this->atomic(
@@ -284,6 +292,54 @@ class SecretVersionService {
 
 		return $restored;
 	}//end restore()
+
+	/**
+	 * The value fields a restore of the version writes with a new value, as
+	 * writeVersionValues() writes them: a TOTP or passkeys the version does
+	 * not hold (null) stays, and an empty one is none.
+	 *
+	 * @param Secret $secret The head
+	 * @param SecretVersion $version The version restored
+	 *
+	 * @return string[]
+	 */
+	private function changedValueFields(Secret $secret, SecretVersion $version): array {
+		$restored = [
+			'key'              => $version->getKey(),
+			'login'            => $version->getLogin(),
+			'additionalFields' => $version->getAdditionalFields(),
+		];
+		foreach (['totp' => $version->getTotp(), 'passkeys' => $version->getPasskeys()] as $field => $value) {
+			if ($value !== null) {
+				$restored[$field] = $this->emptyAsNone(value: $value);
+			}
+		}
+
+		$current = [
+			'key'              => $secret->getKey(),
+			'login'            => $secret->getLogin(),
+			'additionalFields' => $secret->getAdditionalFields(),
+			'totp'             => $this->emptyAsNone(value: $secret->getTotp()),
+			'passkeys'         => $this->emptyAsNone(value: $secret->getPasskeys()),
+		];
+
+		return array_keys(array_filter($restored, static fn (?string $value, string $field): bool => $value !== $current[$field], ARRAY_FILTER_USE_BOTH));
+	}//end changedValueFields()
+
+	/**
+	 * A TOTP or passkeys value, with an empty one as none, as a restore stores it.
+	 *
+	 * @param string|null $value The ciphertext
+	 *
+	 * @return string|null
+	 */
+	private function emptyAsNone(?string $value): ?string {
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end emptyAsNone()
 
 	/**
 	 * The restore's transaction body: move the head off the version read,
@@ -299,41 +355,13 @@ class SecretVersionService {
 	 * @throws InvalidArgumentException When the head was deleted after it was read
 	 */
 	private function restoreHead(Secret $secret, SecretVersion $version, string $userId): Secret {
-		// Always after the stored version: the column and the stale check
-		// count whole seconds, so a restore must never keep the version an
-		// edit made before it was based on.
-		$stored = $secret->getUpdatedAt();
-		$savedAt = new DateTime('@'.max(time(), ($stored?->getTimestamp() ?? 0) + 1));
-		if ($stored !== null && $this->secretMapper->advanceVersion(id: $secret->getId(), base: $stored, savedAt: $savedAt) === 0) {
-			throw new StaleWriteException(current: $this->reload(id: $secret->getId()));
-		}
+		$savedAt = $this->advancePastStored(secret: $secret);
 
 		// Snapshot the current head so the restore itself is undoable.
 		$this->snapshot(preUpdate: $secret, actorType: 'user', actorId: $userId);
 
 		$beforeRestore = clone $secret;
-		$secret->setName($version->getName());
-		$secret->setUrl($version->getUrl());
-		$secret->setKey($version->getKey());
-		$secret->setLogin($version->getLogin());
-		$secret->setAdditionalFields($version->getAdditionalFields());
-		// A version made before these fields existed holds null and the head
-		// keeps its values; `''` was empty then and clears them.
-		if ($version->getTotp() !== null) {
-			$secret->setTotp($version->getTotp());
-		}
-
-		if ($version->getPasskeys() !== null) {
-			$secret->setPasskeys($version->getPasskeys());
-		}
-
-		if ($secret->getTotp() === '') {
-			$secret->setTotp(null);
-		}
-
-		if ($secret->getPasskeys() === '') {
-			$secret->setPasskeys(null);
-		}
+		$this->writeVersionValues(secret: $secret, version: $version);
 
 		// Old ciphertext is no new value: on a flagged row a credential it
 		// changes has no change time, so it reads as exposed and moves no
@@ -352,6 +380,73 @@ class SecretVersionService {
 
 		return $secret;
 	}//end restoreHead()
+
+	/**
+	 * Move the head's stored version on to the restore's save time, always
+	 * after the stored one: the column and the stale check count whole
+	 * seconds, so a restore must never keep the version an edit made before
+	 * it was based on.
+	 *
+	 * @param Secret $secret The head as read before the transaction
+	 *
+	 * @return DateTime The restore's save time
+	 *
+	 * @throws StaleWriteException When the head moved on after it was read
+	 */
+	private function advancePastStored(Secret $secret): DateTime {
+		$stored = $secret->getUpdatedAt();
+		$savedAt = new DateTime('@'.max(time(), ($stored?->getTimestamp() ?? 0) + 1));
+		if ($stored !== null && $this->secretMapper->advanceVersion(id: $secret->getId(), base: $stored, savedAt: $savedAt) === 0) {
+			throw new StaleWriteException(current: $this->reload(id: $secret->getId()));
+		}
+
+		return $savedAt;
+	}//end advancePastStored()
+
+	/**
+	 * Write a version's values onto the head.
+	 *
+	 * @param Secret        $secret  The head, changed in place
+	 * @param SecretVersion $version The version restored
+	 *
+	 * @return void
+	 */
+	private function writeVersionValues(Secret $secret, SecretVersion $version): void {
+		$secret->setName($version->getName());
+		$secret->setUrl($version->getUrl());
+		$secret->setKey($version->getKey());
+		$secret->setLogin($version->getLogin());
+		$secret->setAdditionalFields($version->getAdditionalFields());
+		$this->writeLaterFields(secret: $secret, version: $version);
+	}//end writeVersionValues()
+
+	/**
+	 * Write the TOTP and passkeys of a version. A version made before these
+	 * fields existed holds null and the head keeps its values; `''` was
+	 * empty then and clears them.
+	 *
+	 * @param Secret        $secret  The head, changed in place
+	 * @param SecretVersion $version The version restored
+	 *
+	 * @return void
+	 */
+	private function writeLaterFields(Secret $secret, SecretVersion $version): void {
+		if ($version->getTotp() !== null) {
+			$secret->setTotp($version->getTotp());
+		}
+
+		if ($version->getPasskeys() !== null) {
+			$secret->setPasskeys($version->getPasskeys());
+		}
+
+		if ($secret->getTotp() === '') {
+			$secret->setTotp(null);
+		}
+
+		if ($secret->getPasskeys() === '') {
+			$secret->setPasskeys(null);
+		}
+	}//end writeLaterFields()
 
 	/**
 	 * The head, read for the base check and again inside the restore's transaction.
@@ -383,7 +478,7 @@ class SecretVersionService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-restores-are-auditable
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-restore-reaches-every-copy-in-the-same-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-restore-reaches-every-copy-in-the-same-transaction
 	 */
 	public function recordRestored(Secret $secret, SecretVersion $version, string $userId, ?string $via = null): void {
 		$metadata = ['versionNumber' => $version->getVersionNumber()];
@@ -414,7 +509,7 @@ class SecretVersionService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-restores-are-auditable
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-restore-reaches-every-copy-in-the-same-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-restore-reaches-every-copy-in-the-same-transaction
 	 */
 	public function logRestored(Secret $secret, SecretVersion $version, string $userId): void {
 		$this->logger->info(

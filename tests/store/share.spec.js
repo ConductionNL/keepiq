@@ -38,8 +38,8 @@ describe('useShareStore', () => {
 		it('hydrates the shares list', async () => {
 			vi.spyOn(axios, 'get').mockResolvedValue({
 				data: [
-					{ id: 's1', target_user_id: 'alice' },
-					{ id: 's2', target_user_id: 'bob', group_share_id: 'g1' },
+					{ id: 's1', targetUserId: 'alice' },
+					{ id: 's2', targetUserId: 'bob', groupShareId: 'g1' },
 				],
 			})
 			const store = useShareStore()

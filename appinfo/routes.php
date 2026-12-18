@@ -20,6 +20,11 @@ $extra = [
     // Dashboard summary (domain aggregator — DashboardController::summary()).
     ['name' => 'dashboard#summary', 'url' => '/api/dashboard/summary', 'verb' => 'GET'],
 
+    // First-time setup wizard (ADR-042), the standard CnSetupWizard contract.
+    ['name' => 'setup#status',     'url' => '/api/setup/status',             'verb' => 'GET'],
+    ['name' => 'setup#runAction',  'url' => '/api/setup/action/{actionId}',  'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
+    ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',             'verb' => 'POST'],
+
     // Admin settings, one route pair per admin area, each guarded by its own
     // area class (admin-scoped-roles D2). The People area owns no settings keys.
     ['name' => 'adminAreaSettings#getGeneralSettings',        'url' => '/api/settings/admin/general',      'verb' => 'GET'],
@@ -150,11 +155,18 @@ $extra = [
     ['name' => 'secretOrganisation#tagIndex',  'url' => '/api/v1/tags',                   'verb' => 'GET'],
 
     // Link sharing — authenticated CRUD (secret owner).
+    ['name' => 'linkShareStatus#index', 'url' => '/api/v1/secrets/{secretId}/link-shares/status', 'verb' => 'GET'],
     ['name' => 'linkShare#index',   'url' => '/api/v1/secrets/{secretId}/link-shares', 'verb' => 'GET'],
     ['name' => 'linkShare#create',  'url' => '/api/v1/secrets/{secretId}/link-shares', 'verb' => 'POST'],
     ['name' => 'linkShare#destroy', 'url' => '/api/v1/link-shares/{id}',                'verb' => 'DELETE'],
+    ['name' => 'linkShareStatus#resend',            'url' => '/api/v1/link-shares/{id}/resend',              'verb' => 'POST'],
+    ['name' => 'linkShareStatus#remind',            'url' => '/api/v1/link-shares/{id}/remind',              'verb' => 'POST'],
+    ['name' => 'linkShareStatus#passphraseReadOut', 'url' => '/api/v1/link-shares/{id}/passphrase-read-out', 'verb' => 'POST'],
+    ['name' => 'linkShareSenderDefaults#index',     'url' => '/api/v1/link-share-defaults',                  'verb' => 'GET'],
+    ['name' => 'linkShareContacts#index',           'url' => '/api/v1/link-share-contacts',                  'verb' => 'GET'],
 
     // Link sharing — public access (no Nextcloud auth; two-phase protocol).
+    ['name' => 'linkShareAccess#about',   'url' => '/api/v1/public/link-shares/{token}/about',   'verb' => 'GET'],
     ['name' => 'linkShareAccess#show',    'url' => '/api/v1/public/link-shares/{token}',         'verb' => 'GET'],
     ['name' => 'linkShareAccess#confirm', 'url' => '/api/v1/public/link-shares/{token}/confirm', 'verb' => 'POST'],
 
@@ -179,7 +191,6 @@ $extra = [
     // POST, not GET: a candidate list does not belong in a query string,
     // and the sharee-search pages these ids come from can be long.
     ['name' => 'share#recipientCertificates', 'url' => '/api/v1/shares/recipient-certificates', 'verb' => 'POST'],
-    ['name' => 'share#sync',        'url' => '/api/v1/secrets/{secretId}/sync',         'verb' => 'PUT'],
     // The row, every copy and every partner share in one transaction (#1254).
     ['name' => 'shareSave#save',    'url' => '/api/v1/secrets/{id}/share-save',         'verb' => 'PUT'],
     ['name' => 'share#destroy',     'url' => '/api/v1/shares/{id}',                     'verb' => 'DELETE'],
@@ -283,6 +294,15 @@ $extra = [
     ['name' => 'honey#acknowledge', 'url' => '/api/v1/honey/alerts/{id}/acknowledge', 'verb' => 'POST'],
     ['name' => 'honey#snooze',      'url' => '/api/v1/honey/alerts/{id}/snooze',     'verb' => 'POST'],
 
+    // Privileged logins (capability-requirements-from-the-matrix 3.1):
+    // ownership and holding are checked in the service.
+    ['name' => 'privilegedAccess#status',  'url' => '/api/v1/secrets/{id}/privileged',                 'verb' => 'GET'],
+    ['name' => 'privilegedAccess#update',  'url' => '/api/v1/secrets/{id}/privileged',                 'verb' => 'PUT'],
+    ['name' => 'privilegedAccess#request', 'url' => '/api/v1/secrets/{id}/access-requests',            'verb' => 'POST'],
+    ['name' => 'privilegedAccess#pending', 'url' => '/api/v1/access-requests',                         'verb' => 'GET'],
+    ['name' => 'privilegedAccess#approve', 'url' => '/api/v1/access-requests/{requestId}/approve',     'verb' => 'POST'],
+    ['name' => 'privilegedAccess#deny',    'url' => '/api/v1/access-requests/{requestId}/deny',        'verb' => 'POST'],
+
     // Offline cache (offline-readonly-cache §1.4) — owner-scoped
     // consolidated snapshot; 403 when the admin off switch is set.
     ['name' => 'offline#manifest', 'url' => '/api/v1/offline/manifest', 'verb' => 'GET'],
@@ -305,6 +325,12 @@ $extra = [
     ['name' => 'recoveryUser#myRequest',      'url' => '/api/v1/recovery/requests/mine',              'verb' => 'GET'],
     ['name' => 'recoveryUser#createRequest',  'url' => '/api/v1/recovery/requests',                   'verb' => 'POST'],
     ['name' => 'recoveryUser#complete',       'url' => '/api/v1/recovery/requests/{id}/complete',     'verb' => 'POST'],
+    // A user's own recovery kit (crypto-recovery-kit): the session user only.
+    ['name' => 'recoveryKit#show',            'url' => '/api/v1/recovery-kit',                        'verb' => 'GET'],
+    ['name' => 'recoveryKit#create',          'url' => '/api/v1/recovery-kit',                        'verb' => 'PUT'],
+    ['name' => 'recoveryKit#revoke',          'url' => '/api/v1/recovery-kit',                        'verb' => 'DELETE'],
+    ['name' => 'recoveryKit#fetch',           'url' => '/api/v1/recovery-kit/copy',                   'verb' => 'GET'],
+    ['name' => 'recoveryKit#spend',           'url' => '/api/v1/recovery-kit/spent',                  'verb' => 'POST'],
     // New device approval (crypto-new-device-approval). The fixed paths come
     // before the {id} ones.
     ['name' => 'deviceApproval#status',  'url' => '/api/v1/device-approvals/status',       'verb' => 'GET'],
@@ -328,6 +354,7 @@ $extra = [
     ['name' => 'passkey#challenge',    'url' => '/api/v1/passkeys/challenge',     'verb' => 'GET'],
     ['name' => 'passkey#create',       'url' => '/api/v1/passkeys',               'verb' => 'POST'],
     ['name' => 'passkey#loginOptions', 'url' => '/api/v1/passkeys/login-options', 'verb' => 'GET'],
+    ['name' => 'passkey#unlock',       'url' => '/api/v1/passkeys/unlock',        'verb' => 'POST'],
     ['name' => 'passkey#used',         'url' => '/api/v1/passkeys/{id}/used',     'verb' => 'POST'],
     ['name' => 'passkey#destroy',      'url' => '/api/v1/passkeys/{id}',          'verb' => 'DELETE'],
 
@@ -386,17 +413,19 @@ $extra = [
     ['name' => 'federationPartner#preview', 'url' => '/api/v1/federation/partners/preview', 'verb' => 'POST'],
     ['name' => 'federationPartner#create',  'url' => '/api/v1/federation/partners',         'verb' => 'POST'],
     ['name' => 'federationPartner#update',  'url' => '/api/v1/federation/partners/{id}',    'verb' => 'PUT'],
+    ['name' => 'federationPartner#repin',   'url' => '/api/v1/federation/partners/{id}/root', 'verb' => 'PUT'],
     ['name' => 'federationPartner#destroy', 'url' => '/api/v1/federation/partners/{id}',    'verb' => 'DELETE'],
     ['name' => 'federation#recipientCertificate', 'url' => '/api/v1/federation/recipient-certificate', 'verb' => 'POST'],
+    ['name' => 'federation#recipientCertificates', 'url' => '/api/v1/federation/recipient-certificates', 'verb' => 'POST'],
     ['name' => 'federation#status', 'url' => '/api/v1/federation/status', 'verb' => 'GET'],
     // Federated shares (sharing-federated-recipients D4): the owner posts the
     // ciphertext made for a partner's user; the recipient accepts or declines
     // what arrived under "Incoming from other organisations".
     ['name' => 'federatedShare#index',  'url' => '/api/v1/secrets/{secretId}/federated-shares', 'verb' => 'GET'],
     ['name' => 'federatedShare#create', 'url' => '/api/v1/secrets/{secretId}/federated-shares', 'verb' => 'POST'],
-    ['name' => 'federatedShare#update',  'url' => '/api/v1/federated-shares/{id}',         'verb' => 'PUT'],
     ['name' => 'federatedShare#destroy', 'url' => '/api/v1/federated-shares/{id}',         'verb' => 'DELETE'],
     ['name' => 'federatedShare#suspend', 'url' => '/api/v1/federated-shares/{id}/suspend', 'verb' => 'POST'],
+    ['name' => 'federatedShareResume#resume', 'url' => '/api/v1/federated-shares/{id}/resume', 'verb' => 'POST'],
     ['name' => 'federatedInbound#index',   'url' => '/api/v1/federation/incoming',              'verb' => 'GET'],
     ['name' => 'federatedInbound#accept',  'url' => '/api/v1/federation/incoming/{id}/accept',  'verb' => 'POST'],
     ['name' => 'federatedInbound#decline', 'url' => '/api/v1/federation/incoming/{id}/decline', 'verb' => 'POST'],
@@ -508,6 +537,10 @@ $extra = [
     // request URI next to the user id on every log line (keepiq#866).
     ['name' => 'breachProxy#range', 'url' => '/api/v1/breach-check/range', 'verb' => 'POST'],
 
+    // Site directory copy for the health report's site checks
+    // (health-site-security-checks D2). Takes nothing from the browser.
+    ['name' => 'siteDirectory#index', 'url' => '/api/v1/site-directory', 'verb' => 'GET'],
+
     // GDPR data-subject endpoints (secret-export-gdpr D3/D4). All self-scoped
     // to the session user — no user selector. Master-password re-auth on the
     // delete is enforced client-side (ADR-003); the typed confirmation phrase
@@ -535,9 +568,59 @@ $extra = [
     ['name' => 'extension#policy', 'url' => '/api/v1/extension/policy', 'verb' => 'GET'],
     // A fill from the extension counts as a use (vault-favourites-tags-and-last-used); 404 for a row the caller does not hold.
     ['name' => 'secretOrganisation#used', 'url' => '/api/v1/extension/used/{id}', 'verb' => 'POST'],
+
+    // Client credential handovers (portal-handover, handover-receipt-and-status,
+    // client-rotation-request, handover-hardening; ADR-008). Staff side: the
+    // client directory asked from pipelinq, stackiq and portaliq, create from
+    // items sealed in the staff browser, the list, revoke, remind, log, export.
+    ['name' => 'handover#context', 'url' => '/api/handovers/context', 'verb' => 'GET'],
+    ['name' => 'handover#organisations', 'url' => '/api/handovers/organisations', 'verb' => 'GET'],
+    ['name' => 'handover#environments', 'url' => '/api/handovers/organisations/{clientId}/environments', 'verb' => 'GET'],
+    ['name' => 'handover#contacts', 'url' => '/api/handovers/organisations/{clientId}/contacts', 'verb' => 'GET'],
+    // client-admin-handover REQ-ELH-003: the deposit request for an environment's client admin login.
+    ['name' => 'environmentLoginRequest#create', 'url' => '/api/handovers/organisations/{clientId}/environment-login-requests', 'verb' => 'POST'],
+    // client-admin-handover REQ-ELH-004: the deposit folder per client, set by the People area admin.
+    ['name' => 'depositFolders#index', 'url' => '/api/admin/handover-deposit-folders', 'verb' => 'GET'],
+    ['name' => 'depositFolders#update', 'url' => '/api/admin/handover-deposit-folders/{clientId}', 'verb' => 'PUT'],
+    ['name' => 'handover#create', 'url' => '/api/handovers', 'verb' => 'POST'],
+    ['name' => 'handover#index', 'url' => '/api/handovers/items', 'verb' => 'GET'],
+    ['name' => 'handover#export', 'url' => '/api/handovers/export', 'verb' => 'GET'],
+    ['name' => 'handover#show', 'url' => '/api/handovers/items/{itemId}', 'verb' => 'GET'],
+    ['name' => 'handover#revoke', 'url' => '/api/handovers/items/{itemId}/revoke', 'verb' => 'POST'],
+    ['name' => 'handover#remind', 'url' => '/api/handovers/items/{itemId}/remind', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#index', 'url' => '/api/handovers/rotation-requests', 'verb' => 'GET'],
+    ['name' => 'handoverRotation#show', 'url' => '/api/handovers/rotation-requests/{requestId}', 'verb' => 'GET'],
+    ['name' => 'handoverRotation#vault', 'url' => '/api/handovers/rotation-requests/{requestId}/vault', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#target', 'url' => '/api/handovers/rotation-requests/{requestId}/target', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#skip', 'url' => '/api/handovers/rotation-requests/{requestId}/skip', 'verb' => 'POST'],
+    ['name' => 'handoverRotation#decline', 'url' => '/api/handovers/rotation-requests/{requestId}/decline', 'verb' => 'POST'],
+    // The release gate (handover-hardening D2), People and offboarding area.
+    ['name' => 'handoverGate#show', 'url' => '/api/admin/handover-gate', 'verb' => 'GET'],
+    ['name' => 'handoverGate#update', 'url' => '/api/admin/handover-gate', 'verb' => 'PUT'],
+    ['name' => 'handoverGate#evidence', 'url' => '/api/admin/handover-gate/evidence', 'verb' => 'POST'],
+    ['name' => 'handoverGate#clearEvidence', 'url' => '/api/admin/handover-gate/evidence/{item}', 'verb' => 'DELETE'],
+    ['name' => 'handoverGate#acceptance', 'url' => '/api/admin/handover-gate/acceptance', 'verb' => 'POST'],
+    ['name' => 'handoverGate#enable', 'url' => '/api/admin/handover-gate/enable', 'verb' => 'POST'],
+    ['name' => 'handoverGate#disable', 'url' => '/api/admin/handover-gate/disable', 'verb' => 'POST'],
+    ['name' => 'passworkSyncAdmin#show', 'url' => '/api/admin/passwork-sync', 'verb' => 'GET'],
+    ['name' => 'passworkSyncAdmin#update', 'url' => '/api/admin/passwork-sync', 'verb' => 'PUT'],
+    ['name' => 'passworkSyncAdmin#stop', 'url' => '/api/admin/passwork-sync/stop', 'verb' => 'POST'],
+    ['name' => 'passworkSync#call', 'url' => '/api/v1/passwork-sync/call', 'verb' => 'POST'],
+    ['name' => 'passworkSync#vaults', 'url' => '/api/v1/passwork-sync/vaults', 'verb' => 'GET'],
+    ['name' => 'passworkSync#saveVault', 'url' => '/api/v1/passwork-sync/vaults/{passworkVaultId}', 'verb' => 'PUT'],
+    ['name' => 'passworkSync#items', 'url' => '/api/v1/passwork-sync/vault-maps/{vaultMapId}/items', 'verb' => 'GET'],
+    ['name' => 'passworkSync#saveItem', 'url' => '/api/v1/passwork-sync/items/{passworkItemId}', 'verb' => 'PUT'],
+    // Portal side (portaliq-contract.md §1): portaliq forwards server to server
+    // with an X-Portal-Subject assertion; one 404 for every refusal.
+    ['name' => 'portalHandover#index', 'url' => '/api/portal/handovers', 'verb' => 'POST'],
+    ['name' => 'portalHandover#reveal', 'url' => '/api/portal/handovers/reveal', 'verb' => 'POST'],
+    ['name' => 'portalHandover#log', 'url' => '/api/portal/handovers/log', 'verb' => 'POST'],
+    ['name' => 'portalHandover#confirm', 'url' => '/api/portal/handovers/confirm', 'verb' => 'POST'],
+    ['name' => 'portalHandover#rotation', 'url' => '/api/portal/rotation-requests', 'verb' => 'POST'],
 ];
 
-return [
+// Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
+return \OCA\Keepiq\Middleware\Support\ApiPathAliases::withVersionedAliases([
     'routes' => array_merge(
         [
             ['name' => 'dashboard#page', 'url' => '/', 'verb' => 'GET'],
@@ -550,6 +633,8 @@ return [
             // Observability (hydra ADR-006): health is public, metrics admin-only.
             ['name' => 'metrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
             ['name' => 'health#index', 'url' => '/api/health', 'verb' => 'GET'],
+            // The OpenAPI document of the versioned API (NL API Design Rules /core/doc-openapi).
+            ['name' => 'openApi#show', 'url' => '/api/v1/openapi.json', 'verb' => 'GET'],
         ],
         $extra,
         [
@@ -562,4 +647,4 @@ return [
             ],
         ]
     ),
-];
+]);

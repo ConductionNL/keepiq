@@ -818,7 +818,7 @@ describe('replay', () => {
 		const [failed] = reloaded.failedEntries
 		expect(failed.failure).toEqual({
 			code: 'partner_unreachable',
-			partners: ['bob@partner'],
+			partners: [{ cloudId: 'bob@partner', reason: 'partner_unreachable' }],
 		})
 		expect(failureText(failed.failure)).toContain('bob@partner')
 	})
@@ -883,6 +883,124 @@ describe('replay', () => {
 		expect(failed.secretId).toBe('s1')
 		expect(failed.failure).toEqual({ code: 'partner_lookup_limit' })
 		expect(failureText(failed.failure)).toContain('try again in a minute')
+	})
+
+	it.each([
+		[
+			'untrusted_root',
+			{
+				...BOB_VERIFIED,
+				certificate: CHAIN.bobOtherRoot,
+				chain: [CHAIN.intermediateB, CHAIN.rootB],
+			},
+			'The certificate of these partner organisations no longer matches the one pinned here',
+		],
+		[
+			'outbound_disabled',
+			{ reject: httpError(403, { message: 'outbound_disabled' }) },
+			'An administrator turned off sharing with these partner organisations',
+		],
+	])(
+		'a partner the save stopped for with %s fails the entry naming why, and the queue goes on',
+		async (reason, lookup, text) => {
+			await goOffline()
+			await secrets.updateSecret('s1', { key: 'new' })
+			await secrets.createSecret({ name: 'B', key: 'v' })
+			goOnline()
+			const log = shareSaveServer({
+				id: 's1',
+				partners: [{ shareId: 'fs-1', recipientCloudId: BOB }],
+				rows: { s1: { id: 's1', updatedAt: BASE } },
+				posts: { '/api/v1/secrets': { id: 'created' } },
+				lookup: { [BOB]: lookup },
+			})
+
+			const result = await offline.replayQueue()
+
+			expect(result).toEqual({ synced: 1, stopped: false })
+			expect(log.saves.flatMap((s) => s.suspend)).toEqual([])
+			const [failed] = offline.failedEntries
+			expect(failed.secretId).toBe('s1')
+			expect(failed.failure).toEqual({
+				code: 'partner_unreachable',
+				partners: [{ cloudId: BOB, reason }],
+			})
+			expect(failureText(failed.failure)).toContain(text)
+			expect(failureText(failed.failure)).toContain(BOB)
+			expect(failureText(failed.failure)).not.toContain('cannot be reached')
+		},
+	)
+
+	it("a partner certificate this device's clock rejects fails the entry with the clock text, and later entries are not held", async () => {
+		await goOffline()
+		await secrets.updateSecret('s1', { key: 'new' })
+		await secrets.createSecret({ name: 'B', key: 'v' })
+		goOnline()
+		const log = shareSaveServer({
+			id: 's1',
+			partners: [{ shareId: 'fs-1', recipientCloudId: BOB }],
+			rows: { s1: { id: 's1', updatedAt: BASE } },
+			posts: { '/api/v1/secrets': { id: 'created' } },
+			lookup: {
+				[BOB]: {
+					...BOB_VERIFIED,
+					chain: [CHAIN.intermediateANotYetValid, CHAIN.rootA],
+				},
+			},
+		})
+
+		const result = await offline.replayQueue()
+
+		expect(result).toEqual({ synced: 1, stopped: false })
+		expect(log.saves.flatMap((s) => s.suspend)).toEqual([])
+		expect(offline.entries.map((e) => e.secretId)).toEqual(['s1'])
+		const [failed] = offline.failedEntries
+		expect(failed.secretId).toBe('s1')
+		expect(failed.failure).toEqual({ code: 'partner_clock' })
+		expect(failureText(failed.failure)).toContain(
+			"check this device's date and time",
+		)
+	})
+
+	it('reads a failure stored as plain cloud ids as unreachable partners', () => {
+		const old = { code: 'partner_unreachable', partners: ['bob@partner'] }
+		const current = {
+			code: 'partner_unreachable',
+			partners: [{ cloudId: 'bob@partner', reason: 'partner_unreachable' }],
+		}
+
+		expect(failureText(old)).toBe(failureText(current))
+		expect(failureText(old)).toContain('cannot be reached (bob@partner)')
+	})
+
+	it("a partner share that is not the owner's fails the entry, not a version conflict, and the queue goes on", async () => {
+		await goOffline()
+		await secrets.updateSecret('s1', { key: 'new' })
+		await secrets.createSecret({ name: 'B', key: 'v' })
+		goOnline()
+		shareSaveServer({
+			id: 's1',
+			rows: { s1: { id: 's1', updatedAt: BASE } },
+			posts: { '/api/v1/secrets': { id: 'created' } },
+			onSave: () => {
+				throw httpError(409, {
+					error: 'partner_share_owner_mismatch',
+					message: "A partner share of this secret is not its owner's",
+				})
+			},
+		})
+
+		const result = await offline.replayQueue()
+
+		expect(result).toEqual({ synced: 1, stopped: false })
+		expect(offline.entries.filter((e) => e.status === 'conflict')).toEqual([])
+		expect(offline.conflicts).toEqual({})
+		const [failed] = offline.failedEntries
+		expect(failed.secretId).toBe('s1')
+		expect(failed.failure).toEqual({ code: 'partner_share_owner_mismatch' })
+		expect(failureText(failed.failure)).toContain(
+			'An administrator must repair the partner shares',
+		)
 	})
 
 	it('a failed entry left at "sync" keeps that status, so "Try again" finishes it from the saved row', async () => {
@@ -1049,6 +1167,191 @@ describe('replay', () => {
 		expect(await rsaDecrypt(reopened.body.key, session.cryptoKey)).toBe(
 			'offline-value',
 		)
+	})
+})
+
+describe('request fills merged by an offline edit (keepiq#1268)', () => {
+	const LATER = '2026-10-02T09:00:00+00:00'
+
+	/**
+	 * An edit of the extra fields of a secret opened online, which merged both
+	 * fills, saved after the app fell back to the cache.
+	 */
+	async function editMergingTwoFills() {
+		await goOffline()
+		secrets.currentSecret = {
+			id: 's1',
+			updatedAt: BASE,
+			pendingAdditionalFields: ['fill-1', 'fill-2'],
+			mergedPending: 2,
+		}
+		await secrets.updateSecret(
+			's1',
+			{ additionalFields: { pin: '1' }, mergedPending: 2 },
+			{ mergedFrom: secrets.currentSecret.pendingAdditionalFields },
+		)
+		goOnline()
+	}
+
+	/** A server whose row moved on and now holds `pending`, refusing the first save. */
+	function staleOnce(pending) {
+		let refused = false
+		return shareSaveServer({
+			id: 's1',
+			onSave: () => {
+				if (!refused) {
+					refused = true
+					throw httpError(409, {
+						error: 'stale',
+						current: {
+							id: 's1',
+							updatedAt: LATER,
+							...(pending ? { pendingAdditionalFields: pending } : {}),
+						},
+					})
+				}
+			},
+		})
+	}
+
+	it('sends the count it merged, and never which fills, when nothing changed meanwhile', async () => {
+		await editMergingTwoFills()
+		const log = shareSaveServer({ id: 's1' })
+
+		await offline.replayQueue()
+
+		expect(log.saves).toHaveLength(1)
+		expect(log.saves[0].patch.mergedPending).toBe(2)
+		expect(Object.keys(log.saves[0].patch)).not.toContain('mergedPendingIds')
+		expect(stored.size).toBe(0)
+	})
+
+	it('"keep mine" drops none of a fill that came after another device merged them', async () => {
+		await editMergingTwoFills()
+		const log = staleOnce(['fill-3'])
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves[1].baseUpdatedAt).toBe(LATER)
+		expect('mergedPending' in log.saves[1].patch).toBe(false)
+		expect(stored.size).toBe(0)
+	})
+
+	it('"keep mine" drops the fills it merged that the server still holds, also after a reload', async () => {
+		await editMergingTwoFills()
+		const log = staleOnce(['fill-2', 'fill-3'])
+		await offline.replayQueue()
+
+		setActivePinia(createPinia())
+		await goOffline()
+		goOnline()
+		await offline.loadQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves[1].patch.mergedPending).toBe(1)
+		expect(stored.size).toBe(0)
+	})
+
+	it('"keep mine" drops nothing when the conflict does not show what the server holds back', async () => {
+		await editMergingTwoFills()
+		const log = staleOnce(null)
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect('mergedPending' in log.saves[1].patch).toBe(false)
+	})
+
+	it('"keep mine" that meets a second stale 409 recounts on that one\'s fills', async () => {
+		await editMergingTwoFills()
+		const refusals = [['fill-2', 'fill-3'], ['fill-3']]
+		const log = shareSaveServer({
+			id: 's1',
+			onSave: () => {
+				const pending = refusals.shift()
+				if (pending) {
+					throw httpError(409, {
+						error: 'stale',
+						current: {
+							id: 's1',
+							updatedAt: LATER,
+							pendingAdditionalFields: pending,
+						},
+					})
+				}
+			},
+		})
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+		// Another save dropped fill-2 meanwhile: nothing it merged is left.
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(3)
+		expect(log.saves[1].patch.mergedPending).toBe(1)
+		expect('mergedPending' in log.saves[2].patch).toBe(false)
+		expect(stored.size).toBe(0)
+	})
+
+	it('names the fills of the read the write-back counted, not of an open that replaced it meanwhile', async () => {
+		await goOffline()
+		secrets.currentSecret = {
+			id: 's1',
+			updatedAt: BASE,
+			additionalFields: { pin: '1' },
+			pendingAdditionalFields: ['fill-1', 'fill-2'],
+			mergedPending: 2,
+		}
+		const writeBack = secrets.persistMergedPending('s1')
+		// Opened again while the write-back is encrypted: a fill came in.
+		secrets.currentSecret = {
+			id: 's1',
+			updatedAt: BASE,
+			additionalFields: { pin: '1' },
+			pendingAdditionalFields: ['fill-1', 'fill-2', 'fill-3'],
+			mergedPending: 3,
+		}
+		await writeBack
+		goOnline()
+		// Another device merged the first two; fill-3 is not the write-back's.
+		const log = staleOnce(['fill-3'])
+
+		await offline.replayQueue()
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves[0].patch.mergedPending).toBe(2)
+		expect('mergedPending' in log.saves[1].patch).toBe(false)
+	})
+
+	it('"keep mine" drops the count of a conflict stored before the fills were named', async () => {
+		const { openEntry, sealEntry } = await import('../../src/offline/queue.js')
+		await editMergingTwoFills()
+		// The entry as a version without the names stored it at its 409.
+		const [atRest] = [...stored.values()]
+		const legacy = await openEntry(atRest, session.cryptoKey)
+		delete legacy.body.mergedPendingIds
+		legacy.status = 'conflict'
+		legacy.conflictUpdatedAt = LATER
+		stored.set(
+			atRest.entryId,
+			await sealEntry(legacy, RSA4096_PUBLIC_KEY_SPKI_PEM),
+		)
+		setActivePinia(createPinia())
+		await goOffline()
+		goOnline()
+		await offline.loadQueue()
+		const log = shareSaveServer({ id: 's1' })
+
+		await offline.resolveConflict(offline.conflictEntries[0].entryId, 'mine')
+
+		expect(log.saves).toHaveLength(1)
+		expect(log.saves[0].baseUpdatedAt).toBe(LATER)
+		expect('mergedPending' in log.saves[0].patch).toBe(false)
+		expect(stored.size).toBe(0)
 	})
 })
 

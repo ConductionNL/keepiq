@@ -98,8 +98,8 @@ class FederatedShare extends Entity implements JsonSerializable {
 	public const STATUS_FAILED = 'failed';
 
 	/**
-	 * The owner revoked it; the SHARE_UNSHARED notification is still on its
-	 * way. Nothing is served; the row goes once the notification arrives.
+	 * The share ended: its owner revoked it, or its secret was deleted for good. The SHARE_UNSHARED notification is still on its way.
+	 * Nothing is served; the row goes once the notification arrives, or when that of a deleted secret still has not after 30 days.
 	 *
 	 * @var string
 	 */
@@ -276,7 +276,7 @@ class FederatedShare extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
 	 */
 	public function stamp(DateTime $now): void {
 		$version = max($now->getTimestamp(), ($this->updatedAt?->getTimestamp() ?? 0) + 1);

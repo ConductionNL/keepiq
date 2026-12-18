@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { importSpkiPublicKey } from '../../src/crypto/rsa.js'
 import {
 	forgetVerifiedPartners,
 	saveShared,
@@ -30,6 +31,12 @@ import {
 	settleWithTimers,
 	shareSaveServer,
 } from '../fixtures/shareSaveServer.js'
+
+// Counts the partner keys imported to encrypt to.
+vi.mock('../../src/crypto/rsa.js', async (importOriginal) => {
+	const actual = await importOriginal()
+	return { ...actual, importSpkiPublicKey: vi.fn(actual.importSpkiPublicKey) }
+})
 
 const F = JSON.parse(
 	readFileSync(resolve(__dirname, '../fixtures/federation-chain.json'), 'utf8'),
@@ -88,11 +95,13 @@ describe('a value change reaches federated recipients', () => {
 		setActivePinia(createPinia())
 		vi.restoreAllMocks()
 		forgetVerifiedPartners()
+		importSpkiPublicKey.mockClear()
 	})
 
 	it('encrypts the whole new value for a verified recipient and sends only ciphertext', async () => {
 		const { log, result } = await save(VALID)
 
+		expect(importSpkiPublicKey).toHaveBeenCalledOnce()
 		expect(result.federated.written).toBe(1)
 		const [entry] = log.saves.at(-1).federated
 		expect(entry.shareId).toBe('fs-1')
@@ -106,13 +115,106 @@ describe('a value change reaches federated recipients', () => {
 		expect(log.saves.at(-1).suspend).toEqual([])
 	})
 
-	it('suspends a share whose certificate no longer chains to the pinned root', async () => {
-		const { log } = await save(OTHER_ROOT)
+	it('saves nothing and encrypts nothing while a partner root is not the pinned one', async () => {
+		const { log, result } = await save(OTHER_ROOT)
 
+		expect(result).toBeInstanceOf(ShareSaveError)
+		expect(result.code).toBe('partner_unreachable')
+		expect(result.partners).toEqual([
+			{ ...PARTNERS[0], reason: 'untrusted_root' },
+		])
+		expect(log.saves).toHaveLength(1)
+		expect(importSpkiPublicKey).not.toHaveBeenCalled()
+	})
+
+	it('suspends a share whose partner root is not the pinned one only when the user saves without it, encrypting nothing for it', async () => {
+		const { log, result } = await save(OTHER_ROOT, {
+			withoutUnreachable: ['fs-1'],
+		})
+
+		expect(result.federated.suspended).toBe(1)
 		expect(log.saves.at(-1).federated).toEqual([])
 		expect(log.saves.at(-1).suspend).toEqual([
 			{ shareId: 'fs-1', reason: 'untrusted_root' },
 		])
+		expect(importSpkiPublicKey).not.toHaveBeenCalled()
+	})
+
+	it('saves nothing while sharing to the partner is turned off, and suspends with that reason when the user saves without it', async () => {
+		const off = { reject: httpError(403, { message: 'outbound_disabled' }) }
+		const stopped = await save(off)
+
+		expect(stopped.result).toBeInstanceOf(ShareSaveError)
+		expect(stopped.result.code).toBe('partner_unreachable')
+		expect(stopped.result.partners).toEqual([
+			{ ...PARTNERS[0], reason: 'outbound_disabled' },
+		])
+		expect(stopped.log.saves).toHaveLength(1)
+
+		vi.restoreAllMocks()
+		const { log, result } = await save(off, { withoutUnreachable: ['fs-1'] })
+
+		expect(result.federated.suspended).toBe(1)
+		expect(log.saves.at(-1).suspend).toEqual([
+			{ shareId: 'fs-1', reason: 'outbound_disabled' },
+		])
+	})
+
+	it('names every partner a save stopped for with its own reason, and suspends each with it when the user saves without them', async () => {
+		const CAROL = 'carol@cloud.down.example'
+		const DAVE = 'dave@cloud.off.example'
+		const three = [
+			...PARTNERS,
+			{ shareId: 'fs-2', recipientCloudId: CAROL },
+			{ shareId: 'fs-3', recipientCloudId: DAVE },
+		]
+		const lookup = {
+			[BOB]: OTHER_ROOT,
+			[CAROL]: { reject: httpError(502, { message: 'partner_unreachable' }) },
+			[DAVE]: { reject: httpError(403, { message: 'outbound_disabled' }) },
+		}
+		shareSaveServer({ id: 'src', partners: three, lookup })
+		const failed = await saveShared(SAVE).catch((e) => e)
+
+		expect(failed.code).toBe('partner_unreachable')
+		expect(failed.partners).toEqual([
+			{ ...three[0], reason: 'untrusted_root' },
+			{ ...three[1], reason: 'partner_unreachable' },
+			{ ...three[2], reason: 'outbound_disabled' },
+		])
+
+		vi.restoreAllMocks()
+		const log = shareSaveServer({ id: 'src', partners: three, lookup })
+		await saveShared({
+			...SAVE,
+			withoutUnreachable: failed.partners.map((share) => share.shareId),
+		})
+
+		expect(log.saves.at(-1).federated).toEqual([])
+		expect(log.saves.at(-1).suspend).toEqual([
+			{ shareId: 'fs-1', reason: 'untrusted_root' },
+			{ shareId: 'fs-2', reason: 'partner_unreachable' },
+			{ shareId: 'fs-3', reason: 'outbound_disabled' },
+		])
+	})
+
+	it("stops with partner_clock while a partner certificate is not valid by this device's clock, suspending nobody, also when asked to save without it", async () => {
+		const notYetValid = {
+			...VALID,
+			chain: [F.intermediateANotYetValid, F.rootA],
+		}
+		for (const options of [{}, { withoutUnreachable: ['fs-1'] }]) {
+			vi.restoreAllMocks()
+			forgetVerifiedPartners()
+			const { log, result } = await save(notYetValid, options)
+
+			expect(result).toBeInstanceOf(ShareSaveError)
+			expect(result.code).toBe('partner_clock')
+			expect(result.partners).toEqual([])
+			expect(log.saves).toHaveLength(1)
+			expect(log.saves[0].suspend).toEqual([])
+			expect(importSpkiPublicKey).not.toHaveBeenCalled()
+		}
 	})
 
 	it.each([
@@ -183,10 +285,37 @@ describe('a value change reaches federated recipients', () => {
 		expect(log.saves).toHaveLength(1)
 	})
 
-	it('waits out the lookup limit and saves 70 partner shares in one call', async () => {
+	it('looks 70 partner shares up in one call and saves them without waiting (#1256)', async () => {
+		const partners = Array.from({ length: 70 }, (_, i) => ({
+			shareId: `fs-${i}`,
+			recipientCloudId: BOB,
+		}))
+		const log = shareSaveServer({
+			id: 'src',
+			partners,
+			lookup: { [BOB]: VALID },
+			lookupLimit: { perMinute: 60, retryAfter: '60' },
+		})
+		const waits = []
+
+		const result = await saveShared({
+			...SAVE,
+			onWait: (ms) => waits.push(ms),
+		})
+
+		expect(waits).toEqual([])
+		expect(result.federated.written).toBe(70)
+		expect(log.partnerBatches).toEqual([partners.map((p) => p.shareId)])
+		expect(log.partnerLookups).toEqual([BOB])
+		expect(log.saves).toHaveLength(2)
+		expect(log.saves.at(-1).federated).toHaveLength(70)
+		expect(log.saves.at(-1).suspend).toEqual([])
+	})
+
+	it('looks 250 partner shares up in batches of 100 and waits out the limit between them', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
 		try {
-			const partners = Array.from({ length: 70 }, (_, i) => ({
+			const partners = Array.from({ length: 250 }, (_, i) => ({
 				shareId: `fs-${i}`,
 				recipientCloudId: BOB,
 			}))
@@ -194,7 +323,7 @@ describe('a value change reaches federated recipients', () => {
 				id: 'src',
 				partners,
 				lookup: { [BOB]: VALID },
-				lookupLimit: { perMinute: 60, retryAfter: '60' },
+				lookupLimit: { perMinute: 2, retryAfter: '60' },
 			})
 			const waits = []
 
@@ -206,11 +335,14 @@ describe('a value change reaches federated recipients', () => {
 			)
 
 			expect(waits).toEqual([60000])
-			expect(result.federated.written).toBe(70)
-			expect(log.partnerLookups).toHaveLength(71)
-			expect(log.saves).toHaveLength(2)
-			expect(log.saves.at(-1).federated).toHaveLength(70)
-			expect(log.saves.at(-1).suspend).toEqual([])
+			// The third call hit the limit and went again after the wait.
+			expect(log.partnerBatches.map((ids) => ids.length)).toEqual([
+				100, 100, 50, 50,
+			])
+			expect(result.secret).toBeTruthy()
+			// Above 100 partner shares the save stages them in chunks.
+			const sent = log.saves.slice(1).flatMap((body) => body.federated ?? [])
+			expect(new Set(sent.map((entry) => entry.shareId)).size).toBe(250)
 		} finally {
 			vi.useRealTimers()
 		}
@@ -223,7 +355,7 @@ describe('a value change reaches federated recipients', () => {
 				id: 'src',
 				partners: [PARTNERS[0], { shareId: 'fs-2', recipientCloudId: BOB }],
 				lookup: { [BOB]: VALID },
-				lookupLimit: { perMinute: 1, retryAfter: '60' },
+				lookupLimit: { perMinute: 0, retryAfter: '60' },
 			})
 
 			const result = await settleWithTimers(
@@ -233,7 +365,7 @@ describe('a value change reaches federated recipients', () => {
 			expect(result).toBeInstanceOf(Error)
 			expect(result.message).toBe('Vault is locked')
 			// The limited lookup is not retried, and nothing beyond the optimistic save is sent.
-			expect(log.partnerLookups).toEqual([BOB, BOB])
+			expect(log.partnerBatches).toEqual([['fs-1', 'fs-2']])
 			expect(log.saves).toHaveLength(1)
 		} finally {
 			vi.useRealTimers()
@@ -369,6 +501,50 @@ describe('a follow-up save after a failed one', () => {
 			reason: 'unknown_recipient',
 		})
 	})
+
+	it.each([
+		[
+			'an administrator re-pinned the renewed partner root',
+			OTHER_ROOT,
+			{ ...OTHER_ROOT, partnerRootFingerprint: F.rootBFingerprint },
+		],
+		[
+			'an administrator turned outbound sharing on again',
+			{ reject: httpError(403, { message: 'outbound_disabled' }) },
+			VALID,
+		],
+	])(
+		'once %s, the next save looks the stopped partner up again and encrypts for it, the other from the kept certificate',
+		async (_, stopped, lifted) => {
+			const MALLORY = 'mallory@cloud.partner.example'
+			const both = [
+				{ shareId: 'fs-1', recipientCloudId: BOB },
+				{ shareId: 'fs-2', recipientCloudId: MALLORY },
+			]
+			const lookup = {
+				[BOB]: stopped,
+				[MALLORY]: { ...VALID, cloudId: MALLORY, certificate: F.mallory },
+			}
+			const log = shareSaveServer({ id: 'src', partners: both, lookup })
+			const failed = await saveShared(SAVE).catch((e) => e)
+			expect(failed.code).toBe('partner_unreachable')
+			expect(shown(failed)).toEqual(['fs-1'])
+			const first = [...log.partnerLookups]
+
+			lookup[BOB] = lifted
+			const result = await saveShared(SAVE)
+
+			expect(first).toEqual([BOB, MALLORY])
+			expect(log.partnerLookups.slice(first.length)).toEqual([BOB])
+			expect(result.federated.written).toBe(2)
+			const final = log.saves.at(-1)
+			expect(final.federated.map((f) => f.shareId).sort()).toEqual([
+				'fs-1',
+				'fs-2',
+			])
+			expect(final.suspend).toEqual([])
+		},
+	)
 
 	it(`keeps a certificate for ${VERIFIED_PARTNER_TTL_MS / 60000} minutes only`, async () => {
 		vi.useFakeTimers({ toFake: ['Date'] })

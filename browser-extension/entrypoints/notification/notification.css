@@ -124,6 +124,11 @@ p {
 	align-content: start;
 }
 
+/* The menu's notice, in a host sized for two lines: one line sits in the middle. */
+.bar.bar--page-notice {
+	align-content: center;
+}
+
 .bar.bar--saved {
 	grid-template-columns: auto minmax(0, max-content);
 	grid-template-rows: minmax(0, 1fr);
@@ -170,6 +175,12 @@ p {
 	color: var(--danger);
 	font-size: 12px;
 	font-weight: 600;
+}
+
+/* What a save left to partner shares, under its confirmation. */
+.bar__note {
+	margin-top: 4px;
+	font-size: 12px;
 }
 
 .bar__saved {

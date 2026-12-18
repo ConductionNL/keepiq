@@ -404,9 +404,12 @@
     },
     "SecretType": {
         "fresh": "",
-        "freshDirty": [],
+        "freshDirty": [
+            "scope"
+        ],
         "afterString": "0f9a-uuid",
         "dirtyAfterString": [
+            "scope",
             "id"
         ],
         "dirtyAfterSame": [],

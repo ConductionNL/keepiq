@@ -52,10 +52,16 @@
 				<p>
 					<strong>{{ request.userId }}</strong>
 					{{
-						t('keepiq', '{approvals} of {threshold} approvals', {
-							approvals: request.approvals,
-							threshold: request.threshold,
-						})
+						n(
+							'keepiq',
+							'{approvals} of {threshold} approval',
+							'{approvals} of {threshold} approvals',
+							request.threshold,
+							{
+								approvals: request.approvals,
+								threshold: request.threshold,
+							},
+						)
 					}}
 				</p>
 				<p>

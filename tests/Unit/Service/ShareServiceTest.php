@@ -39,6 +39,7 @@ use OCA\Keepiq\Service\ShareAuditTrail;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareGrantReader;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareService;
 use OCA\Keepiq\Service\SecretVersionService;
@@ -193,6 +194,7 @@ class ShareServiceTest extends TestCase {
 				contexts: new ShareWriteContext(rowJudge: $this->shareRowJudge(targets: $this->mapper), suites: $this->suiteMapper, auth: $auth),
 			),
 			revocationService: new ShareRevocationService(
+				copyCleanup: $this->createStub(RecipientCopyCleanup::class),
 				mapper: $this->mapper,
 				secretMapper: $this->secretMapper,
 				db: $this->db,
@@ -521,7 +523,7 @@ class ShareServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
 	public function testWriteCopyBlobsOpensNoTransactionAndStampsTheSaveVersion(): void {
 		$source = $this->makeOwnerSecret('src-1', 'alice');
@@ -657,7 +659,7 @@ class ShareServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('expectedVersionOrNone')]
 	public function testSyncUpdateOverASourceThatMovesAfterItsReadIsRefused(string $expectedUpdatedAt): void {
@@ -694,7 +696,7 @@ class ShareServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sharing-atomic-share-save/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
 	public function testSyncUpdateMovesTheSourcePastItsStoredVersion(): void {
 		$stored = (new DateTime('+1 hour'))->getTimestamp();
@@ -1217,6 +1219,81 @@ class ShareServiceTest extends TestCase {
 		$row->setUseOnly($useOnly);
 		return $row;
 	}//end directRow()
+
+	/**
+	 * Golden: an unknown share id is refused as not found, before anything else.
+	 *
+	 * @return void
+	 */
+	public function testARestrictionChangeOfAnUnknownShareIsNotFound(): void {
+		$service = $this->delegateScenario(daveUseOnly: false);
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Share not found');
+		$service->updateRestriction(shareId: 'row-zed', restriction: new ShareRestriction(useOnly: false), userId: 'alice');
+	}//end testARestrictionChangeOfAnUnknownShareIsNotFound()
+
+	/**
+	 * Golden: the owner sets the flag and the end date of a direct share.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerChangesTheFlagAndTheEndDateOfADirectShare(): void {
+		$service = $this->delegateScenario(daveUseOnly: false);
+		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
+		$ends = new DateTime('2031-01-02T03:04:05+00:00');
+
+		$updated = $service->updateRestriction(
+			shareId: 'row-bob',
+			restriction: new ShareRestriction(useOnly: false, expiresAt: $ends),
+			userId: 'alice'
+		);
+
+		$this->assertSame('row-bob', $updated->getId());
+		$this->assertFalse($updated->getUseOnly());
+		$this->assertSame($ends, $updated->getExpiresAt());
+	}//end testTheOwnerChangesTheFlagAndTheEndDateOfADirectShare()
+
+	/**
+	 * Golden: someone who is neither owner nor delegate is refused, and nothing changes.
+	 *
+	 * @return void
+	 */
+	public function testAStrangerCannotChangeAShare(): void {
+		$service = $this->delegateScenario(daveUseOnly: false);
+		$this->mapper->expects($this->never())->method('update');
+
+		try {
+			$service->updateRestriction(shareId: 'row-bob', restriction: new ShareRestriction(useOnly: false), userId: 'eve');
+			$this->fail('eve changed a share');
+		} catch (InvalidArgumentException) {
+			$this->assertTrue($this->mapper->findById('row-bob')->getUseOnly());
+		}
+	}//end testAStrangerCannotChangeAShare()
+
+	/**
+	 * Golden: a share that came from a group share or a team folder is changed there, even by the owner.
+	 *
+	 * @return void
+	 */
+	public function testAGroupOrTeamFolderShareIsChangedWhereItCameFrom(): void {
+		$service = $this->delegateScenario(daveUseOnly: false);
+		$this->mapper->expects($this->never())->method('update');
+		$row = $this->mapper->findById('row-bob');
+
+		foreach (['setGroupShareId' => 'gs-1', 'setTeamFolderId' => 'tf-1'] as $setter => $value) {
+			$row->setGroupShareId(null);
+			$row->setTeamFolderId(null);
+			$row->{$setter}($value);
+			try {
+				$service->updateRestriction(shareId: 'row-bob', restriction: new ShareRestriction(useOnly: false), userId: 'alice');
+				$this->fail('changed a share through ' . $setter);
+			} catch (InvalidArgumentException $exception) {
+				$this->assertSame('Change this share on its group share or team folder', $exception->getMessage());
+			}
+		}
+	}//end testAGroupOrTeamFolderShareIsChangedWhereItCameFrom()
 
 	/**
 	 * A delegate whose own copy is use-only cannot lift it through
