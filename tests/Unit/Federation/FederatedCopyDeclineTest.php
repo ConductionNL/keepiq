@@ -220,6 +220,7 @@ class FederatedCopyDeclineTest extends TestCase {
 	private function bobsTrash(Secret $secret): SecretTrashService {
 		$secrets = $this->createMock(SecretService::class);
 		$secrets->method('findOwned')->willReturn($secret);
+		$secrets->method('inTransaction')->willReturnCallback(static fn (\Closure $write) => $write());
 		$audit = $this->createMock(AuditService::class);
 
 		return new SecretTrashService(
