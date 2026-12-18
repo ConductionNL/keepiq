@@ -21,7 +21,6 @@
 			)
 		">
 		<div class="kq-deposit" data-testid="deposit-folders">
-			<NcLoadingIcon v-if="loading" :size="24" />
 			<p
 				v-if="error"
 				role="alert"
@@ -97,7 +96,7 @@
 <script>
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { depositFoldersApi, errorMessage } from '../../handover/api.js'
 
 export default {
@@ -106,7 +105,6 @@ export default {
 	components: {
 		CnSettingsSection,
 		NcButton,
-		NcLoadingIcon,
 	},
 
 	data() {
