@@ -45,7 +45,7 @@
 				{{
 					t(
 						'keepiq',
-						'Revealing counts as a view — the message may burn afterwards.',
+						'Revealing counts as a view. The message may burn afterwards.',
 					)
 				}}
 			</p>
@@ -57,11 +57,11 @@
 					burned
 						? t(
 								'keepiq',
-								'This was the last view — the message has now been destroyed. Save it before leaving this page.',
+								'This was the last view. The message has now been destroyed. Save it before leaving this page.',
 							)
 						: t(
 								'keepiq',
-								'Save this content now — it will not be retrievable once its views run out.',
+								'Save this content now. It will not be retrievable once its views run out.',
 							)
 				}}
 			</NcNoteCard>
@@ -172,30 +172,54 @@ export default {
 				this.payload = result.payload
 				this.burned = result.burned
 			} catch (e) {
-				if (e?.message === 'wrong-password') {
-					this.error = e.burned
-						? this.t(
-								'keepiq',
-								'Too many wrong passwords — the message has been destroyed.',
-							)
-						: this.t(
-								'keepiq',
-								'Wrong password — {count} attempt(s) left before the message is destroyed.',
-								{ count: e.attemptsLeft },
-							)
-					if (e.burned) {
-						this.gone = true
-					}
-				} else if (e?.response?.status === 404) {
-					this.gone = true
-				} else {
-					this.error =
-						e?.response?.data?.message
-						|| e?.message
-						|| 'Failed to open the message'
-				}
+				this.showOpenFailure(e)
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * Show why the send did not open: the attempts left after a wrong
+		 * password, the destroyed message after the last one, a send that is
+		 * gone, or the failure's own text.
+		 *
+		 * @param {Error|object} e The failure.
+		 * @return {void}
+		 * @spec openspec/specs/ephemeral-send/spec.md#requirement-burn-after-read-and-optional-expiry
+		 */
+		showOpenFailure(e) {
+			if (e?.message === 'wrong-password') {
+				this.showWrongPassword(e)
+			} else if (e?.response?.status === 404) {
+				this.gone = true
+			} else {
+				this.error =
+					e?.response?.data?.message
+					|| e?.message
+					|| 'Failed to open the message'
+			}
+		},
+
+		/**
+		 * @param {{burned: boolean, attemptsLeft: number}} e The wrong-password failure.
+		 * @return {void}
+		 * @spec openspec/specs/ephemeral-send/spec.md#requirement-burn-after-read-and-optional-expiry
+		 */
+		showWrongPassword(e) {
+			this.error = e.burned
+				? this.t(
+						'keepiq',
+						'Too many wrong passwords. The message has been destroyed.',
+					)
+				: this.n(
+						'keepiq',
+						'Wrong password. {count} attempt left before the message is destroyed.',
+						'Wrong password. {count} attempts left before the message is destroyed.',
+						e.attemptsLeft,
+						{ count: e.attemptsLeft },
+					)
+			if (e.burned) {
+				this.gone = true
 			}
 		},
 

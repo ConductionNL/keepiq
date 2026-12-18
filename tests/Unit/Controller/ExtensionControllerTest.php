@@ -33,8 +33,13 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Keepiq\Controller\ExtensionController
+ * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Service\AdminSettingsService
+ * @uses   \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
  * @uses   \OCA\Keepiq\Service\PasswordPolicyService
+ * @uses   \OCA\Keepiq\Service\SiteImageSettings
+ * @uses   \OCA\Keepiq\Service\TrustedExtensionOrigins
+ * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
 class ExtensionControllerTest extends TestCase {
 	/**
@@ -101,6 +106,9 @@ class ExtensionControllerTest extends TestCase {
 		$this->assertTrue($data['ok']);
 		$this->assertSame('alice', $data['user']);
 		$this->assertContains('passkey-provider', $data['capabilities']);
+		// Rows carry the totp and passkeys value fields.
+		$this->assertContains('totp-field', $data['capabilities']);
+		$this->assertContains('passkeys-field', $data['capabilities']);
 		// The installed app version, for the extension's version handshake.
 		$this->assertSame('0.3.4-unstable.20261002180000', $data['serverVersion']);
 	}//end testPairSucceeds()
@@ -162,6 +170,27 @@ class ExtensionControllerTest extends TestCase {
 	}//end testMatchReturnsBlobRowsForRegistrableDomain()
 
 	/**
+	 * A matched row carries its totp and passkeys ciphertext.
+	 *
+	 * @return void
+	 */
+	public function testMatchRowsCarryTotpAndPasskeys(): void {
+		[$controller, $mapper] = $this->build('alice');
+		$secret = new Secret();
+		$secret->setId('s1');
+		$secret->setName('Example');
+		$secret->setKey('CIPHERTEXT_BLOB');
+		$secret->setTotp('TOTP_BLOB');
+		$secret->setPasskeys('PASSKEYS_BLOB');
+		$mapper->method('searchByNameOrUrl')->willReturn([$secret]);
+
+		$item = $controller->match('example.com')->getData()['items'][0];
+
+		$this->assertSame('TOTP_BLOB', $item['totp']);
+		$this->assertSame('PASSKEYS_BLOB', $item['passkeys']);
+	}//end testMatchRowsCarryTotpAndPasskeys()
+
+	/**
 	 * A full origin (scheme + path) is reduced to the host before matching.
 	 *
 	 * @return void
@@ -176,6 +205,28 @@ class ExtensionControllerTest extends TestCase {
 		$response = $controller->match('https://www.example.com/login?x=1');
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testMatchStripsSchemeAndPath()
+
+	/**
+	 * A single-label host is searched as given; under a multi-label public
+	 * suffix the match term keeps three labels.
+	 *
+	 * @return void
+	 */
+	public function testMatchTermOfASingleLabelHostAndAMultiLabelSuffix(): void {
+		[$controller, $mapper] = $this->build('alice');
+		$terms = [];
+		$mapper->expects($this->exactly(2))
+			->method('searchByNameOrUrl')
+			->willReturnCallback(static function (string $type, string $owner, string $term) use (&$terms): array {
+				$terms[] = $term;
+				return [];
+			});
+
+		$controller->match('intranet');
+		$controller->match('login.shop.example.co.uk');
+
+		$this->assertSame(['intranet', 'example.co.uk'], $terms);
+	}//end testMatchTermOfASingleLabelHostAndAMultiLabelSuffix()
 
 	/**
 	 * Without an administrator setting the maximum is 240 minutes.

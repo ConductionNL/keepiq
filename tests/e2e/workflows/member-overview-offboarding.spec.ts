@@ -144,7 +144,8 @@ test.describe('Workflow: offboard a leaver from the member overview', () => {
 		)
 		await request.dispose()
 
-		await page.goto('/index.php/settings/admin/keepiq', {
+		// Members and offboarding sit on the People tab (admin-settings-tabs).
+		await page.goto('/index.php/settings/admin/keepiq#people', {
 			waitUntil: 'domcontentloaded',
 		})
 		const folder = await call(page, 'POST', '/folders', {

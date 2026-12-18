@@ -31,6 +31,9 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Exception\StaleWriteException;
+use OCA\Keepiq\Kernel\Contracts\SecretTrashServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -43,27 +46,7 @@ use Throwable;
  *   Each is one injected collaborator; splitting them out would scatter the
  *   one trash step over several classes.
  */
-class SecretTrashService {
-	/**
-	 * Default days a trashed secret is kept (design D4).
-	 *
-	 * @var int
-	 */
-	public const RETENTION_DEFAULT = 30;
-
-	/**
-	 * Smallest retention an administrator may set.
-	 *
-	 * @var int
-	 */
-	public const RETENTION_MIN = 1;
-
-	/**
-	 * Largest retention an administrator may set.
-	 *
-	 * @var int
-	 */
-	public const RETENTION_MAX = 365;
+class SecretTrashService implements SecretTrashServiceInterface {
 
 	/**
 	 * Builds the audit events this service records.
@@ -103,7 +86,9 @@ class SecretTrashService {
 	 * Link shares, open secret requests, user shares, group shares and
 	 * delegations are revoked; the ciphertext, attachments, versions and
 	 * rotation flags stay, so a restore gives the secret back whole (D2).
-	 * A secret already in the trash is left as it is.
+	 * A secret already in the trash is left as it is and returned, whatever
+	 * base the request names, so a retried offline delete is answered as the
+	 * first one was.
 	 *
 	 * @param string $id The secret ID
 	 * @param string $userId The owner
@@ -111,32 +96,112 @@ class SecretTrashService {
 	 *
 	 * @return Secret
 	 *
-	 * @throws \OCA\Keepiq\Exception\StaleWriteException When the secret changed since that version
+	 * @throws StaleWriteException When a secret not in the trash changed since that version, also after it was read
+	 * @throws InvalidArgumentException When the base is not a date
+	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 */
 	public function trash(string $id, string $userId, ?string $baseUpdatedAt=null): Secret {
-		// An offline delete names the version it was made from; a secret
-		// that changed since stays put (offline-edit-queue).
-		$secret = $this->secretService->findOwned($id, $userId, $baseUpdatedAt);
+		$secret = $this->secretService->findOwned($id, $userId);
+		// Before the base check: the trash moves the version, so a retried
+		// offline delete whose first answer was lost would otherwise get a 409.
 		if ($secret->getTrashedAt() !== null) {
 			return $secret;
 		}
 
-		$this->sharingRevoker->revokeAll(secretId: $id);
+		// An offline delete names the version it was made from; a secret
+		// that changed since stays put (offline-edit-queue).
+		(new OfflineEditGuard())->assertUnchangedSince(secret: $secret, baseUpdatedAt: $baseUpdatedAt);
+
+		// Outside the transaction, so a quarantine the scan makes stays when the trash is refused.
+		$this->sharingRevoker->judgeAll(secretId: $id);
+		$this->writeTrash(secret: $secret, offlineOwner: $this->offlineOwner(userId: $userId, baseUpdatedAt: $baseUpdatedAt));
+
 		// A read-only copy from another organisation: the share it came
 		// from is declined and its owner told (sharing-federated-recipients 4.4).
 		$this->federatedDeclines?->copyDeleted(secret: $secret, userId: $userId);
-
-		$secret->setTrashedAt(new DateTime());
-		$secret->setArchivedAt(null);
-		$this->mapper->update($secret);
-
 		$this->record(userId: $userId, type: AuditEventTypes::SECRET_TRASHED, secret: $secret);
 
 		return $secret;
 	}//end trash()
+
+	/**
+	 * The owner whose delete locks the row at its version (lockVersion()):
+	 * an offline delete that names a base. A null or empty base is no base,
+	 * as OfflineEditGuard counts it.
+	 *
+	 * @param string $userId The owner
+	 * @param string|null $baseUpdatedAt The version an offline delete was made from
+	 *
+	 * @return string|null The owner, or null for a delete without a base
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function offlineOwner(string $userId, ?string $baseUpdatedAt): ?string {
+		if ($baseUpdatedAt === null || $baseUpdatedAt === '') {
+			return null;
+		}
+
+		return $userId;
+	}//end offlineOwner()
+
+	/**
+	 * The trash's writes, in one transaction: the version lock of an offline
+	 * delete, the source row, then the end of everybody else's access. All of
+	 * it is rolled back when a step throws.
+	 *
+	 * @param Secret $secret The row as read
+	 * @param string|null $offlineOwner The owner of an offline delete that names a base, or null
+	 *
+	 * @return void
+	 *
+	 * @throws StaleWriteException When the row moved on after it was read
+	 * @throws ShareScanPendingException When the pending share quarantine scan cannot judge a share row of the secret
+	 *
+	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
+	 */
+	private function writeTrash(Secret $secret, ?string $offlineOwner): void {
+		$this->secretService->inTransaction(
+			write: function () use ($secret, $offlineOwner): void {
+				if ($offlineOwner !== null) {
+					$this->lockVersion(secret: $secret, userId: $offlineOwner);
+				}
+
+				$secret->setTrashedAt(new DateTime());
+				$secret->setArchivedAt(null);
+				// The source row first, as a share-save locks it, so the two wait for each other instead of deadlocking.
+				$this->mapper->update($secret);
+				$this->sharingRevoker->revokeAll(secretId: $secret->getId());
+			}
+		);
+	}//end writeTrash()
+
+	/**
+	 * Move the row off the version it was read at, as a save does: when a save
+	 * committed after the read, the trash is refused instead of moving the
+	 * newer value to the trash. The row stays locked until the transaction ends.
+	 *
+	 * @param Secret $secret The row as read
+	 * @param string $userId The owner
+	 *
+	 * @return void
+	 *
+	 * @throws StaleWriteException When the row moved on after it was read
+	 *
+	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
+	 */
+	private function lockVersion(Secret $secret, string $userId): void {
+		$base = $secret->getUpdatedAt() ?? new DateTime('@0');
+		// Whole seconds, and never the base itself: MySQL counts an unchanged row as 0.
+		$savedAt = new DateTime('@'.max(time(), $base->getTimestamp() + 1));
+		if ($this->mapper->advanceVersion(id: $secret->getId(), base: $base, savedAt: $savedAt) === 0) {
+			throw new StaleWriteException(current: $this->secretService->findOwned($secret->getId(), $userId));
+		}
+
+		$secret->setUpdatedAt($savedAt);
+	}//end lockVersion()
 
 	/**
 	 * Take a secret out of the trash. It comes back unshared. A read-only

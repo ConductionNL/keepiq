@@ -32,8 +32,6 @@ The system MUST lock the web vault after the configured period without user acti
 
 #### Scenario: Manual lock still works
 
-@e2e exclude The menu action calls sessionStore.lock(), covered with the lock transition by tests/components/appLockWiring.spec.js.
-
 - **GIVEN** an unlocked user
 - **WHEN** the user chooses Lock vault from the menu
 - **THEN** the lock screen is shown at once
@@ -44,7 +42,6 @@ The system MUST let a user choose a timeout in personal settings, MUST persist i
 
 #### Scenario: The choice survives a reload
 
-@e2e exclude Needs a vault with a master password on the test instance to unlock after the reload; covered by vitest tests/store/session.timeout.spec.js 'loads the saved choice' and 'saves a choice through PUT', and PHPUnit SettingsServiceSessionTimeoutTest.
 
 - **GIVEN** a user who picked 30 minutes in personal settings
 - **WHEN** the user reloads the page and unlocks

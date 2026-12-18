@@ -59,13 +59,33 @@ class SecretSharingRevoker {
 	 *
 	 * @return void
 	 *
+	 * @throws \OCA\Keepiq\Exception\ShareScanPendingException When the pending share quarantine scan cannot judge
+	 *   one of its user shares; nothing is revoked then
+	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-deleting-a-secret-moves-it-to-the-trash
 	 */
 	public function revokeAll(string $secretId): void {
+		// User shares first: they are the only step that may be refused.
+		$this->shareService->revokeAllForSecret($secretId);
 		$this->linkShareService->deleteBySecretId($secretId);
 		$this->secretRequestService->deleteAllForSecret($secretId);
-		$this->shareService->deleteAllForSecret($secretId);
 		$this->groupShareMapper->deleteBySecret($secretId);
 		$this->delegationMapper->deleteBySecret($secretId);
 	}//end revokeAll()
+
+	/**
+	 * Have the pending share quarantine scan judge the secret's user shares
+	 * before a transaction that revokes them opens (revokeAll()).
+	 *
+	 * @param string $secretId The secret ID
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\Keepiq\Exception\ShareScanPendingException When the scan cannot judge one of them
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function judgeAll(string $secretId): void {
+		$this->shareService->judgeAllForSecret($secretId);
+	}//end judgeAll()
 }//end class

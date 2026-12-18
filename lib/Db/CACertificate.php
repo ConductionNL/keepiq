@@ -44,8 +44,12 @@ use OCP\AppFramework\Db\Entity;
  * @method void setRevokedAt(?DateTime $revokedAt)
  * @method string|null getSuccessorId()
  * @method void setSuccessorId(?string $successorId)
+ * @method string|null getPredecessorSignature()
+ * @method void setPredecessorSignature(?string $predecessorSignature)
  */
 class CACertificate extends Entity implements JsonSerializable {
+
+	use StringPrimaryKey;
 
 	/**
 	 * The certificate type (root or intermediate).
@@ -104,31 +108,18 @@ class CACertificate extends Entity implements JsonSerializable {
 	protected ?string $successorId = null;
 
 	/**
+	 * On a renewed root: the base64 RSA SHA-256 signature by the root it replaced over this root's DER.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $predecessorSignature = null;
+
+	/**
 	 * The UUID primary key.
 	 *
 	 * @var string
 	 */
 	public $id = '';
-
-	/**
-	 * Get the UUID primary key.
-	 *
-	 * @return string
-	 */
-	public function getId(): string {
-		return (string)$this->id;
-	}//end getId()
-
-	/**
-	 * Set the UUID primary key.
-	 *
-	 * @param string $id The UUID
-	 *
-	 * @return void
-	 */
-	public function setId($id): void {
-		$this->setter(name: 'id', args: [$id]);
-	}//end setId()
 
 	/**
 	 * Constructor for CACertificate.
@@ -145,6 +136,7 @@ class CACertificate extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'isActive', type: 'boolean');
 		$this->addType(fieldName: 'revokedAt', type: 'datetime');
 		$this->addType(fieldName: 'successorId', type: 'string');
+		$this->addType(fieldName: 'predecessorSignature', type: 'string');
 	}//end __construct()
 
 	/**

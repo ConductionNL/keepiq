@@ -15,7 +15,7 @@
   @spec openspec/specs/certificate-lifecycle/spec.md#requirement-guided-renewal-by-certificate-origin
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Renew certificate')"
 		:open="checklist !== null"
 		size="normal"
@@ -41,18 +41,19 @@
 				{{ t('keepiq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'CertificateRenewalChecklistDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

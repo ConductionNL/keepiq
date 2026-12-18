@@ -20,19 +20,29 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use Exception;
 use OCA\Keepiq\Db\CACertificate;
 use OCA\Keepiq\Db\CACertificateMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\CertificateAuthorityStatusService;
+use OCA\Keepiq\Event\RootRenewedEvent;
 use OCA\Keepiq\Service\CertificateIssuanceService;
+use OCA\Keepiq\Service\CertificatePem;
+use OCA\Keepiq\Service\RootRenewalRecorder;
+use OCA\Keepiq\Service\RootRenewalSignature;
 use OCA\Keepiq\Service\X509CertificateAssembler;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * Tests for CertificateAuthorityService.
@@ -104,19 +114,204 @@ class CertificateAuthorityServiceTest extends TestCase {
 			assembler: new X509CertificateAssembler(logger: $logger),
 		);
 
-		$this->service = new CertificateAuthorityService(
+		$this->logger = $logger;
+		$this->db = $this->createMock(originalClassName: IDBConnection::class);
+		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->service = $this->serviceSigningWith(signatures: new RootRenewalSignature());
+	}//end setUp()
+
+	/**
+	 * The logger the service under test writes to.
+	 *
+	 * @var LoggerInterface
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * The mocked database connection the root renewal runs its transaction on.
+	 *
+	 * @var IDBConnection&MockObject
+	 */
+	private IDBConnection&MockObject $db;
+
+	/**
+	 * The mocked event dispatcher a stored root renewal is announced on.
+	 *
+	 * @var IEventDispatcher&MockObject
+	 */
+	private IEventDispatcher&MockObject $dispatcher;
+
+	/**
+	 * The service under test, signing renewed roots with the given signer.
+	 *
+	 * @param RootRenewalSignature $signatures The signer
+	 *
+	 * @return CertificateAuthorityService
+	 */
+	private function serviceSigningWith(RootRenewalSignature $signatures): CertificateAuthorityService {
+		return new CertificateAuthorityService(
 			caCertificateMapper: $this->caCertMapper,
-			appConfig: $this->appConfig,
 			crypto: $this->crypto,
-			logger: $logger,
+			logger: $this->logger,
 			issuanceService: $this->issuance,
 			statusService: new CertificateAuthorityStatusService(
 				caCertificateMapper: $this->caCertMapper,
 				suiteMapper: $this->suiteMapper,
 				appConfig: $this->appConfig,
 			),
+			renewals: new RootRenewalRecorder(
+				db: $this->db,
+				dispatcher: $this->dispatcher,
+				signatures: $signatures,
+				logger: $this->logger,
+			),
 		);
-	}//end setUp()
+	}//end serviceSigningWith()
+
+	/**
+	 * Renewing the root signs the new root's DER with the old root's key, stores that signature with the new root
+	 * inside one transaction, and announces the renewal right after the commit, before the suites are re-signed.
+	 *
+	 * @return void
+	 */
+	public function testRenewRootSignsTheNewRootWithTheOldRootsKey(): void {
+		[$oldRoot, $oldIntermediate] = $this->persistedCa();
+		$this->caCertMapper->method('findRoot')->willReturn($oldRoot);
+		$this->caCertMapper->method('findActiveIntermediate')->willReturn($oldIntermediate);
+		$inserted = $this->captureInserts();
+		$order = [];
+		$this->suiteMapper->method('findAllActiveWithLimit')->willReturnCallback(function () use (&$order): array {
+			$order[] = 'resign';
+			return [];
+		});
+		$this->db->method('beginTransaction')->willReturnCallback(function () use (&$order): void {
+			$order[] = 'begin';
+		});
+		$this->db->method('commit')->willReturnCallback(function () use (&$order): void {
+			$order[] = 'commit';
+		});
+		$this->dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			function (object $event) use (&$order): void {
+				$this->assertInstanceOf(RootRenewedEvent::class, $event);
+				$order[] = 'announce';
+			}
+		);
+
+		$this->service->renewRoot();
+
+		$newRoot = $inserted['root'];
+		$signature = base64_decode((string)$newRoot->getPredecessorSignature(), true);
+		$this->assertIsString($signature);
+		$der = (new CertificatePem(pem: $newRoot->getCertificate()))->der();
+		$this->assertSame(1, openssl_verify($der, $signature, openssl_pkey_get_public($oldRoot->getCertificate()), OPENSSL_ALGO_SHA256));
+		$this->assertSame(['begin', 'commit', 'announce', 'resign'], array_values(array_unique($order)));
+	}//end testRenewRootSignsTheNewRootWithTheOldRootsKey()
+
+	/**
+	 * When the old root's key cannot be read, the root is still renewed: the new root is stored without a signature,
+	 * nothing is announced, a warning is logged and the caller learns that partners must re-pin by hand.
+	 *
+	 * @param string $privateKey The stored (encrypted) old root key
+	 * @param bool $decryptFails Whether decrypting it throws, as after a changed instance secret
+	 *
+	 * @return void
+	 */
+	#[DataProvider('unreadableOldRootKeys')]
+	public function testAnUnreadableOldRootKeyRenewsWithoutAnnouncing(string $privateKey, bool $decryptFails): void {
+		[$oldRoot, $oldIntermediate] = $this->persistedCa();
+		$oldRoot->setPrivateKey($privateKey);
+		if ($decryptFails === true) {
+			$this->crypto = $this->createMock(originalClassName: ICrypto::class);
+			$this->crypto->method('encrypt')->willReturnCallback(fn ($v) => 'enc:' . $v);
+			$this->crypto->method('decrypt')->willReturnCallback(function (string $v): string {
+				if (str_starts_with($v, 'enc:-----BEGIN') === false) {
+					throw new Exception('HMAC does not match.');
+				}
+
+				return substr($v, 4);
+			});
+			$this->service = $this->serviceSigningWith(signatures: new RootRenewalSignature());
+		}
+
+		$this->caCertMapper->method('findRoot')->willReturn($oldRoot);
+		$this->caCertMapper->method('findActiveIntermediate')->willReturn($oldIntermediate);
+		$this->suiteMapper->method('findAllActiveWithLimit')->willReturn([]);
+		$inserted = $this->captureInserts();
+		$this->db->expects($this->once())->method('commit');
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('current root CA private key cannot be read'));
+
+		$renewal = $this->service->renewRoot();
+
+		$newFingerprint = (new CertificatePem(pem: $inserted['root']->getCertificate()))->fingerprint();
+		$this->assertSame(
+			expected: ['resignedCount' => 0, 'announced' => false, 'rootFingerprint' => $newFingerprint],
+			actual: $renewal
+		);
+		$this->assertNotSame((new CertificatePem(pem: $oldRoot->getCertificate()))->fingerprint(), $newFingerprint);
+		$this->assertNull($inserted['root']->getPredecessorSignature());
+		$this->assertSame(expected: $inserted['root']->getId(), actual: $oldRoot->getSuccessorId());
+		$this->assertFalse($oldIntermediate->getIsActive());
+	}//end testAnUnreadableOldRootKeyRenewsWithoutAnnouncing()
+
+	/**
+	 * Old root keys that cannot be read: one that is no key, and one whose decryption fails.
+	 *
+	 * @return array<string,array{string,bool}>
+	 */
+	public static function unreadableOldRootKeys(): array {
+		return [
+			'not a key' => ['enc:not a key', false],
+			'decryption fails' => ['other-secret:ciphertext', true],
+		];
+	}//end unreadableOldRootKeys()
+
+	/**
+	 * When the old root's key loads but signing the new root fails, the renewal stores nothing, changes no row and
+	 * announces nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSigningStoresNoNewRoot(): void {
+		[$oldRoot, $oldIntermediate] = $this->persistedCa();
+		$this->caCertMapper->method('findRoot')->willReturn($oldRoot);
+		$this->caCertMapper->method('findActiveIntermediate')->willReturn($oldIntermediate);
+		$this->caCertMapper->expects($this->never())->method('insert');
+		$this->caCertMapper->expects($this->never())->method('update');
+		$this->db->expects($this->never())->method('beginTransaction');
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+		$signatures = $this->createMock(originalClassName: RootRenewalSignature::class);
+		$signatures->expects($this->once())->method('sign')->willReturn(null);
+
+		try {
+			$this->serviceSigningWith(signatures: $signatures)->renewRoot();
+			$this->fail('The renewal did not fail');
+		} catch (RuntimeException $exception) {
+			$this->assertStringContainsString('Failed to sign the new root CA with the current root', $exception->getMessage());
+		}
+
+		$this->assertNull($oldRoot->getSuccessorId());
+		$this->assertTrue($oldIntermediate->getIsActive());
+	}//end testAFailedSigningStoresNoNewRoot()
+
+	/**
+	 * A failing store inside the transaction rolls it back and announces nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailedStoreRollsBackAndAnnouncesNothing(): void {
+		[$oldRoot, $oldIntermediate] = $this->persistedCa();
+		$this->caCertMapper->method('findRoot')->willReturn($oldRoot);
+		$this->caCertMapper->method('findActiveIntermediate')->willReturn($oldIntermediate);
+		$this->caCertMapper->method('insert')->willThrowException(new RuntimeException('database down'));
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->renewRoot();
+	}//end testAFailedStoreRollsBackAndAnnouncesNothing()
 
 	/**
 	 * Test that bootstrap skips when a CA already exists (root + active intermediate).
@@ -322,6 +517,215 @@ class CertificateAuthorityServiceTest extends TestCase {
 
 		$this->service->bootstrap();
 	}//end testBootstrapCreatesRootAndIntermediate()
+
+	/**
+	 * Bootstrap stores the root inactive for twenty years and the intermediate
+	 * active for three, each with its private key encrypted and matching its
+	 * certificate.
+	 *
+	 * @return void
+	 */
+	public function testBootstrapStoresAnInactiveRootAndAnActiveIntermediate(): void {
+		$this->caCertMapper->method('findRoot')
+			->willThrowException(new DoesNotExistException('No root'));
+		$inserted = $this->captureInserts();
+
+		$this->service->bootstrap();
+
+		$this->assertSame(expected: ['root', 'intermediate'], actual: array_keys($inserted->getArrayCopy()));
+		$this->assertStoredCa(entity: $inserted['root'], expected: ['active' => false, 'days' => 7300]);
+		$this->assertStoredCa(entity: $inserted['intermediate'], expected: ['active' => true, 'days' => 1095]);
+	}//end testBootstrapStoresAnInactiveRootAndAnActiveIntermediate()
+
+	/**
+	 * Renewing the root stores a new inactive root and a new active
+	 * intermediate, deactivates the old intermediate and links it to the new one.
+	 *
+	 * @return void
+	 */
+	public function testRenewRootStoresANewRootAndIntermediateAndLinksTheOldOnes(): void {
+		[$oldRoot, $oldIntermediate] = $this->persistedCa();
+		$this->caCertMapper->method('findRoot')->willReturn($oldRoot);
+		$this->caCertMapper->method('findActiveIntermediate')->willReturn($oldIntermediate);
+		$this->suiteMapper->method('findAllActiveWithLimit')->willReturn([]);
+		$inserted = $this->captureInserts();
+
+		$this->service->renewRoot();
+
+		$this->assertStoredCa(entity: $inserted['root'], expected: ['active' => false, 'days' => 7300]);
+		$this->assertStoredCa(entity: $inserted['intermediate'], expected: ['active' => true, 'days' => 1095]);
+		$this->assertSame(expected: $inserted['root']->getId(), actual: $oldRoot->getSuccessorId());
+		$this->assertFalse(condition: $oldIntermediate->getIsActive());
+		$this->assertSame(expected: $inserted['intermediate']->getId(), actual: $oldIntermediate->getSuccessorId());
+	}//end testRenewRootStoresANewRootAndIntermediateAndLinksTheOldOnes()
+
+	/**
+	 * Renewing the root without an active intermediate still issues one and
+	 * updates only the old root.
+	 *
+	 * @return void
+	 */
+	public function testRenewRootWithoutAnActiveIntermediate(): void {
+		[$oldRoot] = $this->persistedCa();
+		$this->caCertMapper->method('findRoot')->willReturn($oldRoot);
+		$inserted = $this->captureInserts();
+		// None while the root is renewed; the new one once re-signing asks for it.
+		$this->caCertMapper->method('findActiveIntermediate')->willReturnCallback(
+			function () use ($inserted): CACertificate {
+				if (isset($inserted['intermediate']) === false) {
+					throw new DoesNotExistException('No intermediate');
+				}
+
+				return $inserted['intermediate'];
+			}
+		);
+		$this->suiteMapper->method('findAllActiveWithLimit')->willReturn([]);
+		$this->caCertMapper->expects($this->once())->method('update')->with($oldRoot);
+
+		$renewal = $this->service->renewRoot();
+
+		$this->assertSame(
+			expected: [
+				'resignedCount' => 0,
+				'announced' => true,
+				'rootFingerprint' => (new CertificatePem(pem: $inserted['root']->getCertificate()))->fingerprint(),
+			],
+			actual: $renewal
+		);
+		$this->assertSame(expected: ['root', 'intermediate'], actual: array_keys($inserted->getArrayCopy()));
+	}//end testRenewRootWithoutAnActiveIntermediate()
+
+	/**
+	 * Collect inserted CA certificates by type.
+	 *
+	 * @return \ArrayObject<string,CACertificate>
+	 */
+	private function captureInserts(): \ArrayObject {
+		$inserted = new \ArrayObject();
+		$this->caCertMapper->method('insert')->willReturnCallback(
+			function (CACertificate $entity) use ($inserted): CACertificate {
+				$inserted[$entity->getType()] = $entity;
+				return $entity;
+			}
+		);
+
+		return $inserted;
+	}//end captureInserts()
+
+	/**
+	 * A persisted root and active intermediate, as renewRoot finds them.
+	 *
+	 * @return CACertificate[]
+	 */
+	private function persistedCa(): array {
+		$rootKey = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		openssl_pkey_export($rootKey, $rootKeyPem);
+		$rootCert = openssl_csr_sign(openssl_csr_new(['commonName' => 'Root CA'], $rootKey), null, $rootKey, 365);
+		openssl_x509_export($rootCert, $rootCertPem);
+
+		$oldRoot = new CACertificate();
+		$oldRoot->setId('root-old');
+		$oldRoot->setCertificate($rootCertPem);
+		$oldRoot->setPrivateKey('enc:' . $rootKeyPem);
+
+		$oldIntermediate = new CACertificate();
+		$oldIntermediate->setId('int-old');
+		$oldIntermediate->setIsActive(true);
+		$oldIntermediate->setCertificate($rootCertPem);
+		$oldIntermediate->setPrivateKey('enc:' . $rootKeyPem);
+
+		return [$oldRoot, $oldIntermediate];
+	}//end persistedCa()
+
+	/**
+	 * Assert what one stored CA certificate holds.
+	 *
+	 * @param CACertificate $entity The inserted entity
+	 * @param array{active: bool, days: int} $expected Whether it is active, and its lifetime in days
+	 *
+	 * @return void
+	 */
+	private function assertStoredCa(CACertificate $entity, array $expected): void {
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: (string)$entity->getId());
+		$this->assertSame(expected: $expected['active'], actual: (bool)$entity->getIsActive());
+		$lifetime = $entity->getExpiresAt()->getTimestamp() - $entity->getCreatedAt()->getTimestamp();
+		$this->assertEqualsWithDelta(expected: $expected['days'] * 86400, actual: $lifetime, delta: 3602);
+		$key = substr((string)$entity->getPrivateKey(), 4);
+		$this->assertStringStartsWith(prefix: 'enc:', string: (string)$entity->getPrivateKey());
+		$this->assertTrue(condition: openssl_x509_check_private_key((string)$entity->getCertificate(), $key));
+	}//end assertStoredCa()
+
+	/**
+	 * The root and the intermediate carry their CA constraints from Keepiq's
+	 * own openssl config, not from the host openssl.cnf: a partner verifying
+	 * the chain refuses an issuer without them, and the intermediate signs
+	 * no further CA.
+	 *
+	 * @return void
+	 */
+	public function testBootstrapGivesTheRootAndIntermediateTheirConstraints(): void {
+		$this->caCertMapper->method('findRoot')
+			->willThrowException(new DoesNotExistException('No root'));
+		$inserted = [];
+		$this->caCertMapper->method('insert')->willReturnCallback(
+			function (CACertificate $entity) use (&$inserted): CACertificate {
+				$inserted[$entity->getType()] = (string)$entity->getCertificate();
+				return $entity;
+			}
+		);
+
+		$this->service->bootstrap();
+
+		$root = openssl_x509_parse($inserted['root'])['extensions'];
+		$intermediate = openssl_x509_parse($inserted['intermediate'])['extensions'];
+		$this->assertSame(expected: 'CA:TRUE', actual: $root['basicConstraints'] ?? null);
+		$this->assertSame(expected: 'Certificate Sign, CRL Sign', actual: $root['keyUsage'] ?? null);
+		$this->assertSame(expected: $root['subjectKeyIdentifier'], actual: $root['authorityKeyIdentifier'] ?? null);
+		$this->assertSame(expected: 'CA:TRUE, pathlen:0', actual: $intermediate['basicConstraints'] ?? null);
+		$this->assertSame(expected: 'Certificate Sign, CRL Sign', actual: $intermediate['keyUsage'] ?? null);
+		$this->assertSame(expected: $root['subjectKeyIdentifier'], actual: $intermediate['authorityKeyIdentifier'] ?? null);
+		$this->assertSame(expected: 1, actual: openssl_x509_verify($inserted['intermediate'], $inserted['root']));
+	}//end testBootstrapGivesTheRootAndIntermediateTheirConstraints()
+
+	/**
+	 * A root without a key identifier, as a host without the v3_ca default
+	 * issued one, still gets a new intermediate: its authority key
+	 * identifier falls back to the root's name and serial.
+	 *
+	 * @return void
+	 */
+	public function testRecoversAnIntermediateUnderARootWithoutAKeyIdentifier(): void {
+		$rootKey = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		openssl_pkey_export($rootKey, $rootKeyPem);
+		$config = tempnam(sys_get_temp_dir(), 'keepiq-root');
+		file_put_contents($config, "[bare]\nbasicConstraints = critical,CA:true\n");
+		$rootCsr = openssl_csr_new(['commonName' => 'Root CA'], $rootKey);
+		$rootCert = openssl_csr_sign($rootCsr, null, $rootKey, 365, ['config' => $config, 'x509_extensions' => 'bare']);
+		unlink($config);
+		openssl_x509_export($rootCert, $rootCertPem);
+		$this->assertArrayNotHasKey('subjectKeyIdentifier', openssl_x509_parse($rootCertPem)['extensions']);
+
+		$root = new CACertificate();
+		$root->setCertificate($rootCertPem);
+		$root->setPrivateKey('enc:' . $rootKeyPem);
+		$this->caCertMapper->method('findRoot')->willReturn($root);
+		$this->caCertMapper->method('findActiveIntermediate')
+			->willThrowException(new DoesNotExistException('No intermediate'));
+		$inserted = null;
+		$this->caCertMapper->expects($this->once())->method('insert')->willReturnCallback(
+			function (CACertificate $entity) use (&$inserted): CACertificate {
+				$inserted = (string)$entity->getCertificate();
+				return $entity;
+			}
+		);
+
+		$this->service->bootstrap();
+
+		$extensions = openssl_x509_parse($inserted)['extensions'];
+		$this->assertSame(expected: 'CA:TRUE, pathlen:0', actual: $extensions['basicConstraints'] ?? null);
+		$this->assertStringContainsString('serial:', $extensions['authorityKeyIdentifier'] ?? '');
+		$this->assertSame(expected: 1, actual: openssl_x509_verify($inserted, $rootCertPem));
+	}//end testRecoversAnIntermediateUnderARootWithoutAKeyIdentifier()
 
 	/**
 	 * Test that retryBootstrap delegates to bootstrap.
@@ -702,9 +1106,9 @@ class CertificateAuthorityServiceTest extends TestCase {
 
 		$this->suiteMapper->method('findAllActiveWithLimit')->willReturn([]);
 
-		$count = $this->service->renewRoot();
+		$renewal = $this->service->renewRoot();
 
-		$this->assertEquals(expected: 0, actual: $count);
+		$this->assertSame(expected: 0, actual: $renewal['resignedCount']);
 		$this->assertNotNull(actual: $oldRoot->getSuccessorId());
 	}//end testRenewRoot()
 

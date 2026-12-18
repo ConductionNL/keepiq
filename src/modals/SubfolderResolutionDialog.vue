@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Delete folder')"
 		:open="open"
 		size="normal"
@@ -50,29 +50,21 @@
 		</div>
 
 		<template #actions>
-			<NcButton variant="tertiary" @click="onUpdateOpen(false)">
-				{{ t('keepiq', 'Cancel') }}
-			</NcButton>
-			<NcButton variant="error" :disabled="loading" @click="submit">
-				<template #icon>
-					<NcLoadingIcon v-if="loading" :size="20" />
-					<Delete v-else :size="20" />
-				</template>
-				{{ t('keepiq', 'Delete folder') }}
-			</NcButton>
+			<CnDialogActions
+				:saving="loading"
+				variant="error"
+				confirmIcon="Delete"
+				:confirmLabel="t('keepiq', 'Delete folder')"
+				:cancelLabel="t('keepiq', 'Cancel')"
+				@cancel="onUpdateOpen(false)"
+				@submit="submit" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import {
-	NcButton,
-	NcDialog,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
-import Delete from 'vue-material-design-icons/Delete.vue'
+import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
+import { NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { useFolderStore } from '../store/modules/folder.js'
 
 /**
@@ -84,12 +76,10 @@ export default {
 	name: 'SubfolderResolutionDialog',
 
 	components: {
-		NcButton,
-		NcDialog,
-		NcLoadingIcon,
+		CnDialogActions,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
-		Delete,
 	},
 
 	props: {
@@ -192,16 +182,28 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
+		 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascadedelete
+		 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascademove
 		 */
 		async submit() {
 			this.loading = true
 			this.error = ''
 			try {
 				const folderStore = useFolderStore()
-				await folderStore.deleteFolder(this.folderId, {
-					directSecrets: this.directSecrets,
-					subfolders: { ...this.plan },
-				})
+				// A folder without subfolders takes the cascade shorthand
+				// (?cascade=delete|move); the server answers a plan body for
+				// such a folder with 409 "Folder is not empty", so the plan is
+				// only sent when there are subfolders to resolve.
+				const hasSubfolders = (this.children.subfolders || []).length > 0
+				await folderStore.deleteFolder(
+					this.folderId,
+					hasSubfolders
+						? {
+								directSecrets: this.directSecrets,
+								subfolders: { ...this.plan },
+							}
+						: { cascade: this.directSecrets },
+				)
 				this.$emit('deleted', this.folderId)
 				this.onUpdateOpen(false)
 			} catch (e) {

@@ -34,14 +34,24 @@ MUST validate it server-side before persisting.
 - THEN the system MUST reject it, and MUST persist a valid policy otherwise
 
 ### Requirement: Generator Locked to Policy
-The system MUST clamp the server-side key generator to the policy so it can never emit a
-value below the length floor or missing a required character class, rejecting a
-non-compliant `regex` override. This enforcement is server-authoritative.
+The system MUST clamp the key generator to the policy so it can never emit a value below the length floor or missing a required character class, rejecting a non-compliant `regex` override. The app's own generator runs in the browser, so the clamp is applied there, under the same honest-client model as the save checks: the server never sees a value the app generates. A required class MUST count as a chosen class, so the length grows to hold it as well as the minimums (see extension-generator-policy). The server's generator behind the deprecated `POST /api/v1/generate-key` (`lib/Service/KeyGeneratorService.php`) MUST follow the same rules as the client generators (`src/generator/generator.js` and the mobile apps' port) for a request without a `regex`. For a `regex` override it MUST make sure the value holds a character of every required class from the `regex`'s set, putting a missing one in at a random position, and MUST return only a value the `regex` matches. Every generator MUST apply a floor above 128 as 128, the longest value a request without a `regex` can ask for, rather than make every request fail. The policy MUST also carry `generator_allow_passphrase` (default true), with which an administrator switches passphrase generation off.
 
 #### Scenario: Generated value is always compliant
 - GIVEN a policy floor of length 20 with a required symbol
 - WHEN a user generates a password
-- THEN the value MUST be at least 20 characters and able to contain a symbol
+- THEN the value MUST be at least 20 characters and contain a symbol
+
+#### Scenario: Server generator meets every required class
+@e2e exclude Server-side output contract of the deprecated API route, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php.
+- GIVEN a policy with a floor of 8 that requires upper case, lower case, a digit and a symbol
+- WHEN an API client requests a value of 8 characters, or one from a `regex` whose set holds all four classes
+- THEN the value MUST contain at least one character of each class, and a `regex` value MUST still match the `regex`
+
+#### Scenario: Server generator under a floor above 128
+@e2e exclude Server-side output contract of the deprecated API route, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php.
+- GIVEN a stored policy floor of 200
+- WHEN an API client requests a value of 16 characters
+- THEN the system MUST return a value of 128 characters
 
 ### Requirement: Client-Side Save Enforcement
 The system MUST, in the secret create/edit dialog, block a manually entered login value

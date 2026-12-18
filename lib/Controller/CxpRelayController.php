@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
-use OCA\Keepiq\AppInfo\Application;
+use OCA\Keepiq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -87,7 +87,7 @@ class CxpRelayController extends Controller {
 		private ISecureRandom $secureRandom,
 		private IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		// Namespace deliberately still `keepiq_` after the doriath -> keepiq
 		// rename: it is an ICache key prefix, not an app id, and a rename would
 		// drop every in-flight CXP handshake mid-transfer. See appinfo/info.xml.
@@ -211,6 +211,9 @@ class CxpRelayController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 403
+	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider
 	 */
@@ -297,6 +300,8 @@ class CxpRelayController extends Controller {
 	 * @param string $slot The slot (request|response)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 404
 	 *
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-importing-provider
 	 * @spec openspec/specs/cxp-transfer/spec.md#requirement-keepiq-as-exporting-provider

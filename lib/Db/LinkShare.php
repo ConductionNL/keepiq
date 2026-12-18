@@ -47,14 +47,33 @@ use OCP\AppFramework\Db\Entity;
  * @method void setFailedAttempts(int $failedAttempts)
  * @method string getCreatedBy()
  * @method void setCreatedBy(string $createdBy)
+ * @method string|null getOriginalCreatedBy()
+ * @method void setOriginalCreatedBy(?string $originalCreatedBy)
  * @method DateTime|null getCreatedAt()
  * @method void setCreatedAt(DateTime $createdAt)
  * @method DateTime|null getExpiresAt()
  * @method void setExpiresAt(?DateTime $expiresAt)
+ * @method string|null getRecipientName()
+ * @method void setRecipientName(?string $recipientName)
+ * @method string|null getRecipientEmail()
+ * @method void setRecipientEmail(?string $recipientEmail)
+ * @method string|null getEnvironment()
+ * @method void setEnvironment(?string $environment)
+ * @method string|null getPassphraseDelivery()
+ * @method void setPassphraseDelivery(?string $passphraseDelivery)
+ * @method string|null getNote()
+ * @method void setNote(?string $note)
  *
  * @SuppressWarnings(PHPMD.LongVariable) Property names mirror the spec-mandated DB columns.
  */
 class LinkShare extends Entity implements JsonSerializable {
+
+	use StringPrimaryKey;
+
+	/**
+	 * The ways a passphrase is passed on (keepiq-share-sender design D1).
+	 */
+	public const PASSPHRASE_DELIVERIES = ['phone', 'known'];
 
 	/**
 	 * The ID of the secret this link share snapshots.
@@ -113,11 +132,22 @@ class LinkShare extends Entity implements JsonSerializable {
 	protected int $failedAttempts = 0;
 
 	/**
-	 * The Nextcloud user ID of the secret owner.
+	 * The Nextcloud user ID of the user who lists and revokes the link: its
+	 * maker, until an ownership transfer hands it to the secret's new owner.
 	 *
 	 * @var string
 	 */
 	protected string $createdBy = '';
+
+	/**
+	 * The user who made the link, set once it is handed to another user;
+	 * their compromise revoke cuts it. Null means the holder made it, and
+	 * LinkShareMapper::DELETED_ACCOUNT_MARKER that the maker's account is
+	 * deleted.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $originalCreatedBy = null;
 
 	/**
 	 * When the link share was created.
@@ -134,31 +164,42 @@ class LinkShare extends Entity implements JsonSerializable {
 	protected ?DateTime $expiresAt = null;
 
 	/**
+	 * The recipient's name, shown on the link page (plain text, not a secret).
+	 * @var string|null
+	 */
+	protected ?string $recipientName = null;
+
+	/**
+	 * The recipient's e-mail address the share mail goes to (plain text).
+	 * @var string|null
+	 */
+	protected ?string $recipientEmail = null;
+
+	/**
+	 * The environment the credential is for, e.g. "Zuiddrecht productie".
+	 * @var string|null
+	 */
+	protected ?string $environment = null;
+
+	/**
+	 * How the sender passes the passphrase on: `phone` (read out by phone) or
+	 * `known` (the recipient knows it already); null for shares made before.
+	 * @var string|null
+	 */
+	protected ?string $passphraseDelivery = null;
+
+	/**
+	 * The sender's note for the recipient (plain text, never the value).
+	 * @var string|null
+	 */
+	protected ?string $note = null;
+
+	/**
 	 * The UUID primary key.
 	 *
 	 * @var string
 	 */
 	public $id = '';
-
-	/**
-	 * Get the UUID primary key.
-	 *
-	 * @return string
-	 */
-	public function getId(): string {
-		return (string)$this->id;
-	}//end getId()
-
-	/**
-	 * Set the UUID primary key.
-	 *
-	 * @param string $id The UUID
-	 *
-	 * @return void
-	 */
-	public function setId($id): void {
-		$this->setter(name: 'id', args: [$id]);
-	}//end setId()
 
 	/**
 	 * Constructor for LinkShare.
@@ -176,8 +217,14 @@ class LinkShare extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'usageCount', type: 'integer');
 		$this->addType(fieldName: 'failedAttempts', type: 'integer');
 		$this->addType(fieldName: 'createdBy', type: 'string');
+		$this->addType(fieldName: 'originalCreatedBy', type: 'string');
 		$this->addType(fieldName: 'createdAt', type: 'datetime');
 		$this->addType(fieldName: 'expiresAt', type: 'datetime');
+		$this->addType(fieldName: 'recipientName', type: 'string');
+		$this->addType(fieldName: 'recipientEmail', type: 'string');
+		$this->addType(fieldName: 'environment', type: 'string');
+		$this->addType(fieldName: 'passphraseDelivery', type: 'string');
+		$this->addType(fieldName: 'note', type: 'string');
 	}//end __construct()
 
 	/**
@@ -202,6 +249,11 @@ class LinkShare extends Entity implements JsonSerializable {
 			'createdBy' => $this->createdBy,
 			'createdAt' => $this->createdAt?->format('c'),
 			'expiresAt' => $this->expiresAt?->format('c'),
+			'recipientName' => $this->recipientName,
+			'recipientEmail' => $this->recipientEmail,
+			'environment' => $this->environment,
+			'note' => $this->note,
+			'passphraseDelivery' => $this->passphraseDelivery,
 		];
 	}//end jsonSerialize()
 

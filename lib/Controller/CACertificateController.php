@@ -22,9 +22,10 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use Exception;
-use OCA\Keepiq\AppInfo\Application;
-use OCA\Keepiq\Service\CertificateAuthorityService;
+use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Kernel\Contracts\CertificateAuthorityServiceInterface;
 use OCA\Keepiq\Settings\AdminSettings;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -40,15 +41,15 @@ class CACertificateController extends OCSController {
 	 * Constructor for CACertificateController.
 	 *
 	 * @param IRequest $request The request object
-	 * @param CertificateAuthorityService $caService The CA service
+	 * @param CertificateAuthorityServiceInterface $caService The CA service
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
-		private CertificateAuthorityService $caService,
+		private CertificateAuthorityServiceInterface $caService,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -94,10 +95,7 @@ class CACertificateController extends OCSController {
 			$this->caService->retryBootstrap();
 			return new JSONResponse(data: $this->caService->getStatus());
 		} catch (RuntimeException $e) {
-			return new JSONResponse(
-				data: ['message' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end retryBootstrap()
 
@@ -122,38 +120,42 @@ class CACertificateController extends OCSController {
 				]
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(
-				data: ['message' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end renewIntermediate()
 
 	/**
-	 * Trigger root renewal.
+	 * Trigger root renewal. `announced` is false when the old root's key could not be read: partners are not told, and
+	 * each has to re-pin the new root by hand after comparing `rootFingerprint` out of band.
 	 *
 	 * @AuthorizedAdminSetting(AdminSettings::class)
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
+	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#scenario-a-root-whose-key-cannot-be-read-is-renewed-unannounced
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function renewRoot(): JSONResponse {
 		try {
-			$count = $this->caService->renewRoot();
+			$renewal = $this->caService->renewRoot();
+			$count   = $renewal['resignedCount'];
+			$message = "Root renewed, {$count} suites re-signed";
+			if ($renewal['announced'] === false) {
+				$message .= '. Partners were not told: each has to re-pin this server by hand after an out-of-band fingerprint check.';
+			}
+
 			return new JSONResponse(
 				data: [
-					'message' => "Root renewed, {$count} suites re-signed",
+					'message' => $message,
 					'resignedCount' => $count,
+					'announced' => $renewal['announced'],
+					'rootFingerprint' => $renewal['rootFingerprint'],
 					'status' => $this->caService->getStatus(),
 				]
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(
-				data: ['message' => $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end renewRoot()
 }//end class

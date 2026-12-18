@@ -1,0 +1,12 @@
+{
+  "id": "6a0000000000000000000002",
+  "name": "Legacy",
+  "typeId": "685cfa5a3d0ba75d2f041972",
+  "permissions": [
+    "directory:read"
+  ],
+  "masterKeyEncrypted": "I3Nos5sTUFCFE5TjSJNxMXzXzdYjRW7e8w29R5jAYH0zbZWzKBcMtMPM2XtmD1ifav/zNR1L3krHnpNn3CAbdycvE1pd7+zbRS9u/uz+7jwvwYC7B1aPwYzu9JKG3WooIwXB2SFJdKmnm5n8nC4Zu2HZ4yK9979LnaOwdFp0wE2/UYTHw+I/TtqDXiOwOThWvXuM4kRXhztFh8Yh0iikmQ5m2tzXIFnpMrHYI5lUNWpQc5aMMWKl2mSH5v1U4Ocvjgl+Vgko95LZPlQqj0VOnVLOSmXl0hEPXjBkvk8EJYWToabC+K8vgAnUTH6jBJTRHr0XkaxRuKgI4C8fTZ0flg==",
+  "masterKeyHash": "a4b7ee4c27d1ae584f58ec9e104ece606d52a61cba8076513b2472e12483c728",
+  "salt": "GGv6HomkvrB9Gj3ci4pd6P01TwGNGoHL",
+  "isVisible": true
+}

@@ -204,3 +204,9 @@ if (class_exists('\\Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder') === f
 if (interface_exists('\\OCA\\OpenRegister\\Mcp\\IMcpScannableServices') === false) {
 	require_once __DIR__ . '/stubs/openregister-mcp.stub.php';
 }
+
+// Namespaced pass-through shadows (tests/Support/function-shadows/) let a test
+// force the failure branch of an OpenSSL/json/class_exists call. They must be
+// declared before any lib class runs: PHP caches where an unqualified call
+// resolves the first time it runs.
+\OCA\Keepiq\Tests\Support\FunctionShadow::loadShadows();

@@ -64,7 +64,6 @@ The dashboard MUST display a prominent banner when a suite migration is in progr
 The dashboard MUST display a pending application counter to vault administrators. Non-administrators MUST NOT see this counter.
 
 #### Scenario: Pending applications exist
-@e2e exclude Pending application counter requires seeding an Application row with status=pending via an unbuilt registration UI; the application-mgmt UI is not built in v0.1 and there is no public seed API.
 - GIVEN one or more applications are in `pending` status
 - WHEN a vault administrator views the dashboard
 - THEN the counter MUST show the number of pending registrations
@@ -74,13 +73,11 @@ The dashboard MUST display a pending application counter to vault administrators
 The admin dashboard MUST display a card showing the Certificate Authority health status.
 
 #### Scenario: CA healthy
-@e2e exclude CA health card on the dashboard is a V1 feature (not yet built) per the spec; the CA health display is tested in admin-settings::ca-healthy where the admin settings page is the built UI entry point.
 - GIVEN the CA is configured and no renewal is needed soon
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Healthy" with the intermediate expiry date
 
 #### Scenario: CA action required
-@e2e exclude V1 dashboard CA card is not yet built; the admin-settings spec covers the observable CA-expiring-soon state in the admin settings page.
 - GIVEN the intermediate certificate is within 30 days of expiry
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Expiring soon" in warning state

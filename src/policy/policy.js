@@ -92,7 +92,7 @@ export async function evaluateHibp(policy, typeName, value) {
 	if (result.status === 'breached') {
 		return t(
 			'keepiq',
-			'This value appears in known breaches {count} times — choose another',
+			'This value appears in known breaches {count} times. Choose another',
 			{ count: result.count },
 		)
 	}

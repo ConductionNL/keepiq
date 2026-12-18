@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * `appinfo/info.xml` states which Nextcloud versions this app supports.
- * `.github/workflows/code-quality.yml` states which it actually runs against.
+ * `.github/workflows/ci.yml` states which it actually runs against.
  * Until this test, nothing held the two together in this repository, and the
  * fleet has now drifted in both directions more than once in a single week —
  * openregister raised its floor to 32 (#2378), reverted it to 28 (#2380) and
@@ -130,16 +130,16 @@ class NextcloudFloorMatrixTest extends TestCase {
 	 *                              appinfo/info.xml (the supported default).
 	 */
 	private function testedRefs(): ?array {
-		$path = __DIR__ . '/../../../.github/workflows/code-quality.yml';
+		$path = __DIR__ . '/../../../.github/workflows/ci.yml';
 		$this->assertFileExists(
 			$path,
-			'code-quality.yml must be readable from the test tree. If it is not, this '
+			'ci.yml must be readable from the test tree. If it is not, this '
 			. 'test cannot answer the question it was written to answer, and its result '
 			. 'must not be read as a pass.'
 		);
 
 		$workflow = file_get_contents($path);
-		$this->assertIsString($workflow, '.github/workflows/code-quality.yml must be readable');
+		$this->assertIsString($workflow, '.github/workflows/ci.yml must be readable');
 
 		$matched = preg_match(
 			"/^\s*nextcloud-test-refs:\s*'(?<json>\[[^\]]*\])'/m",
@@ -234,7 +234,7 @@ class NextcloudFloorMatrixTest extends TestCase {
 	 */
 	private function assertDerivationIsWired(): void {
 		$workflow = (string)file_get_contents(
-			__DIR__ . '/../../../.github/workflows/code-quality.yml'
+			__DIR__ . '/../../../.github/workflows/ci.yml'
 		);
 
 		// Assignment line only, for the same reason testedRefs() parses one:

@@ -84,6 +84,7 @@ const CASES = [
 		closeTestid: 'bulk-move-close',
 		inputSelector: '.stub-picker',
 		askTitle: 'Move {count} secrets',
+		askTitleOne: 'Move {count} secret',
 		reportTitle: 'Moved {ok} of {total} secrets',
 		arm: (wrapper) => wrapper.setData({ targetFolderId: 'folder-b' }),
 	},
@@ -94,6 +95,7 @@ const CASES = [
 		closeTestid: 'bulk-share-close',
 		inputSelector: '[data-testid="bulk-share-recipient"]',
 		askTitle: 'Share {count} secrets',
+		askTitleOne: 'Share {count} secret',
 		reportTitle: 'Shared {ok} of {total} secrets',
 		arm: (wrapper) => wrapper.setData({ targetUserId: 'bob' }),
 	},
@@ -104,11 +106,39 @@ const CASES = [
 		closeTestid: 'bulk-team-folder-close',
 		inputSelector: '.stub-select',
 		askTitle: 'Add {count} secrets to a team folder',
+		askTitleOne: 'Add {count} secret to a team folder',
 		reportTitle: 'Added {ok} of {total} secrets to the team folder',
 		arm: (wrapper) =>
 			wrapper.setData({ target: { id: 'tf-1', folderId: 'folder-b' } }),
 	},
 ]
+
+describe('BulkTeamFolderDialog: refused secrets', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		useBulkStore().setSelection(['a'])
+		vi.spyOn(useSecretStore(), 'updateSecret').mockResolvedValue(undefined)
+		vi.spyOn(useTeamFolderStore(), 'fetchTeamFolders').mockResolvedValue(
+			undefined,
+		)
+	})
+
+	it('names the secrets the server would not copy to the members', async () => {
+		vi.spyOn(useTeamFolderStore(), 'runFanOut').mockResolvedValue({
+			created: 0,
+			skipped: [],
+			refused: ['Wiki'],
+		})
+		const wrapper = mountDialog(BulkTeamFolderDialog)
+		await wrapper.setData({ target: { id: 'tf-1', folderId: 'folder-b' } })
+
+		await wrapper.find('[data-testid="bulk-team-folder-run"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.vm.refused).toEqual(['Wiki'])
+	})
+})
 
 describe.each(CASES)(
 	'$name: asking and reporting are separate phases',
@@ -118,6 +148,7 @@ describe.each(CASES)(
 		closeTestid,
 		inputSelector,
 		askTitle,
+		askTitleOne,
 		reportTitle,
 		arm,
 	}) => {
@@ -193,7 +224,8 @@ describe.each(CASES)(
 			expect(wrapper.find('[data-testid="bulk-run-panel"]').exists()).toBe(
 				false,
 			)
-			expect(title(wrapper)).toBe(askTitle)
+			// One selected secret: the singular form (n(), not '1 secrets').
+			expect(title(wrapper)).toBe(askTitleOne)
 		})
 	},
 )
@@ -220,7 +252,7 @@ describe('BulkShareDialog: a refused recipient is not a finished run', () => {
 		expect(wrapper.vm.ran).toBe(false)
 		expect(wrapper.vm.finished).toBe(false)
 		expect(wrapper.find('[data-testid="bulk-share-run"]').exists()).toBe(true)
-		expect(title(wrapper)).toBe('Share {count} secrets')
+		expect(title(wrapper)).toBe('Share {count} secret')
 	})
 })
 
@@ -275,5 +307,61 @@ describe('BulkShareDialog: the vault-key proof', () => {
 
 		expect(post).not.toHaveBeenCalled()
 		expect(wrapper.vm.ran).toBe(false)
+	})
+})
+
+describe("BulkShareDialog: a login's seed and passkeys (keepiq#1326)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		vi.restoreAllMocks()
+		vi.spyOn(useShareStore(), 'encryptForRecipient').mockImplementation(
+			async (snapshot, cert) =>
+				Object.fromEntries(
+					Object.entries(snapshot)
+						.filter(([, value]) => value !== '')
+						.map(([field, value]) => [field, `enc(${value},${cert})`]),
+				),
+		)
+	})
+
+	/**
+	 * Share one secret with Bob and return the registered row.
+	 *
+	 * @param {object} plain The decrypted secret.
+	 * @return {Promise<object>}
+	 */
+	async function shareOne(plain) {
+		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue(plain)
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({
+			data: { items: [{ status: 'created' }] },
+		})
+		const wrapper = mountDialog(BulkShareDialog)
+		await wrapper.setData({
+			targetUserId: 'bob',
+			certificate: 'PEM-BOB',
+			runPassword: 'pw',
+		})
+		await wrapper.vm.shareOne('s1')
+		return post.mock.calls[0][1].shares[0]
+	}
+
+	it("carries them into the recipient's copy", async () => {
+		const row = await shareOne({
+			key: 'pw',
+			totp: 'JBSWY3DPEHPK3PXP',
+			passkeys: '[{"credentialId":"c1"}]',
+		})
+
+		expect(row).toMatchObject({
+			encryptedTotp: 'enc(JBSWY3DPEHPK3PXP,PEM-BOB)',
+			encryptedPasskeys: 'enc([{"credentialId":"c1"}],PEM-BOB)',
+		})
+	})
+
+	it('sends null for a login without them', async () => {
+		const row = await shareOne({ key: 'pw', totp: '', passkeys: '' })
+
+		expect(row.encryptedTotp).toBeNull()
+		expect(row.encryptedPasskeys).toBeNull()
 	})
 })

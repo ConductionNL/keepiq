@@ -1,0 +1,149 @@
+<?php
+
+/**
+ * Keepiq HandoverAudit
+ *
+ * @category Service
+ * @package  OCA\Keepiq\Service\Handover
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Service\Handover;
+
+use OCA\Keepiq\Db\Handover;
+use OCA\Keepiq\Db\HandoverItem;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
+use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCP\EventDispatcher\IEventDispatcher;
+
+/**
+ * Writes the handover audit lines. A created handover is one entry on the
+ * handover; everything that happens to an item is an entry on its secret,
+ * carrying the item id, so the secret's own audit shows it and the item log
+ * can be rebuilt from it. Names and labels only: never a value, a key or an
+ * assertion.
+ *
+ * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-events-are-captured
+ */
+class HandoverAudit {
+	public const ACTOR_STAFF = 'staff';
+	public const ACTOR_PORTAL = 'portal';
+	public const ACTOR_SYSTEM = 'system';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IEventDispatcher  $dispatcher The event dispatcher
+	 * @param AuditEventFactory $events     Builds audit events
+	 *
+	 * @spec exclude Constructor wiring only.
+	 */
+	public function __construct(
+		private IEventDispatcher $dispatcher,
+		private AuditEventFactory $events = new AuditEventFactory(),
+	) {
+	}//end __construct()
+
+	/**
+	 * One `handover.created` entry naming the client, environment, recipients and labels.
+	 *
+	 * @param Handover                $handover The handover
+	 * @param array<int, HandoverItem> $items    Its items
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-events-are-captured
+	 */
+	public function created(Handover $handover, array $items): void {
+		$this->dispatcher->dispatchTyped(
+			$this->events->forUser(
+				actorId: $handover->getCreatedBy(),
+				eventType: AuditEventTypes::HANDOVER_CREATED,
+				objectType: 'handover',
+				objectId: $handover->getId(),
+				objectName: $handover->getClientOrganisationName(),
+				metadata: [
+					'handoverId' => $handover->getId(),
+					'clientOrganisationId' => $handover->getClientOrganisationId(),
+					'clientOrganisationName' => $handover->getClientOrganisationName(),
+					'environmentLabel' => $handover->getEnvironmentLabel(),
+					'recipientNames' => array_map(static fn (array $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
+					'labels' => array_map(static fn (HandoverItem $i): string => $i->getLabel(), $items),
+					'itemIds' => array_map(static fn (HandoverItem $i): string => $i->getId(), $items),
+					'actorName' => $handover->getCreatedByName(),
+					'expiresAt' => $handover->getExpiresAt()?->format(DATE_ATOM),
+				],
+			)
+		);
+	}//end created()
+
+	/**
+	 * An entry about one item, on its secret.
+	 *
+	 * @param string               $eventType One of the handover_item / rotation_request event types
+	 * @param HandoverItem         $item      The item
+	 * @param Handover             $handover  Its handover
+	 * @param array<string, mixed> $actor     ['kind' => staff|portal|system, 'id' => ?string, 'name' => string]
+	 * @param array<string, mixed> $extra     Extra whitelisted metadata
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
+	 */
+	public function item(string $eventType, HandoverItem $item, Handover $handover, array $actor, array $extra = []): void {
+		$metadata = array_merge(
+			[
+				'itemId' => $item->getId(),
+				'handoverId' => $handover->getId(),
+				'clientOrganisationId' => $handover->getClientOrganisationId(),
+				'clientOrganisationName' => $handover->getClientOrganisationName(),
+				'environmentLabel' => $handover->getEnvironmentLabel(),
+				'actorName' => (string)($actor['name'] ?? ''),
+				'label' => $item->getLabel(),
+			],
+			$extra
+		);
+		$actorId = (string)($actor['id'] ?? '');
+		$kind    = (string)($actor['kind'] ?? self::ACTOR_SYSTEM);
+
+		$event = $this->events->forSystem(
+			eventType: $eventType,
+			objectType: 'secret',
+			objectId: $item->getSecretId(),
+			objectName: $item->getLabel(),
+			metadata: $metadata
+		);
+		if ($kind === self::ACTOR_PORTAL && $actorId !== '') {
+			$event = $this->events->forPortalSubject(
+				subjectRef: $actorId,
+				eventType: $eventType,
+				objectType: 'secret',
+				objectId: $item->getSecretId(),
+				objectName: $item->getLabel(),
+				metadata: $metadata
+			);
+		}
+
+		if ($kind === self::ACTOR_STAFF && $actorId !== '') {
+			$event = $this->events->forUser(
+				actorId: $actorId,
+				eventType: $eventType,
+				objectType: 'secret',
+				objectId: $item->getSecretId(),
+				objectName: $item->getLabel(),
+				metadata: $metadata
+			);
+		}
+
+		$this->dispatcher->dispatchTyped($event);
+	}//end item()
+}//end class

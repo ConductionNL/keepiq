@@ -21,7 +21,7 @@ No new entities. User settings use Nextcloud's `OCP\IConfig` for per-user storag
 | `notify_shares` | bool | true | MVP | Notification when a secret is shared with me |
 | `notify_requests` | bool | true | MVP | Notification when a secret request is fulfilled |
 | `notify_group_shares` | bool | true | V1 | Notification for group share additions |
-| `notify_security` | bool | true | V1 | Notification for compromise/security alerts |
+| `notify_security` | bool | true | V1 | Notification for compromise/security alerts, and when a group member can now change my secret |
 | `default_secret_type` | string | `login` | V1 | Default type when creating a new secret |
 | `default_view` | string | `list` | V1 | Default vault view (list or folders) |
 
@@ -57,13 +57,11 @@ The user MUST be able to configure how long their master password session stays 
 The user MUST be able to toggle notification categories on or off.
 
 #### Scenario: User disables share notifications
-@e2e exclude Verifying that the NC notification is suppressed after toggling off requires triggering a share (unbuilt sharing UI) and asserting no bell notification was sent — not a DOM-only Playwright flow; covered by PHPUnit (NotificationService tests).
 - GIVEN a user sets `notify_shares` to false
 - WHEN another user shares a secret with them
 - THEN the system MUST NOT send a notification for this event
 
 #### Scenario: Notification toggle respects categories
-@e2e exclude Category-level notification suppression (V1 feature, `notify_group_shares` unbuilt) requires triggering both share types and asserting delivery differences — covered by PHPUnit, not a single-browser Playwright flow.
 - GIVEN a user has `notify_shares` enabled but `notify_group_shares` disabled (V1)
 - WHEN a direct share is created → notification sent
 - AND when a group share addition occurs → notification NOT sent
@@ -72,7 +70,6 @@ The user MUST be able to toggle notification categories on or off.
 The user MUST be able to set a default secret type for new secrets.
 
 #### Scenario: User sets default to api_key
-@e2e exclude V1 feature — default_secret_type preference depends on the secret-creation UI (unbuilt in v0.1); verified via PHPUnit settings persistence test.
 - GIVEN a user sets `default_secret_type` to `api_key`
 - WHEN they create a new secret without specifying a type
 - THEN the type SHOULD default to `api_key` instead of `login`
@@ -81,7 +78,6 @@ The user MUST be able to set a default secret type for new secrets.
 The user MUST be able to choose between list view and folder tree view as their default vault display.
 
 #### Scenario: User prefers folder view
-@e2e exclude V1 feature — folder-view preference depends on the secrets-list/folder-tree UI (unbuilt in v0.1); verified via PHPUnit settings persistence test.
 - GIVEN a user sets `default_view` to `folders`
 - WHEN they navigate to the vault
 - THEN the system SHOULD display the folder tree view by default

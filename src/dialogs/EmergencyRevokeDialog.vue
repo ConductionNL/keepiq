@@ -19,7 +19,7 @@
   @spec openspec/specs/emergency-access/spec.md#requirement-revoke-emergency-contact
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('keepiq', 'Revoke emergency access')"
 		:open="open"
 		size="normal"
@@ -55,18 +55,19 @@
 				{{ revoking ? t('keepiq', 'Revoking…') : t('keepiq', 'Revoke') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcPasswordField } from '@nextcloud/vue'
 
 export default {
 	name: 'EmergencyRevokeDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcPasswordField,
 	},

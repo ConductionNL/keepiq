@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\AdminSettingsService;
+use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -112,7 +113,7 @@ class AdminSettingsAreaTest extends TestCase {
 			$this->assertArrayHasKey($key, $general);
 		}
 
-		$this->assertSame(['audit_retention_days'], array_keys($this->service->getAreaSettings(area: 'audit')));
+		$this->assertSame(['audit_retention_days', 'flow_trigger_groups'], array_keys($this->service->getAreaSettings(area: 'audit')));
 	}//end testRetentionIsPoliciesAndAttachmentLimitsAreGeneral()
 
 	/**
@@ -188,6 +189,47 @@ class AdminSettingsAreaTest extends TestCase {
 	}//end testGeneralWritesTheDeviceApprovalAndOfflineEditSwitches()
 
 	/**
+	 * Policies stores the extension passkey switch and exact extension
+	 * origins, and shows the pinned store origins next to them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-passkey-trust/spec.md#requirement-extension-ceremonies-pass-only-for-trusted-extension-origins
+	 */
+	public function testPoliciesStoresTheExtensionPasskeySettings(): void {
+		$origin = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
+		$result = $this->service->updateAreaSettings(
+			area: 'policies',
+			data: ['extension_passkeys_enabled' => false, 'extension_passkey_origins' => [$origin, $origin]],
+		);
+
+		$this->assertFalse($this->written['extension_passkeys_enabled']);
+		$this->assertSame('["' . str_replace('/', '\\/', $origin) . '"]', $this->written['extension_passkey_origins']);
+		$this->assertSame(TrustedExtensionOrigins::PINNED_STORE_ORIGINS, $result['extension_passkey_pinned_origins']);
+		$this->assertArrayHasKey('extension_passkey_origins', $result);
+	}//end testPoliciesStoresTheExtensionPasskeySettings()
+
+	/**
+	 * A wildcard or an origin with a path is refused, named, and not saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/extension-passkey-enrolment/specs/extension-passkey-trust/spec.md#requirement-extension-ceremonies-pass-only-for-trusted-extension-origins
+	 */
+	public function testPoliciesRefusesAnInexactExtensionOrigin(): void {
+		foreach (['chrome-extension://*', 'chrome-extension://abcdefghijklmnopabcdefghijklmnop/popup.html'] as $entry) {
+			try {
+				$this->service->updateAreaSettings(area: 'policies', data: ['extension_passkey_origins' => [$entry]]);
+				$this->fail('saved ' . $entry);
+			} catch (InvalidArgumentException $exception) {
+				$this->assertSame('Not an exact extension origin: ' . $entry, $exception->getMessage());
+			}
+		}
+
+		$this->assertArrayNotHasKey('extension_passkey_origins', $this->written);
+	}//end testPoliciesRefusesAnInexactExtensionOrigin()
+
+	/**
 	 * An unknown area is refused.
 	 *
 	 * @return void
@@ -198,4 +240,61 @@ class AdminSettingsAreaTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->updateAreaSettings(area: 'people', data: []);
 	}//end testAnUnknownAreaIsRefused()
+	/**
+	 * General stores the site-directory switch.
+	 *
+	 * @return void
+	 */
+	public function testGeneralWritesTheSiteDirectorySwitch(): void {
+		$this->service->updateAreaSettings(area: 'general', data: ['site_directory_enabled' => true]);
+
+		$this->assertTrue($this->written['site_directory_enabled']);
+	}//end testGeneralWritesTheSiteDirectorySwitch()
+
+	/**
+	 * Policies stores an offered extension idle maximum and refuses any other.
+	 *
+	 * @return void
+	 */
+	public function testPoliciesStoresOnlyAnOfferedExtensionIdleMaximum(): void {
+		$this->service->updateAreaSettings(area: 'policies', data: ['extension_max_idle_minutes' => '15']);
+		$this->assertSame(15, $this->written['extension_max_idle_minutes']);
+
+		$this->written = [];
+		try {
+			$this->service->updateAreaSettings(area: 'policies', data: ['extension_max_idle_minutes' => 7]);
+			$this->fail('saved an idle maximum that is not offered');
+		} catch (InvalidArgumentException $exception) {
+			$this->assertSame('extension_max_idle_minutes must be one of 1, 5, 15, 30, 60 or 240', $exception->getMessage());
+		}
+
+		$this->assertArrayNotHasKey('extension_max_idle_minutes', $this->written);
+	}//end testPoliciesStoresOnlyAnOfferedExtensionIdleMaximum()
+
+	/**
+	 * The extension passkey switch must be a real boolean.
+	 *
+	 * @return void
+	 */
+	public function testPoliciesRefusesANonBooleanPasskeySwitch(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('extension_passkeys_enabled must be true or false');
+
+		$this->service->updateAreaSettings(area: 'policies', data: ['extension_passkeys_enabled' => 'yes']);
+	}//end testPoliciesRefusesANonBooleanPasskeySwitch()
+	/**
+	 * Policies stores the strength floor and the exempt types, dropping
+	 * blank type entries.
+	 *
+	 * @return void
+	 */
+	public function testPoliciesStoresTheStrengthFloorAndExemptTypes(): void {
+		$this->service->updateAreaSettings(
+			area: 'policies',
+			data: ['min_zxcvbn_score' => '3', 'policy_exempt_types' => ['type-a', '', 'type-b']],
+		);
+
+		$this->assertSame(3, $this->written['min_zxcvbn_score']);
+		$this->assertSame('["type-a","type-b"]', $this->written['policy_exempt_types']);
+	}//end testPoliciesStoresTheStrengthFloorAndExemptTypes()
 }//end class

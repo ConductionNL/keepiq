@@ -20,11 +20,11 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use InvalidArgumentException;
-use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
-use OCA\Keepiq\Service\RecoveryEnrolmentService;
-use OCA\Keepiq\Service\RecoveryRequestService;
+use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Kernel\Contracts\RecoveryEnrolmentServiceInterface;
+use OCA\Keepiq\Kernel\Contracts\RecoveryRequestServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -42,8 +42,8 @@ class RecoveryUserController extends Controller {
 	 * Constructor for RecoveryUserController.
 	 *
 	 * @param IRequest                 $request     The request
-	 * @param RecoveryEnrolmentService $enrolments  The enrolment service
-	 * @param RecoveryRequestService   $requests    The request service
+	 * @param RecoveryEnrolmentServiceInterface $enrolments  The enrolment service
+	 * @param RecoveryRequestServiceInterface   $requests    The request service
 	 * @param IUserSession             $userSession The user session
 	 *
 	 * @return void
@@ -52,17 +52,20 @@ class RecoveryUserController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private RecoveryEnrolmentService $enrolments,
-		private RecoveryRequestService $requests,
+		private RecoveryEnrolmentServiceInterface $enrolments,
+		private RecoveryRequestServiceInterface $requests,
 		private IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
 	 * The caller's enrolment status and the active key to enrol with.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status none
+	 * @openapi-status-unreachable 400 403 404
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
 	 */
@@ -78,6 +81,9 @@ class RecoveryUserController extends Controller {
 	 * @param string $envelope      The hybrid envelope of the caller's private key
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403
+	 * @openapi-status-unreachable 404
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
 	 */
@@ -95,6 +101,9 @@ class RecoveryUserController extends Controller {
 	 * Withdraw, refused under the required policy.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
+	 * @openapi-status-unreachable 400 404
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-users-enrol-by-wrapping-their-own-key-to-the-recovery-certificate
 	 */
@@ -116,6 +125,9 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 * @openapi-status-unreachable 404
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-a-recovery-request-carries-a-one-time-key-and-a-verification-phrase
 	 */
 	#[NoAdminRequired]
@@ -135,6 +147,9 @@ class RecoveryUserController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status none
+	 * @openapi-status-unreachable 400 403 404
+	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-recovered-key-reaches-only-the-requesting-browser
 	 */
 	#[NoAdminRequired]
@@ -148,6 +163,9 @@ class RecoveryUserController extends Controller {
 	 * @param string $id The request
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 400 403
 	 *
 	 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-the-user-is-told-what-happened-and-offered-a-rotation
 	 */

@@ -155,4 +155,29 @@ class AuditEventFactory {
 	): AuditEvent {
 		return AuditEvent::forLinkVisitor($eventType, $objectType, $objectId, $objectName, $metadata);
 	}//end forLinkVisitor()
+
+	/**
+	 * Build an audit event acted by a client portal subject.
+	 *
+	 * @param string              $subjectRef The portal subject ref
+	 * @param string              $eventType  The event type
+	 * @param string              $objectType The object type
+	 * @param string|null         $objectId   The object id
+	 * @param string|null         $objectName The object name
+	 * @param array<string,mixed> $metadata   The metadata
+	 *
+	 * @return AuditEvent
+	 *
+	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
+	 */
+	public function forPortalSubject(
+		string $subjectRef,
+		string $eventType,
+		string $objectType,
+		?string $objectId = null,
+		?string $objectName = null,
+		array $metadata = [],
+	): AuditEvent {
+		return AuditEvent::forPortalSubject($subjectRef, $eventType, $objectType, $objectId, $objectName, $metadata);
+	}//end forPortalSubject()
 }//end class

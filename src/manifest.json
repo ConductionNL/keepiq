@@ -99,6 +99,34 @@
 			]
 		},
 	"version": "1.0.0",
+	"setup": {
+		"version": 1,
+		"completionConfigKey": "setup_completed_version",
+		"steps": [
+			{
+				"id": "welcome",
+				"type": "info",
+				"title": "Welcome",
+				"body": "A short setup to get Keepiq ready. Nothing here is required; you can close it and come back later."
+			},
+			{
+				"id": "example-set",
+				"type": "choice",
+				"display": "cards",
+				"optionsSource": "datasets",
+				"configKey": "example_set",
+				"loadAction": "load-example-set",
+				"title": "Load example data?",
+				"required": false,
+				"body": "An example set gives a demo employee a vault with made-up secrets, so you can see the unlocked app. It needs OpenRegister. Pick \"None\" on a production install."
+			},
+			{
+				"id": "done",
+				"type": "summary",
+				"title": "All set"
+			}
+		]
+	},
 	"dependencies": [],
 	"nav": {
 		"includePersonalSettings": false
@@ -138,6 +166,13 @@
 			"icon": "InboxArrowDownOutline",
 			"route": "IncomingShares",
 			"order": 26
+		},
+		{
+			"id": "HandoversMenu",
+			"label": "Client handovers",
+			"icon": "AccountArrowRightOutline",
+			"route": "Handovers",
+			"order": 28
 		},
 		{
 			"id": "ApplicationsMenu",
@@ -615,6 +650,30 @@
 			"_note": "Secrets that users of partner instances shared with this user (sharing-federated-recipients task 3.2). type:\"custom\" because accepting asks the server to pull ciphertext from the partner over OCM, which no built-in page type does."
 		},
 		{
+			"id": "Handovers",
+			"route": "/handovers",
+			"type": "custom",
+			"title": "Client handovers",
+			"component": "HandoversView",
+			"_note": "Client credential handovers (portal-handover, handover-receipt-and-status). type:\"custom\": the staff list with one action per status, tabs, filters, what waits on staff and the key figures. It never holds a value."
+		},
+		{
+			"id": "HandoverNew",
+			"route": "/handovers/new",
+			"type": "custom",
+			"title": "New handover",
+			"component": "HandoverFormView",
+			"_note": "The handover form (portal-handover). type:\"custom\": vault secrets are decrypted and sealed with AES-256-GCM in this browser (ADR-008); only ciphertext, nonce and the content key reach the server. Query: resendOf, rotationRequestId, clientId, secretId, note."
+		},
+		{
+			"id": "HandoverRotation",
+			"route": "/handovers/rotation/:id",
+			"type": "custom",
+			"title": "Rotation request",
+			"component": "RotationRequestView",
+			"_note": "A client's rotation request (client-rotation-request): three recorded approval steps, decline with a reason, and the item's timeline."
+		},
+		{
 			"id": "ApplicationRegister",
 			"route": "/applications",
 			"type": "custom",
@@ -660,8 +719,8 @@
 			"type": "index",
 			"title": "Flows",
 			"requiresApp": { "id": "openregister", "name": "OpenRegister" },
-			"config": { "entitySource": "flows", "app": "keepiq" },
-			"_note": "ADR-110 Decision 4: a flow is app-specific, so the authoring surface lives here rather than behind a deep link to another app's list. An ordinary index over the named `flows` source (config.entitySource) rather than the deprecated `flows` page type, reading OpenRegister's one native flow store (ADR-065), scoped to this app by config.app."
+			"config": { "entitySource": "flows", "app": "keepiq", "rowRoute": "FlowDetail" },
+			"_note": "ADR-110 Decision 4: a flow is app-specific, so the authoring surface lives here rather than behind a deep link to another app's list. An ordinary index over the named `flows` source (config.entitySource) rather than the deprecated `flows` page type, reading OpenRegister's one native flow store (ADR-065), scoped to this app by config.app. rowRoute names the FlowDetail page (a route name, not a path): a named-source page has no register and schema, so without it a row click opens nothing and Edit falls back to the source's own /flows path."
 		},
 		{
 			"id": "FlowDetail",
@@ -669,7 +728,7 @@
 			"type": "flow",
 			"title": "Flow",
 			"requiresApp": { "id": "openregister", "name": "OpenRegister" },
-			"config": { "app": "keepiq" },
+			"config": { "app": "keepiq", "listMode": true, "testPayload": true },
 			"sidebarComponent": "FlowDetailSidebar",
 			"_note": "The shared CnFlowDetail canvas over the same single engine. Controls render in the NC app sidebar (sidebarComponent) so the canvas keeps full width; canvas and sidebar share useFlowStore. The _note claimed this before the field existed, so #/flows/new -- and every #/flows/:id -- rendered a bare canvas with no way to name, describe, trigger or step-edit the flow. Mirrors pipelinq#1490."
 		}
