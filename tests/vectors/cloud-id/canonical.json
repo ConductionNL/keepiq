@@ -52,6 +52,11 @@
 			"canonical": "bob@host/a@B"
 		},
 		{
+			"name": "/index.php stays in the path, though Nextcloud strips it before it splits",
+			"input": "bob@Cloud.Example/index.php",
+			"canonical": "bob@cloud.example/index.php"
+		},
+		{
 			"name": "only non-ASCII letters keep their case",
 			"input": "a@ÉX.example",
 			"canonical": "a@Éx.example"

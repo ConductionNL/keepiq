@@ -37,7 +37,6 @@ use OCA\Keepiq\Kernel\Contracts\FederatedShareReceiverInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Federation\Exceptions\ProviderCouldNotAddShareException;
 use OCP\Federation\ICloudFederationShare;
-use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\IOCMDiscoveryService;
@@ -70,7 +69,7 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 	 * @param FederatedInboundMapper $inboundMapper Inbound share rows
 	 * @param FederationPartnerService $partners The partner allowlist
 	 * @param IOCMDiscoveryService $ocmDiscovery The verified signer of the request
-	 * @param ICloudIdManager $cloudIdManager Cloud id parsing
+	 * @param CloudIdHost $cloudIdHost The host of the owner's cloud id
 	 * @param IUserManager $userManager Local users
 	 * @param IConfig $config The receive preference
 	 * @param ICrypto $crypto Keeps the shared secret
@@ -85,7 +84,7 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 		private FederatedInboundMapper $inboundMapper,
 		private FederationPartnerService $partners,
 		private IOCMDiscoveryService $ocmDiscovery,
-		private ICloudIdManager $cloudIdManager,
+		private CloudIdHost $cloudIdHost,
 		private IUserManager $userManager,
 		private IConfig $config,
 		private ICrypto $crypto,
@@ -161,17 +160,17 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 			// The owner's address names whose signature this is; Nextcloud 35
 			// cannot verify an RFC 9421 signature without it.
 			$signed = $this->ocmDiscovery->getIncomingSignedRequest($owner);
-			$ownerId = $this->cloudIdManager->resolveCloudId($owner);
+			$ownerHost = $this->cloudIdHost->hostOf(cloudId: $owner);
 		} catch (Throwable) {
 			return null;
 		}
 
-		if ($signed === null) {
+		if ($signed === null || $ownerHost === null) {
 			return null;
 		}
 
 		$partner = $this->partners->inboundPartnerForSigner(signer: $signed->getOrigin());
-		if ($partner === null || $this->partners->hostOf(url: $ownerId->getRemote()) !== $partner->getHost()) {
+		if ($partner === null || $ownerHost !== $partner->getHost()) {
 			return null;
 		}
 

@@ -13,6 +13,7 @@
  * A remote whose host is empty or holds an `@` has no canonical form, as that `@` would move the split once the scheme's `:` is gone.
  * So `a@http://b@c.example` is not `a@b@c.example`.
  * Nor has an id with a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
+ * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path here, so such an id does not match the id without it.
  *
  * @category Service
  * @package  OCA\Keepiq\Service
@@ -38,6 +39,7 @@ namespace OCA\Keepiq\Service;
 final class CloudIdForm {
 	/**
 	 * The canonical form, or '' when there is no `user@remote`, the id holds a `\`, or the remote's host is empty or holds an `@`.
+	 * Unlike Nextcloud, it keeps a `/index.php` in the path.
 	 *
 	 * @param string $cloudId A cloud id
 	 *

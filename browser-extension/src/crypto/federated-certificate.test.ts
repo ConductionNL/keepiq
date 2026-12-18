@@ -179,6 +179,13 @@ describe('verifyFederatedCertificate', () => {
 		expect(await reasonOf(verify({ cloudId: 'bob@http://cloud.other.example' }))).toBe('name_mismatch')
 	})
 
+	it('splits the common name where Nextcloud splits a cloud id', async () => {
+		await expect(verify({ certificate: F.aliceEmail, cloudId: 'alice@example.com@Cloud.Partner.example' })).resolves.toMatchObject({ fingerprint: FINGERPRINT })
+		await expect(verify({ certificate: F.bobPath, cloudId: 'bob@cloud.partner.example/NC' })).resolves.toMatchObject({ fingerprint: FINGERPRINT })
+		expect(await reasonOf(verify({ certificate: F.bobPath, cloudId: 'bob@cloud.partner.example/nc' }))).toBe('name_mismatch')
+		expect(await reasonOf(verify({ certificate: F.bobAtRemote, cloudId: 'bob@hostB:443@cloud.partner.example' }))).toBe('name_mismatch')
+	})
+
 	it('refuses a certificate outside its validity', async () => {
 		expect(await reasonOf(verify({ now: Date.UTC(2300, 0, 1) }))).toBe('not_valid_now')
 		expect(await reasonOf(verify({ now: Date.UTC(2000, 0, 1) }))).toBe('not_valid_now')

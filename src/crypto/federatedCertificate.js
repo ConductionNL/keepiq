@@ -826,6 +826,7 @@ async function sha256Hex(der) {
  * The scheme and trailing slashes are dropped and the host's ASCII letters lowercased, as PHP's strtolower does; the user part and the path stay as they are.
  * A host that is empty or holds an `@` gives '': without the scheme's `:`, that `@` would move the split (`a@http://b@c.example` is not `a@b@c.example`).
  * So does a `\`, which Nextcloud reads as `/` before it splits: the share store's resolvedForm() rewrites it in a typed id, and the ids Nextcloud gives out never hold one.
+ * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path; resolvedForm() cuts it off a typed id.
  *
  * @param {string} cloudId A cloud id.
  * @return {string} The canonical form, or '' without `user@host`.

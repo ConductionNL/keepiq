@@ -26,6 +26,7 @@ use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Federation\KeepiqSecretFederationProvider;
+use OCA\Keepiq\Service\CloudIdHost;
 use OCA\Keepiq\Service\FederatedShareReceiver;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\NotificationService;
@@ -124,11 +125,12 @@ class FederatedShareReceiveTest extends TestCase {
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $plain): string => 'enc(' . $plain . ')');
 		$this->notifications = $this->createMock(NotificationService::class);
 
+		$partnerService = new FederationPartnerService($this->partnerMapper($partners), $this->createMock(IClientService::class), $config);
 		$service = new FederatedShareReceiver(
 			inboundMapper: $mapper,
-			partners: new FederationPartnerService($this->partnerMapper($partners), $this->createMock(IClientService::class), $config),
+			partners: $partnerService,
 			ocmDiscovery: $ocm,
-			cloudIdManager: $this->cloudIdManager(),
+			cloudIdHost: new CloudIdHost(cloudIdManager: $this->cloudIdManager(), partners: $partnerService),
 			userManager: $users,
 			config: $config,
 			crypto: $crypto,

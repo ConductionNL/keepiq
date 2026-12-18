@@ -55,6 +55,7 @@ export const FEDERATION_NAMES = [
 	'intermediateAExpired', 'intermediateAKeyCertSignInPadding', 'intermediateANoBasicConstraints', 'intermediateANoCertSign', 'intermediateANotCa',
 	'intermediateANotYetValid', 'intermediateAPathLen0', 'intermediateAUnknownCritical', 'intermediateAUnknownNonCritical',
 	'bob', 'bobPss', 'bobOtherRoot', 'mallory', 'leafMarkedCa', 'leafSignedByLeaf', 'leafSignedByRoot',
+	'aliceEmail', 'bobPath', 'bobAtRemote',
 ] as const
 
 /** Real openssl certificates from the app repo's `tests/fixtures/generate-federation-chain.sh`. */
