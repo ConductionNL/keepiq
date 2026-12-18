@@ -549,7 +549,7 @@ All certificates issued by Keepiq MUST include a complete X.509 Distinguished Na
 
 When a certificate is re-signed during CA renewal, the original `commonName` MUST be preserved.
 
-The `commonName` MUST be a UTF8String, whatever the `string_mask` of the host's openssl configuration. A cloud id holds an `@`, which a PrintableString can't hold, and a host mask such as `default` or `pkix` would make it a T61String or a BMPString, which clients that read it as UTF-8 refuse or misread. A certificate re-signed during CA renewal gets a UTF8String `commonName` too: a T61String or BMPString name of a certificate issued before is re-encoded as a UTF8String with the same text, and a name that is already a UTF8String or a PrintableString is kept byte for byte.
+The `commonName` MUST be a UTF8String, whatever the `string_mask` of the host's openssl configuration. A cloud id holds an `@`, which a PrintableString can't hold, and a host mask such as `default` or `pkix` would make it a T61String or a BMPString, which clients that read it as UTF-8 refuse or misread. A T61String or BMPString `commonName` of a certificate issued before gets re-encoded as a UTF8String with the same text when re-signed during CA renewal. A UTF8String or PrintableString name is kept byte for byte.
 
 #### Scenario: Issued certificate carries the full DN
 @e2e exclude Server-side certificate-issuance contract — DN fields and commonName are set by the signing service; covered by PHPUnit, not browser-observable.
