@@ -8,7 +8,8 @@
  * on every build. Two shapes are needed by the private CA: issuing a
  * certificate for a submitted public key, and re-signing an existing
  * certificate onto a fresh issuer while carrying its original
- * SubjectPublicKeyInfo and subject DN verbatim. This class holds no
+ * SubjectPublicKeyInfo and subject DN, a legacy T61String or BMPString
+ * name re-encoded as a UTF8String. This class holds no
  * CA state: every call is handed the issuer material it must sign with,
  * so it is purely the "how do we mint this DER" half of issuance.
  *
@@ -33,6 +34,8 @@ use OCA\Keepiq\Support\PublicKeyLoaderAdapter;
 use phpseclib4\Crypt\RSA;
 use phpseclib4\Crypt\RSA\PrivateKey;
 use phpseclib4\Crypt\RSA\PublicKey;
+use phpseclib4\File\ASN1\Types\BMPString;
+use phpseclib4\File\ASN1\Types\TeletexString;
 use phpseclib4\File\X509;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -113,7 +116,9 @@ class X509CertificateAssembler {
 
 	/**
 	 * Assemble and sign a new certificate that carries the old certificate's
-	 * SubjectPublicKeyInfo and subject DN verbatim, signed by the intermediate.
+	 * SubjectPublicKeyInfo and subject DN, signed by the intermediate. A name
+	 * written as a T61String or a BMPString becomes a UTF8String with the same
+	 * text; every other name is kept byte for byte.
 	 *
 	 * @param string $oldCert The current PEM certificate to re-sign
 	 * @param string $intermediateCert The signing intermediate certificate (PEM)
@@ -186,7 +191,8 @@ class X509CertificateAssembler {
 
 	/**
 	 * A new certificate over the old one's public key and subject DN, with the
-	 * fallback commonName added only when the old subject has none.
+	 * legacy names re-encoded as UTF8Strings and the fallback commonName added
+	 * only when the old subject has none.
 	 *
 	 * @param X509        $old        The certificate being renewed
 	 * @param string|null $fallbackCn CommonName to add when the old subject has none
@@ -202,13 +208,53 @@ class X509CertificateAssembler {
 		// Same PKCS1 pin as issuance: a key read back from a certificate
 		// carries phpseclib's PSS default, which would rewrite the SPKI.
 		$certificate = new X509($oldPublic->withPadding(RSA::SIGNATURE_PKCS1));
-		$certificate->setSubjectDN($old->getSubjectDN(X509::DN_ARRAY));
+		$certificate->setSubjectDN(self::utf8Subject(subjectDn: $old->getSubjectDN(X509::DN_ARRAY)));
 		if ($this->needsFallbackCn(old: $old, fallbackCn: $fallbackCn) === true) {
 			$certificate->addSubjectDNProp('id-at-commonName', $fallbackCn);
 		}
 
 		return $certificate;
 	}//end withOldSubject()
+
+	/**
+	 * The subject DN with every T61String and BMPString name re-encoded as a
+	 * UTF8String, as Keepiq now issues every name (#1282). A certificate
+	 * issued under a host string_mask other than utf8only carries them, and a
+	 * renewal would otherwise keep them. A UTF8String, PrintableString (such
+	 * as the countryName) or IA5String is left as it is.
+	 *
+	 * @param array<string,mixed> $subjectDn The subject DN as phpseclib's DN_ARRAY
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function utf8Subject(array $subjectDn): array {
+		foreach ($subjectDn['rdnSequence'] as $rdnIndex => $rdn) {
+			foreach ($rdn as $attributeIndex => $attribute) {
+				$subjectDn['rdnSequence'][$rdnIndex][$attributeIndex]['value'] = self::utf8Name(name: $attribute['value']);
+			}
+		}
+
+		return $subjectDn;
+	}//end utf8Subject()
+
+	/**
+	 * A T61String or BMPString name as a UTF8String with the same text, and
+	 * any other name as it is. OpenSSL writes a T61String byte for byte from
+	 * Latin-1 and a BMPString as UTF-16BE (UCS-2), and phpseclib's conversion
+	 * reads them the same way: one byte, or two big-endian bytes, per
+	 * character.
+	 *
+	 * @param mixed $name The attribute value
+	 *
+	 * @return mixed
+	 */
+	private static function utf8Name(mixed $name): mixed {
+		if ($name instanceof TeletexString || $name instanceof BMPString) {
+			return $name->toUTF8String();
+		}
+
+		return $name;
+	}//end utf8Name()
 
 	/**
 	 * Whether a fallback commonName is given and the old subject has none.

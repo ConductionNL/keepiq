@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Усё гатова",
         "Change this password when you first sign in.": "Змяніце гэты пароль пры першым уваходзе.",
         "Environment login": "Уваход у асяроддзе",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Для ўваходу ў асяроддзе патрэбныя імя карыстальніка, адрознае ад admin, і URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Для ўваходу ў асяроддзе патрэбныя імя карыстальніка, адрознае ад admin, і URL: {name}.",
+        "Deposit folders": "Папкі для дэпазітаў",
+        "The deposit folders could not be saved.": "Не ўдалося захаваць папкі для дэпазітаў.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Камандная папка, у якую змяшчаюцца запыты на ўваход кліента. Для кліента без папкі нельга запытаць лагін."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

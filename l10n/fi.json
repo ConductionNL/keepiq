@@ -2474,7 +2474,10 @@
         "All set": "Kaikki valmista",
         "Change this password when you first sign in.": "Vaihda tämä salasana ensimmäisellä kirjautumiskerralla.",
         "Environment login": "Ympäristön kirjautuminen",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Ympäristön kirjautuminen tarvitsee käyttäjänimen, joka ei ole admin, ja URL-osoitteen: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Ympäristön kirjautuminen tarvitsee käyttäjänimen, joka ei ole admin, ja URL-osoitteen: {name}.",
+        "Deposit folders": "Tallennuskansiot",
+        "The deposit folders could not be saved.": "Tallennuskansioita ei voitu tallentaa.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Tiimikansio, johon asiakkaan kirjautumispyynnöt tallennetaan. Asiakkaalta, jolla ei ole kansiota, ei voi pyytää kirjautumista."
     },
     "plurals": {}
 }

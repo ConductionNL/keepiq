@@ -31,6 +31,7 @@ import AttachmentLimitsSection from '../../components/settings/AttachmentLimitsS
 import BreachCheckSection from '../../components/settings/BreachCheckSection.vue'
 import CaHealthSection from '../../components/settings/CaHealthSection.vue'
 import ComplianceSection from '../../components/settings/ComplianceSection.vue'
+import DepositFoldersSection from '../../components/settings/DepositFoldersSection.vue'
 import DeviceApprovalSection from '../../components/settings/DeviceApprovalSection.vue'
 import ExtensionSection from '../../components/settings/ExtensionSection.vue'
 import FederationPartnersSection from '../../components/settings/FederationPartnersSection.vue'
@@ -78,6 +79,7 @@ export default {
 		AccountRecoverySection,
 		ExtensionSection,
 		FederationPartnersSection,
+		DepositFoldersSection,
 		HandoverGateSection,
 		MemberOverviewSection,
 		OffboardingSection,

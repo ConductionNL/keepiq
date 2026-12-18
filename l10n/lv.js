@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Viss gatavs",
         "Change this password when you first sign in.": "Mainiet šo paroli pirmajā pieteikšanās reizē.",
         "Environment login": "Vides pieteikšanās",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Vides pieteikšanās prasa lietotājvārdu, kas nav admin, un URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Vides pieteikšanās prasa lietotājvārdu, kas nav admin, un URL: {name}.",
+        "Deposit folders": "Iemaksu mapes",
+        "The deposit folders could not be saved.": "Neizdevās saglabāt iemaksu mapes.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Komandas mape, kurā tiek glabāti klienta pieteikšanās pieprasījumi. Klientam bez mapes nevar pieprasīt pieteikšanos."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -2330,7 +2330,10 @@
         "All set": "Tut pront",
         "Change this password when you first sign in.": "Midi quest pled-clav cun l’emprima annunzia.",
         "Environment login": "Login da l'ambient",
-        "An environment login needs a user name other than admin and a URL: {name}.": "In login da l'ambient dovra in num d'utilisader auter che admin ed ina URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "In login da l'ambient dovra in num d'utilisader auter che admin ed ina URL: {name}.",
+        "Deposit folders": "Cartellas da deposit",
+        "The deposit folders could not be saved.": "Las cartellas da deposit n'han betg pudì vegnir memorisadas.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "La cartella da team nua che las dumondas d'annunzia d'in client vegnan deponidas. Ad in client senza cartella na po ins betg dumandar in'annunzia."
     },
     "plurals": {}
 }

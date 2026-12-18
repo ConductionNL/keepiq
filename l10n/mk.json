@@ -2474,7 +2474,10 @@
         "All set": "Сè е подготвено",
         "Change this password when you first sign in.": "Сменете ја оваа лозинка при првото најавување.",
         "Environment login": "Најава во околината",
-        "An environment login needs a user name other than admin and a URL: {name}.": "За најава во околината се потребни корисничко име различно од admin и URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "За најава во околината се потребни корисничко име различно од admin и URL: {name}.",
+        "Deposit folders": "Папки за депозити",
+        "The deposit folders could not be saved.": "Папките за депозити не можеа да се зачуваат.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Тимската папка во која се чуваат барањата за најава на клиент. Од клиент без папка не може да се побара најава."
     },
     "plurals": {}
 }
