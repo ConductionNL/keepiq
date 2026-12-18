@@ -201,6 +201,7 @@ class FederatedShareReceiveTest extends TestCase {
 			'unsigned' => [$inbound, null, []],
 			'badly signed' => [$inbound, 'bad', []],
 			'owner on another instance than the signer' => [$inbound, 'cloud.city.example', ['owner' => 'mallory@cloud.evil.example']],
+			'owner whose cloud id has no host' => [$inbound, 'cloud.city.example', ['owner' => 'alice']],
 			'user who did not opt in' => [$inbound, 'cloud.city.example', ['shareWith' => 'carol']],
 			'unknown user' => [$inbound, 'cloud.city.example', ['shareWith' => 'nobody']],
 			'other resource type' => [$inbound, 'cloud.city.example', ['resourceType' => 'file']],

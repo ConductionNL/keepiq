@@ -165,10 +165,11 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 			return null;
 		}
 
-		if ($signed === null || $ownerHost === null) {
+		if ($signed === null) {
 			return null;
 		}
 
+		// A partner's host is a non-null string, so an owner without a host (null) never matches.
 		$partner = $this->partners->inboundPartnerForSigner(signer: $signed->getOrigin());
 		if ($partner === null || $ownerHost !== $partner->getHost()) {
 			return null;
