@@ -7,6 +7,7 @@
 # SAME distinguished names (every Keepiq instance names its CA alike), a
 # user certificate signed with PKCS#1 v1.5, one signed with RSASSA-PSS as
 # phpseclib 3 renewals were, and one with another common name.
+# Three more name cloud ids with an `@` in the user, a path, and an `@` in the remote.
 # Partner A's keys are then re-issued with other extensions or validity, so
 # only those tell the certificates apart: mallory's key marked CA (as
 # openssl_csr_sign marked user certificates before) or signed by the root, a
@@ -91,6 +92,10 @@ leaf a bob bob@cloud.partner.example
 leaf a bobPss bob@cloud.partner.example pss
 leaf a mallory mallory@cloud.partner.example
 leaf b bobOtherRoot bob@cloud.partner.example
+# `\/` is a `/` inside the CN.
+leaf a aliceEmail alice@example.com@cloud.partner.example
+leaf a bobPath 'bob@cloud.partner.example\/NC'
+leaf a bobAtRemote bob@hostB:443@cloud.partner.example
 issue leafMarkedCa mallory a-int "$CA"
 issue leafSignedByRoot mallory a-root ''
 openssl req -newkey rsa:2048 -nodes -keyout "$W/carol.key" -out "$W/carol.csr" \
@@ -131,6 +136,7 @@ print(json.dumps({
     "rootA": r("a-root"), "intermediateA": r("a-int"), "rootAFingerprint": fa,
     "rootB": r("b-root"), "intermediateB": r("b-int"), "rootBFingerprint": fb,
     "bob": r("bob"), "bobPss": r("bobPss"), "mallory": r("mallory"), "bobOtherRoot": r("bobOtherRoot"),
+    "aliceEmail": r("aliceEmail"), "bobPath": r("bobPath"), "bobAtRemote": r("bobAtRemote"),
     **{n: r(n) for n in variants}, "rootAPathLen0Fingerprint": fa0, "rootAExpiredFingerprint": fax,
 }, indent=1))
 PY

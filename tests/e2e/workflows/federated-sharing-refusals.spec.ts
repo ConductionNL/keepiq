@@ -23,6 +23,9 @@ import type { Page, Route } from '@playwright/test'
 import type { Side } from './_federation.ts'
 
 import { expect, test } from '@playwright/test'
+import { X509Certificate } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import * as path from 'path'
 import {
 	addPartner,
 	ADMIN,
@@ -62,6 +65,13 @@ const SINGLE_LOOKUP = '**/api/v1/federation/recipient-certificate'
 const BATCH_LOOKUP = '**/api/v1/federation/recipient-certificates'
 const NOT_VERIFIED = 'The certificate could not be verified. Nothing was shared.'
 const OTHER_ROOT = 'AB'.repeat(32)
+/** Partner A's chain from tests/fixtures/generate-federation-chain.sh, with leaves for cloud ids no real partner user has. */
+const CHAIN: Record<string, string> = JSON.parse(
+	readFileSync(
+		path.resolve(__dirname, '..', '..', 'fixtures', 'federation-chain.json'),
+		'utf8',
+	),
+)
 
 /** Press Save in the open edit dialog without waiting for it to close. */
 async function pressSave(page: Page): Promise<void> {
@@ -78,6 +88,20 @@ function rewritten(edit: (body: Record<string, any>) => void) {
 		edit(body)
 		await route.fulfill({ response, json: body })
 	}
+}
+
+/** Answer a lookup with a fixture leaf and its chain, for the cloud id asked. */
+function answeredWith(leaf: string) {
+	return (route: Route) =>
+		route.fulfill({
+			json: {
+				cloudId: route.request().postDataJSON().cloudId,
+				certificate: CHAIN[leaf],
+				chain: [CHAIN.intermediateA, CHAIN.rootA],
+				partnerRootFingerprint: CHAIN.rootAFingerprint,
+				valueFields: [],
+			},
+		})
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -107,12 +131,7 @@ test.describe('what the browser refuses around a federated share', () => {
 	/** The share form, open on a secret, with Bob's account typed and checked. */
 	async function checkBob(name: string) {
 		await openShareDialog(aliceSide.page, name)
-		const form = aliceSide.page.getByTestId('federated-share-form')
-		await form
-			.getByLabel('Their account at the other organisation')
-			.fill(bobCloudId)
-		await form.getByTestId('federated-share-check').click()
-		return form
+		return checkAccount(bobCloudId)
 	}
 
 	/** Make Bob's share suspended: save without his organisation while outbound is off. */
@@ -130,6 +149,30 @@ test.describe('what the browser refuses around a federated share', () => {
 		expect(
 			await partnerShareStatuses(aliceSide.page, sourceId, bob.uid),
 		).toEqual(['suspended'])
+	}
+
+	/** The open share form, with an account typed and checked. */
+	async function checkAccount(cloudId: string) {
+		const form = aliceSide.page.getByTestId('federated-share-form')
+		await form
+			.getByLabel('Their account at the other organisation')
+			.fill(cloudId)
+		await form.getByTestId('federated-share-check').click()
+		return form
+	}
+
+	/** Record every share-making POST of Alice's page. */
+	function sharePosts(): string[] {
+		const posted: string[] = []
+		aliceSide.page.on('request', (r) => {
+			if (
+				r.method() === 'POST'
+				&& /federated-shares|share-save/.test(r.url())
+			) {
+				posted.push(r.url())
+			}
+		})
+		return posted
 	}
 
 	test.beforeAll(async ({ browser }) => {
@@ -188,15 +231,7 @@ test.describe('what the browser refuses around a federated share', () => {
 		// @e2e federated-sharing::a-certificate-from-another-root-is-refused
 		const name = `Other root ${stamp}`
 		const sourceId = await storeLogin(aliceSide.page, name, 'root-Pa55word!')
-		const posted: string[] = []
-		aliceSide.page.on('request', (r) => {
-			if (
-				r.method() === 'POST'
-				&& /federated-shares|share-save/.test(r.url())
-			) {
-				posted.push(r.url())
-			}
-		})
+		const posted = sharePosts()
 		await aliceSide.page.route(
 			SINGLE_LOOKUP,
 			rewritten((body) => {
@@ -247,6 +282,78 @@ test.describe('what the browser refuses around a federated share', () => {
 			await partnerShareStatuses(aliceSide.page, sourceId, bob.uid),
 		).toEqual([])
 		await aliceSide.page.keyboard.press('Escape')
+	})
+
+	test('a cloud id with an email-style user and an uppercase host names the user its certificate names', async () => {
+		// @e2e federated-sharing::a-cloud-id-names-the-same-user-everywhere
+		const name = `Email user ${stamp}`
+		await storeLogin(aliceSide.page, name, 'email-Pa55word!')
+		const posted = sharePosts()
+		await aliceSide.page.route(SINGLE_LOOKUP, answeredWith('aliceEmail'))
+		try {
+			await openShareDialog(aliceSide.page, name)
+			const form = await checkAccount(
+				'alice@example.com@Cloud.Partner.example',
+			)
+			await expect(form.getByTestId('federated-share-fingerprint')).toHaveText(
+				new X509Certificate(CHAIN.aliceEmail).fingerprint256,
+				{ timeout: 30_000 },
+			)
+			await expect(form.getByTestId('federated-share-error')).toHaveCount(0)
+		} finally {
+			await aliceSide.page.unroute(SINGLE_LOOKUP)
+		}
+		await aliceSide.page.keyboard.press('Escape')
+		expect(posted).toEqual([])
+	})
+
+	test("a cloud id whose remote holds an @ is refused, though the partner answers with Bob's certificate", async () => {
+		// @e2e federated-sharing::a-cloud-id-whose-remote-holds-an-is-refused
+		const name = `At in remote ${stamp}`
+		await storeLogin(aliceSide.page, name, 'atremote-Pa55word!')
+		const posted = sharePosts()
+		await aliceSide.page.route(SINGLE_LOOKUP, answeredWith('bob'))
+		try {
+			await openShareDialog(aliceSide.page, name)
+			const form = await checkAccount('bob@hostB:443@cloud.partner.example')
+			await expect(form.getByTestId('federated-share-error')).toHaveText(
+				NOT_VERIFIED,
+				{ timeout: 30_000 },
+			)
+			await expect(form.getByTestId('federated-share-verified')).toHaveCount(0)
+			await expect(form.getByTestId('federated-share-submit')).toHaveCount(0)
+		} finally {
+			await aliceSide.page.unroute(SINGLE_LOOKUP)
+		}
+		await aliceSide.page.keyboard.press('Escape')
+		expect(posted).toEqual([])
+	})
+
+	test("a cloud id's path keeps its case: /NC verifies, /nc does not", async () => {
+		// @e2e federated-sharing::the-path-of-a-cloud-id-keeps-its-case
+		const name = `Path case ${stamp}`
+		await storeLogin(aliceSide.page, name, 'path-Pa55word!')
+		const posted = sharePosts()
+		await aliceSide.page.route(SINGLE_LOOKUP, answeredWith('bobPath'))
+		try {
+			await openShareDialog(aliceSide.page, name)
+			// The same answer verifies for the path it names.
+			let form = await checkAccount('bob@cloud.partner.example/NC')
+			await expect(form.getByTestId('federated-share-verified')).toBeVisible({
+				timeout: 30_000,
+			})
+			form = await checkAccount('bob@cloud.partner.example/nc')
+			await expect(form.getByTestId('federated-share-error')).toHaveText(
+				NOT_VERIFIED,
+				{ timeout: 30_000 },
+			)
+			await expect(form.getByTestId('federated-share-verified')).toHaveCount(0)
+			await expect(form.getByTestId('federated-share-submit')).toHaveCount(0)
+		} finally {
+			await aliceSide.page.unroute(SINGLE_LOOKUP)
+		}
+		await aliceSide.page.keyboard.press('Escape')
+		expect(posted).toEqual([])
 	})
 
 	test('with the device clock a year ahead the save stops and asks to check the date, without offering to save without Bob', async ({

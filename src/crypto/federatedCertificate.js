@@ -821,30 +821,63 @@ async function sha256Hex(der) {
 }
 
 /**
- * A cloud id as `user@host[:port][/path]`: Nextcloud writes the user's own
- * cloud id on an http instance with the scheme (`bob@http://host`), which
- * is the common name of their certificate, while the owner types `bob@host`.
- * The scheme and a trailing slash are dropped and the host lowercased; the
- * user part and the path stay as they are.
+ * A cloud id as `user@host[:port][/path]`, split into user and remote at the last `@` before the first `/` or `:`, as Nextcloud's CloudIdManager splits it.
+ * Nextcloud writes the user's own cloud id on an http instance with the scheme (`bob@http://host`), which is the common name of their certificate, while the owner types `bob@host`.
+ * The scheme and trailing slashes are dropped and the host's ASCII letters lowercased, as PHP's strtolower does; the user part and the path stay as they are.
+ * A host that is empty or holds an `@` gives '': without the scheme's `:`, that `@` would move the split (`a@http://b@c.example` is not `a@b@c.example`).
+ * So does a host that ends in `:`, as an empty port or a second scheme (`bob@http://https://x`) leaves it, where Nextcloud reads another host.
+ * So does a `\`, which Nextcloud reads as `/` before it splits: the share store's resolvedForm() rewrites it in a typed id, and the ids Nextcloud gives out never hold one.
+ * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path; resolvedForm() cuts it off a typed id.
+ * A `//index.php` gives '': there Nextcloud's cut can reach into the scheme (`bob@http://index.php.evil.example` is `bob@http:` to Nextcloud), so it reads another host.
  *
  * @param {string} cloudId A cloud id.
- * @return {string} The canonical form, or '' without `user@remote`.
+ * @return {string} The canonical form, or '' without `user@host`.
  * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
  */
 export function canonicalCloudId(cloudId) {
 	const text = String(cloudId ?? '')
-	const at = text.lastIndexOf('@')
-	if (at <= 0) {
+	const parts = splitCloudId(text)
+	if (parts === null || refusedText(text)) {
 		return ''
 	}
-	const remote = text
-		.slice(at + 1)
-		.replace(/^https?:\/\//i, '')
-		.replace(/\/+$/, '')
+	const remote = parts[1].replace(/^https?:\/\//i, '').replace(/\/+$/, '')
 	const host = remote.split('/', 1)[0]
-	return remote === ''
-		? ''
-		: `${text.slice(0, at)}@${host.toLowerCase()}${remote.slice(host.length)}`
+	if (!validHost(host)) {
+		return ''
+	}
+	const lowered = host.replace(/[A-Z]+/g, (letters) => letters.toLowerCase())
+	return `${parts[0]}@${lowered}${remote.slice(host.length)}`
+}
+
+/**
+ * @param {string} text A cloud id.
+ * @return {boolean} Whether it holds a `\`, which Nextcloud reads as `/`, or `//index.php`, where Nextcloud's cut can reach into the scheme.
+ */
+function refusedText(text) {
+	return text.includes('\\') || text.includes('//index.php')
+}
+
+/**
+ * @param {string} text A cloud id.
+ * @return {[string, string]|null} User and remote, or null when the user is empty.
+ */
+function splitCloudId(text) {
+	const end = text.search(/[/:]/)
+	const at = text.lastIndexOf('@', end === -1 ? text.length : end)
+	return at <= 0 ? null : [text.slice(0, at), text.slice(at + 1)]
+}
+
+/**
+ * @param {string} host The remote up to its first `/`.
+ * @return {boolean} Whether it is not empty, does not start or end with `:` and holds no `@`.
+ */
+function validHost(host) {
+	return (
+		host !== ''
+		&& !host.startsWith(':')
+		&& !host.endsWith(':')
+		&& !host.includes('@')
+	)
 }
 
 /**
