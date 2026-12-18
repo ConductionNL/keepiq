@@ -22,6 +22,10 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\CertificateIssuanceService;
 use OCA\Keepiq\Service\X509CertificateAssembler;
+use phpseclib4\Crypt\RSA;
+use phpseclib4\File\ASN1\Types\BaseString;
+use phpseclib4\File\ASN1\Types\BMPString;
+use phpseclib4\File\ASN1\Types\TeletexString;
 use phpseclib4\File\X509;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -123,6 +127,40 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 			actual: bin2hex(X509::load($renewed)->getSubjectDN(X509::DN_ASN1))
 		);
 	}//end testRenewalKeepsAUtf8SubjectByteForByte()
+
+	/**
+	 * The legacy name types a renewal re-encodes, with a cloud id and the
+	 * encoding OpenSSL writes it in under a string_mask other than utf8only.
+	 *
+	 * @return array<string,array{class-string<BaseString>,array{cn:string,encoding:string}}>
+	 */
+	public static function legacyNames(): array {
+		return [
+			'a Latin-1 T61String' => [TeletexString::class, ['cn' => self::COMMON_NAME, 'encoding' => 'ISO-8859-1']],
+			'a Latin-1 BMPString' => [BMPString::class, ['cn' => self::COMMON_NAME, 'encoding' => 'UTF-16BE']],
+			'a BMPString above Latin-1' => [BMPString::class, ['cn' => self::WIDE_COMMON_NAME, 'encoding' => 'UTF-16BE']],
+		];
+	}//end legacyNames()
+
+	/**
+	 * A certificate whose common name is a T61String or a BMPString, built
+	 * with phpseclib in this PHP whatever the host's string_mask, is renewed
+	 * with that name as a UTF8String with the same text.
+	 *
+	 * @param class-string<BaseString>          $type   The legacy string type
+	 * @param array{cn:string,encoding:string} $legacy The cloud id and its encoding in that type
+	 *
+	 * @return void
+	 */
+	#[DataProvider('legacyNames')]
+	public function testRenewalWritesAPhpseclibLegacyNameAsAUtf8String(string $type, array $legacy): void {
+		$legacyCertificate = self::legacyNameCertificate(type: $type, legacy: $legacy);
+		$this->assertSame(expected: $type::TYPE, actual: self::subjectTags(pem: $legacyCertificate)['id-at-commonName']);
+
+		$renewed = $this->renew(certificate: $legacyCertificate);
+		$this->assertSame(expected: self::UTF8_STRING, actual: self::subjectTags(pem: $renewed)['id-at-commonName']);
+		$this->assertSame(expected: $legacy['cn'], actual: openssl_x509_parse($renewed)['subject']['CN']);
+	}//end testRenewalWritesAPhpseclibLegacyNameAsAUtf8String()
 
 	/**
 	 * The host string masks that encode a cloud id other than as a
@@ -248,6 +286,27 @@ class CertificateRenewalSubjectEncodingTest extends TestCase {
 
 		return $pem;
 	}//end suiteCertificate()
+
+	/**
+	 * A self-signed certificate whose only subject name is the cloud id as
+	 * the given legacy string type, built with phpseclib so the host's
+	 * string_mask plays no part.
+	 *
+	 * @param class-string<BaseString>          $type   The legacy string type
+	 * @param array{cn:string,encoding:string} $legacy The cloud id and its encoding in that type
+	 *
+	 * @return string The certificate
+	 */
+	private static function legacyNameCertificate(string $type, array $legacy): string {
+		$key = RSA::createKey(2048)->withPadding(RSA::SIGNATURE_PKCS1);
+		$certificate = new X509($key->getPublicKey());
+		$name = new $type(mb_convert_encoding($legacy['cn'], $legacy['encoding'], 'UTF-8'));
+		$certificate->setSubjectDN(['rdnSequence' => [[['type' => 'id-at-commonName', 'value' => $name]]]]);
+		$certificate->setIssuerDN($certificate->getSubjectDN(X509::DN_ARRAY));
+		$key->withHash('sha256')->sign($certificate);
+
+		return $certificate->toString();
+	}//end legacyNameCertificate()
 
 	/**
 	 * The DER tag of each subject name, by attribute.
