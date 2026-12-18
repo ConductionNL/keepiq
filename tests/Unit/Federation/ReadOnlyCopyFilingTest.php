@@ -18,6 +18,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-files-his-copy-in-a-folder
+ * @spec openspec/specs/secret-version-history/spec.md#scenario-a-read-only-copy-keeps-no-version
  */
 
 declare(strict_types=1);
@@ -30,11 +31,14 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\SecretVersionAccessGuard;
+use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Http;
@@ -84,10 +88,24 @@ class ReadOnlyCopyFilingTest extends TestCase {
 		$folders = $this->createMock(FolderOwnershipGuard::class);
 		$folders->method('requireOwned')->willReturn(new Folder());
 
+		// No version of a read-only copy is ever stored, whatever the PUT does.
+		$versionMapper = $this->createMock(SecretVersionMapper::class);
+		$versionMapper->expects($this->never())->method('insert');
+		$suites = $this->createMock(EncryptionSuiteMapper::class);
+		$versions = new SecretVersionService(
+			mapper: $versionMapper,
+			secretMapper: $secrets,
+			accessGuard: new SecretVersionAccessGuard(mapper: $versionMapper, secretMapper: $secrets, suiteMapper: $suites),
+			logger: $this->createMock(LoggerInterface::class),
+			db: $this->createMock(\OCP\IDBConnection::class),
+			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
+		);
+
 		$service = new SecretService(
 			mapper: $secrets,
 			typeService: $this->createMock(SecretTypeService::class),
-			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
+			suiteMapper: $suites,
 			migrationService: $this->createMock(MigrationService::class),
 			linkShareService: $this->createMock(LinkShareService::class),
 			logger: $this->createMock(LoggerInterface::class),
@@ -95,6 +113,7 @@ class ReadOnlyCopyFilingTest extends TestCase {
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			folderOwnership: $folders,
+			versionService: $versions,
 		);
 
 		$request = $this->createMock(IRequest::class);

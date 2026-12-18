@@ -35,6 +35,7 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareSaveRequiredException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleWriteException;
@@ -129,22 +130,18 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	 *
 	 * @return SecretVersion
 	 *
+	 * @throws ForbiddenException When it is a read-only copy from another organisation
+	 *
 	 * @spec openspec/changes/secret-version-history/specs/secret-version-history/spec.md
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
 	 */
 	public function snapshot(Secret $preUpdate, string $actorType, string $actorId): SecretVersion {
+		$preUpdate->assertNotReadOnly();
 		$version = new SecretVersion();
 		$version->setId(Uuid::uuid4()->toString());
 		$version->setSecretId($preUpdate->getId());
 		$version->setVersionNumber($this->mapper->nextVersionNumber(secretId: $preUpdate->getId()));
-		$version->setName($preUpdate->getName());
-		$version->setUrl($preUpdate->getUrl());
-		$version->setKey($preUpdate->getKey());
-		$version->setLogin($preUpdate->getLogin());
-		$version->setAdditionalFields($preUpdate->getAdditionalFields());
-		// `''`, not null, for an empty field: a restore tells "cleared then"
-		// apart from a version made before these fields existed.
-		$version->setTotp($preUpdate->getTotp() ?? '');
-		$version->setPasskeys($preUpdate->getPasskeys() ?? '');
+		$this->copyValues(version: $version, secret: $preUpdate);
 		$version->setEncryptionSuiteId($preUpdate->getEncryptionSuiteId());
 		$version->setActorType($actorType);
 		$version->setActorId($actorId);
@@ -154,10 +151,31 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	}//end snapshot()
 
 	/**
+	 * Copy a secret's values onto a new version, ciphertext verbatim.
+	 *
+	 * @param SecretVersion $version The version, changed in place
+	 * @param Secret        $secret  The secret row BEFORE the head overwrite
+	 *
+	 * @return void
+	 */
+	private function copyValues(SecretVersion $version, Secret $secret): void {
+		$version->setName($secret->getName());
+		$version->setUrl($secret->getUrl());
+		$version->setKey($secret->getKey());
+		$version->setLogin($secret->getLogin());
+		$version->setAdditionalFields($secret->getAdditionalFields());
+		// `''`, not null, for an empty field: a restore tells "cleared then"
+		// apart from a version made before these fields existed.
+		$version->setTotp($secret->getTotp() ?? '');
+		$version->setPasskeys($secret->getPasskeys() ?? '');
+	}//end copyValues()
+
+	/**
 	 * Snapshot a secret's pre-update state when the update is a revision: a
 	 * versioned field changes and the row held a value. A placeholder's first
 	 * fill is not one: there is no earlier value to return to, so the version
 	 * would say "nothing" in the history panel.
+	 * A read-only copy from another organisation gets no new versions, as none could ever be restored.
 	 *
 	 * @param Secret $preUpdate The secret row BEFORE the head overwrite
 	 * @param Secret $after The row about to be written
@@ -168,19 +186,32 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-prior-encrypted-values-are-retained-on-update
 	 * @spec openspec/specs/secrets/spec.md#requirement-unfilled-request-placeholder
+	 * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
 	 */
 	public function snapshotIfChanged(Secret $preUpdate, Secret $after, string $actorType, string $actorId): ?SecretVersion {
-		$hadValues = (string)$preUpdate->getKey() !== ''
-			|| (string)$preUpdate->getLogin() !== ''
-			|| (string)$preUpdate->getAdditionalFields() !== ''
-			|| (string)$preUpdate->getTotp() !== ''
-			|| (string)$preUpdate->getPasskeys() !== '';
-		if ($hadValues === false || $this->fieldsChanged(before: $preUpdate, after: $after) === false) {
+		if ($preUpdate->getReadOnly() === true) {
+			return null;
+		}
+
+		if ($this->holdsValue(secret: $preUpdate) === false || $this->fieldsChanged(before: $preUpdate, after: $after) === false) {
 			return null;
 		}
 
 		return $this->snapshot(preUpdate: $preUpdate, actorType: $actorType, actorId: $actorId);
 	}//end snapshotIfChanged()
+
+	/**
+	 * Whether a secret row holds any value: a key, login, additional fields, TOTP or passkeys.
+	 *
+	 * @param Secret $secret The secret row
+	 *
+	 * @return bool
+	 */
+	private function holdsValue(Secret $secret): bool {
+		$values = [$secret->getKey(), $secret->getLogin(), $secret->getAdditionalFields(), $secret->getTotp(), $secret->getPasskeys()];
+
+		return implode('', $values) !== '';
+	}//end holdsValue()
 
 	/**
 	 * Whether any versioned field differs between two states of a secret row

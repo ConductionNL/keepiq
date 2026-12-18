@@ -30,8 +30,10 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PolicyViolationException;
 use OCA\Keepiq\Exception\StaleWriteException;
+use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -44,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Exception\ForbiddenException
  * @uses   \OCA\Keepiq\Exception\PolicyViolationException
  * @uses   \OCA\Keepiq\Exception\StaleWriteException
+ * @uses   \OCA\Keepiq\Middleware\OcsRefusalMiddleware
  * @uses   \OCA\Keepiq\Support\MessageResponse
  */
 class SecretVersionControllerOutcomesTest extends TestCase {
@@ -254,6 +257,27 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $plain->getStatus());
 		$this->assertSame(['message' => 'Not allowed'], $plain->getData());
 	}//end testAForbiddenRestoreCarriesThePolicyCodeOnlyWhenThereIsOne()
+
+	/**
+	 * Restoring a version of a read-only copy from another organisation
+	 * reaches the browser as 428 with `error` `forbidden`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-a-read-only-copys-version-cannot-be-restored
+	 */
+	public function testARestoreOfAReadOnlyCopyAnswers428Forbidden(): void {
+		$this->signIn('bob');
+		$this->service->method('restore')->willThrowException(new ForbiddenException(Secret::READ_ONLY_REFUSAL));
+		$controller = $this->controller();
+
+		$response = (new OcsRefusalMiddleware())->afterController($controller, 'restore', $controller->restore(id: 'v-1'));
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(428, $response->getStatus());
+		$this->assertSame('forbidden', $response->getData()['error']);
+		$this->assertSame(Secret::READ_ONLY_REFUSAL, $response->getData()['message']);
+	}//end testARestoreOfAReadOnlyCopyAnswers428Forbidden()
 
 	/**
 	 * A missing version answers 404 and an invalid restore 400.
