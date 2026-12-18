@@ -38,6 +38,11 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 - WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`
 - THEN the system MUST answer 428 with `error` `view_only`, and Bob's copy and its version list MUST stay as they were
 
+#### Scenario: A read-only copy's version cannot be restored
+- GIVEN a read-only copy from another organisation in Bob's vault with a prior version `V`
+- WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`, or a share-save of the copy with `restoredFrom` set to `V`
+- THEN the system MUST answer 428 with `error` `forbidden` on both routes, and Bob's copy and its version list MUST stay as they were
+
 #### Scenario: A restore of the TOTP seed and passkeys
 @e2e exclude Asserted on the persisted head and the share-save body; covered by PHPUnit (SecretVersionServiceTest, ShareSaveRequestTest, ShareSaveServiceTest).
 - GIVEN a version records an empty `totp` or `passkeys` as `''` and a version made before the fields existed holds null
