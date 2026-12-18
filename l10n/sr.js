@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Све је спремно",
         "Change this password when you first sign in.": "Promenite ovu lozinku pri prvoj prijavi.",
         "Environment login": "Пријава у окружење",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Пријава у окружење захтева корисничко име различито од admin и URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Пријава у окружење захтева корисничко име различито од admin и URL: {name}.",
+        "Deposit folders": "Фасцикле за депозите",
+        "The deposit folders could not be saved.": "Фасцикле за депозите није било могуће сачувати.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Тимска фасцикла у коју се похрањују захтеви за пријаву клијента. Клијента без фасцикле није могуће затражити пријаву."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

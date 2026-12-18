@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Vse je pripravljeno",
         "Change this password when you first sign in.": "Ob prvi prijavi spremenite to geslo.",
         "Environment login": "Prijava v okolje",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Prijava v okolje zahteva uporabniško ime, ki ni admin, in naslov URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Prijava v okolje zahteva uporabniško ime, ki ni admin, in naslov URL: {name}.",
+        "Deposit folders": "Mape za depozite",
+        "The deposit folders could not be saved.": "Map za depozite ni bilo mogoče shraniti.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Ekipna mapa, v katero se shranjujejo zahteve za prijavo stranke. Stranke brez mape ni mogoče prositi za prijavo."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )

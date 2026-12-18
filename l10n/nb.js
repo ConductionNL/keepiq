@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Alt klart",
         "Change this password when you first sign in.": "Bytt dette passordet første gang du logger inn.",
         "Environment login": "Miljøpålogging",
-        "An environment login needs a user name other than admin and a URL: {name}.": "En miljøpålogging trenger et brukernavn som ikke er admin, og en URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "En miljøpålogging trenger et brukernavn som ikke er admin, og en URL: {name}.",
+        "Deposit folders": "Innleveringsmapper",
+        "The deposit folders could not be saved.": "Innleveringsmappene kunne ikke lagres.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Teammappen der innloggingsforespørslene til en klient legges. En klient uten mappe kan ikke bes om en innlogging."
     },
     "nplurals=2; plural=(n != 1);"
 )

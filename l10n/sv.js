@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Allt klart",
         "Change this password when you first sign in.": "Byt det här lösenordet när du loggar in första gången.",
         "Environment login": "Miljöinloggning",
-        "An environment login needs a user name other than admin and a URL: {name}.": "En miljöinloggning behöver ett användarnamn som inte är admin och en URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "En miljöinloggning behöver ett användarnamn som inte är admin och en URL: {name}.",
+        "Deposit folders": "Inlämningsmappar",
+        "The deposit folders could not be saved.": "Inlämningsmapparna kunde inte sparas.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Teammappen där en klients inloggningsförfrågningar läggs. En klient utan mapp kan inte tillfrågas om en inloggning."
     },
     "nplurals=2; plural=(n != 1);"
 )

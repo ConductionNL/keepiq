@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Kollox lest",
         "Change this password when you first sign in.": "Biddel din il-password meta tidħol għall-ewwel darba.",
         "Environment login": "Login tal-ambjent",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Login tal-ambjent jeħtieġ isem tal-utent differenti minn admin u URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Login tal-ambjent jeħtieġ isem tal-utent differenti minn admin u URL: {name}.",
+        "Deposit folders": "Folders tad-depożitu",
+        "The deposit folders could not be saved.": "Ma stajtx jinħażnu l-folders tad-depożitu.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Il-folder tat-tim fejn jinżammu t-talbiet tal-login ta' klijent. Klijent mingħajr folder ma jistax jiġi mitlub login."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

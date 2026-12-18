@@ -2474,7 +2474,10 @@
         "All set": "Gjithçka gati",
         "Change this password when you first sign in.": "Ndryshoje këtë fjalëkalim kur të hysh për herë të parë.",
         "Environment login": "Hyrja në mjedis",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Hyrja në mjedis kërkon një emër përdoruesi të ndryshëm nga admin dhe një URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Hyrja në mjedis kërkon një emër përdoruesi të ndryshëm nga admin dhe një URL: {name}.",
+        "Deposit folders": "Dosjet e depozitimit",
+        "The deposit folders could not be saved.": "Dosjet e depozitimit nuk mund të ruheshin.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Dosja e ekipit ku ruhen kërkesat për hyrje të një klienti. Një klienti pa dosje nuk mund t'i kërkohet hyrje."
     },
     "plurals": {}
 }
