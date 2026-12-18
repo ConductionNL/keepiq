@@ -22,12 +22,13 @@
 		">
 		<div class="kq-deposit" data-testid="deposit-folders">
 			<NcLoadingIcon v-if="loading" :size="24" />
-			<NcNoteCard
+			<p
 				v-if="error"
-				type="error"
+				role="alert"
+				class="kq-deposit__error"
 				data-testid="deposit-folders-error">
 				{{ error }}
-			</NcNoteCard>
+			</p>
 
 			<table
 				v-if="!loading && clientIds.length"
@@ -96,7 +97,7 @@
 <script>
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { depositFoldersApi, errorMessage } from '../../handover/api.js'
 
 export default {
@@ -106,7 +107,6 @@ export default {
 		CnSettingsSection,
 		NcButton,
 		NcLoadingIcon,
-		NcNoteCard,
 	},
 
 	data() {
@@ -134,6 +134,8 @@ export default {
 
 	/**
 	 * Load the folders.
+	 *
+	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
 	 */
 	async created() {
 		await this.run(() => depositFoldersApi.get())
@@ -158,14 +160,23 @@ export default {
 				this.folders = { ...(answer?.folders ?? {}) }
 				return true
 			} catch (e) {
-				this.error = errorMessage(
-					e,
-					t('keepiq', 'The deposit folders could not be saved.'),
-				)
+				this.fail(e)
 				return false
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Show the refusal of a failed call.
+		 *
+		 * @param {Error} e The axios error.
+		 * @return {void}
+		 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-deposits-land-in-the-clients-customer-service-folder-req-elh-004
+		 */
+		fail(e) {
+			const fallback = t('keepiq', 'The deposit folders could not be saved.')
+			this.error = errorMessage(e, fallback)
 		},
 
 		/**
@@ -216,6 +227,10 @@ export default {
 		input {
 			width: 100%;
 		}
+	}
+
+	&__error {
+		color: var(--color-error-text);
 	}
 
 	&__table {
