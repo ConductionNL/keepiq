@@ -80,6 +80,9 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
+	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-client-lists-the-items-of-their-environment-req-pho-006
 	 */
 	#[PublicPage]
@@ -99,6 +102,9 @@ class PortalHandoverController extends Controller {
 	 * @param string $itemId The item id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
 	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-a-recipient-reveals-an-item-once-in-the-portal-without-a-vault-req-pho-004
 	 */
@@ -120,6 +126,9 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
+	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
 	 */
 	#[PublicPage]
@@ -140,6 +149,8 @@ class PortalHandoverController extends Controller {
 	 * @param mixed  $statement True when the statement is ticked
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 422 429
 	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-the-contact-who-revealed-an-item-confirms-its-receipt-req-hst-002
 	 */
@@ -168,6 +179,8 @@ class PortalHandoverController extends Controller {
 	 * @param array<int, string> $notify  Subject refs of administrators to tell
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 422 429
 	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-a-client-administrator-requests-rotation-of-a-received-item-req-crr-001
 	 */

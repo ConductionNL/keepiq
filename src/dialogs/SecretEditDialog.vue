@@ -825,6 +825,7 @@ export default {
 					}
 					updated = await store.updateSecret(this.secretId, diff, {
 						baseUpdatedAt: o.updatedAt,
+						mergedFrom: o.pendingAdditionalFields,
 						sourceBaseUpdatedAt,
 						withoutUnreachable: options?.withoutUnreachable ?? [],
 						onWait,

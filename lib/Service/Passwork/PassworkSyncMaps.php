@@ -72,6 +72,8 @@ class PassworkSyncMaps {
 	 * @return PassworkVaultMap[]
 	 *
 	 * @throws PassworkSyncException 403 for a caller who is not a sync owner.
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 	 */
 	public function vaultMaps(string $uid): array {
 		$this->assertOwner(uid: $uid);
@@ -128,6 +130,8 @@ class PassworkSyncMaps {
 	 * @return PassworkItemMap[]
 	 *
 	 * @throws PassworkSyncException 403 not an owner, 404 unknown vault map.
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 	 */
 	public function itemMaps(string $uid, string $vaultMapId): array {
 		$this->assertOwner(uid: $uid);

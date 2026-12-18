@@ -2,13 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Conduction / Keepiq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Code Quality pipeline must run on every pull request into main and
- * stable* (ADR-122), and only a PR headed by a leftover `development` branch
- * is skipped. keepiq#882 once kept the development to beta promotion PR in;
- * that PR is gone with the branch model, and the migration commit 216beb7
- * skipped all PRs. This reads the `quality` job's
- * job-level `if:` straight out of .github/workflows/code-quality.yml and
- * evaluates it for each event shape, so the test cannot drift from the file.
+ * The quality pipeline must run on every pull request into main and stable*
+ * (ADR-122). keepiq#882 once kept the promotion PR in, and the migration
+ * commit 216beb7 skipped all PRs through a job-level `if:`. Since ADR-141 the
+ * caller is the generated .github/workflows/ci.yml: its `quality` job carries
+ * NO job-level `if:` (quality.yml's route job skips drafts itself, ADR-144),
+ * so a condition that skips PRs can only come back by editing that file. This
+ * reads ci.yml so the test cannot drift from it.
  *
  * @spec exclude CI wiring of the shared quality workflow; no product spec covers it
  */
@@ -17,110 +17,39 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const WORKFLOW = resolve(__dirname, '../../.github/workflows/code-quality.yml')
+const WORKFLOW = resolve(__dirname, '../../.github/workflows/ci.yml')
+const text = readFileSync(WORKFLOW, 'utf8')
 
 /**
- * The `if:` of the `quality` job, as written.
+ * The lines of one top-level job block.
  *
- * @return {string} the GitHub expression
+ * @param {string} id - the job id
+ * @return {string} the job's block, without the id line
  */
-function qualityIf() {
-	const text = readFileSync(WORKFLOW, 'utf8')
-	const job = text.split(/^jobs:\s*$/m)[1]
-	const block = job.split(/^ {2}quality:\s*$/m)[1]
-	const match = block.match(/^ {4}if:\s*(.+)$/m)
-	if (match === null) {
-		throw new Error(
-			'the quality job declares no if:, so this test has nothing to evaluate',
+function jobBlock(id) {
+	const jobs = text.split(/^jobs:\s*$/m)[1]
+	const block = jobs.split(new RegExp(`^ {2}${id}:\\s*$`, 'm'))[1]
+	if (block === undefined) {
+		throw new Error(`ci.yml has no job ${id}`)
+	}
+	return block.split(/^ {2}\S/m)[0]
+}
+
+describe('ci.yml quality job condition (keepiq#882)', () => {
+	it('the quality job calls the shared quality workflow', () => {
+		expect(jobBlock('quality')).toMatch(
+			/uses: ConductionNL\/\.github\/\.github\/workflows\/quality\.yml@/,
 		)
-	}
-	return match[1].trim()
-}
-
-/**
- * Evaluate the expression for one event. Only the operators this condition
- * may use are translated; anything else throws instead of guessing.
- *
- * @param {string} expr - the GitHub expression
- * @param {object} github - event_name, head_ref, base_ref
- * @return {boolean} whether the job runs
- */
-function evaluate(expr, github) {
-	const js = expr.replace(/github\.(event_name|head_ref|base_ref)/g, (_, key) =>
-		JSON.stringify(github[key] ?? ''),
-	)
-	if (/[^\s()'"|=!&\w.-]/.test(js.replace(/"[^"]*"|'[^']*'/g, ''))) {
-		throw new Error(`unexpected token in ${expr}`)
-	}
-	return Function(`return (${js.replace(/'/g, '"')})`)()
-}
-
-describe('code-quality.yml job condition (keepiq#882)', () => {
-	const expr = qualityIf()
-
-	it('runs a feature PR into main (red when the condition skips every PR)', () => {
-		expect(
-			evaluate(expr, {
-				event_name: 'pull_request',
-				head_ref: 'feature/fix-x',
-				base_ref: 'main',
-			}),
-		).toBe(true)
-		expect(
-			evaluate(expr, {
-				event_name: 'pull_request',
-				head_ref: 'feature/fix-x',
-				base_ref: 'stable0.3',
-			}),
-		).toBe(true)
 	})
 
-	it('still skips a development-headed PR', () => {
-		expect(
-			evaluate(expr, {
-				event_name: 'pull_request',
-				head_ref: 'development',
-				base_ref: 'main',
-			}),
-		).toBe(false)
+	it('the quality job has no job-level if: (red when a condition could skip PRs)', () => {
+		expect(jobBlock('quality')).not.toMatch(/^ {4}if:/m)
 	})
 
-	it('runs feature PRs, pushes and dispatches as before', () => {
-		expect(
-			evaluate(expr, {
-				event_name: 'pull_request',
-				head_ref: 'fix/x',
-				base_ref: 'development',
-			}),
-		).toBe(true)
-		expect(
-			evaluate(expr, {
-				event_name: 'pull_request',
-				head_ref: 'beta',
-				base_ref: 'main',
-			}),
-		).toBe(true)
-		expect(
-			evaluate(expr, { event_name: 'push', head_ref: '', base_ref: '' }),
-		).toBe(true)
-		expect(
-			evaluate(expr, {
-				event_name: 'workflow_dispatch',
-				head_ref: '',
-				base_ref: '',
-			}),
-		).toBe(true)
-	})
-
-	it('control: the pre-#882 condition skipped the promotion PR', () => {
-		const old =
-			"(github.event_name != 'pull_request' || github.head_ref != 'development')"
-		expect(
-			evaluate(old, {
-				event_name: 'pull_request',
-				head_ref: 'development',
-				base_ref: 'beta',
-			}),
-		).toBe(false)
+	it('pull requests into main and stable* trigger the workflow', () => {
+		const on = text.split(/^on:\s*$/m)[1].split(/^\S/m)[0]
+		const pr = on.split(/^ {2}pull_request:\s*$/m)[1].split(/^ {2}\S/m)[0]
+		expect(pr).toMatch(/branches: \[main, 'stable\*'\]/)
+		expect(pr).toMatch(/ready_for_review/)
 	})
 })

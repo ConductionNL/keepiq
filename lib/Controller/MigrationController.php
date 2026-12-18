@@ -271,6 +271,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404
+	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
 	#[NoAdminRequired]
@@ -314,6 +316,8 @@ class MigrationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
@@ -365,6 +369,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
 	#[NoAdminRequired]
@@ -410,6 +416,8 @@ class MigrationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */

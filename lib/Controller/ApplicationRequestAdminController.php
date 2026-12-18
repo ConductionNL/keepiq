@@ -169,6 +169,8 @@ class ApplicationRequestAdminController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
 	 */
 	#[NoAdminRequired]
@@ -214,6 +216,8 @@ class ApplicationRequestAdminController extends Controller {
 	 * @param string $requestId The request to revoke
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
 	 */

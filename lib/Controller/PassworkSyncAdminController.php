@@ -70,6 +70,8 @@ class PassworkSyncAdminController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 409
+	 *
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
 	 */
 	#[AuthorizedAdminSetting(PeopleAdminSettings::class)]

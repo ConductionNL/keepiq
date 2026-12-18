@@ -58,6 +58,8 @@ class AdminIndexController extends Controller {
 		['method' => 'GET', 'path' => '/api/v1/admin/members', 'area' => 'people'],
 		['method' => 'GET', 'path' => '/api/v1/admin/suites', 'area' => 'people'],
 		['method' => 'POST', 'path' => '/api/v1/admin/offboarding', 'area' => 'people'],
+		['method' => 'GET', 'path' => '/api/v1/admin/handover-deposit-folders', 'area' => 'people'],
+		['method' => 'PUT', 'path' => '/api/v1/admin/handover-deposit-folders/{clientId}', 'area' => 'people'],
 		['method' => 'GET', 'path' => '/api/v1/admin/handover-gate', 'area' => 'people'],
 		['method' => 'PUT', 'path' => '/api/v1/admin/handover-gate', 'area' => 'people'],
 		['method' => 'POST', 'path' => '/api/v1/admin/handover-gate/evidence', 'area' => 'people'],

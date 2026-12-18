@@ -138,7 +138,7 @@ The system MUST provide an admin setting `offline_edits_enabled`, default false,
 
 ### Requirement: Replay saves value changes through the share-save
 
-A queued update that changes a value, login or additional fields MUST be replayed as one share-save with the `baseUpdatedAt` stored in the entry (and, on a copy, the source version stored with it, or the source version of replay time when none was stored), encrypted for the copies and partner shares the server names at replay time. A 409 `stale` or `stale_source` MUST become a conflict the user resolves. Keeping their change MUST replay it on the versions of that conflict, the same before and after a reload: the row version a `stale` 409 returned and, on a copy, the source version the 409 named as `sourceUpdatedAt`, which a share-save of a copy carries with both `stale` and `stale_source`, so no read follows the 409. The entry MUST store them with the conflict as `conflictUpdatedAt` and `conflictSourceUpdatedAt`, apart from the `baseUpdatedAt` and `sourceBaseUpdatedAt` the edit was made from, and a version the conflict gave none of MUST stay the one the edit was made from. An entry left from before this change whose owner row saved but whose recipient sync did not MUST be saved again through share-save when the row still holds the entry's ciphertext, without its `mergedPending` count, and MUST be dropped when the row changed since.
+A queued update that changes a value, login or additional fields MUST be replayed as one share-save with the `baseUpdatedAt` stored in the entry (and, on a copy, the source version stored with it, or the source version of replay time when none was stored), encrypted for the copies and partner shares the server names at replay time. A 409 `stale` or `stale_source` MUST become a conflict the user resolves. Keeping their change MUST replay it on the versions of that conflict, the same before and after a reload: the row version a `stale` 409 returned and, on a copy, the source version the 409 named as `sourceUpdatedAt`, which a share-save of a copy carries with both `stale` and `stale_source`, so no read follows the 409. The entry MUST store them with the conflict as `conflictUpdatedAt` and `conflictSourceUpdatedAt`, apart from the `baseUpdatedAt` and `sourceBaseUpdatedAt` the edit was made from, and a version the conflict gave none of MUST stay the one the edit was made from. An edit that merged request-filled pending blobs MUST name them in its sealed body by their SHA-256, which the replay never sends. Keeping the change MUST send as its `mergedPending` count only the leading blobs of the pending list the `stale` 409's row returned that the edit merged, stored with the conflict, and no count when that row returned no pending list, so a blob filled after the edit is never dropped. An entry left from before this change whose owner row saved but whose recipient sync did not MUST be saved again through share-save when the row still holds the entry's ciphertext, without its `mergedPending` count, and MUST be dropped when the row changed since.
 
 #### Scenario: A shared secret edited offline reaches every copy
 
@@ -159,6 +159,15 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change, before or after a reload
 - **THEN** the replay MUST send the copy version and the source version that 409 named, and save when neither has moved again
 - **AND** when the copy was written after its source, such as by a change of only its folder, the 409 names the source version the edit was made from, so keeping the change MAY first be refused with 409 `stale_source` and cost the user one more choice before it saves
+
+#### Scenario: Keeping mine keeps a request fill that came after another device merged
+
+@e2e exclude It takes a second device's merge and a request fill while one browser is offline, which the e2e instance cannot stage; tests/store/offlineQueue.spec.js "request fills merged by an offline edit (keepiq#1268)" replays it through the real stores, and tests/vitest/offline-queue.spec.js checks the recount.
+
+- **GIVEN** a queued edit of the additional fields that merged two request-filled blobs, and another device that merged and saved them meanwhile, after which a new fill arrived
+- **WHEN** the replay is refused with 409 `stale` and the user keeps their change, before or after a reload
+- **THEN** the replay MUST send no `mergedPending` count, so the new fill stays pending for the next open
+- **AND** when the server still holds some of the merged blobs at the head of its list, the replay MUST send their number as the count
 
 #### Scenario: A pending sync from before the change is finished
 

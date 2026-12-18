@@ -38,6 +38,8 @@ final class ExpiryPolicyInput {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException On an invalid scope, scopeId or age.
+	 *
+	 * @spec openspec/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies-with-admin-default-and-user-override
 	 */
 	public function assertValid(string $scope, string $scopeId, ?int $maxAgeDays): void {
 		if (in_array($scope, ['type', 'folder'], true) === false) {
@@ -60,6 +62,8 @@ final class ExpiryPolicyInput {
 	 * @param array<int,mixed> $reminderDays The requested thresholds
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies-with-admin-default-and-user-override
 	 */
 	public function encodeReminderDays(array $reminderDays): ?string {
 		$thresholds = array_values(

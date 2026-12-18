@@ -170,6 +170,8 @@ class SecretRequestController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-4.1
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields

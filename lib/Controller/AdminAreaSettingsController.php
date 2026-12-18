@@ -88,6 +88,8 @@ class AdminAreaSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.1
 	 * @spec openspec/specs/admin-integrations/spec.md#requirement-req-keepiq-conn-002-a-save-asks-integriq-to-look-again-and-a-lookup-or-a-drain-reports-what-it-met
 	 */
@@ -126,6 +128,8 @@ class AdminAreaSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.1
 	 */
 	#[AuthorizedAdminSetting(PolicyAdminSettings::class)]
@@ -155,6 +159,8 @@ class AdminAreaSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400
+	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.1
 	 */
 	#[AuthorizedAdminSetting(ApplicationAdminSettings::class)]
@@ -183,6 +189,8 @@ class AdminAreaSettingsController extends Controller {
 	 * @AuthorizedAdminSetting(AuditAdminSettings::class)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.1
 	 */

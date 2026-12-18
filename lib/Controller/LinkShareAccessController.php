@@ -56,13 +56,16 @@ class LinkShareAccessController extends OCSController {
 	}//end __construct()
 
 	/**
-	 * What a live link share is, read before the passphrase: sender, label,
-	 * type, recipient, environment, expiry and note. Never the value, and no
-	 * use or attempt is counted. A dead token gets the same generic 404 as show().
+	 * What a live link share is, read before the passphrase.
+	 *
+	 * It answers the sender, label, type, recipient, environment, expiry and note. Never the value, and no use or attempt is counted.
+	 * A dead token gets the same generic 404 as the snapshot fetch.
 	 *
 	 * @param string $token The access token
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
 	 */
@@ -84,6 +87,8 @@ class LinkShareAccessController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.2
 	 */
 	#[PublicPage]
@@ -101,6 +106,8 @@ class LinkShareAccessController extends OCSController {
 	 * @param string $token The access token
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.2
 	 */
