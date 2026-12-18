@@ -12,8 +12,11 @@
  * The user part and the path keep their case.
  * A remote whose host is empty or holds an `@` has no canonical form, as that `@` would move the split once the scheme's `:` is gone.
  * So `a@http://b@c.example` is not `a@b@c.example`.
+ * Nor has a host that ends in `:`, as an empty port or a second scheme (`bob@http://https://x`) leaves it, where Nextcloud reads another host.
  * Nor has an id with a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
  * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path here, so such an id does not match the id without it.
+ * An id with `//index.php` has no canonical form: there Nextcloud's cut can reach into the scheme,
+ * so it reads another host (`bob@http://index.php.evil.example` is `bob@http:` to Nextcloud).
  *
  * @category Service
  * @package  OCA\Keepiq\Service
@@ -38,7 +41,7 @@ namespace OCA\Keepiq\Service;
  */
 final class CloudIdForm {
 	/**
-	 * The canonical form, or '' when there is no `user@remote`, the id holds a `\`, or the remote's host is empty or holds an `@`.
+	 * The canonical form, or '' when there is no `user@remote`, the id holds a `\`, or the remote's host is empty, ends in `:` or holds an `@`.
 	 * Unlike Nextcloud, it keeps a `/index.php` in the path.
 	 *
 	 * @param string $cloudId A cloud id
@@ -49,7 +52,7 @@ final class CloudIdForm {
 	 */
 	public function canonical(string $cloudId): string {
 		$parts = $this->split(cloudId: $cloudId);
-		if ($parts === null || str_contains($cloudId, '\\') === true) {
+		if ($parts === null || $this->refusedText(cloudId: $cloudId) === true) {
 			return '';
 		}
 
@@ -63,14 +66,25 @@ final class CloudIdForm {
 	}//end canonical()
 
 	/**
-	 * Whether a remote's host is not empty, does not start with `:` and holds no `@`.
+	 * Whether the cloud id holds a `\`, which Nextcloud reads as `/`, or `//index.php`, where Nextcloud's cut can reach into the scheme.
+	 *
+	 * @param string $cloudId A cloud id
+	 *
+	 * @return bool
+	 */
+	private function refusedText(string $cloudId): bool {
+		return str_contains($cloudId, '\\') === true || str_contains($cloudId, '//index.php') === true;
+	}//end refusedText()
+
+	/**
+	 * Whether a remote's host is not empty, does not start or end with `:` and holds no `@`.
 	 *
 	 * @param string $host The remote up to its first `/`
 	 *
 	 * @return bool
 	 */
 	private function validHost(string $host): bool {
-		return $host !== '' && $host[0] !== ':' && str_contains($host, '@') === false;
+		return $host !== '' && $host[0] !== ':' && str_ends_with($host, ':') === false && str_contains($host, '@') === false;
 	}//end validHost()
 
 	/**

@@ -140,6 +140,31 @@
 			"name": "backslash in the path",
 			"input": "bob@cloud.example\\nc",
 			"canonical": ""
+		},
+		{
+			"name": "second scheme",
+			"input": "index.php@@http://HTTPS://bob/nc/index.php/",
+			"canonical": ""
+		},
+		{
+			"name": "second scheme with userinfo",
+			"input": "hostB@https://https://@:/index.php//index.php",
+			"canonical": ""
+		},
+		{
+			"name": "empty port",
+			"input": "bob@HTTPS://Cloud.Example:/nc",
+			"canonical": ""
+		},
+		{
+			"name": "//index.php reaching into the scheme",
+			"input": "bob@http://index.php.evil.example",
+			"canonical": ""
+		},
+		{
+			"name": "//index.php after the scheme",
+			"input": "alice@example.com@https://index.php/hostA:443/x",
+			"canonical": ""
 		}
 	]
 }
