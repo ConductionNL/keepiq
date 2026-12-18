@@ -411,7 +411,7 @@ async function sha256Hex(der: Uint8Array<ArrayBuffer>): Promise<string> {
 
 /**
  * `user@host[:port][/path]`, split at the last `@` before the first `/` or `:` as Nextcloud's CloudIdManager splits it: an http instance names its users `bob@http://host`, which is their certificate's common name, while the share holds `bob@host`.
- * Only the host's ASCII letters are lowercased, as PHP's strtolower does. A host that is empty or holds an `@` gives '': without the scheme's `:`, that `@` would move the split.
+ * Only the host's ASCII letters are lowercased, as PHP's strtolower does. A host that is empty, ends in `:` (an empty port or a second scheme) or holds an `@` gives '': without the scheme's `:`, that `@` would move the split.
  * So does a `\`, which Nextcloud reads as `/` before it splits; the ids Nextcloud gives out never hold one.
  * A `/index.php`, which Nextcloud cuts off before it splits, stays part of the path.
  */
@@ -433,7 +433,7 @@ function splitCloudId(text: string): [string, string] | null {
 }
 
 function validHost(host: string): boolean {
-	return host !== '' && !host.startsWith(':') && !host.includes('@')
+	return host !== '' && !host.startsWith(':') && !host.endsWith(':') && !host.includes('@')
 }
 
 export interface FederatedCertificateInput {
