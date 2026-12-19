@@ -12,6 +12,7 @@ When the server cannot be reached, the Send tab MUST say "You are offline. A sen
 - **GIVEN** an account whose last sync found no server
 - **WHEN** the Send tab opens
 - **THEN** it shows the offline note and Create link is off
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/send/NewSend.test.tsx::disables Create while offline, and says why (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Say what a send is and what went wrong
 Each send in the list MUST show its kind and time, how often it was opened of how often it may be, when it expires, and whether it has a password. A list that fails to load MUST offer to try again. Ending a send MUST ask first; a send that is already gone counts as ended. A refused send MUST show the server's own message when it gives one. While Argon2id protects a send with its password, the tab MUST say so and allow one press; a browser that cannot run Argon2id MUST say it cannot protect a send with a password. Send MUST be offered on a login only.
