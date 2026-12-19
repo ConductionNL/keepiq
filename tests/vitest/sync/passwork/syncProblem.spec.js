@@ -25,6 +25,7 @@ describe('syncProblem', () => {
 		[{ code: 'source-not-configured' }, PROBLEM.NOT_LINKED],
 		[{ code: 'session-expired' }, PROBLEM.SESSION_EXPIRED],
 		[{ code: 'passwork-401' }, PROBLEM.SESSION_EXPIRED],
+		[{ code: 'tokenExpired' }, PROBLEM.SESSION_EXPIRED],
 		[{ code: 'network' }, PROBLEM.OTHER],
 		[new Error('boom'), PROBLEM.OTHER],
 		[null, PROBLEM.OTHER],

@@ -59,7 +59,7 @@ export function syncProblem(error) {
 	if (/not-configured|unconfigured|no-source|disabled/.test(code)) {
 		return PROBLEM.NOT_LINKED
 	}
-	if (/expired|session|unauthori[sz]ed|passwork-401/.test(code)) {
+	if (/expired|session|unauthori[sz]ed|passwork-401/i.test(code)) {
 		return PROBLEM.SESSION_EXPIRED
 	}
 	return PROBLEM.OTHER
