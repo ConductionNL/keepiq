@@ -60,6 +60,7 @@ service worker MUST NOT cache any decrypted secret material.
 - WHEN the user opens Keepiq
 - THEN the shell MUST load from the service worker cache and no decrypted secret
   material MUST be present in that cache
+- @e2e exclude covered by tests/vitest/offline-service-worker.spec.js::serves the shell document for any in-app navigation (vitest), with ::leaves an API call alone (no secret material is ever cached by the worker) (vitest)
 
 ### Requirement: A stale-data banner shows the last sync time
 The system MUST show a stale-data banner with the last successful sync time
@@ -80,6 +81,7 @@ MUST be purged on next load.
 - GIVEN an admin sets `offline_cache_enabled` to false
 - WHEN a user next loads Keepiq
 - THEN no snapshot MUST be written and any existing snapshot MUST be purged
+- @e2e exclude covered by tests/store/offline-store-steps.spec.js::on a refusal purges the snapshot, and the queue only when nothing is pending (vitest); the server answers the refusal with 403 (OfflineController)
 
 ### Requirement: The cache is evicted on lock, logout, and suite rotation
 The system MUST clear the local snapshot on vault lock, logout, and suite

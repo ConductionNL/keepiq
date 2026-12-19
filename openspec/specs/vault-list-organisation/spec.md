@@ -21,6 +21,7 @@ The system MUST let the holder of a secret, owner or recipient, mark it as a fav
 - **GIVEN** a colleague who starred their copy of a shared secret
 - **WHEN** the owner changes the secret's password
 - **THEN** the colleague's copy is still starred
+- @e2e exclude covered by tests/Unit/Service/ShareSyncServiceTest.php::testARecipientsStarSurvivesTheOwnersPasswordChange (phpunit)
 
 ### Requirement: Tags per holder
 
@@ -48,9 +49,11 @@ The system MUST record `last_used_at` on the holder's row when the holder opens 
 - **WHEN** the user picks Last used in the sort menu of the secret list
 - **THEN** B is first and A is second
 - **AND** secrets never opened or filled come after all used ones
+- @e2e exclude covered by tests/Unit/Db/SecretListOrganisationTest.php::testLastUsedSortsNeverUsedLast and ::testOrderAppliesTheTermsToTheQuery (never-used rows sort after all used ones, most recent first) (phpunit)
 
 #### Scenario: The used-route cannot probe another user's secret
 
 - **GIVEN** a paired browser extension of one user
 - **WHEN** it calls `POST /api/v1/extension/used/{id}` with the id of another user's secret
 - **THEN** the response is 404 and nothing is recorded
+- @e2e exclude covered by tests/Unit/Controller/SecretOrganisationControllerTest.php::testUsedRouteCannotProbeAnotherUsersSecret (phpunit)
