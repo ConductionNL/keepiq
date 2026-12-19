@@ -18,6 +18,7 @@ The popup MUST offer a Send tab to create a send from text, or from a username a
 - **GIVEN** the user picks Custom and enters 721 hours
 - **WHEN** they create the link
 - **THEN** the send is refused with "At most 720 hours (30 days)"
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/send/NewSend.test.tsx::checks max views and custom hours (721 hours shows "At most 720 hours (30 days)" and disables Create) and browser-extension/src/send/expiry.test.ts::refuses custom without a valid hour count (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: List and end my sends
 The Send tab MUST list the account's sends as "Text send" or "Credential send" with their creation date and time and how often they were opened, and MUST let the user end a send.
