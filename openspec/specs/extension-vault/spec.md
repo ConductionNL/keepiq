@@ -21,6 +21,7 @@ Opening an item MUST show its name, address and username, with the password hidd
 - **GIVEN** the Vault tab lists an item
 - **WHEN** the user opens it and chooses Show
 - **THEN** the username and then the password are shown
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemDetail.test.tsx::shows the username and a masked password that reveals in monospace (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Add, edit and delete items
 The user MUST be able to add an item and edit an item (name, address, username, password, folder) with a generated password on request, and to move an item to the trash after confirming. Values MUST be encrypted in the extension before they are sent; the org password policy MUST be applied before saving; a refused save MUST keep the user's input.
@@ -57,6 +58,7 @@ The add form MUST offer a type and the fields of that type: username and passwor
 - **GIVEN** an open login
 - **WHEN** the user changes only its password and saves
 - **THEN** the update carries only the encrypted key
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts::carries only the encrypted password when only the password changed (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Leave a changed form
 - **GIVEN** an edit form with a changed name
