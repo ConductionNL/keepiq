@@ -87,11 +87,13 @@ The Vault tab MUST offer a folder manager that shows the folders as a tree, sort
 - **GIVEN** the folder manager
 - **WHEN** the user adds "Invoices" inside Work
 - **THEN** the folder is created with Work as parent and shows in the tree
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts::creates a trimmed folder under its parent (the request names the parent; the tree is rebuilt from the synced snapshot) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Delete a folder with subfolders
 - **GIVEN** Work holds items and the subfolder Clients
 - **WHEN** the user chooses to move Clients' items and confirms
 - **THEN** the delete request carries a plan for Work's items and for Clients
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts::deletes in each of the three modes (the resolution mode sends a plan for the folder's items and one per subfolder) (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: A passkey's private key stays in the worker
 The worker MUST NOT send a passkey's private key to the popup. The popup receives the site and account of a passkey only, and its edit form MUST NOT offer the key. The extension MUST NOT create a passkey item, change a passkey's key, clone a passkey or offer it for Send: a passkey is made and updated by the website that uses it. Name, address, folder and notes stay editable.
