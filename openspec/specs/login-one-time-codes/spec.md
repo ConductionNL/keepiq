@@ -276,6 +276,7 @@ The create dialog and the default item type setting MUST NOT offer the Authentic
 - **GIVEN** a user whose saved default item type is Authenticator
 - **WHEN** the user opens the create dialog
 - **THEN** Login is preselected and Authenticator is not in the type list
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::opens on Login when the saved default is Authenticator (vitest)
 
 #### Scenario: An existing Authenticator item
 
@@ -309,6 +310,7 @@ The password health analysis MUST NOT decrypt, score, reuse-match or breach-chec
 - **GIVEN** a login with a password and a seed
 - **WHEN** password health runs
 - **THEN** only the password is analysed
+- @e2e exclude covered by tests/store/health.spec.js::never decrypts a login's totp seed or passkeys, only its key (keepiq#1326) (vitest)
 
 ### Requirement: The login fields wait for a server that stores them
 
@@ -319,6 +321,7 @@ The web app MUST offer the Authenticator key field and the passkey Delete action
 - **GIVEN** a web app served by a server that does not declare `loginValueFields`
 - **WHEN** the user opens the create dialog for a login
 - **THEN** no Authenticator key field is shown
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::shows on a login only, and only when the server stores it (vitest)
 
 ### Requirement: The partner release comes from the server
 
