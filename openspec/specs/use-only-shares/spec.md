@@ -66,6 +66,7 @@ For a use-only copy, the web app MUST NOT show or copy the value or additional f
 - **THEN** the extension MUST NOT offer or fill the copy
 
 #### Scenario: The CLI refuses to print it
+@e2e exclude CLI-side, no browser; covered by cli TestUseOnlyCopyRefusesShowGetAndCopyOfTheValue (go test).
 
 - **GIVEN** Bob with a use-only copy
 - **WHEN** he runs `keepiq show <id>`

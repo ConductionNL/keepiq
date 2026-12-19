@@ -46,6 +46,7 @@ An unlocked user MUST be able to approve a pending request of their own from the
 - **AND** the approve request MUST NOT contain the master password or the raw unlock key
 
 #### Scenario: An unlocked tab cannot approve by itself
+@e2e exclude Server-side guard; covered by VaultKeyProofAttributesTest::testDestructiveMethodCarriesTheGuard with data set 'approve a new device', VaultKeyProofMiddlewareTest::testAFailedProofPropagatesAsTheGuardException and VaultKeyProofMiddlewareTest::testAfterExceptionMapsTheGuardExceptionTo428 (the approve action never runs, so the request stays pending) (phpunit).
 
 - **GIVEN** an unlocked web app session and a pending request
 - **WHEN** a script calls the approve route with a sealed key but without a vault-key proof

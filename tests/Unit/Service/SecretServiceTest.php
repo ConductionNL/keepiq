@@ -361,11 +361,13 @@ class SecretServiceTest extends TestCase {
 		$versionService->expects($this->once())->method('snapshot');
 		$service = $this->serviceWithVersions($versionService);
 
-		$service->update(
+		$updated = $service->update(
 			id: 'sec-filled',
 			data: ['key' => 'NEW-CIPHERTEXT'],
 			userId: 'alice',
 		);
+
+		$this->assertSame('NEW-CIPHERTEXT', $updated->getKey());
 	}//end testUpdatingAFilledSecretStillSnapshots()
 
 	/**

@@ -39,6 +39,7 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **THEN** the application MUST be approved with that member recorded as approver
 
 #### Scenario: Instance administrator keeps every action
+@e2e exclude Server-side guard; covered by AdminAreaAuthorizerTest::testAnInstanceAdminHoldsEveryArea and AdminAreaGuardTest::testTheMiddlewareAdmitsOnlyTheArea (phpunit).
 
 - **GIVEN** an instance administrator with no Keepiq delegation
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` after password confirmation

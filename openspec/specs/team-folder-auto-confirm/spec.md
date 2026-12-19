@@ -27,6 +27,7 @@ The system MUST offer an admin policy switch `team_folder_auto_confirm`, off by 
 - **THEN** the response MUST list `Ops` with the missing pairs for `kim` and `kim`'s certificate
 
 #### Scenario: Read member sees nothing
+@e2e exclude Server-side listing; covered by TeamFolderConfirmationServiceTest::testReadMemberNonMemberAndSwitchOffSeeNothing (phpunit).
 
 - **GIVEN** the switch is on and `jack` has a `read` grade on team folder `Ops` with a waiting member
 - **WHEN** `jack`'s browser calls `GET /api/v1/team-folders/pending-confirmations`
@@ -49,6 +50,7 @@ When the switch is on, the browser of an authorised confirmer MUST, after the va
 `POST /api/v1/team-folders/{id}/shares` MUST accept a row from a non-owner only when the caller's effective grade on the folder is `write`, the target user is covered by a membership row and still misses that copy, the source secret is inside the folder subtree, and the caller's own copy of that source, reached through a share row its target holds and the pending share quarantine scan does not hold back (user-sharing), is not older than the source's last key change; a source with no key change time, as a restore of a flagged secret leaves it, counts as changed by its last write. Otherwise the row MUST be skipped and nothing MUST be stored for it. The server MUST NOT decrypt any submitted blob.
 
 #### Scenario: Stale copy is refused
+@e2e exclude Server-side check; covered by TeamFolderConfirmationServiceTest::testUnsafeRowsAreSkipped (scenario named in the test: nothing stored for kim, so the pair stays pending) and TeamFolderConfirmationServiceTest::testStaleCopyIsNotOffered (phpunit).
 
 - **GIVEN** `hank`'s copy of secret `db-root` in `Ops` is older than the last key change of the source
 - **WHEN** `hank`'s browser posts a row for `db-root` to new member `kim`
@@ -56,6 +58,7 @@ When the switch is on, the browser of an authorised confirmer MUST, after the va
 - **AND** the pair MUST stay pending for the next confirmer
 
 #### Scenario: Uncovered user is refused
+@e2e exclude Server-side check; covered by TeamFolderConfirmationServiceTest::testUnsafeRowsAreSkipped (scenario named in the test: lee skipped as not_eligible, nothing stored) (phpunit).
 
 - **GIVEN** user `lee` is not covered by any membership row of `Ops`
 - **WHEN** a `write` member of `Ops` posts a row targeting `lee`

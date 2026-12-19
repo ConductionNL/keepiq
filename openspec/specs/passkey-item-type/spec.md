@@ -17,6 +17,7 @@ This feature lets Keepiq store, organise, present, share, and export WebAuthn cr
 The system MUST seed a `passkey` system secret type ("Passkey") as an eighth built-in system type with a stable deterministic UUID, without adding any database column, table, or migration — the credential lives in the existing encrypted `key` field.
 
 #### Scenario: Passkey is a seeded system type
+@e2e exclude Server-side seeding; covered by SeedSecretTypesTest::testPasskeyTypeSeededDeterministically, SeedSecretTypesTest::testEverySeededTypeIsAnOwnerlessSystemType, SecretTypeServiceTest::testSystemTypeImmutable and SecretTypeServiceTest::testSystemTypeCannotBeDeleted (phpunit).
 - GIVEN the app's secret-type seeding has run
 - WHEN the system secret types are listed
 - THEN `passkey` ("Passkey") MUST be present as a system type alongside the other seven and MUST NOT be modifiable or deletable
