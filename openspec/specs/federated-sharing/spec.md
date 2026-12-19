@@ -320,6 +320,7 @@ A partner share's ciphertext MUST change in the same transaction as the owner's 
 - **THEN** Bob's share MUST keep its old ciphertext and Bob's server MUST NOT be notified
 
 #### Scenario: A delivery that fails is retried
+@e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testAFailedNotificationLeavesTheShareQueued (the save commits, the share stays queued) and tests/Unit/Service/FederatedNotificationDeliveryGapsTest.php::testTheRetrySweepSendsAPendingUpdate (the retry job sends SHARE_UPDATED) (phpunit).
 
 - **GIVEN** Alice's share-save committed a new value for Bob's partner share
 - **WHEN** the notification to Bob's server fails
