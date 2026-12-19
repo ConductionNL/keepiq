@@ -35,6 +35,7 @@
 
 ## 5. Close out
 
-- [ ] 5.1 Admin guide in `docs/`: link the source in integriq, pick a sync account that sees every vault, store the master password as a Keepiq secret, map vaults, run, stop at cutover, and rotate critical secrets afterwards. Verify: the docs build.
+- [x] 5.1 Admin guide in `docs/`: link the source in integriq, pick a sync account that sees every vault, store the master password as a Keepiq secret, map vaults, run, stop at cutover, and rotate critical secrets afterwards. Verify: the docs build.
+  - `docs/passwork-sync.md` (19 Dec 2026): link in Integriq, sync owners, the master password as a Keepiq secret, map and run, the failure messages and the JSON export fallback, stop at cutover, rotate afterwards. `cd docs && npm run build` succeeds.
 - [ ] 5.2 Pilot on cloud.conduction.nl with one Conduction vault. Compare item and attachment counts with Passwork. Verify: the counts match, and spot-check five items with attachments.
 - [ ] 5.3 Archive the change. Verify: `openspec validate passwork-sync --strict`.
