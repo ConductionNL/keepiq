@@ -44,6 +44,9 @@ const PROXY = '**/apps/keepiq/api/v1/passwork-sync/call'
 /** The synthetic vault's master password (tests/fixtures/passwork/README.md). */
 const SYNTHETIC_MASTER = 'pw-synthetic-master-2026'
 
+/** The name of the synthetic item no log or audit entry may hold (REQ-PWS-003). */
+const CANARY = 'pw-canary-7f3a'
+
 /** The synthetic item whose attachment hash does not match. */
 const BROKEN_ITEM = '6c0000000000000000000003'
 
@@ -344,5 +347,62 @@ test.describe('Sync Passwork dialog', () => {
 			BROKEN_ITEM,
 		)
 		await expect(page.getByTestId('passwork-sync-problem')).toHaveCount(0)
+
+		// @e2e passwork-sync::a-run-leaves-no-item-names-in-the-logs
+		// The synthetic vault holds an item named CANARY. After the run neither
+		// Keepiq's audit trail nor the Nextcloud log may contain it. integriq's
+		// call log is not in this run (the proxy is answered by page.route);
+		// integriq's own passwork-source spec covers its withheld bodies.
+		const admin = await adminApi(BASE_URL)
+		try {
+			for (const route of [
+				'/index.php/apps/keepiq/api/v1/audit/me',
+				'/index.php/apps/keepiq/api/v1/audit',
+				'/index.php/apps/keepiq/api/v1/admin/audit',
+			]) {
+				const res = await admin.get(route)
+				expect(
+					await res.text(),
+					`${route} holds no Passwork item name`,
+				).not.toContain(CANARY)
+			}
+		} finally {
+			await admin.dispose()
+		}
+		const log = nextcloudLog()
+		if (log !== null) {
+			expect(
+				log,
+				'the Nextcloud log holds no Passwork item name',
+			).not.toContain(CANARY)
+		}
 	})
 })
+
+/**
+ * The Nextcloud log as text: NC_LOG_FILE, or data/nextcloud.log of the server
+ * this checkout is an app of. Null when neither can be read (a remote stack).
+ *
+ * @return The log text, or null.
+ */
+function nextcloudLog(): string | null {
+	const candidates = [
+		process.env.NC_LOG_FILE,
+		path.resolve(
+			__dirname,
+			'..',
+			'..',
+			'..',
+			'..',
+			'..',
+			'data',
+			'nextcloud.log',
+		),
+	].filter((file): file is string => typeof file === 'string' && file !== '')
+	for (const file of candidates) {
+		if (fs.existsSync(file)) {
+			return fs.readFileSync(file, 'utf8')
+		}
+	}
+	return null
+}

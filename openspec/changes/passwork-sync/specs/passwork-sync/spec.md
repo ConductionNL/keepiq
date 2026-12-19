@@ -44,7 +44,6 @@ The system MUST offer `POST /api/v1/passwork-sync/call` with a method, a path, a
 The system MUST NOT write a Passwork request or response body, a header, an item name, a login, a URL or a folder name to a log, an audit entry, a cache or any table. The call proxy MUST log only the path template and the status. Audit entries for a sync run MUST hold only counts.
 
 #### Scenario: A run leaves no item names in the logs
-@e2e exclude spec first: no build yet, the build change adds the test and drops this line
 - **GIVEN** a test vault holding an item named `pw-canary-7f3a`
 - **WHEN** a full sync run completes
 - **THEN** the Nextcloud log, Keepiq's audit trail and integriq's call log, read as text, do not contain `pw-canary-7f3a`
