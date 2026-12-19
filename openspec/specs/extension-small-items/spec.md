@@ -35,6 +35,7 @@ Going back from an item MUST return to the same place in the list. The popup MUS
 - **GIVEN** the list scrolled down
 - **WHEN** the user opens an item and goes back
 - **THEN** the list is where it was
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/shellHooks.test.tsx 'opens a page at the top and brings the list back to where it was left' (the list's scroll position is saved on leaving and restored on return) (vitest, run green locally)
 
 #### Scenario: No session storage
 - **GIVEN** a browser without session storage

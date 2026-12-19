@@ -87,6 +87,7 @@ From the item form the user MUST be able to open the Generator to pick a passwor
 - **GIVEN** a new item with a name and username typed
 - **WHEN** the user generates a password and chooses Use this value
 - **THEN** the password field holds it and the name and username are unchanged
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemForm.test.tsx 'puts a picked password in its field and leaves the typed name and username as they were' (vitest, run green locally, mutation caught)
 
 ### Requirement: Works while locked and offline
 The Generator MUST be reachable from the lock screen and MUST generate, copy and keep history while locked and while the server is unreachable, using the last policy it saw. No generation path may need the vault key or the network.
