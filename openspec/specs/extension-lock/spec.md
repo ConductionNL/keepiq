@@ -12,6 +12,7 @@ When the worker locks the account on screen, for any reason (idle, system lock, 
 - **GIVEN** the popup with an item open in the Vault tab
 - **WHEN** the worker locks that account
 - **THEN** the item's values and the list are gone from the popup and the lock screen shows
+- @e2e exclude covered by browser-extension/entrypoints/popup/App.test.tsx::leaves no value of an open item on screen when the vault locks (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: A changed master password locks the extension
 The extension MUST remember the unlock-key epoch of the suite it was unlocked with. When a sync finds the same suite with another epoch, the master password changed: the extension MUST drop the snapshot, lock the account and ask for the new master password.
@@ -33,3 +34,4 @@ The popup's Lock button MUST lock the account on screen and leave the other acco
 - **GIVEN** a paired account
 - **WHEN** the user presses Disconnect and declines
 - **THEN** the account stays paired; when they confirm, it is disconnected
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Unlock.test.tsx::Log out asks first, then removes the account and ::Cancel keeps the account and returns focus to Log out (the button reads Log out, the spec still says Disconnect) (extension vitest, run with npm test in browser-extension)
