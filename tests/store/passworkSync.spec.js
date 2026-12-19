@@ -13,7 +13,10 @@ import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+	listRows,
+	markSyncWrites,
 	resolveFolderPath,
+	teamFolderRoot,
 	uploadAndIdentify,
 	usePassworkSyncStore,
 } from '../../src/store/modules/passworkSync.js'
@@ -52,6 +55,32 @@ describe('passworkSync store', () => {
 		expect(put.mock.calls[0][1]).toEqual(row)
 	})
 
+	it('puts the secrets of a vault map in the folder of its team folder', () => {
+		const store = {
+			owned: [{ id: 't1', folderId: 'f1' }],
+			memberOf: [{ id: 't2', folderId: 'f2' }],
+		}
+		expect(teamFolderRoot(store, 't1')).toBe('f1')
+		expect(teamFolderRoot(store, 't2')).toBe('f2')
+		expect(teamFolderRoot(store, 'unknown')).toBe('unknown')
+	})
+
+	it('reads the {results} answer the passwork-sync routes give', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { results: [{ passworkItemId: 'p1' }] },
+		})
+		const store = usePassworkSyncStore()
+
+		expect(await store.fetchItemMaps('vm1')).toEqual([{ passworkItemId: 'p1' }])
+		expect(await store.fetchVaultMaps()).toEqual([{ passworkItemId: 'p1' }])
+		expect(store.vaultMaps).toEqual([{ passworkItemId: 'p1' }])
+	})
+
+	it('reads no rows from an answer of another shape', () => {
+		expect(listRows(null)).toEqual([])
+		expect(listRows({ results: 'x' })).toEqual([])
+	})
+
 	it('refuses a second run while one is going and clears running afterwards', async () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({ data: [] })
 		const store = usePassworkSyncStore()
@@ -81,6 +110,63 @@ describe('passworkSync store', () => {
 		})
 		expect(store.running).toBe(false)
 		expect(store.report).toMatchObject({ created: 0 })
+	})
+
+	it('marks writes to Keepiq with the sync header and leaves reads and other hosts alone', () => {
+		let handler
+		const client = {
+			interceptors: {
+				request: {
+					use: (fn) => {
+						handler = fn
+						return 7
+					},
+					eject: vi.fn(),
+				},
+			},
+		}
+		const unmark = markSyncWrites(client)
+		const write = handler({
+			method: 'post',
+			url: '/index.php/apps/keepiq/api/v1/secrets',
+			headers: {},
+		})
+		expect(write.headers['X-Keepiq-Sync']).toBe('passwork')
+		const read = handler({
+			method: 'get',
+			url: '/index.php/apps/keepiq/api/v1/secrets',
+			headers: {},
+		})
+		expect(read.headers['X-Keepiq-Sync']).toBeUndefined()
+		const other = handler({
+			method: 'post',
+			url: '/index.php/apps/files/api/v1/x',
+			headers: {},
+		})
+		expect(other.headers['X-Keepiq-Sync']).toBeUndefined()
+		unmark()
+		expect(client.interceptors.request.eject).toHaveBeenCalledWith(7)
+	})
+
+	it('removes the sync mark once the run ends', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({ data: [] })
+		const use = vi.fn(() => 3)
+		const eject = vi.fn()
+		const original = axios.interceptors
+		axios.interceptors = { request: { use, eject } }
+		const store = usePassworkSyncStore()
+		const client = {
+			listFolders: async () => [],
+			searchItems: async () => [],
+			getItems: async () => [],
+		}
+		await store.run(
+			{ id: 'vm1', passworkVaultId: 'v1', teamFolderId: 't1' },
+			{ client, privateKey: null, writer: {} },
+		)
+		axios.interceptors = original
+		expect(use).toHaveBeenCalledTimes(1)
+		expect(eject).toHaveBeenCalledWith(3)
 	})
 
 	it('finds or creates each folder of the path below the team folder', async () => {

@@ -117,6 +117,29 @@ class PassworkItemMapMapperQueriesTest extends TestCase {
 	}//end testDeletesAreScoped()
 
 	/**
+	 * The origin lookup asks once per chunk for the live rows of the given
+	 * secrets and answers each one's last run in ISO 8601.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	public function testSyncedAtBySecret(): void {
+		$this->queueRows(rows: [['secret_id' => 's1', 'last_run_at' => '2026-12-19 14:02:00']]);
+
+		$synced = $this->mapper()->syncedAtBySecret(secretIds: ['s1', 's2', 's1']);
+
+		$this->assertSame(expected: ['s1'], actual: array_keys($synced));
+		$this->assertStringStartsWith(prefix: '2026-12-19T14:02:00', string: $synced['s1']);
+		$this->assertSame(
+			expected: ['select(secret_id, last_run_at)', 'from(keepiq_passwork_item_map)', 'where(in(secret_id, :p0))', 'andWhere(neq(fingerprint, :p1))'],
+			actual: $this->opsOf(index: 0)
+		);
+		$this->assertSame(expected: [':p0' => ['s1', 's2'], ':p1' => 'trashed'], actual: $this->paramsOf(index: 0));
+		$this->assertSame(expected: [], actual: $this->mapper()->syncedAtBySecret(secretIds: []));
+	}//end testSyncedAtBySecret()
+
+	/**
 	 * Attachment pairs decode; absent, broken or malformed pairs are dropped.
 	 *
 	 * @return void
