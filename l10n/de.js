@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Ein Umgebungs-Login braucht einen Benutzernamen außer admin und eine URL: {name}.",
         "Deposit folders": "Ablageordner",
         "The deposit folders could not be saved.": "Die Ablageordner konnten nicht gespeichert werden.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Der Teamordner, in dem die Login-Anfragen eines Kunden abgelegt werden. Ein Kunde ohne Ordner kann nicht nach einem Login gefragt werden."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Der Teamordner, in dem die Login-Anfragen eines Kunden abgelegt werden. Ein Kunde ohne Ordner kann nicht nach einem Login gefragt werden.",
+        "Add owner": "Eigentümer hinzufügen",
+        "Connection with Passwork": "Verbindung mit Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Kopiert Passwork-Tresore bis zur Umstellung in Keepiq-Teamordner. Die Verknüpfung selbst liegt in Integriq; Keepiq legt fest, wer die Synchronisierung ausführen darf und wann sie endet.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Für die Zeit nach der Umstellung. Die Geheimnisse bleiben in Keepiq, aber niemand kann Passwork mehr über Keepiq aufrufen.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq speichert von jedem Aufruf an Passwork nur den Pfad und den Status, nie den Inhalt und nie die Header.",
+        "Manage connection in Integriq": "Verbindung in Integriq verwalten",
+        "No sync owners yet.": "Noch keine Synchronisierungs-Eigentümer.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Nur diese Benutzer sehen „Passwork synchronisieren“ und dürfen Passwork über Keepiq aufrufen.",
+        "Passwork sync": "Passwork-Synchronisierung",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Wählen Sie jemanden mit einem Passwork-Konto, das jeden Tresor öffnen kann. Die Synchronisierung sieht nur, was dieses Konto sieht.",
+        "Remove {user} as owner": "{user} als Eigentümer entfernen",
+        "Stop sync": "Synchronisierung beenden",
+        "Stop sync?": "Synchronisierung beenden?",
+        "Stopping cannot be undone.": "Das Beenden kann nicht rückgängig gemacht werden.",
+        "Sync owners": "Synchronisierungs-Eigentümer",
+        "The Passwork sync settings could not be saved.": "Die Einstellungen der Passwork-Synchronisierung konnten nicht gespeichert werden.",
+        "The sync was stopped on {date} by {user}.": "Die Synchronisierung wurde am {date} von {user} beendet.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Die synchronisierten Geheimnisse bleiben in ihrem Teamordner. Rotieren Sie die kritischen Geheimnisse, da sie jetzt nur noch in Keepiq liegen.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Dies beendet die Synchronisierung aus Passwork für die gesamte Instanz. Die synchronisierten Geheimnisse bleiben in ihrem Teamordner, und die Synchronisierungs-Eigentümer können die Synchronisierung nicht mehr ausführen."
     },
     "nplurals=2; plural=(n != 1);"
 )

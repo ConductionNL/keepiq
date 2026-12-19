@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "O autentificare în mediu necesită un nume de utilizator diferit de admin și un URL: {name}.",
         "Deposit folders": "Foldere de depunere",
         "The deposit folders could not be saved.": "Folderele de depunere nu au putut fi salvate.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Folderul de echipă în care sunt păstrate cererile de autentificare ale unui client. Unui client fără folder nu i se poate cere o autentificare."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Folderul de echipă în care sunt păstrate cererile de autentificare ale unui client. Unui client fără folder nu i se poate cere o autentificare.",
+        "Add owner": "Adăugați proprietar",
+        "Connection with Passwork": "Conexiune cu Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Copiază seifurile Passwork în dosare de echipă Keepiq până la migrare. Legătura se află în Integriq; Keepiq decide cine poate rula sincronizarea și când se oprește.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Pentru după migrare. Secretele rămân în Keepiq, dar nimeni nu mai poate apela Passwork prin Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq păstrează doar calea și starea fiecărui apel către Passwork, niciodată conținutul și niciodată antetele.",
+        "Manage connection in Integriq": "Gestionați conexiunea în Integriq",
+        "No sync owners yet.": "Încă nu există proprietari ai sincronizării.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Doar acești utilizatori văd „Sincronizare Passwork” și pot apela Passwork prin Keepiq.",
+        "Passwork sync": "Sincronizare Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Alegeți pe cineva cu un cont Passwork care poate deschide fiecare seif. Sincronizarea vede doar ce vede acel cont.",
+        "Remove {user} as owner": "Eliminați-l pe {user} ca proprietar",
+        "Stop sync": "Opriți sincronizarea",
+        "Stop sync?": "Opriți sincronizarea?",
+        "Stopping cannot be undone.": "Oprirea nu poate fi anulată.",
+        "Sync owners": "Proprietarii sincronizării",
+        "The Passwork sync settings could not be saved.": "Setările sincronizării Passwork nu au putut fi salvate.",
+        "The sync was stopped on {date} by {user}.": "Sincronizarea a fost oprită la {date} de {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Secretele sincronizate rămân în dosarul lor de echipă. Rotiți secretele critice acum că se află doar în Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Aceasta oprește sincronizarea din Passwork pentru întreaga instanță. Secretele sincronizate rămân în dosarul lor de echipă, iar proprietarii nu mai pot rula sincronizarea."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

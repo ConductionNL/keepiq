@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Входът в средата изисква потребителско име, различно от admin, и URL адрес: {name}.",
         "Deposit folders": "Папки за депозити",
         "The deposit folders could not be saved.": "Папките за депозити не можаха да бъдат запазени.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Екипната папка, в която се съхраняват заявките за вход на клиент. Клиент без папка не може да бъде попитан за вход."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Екипната папка, в която се съхраняват заявките за вход на клиент. Клиент без папка не може да бъде попитан за вход.",
+        "Add owner": "Добавяне на собственик",
+        "Connection with Passwork": "Връзка с Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Копира хранилищата от Passwork в екипни папки в Keepiq до прехода. Самата връзка е в Integriq; Keepiq решава кой може да изпълнява синхронизацията и кога тя спира.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "За след прехода. Тайните остават в Keepiq, но никой вече не може да извиква Passwork през Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq пази само пътя и състоянието на всяко извикване към Passwork, никога съдържанието и никога заглавките.",
+        "Manage connection in Integriq": "Управление на връзката в Integriq",
+        "No sync owners yet.": "Все още няма собственици на синхронизацията.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Само тези потребители виждат „Синхронизиране на Passwork“ и могат да извикват Passwork през Keepiq.",
+        "Passwork sync": "Синхронизация с Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Изберете човек с акаунт в Passwork, който може да отвори всяко хранилище. Синхронизацията вижда само това, което вижда този акаунт.",
+        "Remove {user} as owner": "Премахване на {user} като собственик",
+        "Stop sync": "Спиране на синхронизацията",
+        "Stop sync?": "Да се спре ли синхронизацията?",
+        "Stopping cannot be undone.": "Спирането не може да бъде отменено.",
+        "Sync owners": "Собственици на синхронизацията",
+        "The Passwork sync settings could not be saved.": "Настройките на синхронизацията с Passwork не можаха да бъдат запазени.",
+        "The sync was stopped on {date} by {user}.": "Синхронизацията е спряна на {date} от {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Синхронизираните тайни остават в своята екипна папка. Сменете критичните тайни сега, когато са само в Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Това спира синхронизацията от Passwork за цялата инстанция. Синхронизираните тайни остават в своята екипна папка, а собствениците вече не могат да изпълняват синхронизацията."
     },
     "nplurals=2; plural=(n != 1);"
 )

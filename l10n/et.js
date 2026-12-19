@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Keskkonna sisselogimine vajab kasutajanime, mis ei ole admin, ja URL-i: {name}.",
         "Deposit folders": "Hoiustamiskaustad",
         "The deposit folders could not be saved.": "Hoiustamiskaustade salvestamine ebaõnnestus.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Meeskonnakaust, kuhu kliendi sisselogimistaotlused paigutatakse. Kaustata kliendilt ei saa sisselogimist küsida."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Meeskonnakaust, kuhu kliendi sisselogimistaotlused paigutatakse. Kaustata kliendilt ei saa sisselogimist küsida.",
+        "Add owner": "Lisa omanik",
+        "Connection with Passwork": "Ühendus Passworkiga",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Kopeerib Passworki seifid kuni üleminekuni Keepiqi meeskonnakaustadesse. Ühendus ise asub Integriqis; Keepiq otsustab, kes tohib sünkroonimist käivitada ja millal see lõpeb.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Üleminekujärgseks ajaks. Saladused jäävad Keepiqisse, kuid keegi ei saa enam Keepiqi kaudu Passworki poole pöörduda.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq salvestab igast Passworki päringust ainult tee ja oleku, mitte kunagi sisu ega päiseid.",
+        "Manage connection in Integriq": "Halda ühendust Integriqis",
+        "No sync owners yet.": "Sünkroonimise omanikke veel pole.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Ainult need kasutajad näevad valikut Sünkrooni Passwork ja tohivad Keepiqi kaudu Passworki poole pöörduda.",
+        "Passwork sync": "Passworki sünkroonimine",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Valige keegi, kelle Passworki konto saab avada iga seifi. Sünkroonimine näeb ainult seda, mida see konto näeb.",
+        "Remove {user} as owner": "Eemalda {user} omanike hulgast",
+        "Stop sync": "Peata sünkroonimine",
+        "Stop sync?": "Kas peatada sünkroonimine?",
+        "Stopping cannot be undone.": "Peatamist ei saa tagasi võtta.",
+        "Sync owners": "Sünkroonimise omanikud",
+        "The Passwork sync settings could not be saved.": "Passworki sünkroonimise seadeid ei õnnestunud salvestada.",
+        "The sync was stopped on {date} by {user}.": "Sünkroonimise peatas {user} {date}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Sünkroonitud saladused jäävad oma meeskonnakausta. Vahetage kriitilised saladused nüüd, kui need on ainult Keepiqis.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "See peatab Passworki sünkroonimise kogu eksemplaris. Sünkroonitud saladused jäävad oma meeskonnakausta ja omanikud ei saa enam sünkroonimist käivitada."
     },
     "nplurals=2; plural=(n != 1);"
 )

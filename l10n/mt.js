@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Login tal-ambjent jeħtieġ isem tal-utent differenti minn admin u URL: {name}.",
         "Deposit folders": "Folders tad-depożitu",
         "The deposit folders could not be saved.": "Ma stajtx jinħażnu l-folders tad-depożitu.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Il-folder tat-tim fejn jinżammu t-talbiet tal-login ta' klijent. Klijent mingħajr folder ma jistax jiġi mitlub login."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Il-folder tat-tim fejn jinżammu t-talbiet tal-login ta' klijent. Klijent mingħajr folder ma jistax jiġi mitlub login.",
+        "Add owner": "Żid sid",
+        "Connection with Passwork": "Konnessjoni ma' Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Jikkopja l-kaxxi-forti ta' Passwork f'folders tat-tim ta' Keepiq sal-bidla. Il-konnessjoni nnifisha tinsab f'Integriq; Keepiq jiddeċiedi min jista' jħaddem is-sinkronizzazzjoni u meta tieqaf.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Għal wara l-bidla. Is-sigrieti jibqgħu f'Keepiq, imma ħadd ma jista' jibqa' jsejjaħ lil Passwork permezz ta' Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq iżomm biss il-mogħdija u l-istatus ta' kull sejħa lil Passwork, qatt il-kontenut u qatt l-intestaturi.",
+        "Manage connection in Integriq": "Immaniġġja l-konnessjoni f'Integriq",
+        "No sync owners yet.": "Għad m'hemmx sidien tas-sinkronizzazzjoni.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Dawn l-utenti biss jaraw Issinkronizza Passwork u jistgħu jsejħu lil Passwork permezz ta' Keepiq.",
+        "Passwork sync": "Sinkronizzazzjoni ta' Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Agħżel lil xi ħadd b'kont ta' Passwork li jista' jiftaħ kull kaxxa-forti. Is-sinkronizzazzjoni tara biss dak li jara dak il-kont.",
+        "Remove {user} as owner": "Neħħi lil {user} bħala sid",
+        "Stop sync": "Waqqaf is-sinkronizzazzjoni",
+        "Stop sync?": "Twaqqaf is-sinkronizzazzjoni?",
+        "Stopping cannot be undone.": "It-twaqqif ma jistax jitreġġa' lura.",
+        "Sync owners": "Sidien tas-sinkronizzazzjoni",
+        "The Passwork sync settings could not be saved.": "Is-settings tas-sinkronizzazzjoni ta' Passwork ma setgħux jiġu salvati.",
+        "The sync was stopped on {date} by {user}.": "Is-sinkronizzazzjoni twaqqfet fil-{date} minn {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Is-sigrieti sinkronizzati jibqgħu fil-folder tat-tim tagħhom. Ibdel is-sigrieti kritiċi issa li jinsabu biss f'Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Dan iwaqqaf is-sinkronizzazzjoni minn Passwork għall-istanza kollha. Is-sigrieti sinkronizzati jibqgħu fil-folder tat-tim tagħhom, u s-sidien ma jistgħux iħaddmu aktar is-sinkronizzazzjoni."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

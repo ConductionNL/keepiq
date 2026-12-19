@@ -2333,7 +2333,26 @@
         "An environment login needs a user name other than admin and a URL: {name}.": "In login da l'ambient dovra in num d'utilisader auter che admin ed ina URL: {name}.",
         "Deposit folders": "Cartellas da deposit",
         "The deposit folders could not be saved.": "Las cartellas da deposit n'han betg pudì vegnir memorisadas.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "La cartella da team nua che las dumondas d'annunzia d'in client vegnan deponidas. Ad in client senza cartella na po ins betg dumandar in'annunzia."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "La cartella da team nua che las dumondas d'annunzia d'in client vegnan deponidas. Ad in client senza cartella na po ins betg dumandar in'annunzia.",
+        "Add owner": "Agiuntar in possessur",
+        "Connection with Passwork": "Colliaziun cun Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Copiescha las cassafortas da Passwork en cartellas da team da Keepiq fin a la midada. La colliaziun sezza è en Integriq; Keepiq decida tgi che dastga exequir la sincronisaziun e cura ch'ella sa ferma.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Per suenter la midada. Ils secrets restan en Keepiq, ma nagin na po pli clamar Passwork via Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq memorisescha mo la via ed il status da mintga clom a Passwork, mai il cuntegn e mai ils chaus.",
+        "Manage connection in Integriq": "Administrar la colliaziun en Integriq",
+        "No sync owners yet.": "Anc nagins possessurs da la sincronisaziun.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Mo quests utilisaders vesan «Sincronisar Passwork» e dastgan clamar Passwork via Keepiq.",
+        "Passwork sync": "Sincronisaziun da Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Tscherna insatgi cun in conto da Passwork che po avrir mintga cassaforta. La sincronisaziun vesa mo quai che quest conto vesa.",
+        "Remove {user} as owner": "Allontanar {user} sco possessur",
+        "Stop sync": "Fermar la sincronisaziun",
+        "Stop sync?": "Fermar la sincronisaziun?",
+        "Stopping cannot be undone.": "Il fermar na po betg vegnir revocà.",
+        "Sync owners": "Possessurs da la sincronisaziun",
+        "The Passwork sync settings could not be saved.": "Ils parameters da la sincronisaziun da Passwork n'han betg pudì vegnir memorisads.",
+        "The sync was stopped on {date} by {user}.": "La sincronisaziun è vegnida fermada ils {date} da {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Ils secrets sincronisads restan en lur cartella da team. Mida ils secrets critics uss ch'els èn mo pli en Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Quai ferma la sincronisaziun da Passwork per l'entira instanza. Ils secrets sincronisads restan en lur cartella da team ed ils possessurs na pon betg pli exequir la sincronisaziun."
     },
     "plurals": {}
 }

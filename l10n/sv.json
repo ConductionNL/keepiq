@@ -2477,7 +2477,26 @@
         "An environment login needs a user name other than admin and a URL: {name}.": "En miljöinloggning behöver ett användarnamn som inte är admin och en URL: {name}.",
         "Deposit folders": "Inlämningsmappar",
         "The deposit folders could not be saved.": "Inlämningsmapparna kunde inte sparas.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Teammappen där en klients inloggningsförfrågningar läggs. En klient utan mapp kan inte tillfrågas om en inloggning."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Teammappen där en klients inloggningsförfrågningar läggs. En klient utan mapp kan inte tillfrågas om en inloggning.",
+        "Add owner": "Lägg till ägare",
+        "Connection with Passwork": "Anslutning till Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Kopierar Passwork-valv till Keepiq-teammappar fram till övergången. Själva kopplingen finns i Integriq; Keepiq bestämmer vem som får köra synkroniseringen och när den slutar.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "För efter övergången. Hemligheterna stannar i Keepiq, men ingen kan längre anropa Passwork via Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq sparar bara sökvägen och statusen för varje anrop till Passwork, aldrig innehållet och aldrig rubrikerna.",
+        "Manage connection in Integriq": "Hantera anslutningen i Integriq",
+        "No sync owners yet.": "Inga synkroniseringsägare ännu.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Bara dessa användare ser Synkronisera Passwork och får anropa Passwork via Keepiq.",
+        "Passwork sync": "Passwork-synkronisering",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Välj någon med ett Passwork-konto som kan öppna alla valv. Synkroniseringen ser bara det som kontot ser.",
+        "Remove {user} as owner": "Ta bort {user} som ägare",
+        "Stop sync": "Stoppa synkroniseringen",
+        "Stop sync?": "Stoppa synkroniseringen?",
+        "Stopping cannot be undone.": "Stoppet kan inte ångras.",
+        "Sync owners": "Synkroniseringsägare",
+        "The Passwork sync settings could not be saved.": "Inställningarna för Passwork-synkroniseringen kunde inte sparas.",
+        "The sync was stopped on {date} by {user}.": "Synkroniseringen stoppades {date} av {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "De synkroniserade hemligheterna stannar i sin teammapp. Byt ut de kritiska hemligheterna nu när de bara finns i Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Detta stoppar synkroniseringen från Passwork för hela instansen. De synkroniserade hemligheterna stannar i sin teammapp och synkroniseringsägarna kan inte längre köra synkroniseringen."
     },
     "plurals": {}
 }

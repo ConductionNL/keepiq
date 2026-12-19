@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Hyrja në mjedis kërkon një emër përdoruesi të ndryshëm nga admin dhe një URL: {name}.",
         "Deposit folders": "Dosjet e depozitimit",
         "The deposit folders could not be saved.": "Dosjet e depozitimit nuk mund të ruheshin.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Dosja e ekipit ku ruhen kërkesat për hyrje të një klienti. Një klienti pa dosje nuk mund t'i kërkohet hyrje."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Dosja e ekipit ku ruhen kërkesat për hyrje të një klienti. Një klienti pa dosje nuk mund t'i kërkohet hyrje.",
+        "Add owner": "Shto pronar",
+        "Connection with Passwork": "Lidhja me Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Kopjon kasafortat e Passwork në dosje ekipi të Keepiq deri në kalim. Vetë lidhja ndodhet në Integriq; Keepiq vendos se kush mund ta ekzekutojë sinkronizimin dhe kur ndalon ai.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Për pas kalimit. Sekretet mbeten në Keepiq, por askush nuk mund ta thërrasë më Passwork përmes Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq ruan vetëm shtegun dhe gjendjen e çdo thirrjeje drejt Passwork, kurrë përmbajtjen dhe kurrë kokat.",
+        "Manage connection in Integriq": "Menaxho lidhjen në Integriq",
+        "No sync owners yet.": "Ende nuk ka pronarë sinkronizimi.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Vetëm këta përdorues shohin Sinkronizo Passwork dhe mund ta thërrasin Passwork përmes Keepiq.",
+        "Passwork sync": "Sinkronizimi i Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Zgjidhni dikë me një llogari Passwork që mund të hapë çdo kasafortë. Sinkronizimi sheh vetëm atë që sheh ajo llogari.",
+        "Remove {user} as owner": "Hiqe {user} si pronar",
+        "Stop sync": "Ndalo sinkronizimin",
+        "Stop sync?": "Të ndalohet sinkronizimi?",
+        "Stopping cannot be undone.": "Ndalimi nuk mund të zhbëhet.",
+        "Sync owners": "Pronarët e sinkronizimit",
+        "The Passwork sync settings could not be saved.": "Cilësimet e sinkronizimit të Passwork nuk u ruajtën dot.",
+        "The sync was stopped on {date} by {user}.": "Sinkronizimi u ndal më {date} nga {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Sekretet e sinkronizuara mbeten në dosjen e tyre të ekipit. Ndryshoni sekretet kritike tani që ndodhen vetëm në Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Kjo ndalon sinkronizimin nga Passwork për të gjithë instancën. Sekretet e sinkronizuara mbeten në dosjen e tyre të ekipit dhe pronarët nuk mund ta ekzekutojnë më sinkronizimin."
     },
     "nplurals=2; plural=(n != 1);"
 )

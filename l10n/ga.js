@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Tá ainm úsáideora seachas admin agus URL de dhíth ar logáil isteach timpeallachta: {name}.",
         "Deposit folders": "Fillteáin taisceadta",
         "The deposit folders could not be saved.": "Níorbh fhéidir na fillteáin taisceadta a shábháil.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "An fillteán foirne ina gcuirtear iarratais logála isteach cliaint. Ní féidir logáil isteach a iarraidh ar chliant gan fillteán."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "An fillteán foirne ina gcuirtear iarratais logála isteach cliaint. Ní féidir logáil isteach a iarraidh ar chliant gan fillteán.",
+        "Add owner": "Cuir úinéir leis",
+        "Connection with Passwork": "Nasc le Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Cóipeálann sé vailteanna Passwork go fillteáin foirne Keepiq go dtí an t-aistriú. Tá an nasc féin in Integriq; socraíonn Keepiq cé a fhéadfaidh an sioncrónú a rith agus cathain a stopann sé.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Le haghaidh tar éis an aistrithe. Fanann na rúin in Keepiq, ach ní féidir le duine ar bith Passwork a ghlaoch trí Keepiq a thuilleadh.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Ní choinníonn Integriq ach an cosán agus stádas gach glao ar Passwork, riamh an t-ábhar agus riamh na ceanntásca.",
+        "Manage connection in Integriq": "Bainistigh an nasc in Integriq",
+        "No sync owners yet.": "Níl aon úinéirí sioncrónaithe fós.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Ní fheiceann ach na húsáideoirí seo Sioncrónaigh Passwork agus is féidir leo Passwork a ghlaoch trí Keepiq.",
+        "Passwork sync": "Sioncrónú Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Roghnaigh duine a bhfuil cuntas Passwork aige a fhéadann gach vailt a oscailt. Ní fheiceann an sioncrónú ach an rud a fheiceann an cuntas sin.",
+        "Remove {user} as owner": "Bain {user} mar úinéir",
+        "Stop sync": "Stop an sioncrónú",
+        "Stop sync?": "An bhfuil tú ag iarraidh an sioncrónú a stopadh?",
+        "Stopping cannot be undone.": "Ní féidir an stopadh a chealú.",
+        "Sync owners": "Úinéirí an tsioncrónaithe",
+        "The Passwork sync settings could not be saved.": "Níorbh fhéidir socruithe shioncrónú Passwork a shábháil.",
+        "The sync was stopped on {date} by {user}.": "Stop {user} an sioncrónú ar {date}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Fanann na rúin shioncrónaithe ina bhfillteán foirne. Athraigh na rúin chriticiúla anois nach bhfuil siad ach in Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Stopann sé seo an sioncrónú ó Passwork don chás iomlán. Fanann na rúin shioncrónaithe ina bhfillteán foirne agus ní féidir leis na húinéirí an sioncrónú a rith a thuilleadh."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "Vides pieteikšanās prasa lietotājvārdu, kas nav admin, un URL: {name}.",
         "Deposit folders": "Iemaksu mapes",
         "The deposit folders could not be saved.": "Neizdevās saglabāt iemaksu mapes.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Komandas mape, kurā tiek glabāti klienta pieteikšanās pieprasījumi. Klientam bez mapes nevar pieprasīt pieteikšanos."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Komandas mape, kurā tiek glabāti klienta pieteikšanās pieprasījumi. Klientam bez mapes nevar pieprasīt pieteikšanos.",
+        "Add owner": "Pievienot īpašnieku",
+        "Connection with Passwork": "Savienojums ar Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Kopē Passwork glabātuves Keepiq komandas mapēs līdz pārejai. Pats savienojums ir Integriq; Keepiq nosaka, kas drīkst palaist sinhronizāciju un kad tā beidzas.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Laikam pēc pārejas. Noslēpumi paliek Keepiq, bet neviens vairs nevar izsaukt Passwork caur Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq saglabā tikai katra Passwork izsaukuma ceļu un statusu, nekad saturu un nekad galvenes.",
+        "Manage connection in Integriq": "Pārvaldīt savienojumu Integriq",
+        "No sync owners yet.": "Vēl nav sinhronizācijas īpašnieku.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Tikai šie lietotāji redz “Sinhronizēt Passwork” un drīkst izsaukt Passwork caur Keepiq.",
+        "Passwork sync": "Passwork sinhronizācija",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Izvēlieties kādu ar Passwork kontu, kas var atvērt katru glabātuvi. Sinhronizācija redz tikai to, ko redz šis konts.",
+        "Remove {user} as owner": "Noņemt {user} no īpašniekiem",
+        "Stop sync": "Apturēt sinhronizāciju",
+        "Stop sync?": "Vai apturēt sinhronizāciju?",
+        "Stopping cannot be undone.": "Apturēšanu nevar atsaukt.",
+        "Sync owners": "Sinhronizācijas īpašnieki",
+        "The Passwork sync settings could not be saved.": "Passwork sinhronizācijas iestatījumus neizdevās saglabāt.",
+        "The sync was stopped on {date} by {user}.": "Sinhronizāciju {date} apturēja {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Sinhronizētie noslēpumi paliek savā komandas mapē. Nomainiet kritiskos noslēpumus tagad, kad tie ir tikai Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Tas aptur sinhronizāciju no Passwork visai instancei. Sinhronizētie noslēpumi paliek savā komandas mapē, un īpašnieki vairs nevar palaist sinhronizāciju."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

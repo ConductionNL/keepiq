@@ -2477,7 +2477,26 @@
         "An environment login needs a user name other than admin and a URL: {name}.": "Η σύνδεση περιβάλλοντος χρειάζεται όνομα χρήστη διαφορετικό από admin και μια διεύθυνση URL: {name}.",
         "Deposit folders": "Φάκελοι κατάθεσης",
         "The deposit folders could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των φακέλων κατάθεσης.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Ο φάκελος ομάδας όπου αρχειοθετούνται τα αιτήματα σύνδεσης ενός πελάτη. Ένας πελάτης χωρίς φάκελο δεν μπορεί να του ζητηθεί σύνδεση."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Ο φάκελος ομάδας όπου αρχειοθετούνται τα αιτήματα σύνδεσης ενός πελάτη. Ένας πελάτης χωρίς φάκελο δεν μπορεί να του ζητηθεί σύνδεση.",
+        "Add owner": "Προσθήκη κατόχου",
+        "Connection with Passwork": "Σύνδεση με το Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Αντιγράφει τα θησαυροφυλάκια του Passwork σε φακέλους ομάδας του Keepiq έως τη μετάβαση. Η ίδια η σύνδεση βρίσκεται στο Integriq· το Keepiq αποφασίζει ποιος μπορεί να εκτελεί τον συγχρονισμό και πότε σταματά.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Για μετά τη μετάβαση. Τα μυστικά παραμένουν στο Keepiq, αλλά κανείς δεν μπορεί πλέον να καλεί το Passwork μέσω του Keepiq.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Το Integriq κρατά μόνο τη διαδρομή και την κατάσταση κάθε κλήσης προς το Passwork, ποτέ το περιεχόμενο και ποτέ τις κεφαλίδες.",
+        "Manage connection in Integriq": "Διαχείριση σύνδεσης στο Integriq",
+        "No sync owners yet.": "Δεν υπάρχουν ακόμη κάτοχοι συγχρονισμού.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Μόνο αυτοί οι χρήστες βλέπουν το «Συγχρονισμός Passwork» και μπορούν να καλούν το Passwork μέσω του Keepiq.",
+        "Passwork sync": "Συγχρονισμός Passwork",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Επιλέξτε κάποιον με λογαριασμό Passwork που μπορεί να ανοίξει κάθε θησαυροφυλάκιο. Ο συγχρονισμός βλέπει μόνο ό,τι βλέπει αυτός ο λογαριασμός.",
+        "Remove {user} as owner": "Αφαίρεση του {user} από τους κατόχους",
+        "Stop sync": "Διακοπή συγχρονισμού",
+        "Stop sync?": "Διακοπή συγχρονισμού;",
+        "Stopping cannot be undone.": "Η διακοπή δεν μπορεί να αναιρεθεί.",
+        "Sync owners": "Κάτοχοι συγχρονισμού",
+        "The Passwork sync settings could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων συγχρονισμού του Passwork.",
+        "The sync was stopped on {date} by {user}.": "Ο συγχρονισμός διακόπηκε στις {date} από τον χρήστη {user}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Τα συγχρονισμένα μυστικά παραμένουν στον φάκελο ομάδας τους. Αλλάξτε τα κρίσιμα μυστικά τώρα που βρίσκονται μόνο στο Keepiq.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Αυτό διακόπτει τον συγχρονισμό από το Passwork για ολόκληρη την εγκατάσταση. Τα συγχρονισμένα μυστικά παραμένουν στον φάκελο ομάδας τους και οι κάτοχοι δεν μπορούν πλέον να εκτελούν τον συγχρονισμό."
     },
     "plurals": {}
 }

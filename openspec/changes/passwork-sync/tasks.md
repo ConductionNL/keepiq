@@ -4,7 +4,8 @@
 
 - [ ] 1.1 Record real Passwork 7 responses from a test vault: master key options, user keys, vaults, folders, item search, items, batch and one attachment. Use test data only: an item with a `totp` custom, a `password` custom, tags, a nested folder and one attachment. Store them under `tests/fixtures/passwork/` with the test master password in the fixture readme. Verify: a fixture file per endpoint, and a grep for the real company domain finds nothing.
   - Not done yet: no Passwork test vault. Until it exists, `tests/fixtures/passwork/synthetic/` holds a synthetic vault written and read back by passwork-python (see its README), and `tests/fixtures/passwork/upstream/` holds the responses passwork-python's own tests recorded.
-- [ ] 1.2 Draw boards `keepiq/KqPassworkSync` (sync dialog: link state, vault to team folder mapping, Sync now, run report) and `keepiq/KqAdminPasswork` (admin section: sync owners, stop sync) on identity.conduction.nl/screens. Verify: both boards render.
+- [x] 1.2 Draw boards `keepiq/KqPassworkSync` (sync dialog: link state, vault to team folder mapping, Sync now, run report) and `keepiq/KqAdminPasswork` (admin section: sync owners, stop sync) on identity.conduction.nl/screens. Verify: both boards render.
+  - Drawn in design-system (`screens-src/zuiddrecht/KqPassworkSync.dc.html`, `KqAdminPasswork.dc.html`) and published: identity.conduction.nl/screens/boards/KqPassworkSync and /KqAdminPasswork render (checked 19 Dec 2026).
 
 ## 2. Reader (browser)
 
@@ -25,7 +26,9 @@
 - [x] 4.1 `src/store/modules/passworkSync.js`: a run that creates, updates or trashes through `secret.createSecret`, `secret.updateSecret` and `attachment.upload`, writes the item map per item, resumes, and holds an item back when an attachment fails. Verify: vitest over the 1.1 fixtures: first run creates everything, second run changes nothing, an edited fixture updates, a removed fixture trashes.
   - Built over the synthetic vault of 1.1 (`tests/vitest/sync/passwork/runner.spec.js`, `tests/store/passworkSync.spec.js`); rerun on the real recordings when 1.1 lands. The run itself is `src/sync/passwork/runner.js`; a trashed item keeps its map row with fingerprint `trashed`, so it is trashed once. An item interrupted between its secret write and its map write is created again on resume (the map row is the only commit point).
 - [ ] 4.2 `src/dialogs/PassworkSyncDialog.vue` and the admin section, to the 1.2 boards; give the `passwork` connection its `settingsUrl` to that section (REQ-PWS-001). Mark synced secrets with "From Passwork" and the last sync time. Verify: Playwright on a test instance against a stubbed Passwork source in integriq mock mode. The test asserts the canary name from REQ-PWS-003 is absent from all three logs. Drop the `@e2e exclude` lines it covers.
+  - Admin half done (19 Dec 2026): `src/components/settings/PassworkSyncSection.vue` in the People area (sync owners, Integriq link, Stop sync behind `src/dialogs/PassworkStopConfirmDialog.vue`, the stopped state), anchor `#section-passwork-sync`, which `lib/Settings/connections.json` now links as the `passwork` connection's `settingsUrl` (`ConnectionsDeclarationTest` has no connection without a section any more). Vitest: `tests/components/PassworkSyncSection.spec.js`. Still open: `PassworkSyncDialog.vue`, the From Passwork marker, and the Playwright run.
 - [ ] 4.3 Strings in every shipped locale. Verify: `npm run test:l10n`.
+  - The admin section's 19 strings are in all 36 locales (19 Dec 2026, `test:l10n` parity OK). The dialog's strings come with it.
 
 ## 5. Close out
 

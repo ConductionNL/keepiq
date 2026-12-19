@@ -2477,7 +2477,26 @@
         "An environment login needs a user name other than admin and a URL: {name}.": "A környezeti bejelentkezéshez az admintól eltérő felhasználónév és egy URL szükséges: {name}.",
         "Deposit folders": "Letéti mappák",
         "The deposit folders could not be saved.": "A letéti mappákat nem sikerült menteni.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "A csapatmappa, ahová egy ügyfél bejelentkezési kérései kerülnek. Mappa nélküli ügyféltől nem kérhető bejelentkezés."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "A csapatmappa, ahová egy ügyfél bejelentkezési kérései kerülnek. Mappa nélküli ügyféltől nem kérhető bejelentkezés.",
+        "Add owner": "Tulajdonos hozzáadása",
+        "Connection with Passwork": "Kapcsolat a Passworkkel",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Az átállásig a Keepiq csoportmappáiba másolja a Passwork tárolóit. Maga a kapcsolat az Integriqben van; a Keepiq dönti el, ki futtathatja a szinkronizálást és mikor ér véget.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Az átállás utáni időre. A titkok a Keepiqben maradnak, de senki sem hívhatja többé a Passworköt a Keepiqen keresztül.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Az Integriq minden Passwork-hívásból csak az útvonalat és az állapotot őrzi meg, soha a tartalmat és soha a fejléceket.",
+        "Manage connection in Integriq": "Kapcsolat kezelése az Integriqben",
+        "No sync owners yet.": "Még nincsenek szinkronizálási tulajdonosok.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Csak ezek a felhasználók látják a Passwork szinkronizálása lehetőséget, és csak ők hívhatják a Passworköt a Keepiqen keresztül.",
+        "Passwork sync": "Passwork-szinkronizálás",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Válasszon valakit, akinek a Passwork-fiókja minden tárolót meg tud nyitni. A szinkronizálás csak azt látja, amit ez a fiók lát.",
+        "Remove {user} as owner": "{user} eltávolítása a tulajdonosok közül",
+        "Stop sync": "Szinkronizálás leállítása",
+        "Stop sync?": "Leállítja a szinkronizálást?",
+        "Stopping cannot be undone.": "A leállítás nem vonható vissza.",
+        "Sync owners": "Szinkronizálási tulajdonosok",
+        "The Passwork sync settings could not be saved.": "A Passwork-szinkronizálás beállításait nem sikerült menteni.",
+        "The sync was stopped on {date} by {user}.": "A szinkronizálást {user} állította le ekkor: {date}.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "A szinkronizált titkok a csoportmappájukban maradnak. Cserélje le a kritikus titkokat most, hogy már csak a Keepiqben vannak.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Ez a teljes példányra leállítja a Passwork felőli szinkronizálást. A szinkronizált titkok a csoportmappájukban maradnak, a tulajdonosok pedig többé nem futtathatják a szinkronizálást."
     },
     "plurals": {}
 }

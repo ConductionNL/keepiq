@@ -2343,7 +2343,26 @@ OC.L10N.register(
         "An environment login needs a user name other than admin and a URL: {name}.": "En Ëmfeld-Login brauch e Benotzernumm ausser admin an eng URL: {name}.",
         "Deposit folders": "Dépôtsdossieren",
         "The deposit folders could not be saved.": "D'Dépôtsdossieren konnten net gespäichert ginn.",
-        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "den Equipendossier, an deem d'Umeldungsufroe vun engem Client oflagert ginn. E Client ouni Dossier kann net no enger Umeldung gefrot ginn."
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "den Equipendossier, an deem d'Umeldungsufroe vun engem Client oflagert ginn. E Client ouni Dossier kann net no enger Umeldung gefrot ginn.",
+        "Add owner": "Besëtzer dobäisetzen",
+        "Connection with Passwork": "Verbindung mat Passwork",
+        "Copies Passwork vaults into Keepiq team folders until cutover. The link itself lives in Integriq; Keepiq decides who may run the sync and when it stops.": "Kopéiert Passwork-Tresoren bis zum Ëmstig an Equipendossieren vu Keepiq. D'Verbindung selwer läit an Integriq; Keepiq leet fest, wien d'Synchronisatioun ausféiere däerf a wéini se ophält.",
+        "For after cutover. The secrets stay in Keepiq, but nobody can call Passwork through Keepiq any more.": "Fir no dem Ëmstig. D'Geheimnisser bleiwen am Keepiq, mä keen kann Passwork méi iwwer Keepiq opruffen.",
+        "Integriq keeps only the path and the status of each call to Passwork, never the body and never the headers.": "Integriq späichert vun all Opruff u Passwork nëmmen de Pfad an de Status, ni den Inhalt an ni d'Headeren.",
+        "Manage connection in Integriq": "Verbindung an Integriq verwalten",
+        "No sync owners yet.": "Nach keng Besëtzer vun der Synchronisatioun.",
+        "Only these users see Sync Passwork and may call Passwork through Keepiq.": "Nëmmen dës Benotzer gesinn „Passwork synchroniséieren“ an däerfen Passwork iwwer Keepiq opruffen.",
+        "Passwork sync": "Passwork-Synchronisatioun",
+        "Pick someone with a Passwork account that can open every vault. The sync only sees what that account sees.": "Wielt een mat engem Passwork-Kont, deen all Tresor opmaache kann. D'Synchronisatioun gesäit nëmmen dat, wat dee Kont gesäit.",
+        "Remove {user} as owner": "{user} als Besëtzer ewechhuelen",
+        "Stop sync": "Synchronisatioun stoppen",
+        "Stop sync?": "Synchronisatioun stoppen?",
+        "Stopping cannot be undone.": "D'Stoppen kann net réckgängeg gemaach ginn.",
+        "Sync owners": "Besëtzer vun der Synchronisatioun",
+        "The Passwork sync settings could not be saved.": "D'Astellunge vun der Passwork-Synchronisatioun konnten net gespäichert ginn.",
+        "The sync was stopped on {date} by {user}.": "D'Synchronisatioun gouf den {date} vum {user} gestoppt.",
+        "The synced secrets stay in their team folder. Rotate the critical secrets now that they live only in Keepiq.": "Déi synchroniséiert Geheimnisser bleiwen an hirem Equipendossier. Rotéiert déi kritesch Geheimnisser, elo wou se nëmmen nach am Keepiq sinn.",
+        "This stops the sync from Passwork for the whole instance. The synced secrets stay in their team folder, and the sync owners can no longer run the sync.": "Dëst stoppt d'Synchronisatioun aus Passwork fir déi ganz Instanz. Déi synchroniséiert Geheimnisser bleiwen an hirem Equipendossier, an d'Besëtzer kënnen d'Synchronisatioun net méi ausféieren."
     },
     "nplurals=2; plural=(n != 1);"
 )

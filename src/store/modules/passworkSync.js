@@ -21,6 +21,7 @@ import { useFolderStore } from './folder.js'
 import { useSecretStore } from './secret.js'
 
 const BASE = '/apps/keepiq/api/v1/passwork-sync'
+const ADMIN_BASE = '/apps/keepiq/api/admin/passwork-sync'
 
 /**
  * Find or create the folder path below a team folder.
@@ -82,9 +83,50 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		progress: null,
 		report: null,
 		error: null,
+		admin: { owners: [], stopped: false, stoppedAt: null, stoppedBy: null },
 	}),
 
 	actions: {
+		/**
+		 * Load the admin settings: the sync owners and whether the sync stopped.
+		 *
+		 * @return {Promise<object>} The admin state.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+		 */
+		async fetchAdmin() {
+			const response = await axios.get(generateUrl(ADMIN_BASE))
+			this.admin = { ...this.admin, ...(response.data || {}) }
+			return this.admin
+		},
+
+		/**
+		 * Replace the sync owners.
+		 *
+		 * @param {string[]} owners The user ids.
+		 * @return {Promise<object>} The admin state.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+		 */
+		async saveOwners(owners) {
+			const response = await axios.put(generateUrl(ADMIN_BASE), { owners })
+			this.admin = { ...this.admin, ...(response.data || {}) }
+			return this.admin
+		},
+
+		/**
+		 * Stop the sync for the whole instance. It cannot be undone.
+		 *
+		 * @return {Promise<object>} The admin state.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+		 */
+		async stopSync() {
+			const response = await axios.post(generateUrl(`${ADMIN_BASE}/stop`))
+			this.admin = { ...this.admin, ...(response.data || {}) }
+			return this.admin
+		},
+
 		/**
 		 * Load the caller's vault maps.
 		 *
