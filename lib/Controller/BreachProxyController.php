@@ -153,6 +153,8 @@ class BreachProxyController extends Controller {
 	 *
 	 * @return DataResponse
 	 *
+	 * @openapi-status 400 403 503
+	 *
 	 * @spec openspec/changes/password-health/specs/password-health/spec.md#requirement-opt-in-breach-checking-via-k-anonymity
 	 * @spec openspec/specs/admin-integrations/spec.md#requirement-req-keepiq-conn-003-a-report-names-a-status-code-or-a-host-and-nothing-a-user-typed
 	 */

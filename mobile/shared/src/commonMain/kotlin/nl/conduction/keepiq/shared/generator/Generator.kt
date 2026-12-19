@@ -369,6 +369,7 @@ object Generator {
         val (quantifierMin, maxLength) = extractLength(regex)
         var minLength = quantifierMin
         val charset = extractCharset(regex)
+        var minimums = emptyList<Pair<String, Int>>()
         if (minLength < MIN_LENGTH) {
             throw GeneratorException(GeneratorErrorCode.REGEX_TOO_SHORT, "The regex length must be at least $MIN_LENGTH characters")
         }
@@ -390,10 +391,14 @@ object Generator {
                 }
             }
             minLength = maxOf(minLength, minOf(policy.minLength, maxLength))
+            minimums = requiredClasses(policy).map { (_, classSet) -> classSet to 1 }
         }
         assertCharsetViable(charset)
         repeat(MAX_REGEX_ATTEMPTS) {
-            val candidate = buildString(charset, rand(minLength, maxLength), rand)
+            val drawn = buildString(charset, rand(minLength, maxLength), rand)
+            var candidate = ensureMinimums(drawn, charset, minimums, rand)
+            // A candidate that needed a class forced in is shuffled, as the web generator and the server do.
+            if (candidate != drawn) candidate = shuffle(candidate.toCharArray(), rand).concatToString()
             if (compiled.containsMatchIn(candidate)) return candidate
         }
         throw GeneratorException(GeneratorErrorCode.REGEX_NO_MATCH, "Unable to generate a value matching the supplied regex")

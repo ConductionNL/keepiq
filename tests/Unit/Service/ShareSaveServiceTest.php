@@ -1570,6 +1570,33 @@ class ShareSaveServiceTest extends TestCase {
 	}
 
 	/**
+	 * A restore of a read-only copy from another organisation is refused before its version is read or anything is written.
+	 */
+	public function testARestoreOfAReadOnlyCopyIsRefusedUntouched(): void {
+		$this->addRow(id: 'fed', owner: 'bob', updatedAt: self::BOB_BASE)->setReadOnly(true);
+		$this->secrets = $this->createMock(SecretService::class);
+		$this->secrets->method('loadForUpdate')->willReturnCallback(
+			fn (string $id, array $fields): Secret => $this->rows[$id]->assertEditableByHolder(fields: $fields)
+		);
+		$this->secrets->expects($this->never())->method('update');
+		$this->secretMapper->expects($this->never())->method('update');
+		$this->versionHistory->expects($this->never())->method('getVersion');
+		$this->versionHistory->expects($this->never())->method('recordRestored');
+		$this->federated->expects($this->never())->method('writeCiphertext');
+
+		$refusal = $this->refusal(fn () => $this->service()->save(id: 'fed', request: new ShareSaveRequest([
+			'baseUpdatedAt' => self::BOB_BASE,
+			'restoredFrom' => 'v-1',
+			'patch' => ['key' => 'K-OLD', 'login' => 'L-OLD', 'additionalFields' => 'F-OLD'],
+			'copies' => [],
+		]), userId: 'bob'));
+
+		$this->assertInstanceOf(ForbiddenException::class, $refusal);
+		$this->assertSame(Secret::READ_ONLY_REFUSAL, $refusal->getMessage());
+		$this->assertSame([], $this->log);
+	}
+
+	/**
 	 * Alice's restore of `v-1` whose patch, copies and partner share carry these new fields.
 	 *
 	 * @param array<string,mixed> $fields The `totp` and `passkeys` sent

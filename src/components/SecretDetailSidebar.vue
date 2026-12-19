@@ -1304,7 +1304,7 @@
 								<VersionHistoryPanel
 									v-if="!useOnly"
 									:secretId="secretId"
-									:canManage="isOwner && !viewOnlyCopy"
+									:canManage="managesVersions"
 									@restored="load" />
 							</div>
 						</div>
@@ -2372,6 +2372,17 @@ export default {
 		 */
 		federatedReadOnly() {
 			return this.secret?.readOnly === true
+		},
+
+		/**
+		 * Whether the user may compare and restore versions: the owner, unless the secret is a view-only copy or a read-only copy from another organisation.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
+		 * @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
+		 */
+		managesVersions() {
+			return this.isOwner && !this.viewOnlyCopy && !this.federatedReadOnly
 		},
 
 		/**

@@ -2474,7 +2474,10 @@
         "All set": "Όλα έτοιμα",
         "Change this password when you first sign in.": "Αλλάξτε αυτόν τον κωδικό πρόσβασης κατά την πρώτη σύνδεση.",
         "Environment login": "Σύνδεση περιβάλλοντος",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Η σύνδεση περιβάλλοντος χρειάζεται όνομα χρήστη διαφορετικό από admin και μια διεύθυνση URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Η σύνδεση περιβάλλοντος χρειάζεται όνομα χρήστη διαφορετικό από admin και μια διεύθυνση URL: {name}.",
+        "Deposit folders": "Φάκελοι κατάθεσης",
+        "The deposit folders could not be saved.": "Δεν ήταν δυνατή η αποθήκευση των φακέλων κατάθεσης.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Ο φάκελος ομάδας όπου αρχειοθετούνται τα αιτήματα σύνδεσης ενός πελάτη. Ένας πελάτης χωρίς φάκελο δεν μπορεί να του ζητηθεί σύνδεση."
     },
     "plurals": {}
 }

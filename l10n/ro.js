@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Totul este gata",
         "Change this password when you first sign in.": "Schimbă această parolă la prima autentificare.",
         "Environment login": "Autentificare în mediu",
-        "An environment login needs a user name other than admin and a URL: {name}.": "O autentificare în mediu necesită un nume de utilizator diferit de admin și un URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "O autentificare în mediu necesită un nume de utilizator diferit de admin și un URL: {name}.",
+        "Deposit folders": "Foldere de depunere",
+        "The deposit folders could not be saved.": "Folderele de depunere nu au putut fi salvate.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Folderul de echipă în care sunt păstrate cererile de autentificare ale unui client. Unui client fără folder nu i se poate cere o autentificare."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

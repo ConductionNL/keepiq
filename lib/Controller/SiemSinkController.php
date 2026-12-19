@@ -96,6 +96,8 @@ class SiemSinkController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/changes/siem-audit-export/specs/siem-audit-export/spec.md
 	 */
 	#[NoAdminRequired]
@@ -121,6 +123,8 @@ class SiemSinkController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-named-siem-connectors-on-a-sink
 	 */
@@ -152,6 +156,8 @@ class SiemSinkController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-connector-credentials-are-write-only-and-encrypted-at-rest
 	 */
@@ -186,6 +192,8 @@ class SiemSinkController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
 	 */
 	#[NoAdminRequired]
@@ -212,6 +220,8 @@ class SiemSinkController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
 	 */

@@ -82,6 +82,8 @@ class FederationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404 409 502
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) refusalStatus() is a pure mapping, shared with the batch route.
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
@@ -97,8 +99,6 @@ class FederationController extends Controller {
 		try {
 			return new JSONResponse(data: $this->certificates->lookup(cloudId: $cloudId, userId: $user->getUID()));
 		} catch (InvalidArgumentException | RuntimeException $exception) {
-			// For scripts/generate-openapi.php: refusalStatus() answers Http::STATUS_FORBIDDEN, Http::STATUS_NOT_FOUND,
-			// Http::STATUS_CONFLICT or Http::STATUS_BAD_GATEWAY.
 			return new JSONResponse(
 				data: ['message' => $exception->getMessage()],
 				statusCode: PartnerCertificateBatchService::refusalStatus(exception: $exception)

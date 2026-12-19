@@ -92,6 +92,8 @@ class ShareSaveController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 200 202 400 403 404 409 423
+	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks

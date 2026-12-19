@@ -255,6 +255,8 @@ class ApplicationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 	 */
 	#[NoAdminRequired]
@@ -290,6 +292,8 @@ class ApplicationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403
+	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 	 */
 	#[NoAdminRequired]
@@ -324,6 +328,8 @@ class ApplicationController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403
 	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 	 */

@@ -88,7 +88,7 @@ class ShareServiceDelegationTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Recipient certificates, the write context and revoke-all are delegated.
+	 * Recipient certificates, the write context, judge-all and revoke-all are delegated.
 	 *
 	 * @return void
 	 */
@@ -97,10 +97,12 @@ class ShareServiceDelegationTest extends TestCase {
 			->with(['bob', 'carol'])->willReturn(['bob' => 'PEM']);
 		$context = ['sourceSecretId' => 's1', 'effectiveGrade' => 'edit', 'ownerCertificate' => null, 'sourceUpdatedAt' => null];
 		$this->sync->expects($this->once())->method('writeContext')->with('s1', 'alice')->willReturn($context);
+		$this->revocation->expects($this->once())->method('judgeAllForSecret')->with('s1');
 		$this->revocation->expects($this->once())->method('revokeAllForSecret')->with('s1');
 
 		$this->assertSame(['bob' => 'PEM'], $this->service->recipientCertificates(targetUserIds: ['bob', 'carol']));
 		$this->assertSame($context, $this->service->writeContext(secretId: 's1', userId: 'alice'));
+		$this->service->judgeAllForSecret(sourceSecretId: 's1');
 		$this->service->revokeAllForSecret(sourceSecretId: 's1');
 	}//end testPassThroughs()
 

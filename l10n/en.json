@@ -2474,7 +2474,10 @@
         "All set": "All set",
         "Change this password when you first sign in.": "Change this password when you first sign in.",
         "Environment login": "Environment login",
-        "An environment login needs a user name other than admin and a URL: {name}.": "An environment login needs a user name other than admin and a URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "An environment login needs a user name other than admin and a URL: {name}.",
+        "Deposit folders": "Deposit folders",
+        "The deposit folders could not be saved.": "The deposit folders could not be saved.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login."
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

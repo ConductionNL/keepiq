@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * Unit tests for HandoverAudit.
+ *
+ * @category Test
+ * @package  OCA\Keepiq\Tests\Unit\Service\Handover
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Tests\Unit\Service\Handover;
+
+use DateTime;
+use OCA\Keepiq\Db\Handover;
+use OCA\Keepiq\Db\HandoverItem;
+use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Service\Handover\HandoverAudit;
+use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Audit events for handovers carry names and ids, never a value.
+ */
+class HandoverAuditTest extends TestCase {
+	/**
+	 * Build a handover and item.
+	 *
+	 * @return array{0: Handover, 1: HandoverItem}
+	 */
+	private function pair(): array {
+		$handover = new Handover();
+		$handover->setId('h-1');
+		$handover->setClientOrganisationId('org-1');
+		$handover->setClientOrganisationName('Acme');
+		$handover->setEnvironmentLabel('Production');
+		$handover->setCreatedBy('alice');
+		$handover->setCreatedByName('Alice');
+		$handover->setExpiresAt(new DateTime('2026-12-24 10:00:00'));
+		$handover->setRecipients(json_encode([['subjectRef' => 'a', 'name' => 'Anna']]));
+		$item = new HandoverItem();
+		$item->setId('i-1');
+		$item->setSecretId('s-1');
+		$item->setLabel('API key');
+		return [$handover, $item];
+	}//end pair()
+
+	/**
+	 * Build an audit helper that captures the dispatched event.
+	 *
+	 * @param AuditEvent|null $captured The captured event, by reference
+	 *
+	 * @return HandoverAudit
+	 */
+	private function audit(?AuditEvent &$captured): HandoverAudit {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			function (AuditEvent $event) use (&$captured): void {
+				$captured = $event;
+			}
+		);
+		return new HandoverAudit($dispatcher);
+	}//end audit()
+
+	/**
+	 * Creation records the staff actor, recipients and item labels.
+	 *
+	 * @return void
+	 */
+	public function testCreatedRecordsTheStaffActor(): void {
+		[$handover, $item] = $this->pair();
+		$event = null;
+		$this->audit($event)->created($handover, [$item]);
+
+		$this->assertSame(AuditEventTypes::HANDOVER_CREATED, $event->getEventType());
+		$this->assertSame(AuditEvent::ACTOR_USER, $event->getActorType());
+		$this->assertSame('alice', $event->getActorId());
+		$this->assertSame(['Anna'], $event->getMetadata()['recipientNames']);
+		$this->assertSame(['API key'], $event->getMetadata()['labels']);
+	}//end testCreatedRecordsTheStaffActor()
+
+	/**
+	 * The actor kind picks the event actor, and an empty id falls back to the system.
+	 *
+	 * @return void
+	 */
+	public function testItemEventActorFollowsTheKind(): void {
+		[$handover, $item] = $this->pair();
+		$cases = [
+			[['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'], AuditEvent::ACTOR_PORTAL_SUBJECT],
+			[['kind' => HandoverAudit::ACTOR_STAFF, 'id' => 'alice', 'name' => 'Alice'], AuditEvent::ACTOR_USER],
+			[['kind' => HandoverAudit::ACTOR_STAFF, 'id' => '', 'name' => ''], null],
+			[['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''], null],
+		];
+		foreach ($cases as [$actor, $type]) {
+			$event = null;
+			$this->audit($event)->item(AuditEventTypes::HANDOVER_ITEM_REVEALED, $item, $handover, $actor, ['reason' => 'x']);
+			$this->assertSame('s-1', $event->getObjectId());
+			$this->assertSame('x', $event->getMetadata()['reason']);
+			$this->assertSame('i-1', $event->getMetadata()['itemId']);
+			if ($type !== null) {
+				$this->assertSame($type, $event->getActorType());
+			} else {
+				$this->assertNotSame(AuditEvent::ACTOR_USER, $event->getActorType());
+				$this->assertNotSame(AuditEvent::ACTOR_PORTAL_SUBJECT, $event->getActorType());
+			}
+		}
+	}//end testItemEventActorFollowsTheKind()
+}//end class

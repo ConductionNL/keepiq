@@ -638,6 +638,79 @@ class SecretVersionServiceTest extends TestCase {
 	}//end testATotpOrPasskeysChangeIsARevision()
 
 	/**
+	 * Each versioned field change of a read-only copy, as setter and new value.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public static function readOnlyCopyChanges(): array {
+		return [
+			'folder'            => ['setFolderId', 'folder-1'],
+			'name'              => ['setName', 'Renamed'],
+			'url'               => ['setUrl', 'https://other.example.com'],
+			'type'              => ['setTypeId', 'type-2'],
+			'key'               => ['setKey', 'NEW_CIPHERTEXT'],
+			'login'             => ['setLogin', 'NEW_LOGIN'],
+			'additional fields' => ['setAdditionalFields', 'NEW_FIELDS'],
+			'totp'              => ['setTotp', 'NEW_TOTP'],
+			'passkeys'          => ['setPasskeys', 'NEW_PASSKEYS'],
+		];
+	}//end readOnlyCopyChanges()
+
+	/**
+	 * A read-only copy from another organisation keeps no version, whichever versioned field changes.
+	 *
+	 * @dataProvider readOnlyCopyChanges
+	 *
+	 * @param string $setter The setter of the changed field
+	 * @param string $value The field's new value
+	 *
+	 * @return void
+	 */
+	public function testAChangeOfAReadOnlyCopyKeepsNoVersion(string $setter, string $value): void {
+		$before = $this->ownedSecret(ownerId: 'bob');
+		$before->setReadOnly(true);
+		$before->setTotp('TOTP');
+		$after = clone $before;
+		$after->$setter($value);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->assertNull(
+			$this->service->snapshotIfChanged(preUpdate: $before, after: $after, actorType: 'user', actorId: 'bob')
+		);
+	}//end testAChangeOfAReadOnlyCopyKeepsNoVersion()
+
+	/**
+	 * A direct snapshot of a read-only copy is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testASnapshotOfAReadOnlyCopyIsRefused(): void {
+		$preUpdate = $this->ownedSecret(ownerId: 'bob');
+		$preUpdate->setReadOnly(true);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(ForbiddenException::class);
+		$this->expectExceptionMessage(Secret::READ_ONLY_REFUSAL);
+		$this->service->snapshot(preUpdate: $preUpdate, actorType: 'user', actorId: 'bob');
+	}//end testASnapshotOfAReadOnlyCopyIsRefused()
+
+	/**
+	 * Filing an ordinary secret in a folder still keeps a version of it.
+	 *
+	 * @return void
+	 */
+	public function testFilingAnOrdinarySecretKeepsAVersion(): void {
+		$before = $this->ownedSecret();
+		$after = clone $before;
+		$after->setFolderId('folder-1');
+		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
+
+		$this->assertNotNull(
+			$this->service->snapshotIfChanged(preUpdate: $before, after: $after, actorType: 'user', actorId: 'alice')
+		);
+	}//end testFilingAnOrdinarySecretKeepsAVersion()
+
+	/**
 	 * A head at 10:00:05 with version v-1 of it to restore.
 	 *
 	 * @param string|null $totp The version's totp ciphertext

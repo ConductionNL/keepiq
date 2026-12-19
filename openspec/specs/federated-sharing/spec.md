@@ -43,7 +43,7 @@ The system MUST let an administrator, after Nextcloud password confirmation, add
 
 ### Requirement: Certificate lookup is signed, allowlisted and verified in the browser
 
-The system MUST fetch a federated recipient's certificate only from an outbound partner, as a signed OCM request. A partner MUST answer only signed requests from its own inbound partners about users who allow receiving from other organisations, and MUST answer every other case as for an unknown user. The owner's browser MUST refuse a lookup answer for another cloud id than the one asked for, after applying the server's normalisation of backslashes, `/index.php` and trailing slashes to the requested id and ignoring the scheme and the host's case on both sides. It MUST refuse a certificate whose chain does not end at the pinned partner root, whose intermediate is self-issued, whose recipient certificate is marked as a CA, or whose common name is not the recipient's cloud id, ignoring only the scheme, a trailing slash and the host's case, and MUST show the certificate fingerprint before encrypting. The pinned root reaches the browser in the owner's own server's answer, so the browser trusts its own server: that server holds the data and serves the web app, so a pin it can't change would not protect against it.
+The system MUST fetch a federated recipient's certificate only from an outbound partner, as a signed OCM request. A partner MUST answer only signed requests from its own inbound partners about users who allow receiving from other organisations, and MUST answer every other case as for an unknown user. The owner's browser MUST refuse a lookup answer for another cloud id than the one asked for, after applying the server's normalisation of backslashes, `/index.php` and trailing slashes to the requested id and ignoring the scheme and the host's ASCII case on both sides. It MUST refuse a certificate whose chain does not end at the pinned partner root, whose intermediate is self-issued, whose recipient certificate is marked as a CA, or whose common name is not the recipient's cloud id, ignoring only the scheme, trailing slashes and the host's ASCII case, and MUST show the certificate fingerprint before encrypting. These two browser checks, and the recipient's server checking the recipient a pulled share names, MUST split user and remote at the last `@` before the first `/` or `:`, as Nextcloud does, and MUST NOT match a cloud id whose host is empty or ends in `:` (an empty port or a second scheme), whose remote holds an `@` before its path, or that still holds a backslash or `//index.php`. A `/index.php` in the path is kept, where Nextcloud cuts it off; a `//index.php` is refused, as there Nextcloud's cut can reach into the scheme and read another host. The pinned root reaches the browser in the owner's own server's answer, so the browser trusts its own server: that server holds the data and serves the web app, so a pin it can't change would not protect against it.
 
 #### Scenario: A verified remote certificate
 
@@ -61,6 +61,24 @@ The system MUST fetch a federated recipient's certificate only from an outbound 
 
 - **GIVEN** the owner enters `bob@cloud.partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `mallory@cloud.partner.example`
+- **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
+
+#### Scenario: A cloud id names the same user everywhere
+
+- **GIVEN** the owner enters `alice@example.com@Cloud.Partner.example`
+- **WHEN** the lookup answers with a verifying certificate for `alice@example.com@cloud.partner.example`
+- **THEN** the browser MUST accept it as the user `alice@example.com` on `cloud.partner.example`, as Nextcloud reads it
+
+#### Scenario: A cloud id whose remote holds an `@` is refused
+
+- **GIVEN** `bob@cloud.partner.example` who allows receiving, and the owner enters `bob@hostB:443@cloud.partner.example`
+- **WHEN** the partner answers with Bob's verifying certificate
+- **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
+
+#### Scenario: The path of a cloud id keeps its case
+
+- **GIVEN** the owner enters `bob@cloud.partner.example/nc`
+- **WHEN** the lookup answers with a verifying certificate for `bob@cloud.partner.example/NC`
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: A CA certificate as the recipient's is refused
@@ -218,7 +236,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 
 ### Requirement: Remote copies are read-only
 
-Read-only covers the value and the sharing, not where the recipient files the copy. The system MUST refuse, for its owner, any change of a read-only secret's value, login, additional fields, name, URL or type, a sync, onward sharing and link-share creation. The system MUST allow a change of only its folder. When the recipient declines a pending share, or moves an accepted copy to the trash or deletes it for good, the receiving server MUST mark the inbound share declined and send OCM `SHARE_DECLINED` to the owner's instance. The owner's share MUST then show as declined, and the sending server MUST NOT serve it or send further notifications for it. Two cases differ: a suspended share MUST stay suspended, and a share whose revocation is still waiting to reach the recipient, or was given up, MUST be removed, because the decline completes that revocation. When the recipient restores a copy whose share they declined by deleting it, the receiving server MUST send OCM `SHARE_ACCEPTED` to the owner's instance. When the owner's instance takes it, the inbound share MUST be accepted again, the owner's share MUST be live again, the copy MUST pull the value the share last received, and the owner's next save MUST reach it. When the owner revoked the share, suspended it, removed it, or shared the secret with the recipient again in the meantime, the copy MUST stay read-only with its last value, the restore MUST say that the share has ended, and the system MUST NOT give the recipient any access the owner did not grant.
+Read-only covers the value and the sharing, not where the recipient files the copy. The system MUST refuse, for its owner, any change of a read-only secret's value, login, additional fields, name, URL or type, a sync, onward sharing and link-share creation. The system MUST allow a change of only its folder, and a change of its folder MUST NOT keep a version of it: its versions can never be restored, and the next value the sharing organisation sends overwrites it without one. The web app MUST NOT offer Restore or Compare on a read-only copy's versions, and a restore of one of its versions, through `POST /api/v1/versions/{id}/restore` or a share-save with `restoredFrom`, MUST answer 428 with `error` `forbidden` and change nothing. When the recipient declines a pending share, or moves an accepted copy to the trash or deletes it for good, the receiving server MUST mark the inbound share declined and send OCM `SHARE_DECLINED` to the owner's instance. The owner's share MUST then show as declined, and the sending server MUST NOT serve it or send further notifications for it. Two cases differ: a suspended share MUST stay suspended, and a share whose revocation is still waiting to reach the recipient, or was given up, MUST be removed, because the decline completes that revocation. When the recipient restores a copy whose share they declined by deleting it, the receiving server MUST send OCM `SHARE_ACCEPTED` to the owner's instance. When the owner's instance takes it, the inbound share MUST be accepted again, the owner's share MUST be live again, the copy MUST pull the value the share last received, and the owner's next save MUST reach it. When the owner revoked the share, suspended it, removed it, or shared the secret with the recipient again in the meantime, the copy MUST stay read-only with its last value, the restore MUST say that the share has ended, and the system MUST NOT give the recipient any access the owner did not grant.
 
 #### Scenario: Bob cannot edit or pass it on
 
@@ -231,6 +249,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **GIVEN** a read-only federated copy in Bob's vault and a folder of Bob's
 - **WHEN** Bob moves the copy to that folder
 - **THEN** the system MUST store the new folder and leave the value, name and sharing as the owner sent them
+- **AND** the system MUST NOT keep a version of the copy
 
 #### Scenario: Bob deletes his copy
 

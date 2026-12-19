@@ -50,6 +50,12 @@ const POLICY_30_DIGIT = {
 	generator_require_digit: true,
 }
 const POLICY_ALL_8 = { ...POLICY_ALL, generator_min_length: 8 }
+const POLICY_UPPER_DIGIT_8 = {
+	policy_enabled: true,
+	generator_min_length: 8,
+	generator_require_upper: true,
+	generator_require_digit: true,
+}
 const POLICY_FLOOR_200 = { policy_enabled: true, generator_min_length: 200 }
 const POLICY_OFF = { policy_enabled: false, generator_min_length: 64 }
 const POLICY_NO_PASSPHRASE = {
@@ -212,6 +218,18 @@ const CASES = [
 		'password',
 		{ regex: '[a-z0-9]{8,32}' },
 		POLICY_20_DIGIT,
+	],
+	[
+		'regex gets the upper case and digit the policy requires',
+		'password',
+		{ regex: '^[a-zA-Z0-9]{8}$' },
+		POLICY_UPPER_DIGIT_8,
+	],
+	[
+		'regex gets every class the policy requires',
+		'password',
+		{ regex: '^[a-zA-Z0-9!@#]{8,12}$' },
+		POLICY_ALL_8,
 	],
 	['too short', 'password', { length: 6 }, null],
 	['too long', 'password', { length: 129 }, null],

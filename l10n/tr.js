@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Her şey hazır",
         "Change this password when you first sign in.": "İlk girişinizde bu parolayı değiştirin.",
         "Environment login": "Ortam girişi",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Bir ortam girişi için admin dışında bir kullanıcı adı ve bir URL gerekir: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Bir ortam girişi için admin dışında bir kullanıcı adı ve bir URL gerekir: {name}.",
+        "Deposit folders": "Teslim klasörleri",
+        "The deposit folders could not be saved.": "Teslim klasörleri kaydedilemedi.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Bir müşterinin oturum açma isteklerinin kaydedildiği ekip klasörü. Klasörü olmayan bir müşteriden oturum açma bilgisi istenemez."
     },
     "nplurals=1; plural=0;"
 )

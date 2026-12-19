@@ -2474,7 +2474,10 @@
         "All set": "Alles bereit",
         "Change this password when you first sign in.": "Ändere dieses Passwort bei der ersten Anmeldung.",
         "Environment login": "Umgebungs-Login",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Ein Umgebungs-Login braucht einen Benutzernamen außer admin und eine URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Ein Umgebungs-Login braucht einen Benutzernamen außer admin und eine URL: {name}.",
+        "Deposit folders": "Ablageordner",
+        "The deposit folders could not be saved.": "Die Ablageordner konnten nicht gespeichert werden.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Der Teamordner, in dem die Login-Anfragen eines Kunden abgelegt werden. Ein Kunde ohne Ordner kann nicht nach einem Login gefragt werden."
     },
     "plurals": {}
 }

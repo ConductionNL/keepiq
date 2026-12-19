@@ -56,7 +56,11 @@ class LinkShareStatusController extends OCSController {
 	}//end __construct()
 
 	/**
-	 * Every link share of an item with its status chain.
+	 * What became of each link share of an item.
+	 *
+	 * Every link share of an item, live or ended, with its status chain (verstuurd, geopend, getoond, bevestigd,
+	 * ingetrokken) derived from the audit trail.
+	 * Only a user who may share the item can read it; anyone else gets the not-found of an unknown item.
 	 *
 	 * @param string $secretId The item
 	 *
@@ -87,13 +91,17 @@ class LinkShareStatusController extends OCSController {
 	}//end index()
 
 	/**
-	 * Send a live share's mail again.
+	 * Send a link share mail again.
+	 *
+	 * Sends a live link share mail to its recipient again. Only a user who may share the item; the audit trail records it.
 	 *
 	 * @param string $id The link share
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse `{ mailSent }`
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/link-sharing/spec.md
 	 *
@@ -106,13 +114,17 @@ class LinkShareStatusController extends OCSController {
 	}//end resend()
 
 	/**
-	 * Remind the recipient of a live share.
+	 * Remind the recipient of a link share.
+	 *
+	 * Sends the recipient a reminder of a live link share. Only a user who may share the item; the audit trail records it.
 	 *
 	 * @param string $id The link share
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse `{ mailSent }`
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/link-sharing/spec.md
 	 *
@@ -127,11 +139,15 @@ class LinkShareStatusController extends OCSController {
 	/**
 	 * Record that the passphrase was read out by phone.
 	 *
+	 * Adds an audit entry that the sender read the passphrase out by phone. The passphrase itself never reaches the server.
+	 *
 	 * @param string $id The link share
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse `{ recorded: true }`
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/specs/link-sharing/spec.md
 	 *

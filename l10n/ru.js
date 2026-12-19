@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Всё готово",
         "Change this password when you first sign in.": "Смените этот пароль при первом входе.",
         "Environment login": "Вход в среду",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Для входа в среду нужны имя пользователя, отличное от admin, и URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Для входа в среду нужны имя пользователя, отличное от admin, и URL: {name}.",
+        "Deposit folders": "Папки для вложений",
+        "The deposit folders could not be saved.": "Не удалось сохранить папки для вложений.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "Командная папка, в которой хранятся запросы на вход клиента. У клиента без папки нельзя запросить вход."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

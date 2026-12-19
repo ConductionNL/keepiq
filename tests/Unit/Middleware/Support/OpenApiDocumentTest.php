@@ -93,8 +93,7 @@ class OpenApiDocumentTest extends TestCase {
 	}//end testTheDocumentMatchesTheRoutes()
 
 	/**
-	 * The recipient certificate lookup documents its refusals. It takes them from
-	 * PartnerCertificateBatchService::refusalStatus(), which the generator does not read.
+	 * The recipient certificate lookup documents its refusals. They come from PartnerCertificateBatchService::refusalStatus() and reach the document through the method's @openapi-status tag.
 	 *
 	 * @return void
 	 */

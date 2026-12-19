@@ -2340,7 +2340,10 @@ OC.L10N.register(
         "All set": "Todo listo",
         "Change this password when you first sign in.": "Cambia esta contraseña en tu primer inicio de sesión.",
         "Environment login": "Acceso al entorno",
-        "An environment login needs a user name other than admin and a URL: {name}.": "Un acceso al entorno necesita un nombre de usuario distinto de admin y una URL: {name}."
+        "An environment login needs a user name other than admin and a URL: {name}.": "Un acceso al entorno necesita un nombre de usuario distinto de admin y una URL: {name}.",
+        "Deposit folders": "Carpetas de depósito",
+        "The deposit folders could not be saved.": "No se pudieron guardar las carpetas de depósito.",
+        "The team folder where the login requests of a client are filed. A client without a folder cannot be asked for a login.": "La carpeta de equipo donde se archivan las solicitudes de inicio de sesión de un cliente. A un cliente sin carpeta no se le puede pedir un inicio de sesión."
     },
     "nplurals=2; plural=(n != 1);"
 )
