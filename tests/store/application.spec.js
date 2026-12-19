@@ -191,6 +191,17 @@ describe('useApplicationStore', () => {
 			expect(secrets[0].id).toBe('sec-1')
 		})
 
+		it("asks the application's own vault, not the caller's", async () => {
+			const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: [] })
+			const store = useApplicationStore()
+			await store.listApplicationSecrets('app-1')
+			expect(get).toHaveBeenCalledOnce()
+			expect(get.mock.calls[0][0]).toContain(
+				'/apps/keepiq/api/v1/applications/app-1/secrets',
+			)
+			expect(get.mock.calls[0][1]).toBeUndefined()
+		})
+
 		it('returns the array directly when the API serves a bare list', async () => {
 			vi.spyOn(axios, 'get').mockResolvedValue({
 				data: [{ id: 'sec-1' }, { id: 'sec-2' }],
