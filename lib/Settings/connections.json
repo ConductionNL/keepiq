@@ -29,6 +29,7 @@
             "order": 30,
             "unconfiguredMessage": "Not linked yet. Link a Passwork source to this connection in Integriq, then a sync owner can run the sync.",
             "sourceTemplate": "passwork",
+            "settingsUrl": "/settings/admin/keepiq#section-passwork-sync",
             "withholdBodies": true,
             "passHeaders": [
                 "X-Master-Key-Hash"

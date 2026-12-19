@@ -19,8 +19,92 @@ import { runVaultSync } from '../../sync/passwork/runner.js'
 import { useAttachmentStore } from './attachment.js'
 import { useFolderStore } from './folder.js'
 import { useSecretStore } from './secret.js'
+import { useTeamFolderStore } from './teamFolder.js'
 
 const BASE = '/apps/keepiq/api/v1/passwork-sync'
+const ADMIN_BASE = '/apps/keepiq/api/admin/passwork-sync'
+export const SYNC_HEADER = 'X-Keepiq-Sync'
+const KEEPIQ_API = '/apps/keepiq/api/v1/'
+
+/**
+ * Mark the run's own writes to Keepiq with the sync header, so the server
+ * records them in the audit trail without the item's name (REQ-PWS-003).
+ * Reads are left alone. The server honours the mark for sync owners only.
+ *
+ * @param {object} client The axios instance.
+ * @return {() => void} Removes the mark again.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+ */
+export function markSyncWrites(client) {
+	const request = client?.interceptors?.request
+	if (!request) {
+		return () => {}
+	}
+	const id = request.use(withSyncHeader)
+	return () => request.eject(id)
+}
+
+/**
+ * Whether a request is one of the run's writes to Keepiq.
+ *
+ * @param {object} config The axios request config.
+ * @return {boolean} True for a non-GET request to the Keepiq API.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+ */
+function isSyncWrite(config) {
+	const method = (config.method ?? 'get').toLowerCase()
+	return method !== 'get' && String(config.url ?? '').includes(KEEPIQ_API)
+}
+
+/**
+ * Put the sync header on one of the run's writes; leave any other request alone.
+ *
+ * @param {object} config The axios request config.
+ * @return {object} The config.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+ */
+export function withSyncHeader(config) {
+	if (!isSyncWrite(config)) {
+		return config
+	}
+	config.headers = config.headers ?? {}
+	if (typeof config.headers.set === 'function') {
+		config.headers.set(SYNC_HEADER, 'passwork')
+		return config
+	}
+	config.headers[SYNC_HEADER] = 'passwork'
+	return config
+}
+
+/**
+ * The error code a failed run leaves in the store.
+ *
+ * @param {unknown} error What the run threw.
+ * @return {string} Its code, `run-failed` when it has none.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+ */
+function runErrorCode(error) {
+	return error && typeof error.code === 'string' ? error.code : 'run-failed'
+}
+
+/**
+ * The rows of a list answer. The passwork-sync routes answer `{results: [...]}`.
+ *
+ * @param {unknown} data The response body.
+ * @return {Array<object>} The rows, none for any other shape.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
+ */
+export function listRows(data) {
+	if (Array.isArray(data)) {
+		return data
+	}
+	return Array.isArray(data?.results) ? data.results : []
+}
 
 /**
  * Find or create the folder path below a team folder.
@@ -47,6 +131,25 @@ export async function resolveFolderPath(folderStore, teamFolderId, path) {
 			: (await folderStore.createFolder(name, parentId)).id
 	}
 	return parentId
+}
+
+/**
+ * The folder at the root of a team folder. A vault map names the team folder
+ * (that is what the server checks the owner may fill); secrets go into its folder.
+ *
+ * @param {object} teamFolderStore The team folder store.
+ * @param {string} teamFolderId The vault map's team folder id.
+ * @return {string} The folder id, the team folder id itself when it is not listed.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
+ */
+export function teamFolderRoot(teamFolderStore, teamFolderId) {
+	const rows = [
+		...(teamFolderStore.owned || []),
+		...(teamFolderStore.memberOf || []),
+	]
+	const row = rows.find((entry) => String(entry.id) === String(teamFolderId))
+	return row?.folderId ? String(row.folderId) : String(teamFolderId)
 }
 
 /**
@@ -82,9 +185,50 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		progress: null,
 		report: null,
 		error: null,
+		admin: { owners: [], stopped: false, stoppedAt: null, stoppedBy: null },
 	}),
 
 	actions: {
+		/**
+		 * Load the admin settings: the sync owners and whether the sync stopped.
+		 *
+		 * @return {Promise<object>} The admin state.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+		 */
+		async fetchAdmin() {
+			const response = await axios.get(generateUrl(ADMIN_BASE))
+			this.admin = { ...this.admin, ...(response.data || {}) }
+			return this.admin
+		},
+
+		/**
+		 * Replace the sync owners.
+		 *
+		 * @param {string[]} owners The user ids.
+		 * @return {Promise<object>} The admin state.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+		 */
+		async saveOwners(owners) {
+			const response = await axios.put(generateUrl(ADMIN_BASE), { owners })
+			this.admin = { ...this.admin, ...(response.data || {}) }
+			return this.admin
+		},
+
+		/**
+		 * Stop the sync for the whole instance. It cannot be undone.
+		 *
+		 * @return {Promise<object>} The admin state.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+		 */
+		async stopSync() {
+			const response = await axios.post(generateUrl(`${ADMIN_BASE}/stop`))
+			this.admin = { ...this.admin, ...(response.data || {}) }
+			return this.admin
+		},
+
 		/**
 		 * Load the caller's vault maps.
 		 *
@@ -94,8 +238,32 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 */
 		async fetchVaultMaps() {
 			const response = await axios.get(generateUrl(`${BASE}/vaults`))
-			this.vaultMaps = Array.isArray(response.data) ? response.data : []
+			this.vaultMaps = listRows(response.data)
 			return this.vaultMaps
+		},
+
+		/**
+		 * Map a Passwork vault to a team folder, or leave it out of the sync.
+		 *
+		 * @param {string} passworkVaultId The Passwork vault id.
+		 * @param {{teamFolderId: string, enabled: boolean}} map The team folder and whether the vault syncs.
+		 * @return {Promise<object>} The saved vault map.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
+		 */
+		async saveVaultMap(passworkVaultId, { teamFolderId, enabled }) {
+			const response = await axios.put(
+				generateUrl(`${BASE}/vaults/${encodeURIComponent(passworkVaultId)}`),
+				{ teamFolderId, enabled },
+			)
+			const saved = response.data
+			this.vaultMaps = [
+				...this.vaultMaps.filter(
+					(row) => String(row.passworkVaultId) !== String(passworkVaultId),
+				),
+				saved,
+			]
+			return saved
 		},
 
 		/**
@@ -112,7 +280,7 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 					`${BASE}/vault-maps/${encodeURIComponent(vaultMapId)}/items`,
 				),
 			)
-			return Array.isArray(response.data) ? response.data : []
+			return listRows(response.data)
 		},
 
 		/**
@@ -152,7 +320,11 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 				saveItemMap: (passworkItemId, row) =>
 					this.saveItemMap(passworkItemId, row),
 				resolveFolder: (teamFolderId, path) =>
-					resolveFolderPath(folders, teamFolderId, path),
+					resolveFolderPath(
+						folders,
+						teamFolderRoot(useTeamFolderStore(), teamFolderId),
+						path,
+					),
 			}
 		},
 
@@ -168,14 +340,8 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 */
 		async run(vaultMap, { client, privateKey, writer = null }) {
-			if (this.running) {
-				throw Object.assign(new Error('A sync is already running'), {
-					code: 'running',
-				})
-			}
-			this.running = true
-			this.error = null
-			this.progress = null
+			this.startRun()
+			const unmark = markSyncWrites(axios)
 			try {
 				const itemMaps = await this.fetchItemMaps(vaultMap.id)
 				this.report = await runVaultSync({
@@ -190,14 +356,28 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 				})
 				return this.report
 			} catch (error) {
-				this.error =
-					error && typeof error.code === 'string'
-						? error.code
-						: 'run-failed'
+				this.error = runErrorCode(error)
 				throw error
 			} finally {
+				unmark()
 				this.running = false
 			}
+		},
+
+		/**
+		 * Claim the store for a run; a second run while one is going is refused.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+		 */
+		startRun() {
+			if (this.running) {
+				throw Object.assign(new Error('A sync is already running'), {
+					code: 'running',
+				})
+			}
+			this.running = true
+			this.error = null
+			this.progress = null
 		},
 	},
 })
