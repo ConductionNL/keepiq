@@ -58,3 +58,4 @@ The system MUST fetch the site directory only when an administrator has switched
 - **GIVEN** the site directory is on and a copy was stored yesterday
 - **WHEN** today's refresh fails with a network error
 - **THEN** `GET /api/v1/site-directory` still serves yesterday's copy
+- @e2e exclude covered by tests/Unit/Service/SiteDirectoryServiceTest.php::testAFailedRefreshKeepsTheLastCopy (phpunit)

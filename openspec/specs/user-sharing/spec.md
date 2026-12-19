@@ -93,6 +93,7 @@ Both paths share only an ORIGINAL secret as the source. A received copy — a se
 - WHEN D changes the restriction of their own share, or of B's share, through `PATCH /shares/{id}`
 - THEN both changes MUST be refused and both copies MUST stay use-only
 - AND when D's copy is full, D MAY change B's restriction but still MUST NOT change their own
+- @e2e exclude covered by tests/Unit/Service/ShareServiceTest.php::testADelegateCannotLiftTheirOwnUseOnlyShare, ::testADelegateWithAUseOnlyCopyCannotLiftAnotherRecipientsShare, ::testADelegateCannotChangeAShareMadeToThem and ::testADelegateWithAFullCopyMayChangeAnotherRecipientsShare (phpunit)
 
 #### Scenario: Share with user without EncryptionSuite
 - GIVEN user B has never opened Keepiq and has no EncryptionSuite
@@ -775,6 +776,7 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - GIVEN the quarantine scan has not completed, and S_a has a row `{source: S_a, target: B, secret: V}` where V is B's own secret
 - WHEN the owner of S_a share-saves S_a and the scan quarantines the row on the spot
 - THEN V MUST be neither required nor written, and S_a and its other copies MUST be saved
+- @e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testTheOwnersSaveLeavesOutACopyWhoseRowThePendingScanQuarantines (phpunit)
 
 #### Scenario: A share-save waits for a copy whose row the pending scan cannot judge
 @e2e exclude API-only refusal; covered by ShareSyncGuardsTest::testAssertCopiesJudgedRefusesANamedUnjudgedCopy and ::testAssertCopiesJudgedRefusesAnyUnjudgedCopyInAGroupWrite (phpunit).
