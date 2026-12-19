@@ -1056,6 +1056,28 @@ describe('replay', () => {
 		expect(failureText(failed.failure)).not.toContain('invalid_key')
 	})
 
+	it('a share save the server refuses with 403 fails the entry and keeps it, and the queue goes on', async () => {
+		await goOffline()
+		await secrets.updateSecret('s1', { key: 'new' })
+		await secrets.createSecret({ name: 'B', key: 'v' })
+		goOnline()
+		shareSaveServer({
+			id: 's1',
+			rows: { s1: { id: 's1', updatedAt: BASE } },
+			posts: { '/api/v1/secrets': { id: 'created' } },
+			onSave: () => {
+				throw httpError(403, { message: 'Forbidden' })
+			},
+		})
+
+		const result = await offline.replayQueue()
+
+		expect(result).toEqual({ synced: 1, stopped: false })
+		expect(offline.failedEntries.map((e) => e.secretId)).toEqual(['s1'])
+		expect(offline.failedEntries[0].body.key).toBeTruthy()
+		expect(stored.size).toBe(1)
+	})
+
 	it('an entry left at "sync" is saved with its copies while the row still holds it, without the merge count', async () => {
 		await goOffline()
 		const kept = await secrets.updateSecret('s1', {

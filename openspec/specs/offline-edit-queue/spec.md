@@ -96,6 +96,7 @@ A replay answered with 403 or 404, a share-save refused with 400, a share-save s
 - **AND** the entry MUST move to the failed list with the reason that the secret is shared with the member to view only, with copy and discard actions and without one to try again
 
 #### Scenario: A refused share-save is kept
+@e2e exclude Replay logic and the sync panel; covered by tests/store/offlineQueue.spec.js 'a share save the server refuses with 403 fails the entry and keeps it, and the queue goes on' and 'a share save the server refuses as malformed fails the entry with its reason' (403 and 400), and tests/components/OfflineSyncPanel.spec.js 'lists a refused share save under the changes that could not sync, with copy and discard' (vitest).
 
 - **GIVEN** a queued edit of a shared secret
 - **WHEN** the replay's share-save is refused with 403 or 400

@@ -185,6 +185,34 @@ describe('OfflineSyncPanel', () => {
 		})
 	})
 
+	it('lists a refused share save under the changes that could not sync, with copy and discard', async () => {
+		offline.entries = [
+			{
+				entryId: 'f2',
+				op: 'update',
+				secretId: 's1',
+				status: 'failed',
+				failure: { code: 'refused', reason: '' },
+			},
+		]
+		offline.discardEntry = vi.fn().mockResolvedValue()
+		const wrapper = mountPanel()
+
+		const failed = wrapper.find('[data-testid="offline-sync-failed"]')
+		expect(failed.exists()).toBe(true)
+		expect(wrapper.text()).toContain('Changes that could not sync')
+		expect(failed.find('[data-testid="offline-sync-copy-f2"]').exists()).toBe(
+			true,
+		)
+		expect(failed.find('[data-testid="offline-sync-retry-f2"]').exists()).toBe(
+			false,
+		)
+
+		await failed.find('[data-testid="offline-sync-discard-f2"]').trigger('click')
+
+		expect(offline.discardEntry).toHaveBeenCalledExactlyOnceWith('f2')
+	})
+
 	it('copies an empty string when a refused change has no value, and confirms', async () => {
 		offline.entries = [
 			{ entryId: 'f1', op: 'update', secretId: 's1', status: 'failed' },
