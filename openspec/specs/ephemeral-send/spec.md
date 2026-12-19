@@ -47,6 +47,7 @@ The system MUST delete a send once its view count reaches its maximum (default 1
 - GIVEN a password-protected send
 - WHEN 5 consecutive incorrect passwords are submitted
 - THEN the system MUST permanently delete the send
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceTest.php::testFiveFailedPasswordsBurn (four failures count down, the fifth burns and deletes the send) (phpunit, run green locally)
 
 ### Requirement: Manage and revoke sends
 The system MUST let a creator list their own active sends and revoke any before it burns or expires. Only the creator MUST see or revoke their sends.

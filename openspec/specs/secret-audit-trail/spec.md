@@ -149,3 +149,4 @@ When one of the following events is recorded, the system MUST send a Nextcloud n
 - **WHEN** an application fetches it through the machine API
 - **THEN** the owner and every administrator receive a notification naming the application
 - **AND** the notification contains no value of the secret
+- @e2e exclude covered by tests/Unit/Listener/HoneyTripwireListenerTest.php::testApplicationRetrievalTripsMachineChannel (a machine fetch trips with the application as accessor), tests/Unit/Service/HoneyTripwireAlertTest.php::testANewAccessRaisesPagesAndAudits (the owner and each administrator are paged with only channel and accessor) and tests/Unit/Notification/KeepiqNotifierTest.php::testHoneyAccessRendersAccessorAndChannel (the notification names the accessor, no value) (phpunit, run green locally)

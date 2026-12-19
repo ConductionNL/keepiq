@@ -65,6 +65,7 @@ The system MUST expose `keepiq.rotationStatus` (`#[McpTool(name: 'rotationStatus
 #### Scenario: Marking rotated is not offered
 - **WHEN** an agent enumerates Keepiq's tool surface
 - **THEN** no tool marks a flag rotated, dismisses it, or flags a secret
+- @e2e exclude covered by tests/Unit/Mcp/McpSurfaceTest.php::testScannableSurfaceIsExactlyThreeReadTools (the only #[McpTool] methods are listEntries, expiryReport and rotationStatus, all read-only) and ::testRotationStatusChangesNothing (phpunit, run green locally)
 
 ### Requirement: Surface Is Exposed Only Through The Scannable-Services Opt-In
 `lib/Mcp/KeepiqScannableServices.php` MUST implement `OCA\OpenRegister\Mcp\IMcpScannableServices`, MUST be registered under the `IMcpScannableServices::keepiq` DI alias, and MUST list exactly the classes carrying the three read tools. Keepiq MUST NOT register an `IMcpToolProvider`, MUST NOT declare `x-openregister-mcp` on any register (nothing to derive; vault rows never enter OR per the `integration-boundary` capability), and MUST NOT expose any write tool. Tool visibility is governed by OpenRegister's default-deny grant whitelist; Keepiq MUST NOT implement a parallel grant system.
