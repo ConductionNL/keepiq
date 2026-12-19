@@ -81,6 +81,7 @@ For known formats (Bitwarden, KeePass XML, Nextcloud Passwords) the mapping is f
 #### Scenario: Nothing persisted before confirmation
 - **WHEN** a user reaches the mapping preview and abandons the import
 - **THEN** no secrets, folders, or server-side records of the import attempt exist
+- @e2e exclude covered by tests/dialogs/ImportWizardDialog.spec.js::abandoning before commit resets the store and creates nothing and tests/store/import.spec.js::never writes secrets to local or session storage (vitest)
 
 ### Requirement: Folder and Collection Mapping
 The system MUST map source hierarchies (CSV folder column, Bitwarden folders/collections, KeePass groups, Passwords folders) onto Keepiq folders. For each source root folder, the user MUST be able to choose an existing Keepiq folder as the target or have it created (default), and MUST be able to place the entire import under a single new folder. Nested hierarchy MUST be preserved beneath the chosen target. Folders MUST be created idempotently at commit time, and folders whose rows were all rejected or skipped MUST NOT be created.
@@ -129,6 +130,7 @@ The system MUST provide an authenticated batch endpoint that accepts arrays of a
 - **WHEN** a user commits an import of 2,000 accepted rows
 - **THEN** the rows MUST be submitted in multiple chunks
 - **AND** the wizard MUST show progress as chunks complete
+- @e2e exclude covered by tests/store/import.spec.js::chunks at 50 and reports progress and tests/dialogs/ImportWizardDialog.spec.js::shows how many batches have been imported while a large import commits (vitest)
 
 ### Requirement: Malformed Row Rejection
 A malformed row MUST NOT abort the import. Rows that fail at parse time (unparseable structure, missing required name, oversized field), mapping time, or commit time MUST be collected into a rejected list carrying the source row number and a human-readable reason. The user MUST be able to download the rejected rows as a client-side-generated CSV for correction and re-import; this file MUST be generated in the browser and never uploaded.
