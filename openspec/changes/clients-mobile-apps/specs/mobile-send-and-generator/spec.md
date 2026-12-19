@@ -7,6 +7,7 @@ The apps MUST generate passwords and passphrases on the device with a cryptograp
 - **GIVEN** an organisation policy of at least 20 characters with a digit
 - **WHEN** the user generates a password
 - **THEN** the result has at least 20 characters and a digit, and shorter lengths cannot be picked
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::thePolicyLocksTheDigitSwitchAndRaisesTheLength (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Passphrase
 - **GIVEN** the generator on passphrase

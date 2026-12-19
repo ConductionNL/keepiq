@@ -22,16 +22,19 @@ In the Android app, an item whose `passkeys` field holds credentials MUST show o
 - **WHEN** the user opens it on the phone
 - **THEN** one passkey row reads "Added" and the date in the phone's locale, e.g. "Added March 12, 2026" in US English or "Toegevoegd op 12 maart 2026" in Dutch
 - **AND** the vault list shows no passkey marker on the login
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::aPasskeyRowShowsTheDateItWasAdded and ::theVaultListShowsNoPasskeyMarker (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Two passkeys on one login
 - **GIVEN** a login with passkeys for the accounts `alice` and `alice-work`
 - **WHEN** the user opens it
 - **THEN** each passkey row names its account next to its added date
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::twoPasskeysNameTheirAccounts (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: A use-only login with a passkey
 - **GIVEN** a login shared as use-only that holds a passkey
 - **WHEN** the recipient opens it
 - **THEN** no passkey row and no Delete is shown
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::aUseOnlyCopyShowsItsCodeButNoPasskeys (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Deleting a passkey from a login
 In the Android app, where the user may edit the item and the phone is online, each passkey row MUST offer Delete behind a confirmation. Deleting MUST fetch the item fresh, remove every entry with that credential id and rpId, and save the others, or `''` when none remain, sending the fetched row's `updatedAt` as `baseUpdatedAt` so a passkey added elsewhere in between is never overwritten.
@@ -48,6 +51,7 @@ In the Android app, after a passkey is deleted, focus MUST move to the next pass
 - **GIVEN** a login the user may edit, with three passkeys, used with a keyboard
 - **WHEN** the user deletes the second and confirms
 - **THEN** input focus is on the Delete of the passkey that took its place
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::afterADeleteOnTheScreenFocusGoesToThePasskeyThatTookItsPlace (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Focus after a delete with TalkBack on
 - **GIVEN** TalkBack on and a login the user may edit, with three passkeys
@@ -58,6 +62,7 @@ In the Android app, after a passkey is deleted, focus MUST move to the next pass
 - **GIVEN** a login the user may edit, with one passkey
 - **WHEN** the user deletes it and confirms
 - **THEN** focus is on the Edit button
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::afterTheLastDeleteFocusGoesToEdit (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: An Authenticator key on a login
 In the Android app, the edit screen of a login MUST offer an Authenticator key field that takes a base32 secret or an `otpauth://totp/` URI and refuses a key the code generator cannot read before saving. The seed MUST be stored in the login's `totp` field, encrypted on the device, never in the additional fields. An edit MUST NOT send `passkeys`.
@@ -84,6 +89,7 @@ In the Android app, a saved seed MUST NOT be loaded into the edit form: the fiel
 - **GIVEN** a login with a seed
 - **WHEN** the user opens its edit screen
 - **THEN** the field shows that a key is saved, not the key, and offers Replace and Remove
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::aSavedKeyIsNeverShown (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Editing a login without touching its key
 - **GIVEN** a login with a seed
@@ -99,6 +105,7 @@ In the Android app, a saved seed MUST NOT be loaded into the edit form: the fiel
 - **GIVEN** an Authenticator item whose own `totp` holds a value
 - **WHEN** the user opens its edit screen
 - **THEN** that field offers Remove only
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::anotherTypeWithASavedKeyOffersRemoveOnlyOnTheEditScreen (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: No new Authenticator or Passkey items
 The Android app MUST NOT offer the Authenticator or Passkey type for a new item (the iOS screens of this capability follow in keepiq#1353; until then iOS gets from this change only what the shared core gives it, and its edit view opens an item without decrypting a login's saved key). Existing Authenticator and Passkey items MUST keep opening, showing, filling and, for an Authenticator item, editing as before.
@@ -107,6 +114,7 @@ The Android app MUST NOT offer the Authenticator or Passkey type for a new item 
 - **GIVEN** an unlocked vault
 - **WHEN** the user creates an item
 - **THEN** the type list offers neither Authenticator nor Passkey
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::aNewItemOffersNeitherAuthenticatorNorPasskey (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: An existing Authenticator item
 - **GIVEN** an Authenticator item saved before this change
