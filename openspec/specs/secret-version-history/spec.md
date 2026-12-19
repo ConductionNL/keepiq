@@ -16,6 +16,7 @@ The system MUST snapshot a secret's pre-update state as an immutable version whe
 A read-only copy from another organisation (federated-sharing, "Remote copies are read-only") is the exception: an update of it MUST NOT keep a version, because its versions can never be restored and the next value the sharing organisation sends overwrites it without one.
 
 #### Scenario: Update snapshots the pre-update state
+@e2e exclude Server-side versioning; covered by SecretServiceTest::testUpdatingAFilledSecretStillSnapshots (an update snapshots, then the head holds the new blob) and SecretVersionServiceTest::testSnapshotCopiesCiphertextVerbatim (the version row keeps the prior ciphertext, suite and actor) (phpunit).
 - GIVEN a secret whose current key blob is `C0`
 - WHEN the owner updates it so the key blob becomes `C1`
 - THEN a version row MUST retain `C0` with the actor and prior encryption_suite_id, and the head MUST hold `C1`
@@ -114,6 +115,7 @@ The system MUST let the owner of a secret pick two entries in the version histor
 The web app MUST restore a version by decrypting it in the browser and sending it as one share-save with `restoredFrom` and the version's whole value, based on the head's `updatedAt`. A refused or failed share-save MUST leave the head, every copy and the version history unchanged and MUST show an error. The version restore route, `POST /api/v1/versions/{id}/restore`, changes one row only and records the restore too; the web app doesn't use it. That route MUST accept an optional `baseUpdatedAt` and, when it differs from the row's `updatedAt`, change nothing and answer 409 as a stale update does. With or without a base, a save that changes the row between the route's read and its write MUST make the route change nothing and answer 409 too.
 
 #### Scenario: A failed restore changes nothing
+@e2e exclude Server-side refusal; covered by SecretVersionServiceTest::testARestoreOverAMovedHeadIsRefusedUntouched (no version row, no head write) and SecretVersionControllerOutcomesTest::testAStaleRestoreAnswers409WithTheCurrentSecret (409 with the current row) (phpunit).
 - GIVEN a shared secret whose head changed in another browser after this one opened it
 - WHEN the owner restores a prior version here
 - THEN the server MUST answer 409 `stale`, and the head, the copies and the version list MUST stay as they were
