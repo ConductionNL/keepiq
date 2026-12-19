@@ -26,6 +26,7 @@ A login form often redirects after submit. The next page of the same site (same 
 - **GIVEN** a login submitted on login.new.example
 - **WHEN** the tab lands on app.new.example, or on another site
 - **THEN** the bar shows the offer again, or the offer is gone
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts::shows the bar once on the final page of a redirect chain within the site and ::drops the capture instead of showing it on a tab now on another site (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: A save that confirms
 A new login MUST be saved with the login type. After a save or update the extension MUST sync, so the vault shows it at once, and the bar in the page MUST say "Login saved to Keepiq.", "Password updated in Keepiq." or why it could not save.
