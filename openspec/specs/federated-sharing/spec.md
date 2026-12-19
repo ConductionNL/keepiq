@@ -24,6 +24,7 @@ The system MUST let an administrator, after Nextcloud password confirmation, add
 - **AND** the next save of a secret shared to a user there MUST verify that user's certificate against the new fingerprint
 
 #### Scenario: The published root changed after the preview
+@e2e exclude Admin API refusal with no visual check of its own; covered by FederationPartnerTest::testARefusedRepinKeepsThePin, data set 'published root changed after the preview' (phpunit).
 
 - **GIVEN** an administrator who opened Re-pin on a partner and was shown fingerprint A
 - **WHEN** the partner publishes fingerprint B before the administrator confirms A
@@ -88,6 +89,7 @@ The system MUST fetch a federated recipient's certificate only from an outbound 
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: Directory probing learns nothing
+@e2e exclude Server-to-server OCM answer with no UI surface; covered by FederationOcmRequestListenerTest::testEveryRefusalLooksLikeAnUnknownUser (phpunit).
 
 - **GIVEN** an instance that is not an inbound partner of `cloud.partner.example`
 - **WHEN** it asks the partner for the certificate of `bob@cloud.partner.example`
@@ -139,6 +141,7 @@ The owner's browser MUST encrypt the value, login and additional fields, and the
 - **AND** Bob's browser MUST decrypt it with Bob's own key
 
 #### Scenario: A non-partner cannot deliver
+@e2e exclude Server-to-server delivery with no UI surface; covered by FederatedShareReceiveTest::testARefusedShareStoresNothingAndTellsNoOne (phpunit).
 
 - **GIVEN** an OCM share of type `keepiq-secret` from an instance that is not an inbound partner
 - **WHEN** Bob's server receives it
@@ -175,6 +178,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's server MUST delete the copy from Bob's vault
 
 #### Scenario: A removed partner is not told
+@e2e exclude Background retry with no UI surface; covered by FederatedSourceDeletedTest::testTheRetryJobSendsNoUnshareToARemovedPartner (phpunit).
 
 - **GIVEN** a federated share to Bob, suspended or failed, whose organisation the administrator removed as a partner
 - **WHEN** Alice's secret is deleted for good
@@ -183,6 +187,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** when Bob's organisation is removed only after a `SHARE_UNSHARED` for one of its shares was queued, the retry job MUST drop that share without sending it, recording the failure in the audit trail
 
 #### Scenario: A received copy deleted for good ends its partner shares
+@e2e exclude Server-side cascade with no UI surface; covered by FederatedSourceDeletedTest::testAPartnerSharedCopyDeletedForGoodEndsItsPartnerShare (phpunit).
 
 - **GIVEN** Carol shared a secret with Bob, and Bob shared his full-access copy with a partner recipient
 - **WHEN** Bob's copy is deleted for good with its share, because Carol revokes the share, trashes or purges her secret, ends the team-folder share, or Bob leaves the group the share came through
@@ -190,6 +195,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** the retry job MUST send it, so the partner deletes its copy
 
 #### Scenario: An unreachable partner is retried for 30 days
+@e2e exclude Background retry with no UI surface; covered by FederatedSourceDeletedTest::testAnUnreachablePartnerIsRetriedForThirtyDaysThenTheShareIsDropped and ::testALateFailedAttemptWaitsTheSixHourCap (phpunit).
 
 - **GIVEN** a federated share accepted by Bob, whose server is down for a day
 - **WHEN** Alice's secret is deleted for good
@@ -198,6 +204,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** only a share still not taken after 30 days MAY be dropped, with the failure recorded in the audit trail
 
 #### Scenario: A partner that refuses the unshare is not retried for 30 days
+@e2e exclude Background retry with no UI surface; covered by FederatedSourceDeletedTest::testAPartnerThatRefusesTheUnshareIsDroppedAfterSixTries (phpunit).
 
 - **GIVEN** a federated share accepted by Bob, whose server answers every `SHARE_UNSHARED` for it with a 400
 - **WHEN** Alice's secret is deleted for good
@@ -205,6 +212,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Alice's server MUST NOT send that `SHARE_UNSHARED` again
 
 #### Scenario: A repeated unshare is taken
+@e2e exclude Server-to-server notification with no UI surface; covered by FederatedRemoteChangeTest::testARepeatedUnshareIsTakenAndChangesNothing (phpunit).
 
 - **GIVEN** Bob's server deleted his copy after a `SHARE_UNSHARED`, but its answer never reached Alice's server
 - **WHEN** Alice's server sends the `SHARE_UNSHARED` again
@@ -239,6 +247,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 Read-only covers the value and the sharing, not where the recipient files the copy. The system MUST refuse, for its owner, any change of a read-only secret's value, login, additional fields, name, URL or type, a sync, onward sharing and link-share creation. The system MUST allow a change of only its folder, and a change of its folder MUST NOT keep a version of it: its versions can never be restored, and the next value the sharing organisation sends overwrites it without one. The web app MUST NOT offer Restore or Compare on a read-only copy's versions, and a restore of one of its versions, through `POST /api/v1/versions/{id}/restore` or a share-save with `restoredFrom`, MUST answer 428 with `error` `forbidden` and change nothing. When the recipient declines a pending share, or moves an accepted copy to the trash or deletes it for good, the receiving server MUST mark the inbound share declined and send OCM `SHARE_DECLINED` to the owner's instance. The owner's share MUST then show as declined, and the sending server MUST NOT serve it or send further notifications for it. Two cases differ: a suspended share MUST stay suspended, and a share whose revocation is still waiting to reach the recipient, or was given up, MUST be removed, because the decline completes that revocation. When the recipient restores a copy whose share they declined by deleting it, the receiving server MUST send OCM `SHARE_ACCEPTED` to the owner's instance. When the owner's instance takes it, the inbound share MUST be accepted again, the owner's share MUST be live again, the copy MUST pull the value the share last received, and the owner's next save MUST reach it. When the owner revoked the share, suspended it, removed it, or shared the secret with the recipient again in the meantime, the copy MUST stay read-only with its last value, the restore MUST say that the share has ended, and the system MUST NOT give the recipient any access the owner did not grant.
 
 #### Scenario: Bob cannot edit or pass it on
+@e2e exclude API-only refusal; covered by ReadOnlyFederatedCopyTest::testUpdateIsForbidden, ::testSharingOnwardIsForbidden, ::testAGroupShareIsForbidden and ::testALinkShareIsForbidden (phpunit).
 
 - **GIVEN** a read-only federated copy in Bob's vault
 - **WHEN** Bob calls `PUT /api/v1/secrets/{id}` with a new name, value, login or fields, or tries to share it
@@ -259,6 +268,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Alice's share MUST show as declined, and her later changes MUST NOT be sent to Bob
 
 #### Scenario: Bob deletes his copy while Alice's revocation is waiting
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyDeclineTest::testTrashingAnAcceptedCopyDeclinesTheShareAndTellsTheOwner and ::testADeclineFinishesARevocationOnItsWay (phpunit).
 
 - **GIVEN** a share Alice revoked, whose unshare hasn't reached Bob's server yet
 - **WHEN** Bob moves his copy to the trash
@@ -302,6 +312,7 @@ Each user MUST have a personal setting "Receive secrets from other organisations
 A partner share's ciphertext MUST change in the same transaction as the owner's row, through a share-save of the secret's owner. The owner's share-save is one made by the user who owns the source, whether they save the source or their own copy of it; a write-grade copy editor who does not own the source MUST NOT write partner shares. Writing a partner share MUST store `SHARE_UPDATED` as its pending notification inside that transaction, and the sending server MUST deliver it only after the commit; a delivery that fails MUST stay queued for the retry job. A partner share revoked meanwhile MUST NOT be written, and its pending `SHARE_UNSHARED` MUST NOT be replaced. A partner share whose certificate fails verification in the browser MUST be suspended in the same transaction when the browser lists it under `suspend`.
 
 #### Scenario: A failed save tells the partner nothing
+@e2e exclude Transaction rollback with no UI surface; covered by ShareSaveServiceTest::testAPolicyRefusalOfTheRowRollsBackTheCopiesAndTellsNoPartner and FederatedShareOwnerChangesTest::testAShareSaveWriteQueuesTheNotificationForAfterTheCommit (phpunit).
 
 - **GIVEN** a secret shared with Bob on a partner instance
 - **WHEN** Alice's share-save is rolled back
@@ -314,6 +325,7 @@ A partner share's ciphertext MUST change in the same transaction as the owner's 
 - **THEN** the share MUST stay pending, and the retry job MUST send `SHARE_UPDATED` later
 
 #### Scenario: A copy editor's save leaves partner shares to the owner
+@e2e exclude Server-side scope rule; covered by ShareSaveScopeCompletenessTest::testACopyEditorNamesTheSourceButNoPartnerShares (phpunit).
 
 - **GIVEN** Carol holds a write grade on Alice's secret, which is also shared with Bob on a partner instance
 - **WHEN** Carol saves a new password
@@ -459,6 +471,7 @@ The system MUST offer the owner a batch certificate lookup over their own partne
 On every share-save that writes partner shares, an active partner share of the source whose owner is not the source's owner MUST make the server answer 409 with `error: partner_share_owner_mismatch` and change nothing. The server MUST log a warning naming the secret and those shares. The web app and the browser extension MUST show the refusal as an error that says an administrator must repair the partner shares before the change can be saved. The `ReownTransferredPartnerShares` repair step hands such a share to the secret's owner.
 
 #### Scenario: A partner share left with the previous owner
+@e2e exclude API-only conflict; covered by ShareSaveServiceTest::testAPartnerShareThePreviousOwnerKeptStopsTheSave (phpunit).
 
 - **GIVEN** Dave owns a secret, and one of its active partner shares is still owned by Alice
 - **WHEN** Dave share-saves a new password
@@ -471,12 +484,14 @@ On every share-save that writes partner shares, an active partner share of the s
 The system MUST refuse to create a partner share whose source is a recipient's copy of another secret, with 400 `not_shareable`, the refusal `register-batch` gives a received copy. This holds for a delegate's copy too. When the caller asks to share their own received copy of a secret they own, as the new owner after a team offboarding or an account deletion does, the system MUST create the partner share on the source that the trusted share row names, not on the copy; it MUST NOT take that source from the request. When the pending quarantine scan cannot judge the share row that would make the secret a copy, the system MUST answer 409 with `error: share_scan_pending` and create nothing. A share row the scan quarantines MUST NOT make its secret a copy.
 
 #### Scenario: Bob may not send his copy to a partner
+@e2e exclude Server-side refusal; covered by FederatedShareSendTest::testAReceivedCopyIsNotSharedWithAPartner (phpunit).
 
 - **GIVEN** Bob holds a full copy of Alice's secret
 - **WHEN** Bob shares that copy with a user on a partner instance
 - **THEN** the system MUST refuse it and create no partner share
 
 #### Scenario: The new owner shares their own copy with a partner
+@e2e exclude Server-side routing; covered by FederatedShareSendTest::testTheSourcesOwnerSharesTheirOwnCopy (phpunit).
 
 - **GIVEN** Dave became the owner of Alice's secret through a transfer and works through his copy of it
 - **WHEN** Dave shares his copy with a user on a partner instance
@@ -487,6 +502,7 @@ The system MUST refuse to create a partner share whose source is a recipient's c
 - **AND** a copy holder who does not own the source MUST still be refused with `not_shareable`, and no partner share created
 
 #### Scenario: The owner's original is still shared
+@e2e exclude Server-side routing; covered by FederatedShareSendTest::testTheOwnersOriginalIsStillShared (phpunit).
 
 - **GIVEN** Alice owns a secret that is not a copy of another secret
 - **WHEN** Alice shares it with a user on a partner instance
@@ -505,6 +521,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** Alice MUST be told that one recipient at a partner organisation got the secret from a copy and did not get the change
 
 #### Scenario: A copy editor is told only about their own copy
+@e2e exclude API-only response count; covered by ShareSaveServiceTest::testACopyEditorsSaveCountsOnlyThePartnerSharesOfTheirOwnRow (phpunit).
 
 - **GIVEN** Bob and Carol each shared their copy of Alice's secret with a partner before such shares were refused
 - **AND** Bob may write Alice's secret but does not own it
@@ -539,6 +556,7 @@ When an instance renews its Keepiq root, it MUST sign the new root's DER with th
 - **AND** `cloud.example` MUST receive a notification that a renewal was announced, carrying no certificate
 
 #### Scenario: A root whose key cannot be read is renewed unannounced
+@e2e exclude An admin CA operation with no browser check; covered by CertificateAuthorityServiceTest::testAnUnreadableOldRootKeyRenewsWithoutAnnouncing (phpunit).
 
 - **GIVEN** `cloud.partner.example`, whose current root key can no longer be decrypted
 - **WHEN** its administrator renews the Keepiq root
@@ -571,12 +589,14 @@ On a renewal notification from a listed partner, whether outbound sharing is on 
 - **AND** a replacing offer MUST be notified anew
 
 #### Scenario: A renewal signed by another root
+@e2e exclude Server-to-server notice with no UI surface; covered by PartnerRootRenewalTest::testTheNoticeMustBeSignedByTheListedPartnerItNames and ::testANoticeNoListedPartnerSignedIsIgnoredAndLogged (phpunit).
 
 - **GIVEN** a notification from `cloud.partner.example` whose discovery document publishes a renewal signed by a root that is not the pinned one
 - **WHEN** `cloud.example` receives it
 - **THEN** no renewal MUST be offered, no administrator MUST be notified, and the pin MUST stay as it was
 
 #### Scenario: The announcement changes before it is accepted
+@e2e exclude Admin API refusal; covered by PartnerRootRenewalTest::testAcceptingAnAnnouncementThatNoLongerPassesIsRefusedAndWithdrawsTheOffer and ::testAcceptingWhenAnotherRenewalIsAnnouncedOffersThatOneAndRefuses (phpunit).
 
 - **GIVEN** a renewal offered for `cloud.partner.example` with fingerprint A
 - **WHEN** the partner's discovery document publishes another announcement, or none, before an administrator accepts A
@@ -593,6 +613,7 @@ On a renewal notification from a listed partner, whether outbound sharing is on 
 An offered renewal MUST stay acceptable until 30 days after the renewal time the partner publishes. While no administrator has accepted it, administrators MUST be reminded 7, 5, 3 and 1 day before the 30 days end, each reminder once. When the 30 days end, the offered renewal MUST be withdrawn, and the partner MUST offer only the manual re-pin with its out-of-band comparison.
 
 #### Scenario: No one accepts in time
+@e2e exclude Background reminders with no screen of their own; covered by PartnerRootRenewalTest::testRemindersGoOutSevenFiveThreeAndOneDayBeforeTheEndOnceEach (phpunit).
 
 - **GIVEN** a renewal offered for `cloud.partner.example` that no administrator accepts
 - **WHEN** 30 days pass after the renewal
