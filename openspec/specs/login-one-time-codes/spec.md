@@ -121,6 +121,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **AND** the seed text is shown nowhere on the page
 
 #### Scenario: A malformed seed
+@e2e exclude Row-level state of the TOTP display component; covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (vitest).
 
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login

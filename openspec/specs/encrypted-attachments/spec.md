@@ -93,6 +93,7 @@ data, not a rename.
 The system MUST enforce an admin-configurable per-attachment maximum size (default 25 MiB) and per-user storage quota (default 100 MiB) in stored ciphertext bytes, server-side at upload time.
 
 #### Scenario: Quota exhaustion rejected
+@e2e exclude API-only refusal; covered by AttachmentServiceTest::testUploadEnforcesQuota (phpunit).
 - GIVEN a user at or near their attachment quota
 - WHEN an upload would exceed the quota
 - THEN the server MUST reject it and persist nothing
@@ -110,6 +111,7 @@ The system MUST include attachments in the GDPR personal-data export and in the 
 The system MUST delete a secret's attachments (grants and reference-counted blobs) when the secret is deleted, when a containing folder is cascade-deleted, and when a user's account data is deleted; revoking a recipient's share or suite MUST remove only that recipient's grants.
 
 #### Scenario: Deleting a secret removes its attachments
+@e2e exclude Server-side cascade with no visual surface; covered by AttachmentServiceTest::testDeleteForSecretGcsBlobsIdempotently and ::testBlobSurvivesWhileGrantsRemain (phpunit).
 - GIVEN a secret with attachments
 - WHEN the owner deletes it
 - THEN all grants MUST be deleted, every blob whose last grant was removed MUST be unlinked, and quota MUST be reclaimed

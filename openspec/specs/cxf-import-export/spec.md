@@ -25,6 +25,7 @@ The system MUST parse a CXF JSON document entirely in the browser, encrypt every
 The system MUST map CXF entities to Keepiq secret types bidirectionally: passwords → `login`, notes → `note`, API keys → `api_key`, SSH keys → `ssh_key`, Wi-Fi → `note` with custom fields; export applies the reverse mapping. On export, a secret's `totp` and `passkeys` MUST be written as TOTP and passkey entities in that secret's own CXF item, while a standalone `totp` or `passkey` item keeps exporting as an item of its own.
 
 #### Scenario: A login keeps its code and passkeys through CXF
+@e2e exclude Export/import round trip of the pure mapper; covered by tests/vitest/cxf.spec.js 'comes back as the same login after an export and import' (vitest).
 - GIVEN a login with a `totp` seed and passkeys
 - WHEN it is exported as CXF and the file is imported again
 - THEN one login MUST come back holding a seed that gives the same code, and the same passkeys
@@ -41,6 +42,7 @@ A TOTP or passkey entity MUST go on the `totp` or `passkeys` field of the first 
 TOTP entities follow CXF 1.0: a base32 `secret` with `period`, `digits` and `algorithm`, stored as the bare secret when they are 30, 6 and `sha1` with no `issuer` or `username`, and as an otpauth URI otherwise; a TOTP with an algorithm or digit count Keepiq cannot generate MUST be rejected with a reason (CXF: importers MUST ignore unknown algorithms). The `url` shape of earlier Keepiq exports MUST still be read.
 
 #### Scenario: A TOTP with an unknown algorithm
+@e2e exclude Client-side parser rule, no browser surface; covered by tests/vitest/cxf.spec.js 'rejects a CXF TOTP with an unknown algorithm or digit count, not a wrong code' (vitest).
 - GIVEN a CXF TOTP entity whose `algorithm` is not `sha1`, `sha256` or `sha512`
 - WHEN it is imported
 - THEN it MUST appear in the rejected list with a reason and no seed MUST be stored

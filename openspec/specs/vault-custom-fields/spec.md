@@ -105,6 +105,7 @@ The schemas on the secret MUST NOT come from a fill, because whoever holds a fil
 - **AND** only the PIN value from the fill is merged
 
 #### Scenario: A request for an application's secret names a schema
+@e2e exclude API-only refusal; covered by SecretRequestServiceTest::testARequestForAnApplicationsSecretRefusesFieldSchemas and ApplicationSecretRequestServiceTest::testCreateForApplicationVaultRefusesTheSchemaMember (phpunit).
 
 - **GIVEN** a secret owned by an application
 - **WHEN** a user asks for its PIN with schema `{"type": "string", "hidden": true}`

@@ -16,6 +16,7 @@ The system MUST let the owner set, change or clear an end date on a user share, 
 - **THEN** Carla's copy MUST carry that `access_expires_at`
 
 #### Scenario: A past date is refused
+@e2e exclude API-only refusal; covered by UseOnlyShareRefusalTest::testAPastEndDateIsABadRequest (phpunit).
 
 - **GIVEN** a vault owner in the share dialog
 - **WHEN** they submit an end date in the past
@@ -26,6 +27,7 @@ The system MUST let the owner set, change or clear an end date on a user share, 
 Every read path that serves a recipient's secrets (the secret list and detail, the extension match, unified search and the offline manifest) MUST exclude a copy whose `access_expires_at` has passed, using the database clock.
 
 #### Scenario: Access ends on time
+@e2e exclude Server-side read path; covered by ExpiredCopyReadPathsTest::testTheListLeavesTheExpiredCopyOut and ::testTheDetailReadAnswersTheExpiredCopyAsUnknown (phpunit).
 
 - **GIVEN** Carla's copy with an end date of today at 17:00
 - **WHEN** she opens the secret list at /secrets at 17:01
@@ -37,6 +39,7 @@ Every read path that serves a recipient's secrets (the secret list and detail, t
 A background job running every 15 minutes MUST revoke expired share targets through the existing revocation path, remove expired team-folder memberships through the existing removal path, and recompute the flags of copies still covered by another grant.
 
 #### Scenario: The copy is deleted after its end
+@e2e exclude Background job with no UI surface; covered by ShareExpiryTest::testAnExpiredDirectShareIsRevokedAsTheOwner (phpunit).
 
 - **GIVEN** an expired share target
 - **WHEN** the job runs
@@ -47,6 +50,7 @@ A background job running every 15 minutes MUST revoke expired share targets thro
 The system MUST refuse any share whose source is a copy with an end date, by every path that creates a share, and MUST leave such copies out of team-folder fan-out. A delegate shares onward only on a grant that is itself unrestricted: a grant past its end date counts for nothing, even before the expiry job removes it, and an expiring grant cannot mint a full copy even when another grant on the same copy is permanent but use-only.
 
 #### Scenario: Carla cannot extend her own access
+@e2e exclude API-only refusal; covered by UseOnlyShareRefusalTest::testAnExpiringCopyCannotBeSharedOnward (phpunit).
 
 - **GIVEN** Carla's expiring copy
 - **WHEN** she tries to share it with her personal account
@@ -57,6 +61,7 @@ The system MUST refuse any share whose source is a copy with an end date, by eve
 The recipient MUST be notified a day before the end date and when access ends. The owner MUST be notified when access ends; for a share that was not use-only the notice MUST suggest rotating the value because the recipient could see it.
 
 #### Scenario: Owner gets a rotation hint
+@e2e exclude Notification from a background job; covered by ShareExpiryTest::testHolderAndOwnerAreToldWhenAccessEnded (phpunit).
 
 - **GIVEN** a non-use-only share to Carla that just expired
 - **WHEN** the job removes it
