@@ -931,6 +931,58 @@ describe('replay', () => {
 		},
 	)
 
+	it('names each partner with its own reason, also after a reload', async () => {
+		const CAROL = 'carol@cloud.other.example'
+		await goOffline()
+		await secrets.updateSecret('s1', { key: 'new' })
+		goOnline()
+		shareSaveServer({
+			id: 's1',
+			partners: [
+				{ shareId: 'fs-1', recipientCloudId: BOB },
+				{ shareId: 'fs-2', recipientCloudId: CAROL },
+			],
+			rows: { s1: { id: 's1', updatedAt: BASE } },
+			lookup: {
+				[BOB]: {
+					...BOB_VERIFIED,
+					certificate: CHAIN.bobOtherRoot,
+					chain: [CHAIN.intermediateB, CHAIN.rootB],
+				},
+				[CAROL]: {
+					reject: httpError(403, { message: 'outbound_disabled' }),
+				},
+			},
+		})
+
+		await offline.replayQueue()
+
+		const expected = {
+			code: 'partner_unreachable',
+			partners: [
+				{ cloudId: BOB, reason: 'untrusted_root' },
+				{ cloudId: CAROL, reason: 'outbound_disabled' },
+			],
+		}
+		expect(offline.failedEntries[0].failure).toEqual(expected)
+		const text = failureText(offline.failedEntries[0].failure)
+		expect(text).toContain(
+			`no longer matches the one pinned here. This can mean they renewed it; an administrator here has to check it with them before sharing resumes: ${BOB}`,
+		)
+		expect(text).toContain(
+			`An administrator turned off sharing with these partner organisations: ${CAROL}`,
+		)
+
+		// A reload: the stored entry is read again.
+		setActivePinia(createPinia())
+		await goOffline()
+		goOnline()
+		await offline.loadQueue()
+
+		expect(offline.failedEntries[0].failure).toEqual(expected)
+		expect(failureText(offline.failedEntries[0].failure)).toBe(text)
+	})
+
 	it("a partner certificate this device's clock rejects fails the entry with the clock text, and later entries are not held", async () => {
 		await goOffline()
 		await secrets.updateSecret('s1', { key: 'new' })

@@ -119,6 +119,7 @@ A replay answered with 403 or 404, a share-save refused with 400, a share-save s
 - **AND** the second entry MUST be replayed
 
 #### Scenario: Each partner keeps its own reason
+@e2e exclude A partner organisation needs a second instance; covered by tests/store/offlineQueue.spec.js 'names each partner with its own reason, also after a reload' (Bob with the certificate reason, Carol with outbound sharing off, before and after the queue is read again) (vitest).
 
 - **GIVEN** a queued edit of a secret shared with Bob on `cloud.partner.example`, whose certificate no longer matches the root pinned here, and with Carol on `cloud.other.example`, to which outbound sharing is turned off
 - **WHEN** the replay runs
