@@ -30,12 +30,14 @@ The system MUST show site icons only when an administrator has set a favicon ser
 - **GIVEN** a fresh instance where no preview service is set
 - **WHEN** a vault user opens a login in the secret detail sidebar
 - **THEN** no preview image is shown and no request goes to an external preview service
+- @e2e exclude covered by tests/components/SecretDetailSidebar.preview.spec.js::has no image source while no administrator set a preview service (vitest)
 
 #### Scenario: An administrator switches on previews
 
 - **GIVEN** an administrator in the site images section of the Keepiq admin settings
 - **WHEN** the administrator sets a preview service URL template and saves
 - **THEN** the detail sidebar of a login with an address shows the site's preview image
+- @e2e exclude covered by tests/components/SiteImagesSection.spec.js::saves both templates trimmed, and refuses a bad one without a request and tests/components/SecretDetailSidebar.preview.spec.js::points at the administrator's preview service for the login's address (vitest)
 
 ### Requirement: Open the site's change-password page
 
@@ -46,3 +48,4 @@ The system MUST offer a Change password action on each login with an address, in
 - **GIVEN** a vault user whose login for `example.com` is listed as breached in the password health report
 - **WHEN** the user chooses Change password on that finding
 - **THEN** a new tab opens `https://example.com/.well-known/change-password`
+- @e2e exclude covered by tests/views/HealthReportView.rendered.spec.js::offers Change password on weak, reused and breached findings only and tests/components/SiteImagesSection.spec.js::links each finding with a web address to its change-password page, in a new tab (vitest)
