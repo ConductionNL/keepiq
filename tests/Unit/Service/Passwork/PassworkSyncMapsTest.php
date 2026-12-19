@@ -193,6 +193,7 @@ class PassworkSyncMapsTest extends TestCase {
 			'spaces in an id'    => [['vaultMapId' => 'm1', 'secretId' => 'a b', 'fingerprint' => 'f'], 'secretId'],
 			'attachments as map' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => ['pa1' => 'ka1']], 'attachments'],
 			'half a pair'        => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => [['passwork' => 'pa1']]], 'attachments'],
+			'a pair that is no pair' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => ['pa1']], 'attachments'],
 		];
 	}
 
@@ -207,6 +208,16 @@ class PassworkSyncMapsTest extends TestCase {
 		$refusal = $this->refusal(fn () => $this->maps()->saveItemMap(uid: 'ruben', passworkItemId: 'i1', item: $item));
 
 		self::assertSame([400, $field], [$refusal->getStatus(), $refusal->getCheck()]);
+	}
+
+	public function testAnOwnerReadsTheItemMapsOfAKnownVaultMap(): void {
+		$this->owner();
+		$this->vaultMaps->method('findById')->willReturn(new PassworkVaultMap());
+		$row = new PassworkItemMap();
+		$row->setId('x1');
+		$this->itemMaps->expects(self::once())->method('findByVaultMap')->with('m1')->willReturn([$row]);
+
+		self::assertSame([$row], $this->maps()->itemMaps(uid: 'ruben', vaultMapId: 'm1'));
 	}
 
 	public function testAnItemOfAnUnknownVaultMapIs404(): void {
