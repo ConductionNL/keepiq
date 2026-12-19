@@ -162,6 +162,44 @@ describe('useImportStore', () => {
 		expect(store.summary.imported).toBe(1)
 	})
 
+	it('lists the rejected seventh secret of a restored backup as row 7 with the reason the server gave', async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		vi.spyOn(axios, 'post').mockImplementation(async (_url, body) => ({
+			data: {
+				results: body.items.map((item, index) =>
+					item.name === ''
+						? { index, status: 'failed', error: 'Missing name' }
+						: { index, status: 'created', secretId: `ok-${index}` },
+				),
+			},
+		}))
+		const secrets = Array.from({ length: 7 }, (_, i) => ({
+			name: i === 6 ? '' : `Secret ${i + 1}`,
+			url: 'https://example.test',
+			login: 'l',
+			password: 'k',
+			additionalFields: null,
+			folder: '',
+			type: 'login',
+		}))
+		const envelope = await encryptBackup(
+			{ format: 'keepiq-vault', version: 1, secrets, folders: [] },
+			'restore-pass',
+		)
+
+		const store = useImportStore()
+		await store.parseFile(JSON.stringify(envelope), 'doriath-backup', {
+			passphrase: 'restore-pass',
+		})
+		await store.commit()
+
+		expect(store.summary.imported).toBe(6)
+		expect(store.summary.rejectedRows).toEqual([
+			{ sourceRow: 7, reason: 'Missing name', name: '' },
+		])
+	})
+
 	it('refuses to commit while the vault is locked', async () => {
 		const store = useImportStore()
 		store.rows = [

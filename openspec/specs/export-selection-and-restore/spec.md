@@ -44,6 +44,7 @@ The encrypted backup MUST carry each secret's type name, and for a custom type i
 - **AND** a user-scoped custom type "VPN profile" exists and the restore summary lists it
 
 #### Scenario: A rejected row names its position
+@e2e exclude covered by tests/store/import.spec.js 'lists the rejected seventh secret of a restored backup as row 7 with the reason the server gave' (a restored backup's seventh secret with an empty name comes back from the commit as row 7 with its reason, the wizard summary renders it: tests/dialogs/ImportWizardDialog.steps.spec.js 'lists the rejected rows and downloads them as CSV without uploading'; the server's refusal text is ImportService's 'Missing name', mocked here) (vitest, run green locally, mutation caught)
 
 - **GIVEN** a backup whose seventh secret has an empty name
 - **WHEN** the user restores it
