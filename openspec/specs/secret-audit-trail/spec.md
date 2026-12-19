@@ -26,6 +26,7 @@ List and search calls are not per-secret reads and MUST NOT produce `secret.read
 - **AND** none of the entries MUST contain the recovery envelope, the grantor's private key, or any secret value
 
 #### Scenario: Failed link-share access attempt is logged
+@e2e exclude Server-side audit; covered by LinkShareAuditTrailRecordsTest::testVisitorFailuresCarryTheirReason (link_share.access_failed, actor link_visitor without an id, metadata only the reason) (phpunit).
 - **WHEN** an anonymous visitor enters a wrong password on a link share
 - **THEN** an audit entry MUST be recorded with event type `link_share.access_failed`, actor type `link_visitor`, and no actor id
 - **AND** the entry MUST NOT contain the attempted password

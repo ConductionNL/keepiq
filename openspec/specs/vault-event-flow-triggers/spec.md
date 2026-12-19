@@ -19,6 +19,7 @@ When OpenRegister is enabled and an administrator has enabled the event's trigge
 - **AND** the payload carries no secret value and no item name
 
 #### Scenario: A broken flow engine does not block a share
+@e2e exclude Server-side listener; covered by FlowTriggerForwardListenerTest::testABrokenFlowEngineIsLoggedNotThrown (phpunit).
 
 - **GIVEN** OpenRegister is enabled and its flow trigger service throws
 - **WHEN** a vault user shares a login with a colleague
@@ -30,12 +31,14 @@ When OpenRegister is enabled and an administrator has enabled the event's trigge
 The system MUST offer administrators a Flows section in the Keepiq audit administration (board KqAdminAudit) with one switch per trigger group: items, item reads, sharing, links, requests, emergency access, applications and keys. Every group MUST start switched off. An event in a group that is switched off MUST NOT be fired. The section MUST state that flows receive who did what and when, and never a secret.
 
 #### Scenario: A fresh install fires nothing
+@e2e exclude Server-side listener; covered by FlowTriggerForwardListenerTest::testNothingFiresWhileTheGroupIsOff (the stored groups default to [], and with [] a share or a created login fires nothing) (phpunit).
 
 - **GIVEN** a fresh Keepiq install with OpenRegister enabled
 - **WHEN** a vault user creates a login
 - **THEN** no `keepiq.*` trigger is fired
 
 #### Scenario: An administrator enables the emergency access group
+@e2e exclude Server-side listener; covered by FlowTriggerForwardListenerTest::testNothingFiresWhileTheGroupIsOff (with emergency_access on, a request fires keepiq.emergency_access.requested and a created login still fires nothing) (phpunit).
 
 - **GIVEN** an administrator on the Keepiq audit administration
 - **WHEN** the administrator switches on Emergency access and saves

@@ -16,6 +16,7 @@ Keepiq SHALL style every page, dialog and dashboard widget through Nextcloud the
 - **THEN** buttons, links, quick-action tiles and headings use the Zuiddrecht colours
 
 #### Scenario: The installed web app follows the theme
+@e2e exclude Server-side manifest; covered by WebManifestControllerTest::testThemingOnUsesThePrimaryColour (phpunit).
 
 - **GIVEN** Nextcloud theming sets the primary colour to green
 - **WHEN** a browser reads the Keepiq web app manifest
