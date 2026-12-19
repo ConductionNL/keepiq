@@ -334,6 +334,7 @@ A partner share's ciphertext MUST change in the same transaction as the owner's 
 - **AND** Carol MUST be told that partners receive the change with Alice's next save
 
 #### Scenario: The owner's save through their own copy reaches partners
+@e2e exclude A partner organisation needs a second instance; covered by ShareSaveServiceTest::testTheOwnerSavingThroughTheirCopyWritesThePartnerShares (409 incomplete names Bob's share, then the partner write lands between lock and commit with the source and copies, ownerOnly false) (phpunit), with the browser's lookup and verification in tests/store/federatedShare.sync.spec.js 'encrypts the whole new value for a verified recipient and sends only ciphertext' (vitest).
 
 - **GIVEN** Dave owns a secret whose source is still encrypted for its previous owner, holds a copy of it, and the secret is shared with Bob on a partner instance
 - **WHEN** Dave saves a new password through his copy
@@ -381,6 +382,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** Alice MUST NOT be offered to save without Bob
 
 #### Scenario: Bob's server cannot end a suspension
+@e2e exclude Server-to-server OCM with no UI surface; covered by FederatedCopyRestoreTest::testAnAcceptForASuspendedShareKeepsItSuspended (the accept is refused and the share stays suspended) and FederatedShareAcceptTest::testEveryRefusedPullGetsTheUnknownAnswer with its 'suspended share' case (the pull is refused) (phpunit).
 
 - **GIVEN** Alice's share with Bob is suspended
 - **WHEN** Bob's server sends `SHARE_ACCEPTED` for it
@@ -463,6 +465,7 @@ The system MUST offer the owner a batch certificate lookup over their own partne
 - **THEN** both MUST be refused as `unknown_share` with status 404, and no partner MUST be asked
 
 #### Scenario: One unreachable partner does not fail the others
+@e2e exclude A partner organisation needs a second instance; covered by PartnerCertificateBatchServiceTest::testOneUnreachablePartnerDoesNotFailTheOthers (Carol answered, Bob refused as partner_unreachable with 502) (phpunit) and tests/store/federatedShare.sync.spec.js 'saves nothing while the partner cannot be reached' (Alice is offered to save without Bob) (vitest).
 
 - **GIVEN** a secret shared with Bob, whose instance is down, and with Carol, whose instance answers
 - **WHEN** Alice's browser looks up both shares in one request
@@ -516,6 +519,7 @@ The system MUST refuse to create a partner share whose source is a recipient's c
 A partner share whose source is a copy was made before such shares were refused, and no share-save writes it. A share-save MUST answer, as `federated.notReached`, the number of active partner shares whose source is a copy the save wrote. For the source's owner, on the owner path or through their own copy, that is every copy written, their own included. For a caller who does not own the source it is only their own copy: the partner shares of the other copies MUST NOT be counted for them, because those are other holders' to know, for the same reason the source's partner shares are reported to them only as `ownerOnly`. The source's own partner shares MUST NOT be counted. The answer MUST NOT name those partners or shares. The web app and the browser extension MUST tell the user, when the number is above zero, that this many recipients at partner organisations got the secret from a copy and did not get the change.
 
 #### Scenario: A partner share hanging off Bob's copy
+@e2e exclude A partner organisation needs a second instance; covered by ShareSaveServiceTest::testTheOwnersSaveCountsThePartnerSharesOfTheCopiesItWrites (the save commits with notReached and writes no copy's partner share) (phpunit) and tests/store/shareSave.spec.js 'counts %i recipient(s) at partner organisations who got the secret from a copy' (the text Alice is shown) (vitest).
 
 - **GIVEN** Bob shared his copy of Alice's secret with a partner before such shares were refused
 - **WHEN** Alice share-saves a new password

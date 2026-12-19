@@ -614,6 +614,28 @@ class FederatedCopyRestoreTest extends TestCase {
 		$this->assertSame([], $this->audit);
 	}
 
+	/**
+	 * Bob's server sends SHARE_ACCEPTED for a share Alice suspended: only
+	 * the owner ends a suspension, so the share stays suspended.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bobs-server-cannot-end-a-suspension
+	 */
+	public function testAnAcceptForASuspendedShareKeepsItSuspended(): void {
+		$this->outbound->setStatus(FederatedShare::STATUS_SUSPENDED);
+
+		try {
+			$this->alicesProvider()->notificationReceived('SHARE_ACCEPTED', self::SHARE_ID, ['sharedSecret' => self::SHARED_SECRET, 'providerId' => self::SHARE_ID]);
+			$this->fail('the accept ended the suspension');
+		} catch (ShareNotFound) {
+			// The answer for a share the recipient cannot take back.
+		}
+
+		$this->assertSame(FederatedShare::STATUS_SUSPENDED, $this->outbound->getStatus());
+		$this->assertSame([], $this->audit);
+	}
+
 	public function testAnAcceptForALiveShareChangesNothing(): void {
 		$this->outbound->setStatus(FederatedShare::STATUS_ACTIVE);
 
