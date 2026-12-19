@@ -12,6 +12,7 @@ The popup MUST offer a Vault tab that lists the account's vault items alphabetic
 - **GIVEN** an unlocked extension with items in several folders
 - **WHEN** the user types part of a name or address, or picks a folder or type
 - **THEN** the list shows only the matching items
+- @e2e exclude covered by browser-extension/src/vault/list.test.ts::searches name and url, case-insensitive and ::composes folder, type and search (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Item detail with copy and reveal
 Opening an item MUST show its name, address and username, with the password hidden until the user chooses Show, and MUST let the user copy the username and the password. An item the extension cannot decrypt MUST NOT open; the user is pointed to the web app. The popup MUST drop the decrypted values when the item closes.
@@ -33,6 +34,7 @@ The user MUST be able to add an item and edit an item (name, address, username, 
 - **GIVEN** an open item
 - **WHEN** the user chooses Delete and confirms
 - **THEN** the item moves to the trash and can be restored in the web app
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemDialogs.test.tsx::DeleteItemDialog names the item and deletes it on confirm (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Detail sections for every kind of item
 The item detail MUST show the name, the type and the folder path ("Work / Clients", or "No folder"), and then, by kind: Login credentials (username, and the password masked with Show and Copy); an authenticator code computed in the popup, grouped in two halves, with a countdown and Copy, or "This is not a valid authenticator secret"; for a card the brand and last four digits, the cardholder and expiry in plain text and number, CVV and PIN masked; for an identity every field, the BSN masked; for a passkey the site, the account and when it was created, never its private key; the website with Open and Copy; additional fields, each masked with Show and Copy, or "Could not read additional fields"; notes; and when the item was created, updated and expires. A blocked item MUST show why, offer to open Keepiq in Nextcloud, and MUST NOT be decrypted or editable. Decrypted values MUST be dropped when the view closes.
@@ -46,6 +48,7 @@ The item detail MUST show the name, the type and the folder path ("Work / Client
 - **GIVEN** an item encrypted for a revoked key
 - **WHEN** the user opens it
 - **THEN** the reason is shown, nothing is decrypted and Edit is disabled
+- @e2e exclude covered by browser-extension/entrypoints/popup/components/ItemCard.test.tsx::refuses Edit, Clone and Send on a blocked item, with the blocked reason first, browser-extension/entrypoints/popup/hooks/hooks.test.tsx::sends nothing for a blocked row and browser-extension/entrypoints/popup/components/components.test.tsx::words a blocked row by its reason (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Edit every kind of item
 The add form MUST offer a type and the fields of that type: username and password for logins, the secret for authenticators, the card or identity fields, notes, additional fields (add, show, remove; a blank, duplicate or reserved name such as `key`, `login`, `url` or `notes` refused) and a folder. A note's text is stored in the key; other items keep notes in the additional field `notes`; card and identity fields are stored as JSON in the key. Edit MUST start from the item fetched fresh from the server and MUST send only the parts that changed. Names MUST have at most 255 characters, the width of the server's name column. Addresses and values MUST respect the import limits (4096 characters; 65536 bytes for the key and the additional fields). A failed save MUST keep the form as typed and say what went wrong (a key migration in progress, a blocked suite, the server's reason, or no connection). Leaving a form with changes MUST ask "You have unsaved changes. Discard them?".

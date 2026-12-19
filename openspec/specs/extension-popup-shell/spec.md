@@ -28,6 +28,7 @@ The popup MUST offer to open itself in its own window, which stays open while th
 - **GIVEN** an unlocked popup over a website
 - **WHEN** the user picks pop out
 - **THEN** a popup window opens pinned to that tab and the small popup closes
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Shell.test.tsx::pops out with the tab it came from and closes itself and browser-extension/src/background/requests.test.ts::popup.popout opens the popup page in a window with the tab it came from (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Fill from the window
 - **GIVEN** a popped-out window pinned to a tab on example.com, while another tab is active
