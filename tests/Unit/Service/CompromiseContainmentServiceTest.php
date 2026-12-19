@@ -362,6 +362,9 @@ class CompromiseContainmentServiceTest extends TestCase {
 		$this->assertSame('src-1', $owners['carol']['secret_id']);
 		$this->assertNotNull($source->getPossiblyCompromisedAt(), 'the source must be stamped');
 		$this->assertContains('src-1', $this->flagged);
+		// The copy itself is stamped and flagged as well.
+		$this->assertNotNull($copy->getPossiblyCompromisedAt(), 'the copy must be stamped');
+		$this->assertContains('copy-1', $this->flagged);
 	}//end testACopyOnTheSecondSuiteWarnsItsSourceOwner()
 
 	/**

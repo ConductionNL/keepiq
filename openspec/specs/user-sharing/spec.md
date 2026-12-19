@@ -458,6 +458,7 @@ When the owner replaces the secret value, sync-on-update (see Requirement: Sync 
 - AND A's source secret MUST be stamped `possibly_compromised_at` and flagged for rotation
 
 #### Scenario: Shared copy on a force-revoked compromised suite
+@e2e exclude covered by tests/Unit/Service/CompromiseContainmentServiceTest.php::testACopyOnTheSecondSuiteWarnsItsSourceOwner (compromise force-revoke with the real revoke listener: copy and source stamped and flagged, the source owner notified about the source; phpunit).
 - GIVEN user B holds a shared copy of a secret owned by A
 - WHEN an administrator force-revokes B's EncryptionSuite with `markCompromised: true`
 - THEN both the copy and A's source secret MUST be stamped `possibly_compromised_at` and flagged for rotation
