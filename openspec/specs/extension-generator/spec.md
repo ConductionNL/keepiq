@@ -78,6 +78,7 @@ The extension MUST store the generator options and the last sub-tab per account,
 - **GIVEN** the user set the length to 24 and chose Passphrase
 - **WHEN** the popup opens again
 - **THEN** Passphrase is selected and the length shows 24
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Generator.test.tsx 'brings back the saved length and Passphrase choice when the popup opens again' (stored options reopen on Passphrase and the Password slider shows 24) (vitest, run green locally, mutation caught)
 
 ### Requirement: Pick mode from the item form
 From the item form the user MUST be able to open the Generator to pick a password or a username; "Use this value" MUST return it to the field that asked and show the form again with the rest of its input intact.

@@ -120,6 +120,20 @@ describe('Generator', () => {
 		expect(lastSaved(sent)).toMatchObject({ options: { password: { length: 30 } } })
 	})
 
+	it('brings back the saved length and Passphrase choice when the popup opens again', async () => {
+		const stored = options((o) => {
+			o.tab = 'passphrase'
+			o.password.length = 24
+		})
+		const { user } = renderGenerator({ generator: { options: stored } })
+		await shows('passphrase-1')
+		expect(tab('Passphrase').getAttribute('aria-selected')).toBe('true')
+		await user.click(tab('Password'))
+		await shows(/^password-/)
+		expect(slider().value).toBe('24')
+		expect(lastCall()[1].password.length).toBe(24)
+	})
+
 	it('opens on the sub-tab the account last used', async () => {
 		renderGenerator({ generator: { options: options((o) => (o.tab = 'username')) } })
 		await shows('username-1')
