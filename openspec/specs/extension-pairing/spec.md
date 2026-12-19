@@ -17,6 +17,7 @@ When an account is paired, the extension MUST store the server address as scheme
 - **GIVEN** the pairing form, or an account paired over http earlier
 - **WHEN** the address is `http://plain.example`
 - **THEN** no request is made and the user is told Keepiq needs https
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/AddAccount.test.tsx::stops at plain http on a public host without asking anything (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Requests carry the app password and no cookies
 Every request to the server MUST authenticate with the account's app password only and MUST be sent without cookies, so a Nextcloud browser session never rides along.
