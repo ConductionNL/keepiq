@@ -46,6 +46,7 @@ The member overview MUST return identifiers, statuses, counts and dates only. It
 The admin settings MUST show the member overview in a "Members" section with a status filter and a search field. Each row MUST offer "Offboard", which prefills the leaving user in the team offboarding section, and "Revoke suite", which prefills the suite id in the encryption suites section, when the user has an active suite.
 
 #### Scenario: Revoke a suite without typing its id
+@e2e exclude Covered by tests/components/MemberOverviewSection.spec.js 'hands the row to the offboarding and encryption suite sections' (Revoke suite on alice's row puts her suite id in the encryption suites section) (vitest).
 
 - **GIVEN** an administrator on the Keepiq admin settings page and user `alice` with an active suite
 - **WHEN** they choose "Revoke suite" on the `alice` row of the "Members" section

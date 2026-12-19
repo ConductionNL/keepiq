@@ -831,6 +831,7 @@ The admin UI MUST NOT offer Reinstate for a suite it has just revoked as comprom
 - **THEN** the system MUST refuse with `409` and `error: owner_has_active_suite`
 
 #### Scenario: No Reinstate button after a compromise revoke
+@e2e exclude Covered by tests/components/AdminSuiteSection.spec.js 'shows no Reinstate button after a compromise force-revoke' (reinstate button absent, no-reinstate note shown) (vitest).
 - **GIVEN** an administrator just force-revoked a suite with `markCompromised: true`
 - **WHEN** the result is shown
 - **THEN** the Reinstate button MUST NOT be shown

@@ -17,6 +17,7 @@ This feature adds CXF as a new format on Keepiq's already-shipped, always-E2E im
 The system MUST parse a CXF JSON document entirely in the browser, encrypt every sensitive field with the owner's active EncryptionSuite public certificate before persistence, require an unlocked vault, and register as a format in the existing import pipeline so it reuses mapping preview, folder mapping, duplicate detection, chunked commit, rejected rows, and summary.
 
 #### Scenario: CXF plaintext never sent to the server
+@e2e exclude Covered by tests/vitest/cxf.spec.js 'maps each supported entity to its Keepiq type' and tests/store/import.spec.js 'encrypts sensitive fields client-side; the request body has no plaintext' (parsed rows are committed with key, login and additional fields only as ciphertext; name, url and folder path plain) (vitest).
 - GIVEN a user imports a CXF file with plaintext credentials
 - WHEN the import flow runs
 - THEN every request MUST carry only ciphertext for key/login/additional_fields; only name, url, type, and folder path may be plaintext

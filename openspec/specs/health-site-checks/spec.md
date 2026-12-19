@@ -28,6 +28,7 @@ The password health report MUST list, in an Unencrypted address category, every 
 When the site directory is switched on, the password health report MUST list, in a Two-factor available category, every login for a site the directory marks as supporting one-time codes when the vault holds no seed for that login, neither on the login nor as an authenticator item matching its host. It MUST list, in a Passkey available category, every login for a site the directory marks as supporting passkeys when the vault holds no passkey item whose relying party id matches the login's registrable domain. The matching MUST run in the browser. When the site directory is switched off, both categories MUST show as unavailable.
 
 #### Scenario: A vault user sees a site that offers one-time codes
+@e2e exclude Covered by tests/vitest/health-site-directory.spec.js 'lists a login without a seed for a site that offers one-time codes', tests/store/healthSiteDirectory.spec.js 'marks a row that has a seed or a passkey, on the login or as an item for its site' and 'runs the engine with the directory and lists the login without a seed', and tests/views/HealthReportView.siteDirectory.spec.js 'shows both categories, their counts and the attribution when the directory loaded' (a seedless login without a matching authenticator item is flagged and rendered under Two-factor available) (vitest).
 
 - **GIVEN** the site directory is on and lists `github.com` as supporting one-time codes
 - **AND** a vault user whose login for `github.com` has no seed and no authenticator item matches it
@@ -35,6 +36,7 @@ When the site directory is switched on, the password health report MUST list, in
 - **THEN** the login is listed under Two-factor available
 
 #### Scenario: A passkey already saved
+@e2e exclude Covered by tests/store/healthSiteDirectory.spec.js 'marks a row that has a seed or a passkey, on the login or as an item for its site' and tests/vitest/health-site-directory.spec.js 'lists a login for a passkey site only without a passkey for it' (a passkey item for the domain marks the login as having a passkey, which keeps it out of Passkey available) (vitest).
 
 - **GIVEN** the site directory lists `example.com` as supporting passkeys
 - **AND** the vault holds a passkey item for relying party `example.com`

@@ -132,6 +132,7 @@ A compromise-recovery rotation MUST rebuild the user's enrolment for the new sui
 The administrator suite section MUST warn, before a force-revocation, that the suite's owner is enrolled in account recovery and that recovery keeps their secrets while revocation deletes the enrolment.
 
 #### Scenario: Warning before revoking an enrolled user's suite
+@e2e exclude Covered by tests/components/AdminSuiteSection.recovery.spec.js 'warns when the trimmed suite id belongs to an enrolled user' (typing an enrolled user's suite id shows the recovery warning in the encryption suites section) (vitest).
 
 - **GIVEN** an administrator in the encryption suites section of the Keepiq admin settings
 - **WHEN** they enter the suite id of an enrolled user

@@ -335,6 +335,7 @@ The web app MUST keep no release number of its own: the release that first store
 An import MUST put a one-time code and passkeys found with a login on that login's own `totp` and `passkeys` fields, encrypted in the browser like the other value fields, and MUST NOT create separate `(TOTP)` or `(passkey)` items. Passkeys MUST be stored as a JSON array in the canonical credential schema. A row without a code or passkeys MUST send neither field.
 
 #### Scenario: A Bitwarden login with a code and a passkey
+@e2e exclude Covered by tests/store/import.spec.js 'imports a Bitwarden login with its code and passkeys as one encrypted item (keepiq#1327)' (one login row, no extra rows, totp and passkeys posted only as ciphertext that decrypts to the seed and credential) (vitest).
 
 - **GIVEN** a Bitwarden JSON export with a login that has a `totp` and one complete `fido2Credentials` entry
 - **WHEN** the user imports it
@@ -473,6 +474,7 @@ The encrypted backup and the GDPR package MUST carry both fields when they are s
 Cloning a login MUST NOT copy its `totp` seed or its `passkeys` into the new secret. The create dialog opened by Clone MUST start with an empty authenticator key and MUST say that passkeys and the one-time code are not copied. A user who wants the same code on the copy enters the key on it themselves. Print never shows the seed or a passkey private key (D4 of `vault-item-clone-preview-and-print`).
 
 #### Scenario: A login with a seed and passkeys is cloned
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.clone.spec.js 'a clone of a login with a seed and passkeys saves neither' and 'starts from the source and says what is not copied' (create body has no totp or passkeys; clone note says passkeys and the one-time code are not copied) (vitest).
 - **GIVEN** a login that holds a seed and one passkey
 - **WHEN** the user clones it and saves the copy
 - **THEN** the create request carries no `totp` and no `passkeys`

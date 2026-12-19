@@ -22,6 +22,7 @@ The import wizard MUST show, for a generic CSV file, the detected mapping from e
 - **THEN** the preview shows the values under Password and the import stores them as passwords
 
 #### Scenario: A required field is unmapped
+@e2e exclude Covered by tests/dialogs/ImportWizardDialog.mapping.spec.js 'blocks Import until a column is mapped to the name' (canProceed false and the no-name notice shown) (vitest).
 
 
 - **GIVEN** a user in the mapping step

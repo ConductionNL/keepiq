@@ -28,6 +28,7 @@ client-only and cleared on lock. A bulk action bar MUST appear while a selection
 offering move, delete, share, and add-to-team-folder.
 
 #### Scenario: Select and act
+@e2e exclude Covered by tests/views/SecretList.methods.more.spec.js 'opens each live bulk dialog from the selection strip and closes it again' (the selection strip offers Move, Share, Add to team folder and Delete) (vitest).
 - GIVEN a user has selected several secrets
 - WHEN the selection is active
 - THEN a bulk action bar MUST offer move, delete, share, and add-to-team-folder
@@ -38,6 +39,7 @@ per-item report (succeeded / failed-with-reason / skipped-with-reason) in which 
 selected secret appears exactly once, with a retry that re-runs only the failures.
 
 #### Scenario: Nothing is dropped silently
+@e2e exclude Covered by tests/vitest/bulk-store.spec.js 'reports every selected item exactly once, nothing dropped' and 'retryFailed re-runs ONLY the failed subset and merges the report', and tests/components/BulkRunPanel.spec.js 'offers a retry of the failed items only, and emits it' (all N items reported; retry re-runs only failures) (vitest).
 - GIVEN a bulk action over N selected secrets where some fail
 - WHEN the run completes
 - THEN all N secrets MUST appear in the report and "retry failed" MUST re-run only the failures
@@ -60,6 +62,7 @@ existing per-object guard; non-permitted items in a mixed selection MUST be skip
 reason, and no new unguarded batch surface may be introduced.
 
 #### Scenario: Mixed selection skips the non-permitted
+@e2e exclude Covered by tests/dialogs/BulkShareDialog.items.spec.js 'skips a restricted copy before encrypting anything' and tests/vitest/bulk-store.spec.js 'keeps what each item answered, ok for no answer, and why a failure failed' (a restricted copy is skipped with a reason while the other items are processed and reported ok) (vitest).
 - GIVEN a selection mixing permitted and non-permitted secrets
 - WHEN a bulk action runs
 - THEN non-permitted secrets MUST be skipped with a reason while the permitted ones are processed

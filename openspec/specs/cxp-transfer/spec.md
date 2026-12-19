@@ -32,6 +32,7 @@ The system MUST let Keepiq generate a keypair, produce a CXP request, receive an
 The system MUST let Keepiq receive a CXP request, gate the export with the existing fresh master-password re-auth, assemble the CXF payload client-side via the existing export path, HPKE-seal it under the requester's public key, and return only the sealed envelope, writing no plaintext file to disk.
 
 #### Scenario: Only a sealed envelope leaves Keepiq
+@e2e exclude Covered by tests/store/export.cxf.spec.js 'seals the CXF payload so only the requester opens it, after reporting' (envelope holds no plaintext, opens only with the requester key, only count metadata posted, no download) (vitest).
 - GIVEN a re-authenticated CXP export
 - WHEN Keepiq assembles the CXF payload
 - THEN the payload MUST be sealed under the requester's public key in the browser and only the sealed envelope MUST leave, with no plaintext file written to disk

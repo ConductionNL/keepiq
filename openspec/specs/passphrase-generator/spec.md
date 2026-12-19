@@ -15,6 +15,7 @@ The key generator MUST offer a passphrase mode with a word count (4 to 12, defau
 - **THEN** the value field holds six words from the list separated by spaces
 
 #### Scenario: Too few words
+@e2e exclude Covered by tests/vitest/generator.spec.js 'refuses fewer than 4 or more than 12 words' (3 words throws naming the 4 to 12 range) (vitest).
 - **GIVEN** a signed-in user
 - **WHEN** a passphrase of 3 words is requested
 - **THEN** the generator refuses and names the allowed range of 4 to 12 words
@@ -23,11 +24,13 @@ The key generator MUST offer a passphrase mode with a word count (4 to 12, defau
 When the organisation password policy is on, a generated passphrase MUST meet the policy's length floor, capped at 128 characters as for passwords, and required character classes, by adding words, capitalising, adding a digit or using a symbol separator. An administrator MUST be able to switch passphrases off in the organisation policy section; the generator dialog then offers Password only and the generator refuses the mode.
 
 #### Scenario: The policy requires a digit and 30 characters
+@e2e exclude Covered by tests/vitest/generator.spec.js 'meets a policy of 30 characters and a digit from 4 words' (repeated 4-word phrases are at least 30 characters and contain a digit) (vitest).
 - **GIVEN** an organisation policy with a length floor of 30 and a required digit
 - **WHEN** a user generates a passphrase of 4 words
 - **THEN** the passphrase is at least 30 characters long and contains a digit
 
 #### Scenario: An administrator switches passphrases off
+@e2e exclude Covered by tests/dialogs/KeyGeneratorModal.spec.js 'offers Password only when the organisation switched passphrases off' (no passphrase mode offered and generation falls back to a password) (vitest).
 - **GIVEN** an administrator who switched off passphrases in the organisation policy section of the Keepiq admin settings
 - **WHEN** a user opens the generator
 - **THEN** the dialog offers Password only
