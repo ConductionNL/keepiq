@@ -33,7 +33,11 @@ const sidebarStubs = {
 	NcEmptyContent: { template: '<div><slot /></div>' },
 	NcNoteCard: { template: '<div><slot /></div>' },
 	CopyButton: { template: '<button />' },
-	PasswordField: { template: '<input />' },
+	PasswordField: {
+		props: ['useOnly'],
+		template:
+			'<input data-testid="password-field" :data-use-only="String(useOnly)" />',
+	},
 	ShareList: true,
 	GroupShareList: true,
 	DelegationManager: true,
@@ -238,6 +242,28 @@ describe('a copy without a write grade', () => {
 		expect(wrapper.vm.secret.id).toBe('copy-1')
 		expect(has(wrapper, 'secret-detail-view-only')).toBe(false)
 		expect(has(wrapper, 'secret-detail-edit')).toBe(true)
+	})
+
+	it('shows the name, address and login name on a use-only copy, with the password field in use-only mode', async () => {
+		serveWriteContexts({ 'copy-1': copyWith('none') })
+		const wrapper = await mountHeld('copy-1', {
+			useOnly: true,
+			url: 'https://supplier.example/login',
+			login: 'bob.buyer',
+		})
+
+		// The name is the sidebar's own heading.
+		expect(
+			wrapper.find('[data-testid="secret-detail-sidebar"]').attributes('name'),
+		).toBe('Supplier portal')
+		const text = wrapper.text()
+		expect(text).toContain('https://supplier.example/login')
+		expect(text).toContain('bob.buyer')
+		expect(
+			wrapper
+				.find('[data-testid="password-field"]')
+				.attributes('data-use-only'),
+		).toBe('true')
 	})
 
 	it('shows only the use-only note on a use-only copy', async () => {

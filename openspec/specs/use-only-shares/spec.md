@@ -39,6 +39,7 @@ The share dialog and the team-folder dialog MUST state, next to the use-only opt
 For a use-only copy, the web app MUST NOT show or copy the value or additional fields, MUST NOT offer editing or version reveal, and MUST leave the value out of every export and bulk share, while it MAY show the name, URL, login name and a current TOTP code, and MAY list the metadata of a login's passkeys (relying party, user name and created date). The current code MAY come from an Authenticator item or from the login's own `totp` field and MAY be copied; the web app MUST NOT show or copy the seed itself, and MUST NOT show or copy any passkey private key, nor offer to delete a passkey. The browser extension MUST fill it only on a site whose registrable domain matches the copy's URL and only into a password field, MUST NOT show or copy it, MUST NOT offer to save or update it, and MUST report each fill. The CLI MUST refuse `show`, `get key` and `copy key` for it.
 
 #### Scenario: Web app hides the password
+@e2e exclude Needs a second user holding a use-only copy; covered by tests/components/PasswordField.spec.js 'offers no reveal toggle and no copy action on a use-only copy' and tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'shows the name, address and login name on a use-only copy, with the password field in use-only mode' (vitest).
 
 - **GIVEN** Bob with a use-only copy of "Supplier portal"
 - **WHEN** he opens it in the secret list at /secrets
