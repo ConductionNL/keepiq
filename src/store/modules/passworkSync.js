@@ -23,6 +23,38 @@ import { useTeamFolderStore } from './teamFolder.js'
 
 const BASE = '/apps/keepiq/api/v1/passwork-sync'
 const ADMIN_BASE = '/apps/keepiq/api/admin/passwork-sync'
+export const SYNC_HEADER = 'X-Keepiq-Sync'
+const KEEPIQ_API = '/apps/keepiq/api/v1/'
+
+/**
+ * Mark the run's own writes to Keepiq with the sync header, so the server
+ * records them in the audit trail without the item's name (REQ-PWS-003).
+ * Reads are left alone. The server honours the mark for sync owners only.
+ *
+ * @param {object} client The axios instance.
+ * @return {() => void} Removes the mark again.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+ */
+export function markSyncWrites(client) {
+	const request = client?.interceptors?.request
+	if (!request) {
+		return () => {}
+	}
+	const id = request.use((config) => {
+		const method = (config.method ?? 'get').toLowerCase()
+		if (method !== 'get' && String(config.url ?? '').includes(KEEPIQ_API)) {
+			config.headers = config.headers ?? {}
+			if (typeof config.headers.set === 'function') {
+				config.headers.set(SYNC_HEADER, 'passwork')
+			} else {
+				config.headers[SYNC_HEADER] = 'passwork'
+			}
+		}
+		return config
+	})
+	return () => request.eject(id)
+}
 
 /**
  * The rows of a list answer. The passwork-sync routes answer `{results: [...]}`.
@@ -281,6 +313,7 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 			this.running = true
 			this.error = null
 			this.progress = null
+			const unmark = markSyncWrites(axios)
 			try {
 				const itemMaps = await this.fetchItemMaps(vaultMap.id)
 				this.report = await runVaultSync({
@@ -301,6 +334,7 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 						: 'run-failed'
 				throw error
 			} finally {
+				unmark()
 				this.running = false
 			}
 		},

@@ -14,6 +14,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	listRows,
+	markSyncWrites,
 	resolveFolderPath,
 	teamFolderRoot,
 	uploadAndIdentify,
@@ -109,6 +110,63 @@ describe('passworkSync store', () => {
 		})
 		expect(store.running).toBe(false)
 		expect(store.report).toMatchObject({ created: 0 })
+	})
+
+	it('marks writes to Keepiq with the sync header and leaves reads and other hosts alone', () => {
+		let handler
+		const client = {
+			interceptors: {
+				request: {
+					use: (fn) => {
+						handler = fn
+						return 7
+					},
+					eject: vi.fn(),
+				},
+			},
+		}
+		const unmark = markSyncWrites(client)
+		const write = handler({
+			method: 'post',
+			url: '/index.php/apps/keepiq/api/v1/secrets',
+			headers: {},
+		})
+		expect(write.headers['X-Keepiq-Sync']).toBe('passwork')
+		const read = handler({
+			method: 'get',
+			url: '/index.php/apps/keepiq/api/v1/secrets',
+			headers: {},
+		})
+		expect(read.headers['X-Keepiq-Sync']).toBeUndefined()
+		const other = handler({
+			method: 'post',
+			url: '/index.php/apps/files/api/v1/x',
+			headers: {},
+		})
+		expect(other.headers['X-Keepiq-Sync']).toBeUndefined()
+		unmark()
+		expect(client.interceptors.request.eject).toHaveBeenCalledWith(7)
+	})
+
+	it('removes the sync mark once the run ends', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({ data: [] })
+		const use = vi.fn(() => 3)
+		const eject = vi.fn()
+		const original = axios.interceptors
+		axios.interceptors = { request: { use, eject } }
+		const store = usePassworkSyncStore()
+		const client = {
+			listFolders: async () => [],
+			searchItems: async () => [],
+			getItems: async () => [],
+		}
+		await store.run(
+			{ id: 'vm1', passworkVaultId: 'v1', teamFolderId: 't1' },
+			{ client, privateKey: null, writer: {} },
+		)
+		axios.interceptors = original
+		expect(use).toHaveBeenCalledTimes(1)
+		expect(eject).toHaveBeenCalledWith(3)
 	})
 
 	it('finds or creates each folder of the path below the team folder', async () => {
