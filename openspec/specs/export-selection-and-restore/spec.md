@@ -15,6 +15,7 @@ The export dialog MUST let the user limit an encrypted backup, plaintext CSV or 
 - **THEN** the backup holds exactly the API keys in those two folders and their subfolders
 
 #### Scenario: A vault user exports a selection
+@e2e exclude covered by tests/store/export.spec.js 'exports a plaintext CSV of exactly the three selected secrets and reports three' (the downloaded CSV holds the three chosen secrets and not the other two; vitest, run green locally, mutation caught) and by the browser run in tests/e2e/workflows/export-choice.spec.ts 'Export selected writes exactly the three selected items'
 
 - **GIVEN** a vault user who selected three secrets in the vault list
 - **WHEN** the user chooses Export selected in the selection strip and exports a plaintext CSV after entering the master password

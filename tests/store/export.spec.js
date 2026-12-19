@@ -111,6 +111,41 @@ describe('useExportStore', () => {
 		expect(store.error).toBeTruthy()
 	})
 
+	it('exports a plaintext CSV of exactly the three selected secrets and reports three', async () => {
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({})
+		let blob = null
+		global.URL.createObjectURL = (value) => {
+			blob = value
+			return 'blob:mock'
+		}
+		const five = ['One', 'Two', 'Three', 'Four', 'Five'].map((name, i) => ({
+			id: `s${i + 1}`,
+			name,
+			key: `pw-${name}`,
+			login: 'admin',
+			folderId: null,
+			typeId: 'login',
+		}))
+
+		const store = useExportStore()
+		await store.exportCsv(five, folders, {
+			mode: 'selection',
+			secretIds: ['s1', 's3', 's5'],
+		})
+
+		const text = await new Promise((resolve) => {
+			const reader = new FileReader()
+			reader.onload = () => resolve(String(reader.result))
+			reader.readAsText(blob)
+		})
+		expect(text).toContain('pw-One')
+		expect(text).toContain('pw-Three')
+		expect(text).toContain('pw-Five')
+		expect(text).not.toContain('pw-Two')
+		expect(text).not.toContain('pw-Four')
+		expect(post.mock.calls[0][1]).toMatchObject({ secretCount: 3 })
+	})
+
 	it('never writes plaintext/passphrase to local or session storage', async () => {
 		vi.spyOn(axios, 'post').mockResolvedValue({})
 
