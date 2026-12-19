@@ -19,6 +19,7 @@ The system MUST distribute the CLI as a single statically-linked, cross-platform
 - GIVEN a clean CI base image with no PHP or Node
 - WHEN the `keepiq` binary is invoked
 - THEN the system MUST run without any external runtime or Nextcloud app install
+- @e2e exclude covered by cli/static_test.go::TestBinaryRunsWithNoRuntimeDependency (builds the CLI with CGO_ENABLED=0 as the release does, asserts no dynamic loader and no shared libraries in the ELF, and runs `help` with an empty environment and no PATH) (go test, run green locally; the ELF check flags /bin/ls as dynamic)
 
 ### Requirement: Human mode preserves zero-knowledge decryption
 The system MUST authenticate human mode with a Nextcloud app-password (never the login password) and perform all master-password unlock and secret decryption inside the CLI process, transmitting no plaintext or derived key material to the server.
