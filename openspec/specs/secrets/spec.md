@@ -532,6 +532,7 @@ Cleanup is the other half of the invariant and is already required by the secret
 Known limitation, stated rather than implied: an EXPIRED request remains `pending` — expiry stops submissions but does not revoke — so its placeholder persists as a permanently empty Secret until the request is revoked. Whether expiry should auto-revoke is a change to the Optional Expiry requirement and is out of scope here.
 
 #### Scenario: An ordinary secret still requires a value
+@e2e exclude Server-side refusal; covered by SecretServiceCreateRowTest::testCreateRefusalsInOrder (no key refused) and SecretServiceMachineWriteTest::testCreateByApplicationStillRefusesAnEmptyKeyByDefault (phpunit).
 - **WHEN** a Secret is created without a `key` and without asserting the placeholder exception
 - **THEN** the system MUST refuse it
 
