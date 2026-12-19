@@ -15,6 +15,7 @@ Keepiq is one of the very few secret stores that spans both the human vault and 
 The system MUST, on an authenticated machine fetch, create or reuse a policy-bounded lease for that `(application, secret)` and return the lease id and expiry as response headers WITHOUT modifying the `doriath-machine-secret-v1` envelope body. A repeat poll MUST reuse a live lease without silently extending it, and a requested TTL over the maximum MUST be capped at the policy maximum.
 
 #### Scenario: Fetch returns a lease in headers
+@e2e exclude Server-side response; covered by MachineSecretResponseServiceTest::testFetchServesEnvelopeWithLeaseHeadersAndAudits (lease id and expiry headers, envelope body as the envelope service built it) and MachineSecretResponseServiceTest::testWithoutLeaseServiceThereAreNoLeaseHeaders (phpunit).
 - GIVEN an authenticated application fetching a secret by name or id
 - WHEN the response is produced
 - THEN it MUST carry a lease id and expiry as headers and the envelope body MUST be byte-compatible with `doriath-machine-secret-v1`
@@ -60,6 +61,7 @@ The system MUST let an administrator or the secret owner revoke an active lease,
 The system MUST provide an instance-wide default TTL, maximum TTL, and renewable flag, optionally overridden per application, and MUST advertise the effective policy additively in the machine discovery document without an envelope or addressing change.
 
 #### Scenario: Discovery advertises lease policy
+@e2e exclude Server-side document; covered by DiscoveryControllerTest::testDocumentAdvertisesTheLeasePolicy (default TTL, maximum TTL and renewable flag, envelope formats unchanged) and DiscoveryControllerTest::testDocumentShape (phpunit).
 - WHEN a consumer fetches the discovery document
 - THEN it MUST include the lease default TTL, maximum TTL, and renewable flag, and the envelope format and addressing MUST be unchanged from the current API version
 

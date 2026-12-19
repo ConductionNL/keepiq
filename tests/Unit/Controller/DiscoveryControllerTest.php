@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DiscoveryController;
 use OCP\AppFramework\Http;
+use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
@@ -103,6 +104,49 @@ class DiscoveryControllerTest extends TestCase {
 		$this->assertTrue($data['conditionalWrite']);
 		$this->assertTrue($data['expiresAt']);
 	}//end testDocumentAdvertisesConditionalWriteAndExpiresAt()
+
+	/**
+	 * The document advertises the instance lease policy, from the app config
+	 * or its defaults, without changing the envelope format or addressing.
+	 *
+	 * @spec openspec/specs/machine-secret-leases/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDocumentAdvertisesTheLeasePolicy(): void {
+		$this->assertSame(
+			['supported' => true, 'defaultTtl' => 900, 'maxTtl' => 86400, 'renewable' => true],
+			$this->controller->document()->getData()['lease']
+		);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturnCallback(
+			static fn (string $app, string $key, int $default): int => match ($key) {
+				'lease_default_ttl_seconds' => 600,
+				'lease_max_ttl_seconds' => 3600,
+				default => $default,
+			}
+		);
+		$appConfig->method('getValueBool')->willReturnCallback(
+			static fn (string $app, string $key, bool $default): bool => $key === 'lease_renewable' ? false : $default
+		);
+		$url = $this->createMock(IURLGenerator::class);
+		$url->method('linkToRoute')->willReturn('/apps/keepiq/route');
+		$url->method('getAbsoluteURL')->willReturnArgument(0);
+		$configured = new DiscoveryController(
+			request: $this->createMock(IRequest::class),
+			urlGenerator: $url,
+			appConfig: $appConfig,
+			logger: $this->logger,
+		);
+
+		$data = $configured->document()->getData();
+		$this->assertSame(
+			['supported' => true, 'defaultTtl' => 600, 'maxTtl' => 3600, 'renewable' => false],
+			$data['lease']
+		);
+		$this->assertSame($this->controller->document()->getData()['envelopeFormats'], $data['envelopeFormats']);
+	}//end testDocumentAdvertisesTheLeasePolicy()
 
 	/**
 	 * The document contains no instance-private data (no keys, certs,
