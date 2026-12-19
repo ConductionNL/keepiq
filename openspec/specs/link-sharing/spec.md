@@ -203,6 +203,7 @@ The dialog MUST generate a passphrase of four words from the configured word lis
 The secret page MUST have a "Delen" tab listing the item's link shares with recipient, expiry and status: verstuurd, geopend, getoond, bevestigd, or the end states verlopen and ingetrokken, derived from the share and its audit trail. Only a user who may share the item MUST be able to read it.
 
 #### Scenario: A share that was opened but not yet revealed
+@e2e exclude Covered by tests/components/LinkShareStatusPanel.spec.js 'shows sent and opened reached, shown and confirmed not yet' (the sharing tab's status panel for an opened, unrevealed share) (vitest).
 - **GIVEN** a link share for Fatima whose page was opened and whose secret was not yet shown
 - **WHEN** the staff member opens the "Delen" tab
 - **THEN** the share shows verstuurd and geopend reached, getoond and bevestigd not yet
