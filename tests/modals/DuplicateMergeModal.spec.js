@@ -100,9 +100,9 @@ describe('DuplicateMergeModal', () => {
 		)
 		expect(wrapper.vm.peopleLosingAccess).toBe(2)
 		// The test t() leaves placeholders; the count it fills is checked above.
-		expect(
-			wrapper.find('[data-testid="duplicate-merge-access"]').text(),
-		).toBe('People who lose access: {count}')
+		expect(wrapper.find('[data-testid="duplicate-merge-access"]').text()).toBe(
+			'People who lose access: {count}',
+		)
 		expect(
 			wrapper.find('[data-testid="duplicate-merge-fields"]').text(),
 		).toContain('recovery email')
