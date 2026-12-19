@@ -80,6 +80,7 @@ your own secret meant asking a stranger to submit it.
 On a copy shared with the user to view only (user-sharing, "View-Only Copies"), the detail view MUST NOT offer Edit and MUST say "Shared with you to view only. Ask its owner for edit rights to change it."; when the edit dialog learns from the write-context that the copy is view-only, it MUST show the same note and keep Save disabled. Offline the copy's grade is not known, so Edit stays available there and the replay refuses the change (offline-edit-queue).
 
 #### Scenario: A view-only copy offers no Edit
+@e2e exclude Covered by tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'with grade read shows the note and no edit, restore or new request' (the detail view of a copy without a write grade shows no Edit and says it is shared to view only) (vitest).
 - **GIVEN** a secret shared directly with the user
 - **WHEN** the user opens their copy online
 - **THEN** the detail view MUST NOT show Edit and MUST say that it is shared with them to view only
