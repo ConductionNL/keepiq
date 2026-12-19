@@ -1393,6 +1393,50 @@ describe("saveShared by the secret's owner through their own copy", () => {
 		])
 	})
 
+	it('stops for a partner whose server is down, and suspends that share only when the user saves without it', async () => {
+		const server = () =>
+			shareSaveServer({
+				id: 'copy-me',
+				context,
+				required,
+				partners: [{ shareId: 'fs-1', recipientCloudId: PARTNER }],
+				lookup: {
+					[PARTNER]: {
+						reject: httpError(502, { message: 'partner_unreachable' }),
+					},
+				},
+			})
+		const stopped = server()
+
+		const error = await save().catch((e) => e)
+
+		expect(error).toBeInstanceOf(ShareSaveError)
+		expect(error.code).toBe('partner_unreachable')
+		expect(error.partners).toEqual([
+			{
+				shareId: 'fs-1',
+				recipientCloudId: PARTNER,
+				reason: 'partner_unreachable',
+			},
+		])
+		expect(stopped.saves.some((s) => 'federated' in s)).toBe(false)
+		expect(shareSaveErrorText(error)).toContain(PARTNER)
+		// Nothing saved, and saving without them stops sharing until shared again.
+		expect(shareSaveErrorText(error)).toContain('Nothing was saved')
+		expect(shareSaveErrorText(error)).toContain(
+			'save without them, which stops sharing this secret with them',
+		)
+
+		vi.restoreAllMocks()
+		const log = server()
+		await save({ withoutUnreachable: ['fs-1'] })
+
+		expect(log.saves.at(-1).federated).toEqual([])
+		expect(log.saves.at(-1).suspend).toEqual([
+			{ shareId: 'fs-1', reason: 'partner_unreachable' },
+		])
+	})
+
 	it('sends no partner lists and looks no partner up when the server requires none', async () => {
 		const log = shareSaveServer({ id: 'copy-me', context, required })
 
