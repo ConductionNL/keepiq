@@ -43,6 +43,7 @@ A submitted login MUST be held for the tab it was submitted in, with its site ta
 - **GIVEN** a login submitted in one tab
 - **WHEN** the popup opens over another tab, five minutes pass, or the tab closes
 - **THEN** no capture is offered
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts 'answers nothing for the key of another tab' (another tab), 'expires after five minutes, hiding the bar and forgetting the credential' (five minutes) and 'drops the capture when the tab closes' (tab close) (vitest, run green locally, mutation caught)
 
 #### Scenario: Saving
 - **GIVEN** a held capture, or none
