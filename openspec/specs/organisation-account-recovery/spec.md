@@ -44,6 +44,7 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 - **WHEN** the user unlocks their vault at /lock with their master password
 - **THEN** the web app MUST post an enrolment envelope and tell the user they are enrolled, showing the certificate fingerprint
 - **AND** the request MUST NOT contain the master password or the private key in plain
+- @e2e exclude covered by tests/store/accountRecovery.officer.spec.js::enrols under the required policy when not current, tests/views/LockScreen.more.spec.js::a password unlock that enrols in recovery shows the enrolment toast and tests/store/accountRecovery.spec.js::enrols with an envelope that opens with the recovery key and holds no PEM or password (vitest)
 
 #### Scenario: Withdrawal under a required policy is refused
 @e2e exclude API-only refusal; covered by AccountRecoveryTest::testWithdrawalIsRefusedUnderTheRequiredPolicy (phpunit).
