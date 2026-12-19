@@ -138,6 +138,7 @@ revoke one.
 - **THEN** the share token MUST resolve via the public endpoint `GET /api/v1/public/link-shares/{token}`
 
 #### Scenario: Revoke a link share
+@e2e exclude Covered by tests/components/SecretShareDialog.revoke.spec.js 'deletes the share and drops its row, keeping the other one' (the dialog's revoke button deletes that share and its row leaves the list) (vitest).
 - **WHEN** the owner revokes an existing link share from the dialog
 - **THEN** the system MUST delete it and it MUST disappear from the list
 
