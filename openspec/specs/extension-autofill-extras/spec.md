@@ -20,11 +20,13 @@ The right-click menu of a form field MUST offer "Fill a login with Keepiq", and 
 - **GIVEN** an unlocked vault with one login for the site
 - **WHEN** the user picks the menu item, or presses the shortcut
 - **THEN** the login fills without the popup
+- @e2e exclude covered by browser-extension/src/autofill/triggers.test.ts 'fills the single match, in the active tab when the command names none' (the shortcut fills the one login and opens no popup) (vitest, run green locally, mutation caught)
 
 #### Scenario: Locked or several logins
 - **GIVEN** a locked vault, or two logins for the site
 - **WHEN** the user presses the shortcut
 - **THEN** the popup opens and nothing fills
+- @e2e exclude covered by browser-extension/src/autofill/triggers.test.ts 'opens the popup for several matches none used, and while locked' (nothing is sent to the tab, the popup opens) (vitest, run green locally, mutation caught)
 
 #### Scenario: No form on the page
 - **GIVEN** a page where no frame finds a login form
