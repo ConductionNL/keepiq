@@ -41,3 +41,4 @@ When the synced active suite differs from the one the vault is unlocked with, th
 - **GIVEN** a snapshot made with one suite
 - **WHEN** a sync finds another active suite
 - **THEN** the snapshot is gone and the account is locked
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts::purges the snapshot and the key when the epoch moved and ::fetches everything when the suite changed though the vault did not (extension vitest, run with npm test in browser-extension)
