@@ -22,6 +22,7 @@ The password health report MUST list, in an Unencrypted address category, every 
 - **GIVEN** an unlocked browser extension on a sign-in page served over `http://`
 - **WHEN** the user picks a login to fill
 - **THEN** the extension asks for confirmation before it fills
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts::on an insecure page asks the popup to confirm, decrypting and sending nothing and ::fills once the popup confirmed (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Flag unused two-factor login and available passkeys
 
@@ -52,6 +53,7 @@ The system MUST fetch the site directory only when an administrator has switched
 - **GIVEN** a fresh instance
 - **WHEN** a signed-in user calls `GET /api/v1/site-directory`
 - **THEN** the response is 404 and no request to the directory's operator has been made
+- @e2e exclude covered by tests/Unit/Controller/SiteDirectoryControllerTest.php::testSwitchedOffIsNotFound and tests/Unit/Service/SiteDirectoryServiceTest.php::testSwitchedOffNothingIsFetched (phpunit)
 
 #### Scenario: A failed refresh keeps the last copy
 

@@ -14,12 +14,14 @@ The system MUST let a vault user add up to 20 extra website addresses to a login
 - **GIVEN** a vault user whose login has main address `https://example.com` and extra address `https://login.example.net`
 - **WHEN** the user opens the sign-in page on `login.example.net` and opens the extension popup
 - **THEN** the login is listed as a candidate
+- @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::candidatesFor matches a login on its second address, under the same rule as the first (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: A colleague's copy follows the owner's list
 
 - **GIVEN** a login shared with a colleague
 - **WHEN** the owner adds an extra address and saves
 - **THEN** the colleague's copy lists the new address
+- @e2e exclude covered by tests/Unit/Service/SecretUrlServiceTest.php::testTheOwnersNewListReachesEveryRecipientCopy (phpunit)
 
 ### Requirement: Site icons and previews are opt-in per instance
 
