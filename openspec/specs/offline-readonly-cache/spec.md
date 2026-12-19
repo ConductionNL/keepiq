@@ -91,6 +91,7 @@ rotation/compromise recovery, so cached ciphertext never outlives its key.
 - GIVEN a user with a populated offline cache
 - WHEN compromise recovery rotates their suite to a new RSA key pair
 - THEN the local snapshot MUST be evicted
+- @e2e exclude covered by tests/store/suiteRotationSteps.spec.js::runs the rotation in order and returns the outcome with the residual contacts (initiateCompromiseRecovery calls the offline store's evict right after the rotation is posted; snapshot) and tests/store/encryptionSuite.spec.js::evicts the offline cache so a revoked suite leaves no readable copy (vitest, run green locally)
 
 ## User Stories
 
