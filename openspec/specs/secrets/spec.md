@@ -477,11 +477,13 @@ Clicking a search result MUST deep-link into Keepiq:
 The lock screen MUST support a return URL parameter so the post-unlock redirect works correctly.
 
 #### Scenario: Search result clicked with active session
+@e2e exclude covered by tests/Unit/Search/SecretSearchProviderTest.php::testEntriesCarryNameSublineAndDeepLink (the result links to /apps/keepiq/secrets/<id>; phpunit) and tests/router/guards.spec.js::when the vault is unlocked allows SecretList (vitest).
 - GIVEN a user has an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be taken directly to that secret in Keepiq
 
 #### Scenario: Search result clicked without active session
+@e2e exclude covered by tests/router/guards.spec.js::preserves the attempted path as returnUrl so unlock resumes it (lock screen with the secret's path) and tests/views/LockScreen.handleUnlock.spec.js::online: unlocks the session, enrols, and goes to the return URL (vitest).
 - GIVEN a user does NOT have an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be redirected to the Keepiq lock screen
