@@ -187,12 +187,14 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** A MUST be told that B was removed, on the completion screen or, from the resume banner, as a count pointing to Emergency Access
 - **AND** A MUST NOT be prompted to re-establish B
 - **AND** the Emergency Access view MUST show that a key rotation removed B, with no re-establish action
+- @e2e exclude covered by tests/Unit/Listener/EmergencyAccessSuiteRotationListenerTest.php::testSweepsContactsOfTheOldSuite (SuiteMigrationCompletedEvent sweeps the old suite's contacts) and tests/Unit/Service/EmergencyAccessServiceTest.php::testRotationInvalidatesGrantorEnvelopes (granted contact invalidated and audited) (phpunit), tests/components/CompromiseRecoveryForm.spec.js::names the contacts a resumed rotation removed, without a prompt, tests/components/MigrationResumeBanner.spec.js::says how many emergency contacts a resumed rotation removed and tests/views/EmergencyAccessView.reestablish.spec.js::says, in text only, that a rotation removed the contact (vitest); all run green locally
 
 #### Scenario: A resumed rotation finished by accepting a loss names the contacts it removed
 - **GIVEN** A resumed an interrupted rotation, a record still failed, and A has contact B, `granted`, on the old suite
 - **WHEN** A accepts the loss and the rotation completes
 - **THEN** B MUST be invalidated at completion
 - **AND** the recovery form's completion screen MUST name B, without a prompt to re-establish B
+- @e2e exclude covered by tests/Unit/Listener/EmergencyAccessSuiteRotationListenerTest.php::testSweepsContactsOfTheOldSuite (SuiteMigrationCompletedEvent sweeps the old suite's contacts) and tests/Unit/Service/EmergencyAccessServiceTest.php::testRotationInvalidatesGrantorEnvelopes (granted contact invalidated and audited) (phpunit) and tests/components/CompromiseRecoveryForm.spec.js::names the contacts removed when a resumed rotation is finished by accepting losses (vitest; no Re-establish prompt asserted in the sibling test); all run green locally
 
 #### Scenario: Revocation refuses while a usable emergency contact exists
 @e2e exclude Server-side guard on the revoke path; covered by PHPUnit asserting revocation is refused and the usable-contact count is returned. Live UI run deferred.
