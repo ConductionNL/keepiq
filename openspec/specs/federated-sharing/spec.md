@@ -83,6 +83,7 @@ The system MUST fetch a federated recipient's certificate only from an outbound 
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: A CA certificate as the recipient's is refused
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses a recipient certificate marked as a CA, though it chains and names the account' (vitest).
 
 - **GIVEN** a lookup answer whose chain ends at the pinned root and whose recipient certificate names Bob but is marked `cA=TRUE`
 - **WHEN** the browser checks it
