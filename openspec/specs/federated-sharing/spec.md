@@ -413,6 +413,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **THEN** the save MUST fail with an ordinary error and Bob's share MUST stay active
 
 #### Scenario: Many partner shares wait out the lookup limit
+@e2e exclude covered by tests/store/shareSave.spec.js::waits out the lookup limit for 250 partner shares and saves them in one share-save (batches of 100, a wait on the limit, one final share-save carrying all 250) and tests/dialogs/SecretEditDialog.shareSave.spec.js::says so while the save waits on the partner lookup limit (vitest).
 
 - **GIVEN** a secret shared with 250 partner shares, looked up in batches of 100
 - **WHEN** Alice saves a new password and the lookup is rate-limited before the third batch
