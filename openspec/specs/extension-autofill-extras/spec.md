@@ -48,3 +48,4 @@ The popup's save offer for a new login MUST offer the vault's folders, "No folde
 - **GIVEN** a held new login and a folder Work
 - **WHEN** the user saves it into Work
 - **THEN** the server receives it with that folder
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts 'checks the press with the host, then encrypts and saves under the host, origin, login type and folder, syncs and closes the bar after three seconds' (the POST body carries folderId f1, the Work folder of the bar's folder list) (vitest, run green locally, mutation caught)
