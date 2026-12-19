@@ -12,6 +12,7 @@ When the server cannot be reached, the extension MUST unlock with the suite in t
 - **GIVEN** a locked account with a vault snapshot, and no server
 - **WHEN** the user enters the master password
 - **THEN** the vault unlocks offline; a wrong password is still refused
+- @e2e exclude covered by browser-extension/src/vault/unlock.test.ts 'opens the cached suite without a request' (the vault unlocks from the cached suite with no server call) and 'reports a wrong password, not offline, when the check cannot reach the server' (a wrong password is refused with the server away) (vitest, run green locally, mutation caught)
 
 #### Scenario: Clear messages
 - **GIVEN** a wrong master password, or a pairing the server refuses

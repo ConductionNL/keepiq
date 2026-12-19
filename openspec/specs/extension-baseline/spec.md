@@ -30,6 +30,7 @@ Creating a send MUST NOT write its content, its key or its link to extension sto
 - **GIVEN** an unlocked account
 - **WHEN** a text send is created
 - **THEN** neither its text nor its key appears in local or session storage
+- @e2e exclude covered by browser-extension/src/send/handlers.test.ts 'keeps nothing about the send in either storage area' (and its password-send twin) (vitest, run green locally, mutation caught)
 
 ### Requirement: Disconnecting revokes the app password
 Disconnecting an account MUST delete its app password in Nextcloud with that same credential, and MUST remove the account's local data.
