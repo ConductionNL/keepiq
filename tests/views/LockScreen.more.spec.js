@@ -225,6 +225,17 @@ describe('LockScreen — suite check', () => {
 		expect(wrapper.find('.stub-dar').exists()).toBe(true)
 	})
 
+	it('online: shows no device approval option when the administrator turned it off', async () => {
+		const { wrapper, fetchStatus } = await arrange({
+			passkey: false,
+			deviceApproval: false,
+		})
+
+		expect(fetchStatus).toHaveBeenCalledTimes(1)
+		expect(wrapper.vm.deviceApprovalOffered).toBe(false)
+		expect(wrapper.find('.stub-dar').exists()).toBe(false)
+	})
+
 	it('offline: never asks for passkey or device-approval offers', async () => {
 		const { wrapper, isUnlockOffered, fetchStatus } = await arrange({
 			online: false,
