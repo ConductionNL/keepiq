@@ -236,6 +236,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** the save MUST go through with Bob's share suspended
 
 #### Scenario: A re-added partner takes its shares back
+@e2e exclude covered by tests/Unit/Service/PartnerShareAdoptionTest.php::testSharesOfTheRemovedRecordOnTheSameHostNameTheNewPartner (outbound and inbound rows of the removed record on that host name the new partner; the repoint sets only partner_id, so a suspended share stays suspended) and tests/Unit/Service/FederatedShareResumeTest.php::testASuspendedShareResumesWithTheValueEncryptedNow (the owner's resume goes live and delivers SHARE_UPDATED) (phpunit).
 
 - **GIVEN** Alice's share with Bob is suspended because an administrator removed `cloud.partner.example`
 - **WHEN** an administrator adds `cloud.partner.example` as a partner again and Alice resumes the share
