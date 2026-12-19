@@ -232,6 +232,7 @@ The share-save of an edit, direct user shares, group shares, team-folder shares,
 - **THEN** his copy shows the same live code
 
 #### Scenario: An edit made offline reaches the copies
+@e2e exclude covered by tests/store/offlineQueue.spec.js::a login seed changed offline (keepiq#1326) replays a removal as a literal '' for the row and every copy (vitest).
 
 - **GIVEN** an owner offline who removes the seed of a shared login
 - **WHEN** the queued edit replays after reconnecting
