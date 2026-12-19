@@ -56,7 +56,10 @@ describe('ShareApprovalView', () => {
 			route: '/approvals/:kind',
 			component: 'ShareApprovalView',
 		})
-		expect(registry.ShareApprovalView?.component).toBe(ShareApprovalView)
+		// Loaded lazily: the registry holds a wrapper named after the view.
+		expect(registry.ShareApprovalView?.component?.name).toBe(
+			'LazyShareApprovalView',
+		)
 	})
 
 	it('approves a share request from the notification link', async () => {
