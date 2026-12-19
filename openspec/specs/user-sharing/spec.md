@@ -469,6 +469,7 @@ When the owner replaces the secret value, sync-on-update (see Requirement: Sync 
 - AND nothing is logged as an error
 
 #### Scenario: Owner replaces possibly-compromised secret value
+@e2e exclude Server-side propagation and flag lifecycle; covered by ShareServiceTest::testSyncUpdateWritesEveryCopyAndClearsCompromise (every copy written, the copy's flag cleared) and SecretServiceTest::testReplacingTheValueClearsPossiblyCompromised (the original's flag cleared) (phpunit).
 - GIVEN A's secret (and its shared copies) is flagged `possibly_compromised_at`
 - WHEN A updates the secret value
 - THEN sync-on-update MUST propagate the new value to all copies
