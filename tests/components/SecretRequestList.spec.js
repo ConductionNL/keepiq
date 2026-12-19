@@ -289,6 +289,9 @@ describe('SecretRequestList', () => {
 			// A request with no expiry is a link that works forever — say so rather
 			// than leaving the cell blank.
 			expect(rows[0].text()).toContain('No expiry')
+			// Status and every requested field name on the open row.
+			expect(rows[0].text()).toContain('Pending')
+			expect(rows[0].text()).toContain('key, login')
 		})
 
 		it('offers copy-link only where the link is still usable', async () => {

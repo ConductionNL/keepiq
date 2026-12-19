@@ -144,6 +144,7 @@ Visibility MUST be scoped to administrators, not to whoever registered the appli
 The listing MUST NOT render a request's full token, and MUST NOT expose any submitted value — write-without-read is unaffected by who is looking.
 
 #### Scenario: An administrator sees what an application is asking for
+@e2e exclude covered by tests/components/SecretRequestList.spec.js::lists the expiry, and reads a lapsed row as expired (status, every requested field, expiry; vitest) and tests/Unit/Controller/ApplicationRequestAdminControllerTest.php::testAnAdministratorSeesTheApplicationsRequests (phpunit).
 - **GIVEN** an application has created pending secret requests
 - **WHEN** an administrator opens that application
 - **THEN** those requests MUST be listed with their status, requested field names and expiry
@@ -154,6 +155,7 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **THEN** the system MUST refuse, regardless of whether that user registered the application
 
 #### Scenario: The user's own listing is unchanged
+@e2e exclude covered by tests/Unit/Service/SecretRequestServiceTest.php::testListByUserStillQueriesTheRawUid (phpunit).
 - **GIVEN** an instance with both user-created and application-created requests
 - **WHEN** a user lists their own requests
 - **THEN** only requests they created MUST be returned, exactly as before
@@ -166,6 +168,7 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **AND** the unfilled placeholder Secret MUST be deleted, per the Revoke Request requirement
 
 #### Scenario: The listing does not leak the token or the values
+@e2e exclude covered by tests/components/SecretRequestList.spec.js::never renders a full token (vitest) and tests/Unit/Controller/ApplicationRequestAdminControllerTest.php::testTheListingCarriesNoSubmittedValue (phpunit).
 - **WHEN** an application's requests are listed for an administrator
 - **THEN** each row MUST show the token truncated
 - **AND** no submitted value MUST be readable from the listing
