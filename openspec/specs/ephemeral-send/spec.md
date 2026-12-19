@@ -33,6 +33,7 @@ The system MUST allow anyone with the link to retrieve the ciphertext and decryp
 - GIVEN a send with no password and remaining views
 - WHEN an anonymous recipient opens the link and reads the fragment key
 - THEN the system MUST return the ciphertext and the client MUST decrypt it locally, with the server never decrypting the payload
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceTest.php::testAccessBurnsAOneViewSendWithoutAConfirm (the server serves the stored ciphertext as is) (phpunit), tests/views/EphemeralSendAccess.fragmentKey.spec.js::reads the key from the #k= fragment (the shipped link shape) and tests/store/ephemeralSendAccess.spec.js::opens a fragment-mode send with the key in the link and confirms the view (the fragment key is imported for AES-GCM decrypt in the browser) (vitest); all run green locally
 
 ### Requirement: Burn-after-read and optional expiry
 The system MUST delete a send once its view count reaches its maximum (default 1) and MUST reject access after an optional TTL. The maximum view count MUST be at least 1 and capped; unlimited is not allowed. After 5 consecutive failed password attempts the send MUST be permanently deleted.
