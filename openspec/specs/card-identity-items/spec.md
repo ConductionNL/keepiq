@@ -16,6 +16,7 @@ Keepiq's system secret types cover developer credentials (`login`, `api_key`, `s
 The system MUST seed `card` ("Payment Card") and `identity` ("Identity") as built-in system secret types with stable deterministic UUIDs, alongside the existing seven. Both are UI hints only and MUST NOT add a database column or migration.
 
 #### Scenario: Card and identity are seeded system types
+@e2e exclude Server-side seeding; covered by SeedSecretTypesTest::testCardAndIdentityTypesSeededDeterministically, SeedSecretTypesTest::testEverySeededTypeIsAnOwnerlessSystemType, SecretTypeServiceTest::testSystemTypeImmutable and SecretTypeServiceTest::testSystemTypeCannotBeDeleted (phpunit).
 - GIVEN the secret-type seeding has run
 - WHEN the system secret types are listed
 - THEN `card` and `identity` MUST both be present as non-modifiable, non-deletable system types
