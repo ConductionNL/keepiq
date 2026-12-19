@@ -441,6 +441,7 @@ A CXF export MUST write a login's code and passkeys as credentials of that login
 - **GIVEN** a login with a password, a seed and two passkeys
 - **WHEN** the user exports it as CXF and imports the file again
 - **THEN** one login comes back with the same password, seed and passkeys
+- @e2e exclude covered by tests/vitest/cxf-passkey-roundtrip.spec.js::re-imports a login with a code and passkeys as that one login (vitest)
 
 ### Requirement: A CXF export reports what it cannot carry
 
@@ -462,12 +463,14 @@ The encrypted backup and the GDPR package MUST carry both fields when they are s
 - **GIVEN** an encrypted backup of a login with a seed and passkeys
 - **WHEN** the user restores it
 - **THEN** the restored login holds the same seed and passkeys
+- @e2e exclude covered by tests/vitest/import-backupParser.spec.js::reads a login's code and passkeys back from the backup (keepiq#1327) (vitest), and tests/vitest/export-serializer.spec.js (the backup payload carries the login's own totp) (vitest)
 
 #### Scenario: A CSV round trip of a code
 
 - **GIVEN** a login with a seed
 - **WHEN** the user exports a plaintext CSV and imports it as a generic CSV
 - **THEN** the `totp` column is mapped to the Authenticator key and the login holds the same seed
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js::round-trips the totp column through the generic CSV import (vitest)
 
 ### Requirement: A clone of a login carries neither the code nor the passkeys
 
