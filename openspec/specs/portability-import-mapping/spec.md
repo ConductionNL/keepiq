@@ -39,3 +39,4 @@ The preview MUST mask login and password cells and MUST let the user reveal one 
 - **GIVEN** the preview of a CSV import
 - **WHEN** the user chooses Reveal on one password cell
 - **THEN** that cell shows its value and the others stay masked
+- @e2e exclude covered by tests/dialogs/ImportWizardDialog.mapping.spec.js::reveals only the cell that was asked for (vitest)
