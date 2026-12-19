@@ -40,6 +40,7 @@ The dialogs MUST offer a preset per custom field: Text (`string`), Multi-line te
 - **WHEN** the owner picks the URL preset and opens Advanced
 - **THEN** Advanced shows type `string` and format `uri`
 - **AND** setting a maximum length there changes the preset to Custom
+- @e2e exclude covered by tests/components/AdditionalFieldsEditor.schema.spec.js::gives a member the schema of the picked preset (URL gives type string, format uri) and ::shows Advanced on request and offers Custom for a schema no preset matches (a uri schema with maxLength reads Custom) (vitest, run green locally)
 
 ### Requirement: Any custom field can be hidden
 
@@ -104,6 +105,7 @@ The schemas on the secret MUST NOT come from a fill, because whoever holds a fil
 - **WHEN** a fill seals a blob whose `@schema` makes Host plain text and PIN a boolean
 - **THEN** the owner's secret keeps Host hidden and PIN with the schema the request gave it
 - **AND** only the PIN value from the fill is merged
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::takes only the values from a fill: the stored schemas stay (Host stays hidden, the fill's boolean PIN schema is dropped) and ::gives a filled field without a stored schema its request's, never the fill's (vitest, run green locally)
 
 #### Scenario: A request for an application's secret names a schema
 @e2e exclude API-only refusal; covered by SecretRequestServiceTest::testARequestForAnApplicationsSecretRefusesFieldSchemas and ApplicationSecretRequestServiceTest::testCreateForApplicationVaultRefusesTheSchemaMember (phpunit).
