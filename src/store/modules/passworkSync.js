@@ -156,6 +156,30 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		},
 
 		/**
+		 * Map a Passwork vault to a team folder, or leave it out of the sync.
+		 *
+		 * @param {string} passworkVaultId The Passwork vault id.
+		 * @param {{teamFolderId: string, enabled: boolean}} map The team folder and whether the vault syncs.
+		 * @return {Promise<object>} The saved vault map.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
+		 */
+		async saveVaultMap(passworkVaultId, { teamFolderId, enabled }) {
+			const response = await axios.put(
+				generateUrl(`${BASE}/vaults/${encodeURIComponent(passworkVaultId)}`),
+				{ teamFolderId, enabled },
+			)
+			const saved = response.data
+			this.vaultMaps = [
+				...this.vaultMaps.filter(
+					(row) => String(row.passworkVaultId) !== String(passworkVaultId),
+				),
+				saved,
+			]
+			return saved
+		},
+
+		/**
 		 * Load one vault map's item rows.
 		 *
 		 * @param {string} vaultMapId The vault map id.

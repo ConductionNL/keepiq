@@ -24,6 +24,7 @@ namespace OCA\Keepiq\Controller;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
+use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -49,6 +50,7 @@ class DashboardController extends Controller {
 	 * @param DashboardSummaryServiceInterface $summaryService The dashboard summary aggregator
 	 * @param IUserSession $userSession The user session
 	 * @param AdminAreaAuthorizerInterface $areas Whether the caller holds the Applications admin area
+	 * @param PassworkSyncSettings $passworkSync Who may run the Passwork sync
 	 *
 	 * @return void
 	 */
@@ -60,6 +62,7 @@ class DashboardController extends Controller {
 		private DashboardSummaryServiceInterface $summaryService,
 		private IUserSession $userSession,
 		private AdminAreaAuthorizerInterface $areas,
+		private PassworkSyncSettings $passworkSync,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -127,6 +130,13 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState(
 			key: 'loginValueFields',
 			data: ['since' => AppIdentity::TOTP_PASSKEYS_FIELDS_SINCE],
+		);
+
+		// Only a sync owner sees Sync Passwork (passwork-sync REQ-PWS-002); the
+		// dialog itself learns from the server whether the sync was stopped.
+		$this->initialState->provideInitialState(
+			key: 'passworkSyncOwner',
+			data: $this->passworkSync->isSyncOwner(uid: (string) $this->userSession->getUser()?->getUID()),
 		);
 
 		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');

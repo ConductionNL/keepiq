@@ -35,6 +35,11 @@
 				:open="importOpen"
 				@update:open="importOpen = $event"
 				@imported="onImported" />
+			<PassworkSyncDialog
+				v-if="passworkSyncOwner"
+				:open="passworkSyncOpen"
+				:secrets="secrets"
+				@update:open="passworkSyncOpen = $event" />
 			<TeamFolderDialog
 				:open="teamFolderOpen"
 				:folderId="selectedFolderId"
@@ -575,6 +580,7 @@
 
 <script>
 import { CnBreadcrumbs, CnIndexPage } from '@conduction/nextcloud-vue'
+import { loadState } from '@nextcloud/initial-state'
 import {
 	NcActionButton,
 	NcActionCaption,
@@ -620,6 +626,7 @@ import CxpTransferDialog from '../dialogs/CxpTransferDialog.vue'
 import ExportDialog from '../dialogs/ExportDialog.vue'
 import GdprExportDialog from '../dialogs/GdprExportDialog.vue'
 import ImportWizardDialog from '../dialogs/ImportWizardDialog.vue'
+import PassworkSyncDialog from '../dialogs/PassworkSyncDialog.vue'
 import SecretRequestCreateDialog from '../dialogs/SecretRequestCreateDialog.vue'
 import MySendsDialog from '../modals/MySendsDialog.vue'
 import NewSendDialog from '../modals/NewSendDialog.vue'
@@ -746,6 +753,7 @@ export default {
 		GdprExportDialog,
 		AccountDeletionDialog,
 		ImportWizardDialog,
+		PassworkSyncDialog,
 		TeamFolderDialog,
 		BulkMoveDialog,
 		BulkDeleteDialog,
@@ -774,6 +782,11 @@ export default {
 			gdprOpen: false,
 			deletionOpen: false,
 			importOpen: false,
+			passworkSyncOpen: false,
+			/** Whether this user may run the Passwork sync (passwork-sync REQ-PWS-002). */
+			passworkSyncOwner:
+				loadState('keepiq', 'passworkSyncOwner', false) === true,
+
 			teamFolderOpen: false,
 			typeFilter: null,
 			/** Only the user's starred secrets (vault-favourites-tags-and-last-used). */
@@ -1316,6 +1329,18 @@ export default {
 					run: () => this.openImport(),
 				},
 			]
+			if (this.passworkSyncOwner) {
+				items.push({
+					id: 'passwork-sync',
+					label: t('keepiq', 'Sync Passwork'),
+					icon: TOOLBAR_ICONS.import,
+					disabled: this.vaultLocked || this.offlineReadOnly,
+					testid: 'open-passwork-sync',
+					run: () => {
+						this.passworkSyncOpen = true
+					},
+				})
+			}
 			// Team folder sharing (team-folder-sharing §5.1): only for a
 			// concrete selected folder; the dialog owns membership + fan-out.
 			if (this.selectedFolderId) {
