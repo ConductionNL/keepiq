@@ -48,6 +48,7 @@ The system MUST fill detected username/password fields on the page and inside sc
 - GIVEN a login form in a scriptable iframe and a chosen matching credential
 - WHEN the user fills it
 - THEN the username and password fields inside the iframe MUST be populated
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts 'fills a login form in a same-site iframe' (the fill reaches the iframe's frame and its origin) and browser-extension/src/autofill/execute.test.ts 'fills username and password with input and change events' (the fields are populated) (vitest, run green locally, mutation caught)
 
 ### Requirement: Save/update capture on submit
 The system MUST detect credentials on login-form submit and offer to save (new) or update (changed), encrypting client-side and sending only a blob.
@@ -56,6 +57,7 @@ The system MUST detect credentials on login-form submit and offer to save (new) 
 - GIVEN a submitted login form with credentials not stored for the origin
 - WHEN the user confirms save
 - THEN the extension MUST encrypt client-side and POST only the encrypted blob
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts 'encrypts key, login and additional fields and sends the rest as plaintext' (the POST body holds only ciphertext for key, login and fields; the password appears nowhere in it) and browser-extension/src/autofill/capture-queue.test.ts 'saves from it' (Save from the bar posts that body) (vitest, run green locally, mutation caught)
 
 ### Requirement: Auto-lock
 The system MUST clear the in-memory key on a configurable idle timeout, on browser/OS lock or service-worker termination, and on manual lock, requiring re-unlock before further decryption.
