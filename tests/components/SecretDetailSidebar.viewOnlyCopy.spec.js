@@ -266,6 +266,35 @@ describe('a copy without a write grade', () => {
 		).toBe('true')
 	})
 
+	it('shows the one-time code and the passkey by site on a use-only copy, never the seed or the private key', async () => {
+		serveWriteContexts({ 'copy-1': copyWith('none') })
+		const seed = 'JBSWY3DPEHPK3PXP'
+		const privateKey = 'MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg-private'
+		const wrapper = await mountHeld('copy-1', {
+			useOnly: true,
+			totp: seed,
+			passkeys: JSON.stringify([
+				{
+					credentialId: 'cred-1',
+					rpId: 'supplier.example',
+					userName: 'bob.buyer',
+					privateKey,
+				},
+			]),
+		})
+
+		// The code row and the passkey row are there for the use-only holder.
+		expect(has(wrapper, 'secret-detail-login-totp')).toBe(true)
+		expect(has(wrapper, 'secret-detail-login-passkeys')).toBe(true)
+		expect(wrapper.findAll('[data-testid="passkey-list-item"]')).toHaveLength(1)
+		// No delete on a copy the holder may not write.
+		expect(has(wrapper, 'passkey-list-delete')).toBe(false)
+		// Neither the seed nor the private key reaches the page.
+		const html = wrapper.html()
+		expect(html).not.toContain(seed)
+		expect(html).not.toContain(privateKey)
+	})
+
 	it('shows only the use-only note on a use-only copy', async () => {
 		serveWriteContexts({ 'copy-1': copyWith('none') })
 		const wrapper = await mountHeld('copy-1', { useOnly: true })

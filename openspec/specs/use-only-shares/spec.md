@@ -47,6 +47,7 @@ For a use-only copy, the web app MUST NOT show or copy the value or additional f
 - **AND** the name, URL and login name MUST be shown
 
 #### Scenario: Web app shows the code but not the seed
+@e2e exclude Needs a second user holding a use-only copy; covered by tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'shows the one-time code and the passkey by site on a use-only copy, never the seed or the private key' (vitest, mutation-checked: a PasskeyList that keeps and shows the private key, and a sidebar that renders the seed, both fail it).
 
 - **GIVEN** Bob with a use-only copy of "Supplier portal", whose login holds a seed in its `totp` field and one passkey
 - **WHEN** he opens it in the secret list at /secrets
