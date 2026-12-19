@@ -20,6 +20,7 @@ The system MUST, on an authenticated machine fetch, create or reuse a policy-bou
 - THEN it MUST carry a lease id and expiry as headers and the envelope body MUST be byte-compatible with `doriath-machine-secret-v1`
 
 #### Scenario: Poll reuses without extending
+@e2e exclude Machine API with no UI surface; covered by LeaseServiceTest::testPollReusesLiveLeaseWithoutExtending (phpunit).
 - GIVEN a live lease for a secret
 - WHEN the application re-fetches that secret
 - THEN the existing lease MUST be reused and its expiry MUST NOT be extended
@@ -50,6 +51,7 @@ The system MUST let an administrator or the secret owner revoke an active lease,
 - THEN the lease status MUST become `revoked` with the revoker recorded, and a `lease.revoked` audit event and rotation trigger MUST be emitted
 
 #### Scenario: Block-on-revoke refuses re-fetch when enabled
+@e2e exclude Machine API with no UI surface; covered by LeaseServiceTest::testFetchBlockedOnlyWhenPolicyOn and LeaseServiceOwnershipTest::testOnlyARevokedLatestLeaseBlocks (phpunit).
 - GIVEN block-on-revoke enabled and a revoked lease for a secret
 - WHEN the application fetches that secret again
 - THEN the fetch MUST be refused until an administrator re-grants access
@@ -62,6 +64,7 @@ The system MUST provide an instance-wide default TTL, maximum TTL, and renewable
 - THEN it MUST include the lease default TTL, maximum TTL, and renewable flag, and the envelope format and addressing MUST be unchanged from the current API version
 
 #### Scenario: Per-application override wins
+@e2e exclude Server-side policy; covered by LeaseServiceTest::testGrantCapsTtlToPolicyMax and LeasePolicyServiceTest::testAnOverrideReplacesWhatItSets (phpunit).
 - GIVEN an application with a stricter per-application lease policy
 - WHEN it is granted a lease
 - THEN the per-application maximum TTL MUST bound the lease
@@ -77,6 +80,7 @@ The system MUST record `lease.granted`, `lease.renewed`, `lease.revoked`, and `l
 The system MUST run a background job that transitions active leases past their expiry to `expired`, emits `lease.expired`, and fires the rotation/reminder trigger, leaving unexpired leases untouched.
 
 #### Scenario: Expired leases aged out
+@e2e exclude Background job with no UI surface; covered by LeaseServiceTest::testExpireDueTransitionsOnlyOverdue (phpunit).
 - GIVEN a lease past its expiry and another still within its window
 - WHEN the lease-expiry job runs
 - THEN the past-expiry lease MUST become `expired` and emit `lease.expired`, and the unexpired lease MUST be left untouched

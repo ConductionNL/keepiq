@@ -39,6 +39,7 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 - THEN the system MUST answer 428 with `error` `view_only`, and Bob's copy and its version list MUST stay as they were
 
 #### Scenario: A read-only copy's version cannot be restored
+@e2e exclude API-only refusal; covered by SecretVersionServiceTest::testARestoreOfAReadOnlyCopyIsRefusedUntouched and SecretVersionControllerOutcomesTest::testARestoreOfAReadOnlyCopyAnswers428Forbidden (phpunit).
 - GIVEN a read-only copy from another organisation in Bob's vault with a prior version `V`
 - WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`, or a share-save of the copy with `restoredFrom` set to `V`
 - THEN the system MUST answer 428 with `error` `forbidden` on both routes, and Bob's copy and its version list MUST stay as they were
@@ -56,6 +57,7 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 The system MUST bound retention by count and/or age (defaults 20 versions / 365 days, 0 = unlimited), administrator-configurable, pruned in bounded batches by a background job that never touches the head.
 
 #### Scenario: Versions beyond the count window are pruned
+@e2e exclude Background job with no UI surface; covered by PruneSecretVersionsJobTest::testPrunesByCountPerSecretThenByAge (phpunit).
 - GIVEN a retention count of 20 and a secret with 25 versions
 - WHEN the prune job runs
 - THEN only the 20 most recent versions MUST remain and the head MUST be untouched

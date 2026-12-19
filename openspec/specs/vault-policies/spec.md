@@ -70,6 +70,7 @@ When the ownership policy applies to a user, the system MUST refuse to create, i
 - **AND** no secret MUST be stored
 
 #### Scenario: Exempt type stays personal
+@e2e exclude Server-side policy; covered by SecretServiceOrgOwnershipTest::testExemptTypeStaysPersonal (phpunit).
 
 - **GIVEN** the ownership policy applies to vault owner `gina` with the default types
 - **WHEN** `gina` saves a `card` secret in her personal folder `Private`
