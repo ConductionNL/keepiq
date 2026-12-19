@@ -124,6 +124,7 @@ A secret MAY have multiple active link shares simultaneously, and the system MUS
 - WHEN the owner revokes one of the link shares
 - THEN that link MUST become unusable
 - AND the other link shares MUST remain active with their own tokens, passwords, and usage limits
+- @e2e exclude covered by tests/Unit/Service/LinkShareServiceTest.php::testConcurrentLinksAreIndependent (two links on one secret; revoking the first makes its token refuse, the second keeps its token, salt, snapshot and usage limit) (phpunit, run green locally; mutation-checked)
 
 ### Requirement: Manual revocation
 The secret owner MUST be able to revoke a link share before the usage limit is reached.
