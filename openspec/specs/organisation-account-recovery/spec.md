@@ -75,6 +75,7 @@ The system MUST count an approval only when it carries a vault-key proof from th
 - **THEN** the request MUST move to `approved`
 
 #### Scenario: An approval without a proof is refused
+@e2e exclude Refusal is the key-proof guard in front of the controller; covered by VaultKeyProofAttributesTest::testDestructiveMethodCarriesTheGuard ('approve an account recovery' names RecoveryOfficerController::approve), VaultKeyProofServiceTest::testAMissingProofIsRefused and VaultKeyProofMiddlewareTest::testAfterExceptionMapsTheGuardExceptionTo428 (phpunit).
 
 - **GIVEN** a pending request
 - **WHEN** an officer calls `POST /api/v1/recovery/requests/{id}/approve` with a valid session but no vault-key proof
