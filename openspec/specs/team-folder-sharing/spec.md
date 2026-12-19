@@ -97,6 +97,7 @@ The system MUST dispatch typed events for share, unshare, member add, member rem
 - GIVEN an owner shares a folder
 - WHEN the fan-out completes
 - THEN the dispatched event MUST carry only folder id, owner id, member ids, and timestamps
+- @e2e exclude covered by tests/Unit/Service/TeamFolderAuditorTest.php::testFolderShared and ::testMemberAdded (the event's metadata is exactly the folder id, or the member type and id; actor and team-folder id as identifiers; no key material) (phpunit, run green locally)
 
 ### Requirement: Offboarding removes the leaver's direct team folder memberships
 

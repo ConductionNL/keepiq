@@ -15,6 +15,7 @@ A signed-in client whose vault is locked (the web app at /lock, or the paired br
 - **WHEN** they choose "Approve from another device" on the lock screen at /lock
 - **THEN** a pending request MUST be stored with a 15 minute expiry and the laptop MUST show a verification phrase
 - **AND** the user MUST receive a Nextcloud notification about the request
+- @e2e exclude covered by tests/Unit/Service/DeviceApprovalCreateTest.php::testARequestIsStoredPagedAndAudited (a pending row with a 900-second expiry and a device_approval_requested notification to the user) (phpunit, run green locally) and tests/store/deviceApproval.spec.js::unlocks this session after a mocked approval and drops the one-time key (the request carries a five-word verification phrase) (vitest, run green locally)
 
 #### Scenario: Request spam is limited
 @e2e exclude API-only rate limit; covered by DeviceApprovalControllerTest::testCreationIsRateLimitedToThreeAnHour (phpunit).
@@ -63,6 +64,7 @@ The requesting client MUST fetch the result with its request secret. The system 
 - **WHEN** the new laptop polls `GET /api/v1/device-approvals/{id}` with its request secret
 - **THEN** it MUST receive the sealed key and unlock its vault view
 - **AND** a second fetch MUST return no key
+- @e2e exclude covered by tests/Unit/Controller/DeviceApprovalControllerTest.php::testApprovalStoresTheSealedKeyAndPickupReleasesItOnce (the first fetch with the request secret returns the sealed key, the second answers consumed without it) (phpunit, run green locally) and tests/store/deviceApproval.spec.js::unlocks this session after a mocked approval and drops the one-time key (vitest, run green locally)
 
 #### Scenario: The extension unlocks through approval
 
