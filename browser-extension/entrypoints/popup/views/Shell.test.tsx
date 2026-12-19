@@ -450,6 +450,21 @@ describe('item writes', () => {
 		expect(screen.queryByLabelText('Name')).toBeNull()
 	})
 
+	it('keeps an edit form with its changed name when the user goes Back and does not confirm', async () => {
+		fakeBackground({ decrypted: { i1: { login: 'alice', key: 'pw' } }, items: { i1: editableItem() } })
+		render(<App />)
+		const user = userEvent.setup()
+		await user.click(await screen.findByRole('button', { name: /^GitHub/ }))
+		await user.click(within(footer()).getByRole('button', { name: 'Edit' }))
+		await user.type(await screen.findByLabelText('Name'), ' work')
+		const changed = (screen.getByLabelText('Name') as HTMLInputElement).value
+		await user.click(screen.getByRole('button', { name: 'Back' }))
+		const dialog = screen.getByRole('dialog', { name: 'Unsaved changes' })
+		await user.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+		expect((await title()).textContent).toBe('Edit item')
+		expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe(changed)
+	})
+
 	it('edits from detail and returns to it', async () => {
 		const sent = fakeBackground({ decrypted: { i1: { login: 'alice', key: 'pw' } }, items: { i1: editableItem() } })
 		render(<App />)
