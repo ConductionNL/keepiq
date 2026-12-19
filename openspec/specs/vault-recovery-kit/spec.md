@@ -41,6 +41,7 @@ The lock screen MUST offer a way in for a user who lost their master password. W
 
 - **WHEN** a user enters a recovery code that does not match their kit
 - **THEN** the vault stays locked and the attempt counts against the rate limit
+- @e2e exclude covered by tests/components/RecoveryKitPanel.spec.js::opens nothing on a wrong code, and says so (vitest) and tests/Unit/Service/RecoveryKitServiceTest.php::testTheRoutesAreTheSessionUsersOwnAndTheFetchIsLimited (phpunit)
 
 ### Requirement: Recovery is limited to the owner and leaves a trail
 

@@ -225,12 +225,14 @@ describe('copies that may not be changed', () => {
 		)
 		expect(wrapper.findAll('[data-testid="passkey-list-item"]')).toHaveLength(2)
 		expect(has(wrapper, 'passkey-list-delete')).toBe(false)
+		expect(wrapper.html()).not.toContain('PRIVATE-KEY')
 	})
 
 	it('a read-only copy from another organisation has no Delete', async () => {
 		const wrapper = await mountSecret({ readOnly: true, ownerId: 'carol' }, null)
 		expect(wrapper.findAll('[data-testid="passkey-list-item"]')).toHaveLength(2)
 		expect(has(wrapper, 'passkey-list-delete')).toBe(false)
+		expect(wrapper.html()).not.toContain('PRIVATE-KEY')
 	})
 })
 

@@ -54,6 +54,7 @@ The system MUST let a creator list their own active sends and revoke any before 
 - GIVEN an active send owned by the creator
 - WHEN they revoke it
 - THEN the send MUST be deleted and subsequent access to its token MUST return not-found
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceEdgesTest.php::testAnOwnerListsAndRevokesTheirOwnSend and tests/Unit/Controller/EphemeralSendAccessControllerOutcomesTest.php::testEveryActionAnswersTheSame404ForAnUnknownSend (phpunit)
 
 ## User Stories
 

@@ -45,6 +45,7 @@ The system MUST allow passkey creation through the existing secret CRUD API and 
 - GIVEN a Bitwarden JSON export with a `fido2Credentials` entry
 - WHEN the user imports it
 - THEN the entry's login MUST be created with the credential in its `passkeys` field, encrypted client-side, with no plaintext credential sent to the server and no separate passkey item
+- @e2e exclude covered by tests/store/import.spec.js::imports a Bitwarden login with its code and passkeys as one encrypted item (keepiq#1327) (vitest)
 
 ### Requirement: Unchanged carry-through and health exclusion
 The system MUST carry `passkey` secrets through user sharing, link sharing, export, and audit using the existing paths unchanged (credential stays ciphertext) and MUST exclude `passkey`-typed secrets from password-health analysis.
@@ -82,6 +83,7 @@ A passkey on a login MUST be listed by its metadata only; its private key MUST N
 - **GIVEN** a login whose `passkeys` field holds one credential
 - **WHEN** its owner or a use-only, view-only or read-only recipient opens it
 - **THEN** no reveal or copy action for the private key MUST be offered
+- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js::lists the passkeys without a private key, with Delete for its owner, ::a use-only copy shows the code and lists the passkeys, without Delete, ::a view-only copy has no Delete and ::a read-only copy from another organisation has no Delete (vitest)
 
 ### Requirement: Existing passkey items keep working
 
