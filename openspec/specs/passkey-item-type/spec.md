@@ -83,7 +83,7 @@ A passkey on a login MUST be listed by its metadata only; its private key MUST N
 - **GIVEN** a login whose `passkeys` field holds one credential
 - **WHEN** its owner or a use-only, view-only or read-only recipient opens it
 - **THEN** no reveal or copy action for the private key MUST be offered
-- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js::lists the passkeys without a private key, with Delete for its owner, ::a use-only copy shows the code and lists the passkeys, without Delete, ::a view-only copy has no Delete and ::a read-only copy from another organisation has no Delete (vitest)
+- @e2e exclude covered by tests/components/PasskeyList.spec.js::lists each passkey by site, account and date, never its private key (the list always hides the key row, reveal and copy, whatever the share mode) and tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js::lists the passkeys without a private key, with Delete for its owner, ::a use-only copy shows the code and lists the passkeys, without Delete, ::a view-only copy has no Delete and ::a read-only copy from another organisation has no Delete (vitest)
 
 ### Requirement: Existing passkey items keep working
 
