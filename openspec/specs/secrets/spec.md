@@ -321,6 +321,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder MUST be removed
 
 #### Scenario: Delete non-empty folder — default
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteNonEmptyWithoutCascadeConflict (phpunit).
 - GIVEN a folder contains secrets or subfolders
 - WHEN the user deletes it without a cascade parameter
 - THEN the system MUST return a 409 Conflict error: "Folder is not empty"
@@ -382,6 +383,7 @@ The three subfolder actions have recursive semantics:
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted
 
 #### Scenario: Delete folder with subfolders — no body provided
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteWithSubfoldersRequiresResolution (phpunit).
 - GIVEN a folder has subfolders
 - WHEN the user sends `DELETE /folders/{id}` with only `?cascade=delete` or `?cascade=move` (no body)
 - THEN the system MUST return a 409 Conflict error: "Folder contains subfolders — resolution required"
@@ -454,6 +456,7 @@ The fuzzy-match scan (SQL substring pre-filter plus in-memory Levenshtein post-f
 - THEN the system MUST return an empty result set
 
 #### Scenario: Search scan is bounded regardless of vault size
+@e2e exclude A query-size guarantee with no visual surface; covered by SecretServiceTest::testFuzzyScanIsBoundedByCandidateCeiling (phpunit).
 - GIVEN a user's vault contains more secrets than the documented candidate ceiling
 - WHEN they perform a search
 - THEN the system MUST NOT issue a mapper query whose limit equals the user's total secret count
@@ -537,6 +540,7 @@ Known limitation, stated rather than implied: an EXPIRED request remains `pendin
 - **AND** it MUST be owned by the requester and linked to their active EncryptionSuite
 
 #### Scenario: A name is still required for a placeholder
+@e2e exclude Server-side refusal; covered by SecretServiceTest::testUnfilledPlaceholderStillRequiresAName (phpunit).
 - **WHEN** a placeholder is created with an empty `key` and no name
 - **THEN** the system MUST refuse it, because a nameless empty Secret cannot be identified in a vault
 

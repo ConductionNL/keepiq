@@ -49,11 +49,13 @@ A public link widens the audience beyond what the owner chose, so only the secre
 - THEN the link share MUST be created
 
 #### Scenario: A delegate creates a link share from their copy
+@e2e exclude Server-side authorization; covered by LinkShareServiceTest::testADelegateMayCreateALinkShareFromTheirCopy (phpunit).
 - GIVEN user B holds a copy of A's secret S and an active delegation for S
 - WHEN B creates a link share for their copy
 - THEN the link share MUST be created
 
 #### Scenario: A plain recipient or a stranger is refused
+@e2e exclude API-only refusal; covered by LinkShareServiceTest::testAPlainRecipientIsRefused and ::testAStrangerIsRefused (phpunit).
 - GIVEN user C holds a copy of S without a delegation, and user D holds nothing of S
 - WHEN C creates a link share for their copy, or D for S
 - THEN the request MUST be refused with `404` and no link share MUST be written
@@ -100,6 +102,7 @@ The snapshot MUST be encrypted using AES-256 with a key derived from the link pa
 The system MUST rate-limit password attempts by token. After **5 consecutive failed password attempts** on a given token, the link share MUST be permanently deleted (same as reaching the usage limit). This is treated as a hostile access attempt.
 
 #### Scenario: Brute-force attempt
+@e2e exclude Server-side counter with no visual surface; covered by LinkShareServiceTest::testRecordFailedAttemptDeletesAtThreshold and ::testGetByTokenThrowsAndDeletesWhenBruteForced (phpunit).
 - GIVEN a valid link share token
 - WHEN 5 consecutive incorrect passwords are submitted
 - THEN the link share MUST be permanently deleted
