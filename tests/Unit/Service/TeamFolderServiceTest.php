@@ -1496,6 +1496,58 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAManagerRemovesViewersAndMayLeave()
 
 	/**
+	 * folder-permission-grades 'A manager leaves': removing her own membership
+	 * deletes the membership and revokes her derived copies, as for any member.
+	 *
+	 * @return void
+	 */
+	public function testAManagerLeavingRevokesHerDerivedCopies(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->folderMapper->method('findById')->willReturn($this->buildFolder('folder-1'));
+		$olga = new TeamFolderMember();
+		$olga->setId('mem-olga');
+		$olga->setTeamFolderId('tf-1');
+		$olga->setMemberType('user');
+		$olga->setMemberId('olga');
+		$olga->setGrade('manage');
+		$this->memberMapper->method('findById')->willReturn($olga);
+
+		$left = false;
+		$this->memberMapper->method('findByTeamFolder')->willReturnCallback(
+			static function () use (&$left, $olga): array {
+				return $left === true ? [] : [$olga];
+			}
+		);
+		$this->memberMapper->method('delete')->willReturnCallback(
+			static function ($row) use (&$left) {
+				$left = true;
+				return $row;
+			}
+		);
+
+		$copy = new ShareTarget();
+		$copy->setId('st-olga');
+		$copy->setSecretId('olga-copy-1');
+		$this->bulkGrantMapper->method('findByTeamFolderAndTargetUser')->willReturnCallback(
+			static fn (string $teamFolderId, string $targetUserId) => $targetUserId === 'olga' ? [$copy] : []
+		);
+		$this->secretMapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$deleted = [];
+		$this->shareTargetMapper->method('delete')->willReturnCallback(
+			static function (ShareTarget $row) use (&$deleted) {
+				$deleted[] = $row->getId();
+				return $row;
+			}
+		);
+
+		$revoked = $this->service->removeMember(teamFolderId: 'tf-1', membershipId: 'mem-olga', userId: 'olga');
+
+		$this->assertTrue($left, 'her membership is removed');
+		$this->assertSame(1, $revoked);
+		$this->assertSame(['st-olga'], $deleted);
+	}//end testAManagerLeavingRevokesHerDerivedCopies()
+
+	/**
 	 * A manager's reconcile names the manager's own copy of each folder
 	 * secret, or none when the manager holds no copy; an editor gets no
 	 * reconcile at all.

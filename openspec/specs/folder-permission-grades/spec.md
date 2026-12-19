@@ -198,6 +198,7 @@ The system MUST refuse, for a member who is not the owner, setting or clearing t
 - **THEN** the system MUST reject the request and the team folder MUST remain
 
 #### Scenario: A manager leaves
+<!-- @e2e exclude covered by TeamFolderServiceTest::testAManagerLeavingRevokesHerDerivedCopies (phpunit) -->
 
 - **GIVEN** Olga with grade `manage`
 - **WHEN** she removes her own membership
