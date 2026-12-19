@@ -144,6 +144,7 @@ The link share dialog MUST let the owner set an optional end date on a new link 
 - **THEN** the link and its password are shown, and the owner's list of link shares shows the end date
 
 #### Scenario: The link is opened after its end date
+@e2e exclude Server-side expiry, the page text is not asserted here; covered by LinkShareServiceTest::testGetByTokenThrowsAndDeletesWhenExpired (phpunit).
 
 - **GIVEN** a link share whose end date has passed and whose usage limit is not reached
 - **WHEN** someone opens the link and enters the right password
@@ -207,6 +208,7 @@ The secret page MUST have a "Delen" tab listing the item's link shares with reci
 - **THEN** the share shows verstuurd and geopend reached, getoond and bevestigd not yet
 
 #### Scenario: Another user's item
+@e2e exclude Server-side refusal; covered by LinkShareStatusReaderTest::testAUserWhoMayNotShareTheItemGetsNotFound and LinkShareStatusControllerTest::testAnotherUsersItemIsTheSameNotFoundAsAnUnknownOne (phpunit).
 - **GIVEN** a user who may not share an item
 - **WHEN** that user asks for the item's link shares
 - **THEN** the answer is the same not-found as for an unknown item
