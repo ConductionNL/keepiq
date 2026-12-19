@@ -58,6 +58,7 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 An enrolled user whose vault is locked MUST be able to file a recovery request from the lock screen. The user's browser MUST generate a one-time X25519 key pair, keep the private key in that browser only, and send the public key. The request MUST expire after 72 hours. The user's screen and every officer's approval dialog MUST show the same verification phrase derived from the request public key.
 
 #### Scenario: Forgotten password starts a request
+@e2e exclude covered by tests/Unit/Service/RecoveryRequestLifecycleGapsTest.php::testANewRequestIsPendingFor72HoursAndEveryOfficerIsTold (pending, 72 hour expiry, every officer notified; phpunit) and tests/components/ForgotPasswordRecovery.spec.js::starts a request, then shows its phrase and a check-again button (vitest).
 
 - **GIVEN** an enrolled user who forgot their master password
 - **WHEN** they choose "Forgot your master password?" on the lock screen at /lock and confirm
