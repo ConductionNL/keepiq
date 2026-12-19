@@ -85,6 +85,7 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 - GIVEN a user has an active EncryptionSuite and their master password is in session
 - WHEN they submit a secret with name, url, folder, key, login, additional fields, a TOTP seed, and passkeys
 - THEN all fields except name, url, and folder_id MUST be stored encrypted
+- @e2e exclude covered by tests/store/secret-additional-fields.spec.js::create with all fields: only name, url and folder stay plain (vitest)
 
 #### Scenario: Create in a folder
 - GIVEN a user has a folder in their vault
