@@ -245,4 +245,42 @@ class HoneyTripwireAlertTest extends TestCase {
 		$this->assertTrue($raised);
 		$this->assertSame(['root'], $paged);
 	}//end testAFailedPageIsLoggedAndTheNextRecipientIsStillPaged()
+
+	/**
+	 * A failing alert write never blocks the observed access, and the failure is logged.
+	 *
+	 * @spec openspec/specs/honey-credentials/spec.md#scenario-tripwire-never-blocks-the-access-it-observes
+	 *
+	 * @return void
+	 */
+	public function testAFailedAlertWriteIsLoggedAndTheAccessStillSucceeds(): void {
+		$flag = new HoneyFlag();
+		$flag->setId('flag-1');
+		$flag->setSecretId('secret-1');
+		$flag->setOwnerId('alice');
+		$flags = $this->createMock(HoneyFlagMapper::class);
+		$flags->method('findBySecretId')->willReturn($flag);
+		$alerts = $this->createMock(HoneyAlertMapper::class);
+		$alerts->method('findLatestForAccessor')->willThrowException(new RuntimeException('db down'));
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueInt')->willReturnArgument(2);
+		$notifications = $this->createMock(NotificationService::class);
+		$notifications->expects($this->never())->method('notify');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Keepiq: honey alert failed for secret secret-1: db down',
+			['app' => 'keepiq']
+		);
+
+		$tripwire = new HoneyTripwireService(
+			flagMapper: $flags,
+			alertRecorder: new HoneyAlertRecorder(alertMapper: $alerts, appConfig: $config),
+			groupManager: $this->createMock(IGroupManager::class),
+			notificationService: $notifications,
+			logger: $logger,
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
+		);
+
+		$this->assertTrue($tripwire->raiseAlert(new HoneyAccess('secret-1', 'user', 'bob', 'ui')));
+	}//end testAFailedAlertWriteIsLoggedAndTheAccessStillSucceeds()
 }//end class
