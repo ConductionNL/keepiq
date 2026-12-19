@@ -561,16 +561,19 @@ A restore whose archive holds share rows MUST reopen the scan in a new generatio
 An admin manages quarantined rows with `occ keepiq:share-quarantine list|release <id> [--force]|drop <id> [--clear-restrictions]`. `list` shows who holds each copy, the copy's use-only flag and access end date and the row's own end date, since a planted row may have written those restrictions onto the target's own secret. `release` restores the row as a live share and MUST be refused while a live share for the same source and target exists. Even with `--force` it MUST be refused for a team-folder row whose folder no longer exists, whose recipient the folder no longer covers, or whose recipient's account is disabled, since the fan-out never shares to a disabled account and offboarding leaves a leaver whom a group still covers in the folder. Without `--force` it MUST only release a row whose copy is gone or is held by the row's creator, as every legacy two-step copy was; a copy held by anyone else may be that person's own secret, which a released row would make look like a received copy again. It MUST also be refused unless `--force` is passed for a row quarantined because its copy was shared before the row, for a row whose copy belongs to the recipient (whatever the reason, since revoking the released share would delete it), for a row whose copy is the source of a live share, which a share copy may no longer be, and for a row whose share, linked group share or copy carries an access end date, because the expiry job revokes an ended share and deletes its copy; the refusal lists every reason at once, with the earliest end date. `drop` removes the row and keeps its copy; with `--clear-restrictions` it also clears the copy's `use_only` and `access_expires_at` when the row's recipient holds the copy. A legitimately shared use-only copy looks the same, so on a row quarantined by mistake this leaves the recipient a full copy nobody can revoke. Each quarantine is audited as `share.quarantined`, with the system as actor and the row's source, recipient, copy, reason and the copy's restrictions, and forwarded to the SIEM sinks; each release as `share.quarantine_released`, recording whether it was forced; each drop as `share.quarantine_dropped`, recording whether the copy's restrictions were cleared. A cascade that removes rows by source, target or group share removes quarantined rows too, without touching their copies, and the account-deletion report counts the received rows it removes, quarantined ones included.
 
 #### Scenario: A planted row is inert after the upgrade
+@e2e exclude Server-side invariant with no visual surface; covered by QuarantinedRowIsInertTest (phpunit): revoke, delete, sync, delegate, read, write context and share of V each leave V and the attacker's source apart.
 - GIVEN a quarantined row `{source: S_a, target: victim, secret: V}` where V is the victim's own secret
 - WHEN the owner of S_a revokes, syncs, delegates or flags S_a as honey, or the victim edits, reads or shares V
 - THEN V MUST be neither deleted nor written through the row, the victim's edits MUST NOT reach S_a, no alert MUST be raised on S_a, and the victim MUST be able to share V as an original
 
 #### Scenario: A failed scan is retried
+@e2e exclude Background job with no UI surface; covered by ShareQuarantineScannerTest::testAFailedRunStaysPendingAndTheJobsNextRunCompletesIt and ::testAPassThatFailsPartWayResumesWhereItStopped, and ShareQuarantineScannerPassTest::testAFailingPassStaysPending (phpunit).
 - GIVEN the quarantine scan throws during the upgrade
 - WHEN the next cron run executes `ShareQuarantineScanJob`
 - THEN the scan MUST run again over the rows not yet quarantined and record completion only after a full pass
 
 #### Scenario: A planted row is judged on the spot while the scan is pending
+@e2e exclude Server-side judging with no visual surface; covered by PendingScanHoldsBackSuspectsTest (phpunit): testRevokingAPlantedRowQuarantinesItWhileTheScanIsPending, testDeletingTheSourceAuditsThePlantAndKeepsVWhileTheScanIsPending, testRestrictingThePlantedRowDoesNotRestrictVWhileTheScanIsPending, testAMemberLeavingTheGroupKeepsVAndTheRowWhileTheScanIsPending, testDeletingTheAttackersAccountDoesNotTombstoneVWhileTheScanIsPending, testRestrictingAGroupShareQuarantinesAPlantAndGoesOn and testASyncNamingVTwiceDoesNotWriteVWhileTheScanIsPending.
 - GIVEN the quarantine scan has not completed, and a planted row `{source: S_a, target: victim, secret: V}` that a signal catches
 - WHEN S_a's owner revokes the row, deletes S_a, saves it or changes its restriction, the victim leaves the row's group, or S_a's owner deletes their account
 - THEN the row MUST be quarantined and audited as `share.quarantined` on the spot, and V MUST be neither deleted, written, restricted nor tombstoned
@@ -579,33 +582,39 @@ An admin manages quarantined rows with `occ keepiq:share-quarantine list|release
 - AND a sync that names V a second time MUST be refused, so V is never written
 
 #### Scenario: A legitimate row is handled normally while the scan is pending
+@e2e exclude Server-side judging with no visual surface; covered by PendingScanHoldsBackSuspectsTest::testALegitimateCandidateIsRevokedWhileTheScanIsPending and ::testDeletingTheSourceDeletesALegitimateCandidatesCopyWhileTheScanIsPending (phpunit).
 - GIVEN the quarantine scan has not completed, and a share whose copy was minted in the second before its row, with no signal against it
 - WHEN its source's owner revokes the share or deletes the source
 - THEN the share MUST be revoked and the copy deleted as usual, and nothing MUST be quarantined
 
 #### Scenario: A row the pending scan cannot judge is held back
+@e2e exclude Server-side refusal with no visual surface; covered by PendingScanHoldsBackSuspectsTest (phpunit): testARowThePendingScanCannotJudgeWaitsForIt, testRestrictingAnUnjudgedRowWaitsForTheScan, testRestrictingAGroupShareWithAnUnjudgedRowWaitsForTheScan, testRevokingAGroupShareWithAnUnjudgedRowWaitsForTheScan, testTrashingTheSourceWithAnUnjudgedRowWaitsForTheScan, testAMemberLeavingDropsAnUnjudgedRowAndKeepsItsCopy and testDeletingTheSourceDropsUnjudgedRowsAndKeepsTheirCopies.
 - GIVEN the quarantine scan has not completed and judging a candidate row fails
 - WHEN its source's owner revokes it, changes its restriction, changes or revokes its group share, or trashes the source
 - THEN the system MUST answer `409` with `error: share_scan_pending` and change nothing
 - AND when the member leaves the row's group, or the trash purge job deletes the source, the row MUST be removed and its copy kept
 
 #### Scenario: A use-only share minted while judging fails is still use-only
+@e2e exclude Server-side minting with no visual surface; covered by PendingScanHoldsBackSuspectsTest::testAUseOnlyShareMintedWhileJudgingFailsGetsAUseOnlyCopy and ::testATeamFolderCopyMintedWhileJudgingFailsTakesItsMembershipsRestriction (phpunit).
 - GIVEN the quarantine scan has not completed and judging fails
 - WHEN the owner shares a secret use-only through `register-batch`, or a team-folder fan-out mints a copy for a use-only membership
 - THEN the recipient's copy MUST be use-only when the request commits
 
 #### Scenario: Releasing a row caught on the strong signal needs --force
+@e2e exclude An occ command with no browser surface; covered by ShareQuarantineCommandTest::testReleasingARowCaughtOnTheStrongSignalNeedsForce (phpunit).
 - GIVEN a row quarantined because its copy was shared before the row
 - WHEN an admin runs `occ keepiq:share-quarantine release <id>` without `--force`
 - THEN the release MUST be refused, the row MUST stay quarantined and nothing MUST be audited
 - AND with `--force` the row MUST be released and the audit entry MUST record `forced: true`
 
 #### Scenario: A restore sets the scan pending again
+@e2e exclude An occ restore with no browser surface; covered by RestoreCommandTest::testRestoringShareRowsReopensAndRunsTheQuarantineScan, ::testAFailedBlobReplacementStillScansTheRestoredRows and ShareQuarantineScannerTest::testReopenSetsACompletedScanPendingAgain (phpunit).
 - GIVEN the quarantine scan has completed
 - WHEN an admin restores an archive that holds share rows
 - THEN the completion key MUST be cleared before the rows are written and the scan MUST run directly after them, while maintenance mode is still on, also when replacing the attachment blobs fails afterwards
 
 #### Scenario: Releasing a row whose copy anyone but its creator holds needs --force
+@e2e exclude An occ command with no browser surface; covered by ShareQuarantineCommandTest (phpunit): testReleasingARowWhoseCopyPredatesItNeedsForceWhenTheRecipientHoldsIt, testReleasingARowWhoseCopyAThirdPartyHoldsNeedsForce, testReleasingARowWhoseCopyIsALiveSharesSourceNeedsForce, testReleasingARowWhoseCopyPredatesItAndIsHeldByTheSharerNeedsNoForce and testReleasingARowWhoseCopyIsGoneNeedsNoForce.
 - GIVEN a quarantined row whose copy belongs to its recipient, to a third party, or is the source of a live share, whatever its quarantine reason
 - WHEN an admin releases it without `--force`
 - THEN the release MUST be refused, because the copy may be the holder's own secret, which the released row would delete or link to the attacker's source
@@ -617,6 +626,7 @@ An admin manages quarantined rows with `occ keepiq:share-quarantine list|release
 - THEN the row MUST be quarantined, on the first signal that holds: a member's copy minted from T in that second makes it the first, T's `secret.created` audit entry the second
 
 #### Scenario: A team-folder row of a disabled recipient is not released, even with --force
+@e2e exclude An occ command with no browser surface; covered by ShareQuarantineReleaseTest::testARowOfADisabledMemberIsNotReleasedEvenWhenForced (phpunit).
 - GIVEN a quarantined row from a team folder whose recipient a group still covers, and whose account is disabled
 - WHEN an admin runs `occ keepiq:share-quarantine release <id> --force`
 - THEN the release MUST be refused and the row MUST stay quarantined
@@ -630,6 +640,7 @@ An admin manages quarantined rows with `occ keepiq:share-quarantine list|release
 - THEN the release MUST be refused with a message that names the date and points at `drop --clear-restrictions`
 
 #### Scenario: Dropping a planted row can clear the restrictions it wrote
+@e2e exclude An occ command with no browser surface; covered by ShareQuarantineCommandTest::testDropCanClearTheCopysRestrictions (phpunit).
 - GIVEN a quarantined row whose recipient holds the copy, and the copy is use-only or has an access end date
 - WHEN an admin runs `occ keepiq:share-quarantine drop <id> --clear-restrictions`
 - THEN the row MUST be removed, the copy MUST be kept with `use_only` and `access_expires_at` cleared, and the drop audit MUST record that the restrictions were cleared
@@ -649,21 +660,25 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - a honey-credential read alert, the target of a compromise warning, the copies a compromise warns about, the `secret.used` audit of a use-only copy (judged only after the caller is found to hold the live use-only copy), the owner's notice that a holder's access ended, and the org-ownership findings name a source only through a row that may be followed, so a held-back row never sends the holder's identity, address or use to the row's source owner.
 
 #### Scenario: A read through a held-back row raises no alert on its source
+@e2e exclude Listener behaviour with no visual surface; covered by HoneyTripwireListenerTest::testAReadThroughAHeldBackRowTripsNothingOnItsSource (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B reads V
 - THEN no read alert MUST name S_a or reach its owner because of V
 
 #### Scenario: A use through a held-back row is not reported to its source
+@e2e exclude Audit routing with no visual surface; covered by NoticesFollowOnlyJudgedRowsTest::testAUseThroughAHeldBackRowIsRecordedOnTheSecretItself (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B uses V
 - THEN no use audit MUST name S_a or reach its owner because of V
 
 #### Scenario: A secret named by a held-back row is changed as an original
+@e2e exclude Server-side save routing with no visual surface; covered by CopySaveFollowsOnlyAJudgedRowTest::testARowQuarantinedOnTheSpotIsNoCopy and AuthorizationFollowsOnlyJudgedRowsTest::testARowQuarantinedOnTheSpotDoesNotMakeVACopy (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B edits V
 - THEN B MUST be able to change V as an original, and the edit MUST NOT reach S_a
 
 #### Scenario: A secret named by a held-back row is shared as an original
+@e2e exclude Server-side share routing with no visual surface; covered by AuthorizationFollowsOnlyJudgedRowsTest::testAHeldBackRowIsNoShareToDelegateGradeOrReRootOn (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B shares V with a user or a group
 - THEN the share MUST be made as the share of an original, and MUST NOT be re-rooted onto S_a
@@ -674,50 +689,59 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - THEN the link share MUST be made as the link share of an original
 
 #### Scenario: A secret named by a held-back row is synced as an original
+@e2e exclude Server-side sync routing with no visual surface; covered by AuthorizationFollowsOnlyJudgedRowsTest::testASyncFromVIsRefusedOnlyWhileItsRowIsACopy (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B syncs V
 - THEN the sync MUST go on as the sync of an original, and S_a MUST NOT be written
 
 #### Scenario: Removing a team-folder member leaves a secret named by a held-back row alone
+@e2e exclude Server-side revoke with no visual surface; covered by TeamFolderFollowsOnlyJudgedRowsTest::testEveryRevokeKeepsAQuarantinedRowAndItsCopy (phpunit), revokeForMember and releaseForMember delete nothing.
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` in S_a's team folder where V is B's own secret, which the scan quarantines on the spot
 - WHEN B is removed from S_a's team folder
 - THEN V MUST NOT be deleted
 - AND no ended-access notice MUST name S_a or reach its owner because of V
 
 #### Scenario: Unsharing a team folder leaves a secret named by a held-back row alone
+@e2e exclude Server-side revoke with no visual surface; covered by TeamFolderFollowsOnlyJudgedRowsTest::testEveryRevokeKeepsAQuarantinedRowAndItsCopy (phpunit), revokeForTeamFolder deletes nothing.
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` in S_a's team folder where V is B's own secret, which the scan quarantines on the spot
 - WHEN S_a's owner unshares the folder
 - THEN V MUST NOT be deleted
 - AND no ended-access notice MUST name S_a or reach its owner because of V
 
 #### Scenario: A held-back row gives no standing on its source
+@e2e exclude Authorization with no visual surface; covered by AuthorizationFollowsOnlyJudgedRowsTest::testAHeldBackRowIsNoShareToDelegateGradeOrReRootOn (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN S_a's owner delegates S_a to B
 - THEN B MUST NOT become a delegate of S_a
 - AND B MUST NOT gain a grade on S_a through V
 
 #### Scenario: A compromise does not warn a source through a held-back row
+@e2e exclude Listener behaviour with no visual surface; covered by SuiteCompromiseListenerTest::testAHeldBackRowDoesNotTurnTheWarningToItsSource and NoticesFollowOnlyJudgedRowsTest::testACompromiseDoesNotPivotThroughAHeldBackRow (phpunit).
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN the suite of B, or of S_a's owner, is revoked as compromised
 - THEN no compromise warning MUST name S_a or reach its owner because of V
 - AND V MUST NOT be deleted
 
 #### Scenario: A copy holder's write context does not go through a row the pending scan cannot judge
+@e2e exclude API-only write context; covered by CopySaveFollowsOnlyAJudgedRowTest::testAnUnjudgedRowLeadsTheHoldersSaveNowhere (phpunit).
 - GIVEN the quarantine scan has not completed, judging a row `{source: S_a, target: B, secret: V}` fails, V is B's own secret, and S_a is shared with a group B is in
 - WHEN B asks for the write context of V
 - THEN the write context MUST name no source and no owner certificate
 
 #### Scenario: A copy holder's share-save waits for a row the pending scan cannot judge
+@e2e exclude API-only refusal; covered by CopySaveFollowsOnlyAJudgedRowTest::testAnUnjudgedRowLeadsTheHoldersSaveNowhere (phpunit), which asserts the scan-pending refusal and that neither V nor S_a is written.
 - GIVEN the quarantine scan has not completed, judging a row `{source: S_a, target: B, secret: V}` fails, V is B's own secret, and S_a is shared with a group B is in
 - WHEN B share-saves V
 - THEN the share-save MUST answer `409` with `error: share_scan_pending`, and neither V nor S_a MUST be written
 
 #### Scenario: A row whose target does not hold its copy is never followed
+@e2e exclude Server-side save routing; covered by CopySaveFollowsOnlyAJudgedRowTest::testARowWhoseTargetDoesNotHoldTheCopyNeverPivots (phpunit).
 - GIVEN B holds V, and a row `{source: S_a, secret: V}` names V as its copy while the row's target does not hold V
 - WHEN B saves V, whether or not the quarantine scan has completed
 - THEN the row MUST NOT lead B's save to S_a
 
 #### Scenario: The holder of a secret a foreign row names waits while the scan cannot judge the row
+@e2e exclude API-only refusal; covered by AuthorizationFollowsOnlyJudgedRowsTest::testAForeignRowTheScanCannotJudgeTellsTheHolderItWaits and LinkShareControllerTest::testCreateAnswersScanPendingWithItsOwnCode (phpunit).
 - GIVEN the quarantine scan has not completed, B holds V, and a row `{source: S_a, target: M, secret: V}` names V while M does not hold V, and the scan cannot judge the row
 - WHEN B syncs, directly shares, group-shares or link-shares V
 - THEN B MUST be answered `409` with `error: share_scan_pending`
@@ -730,36 +754,43 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - THEN V MUST be neither required nor written, and S_a and its other copies MUST be saved
 
 #### Scenario: A share-save waits for a copy whose row the pending scan cannot judge
+@e2e exclude API-only refusal; covered by ShareSyncGuardsTest::testAssertCopiesJudgedRefusesANamedUnjudgedCopy and ::testAssertCopiesJudgedRefusesAnyUnjudgedCopyInAGroupWrite (phpunit).
 - GIVEN the quarantine scan has not completed, and judging the row `{source: S_a, target: B, secret: V}` fails
 - WHEN the owner of S_a share-saves S_a
 - THEN the share-save MUST answer `409` with `error: share_scan_pending` and write nothing
 
 #### Scenario: A sync waits for a copy the pending scan cannot judge
+@e2e exclude API-only refusal; covered by CopySaveFollowsOnlyAJudgedRowTest::testAGroupSyncWaitsForAnUnjudgedCopy and ::testAnOwnerSyncNamingAnUnjudgedCopyWaitsForTheScan (phpunit).
 - GIVEN the quarantine scan has not completed, and judging the row of one copy of S fails
 - WHEN a member of a group S is shared with syncs S, or S's owner syncs S naming that copy
 - THEN the sync MUST answer `409` with `error: share_scan_pending` and write nothing
 
 #### Scenario: A shared secret's write context waits for its own unjudged row
+@e2e exclude API-only refusal; covered by CopySaveFollowsOnlyAJudgedRowTest::testAnUnjudgedRowOnASharedSecretAnswersScanPending and ShareControllerTest::testWriteContextAnswersScanPendingWithItsOwnCode (phpunit).
 - GIVEN the quarantine scan has not completed, judging a row `{source: S_a, target: B, secret: V}` fails, and V is itself shared by B
 - WHEN B asks for the write context of V
 - THEN the answer MUST be `409` with `error: share_scan_pending`, naming no source and no owner certificate
 
 #### Scenario: A team-folder confirmer's held-back row hands nothing on
+@e2e exclude Server-side hand-on with no visual surface; covered by TeamFolderFollowsOnlyJudgedRowsTest::testAConfirmersHeldBackRowHasNoCopyToHandOn (phpunit).
 - GIVEN the quarantine scan has not completed, and B holds a write grade in S_a's team folder through a row `{source: S_a, target: B, secret: V}` that the scan quarantines or cannot judge
 - WHEN pending confirmations are served to B, or B's manager reconcile is computed
 - THEN no copy of S_a MUST be named for B, and the pair MUST be left out
 
 #### Scenario: A team-folder revoke that can be refused waits for a row the pending scan cannot judge
+@e2e exclude Server-side refusal; covered by TeamFolderFollowsOnlyJudgedRowsTest::testARefusableRevokeWaitsForAnUnjudgedRow (phpunit).
 - GIVEN the quarantine scan has not completed, and judging B's share row in a team folder fails
 - WHEN the folder's owner removes B's membership or unshares the folder
 - THEN the system MUST answer `409` with `error: share_scan_pending` and change nothing
 
 #### Scenario: A team-folder revoke that cannot be refused keeps the copy of a row the pending scan cannot judge
+@e2e exclude Server-side revoke; covered by TeamFolderFollowsOnlyJudgedRowsTest::testARevokeThatCannotWaitDropsAnUnjudgedRowAndKeepsItsCopy (phpunit).
 - GIVEN the quarantine scan has not completed, and judging B's share row in a team folder fails
 - WHEN B leaves the folder themselves, leaves the group that made them a member, or B's membership ends
 - THEN the row MUST be removed and its copy kept
 
 #### Scenario: A team-folder revoke keeps a row the scan quarantines
+@e2e exclude Server-side revoke; covered by TeamFolderFollowsOnlyJudgedRowsTest::testEveryRevokeKeepsAQuarantinedRowAndItsCopy (phpunit).
 - GIVEN B's share row in a team folder is quarantined
 - WHEN the folder's owner removes B's membership or unshares the folder, B leaves the folder or the group that made them a member, or B's membership ends
 - THEN the row MUST be kept with its copy
