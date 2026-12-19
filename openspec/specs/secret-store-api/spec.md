@@ -350,6 +350,7 @@ When the header is absent and the row moves on after the read, the server MUST m
 - **AND** the other write MUST be kept as a version of the secret
 
 #### Scenario: Stale write is refused
+@e2e exclude Server-side precondition; covered by ApplicationSecretsWriteLockTest::testAStaleTagIsA412WithoutALock (412, no write) (phpunit).
 
 - **GIVEN** an application read secret `pg-app-password` with ETag `A`, and the secret was later updated to ETag `B`
 - **WHEN** the application calls `PUT /api/v1/app/secrets/{id}` with `If-Match: A`
@@ -357,6 +358,7 @@ When the header is absent and the row moves on after the read, the server MUST m
 - **AND** the stored ciphertext MUST still be the one behind ETag `B`
 
 #### Scenario: Matching write succeeds
+@e2e exclude Server-side write; covered by ApplicationSecretsWriteLockTest::testAMatchingTagWritesAndAnswersTheStoredEtag (phpunit).
 
 - **GIVEN** an application holds the current ETag of its secret
 - **WHEN** it calls `PUT /api/v1/app/secrets/{id}` with that ETag in `If-Match` and new ciphertext
@@ -367,6 +369,7 @@ When the header is absent and the row moves on after the read, the server MUST m
 The `secret` block of the machine envelope MUST include `expiresAt` as an ISO 8601 timestamp, or null when the secret has no expiry. Adding it MUST NOT change any other envelope field. The discovery document MUST advertise `expiresAt: true`.
 
 #### Scenario: Consumer reads the expiry date
+@e2e exclude Server-side envelope shape; covered by MachineSecretEnvelopeServiceTest::testEnvelopeCarriesExpiresAt (phpunit).
 
 - **GIVEN** an application secret with an expiry date of 1 December 2026
 - **WHEN** the application fetches it through `GET /api/v1/app/secrets/{id}`
@@ -377,6 +380,7 @@ The `secret` block of the machine envelope MUST include `expiresAt` as an ISO 86
 The system MUST serve `GET /api/v1/app/certificate` to a Bearer-authenticated application. The response MUST contain the application id, the id of its active encryption suite, that suite's certificate in PEM and its `certificateFingerprint`, computed exactly as in the response envelope (`sha256:` over the certificate DER). The response MUST NOT contain private key material or another application's certificate. The discovery document MUST name the path under `certificate`.
 
 #### Scenario: A client verifies envelopes without configuring the certificate
+@e2e exclude Server-side endpoint; covered by ApplicationCertificateControllerTest::testTheApplicationGetsItsOwnCertificate (the fingerprint comes from MachineSecretEnvelopeService::certificateFingerprint, the same source every envelope uses) (phpunit).
 
 - **GIVEN** an approved application with an active encryption suite and a valid access token
 - **WHEN** it calls `GET /api/v1/app/certificate`
@@ -384,6 +388,7 @@ The system MUST serve `GET /api/v1/app/certificate` to a Bearer-authenticated ap
 - **AND** that fingerprint MUST equal the `certificateFingerprint` of every envelope encrypted to that suite
 
 #### Scenario: No token, no certificate
+@e2e exclude Server-side endpoint; covered by ApplicationCertificateControllerTest::testNoTokenIs401 (phpunit).
 
 - **GIVEN** a request without a Bearer token
 - **WHEN** it calls `GET /api/v1/app/certificate`

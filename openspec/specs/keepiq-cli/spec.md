@@ -40,6 +40,7 @@ The system MUST cache the unlocked key in an OS-keyring-backed or memory-only se
 The system MUST authenticate CI mode via the RFC 7523 JWT-bearer flow, decrypt the machine envelope locally with the operator-supplied application private key, and never store that key or embed it in shareable config.
 
 #### Scenario: Fetch and decrypt an application secret
+@e2e exclude CLI-side, no browser; covered by cli TestCIFetchPrintsValueAndLease (assertion exchange, by-name fetch, local decryption against a stub serving a real server envelope) and TestFetchDecryptRealServerEnvelope (go test).
 - GIVEN a CI environment holding a valid application private key
 - WHEN the CLI exchanges an assertion for a bearer token and fetches by name
 - THEN the system MUST return an encrypted envelope the CLI decrypts locally, with no server-side plaintext
