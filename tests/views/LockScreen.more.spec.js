@@ -577,6 +577,7 @@ describe('LockScreen — passkey and alternate unlock paths', () => {
 
 	it('recovery: names the officer in a permanent toast, then enters the vault', async () => {
 		const { wrapper, push } = await arrange()
+		const translate = vi.spyOn(globalThis, 't')
 		vi.useFakeTimers()
 		await runWithTimers(() => wrapper.vm.onRecovered('Alice'))
 
@@ -584,6 +585,13 @@ describe('LockScreen — passkey and alternate unlock paths', () => {
 			'Recovered with help from {officer}. Rotate your vault key now in Settings, Security: "My master password was compromised".',
 			{ timeout: -1 },
 		)
+		// The officer who handled it is named in the notice.
+		expect(translate).toHaveBeenCalledWith(
+			'keepiq',
+			'Recovered with help from {officer}. Rotate your vault key now in Settings, Security: "My master password was compromised".',
+			{ officer: 'Alice' },
+		)
+		translate.mockRestore()
 		expect(push).toHaveBeenCalledWith('/')
 	})
 

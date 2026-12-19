@@ -100,6 +100,7 @@ For an `approved` request the system MUST release the user's enrolment envelope 
 - **WHEN** the user, in the browser that filed the request, opens the recovery screen and sets a new master password
 - **THEN** their suite MUST be re-wrapped under the new password and their existing secrets MUST decrypt
 - **AND** the request MUST be `fulfilled` and the sealed result MUST no longer be stored
+- @e2e exclude covered by tests/store/accountRecovery.spec.js::completes: new wrapping with a proof, request fulfilled, one-time key dropped (vitest) and tests/Unit/Service/AccountRecoveryTest.php::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion (PHPUnit: fulfilled, sealed result dropped)
 
 #### Scenario: Nobody else can fetch the handoff material
 @e2e exclude API-only refusal; covered by AccountRecoveryTest::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion and RecoveryOfficerControllerTest::testHandoffForSomeoneElsesRequestIsNotFound (phpunit).
@@ -117,6 +118,7 @@ After completion the web app MUST tell the user which officer handled the recove
 - **GIVEN** a user who just completed a recovery handled by officer `omar`
 - **WHEN** the vault opens
 - **THEN** the web app MUST show that `omar` handled the recovery and offer to rotate the vault key
+- @e2e exclude covered by tests/views/LockScreen.more.spec.js::recovery: names the officer in a permanent toast, then enters the vault (vitest; the toast offers the key rotation)
 
 ### Requirement: Enrolments and officer copies follow the suite
 
