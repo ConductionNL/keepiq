@@ -162,6 +162,15 @@ describe('fill', () => {
 		expect(await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })).toEqual({ filled: 'both', code: false })
 	})
 
+	it('never fills a use-only copy on another site, and decrypts nothing', async () => {
+		await vault([await login({ useOnly: true, url: 'https://portal.supplier.example/' })])
+		tabUrl = 'https://attacker.example.net/login'
+		expect(await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })).toEqual({ filled: 'none', code: false, noFields: true })
+		expect(sent).toEqual([])
+		expect(rsaDecrypt).not.toHaveBeenCalled()
+		expect((await matchingLogins(accountId, tabUrl)).rows).toEqual([])
+	})
+
 	it('sends a null username for an item without a login', async () => {
 		await vault([await login({ login: null })])
 		await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })

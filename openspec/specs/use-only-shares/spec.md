@@ -67,6 +67,7 @@ For a use-only copy, the web app MUST NOT show or copy the value or additional f
 - **GIVEN** Bob with the same use-only copy
 - **WHEN** he is on `attacker.example.net`
 - **THEN** the extension MUST NOT offer or fill the copy
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts::never fills a use-only copy on another site, and decrypts nothing (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: The CLI refuses to print it
 @e2e exclude CLI-side, no browser; covered by cli TestUseOnlyCopyRefusesShowGetAndCopyOfTheValue (go test).
