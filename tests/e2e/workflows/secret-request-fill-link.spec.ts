@@ -44,6 +44,8 @@ test.describe('secret request: ask for a credential and fill it in', () => {
 		// @e2e secret-requests::create-a-fresh-request-without-naming-an-existing-secret
 		// @e2e secret-requests::fill-in-request
 		// @e2e secret-requests::no-second-submission-after-fulfilment
+		// @e2e secret-requests::a-placeholder-awaiting-its-first-fill
+		// @e2e secrets::a-request-placeholder-may-be-created-without-a-value
 		const name = `Supplier API key ${Date.now()}`
 		await unlockVault(page)
 		await gotoVaultRoute(page, 'secrets')
@@ -135,6 +137,8 @@ test.describe('secret request: ask for a credential and fill it in', () => {
 		// @e2e secret-requests::recovering-the-link-after-the-dialog-is-closed
 		// @e2e secret-requests::the-full-token-is-still-never-rendered
 		// @e2e secret-requests::revoke-pending-request-new-secret
+		// @e2e secrets::revoking-the-request-removes-the-placeholder
+		// @e2e secret-requests::the-indicator-clears-when-the-request-ends
 		await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 		await page.setViewportSize({ width: 1800, height: 1000 })
 		const name = `Revoke me ${Date.now()}`

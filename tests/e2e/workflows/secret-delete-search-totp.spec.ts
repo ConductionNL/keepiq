@@ -256,6 +256,7 @@ test.describe('secrets are deleted, searched and shown with a valid authenticato
 	})
 
 	// @e2e secrets::owner-updates-a-secret
+	// @e2e secrets-write-ui::edit-a-secret-s-value
 	test('the owner edits a secret and the new name and re-encrypted value are stored', async ({
 		page,
 	}) => {
