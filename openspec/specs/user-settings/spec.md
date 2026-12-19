@@ -74,6 +74,7 @@ The user MUST be able to set a default secret type for new secrets.
 - GIVEN a user sets `default_secret_type` to `api_key`
 - WHEN they create a new secret without specifying a type
 - THEN the type SHOULD default to `api_key` instead of `login`
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.defaultType.spec.js 'opens a new secret as an API key instead of a login when api_key is the saved default' (the create dialog preselects the saved api_key type) and tests/components/DefaultsSection.spec.js 'saves the picked default type' (vitest, run green locally, mutation caught)
 
 ### Requirement: Default View Preference [V1]
 The user MUST be able to choose between list view and folder tree view as their default vault display.

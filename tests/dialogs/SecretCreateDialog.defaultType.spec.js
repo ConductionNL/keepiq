@@ -69,6 +69,7 @@ describe('SecretCreateDialog default item type', () => {
 		typeStore.types = [
 			{ id: 'type-login', name: 'login', label: 'Login' },
 			{ id: 'type-ssh', name: 'ssh_key', label: 'SSH Key' },
+			{ id: 'type-api', name: 'api_key', label: 'API Key' },
 		]
 		typeStore.fetchTypes = vi.fn().mockResolvedValue()
 		const folderStore = useFolderStore()
@@ -87,6 +88,18 @@ describe('SecretCreateDialog default item type', () => {
 
 		expect(prefs.ensureLoaded).toHaveBeenCalled()
 		expect(wrapper.vm.typeId).toBe('type-ssh')
+	})
+
+	it('opens a new secret as an API key instead of a login when api_key is the saved default', async () => {
+		const prefs = useUserPreferencesStore()
+		prefs.ensureLoaded = vi.fn(async () => {
+			prefs.defaultSecretType = 'api_key'
+		})
+
+		const wrapper = await mountDialog()
+
+		expect(wrapper.vm.typeId).toBe('type-api')
+		expect(wrapper.vm.typeId).not.toBe('type-login')
 	})
 
 	it('preselects Login when the saved type was deleted', async () => {
