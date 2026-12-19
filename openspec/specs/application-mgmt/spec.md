@@ -88,6 +88,7 @@ On deletion:
 - All secrets attributed to the application are hard-deleted
 
 #### Scenario: Delete active application
+@e2e exclude Server-side cascade with no visual surface; covered by ApplicationDeleteCascadeTest::testDeleteRemovesSecretsRequestsAndSuite (phpunit).
 - GIVEN an application is active
 - WHEN a vault administrator deletes it
 - THEN the application, its EncryptionSuite, and all its secrets MUST be permanently deleted
@@ -158,6 +159,7 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **THEN** only requests they created MUST be returned, exactly as before
 
 #### Scenario: An administrator revokes a circulating fill link
+@e2e exclude Server-side revoke; covered by ApplicationRequestAdminServiceTest::testAdminRevokeDeletesTheUnfilledApplicationPlaceholder and ::testAdminRevokeNeverDeletesAFilledApplicationSecret (phpunit).
 - **GIVEN** an application has a pending request whose link is in circulation
 - **WHEN** an administrator revokes it
 - **THEN** the token MUST stop being fillable
