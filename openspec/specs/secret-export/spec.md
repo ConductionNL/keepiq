@@ -66,6 +66,7 @@ Both export modes MUST support exporting either the entire vault or a selection 
 #### Scenario: Folder-scoped export
 - **WHEN** a user exports only the folder "Work"
 - **THEN** the output MUST contain exactly the secrets in "Work" and its subfolders, with their relative folder paths
+- @e2e exclude covered by tests/vitest/export-serializer.spec.js::folder-scoped export includes only the selected subtree (only the Work subtree's secret, with the paths Work and Work/Cloud) (vitest, run green locally)
 
 ### Requirement: Export Event Emission
 The system MUST emit a typed `SecretExportedEvent` (via `OCP\EventDispatcher`) for every completed export, carrying the user ID, export mode (encrypted-backup or plaintext-csv), scope, secret count, and timestamp — and NEVER secret names, values, or ciphertext. Because export runs client-side, the export flow MUST report the export to a server endpoint before offering the file download; the endpoint emits the event for the session user only.
