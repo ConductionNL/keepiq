@@ -40,6 +40,7 @@ The project MUST ship `integrations/gitlab-ci/keepiq.gitlab-ci.yml` defining a h
 - **GIVEN** a `.gitlab-ci.yml` that includes the template by URL and a job `migrate` with `extends: .keepiq`
 - **WHEN** the job runs `keepiq ci run DB_PASSWORD` with `./migrate.sh` as the wrapped command
 - **THEN** `./migrate.sh` MUST see `KEEPIQ_DB_PASSWORD` in its environment
+- @e2e exclude covered by cli/readonly_test.go::TestCIRunPutsTheSecretInTheChildEnvironmentOnly (keepiq ci run <name> -- <cmd>, the command the GitLab template wraps, gives the child KEEPIQ_<NAME>) (go test, run green locally with go test ./... in cli; mutation-checked)
 
 ### Requirement: The CLI release is verifiable and containerised
 
