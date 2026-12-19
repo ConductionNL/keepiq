@@ -67,6 +67,7 @@ The system MUST bound retention by count and/or age (defaults 20 versions / 365 
 During compromise-recovery migration the system MUST re-encrypt the head plus the N most recent versions (default 5) under the new suite and drop older versions, stating the limitation to the user.
 
 #### Scenario: Recent versions migrate, older versions drop
+@e2e exclude Server-side migration work list and cleanup; covered by MigrationWorkServiceTest::testListWorkAppliesTheVersionWindow (12 versions, window 5: 5 newest listed, 7 drop candidates) and ::testDropVersionsBeyondWindowKeepsTheNewestAndCountsTheRest (phpunit).
 - GIVEN a secret with a head and 12 prior versions migrating with a window of 5
 - WHEN migration completes
 - THEN the head and 5 most recent versions MUST be re-encrypted under the new suite and the 7 older versions MUST be deleted
