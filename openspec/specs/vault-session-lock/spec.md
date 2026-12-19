@@ -47,6 +47,7 @@ The system MUST let a user choose a timeout in personal settings, MUST persist i
 - **GIVEN** a user who picked 30 minutes in personal settings
 - **WHEN** the user reloads the page and unlocks
 - **THEN** the vault uses a 30 minute timeout and the select shows 30 minutes
+- @e2e exclude covered by tests/store/session.timeout.spec.js 'loads the saved choice from the user settings' (the stored 30min becomes a 30 minute timeout and the timeoutChoice the select shows) and tests/components/appSessionWiring.spec.js (the app loads the preference on start) (vitest, run green locally, mutation caught)
 
 #### Scenario: Nextcloud session means no idle timer
 
