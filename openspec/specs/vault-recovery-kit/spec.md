@@ -57,3 +57,4 @@ The system MUST return a wrapped recovery copy only to the user it belongs to, M
 
 - **WHEN** a user creates a kit, recovers with it, or replaces it
 - **THEN** the audit trail records each event with the user and the time
+- @e2e exclude covered by tests/Unit/Service/RecoveryKitServiceTest.php::testAKitIsStoredForTheUsersActiveSuite, ::testANewKitReplacesTheOldOne and ::testASpentKitIsDeletedAndRecorded (phpunit; each audit entry names the user)
