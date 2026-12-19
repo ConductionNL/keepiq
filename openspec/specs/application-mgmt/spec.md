@@ -73,6 +73,7 @@ When a CSR is uploaded during registration, the system MUST use the public key f
 - AND the private key is NOT stored — the application manages it externally
 
 #### Scenario: Register without CSR
+@e2e exclude covered by tests/Unit/Service/ApplicationServiceTest.php::testApproveWithoutCsrActivatesWithoutASuiteOrKey (active, no suite provisioned, no private key in the answer) and tests/Unit/Service/SecretServiceTest.php::testCreateForApplicationRejectsMissingSuite (write refused with 'No active EncryptionSuite for application') (phpunit).
 - GIVEN no CSR is uploaded
 - WHEN the application is approved
 - THEN the application MUST become active without an EncryptionSuite
