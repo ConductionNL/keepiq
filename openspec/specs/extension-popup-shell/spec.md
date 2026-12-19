@@ -20,6 +20,7 @@ The popup MUST reopen on the tab it was last on, for the rest of the browser ses
 - **GIVEN** the popup was last on Generator
 - **WHEN** it opens again, and later opens after a lock and an unlock
 - **THEN** it opens on Generator, and after the lock on This site
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Shell.test.tsx::reopens on the last tab from its first frame and browser-extension/src/background/requests.test.ts::defaults to Vault, remembers a tab and forgets it on lock (the Vault tab opens on This site) (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Pop out into a window
 The popup MUST offer to open itself in its own window, which stays open while the user switches tabs. The window MUST act on the tab it was opened over: This site, the generator's site and fill all use that tab, and fill still refuses when that tab moved to another site. The pop-out button is hidden inside the window, and the window fills its own width.
@@ -42,6 +43,7 @@ When the tab is not an http or https page, This site MUST say "Open a website to
 - **GIVEN** the active tab shows a browser page
 - **WHEN** the popup opens
 - **THEN** This site shows the hint and no logins
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Shell.test.tsx::says autofill is not available on a browser page, offering no item (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Follow the light or dark theme
 The popup MUST take its colours from theme tokens, use dark values when the system prefers dark, and follow an explicit light or dark theme on the root element over the system preference.
