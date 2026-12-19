@@ -19,6 +19,7 @@ import { runVaultSync } from '../../sync/passwork/runner.js'
 import { useAttachmentStore } from './attachment.js'
 import { useFolderStore } from './folder.js'
 import { useSecretStore } from './secret.js'
+import { useTeamFolderStore } from './teamFolder.js'
 
 const BASE = '/apps/keepiq/api/v1/passwork-sync'
 const ADMIN_BASE = '/apps/keepiq/api/admin/passwork-sync'
@@ -63,6 +64,25 @@ export async function resolveFolderPath(folderStore, teamFolderId, path) {
 			: (await folderStore.createFolder(name, parentId)).id
 	}
 	return parentId
+}
+
+/**
+ * The folder at the root of a team folder. A vault map names the team folder
+ * (that is what the server checks the owner may fill); secrets go into its folder.
+ *
+ * @param {object} teamFolderStore The team folder store.
+ * @param {string} teamFolderId The vault map's team folder id.
+ * @return {string} The folder id, the team folder id itself when it is not listed.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
+ */
+export function teamFolderRoot(teamFolderStore, teamFolderId) {
+	const rows = [
+		...(teamFolderStore.owned || []),
+		...(teamFolderStore.memberOf || []),
+	]
+	const row = rows.find((entry) => String(entry.id) === String(teamFolderId))
+	return row?.folderId ? String(row.folderId) : String(teamFolderId)
 }
 
 /**
@@ -233,7 +253,11 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 				saveItemMap: (passworkItemId, row) =>
 					this.saveItemMap(passworkItemId, row),
 				resolveFolder: (teamFolderId, path) =>
-					resolveFolderPath(folders, teamFolderId, path),
+					resolveFolderPath(
+						folders,
+						teamFolderRoot(useTeamFolderStore(), teamFolderId),
+						path,
+					),
 			}
 		},
 

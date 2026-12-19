@@ -129,7 +129,7 @@ describe('PassworkSyncDialog', () => {
 					{
 						id: 'm1',
 						passworkVaultId: 'v1',
-						teamFolderId: 'f1',
+						teamFolderId: 't1',
 						enabled: true,
 					},
 				],
@@ -141,7 +141,8 @@ describe('PassworkSyncDialog', () => {
 		await wrapper.vm.unlock()
 
 		expect(client.unlock).toHaveBeenCalledWith('pw')
-		expect(wrapper.vm.targets).toEqual({ v1: 'f1' })
+		expect(wrapper.vm.targets).toEqual({ v1: 't1' })
+		expect(wrapper.vm.targetOf('v1').teamFolderId).toBe('t1')
 		expect(wrapper.vm.mappedCount).toBe(1)
 
 		const store = usePassworkSyncStore()
@@ -161,8 +162,8 @@ describe('PassworkSyncDialog', () => {
 		await wrapper.vm.runSync()
 		await flush()
 
-		expect(put).toHaveBeenCalledTimes(2)
-		expect(put.mock.calls[1][1]).toEqual({ teamFolderId: '', enabled: false })
+		expect(put).toHaveBeenCalledTimes(1)
+		expect(put.mock.calls[0][1]).toEqual({ teamFolderId: 't1', enabled: true })
 		expect(run).toHaveBeenCalledTimes(1)
 		expect(run.mock.calls[0][0].id).toBe('m1')
 		expect(wrapper.vm.report.created).toBe(3)
@@ -175,13 +176,52 @@ describe('PassworkSyncDialog', () => {
 		expect(wrapper.vm.phase).toBe('setup')
 	})
 
+	it('switches a saved vault off under its folder instead of sending no folder', async () => {
+		const wrapper = await mountDialog({
+			vaultAnswer: {
+				results: [
+					{
+						id: 'm1',
+						passworkVaultId: 'v1',
+						teamFolderId: 'f1',
+						enabled: true,
+					},
+				],
+			},
+		})
+		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue({ key: 'pw' })
+		wrapper.vm.masterSecret = { id: 's1', name: 'Passwork master' }
+		await wrapper.vm.unlock()
+		wrapper.vm.setTarget('v1', { teamFolderId: '' })
+		wrapper.vm.setTarget('v2', { teamFolderId: 'f2' })
+		const put = vi
+			.spyOn(axios, 'put')
+			.mockImplementation(async (_url, body) => ({
+				data: { id: 'm', ...body },
+			}))
+		vi.spyOn(usePassworkSyncStore(), 'run').mockResolvedValue({
+			created: 0,
+			updated: 0,
+			unchanged: 0,
+			trashed: 0,
+			attachments: 0,
+			failed: [],
+		})
+		await wrapper.vm.runSync()
+
+		expect(put.mock.calls.map((call) => call[1])).toEqual([
+			{ teamFolderId: 'f1', enabled: false },
+			{ teamFolderId: 'f2', enabled: true },
+		])
+	})
+
 	it('keeps the partial report when a run breaks off', async () => {
 		const wrapper = await mountDialog()
 		vi.spyOn(useSecretStore(), 'fetchSecret').mockResolvedValue({ key: 'pw' })
 		wrapper.vm.masterSecret = { id: 's1', name: 'Passwork master' }
 		await wrapper.vm.unlock()
-		wrapper.vm.setTarget('v1', { folderId: 'f1' })
-		wrapper.vm.setTarget('v2', { folderId: 'f2' })
+		wrapper.vm.setTarget('v1', { teamFolderId: 'f1' })
+		wrapper.vm.setTarget('v2', { teamFolderId: 'f2' })
 		vi.spyOn(axios, 'put').mockImplementation(async (_url, body) => ({
 			data: { id: 'm-' + body.teamFolderId, ...body },
 		}))

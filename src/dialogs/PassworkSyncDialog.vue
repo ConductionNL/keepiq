@@ -237,18 +237,18 @@ export default {
 		},
 
 		/**
-		 * The owner's team folders, plus "Do not sync".
+		 * The owner's team folders, by team folder id, plus "Do not sync".
 		 *
-		 * @return {Array<{folderId: string, label: string}>}
+		 * @return {Array<{teamFolderId: string, label: string}>}
 		 */
 		folderOptions() {
 			const names = Object.fromEntries(
 				useFolderStore().folders.map((folder) => [folder.id, folder.name]),
 			)
 			return [
-				{ folderId: '', label: this.t('keepiq', 'Do not sync') },
+				{ teamFolderId: '', label: this.t('keepiq', 'Do not sync') },
 				...useTeamFolderStore().owned.map((row) => ({
-					folderId: row.folderId,
+					teamFolderId: String(row.id),
 					label: names[row.folderId] || row.folderId,
 				})),
 			]
@@ -318,7 +318,9 @@ export default {
 			const done = progress
 				? progress.created + progress.updated + progress.unchanged
 				: 0
-			return this.t('keepiq', 'Syncing. Items done so far: {count}', { count: done })
+			return this.t('keepiq', 'Syncing. Items done so far: {count}', {
+				count: done,
+			})
 		},
 
 		/**
@@ -421,9 +423,9 @@ export default {
 		 * @return {object} The folder option.
 		 */
 		targetOf(vaultId) {
-			const folderId = this.targets[String(vaultId)] || ''
+			const teamFolderId = this.targets[String(vaultId)] || ''
 			return (
-				this.folderOptions.find((row) => row.folderId === folderId)
+				this.folderOptions.find((row) => row.teamFolderId === teamFolderId)
 				?? this.folderOptions[0]
 			)
 		},
@@ -432,12 +434,12 @@ export default {
 		 * Pick the team folder of one vault.
 		 *
 		 * @param {string} vaultId The Passwork vault id.
-		 * @param {{folderId: string}|null} option The picked option.
+		 * @param {{teamFolderId: string}|null} option The picked option.
 		 */
 		setTarget(vaultId, option) {
 			this.targets = {
 				...this.targets,
-				[String(vaultId)]: option?.folderId || '',
+				[String(vaultId)]: option?.teamFolderId || '',
 			}
 		},
 
@@ -455,13 +457,14 @@ export default {
 			try {
 				for (const vault of this.vaults) {
 					const teamFolderId = this.targets[String(vault.id)] || ''
-					const map = await this.store.saveVaultMap(String(vault.id), {
-						teamFolderId,
-						enabled: teamFolderId !== '',
-					})
 					if (teamFolderId === '') {
+						await this.switchOff(String(vault.id))
 						continue
 					}
+					const map = await this.store.saveVaultMap(String(vault.id), {
+						teamFolderId,
+						enabled: true,
+					})
 					const report = await this.store.run(map, {
 						client: this.client,
 						privateKey: this.privateKey,
@@ -476,6 +479,27 @@ export default {
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Leave a vault out: a saved map is switched off under its folder,
+		 * because the server needs a team folder on every map; an unsaved vault
+		 * needs no write.
+		 *
+		 * @param {string} vaultId The Passwork vault id.
+		 * @return {Promise<void>}
+		 */
+		async switchOff(vaultId) {
+			const saved = this.store.vaultMaps.find(
+				(row) => String(row.passworkVaultId) === vaultId,
+			)
+			if (!saved || saved.enabled === false) {
+				return
+			}
+			await this.store.saveVaultMap(vaultId, {
+				teamFolderId: saved.teamFolderId,
+				enabled: false,
+			})
 		},
 
 		/**

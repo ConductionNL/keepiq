@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
 	listRows,
 	resolveFolderPath,
+	teamFolderRoot,
 	uploadAndIdentify,
 	usePassworkSyncStore,
 } from '../../src/store/modules/passworkSync.js'
@@ -51,6 +52,16 @@ describe('passworkSync store', () => {
 			'/apps/keepiq/api/v1/passwork-sync/items/p1',
 		)
 		expect(put.mock.calls[0][1]).toEqual(row)
+	})
+
+	it('puts the secrets of a vault map in the folder of its team folder', () => {
+		const store = {
+			owned: [{ id: 't1', folderId: 'f1' }],
+			memberOf: [{ id: 't2', folderId: 'f2' }],
+		}
+		expect(teamFolderRoot(store, 't1')).toBe('f1')
+		expect(teamFolderRoot(store, 't2')).toBe('f2')
+		expect(teamFolderRoot(store, 'unknown')).toBe('unknown')
 	})
 
 	it('reads the {results} answer the passwork-sync routes give', async () => {
