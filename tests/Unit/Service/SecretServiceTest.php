@@ -460,6 +460,8 @@ class SecretServiceTest extends TestCase {
 
 		$secret = $this->service->get(id: 's-1', userId: 'alice');
 		$this->assertSame('s-1', $secret->getId());
+		// Returned in its stored, encrypted form: only the browser decrypts.
+		$this->assertSame('CIPHERTEXT', $secret->getKey());
 	}//end testGetActiveSuiteReturnsSecret()
 
 	/**

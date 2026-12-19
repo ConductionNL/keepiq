@@ -175,6 +175,7 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - AND the SecretRequest MUST remain `pending`
 
 #### Scenario: Requester cannot read after submission
+@e2e exclude covered by tests/Unit/Service/SecretServiceTest.php::testGetActiveSuiteReturnsSecret (the secret comes back as the stored ciphertext) and tests/Unit/Service/SecretRequestServiceTest.php::testGetByTokenThrows410OnFulfilled (a fulfilled request's link answers 410) (phpunit).
 - GIVEN a SecretRequest has been fulfilled
 - WHEN the requester retrieves the linked Secret
 - THEN the system MUST return the secret in its normal encrypted form — the requester must provide their master password to decrypt it
