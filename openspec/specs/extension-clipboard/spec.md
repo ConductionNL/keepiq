@@ -17,6 +17,7 @@ Every copy from the popup (a password, username or other field, a one-time code,
 - **GIVEN** the delay set to 10 seconds, or to never
 - **WHEN** the user copies twice, 8 seconds apart
 - **THEN** the clipboard clears 10 seconds after the second copy, or not at all
+- @e2e exclude covered by browser-extension/src/clipboard.test.ts::clears 10 seconds after the second of two copies 8 seconds apart and ::schedules nothing when the delay is never (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: A large vault is never cut off in silence
 When the extension reads the vault page by page (offline caching switched off), it MUST read until it has every item the server counts. When the vault is larger than it reads (100,000 items), it MUST fail with a message that names the limit, so the sync keeps the snapshot it had, instead of storing part of the vault as if it were all of it.
