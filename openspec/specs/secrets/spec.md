@@ -167,6 +167,7 @@ Secrets associated with a revoked suite MUST still appear in list and search res
 Secrets associated with a revoked suite become accessible again automatically once the suite is reinstated — no user action or migration is required.
 
 #### Scenario: Read secret with revoked suite
+@e2e exclude API-only refusal; covered by SecretServiceTest::testGetRevokedSuiteBlocked and SecretControllerTest::testShowRevokedSuiteForbidden (phpunit).
 - GIVEN a secret's encryption_suite_id points to a suite with status `revoked`
 - WHEN the user requests the secret
 - THEN the system MUST return a 403 response indicating the suite is revoked
@@ -310,6 +311,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder name MUST be updated and all contained secrets are unaffected
 
 #### Scenario: Move folder
+@e2e exclude Server-side parent update; covered by FolderTreeServiceTest::testAFolderMovesUnderAnotherOwnedFolder and ::testAnEmptyNewParentMovesToTheRoot (phpunit).
 - GIVEN a user owns a folder
 - WHEN they move it to a different parent (or to root)
 - THEN the folder's `parent_id` MUST be updated
