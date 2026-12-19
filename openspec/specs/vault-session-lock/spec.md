@@ -31,6 +31,7 @@ The system MUST lock the web vault after the configured period without user acti
 - **THEN** the lock screen is shown and the master key is cleared
 
 #### Scenario: Manual lock still works
+@e2e exclude Covered by tests/components/App.shellOptions.spec.js 'locks an unlocked session that lands on a bare Lock route' and tests/vitest/navEntries.spec.js 'keeps every existing entry exactly as it rendered before' (the Lock vault menu entry routes to the Lock route, which locks the unlocked session at once) (vitest).
 
 - **GIVEN** an unlocked user
 - **WHEN** the user chooses Lock vault from the menu

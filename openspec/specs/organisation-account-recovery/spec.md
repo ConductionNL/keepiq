@@ -44,6 +44,7 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 - **WHEN** the user unlocks their vault at /lock with their master password
 - **THEN** the web app MUST post an enrolment envelope and tell the user they are enrolled, showing the certificate fingerprint
 - **AND** the request MUST NOT contain the master password or the private key in plain
+- @e2e exclude covered by tests/store/accountRecovery.officer.spec.js::enrols under the required policy when not current, tests/views/LockScreen.more.spec.js::a password unlock that enrols in recovery shows the enrolment toast and tests/store/accountRecovery.spec.js::enrols with an envelope that opens with the recovery key and holds no PEM or password (vitest)
 
 #### Scenario: Withdrawal under a required policy is refused
 @e2e exclude API-only refusal; covered by AccountRecoveryTest::testWithdrawalIsRefusedUnderTheRequiredPolicy (phpunit).
@@ -132,6 +133,7 @@ A compromise-recovery rotation MUST rebuild the user's enrolment for the new sui
 The administrator suite section MUST warn, before a force-revocation, that the suite's owner is enrolled in account recovery and that recovery keeps their secrets while revocation deletes the enrolment.
 
 #### Scenario: Warning before revoking an enrolled user's suite
+@e2e exclude Covered by tests/components/AdminSuiteSection.recovery.spec.js 'warns when the trimmed suite id belongs to an enrolled user' (typing an enrolled user's suite id shows the recovery warning in the encryption suites section) (vitest).
 
 - **GIVEN** an administrator in the encryption suites section of the Keepiq admin settings
 - **WHEN** they enter the suite id of an enrolled user

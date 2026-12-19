@@ -17,6 +17,7 @@ This feature adds CXF as a new format on Keepiq's already-shipped, always-E2E im
 The system MUST parse a CXF JSON document entirely in the browser, encrypt every sensitive field with the owner's active EncryptionSuite public certificate before persistence, require an unlocked vault, and register as a format in the existing import pipeline so it reuses mapping preview, folder mapping, duplicate detection, chunked commit, rejected rows, and summary.
 
 #### Scenario: CXF plaintext never sent to the server
+@e2e exclude Covered by tests/vitest/cxf.spec.js 'maps each supported entity to its Keepiq type' and tests/store/import.spec.js 'encrypts sensitive fields client-side; the request body has no plaintext' (parsed rows are committed with key, login and additional fields only as ciphertext; name, url and folder path plain) (vitest).
 - GIVEN a user imports a CXF file with plaintext credentials
 - WHEN the import flow runs
 - THEN every request MUST carry only ciphertext for key/login/additional_fields; only name, url, type, and folder path may be plaintext
@@ -59,6 +60,7 @@ The system MUST surface every unrepresentable item rather than silently dropping
 The system MUST assemble the CXF document client-side, gate export by an unencrypted-file warning AND fresh master-password re-authentication (because a raw CXF file is plaintext), report to the export-event endpoint before download, and emit a `SecretExportedEvent` with mode `cxf` carrying no secret material.
 
 #### Scenario: CXF export requires warning and re-auth
+@e2e exclude Covered by tests/dialogs/ExportDialogs.steps.spec.js 'asks a CXF export for the unencrypted-file warning and a fresh master password before writing' (warning shown, Export disabled until it is acknowledged and a password entered, a wrong password writes nothing) and 'exports a clean CXF report at once' (vitest).
 - GIVEN a user with an unlocked vault starts a CXF export
 - WHEN the flow begins
 - THEN an unencrypted-file warning MUST be acknowledged and fresh master-password re-entry MUST be required before the file is generated locally

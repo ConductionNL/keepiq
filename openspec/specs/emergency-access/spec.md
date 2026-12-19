@@ -158,6 +158,7 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST NOT offer to re-establish C afterwards
 
 #### Scenario: The Emergency Access view warns about an in-flight contact
+@e2e exclude Covered by tests/views/EmergencyAccessView.reestablish.spec.js 'warns, and offers nothing, for a contact with a break-glass in flight' (in-flight warning shown, no Re-establish action) (vitest).
 - **GIVEN** A's contact B was invalidated at completion because its break-glass was in flight
 - **WHEN** A opens the Emergency Access view
 - **THEN** B MUST be shown with a warning and without a Re-establish action
@@ -173,6 +174,7 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST NOT offer to re-establish C afterwards
 
 #### Scenario: Retrying from the recovery form keeps the grantor's choices
+@e2e exclude Covered by tests/components/CompromiseRecoveryForm.spec.js 'keeps the initiate list when a retry completes the rotation' and 'never nudges the owner to re-add an unconfirmed or in-flight contact' (after a retry C is named as not confirmed, no removed-by-resumed-rotation text, no Re-establish prompt) (vitest).
 - **GIVEN** A started compromise recovery from the recovery form, left contact C unticked, and a record failed
 - **WHEN** A retries from the form and the rotation completes
 - **THEN** the completion screen MUST name C as not confirmed, without a prompt to re-establish C

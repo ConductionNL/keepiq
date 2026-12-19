@@ -53,6 +53,7 @@ The system MUST carry `passkey` secrets through user sharing, link sharing, expo
 - GIVEN the vault contains a `passkey` secret and password-health runs
 - WHEN the health engine processes the vault
 - THEN the passkey's private key MUST NOT be scored, counted for reuse, or breach-checked
+- @e2e exclude covered by tests/store/healthRows.spec.js::decrypts only the analysable secrets into rows with their fallbacks (vitest)
 
 ### Requirement: New passkeys live on the login
 
@@ -63,6 +64,7 @@ A login MUST be able to hold its passkeys in its own encrypted `passkeys` field,
 - **GIVEN** a vault user opening the create dialog
 - **WHEN** the type list is shown
 - **THEN** Passkey MUST NOT be in it
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::leaves out Authenticator and Passkey (vitest)
 
 #### Scenario: A login's passkey uses the canonical schema
 

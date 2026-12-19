@@ -131,6 +131,7 @@ The system MUST dispatch typed events for attachment upload, download, and delet
 The create and edit secret dialogs MUST offer a drop zone with an Add file button at the bottom of the form, where the user can drop or pick one or more files. The files MUST wait in the dialog and MUST NOT be uploaded before Create or Save succeeds. After the secret is saved, each file MUST be encrypted in the browser and uploaded exactly as an upload from the secret detail sidebar, under the same per-attachment size limit and per-user quota. When an upload is refused, the secret MUST stay saved, the dialog MUST stay open and show the refused file with the server's reason and Retry and Remove actions, and retrying MUST NOT create the secret again. Files MUST only be added where the sidebar allows uploads: the user owns the secret and the vault is not offline read-only. Files already listed when that stops being true MUST stay listed with the reason, and the save MUST wait until they are removed. The edit dialog MUST report the secret saved to its caller once, when it closes.
 
 #### Scenario: A vault user creates a login with a recovery-codes file
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.attachments.spec.js 'uploads the files to the created secret and closes' and tests/vitest/attachment-crypto.spec.js 'uploads only ciphertext — no plaintext bytes, filename, or raw key in the request' (secret created, dropped file uploaded to it as ciphertext, dialog closes) (vitest).
 
 - **GIVEN** a vault user with an unlocked vault in the New secret dialog on /secrets
 - **WHEN** the user fills in a login, drops "recovery-codes.png" on the drop zone and chooses Create secret
@@ -138,12 +139,14 @@ The create and edit secret dialogs MUST offer a drop zone with an Add file butto
 - **AND** the dialog closes
 
 #### Scenario: Cancel uploads nothing
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.attachments.spec.js 'uploads nothing on Cancel' (a waiting file is not uploaded after Cancel) (vitest).
 
 - **GIVEN** a vault user in the Edit secret dialog with a file waiting in the drop zone
 - **WHEN** the user chooses Cancel
 - **THEN** no attachment is uploaded
 
 #### Scenario: A file over the size limit is refused after the save
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.attachments.spec.js 'stays open on a refused file and only retries the upload' and 'closes when the refused file is removed' (secret created once, dialog stays open with the server reason, retry re-uploads only, removing the file closes without a second create) (vitest).
 
 - **GIVEN** a vault user in the New secret dialog with a file larger than the per-attachment limit waiting
 - **WHEN** the user chooses Create secret
@@ -152,6 +155,7 @@ The create and edit secret dialogs MUST offer a drop zone with an Add file butto
 - **AND** removing the file closes the dialog without creating a second secret
 
 #### Scenario: Files stay listed when the destination changes
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.attachments.spec.js 'keeps added files when switching to a team folder and blocks the save until they are removed' (file stays listed with an unavailable reason, save blocked until removed) (vitest).
 
 - **GIVEN** a vault user in the New secret dialog with "codes.png" waiting in the drop zone
 - **WHEN** the user picks a team folder they can write to but do not own
@@ -159,6 +163,7 @@ The create and edit secret dialogs MUST offer a drop zone with an Add file butto
 - **AND** Create secret is unavailable until the file is removed
 
 #### Scenario: No drop zone on a shared copy
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.attachments.spec.js 'offers no drop zone on a shared copy' (no AttachmentDropZone on a shared copy) (vitest).
 
 - **GIVEN** a vault user editing a secret that was shared with them
 - **WHEN** the Edit secret dialog opens

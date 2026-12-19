@@ -28,6 +28,7 @@ A signed-in client whose vault is locked (the web app at /lock, or the paired br
 The requesting device and the approval dialog MUST show a phrase derived from the SHA-256 of the one-time public key. The approval dialog MUST also show the device label, client kind, IP address and request time.
 
 #### Scenario: A swapped key is visible
+@e2e exclude Covered by tests/vitest/verificationPhrase.spec.js 'gives a different phrase for a swapped key' (a different public key yields a different verification phrase) (vitest).
 
 - **GIVEN** a request whose public key was replaced on its way to the approving device
 - **WHEN** the user compares the two screens

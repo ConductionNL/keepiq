@@ -28,6 +28,7 @@ The system MUST let the user merge a duplicate group by choosing the secret to k
 - **AND** the removed login no longer appears in the vault list
 
 #### Scenario: Merging away a shared item is announced
+@e2e exclude Covered by tests/vitest/health-merge.spec.js "counts the distinct people who lose access through the removed items' shares" (two colleagues counted as 2) and tests/modals/DuplicateMergeModal.spec.js 'picks the first item of an exact group and says who loses access' (the confirmation shows 'People who lose access' with that count) (vitest).
 
 - **GIVEN** a duplicate group where the item not kept is shared with two colleagues
 - **WHEN** the user opens the merge confirmation

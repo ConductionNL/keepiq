@@ -93,6 +93,7 @@ Both paths share only an ORIGINAL secret as the source. A received copy — a se
 - WHEN D changes the restriction of their own share, or of B's share, through `PATCH /shares/{id}`
 - THEN both changes MUST be refused and both copies MUST stay use-only
 - AND when D's copy is full, D MAY change B's restriction but still MUST NOT change their own
+- @e2e exclude covered by tests/Unit/Service/ShareServiceTest.php::testADelegateCannotLiftTheirOwnUseOnlyShare, ::testADelegateWithAUseOnlyCopyCannotLiftAnotherRecipientsShare, ::testADelegateCannotChangeAShareMadeToThem and ::testADelegateWithAFullCopyMayChangeAnotherRecipientsShare (phpunit)
 
 #### Scenario: Share with user without EncryptionSuite
 - GIVEN user B has never opened Keepiq and has no EncryptionSuite
@@ -469,6 +470,7 @@ When the owner replaces the secret value, sync-on-update (see Requirement: Sync 
 - AND nothing is logged as an error
 
 #### Scenario: Owner replaces possibly-compromised secret value
+@e2e exclude Server-side propagation and flag lifecycle; covered by ShareServiceTest::testSyncUpdateWritesEveryCopyAndClearsCompromise (every copy written, the copy's flag cleared) and SecretServiceTest::testReplacingTheValueClearsPossiblyCompromised (the original's flag cleared) (phpunit).
 - GIVEN A's secret (and its shared copies) is flagged `possibly_compromised_at`
 - WHEN A updates the secret value
 - THEN sync-on-update MUST propagate the new value to all copies
@@ -774,6 +776,7 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - GIVEN the quarantine scan has not completed, and S_a has a row `{source: S_a, target: B, secret: V}` where V is B's own secret
 - WHEN the owner of S_a share-saves S_a and the scan quarantines the row on the spot
 - THEN V MUST be neither required nor written, and S_a and its other copies MUST be saved
+- @e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testTheOwnersSaveLeavesOutACopyWhoseRowThePendingScanQuarantines (phpunit)
 
 #### Scenario: A share-save waits for a copy whose row the pending scan cannot judge
 @e2e exclude API-only refusal; covered by ShareSyncGuardsTest::testAssertCopiesJudgedRefusesANamedUnjudgedCopy and ::testAssertCopiesJudgedRefusesAnyUnjudgedCopyInAGroupWrite (phpunit).
@@ -916,6 +919,7 @@ The server MUST answer 409 `incomplete` with the required lists, and change noth
 A call MUST carry at most 100 entries in `copies` plus `skipped` and at most 100 in `federated` plus `suspend` (400 `too_many_entries` otherwise). A larger save MUST be sent as chunks marked `stage: {final: false}`, each answered with 202 and the stage id, followed by one final call that carries the patch and commits the stage with its own entries in one transaction. The server MUST refuse an empty chunk (400 `empty_chunk`) and more chunks than the save can need (400 `too_many_chunks`). A stage MUST belong to one user, row and base version (409 `stage_mismatch` otherwise), MUST be kept after `incomplete` and dropped after a stale answer, MUST expire after 30 minutes (404 `stage_unknown` afterwards), and MUST be removed when its user is deleted.
 
 #### Scenario: A group of 250 receives one change
+@e2e exclude A 250-member group is not staged in the shared e2e instance; covered by tests/store/shareSave.spec.js 'looks certificates up 100 users at a time and stages more than 100 copies, each for its own holder' (chunks of at most 100, then one final call with the patch) (vitest), and ShareSaveServiceTest::testALargeSaveIsStagedAndCommittedWithTheFinalCall (nothing is written while staging; every copy and the owner's row commit together) and ::testAPolicyRefusalOfTheRowRollsBackTheCopiesAndTellsNoPartner (a refusal rolls back every copy) (phpunit).
 - GIVEN a secret shared with a group of 250 members
 - WHEN the owner saves a new password
 - THEN the browser MUST send the copies in chunks of at most 100 and finish with one final call

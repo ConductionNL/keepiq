@@ -224,5 +224,9 @@ describe('ImportWizardDialog', () => {
 		})
 		expect(wrapper.vm.kdbxDetected).toBe(true)
 		expect(parseSpy).not.toHaveBeenCalled()
+		await wrapper.vm.$nextTick()
+		expect(wrapper.text()).toContain(
+			'In KeePass, choose File → Export → KeePass XML (2.x) and import the resulting XML file instead.',
+		)
 	})
 })

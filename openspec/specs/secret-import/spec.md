@@ -46,6 +46,7 @@ KDBX (`.kdbx` binary KeePass container) import is OUT OF SCOPE for v1: KDBX is a
 - **AND** entry `History` elements MUST be ignored (only current values import)
 
 #### Scenario: KDBX file rejected with guidance
+@e2e exclude Covered by tests/dialogs/ImportWizardDialog.spec.js 'detects a KDBX file on pick and shows guidance instead of parsing' (nothing is parsed, the KeePass XML export instructions render) and tests/vitest/import-parsers.spec.js 'detects the KDBX magic bytes' (vitest).
 - **WHEN** a user provides a `.kdbx` file
 - **THEN** the system MUST refuse to parse it
 - **AND** MUST display instructions for producing a KeePass XML export instead

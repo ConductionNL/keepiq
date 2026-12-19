@@ -203,6 +203,7 @@ The dialog MUST generate a passphrase of four words from the configured word lis
 The secret page MUST have a "Delen" tab listing the item's link shares with recipient, expiry and status: verstuurd, geopend, getoond, bevestigd, or the end states verlopen and ingetrokken, derived from the share and its audit trail. Only a user who may share the item MUST be able to read it.
 
 #### Scenario: A share that was opened but not yet revealed
+@e2e exclude Covered by tests/components/LinkShareStatusPanel.spec.js 'shows sent and opened reached, shown and confirmed not yet' (the sharing tab's status panel for an opened, unrevealed share) (vitest).
 - **GIVEN** a link share for Fatima whose page was opened and whose secret was not yet shown
 - **WHEN** the staff member opens the "Delen" tab
 - **THEN** the share shows verstuurd and geopend reached, getoond and bevestigd not yet
@@ -238,16 +239,19 @@ A link share that is sent and not opened after the configured delay (48 hours wh
 When a client app keeps the clients and the user may hand over to them, the dialog MUST offer "Liever via het portaal", which opens the portal handover form for the same item and the chosen client. After sending, the dialog MUST suggest the portal for next time, naming the recipient, with a link to the client app to invite them. Without such an app neither MUST appear.
 
 #### Scenario: Preferring the portal
+@e2e exclude Needs pipelinq installed beside keepiq; covered by tests/dialogs/ShareLinkDialog.spec.js 'hands over through the portal with this item and the chosen client, and invites after sending' (the handover URL carries the item and the chosen client) (vitest).
 - **GIVEN** pipelinq keeps the clients and the staff member chose Gemeente Zuiddrecht in the dialog
 - **WHEN** they choose "Liever via het portaal"
 - **THEN** the portal handover form opens with this item and Gemeente Zuiddrecht filled in
 
 #### Scenario: The portal suggested after sending
+@e2e exclude Needs pipelinq installed beside keepiq; covered by tests/dialogs/ShareLinkDialog.spec.js 'hands over through the portal with this item and the chosen client, and invites after sending' (the sent state's invite text, label and client-app URL) (vitest).
 - **GIVEN** pipelinq keeps the clients and a link was just sent to Fatima el Idrissi
 - **WHEN** the sent dialog shows
 - **THEN** it says that with a portal account Fatima sees all access details in one place, without mail or passphrase, and offers "Nodig Fatima uit voor het portaal" in the client app
 
 #### Scenario: No client app
+@e2e exclude Needs pipelinq installed beside keepiq; covered by tests/dialogs/ShareLinkDialog.spec.js 'offers no portal when no app keeps the clients' (portalAvailable is false, which gates both the portal choice and the suggestion) (vitest).
 - **GIVEN** no app keeps the clients
 - **WHEN** a staff member shares a link
 - **THEN** the dialog shows neither "Liever via het portaal" nor the suggestion

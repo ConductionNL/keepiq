@@ -35,6 +35,7 @@ A `card` secret MUST store `{number, expiry, cvv, pin, cardholder}` and an `iden
 The system MUST render type-specific labelled fields for `card` and `identity` secrets, masking `number`/`cvv`/`pin` (card) and `bsn` (identity) by default with per-field reveal and copy controls, and MUST render nothing while the vault is locked. A card number MUST be labelled with its derived brand when there is one, MUST be grouped by its brand's grouping for its length when revealed (every four digits for an unknown brand), and when masked MUST show its first group and last four digits with every other digit dotted in the same grouping. A number under 12 digits MUST be fully dotted. Copy MUST copy the digits as stored.
 
 #### Scenario: Sensitive sub-fields are masked until revealed
+@e2e exclude Covered by tests/components/SecretDetailSidebar.more.spec.js 'reveals and hides each card field on its own' and "reveals and hides an identity's BSN", and tests/components/SecretDetailSidebar.card.spec.js 'labels, masks and reveals an American Express number 4-6-5' (number, CVV, PIN and BSN masked until their reveal control is used) (vitest).
 
 - GIVEN a `card` or `identity` secret is open with the vault unlocked
 - WHEN the detail view renders

@@ -61,6 +61,7 @@ below `min_zxcvbn_score` or (when `block_on_hibp_hit`) found in HIBP, before enc
 skipping exempt types — while the server never inspects or gates on the value.
 
 #### Scenario: Weak manual value blocked, exempt type skipped
+@e2e exclude Covered by tests/vitest/org-policy.spec.js 'blocks a weak login value and lets the same value through on an exempt ssh_key' (the real policy rules) and tests/dialogs/SecretDialogSaveGuards.spec.js 'create: shows the policy reason only while the value breaks it' (a non-compliant verdict disables Save) (vitest).
 - GIVEN a policy requiring score ≥ 3, exempting `ssh_key`
 - WHEN a user saves a weak `login` value
 - THEN submission MUST be blocked; the same weak value on an `ssh_key` secret MUST save
