@@ -2563,7 +2563,9 @@
         "Team folder for {vault}": "Тимска фасцикла за {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Главна лозинка не отвара Passwork. Проверите изабрану тајну. Ништа није прочитано ни записано.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork сесија је истекла и није могла да се обнови. Обновите API токен у Integriq-у и поново покрените синхронизацију: наставља тамо где је стала.",
-        "Unchanged": "Непромењено"
+        "Unchanged": "Непромењено",
+        "From Passwork": "Из Passwork-а",
+        "Synced from Passwork on {date}": "Синхронизовано из Passwork-а {date}"
     },
     "plurals": {}
 }

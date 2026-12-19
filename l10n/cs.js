@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Týmová složka pro {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Hlavní heslo Passwork neotevře. Zkontrolujte vybrané tajemství. Nic nebylo přečteno ani zapsáno.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Relace Passwork vypršela a nepodařilo se ji obnovit. Obnovte token API v Integriq a spusťte synchronizaci znovu: pokračuje tam, kde skončila.",
-        "Unchanged": "Beze změny"
+        "Unchanged": "Beze změny",
+        "From Passwork": "Z Passwork",
+        "Synced from Passwork on {date}": "Synchronizováno z Passwork {date}"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

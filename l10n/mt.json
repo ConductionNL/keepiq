@@ -2608,7 +2608,9 @@
         "Team folder for {vault}": "Folder tat-tim għal {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Il-password prinċipali ma tiftaħx lil Passwork. Iċċekkja s-sigriet li għażilt. Xejn ma nqara jew inkiteb.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Is-sessjoni ta' Passwork skadiet u ma setgħetx tiġġedded. Ġedded it-token tal-API f'Integriq u erġa' ħaddem is-sinkronizzazzjoni: tkompli minn fejn waqfet.",
-        "Unchanged": "Mhux mibdula"
+        "Unchanged": "Mhux mibdula",
+        "From Passwork": "Minn Passwork",
+        "Synced from Passwork on {date}": "Sinkronizzat minn Passwork fil-{date}"
     },
     "plurals": {}
 }

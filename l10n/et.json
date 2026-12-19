@@ -2518,7 +2518,9 @@
         "Team folder for {vault}": "Meeskonnakaust seifile {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Ülemparool ei ava Passworki. Kontrollige valitud saladust. Midagi ei loetud ega kirjutatud.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passworki seanss aegus ja seda ei õnnestunud uuendada. Uuendage API-tõendit Integriqis ja käivitage sünkroonimine uuesti: see jätkab sealt, kus pooleli jäi.",
-        "Unchanged": "Muutmata"
+        "Unchanged": "Muutmata",
+        "From Passwork": "Passworkist",
+        "Synced from Passwork on {date}": "Sünkrooniti Passworkist {date}"
     },
     "plurals": {}
 }

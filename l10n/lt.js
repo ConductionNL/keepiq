@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Komandos aplankas saugyklai {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Pagrindinis slaptažodis neatidaro Passwork. Patikrinkite pasirinktą paslaptį. Nieko nebuvo nuskaityta ar įrašyta.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork seansas baigėsi ir jo nepavyko atnaujinti. Atnaujinkite API raktą Integriq ir paleiskite sinchronizavimą dar kartą: jis tęsiamas nuo ten, kur sustojo.",
-        "Unchanged": "Nepakeisti"
+        "Unchanged": "Nepakeisti",
+        "From Passwork": "Iš Passwork",
+        "Synced from Passwork on {date}": "Sinchronizuota iš Passwork {date}"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

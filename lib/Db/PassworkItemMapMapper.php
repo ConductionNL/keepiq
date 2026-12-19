@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Db;
 
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -101,6 +102,36 @@ class PassworkItemMapMapper extends QBMapper {
 
 		return $this->findEntities(query: $qb);
 	}//end findByVaultMap()
+
+	/**
+	 * When each of these secrets last synced from Passwork, for the From Passwork marker.
+	 *
+	 * Trashed rows are left out: their secret no longer comes from a live item.
+	 *
+	 * @param array<int, string> $secretIds The secret UUIDs of one list page
+	 *
+	 * @return array<string, string> Secret UUID => last run (ISO 8601)
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	public function syncedAtBySecret(array $secretIds): array {
+		$synced = [];
+		foreach (array_chunk(array_values(array_unique($secretIds)), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('secret_id', 'last_run_at')
+				->from($this->getTableName())
+				->where($qb->expr()->in('secret_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+				->andWhere($qb->expr()->neq('fingerprint', $qb->createNamedParameter('trashed')));
+			$result = $qb->executeQuery();
+			while (($row = $result->fetch()) !== false) {
+				$synced[(string) $row['secret_id']] = (new \DateTime((string) $row['last_run_at']))->format(format: 'c');
+			}
+
+			$result->closeCursor();
+		}
+
+		return $synced;
+	}//end syncedAtBySecret()
 
 	/**
 	 * Drop the map rows of a deleted secret (delete cascade; idempotent).

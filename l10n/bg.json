@@ -2518,7 +2518,9 @@
         "Team folder for {vault}": "Екипна папка за {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Главната парола не отваря Passwork. Проверете избраната тайна. Нищо не е прочетено или записано.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Сесията в Passwork изтече и не можа да бъде подновена. Подновете API токена в Integriq и изпълнете синхронизацията отново: тя продължава оттам, където е спряла.",
-        "Unchanged": "Без промяна"
+        "Unchanged": "Без промяна",
+        "From Passwork": "От Passwork",
+        "Synced from Passwork on {date}": "Синхронизирано от Passwork на {date}"
     },
     "plurals": {}
 }

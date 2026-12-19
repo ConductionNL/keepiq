@@ -29,6 +29,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
 use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
 use OCP\AppFramework\Http;
@@ -64,6 +65,7 @@ class SecretController extends OCSController {
 	 * @param SecretServiceInterface $secretService The secret service
 	 * @param IUserSession $userSession The user session
 	 * @param SecretUrlService|null $urls The extra website addresses of a login
+	 * @param PassworkSyncMaps|null $passworkMaps Which secrets came from Passwork
 	 *
 	 * @return void
 	 */
@@ -72,6 +74,7 @@ class SecretController extends OCSController {
 		private SecretServiceInterface $secretService,
 		private IUserSession $userSession,
 		private ?SecretUrlService $urls = null,
+		private ?PassworkSyncMaps $passworkMaps = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -163,9 +166,36 @@ class SecretController extends OCSController {
 			return $result;
 		}
 
-		$result['items'] = $this->urls->withUrls(items: array_values($result['items']));
+		$result['items'] = $this->withPassworkOrigin(items: $this->urls->withUrls(items: array_values($result['items'])));
 		return $result;
 	}//end withExtraUrls()
+
+	/**
+	 * Mark the rows that came from Passwork with their last sync (passwork-sync REQ-PWS-009).
+	 *
+	 * @param array<int, array<string, mixed>> $items The list rows
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	private function withPassworkOrigin(array $items): array {
+		if ($this->passworkMaps === null || $items === []) {
+			return $items;
+		}
+
+		$synced = $this->passworkMaps->syncedAtBySecret(
+			secretIds: array_map(static fn (array $item): string => (string) ($item['id'] ?? ''), $items)
+		);
+		foreach ($items as $index => $item) {
+			$id = (string) ($item['id'] ?? '');
+			if (isset($synced[$id]) === true) {
+				$items[$index]['passworkSyncedAt'] = $synced[$id];
+			}
+		}
+
+		return $items;
+	}//end withPassworkOrigin()
 
 	/**
 	 * Get a single secret (returns encrypted blobs; never decrypts).

@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Csoportmappa ehhez: {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "A mesterjelszó nem nyitja meg a Passworköt. Ellenőrizze a kiválasztott titkot. Semmi sem lett beolvasva vagy írva.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "A Passwork-munkamenet lejárt, és nem sikerült megújítani. Újítsa meg az API-tokent az Integriqben, majd futtassa újra a szinkronizálást: ott folytatja, ahol abbamaradt.",
-        "Unchanged": "Változatlan"
+        "Unchanged": "Változatlan",
+        "From Passwork": "A Passworkből",
+        "Synced from Passwork on {date}": "Szinkronizálva a Passworkből: {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

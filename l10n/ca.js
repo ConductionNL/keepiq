@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Carpeta d'equip per a {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "La contrasenya mestra no obre Passwork. Comproveu el secret triat. No s'ha llegit ni escrit res.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "La sessió de Passwork ha caducat i no s'ha pogut renovar. Renoveu el testimoni d'API a Integriq i torneu a executar la sincronització: continua on es va aturar.",
-        "Unchanged": "Sense canvis"
+        "Unchanged": "Sense canvis",
+        "From Passwork": "Des de Passwork",
+        "Synced from Passwork on {date}": "Sincronitzat des de Passwork el {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

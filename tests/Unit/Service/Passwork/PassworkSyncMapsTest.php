@@ -215,4 +215,27 @@ class PassworkSyncMapsTest extends TestCase {
 
 		self::assertSame(404, $this->refusal(fn () => $this->maps()->itemMaps(uid: 'ruben', vaultMapId: 'gone'))->getStatus());
 	}
+
+	/**
+	 * The origin lookup skips empty ids and asks the mapper once; with no ids it asks nothing.
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testSyncedAtAsksTheMapperOnceForThePage(): void {
+		$this->itemMaps->expects($this->once())->method('syncedAtBySecret')->with(['s1', 's2'])
+			->willReturn(['s2' => '2026-12-19T14:02:00+00:00']);
+
+		self::assertSame(['s2' => '2026-12-19T14:02:00+00:00'], $this->maps()->syncedAtBySecret(secretIds: ['s1', '', 's2']));
+	}
+
+	/**
+	 * A page without ids makes no query.
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testSyncedAtWithoutIdsMakesNoQuery(): void {
+		$this->itemMaps->expects($this->never())->method('syncedAtBySecret');
+
+		self::assertSame([], $this->maps()->syncedAtBySecret(secretIds: ['']));
+	}
 }

@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Komandas mape glabātuvei {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Galvenā parole neatver Passwork. Pārbaudiet izvēlēto noslēpumu. Nekas netika nolasīts vai ierakstīts.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork sesija beidzās, un to neizdevās atjaunot. Atjaunojiet API pilnvaru Integriq un palaidiet sinhronizāciju vēlreiz: tā turpinās no vietas, kur apstājās.",
-        "Unchanged": "Nemainīti"
+        "Unchanged": "Nemainīti",
+        "From Passwork": "No Passwork",
+        "Synced from Passwork on {date}": "Sinhronizēts no Passwork {date}"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

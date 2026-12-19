@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Dosar de echipă pentru {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Parola principală nu deschide Passwork. Verificați secretul ales. Nu s-a citit și nu s-a scris nimic.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Sesiunea Passwork a expirat și nu a putut fi reînnoită. Reînnoiți tokenul API în Integriq, apoi rulați din nou sincronizarea: continuă de unde s-a oprit.",
-        "Unchanged": "Neschimbate"
+        "Unchanged": "Neschimbate",
+        "From Passwork": "Din Passwork",
+        "Synced from Passwork on {date}": "Sincronizat din Passwork la {date}"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

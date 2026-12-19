@@ -81,6 +81,27 @@ class PassworkSyncMaps {
 	}//end vaultMaps()
 
 	/**
+	 * When each of these secrets last synced from Passwork, for the From Passwork marker.
+	 *
+	 * Not owner-gated: the caller already reads these secrets, and the answer holds
+	 * only their own ids and a time (REQ-PWS-009 keeps the origin visible after cutover).
+	 *
+	 * @param array<int, string> $secretIds The secret UUIDs of one list page
+	 *
+	 * @return array<string, string> Secret UUID => last run (ISO 8601)
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	public function syncedAtBySecret(array $secretIds): array {
+		$ids = array_values(array_filter($secretIds, static fn (string $id): bool => $id !== ''));
+		if ($ids === []) {
+			return [];
+		}
+
+		return $this->itemMaps->syncedAtBySecret(secretIds: $ids);
+	}//end syncedAtBySecret()
+
+	/**
 	 * Map a Passwork vault to a team folder, or switch it off; creates the map on first use.
 	 *
 	 * @param string $uid             The caller, recorded as the map's sync owner.

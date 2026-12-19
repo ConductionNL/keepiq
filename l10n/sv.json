@@ -2518,7 +2518,9 @@
         "Team folder for {vault}": "Teammapp för {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Huvudlösenordet öppnar inte Passwork. Kontrollera hemligheten du valde. Inget lästes eller skrevs.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork-sessionen har gått ut och kunde inte förnyas. Förnya API-token i Integriq och kör synkroniseringen igen: den fortsätter där den slutade.",
-        "Unchanged": "Oförändrade"
+        "Unchanged": "Oförändrade",
+        "From Passwork": "Från Passwork",
+        "Synced from Passwork on {date}": "Synkroniserad från Passwork {date}"
     },
     "plurals": {}
 }

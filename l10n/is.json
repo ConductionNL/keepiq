@@ -2518,7 +2518,9 @@
         "Team folder for {vault}": "Hópmappa fyrir {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Aðallykilorðið opnar ekki Passwork. Athugaðu leyndarmálið sem þú valdir. Ekkert var lesið eða skrifað.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork-lotan rann út og ekki tókst að endurnýja hana. Endurnýjaðu API-tókann í Integriq og keyrðu samstillinguna aftur: hún heldur áfram þar sem hún hætti.",
-        "Unchanged": "Óbreytt"
+        "Unchanged": "Óbreytt",
+        "From Passwork": "Úr Passwork",
+        "Synced from Passwork on {date}": "Samstillt úr Passwork {date}"
     },
     "plurals": {}
 }

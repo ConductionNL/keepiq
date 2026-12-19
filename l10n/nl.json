@@ -2523,7 +2523,9 @@
         "Team folder for {vault}": "Teammap voor {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Het hoofdwachtwoord opent Passwork niet. Controleer het gekozen geheim. Er is niets gelezen of geschreven.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "De Passwork-sessie is verlopen en kon niet worden vernieuwd. Vernieuw de API-token in Integriq en voer de synchronisatie opnieuw uit: die gaat verder waar hij stopte.",
-        "Unchanged": "Ongewijzigd"
+        "Unchanged": "Ongewijzigd",
+        "From Passwork": "Uit Passwork",
+        "Synced from Passwork on {date}": "Gesynchroniseerd uit Passwork op {date}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

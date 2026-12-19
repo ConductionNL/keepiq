@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Timska mapa za {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Glavna lozinka ne otvara Passwork. Provjerite odabranu tajnu. Ništa nije pročitano ni zapisano.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork sesija je istekla i nije je bilo moguće obnoviti. Obnovite API token u Integriqu i ponovo pokrenite sinhronizaciju: nastavlja tamo gdje je stala.",
-        "Unchanged": "Nepromijenjeno"
+        "Unchanged": "Nepromijenjeno",
+        "From Passwork": "Iz Passworka",
+        "Synced from Passwork on {date}": "Sinhronizovano iz Passworka {date}"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

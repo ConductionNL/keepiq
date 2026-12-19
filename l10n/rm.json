@@ -2374,7 +2374,9 @@
         "Team folder for {vault}": "Cartella da team per {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Il pled-clav principal n'avra betg Passwork. Controllescha il secret tschernì. Nagut n'è vegnì legì u scrit.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "La sessiun da Passwork è scadida e n'ha betg pudì vegnir renovada. Renova il token d'API en Integriq ed exequescha danovamain la sincronisaziun: ella cuntinuescha nua ch'ella è sa fermada.",
-        "Unchanged": "Betg midà"
+        "Unchanged": "Betg midà",
+        "From Passwork": "Da Passwork",
+        "Synced from Passwork on {date}": "Sincronisà da Passwork ils {date}"
     },
     "plurals": {}
 }

@@ -32,6 +32,7 @@ use OCA\Keepiq\Db\SecretUrlMapper;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCA\Keepiq\Service\SecretService;
+use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
 use OCA\Keepiq\Service\SecretUrlService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
@@ -226,6 +227,34 @@ class SecretAddressesControllerTest extends TestCase {
 		$this->assertSame([[], ['https://example.net']], array_column($data['items'], 'additionalUrls'));
 		$this->assertSame(2, $data['total']);
 	}//end testTheListAnswersEachRowsExtraAddresses()
+
+	/**
+	 * The list marks each row that came from Passwork with its last sync, in
+	 * one lookup, and leaves the other rows unmarked (passwork-sync REQ-PWS-009).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testTheListMarksTheRowsFromPasswork(): void {
+		$this->secretService->method('list')->willReturn(['items' => [['id' => 's1'], ['id' => 's2']], 'total' => 2]);
+		$this->urlMapper->method('findUrlsBySecretIds')->willReturn([]);
+		$maps = $this->createMock(originalClassName: PassworkSyncMaps::class);
+		$maps->expects($this->once())->method('syncedAtBySecret')->with(['s1', 's2'])
+			->willReturn(['s1' => '2026-12-19T14:02:00+00:00']);
+		$controller = new SecretController(
+			request: $this->request(),
+			secretService: $this->secretService,
+			userSession: $this->session(),
+			urls: new SecretUrlService($this->urlMapper),
+			passworkMaps: $maps
+		);
+
+		$items = $controller->index()->getData()['items'];
+
+		$this->assertSame('2026-12-19T14:02:00+00:00', $items[0]['passworkSyncedAt'] ?? null);
+		$this->assertArrayNotHasKey(key: 'passworkSyncedAt', array: $items[1]);
+	}//end testTheListMarksTheRowsFromPasswork()
 
 	/**
 	 * Show answers the login with its extra addresses.

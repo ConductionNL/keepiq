@@ -2384,7 +2384,9 @@ OC.L10N.register(
         "Team folder for {vault}": "Tiimikansio holville {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Pääsalasana ei avaa Passworkia. Tarkista valitsemasi salaisuus. Mitään ei luettu eikä kirjoitettu.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork-istunto vanheni eikä sitä voitu uusia. Uusi API-tunnus Integriqissa ja aja synkronointi uudelleen: se jatkaa siitä, mihin se jäi.",
-        "Unchanged": "Muuttumattomat"
+        "Unchanged": "Muuttumattomat",
+        "From Passwork": "Passworkista",
+        "Synced from Passwork on {date}": "Synkronoitu Passworkista {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

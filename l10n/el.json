@@ -2518,7 +2518,9 @@
         "Team folder for {vault}": "Φάκελος ομάδας για {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Ο κύριος κωδικός δεν ανοίγει το Passwork. Ελέγξτε το μυστικό που επιλέξατε. Τίποτα δεν διαβάστηκε ούτε γράφτηκε.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Η συνεδρία του Passwork έληξε και δεν ήταν δυνατή η ανανέωσή της. Ανανεώστε το διακριτικό API στο Integriq και εκτελέστε ξανά τον συγχρονισμό: συνεχίζει από εκεί που σταμάτησε.",
-        "Unchanged": "Αμετάβλητα"
+        "Unchanged": "Αμετάβλητα",
+        "From Passwork": "Από το Passwork",
+        "Synced from Passwork on {date}": "Συγχρονίστηκε από το Passwork στις {date}"
     },
     "plurals": {}
 }

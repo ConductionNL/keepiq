@@ -2518,7 +2518,9 @@
         "Team folder for {vault}": "Teamordner für {vault}",
         "The master password does not open Passwork. Check the secret you picked. Nothing was read or written.": "Das Masterpasswort öffnet Passwork nicht. Prüfen Sie das gewählte Geheimnis. Es wurde nichts gelesen oder geschrieben.",
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Die Passwork-Sitzung ist abgelaufen und konnte nicht erneuert werden. Erneuern Sie das API-Token in Integriq und führen Sie die Synchronisierung erneut aus: Sie setzt dort fort, wo sie aufgehört hat.",
-        "Unchanged": "Unverändert"
+        "Unchanged": "Unverändert",
+        "From Passwork": "Aus Passwork",
+        "Synced from Passwork on {date}": "Aus Passwork synchronisiert am {date}"
     },
     "plurals": {}
 }
