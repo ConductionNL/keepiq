@@ -43,6 +43,7 @@ The extension MUST show the active account in the popup header and switch to ano
 - **GIVEN** a match result from account A
 - **WHEN** a fill message arrives for one of those secret ids while account B is active
 - **THEN** the worker MUST refuse the fill and decrypt nothing
+- @e2e exclude covered by browser-extension/src/background/background.test.ts 'refuses a fill for an id the active account does not hold, decrypting and sending nothing' (fill looks the id up only in the active account's snapshot; an id of another account answers none and nothing reaches the tab) (vitest, run green locally, mutation caught)
 
 #### Scenario: Each account locks on its own timer
 

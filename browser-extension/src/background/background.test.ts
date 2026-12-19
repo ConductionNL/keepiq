@@ -252,6 +252,12 @@ describe('background entrypoint', () => {
 			expect(toTab.map(({ frameId }) => frameId)).toEqual([0])
 		})
 
+		it('refuses a fill for an id the active account does not hold, decrypting and sending nothing', async () => {
+			const reply = await deliver({ kind: 'fill.request', itemId: 'held-by-another-account', tabId: 7 }, popupSender)
+			expect(reply).toMatchObject({ filled: 'none' })
+			expect(toTab).toEqual([])
+		})
+
 		it('ignores a forged fill.request from page context, decrypting nothing', async () => {
 			expect(await deliver({ kind: 'fill.request', itemId: 'i1', tabId: 7 }, pageSender)).toBeUndefined()
 			expect(await deliver({ kind: 'fill.request', itemId: 'i1', tabId: 7 }, listSender)).toBeUndefined()
