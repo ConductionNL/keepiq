@@ -69,6 +69,7 @@ Both paths share only an ORIGINAL secret as the source. A received copy — a se
 - AND create a SecretShare linking the original to the copy
 
 #### Scenario: Active delegate creates a share
+@e2e exclude Server-side registration; covered by DirectShareRegistrarTest::testAnActiveDelegateMayRegisterAShare and GroupShareServiceTest::testCreateGroupShareAllowsAnActiveDelegate (phpunit).
 - GIVEN user A owns a secret and user D holds an active delegation on it
 - WHEN user D registers a direct share or a group share of the secret
 - THEN the system MUST create the share exactly as it would for the owner, minting each recipient's copy server-side
@@ -76,11 +77,13 @@ Both paths share only an ORIGINAL secret as the source. A received copy — a se
 - AND a user who is neither the owner nor an active delegate MUST be refused on both paths
 
 #### Scenario: A recipient may not re-share their copy
+@e2e exclude Server-side refusal on every path; covered by DirectShareRegistrarTest::testAReceivedCopyMayNotBeSharedOnward, GroupShareServiceTest::testCreateGroupShareRefusesAReceivedCopyAsSource and FederatedShareSendTest::testAReceivedCopyIsNotSharedWithAPartner (phpunit).
 - GIVEN user B holds a shared copy of A's secret and is neither the owner nor an active delegate
 - WHEN B uses that copy as the source of a direct share, a group share or a partner share
 - THEN every path MUST refuse it, because a received copy is never a share source
 
 #### Scenario: A delegate's restricted copy cannot mint a full copy
+@e2e exclude Server-side refusal on every path; covered by DirectShareRegistrarTest::testADelegateWithARestrictedCopyIsRefused, GroupShareServiceTest::testCreateGroupShareRefusesADelegateWithARestrictedCopy and LinkShareServiceTest::testADelegateNamingTheSourceIsJudgedOnTheirOwnRestrictedCopy (phpunit).
 - GIVEN user D holds an active delegation on A's secret but D's own copy of it is use-only, expiring or read-only, or D holds no copy of it, or two, or none of the grants reaching D's copy is unrestricted on its own (for example a full share that ends plus a permanent use-only group share)
 - WHEN D creates a direct share, a group share or a link share of the secret
 - THEN all three paths MUST refuse the share as restricted, so a restricted or ended grant cannot mint a full copy
@@ -252,36 +255,43 @@ The web app MUST read the copy's write-context to tell a view-only copy apart. O
 The plain update `PUT /api/v1/secrets/{id}` and the version restore `POST /api/v1/versions/{id}/restore` write one row. They MUST refuse a change of `key`, `login`, `additionalFields`, `totp` or `passkeys` and change nothing when the row is a received copy, or when it is a source with a live copy or an active partner share. Such a change goes through `PUT /api/v1/secrets/{id}/share-save`, which writes every copy in the same transaction; a restore does so with `restoredFrom`. A field sent with the value already stored is not a change, nor is a TOTP or passkeys a restored version does not hold, and a change of any other field, such as the name or the folder, MUST still save. The refusal MUST answer 409 with `error` and `code` set to `share_save_required`, and a message the user can act on: "This item is shared, and every copy must change with it. Update the app, or make the change in the web app." A share row of the row, or of one of its copies, that the share quarantine scan cannot judge yet MUST be refused with `share_scan_pending`. A copy whose holder may only view it keeps the `view_only` refusal of "View-Only Copies". A fill of a secret request writes values sealed to the requester alone and is outside this requirement. The web app, the browser extension and the mobile apps send every value change through the share-save (keepiq#1300).
 
 #### Scenario: An owner's plain update of a shared secret's value
+@e2e exclude API-only refusal; covered by ShareSaveRequiredGuardTest::testAValueChangeOfASourceWithACopyIsRefused and SecretUpdateControllerTest::testAValueChangeOfASharedSecretAnswers409ShareSaveRequired (phpunit).
 - GIVEN a secret Alice shared with Bob
 - WHEN Alice sends `PUT /api/v1/secrets/{id}` for her secret with a new `key`
 - THEN the system MUST answer 409 with `error` `share_save_required` and leave Alice's secret and Bob's copy unchanged
 
 #### Scenario: A plain update of a secret shared only with a partner organisation
+@e2e exclude API-only refusal; covered by ShareSaveRequiredGuardTest::testOnlyAnActivePartnerShareRefusesTheValueChange (phpunit).
 - GIVEN a secret Alice shared with nobody in her organisation and with a partner recipient, whose partner share is active
 - WHEN Alice sends `PUT /api/v1/secrets/{id}` with a new `login`
 - THEN the system MUST answer 409 with `error` `share_save_required` and change nothing
 
 #### Scenario: A team-folder Editor's plain update of their copy
+@e2e exclude API-only refusal; covered by ShareSaveRequiredGuardTest::testAValueChangeOfAWritersCopyIsRefused (phpunit).
 - GIVEN user E holds a `write` grade on a team folder containing secret S
 - WHEN E sends `PUT /api/v1/secrets/{id}` for their copy of S with a new `login`
 - THEN the system MUST answer 409 with `error` `share_save_required` and leave every row of S unchanged
 
 #### Scenario: A restore of a shared secret's older value
+@e2e exclude API-only refusal; covered by SecretVersionServiceTest::testARestoreOfASharedSourcesValueIsRefusedUntouched and SecretVersionControllerTest::testARestoreOfASharedValueAnswers409ShareSaveRequired (phpunit).
 - GIVEN a secret Alice shared with Bob, with an older version holding another `key`
 - WHEN Alice sends `POST /api/v1/versions/{id}/restore` for that version
 - THEN the system MUST answer 409 with `error` `share_save_required`, snapshot nothing and leave every row unchanged
 
 #### Scenario: A plain update of an unshared secret or of a name
+@e2e exclude API-only acceptance; covered by ShareSaveRequiredGuardTest::testAnUnsharedValueOrANameStillSaves (phpunit).
 - GIVEN a secret Alice shared with nobody, and a secret she shared with Bob
 - WHEN Alice changes the first one's `key`, and the second one's name, through `PUT /api/v1/secrets/{id}`
 - THEN both changes MUST save
 
 #### Scenario: The stored value sent again with a new name
+@e2e exclude API-only acceptance; covered by ShareSaveRequiredGuardTest::testUpdateAloneGuardsOnlyAChangedValue (phpunit).
 - GIVEN a secret Alice shared with Bob
 - WHEN Alice sends `PUT /api/v1/secrets/{id}` with a new name and the `key` ciphertext already stored
 - THEN the name MUST save
 
 #### Scenario: A copy the share quarantine scan has not judged yet
+@e2e exclude API-only refusal; covered by ShareSaveRequiredGuardTest::testACopyTheScanCannotJudgeWaitsForTheScan (phpunit).
 - GIVEN a secret Alice shared with Bob, whose share row the share quarantine scan cannot judge yet
 - WHEN Alice sends `PUT /api/v1/secrets/{id}` with a new `key`
 - THEN the system MUST answer 409 with `share_scan_pending` and change nothing
@@ -312,6 +322,7 @@ On denial: no share is created. The GroupShare remains active for future members
 A user who already holds a copy of the secret when they join, for example through a direct share, gets no second share and the owner is not asked to approve anything. When joining lets their copy save for everyone, as `sharing-group` requires from the moment they are in the group, the owner MUST instead get the `group_member_gained_write` notification, without Approve or Deny: "*{X}* joined the group *{G}* and can now change *{secret}* for everyone it is shared with. Revoke their share to stop this." It follows the owner's `notify_security` setting, not `notify_group_shares`. When joining gives them nothing, for example because the group share or their copy is use-only, or when they already save for everyone as a delegate or through a team-folder write grade, the owner MUST NOT be notified. A team-folder write grade that comes through the group just joined counts as already granting too. Another group's share MUST NOT count as already granting, even a full, live one, so when one directory sync or a nested group adds the holder to several shared groups at once, the owner MUST be notified for each of them unless an exemption above applies.
 
 #### Scenario: A copy holder who joins a shared group can now change the secret
+@e2e exclude Notification with no screen of its own; covered by GroupMemberWritesForEveryoneTest::testACopyHolderWhoJoinsASharedGroupLaterSavesForEveryone and KeepiqNotifierTest::testGroupMemberGainedWriteSaysWhatChangedAndHasNoActions (phpunit).
 
 
 - GIVEN group G has a full GroupShare for a secret owned by A, and A shared the secret directly with X
@@ -320,6 +331,7 @@ A user who already holds a copy of the secret when they join, for example throug
 - AND no second SecretShare MUST be created for X
 
 #### Scenario: A copy holder who already saves through another group joins a second shared group
+@e2e exclude Notification with no screen of its own; covered by GroupMemberWritesForEveryoneTest::testACopyHolderWhoAlreadySavesThroughAnotherGroupTellsTheOwner (phpunit).
 
 
 - GIVEN groups G and H both have a full GroupShare for a secret owned by A, and X holds a copy and is in group H
@@ -327,6 +339,7 @@ A user who already holds a copy of the secret when they join, for example throug
 - THEN A MUST receive a `group_member_gained_write` notification for group G
 
 #### Scenario: A team-folder writer or delegate who holds a copy joins a shared group
+@e2e exclude Absence of a notification; covered by GroupMemberWritesForEveryoneTest::testATeamFolderWriterWithACopyWhoJoinsASharedGroupTellsTheOwnerNothing and ::testADelegateWithACopyWhoJoinsASharedGroupTellsTheOwnerNothing (phpunit).
 
 
 - GIVEN group G has a full GroupShare for a secret owned by A, and X holds a copy and is a delegate of A or holds a team-folder write grade on the secret
@@ -475,29 +488,34 @@ Both paths delegate only an ORIGINAL secret. A received copy MUST be refused and
 **Mechanics:** the delegate's copy is promoted to co-owner status; the original owner's copy is demoted to a regular share for the duration of the delegation. The existing sync-on-update mechanism ensures all copies remain consistent regardless of which co-owner updates the value.
 
 #### Scenario: Admin creates delegation (power grab)
+@e2e exclude Service-level record; covered by DelegationServiceTest::testCreateDelegationAdminHandoverPromotesAdminCopy (phpunit), which asserts is_permanent false.
 - GIVEN a vault administrator holds a share of secret S (owned by A)
 - WHEN the admin creates a delegation for S
 - THEN a SecretDelegation record MUST be created with `is_permanent = false`
 - AND the admin gains co-owner rights: share management, full recipient visibility, value updates
 
 #### Scenario: Owner self-delegates
+@e2e exclude Service-level record; covered by DelegationServiceTest::testCreateDelegationPersistsTemporary (phpunit), which asserts is_permanent false.
 - GIVEN user A owns secret S and user B holds a share of S
 - WHEN A creates a delegation to B
 - THEN a SecretDelegation record MUST be created with `is_permanent = false`
 - AND B gains co-owner rights for S
 
 #### Scenario: Delegatee does not hold a share
+@e2e exclude Server-side refusal; covered by DelegationServiceTest::testCreateDelegationRejectsDelegateWithoutPreExistingShare (phpunit).
 - GIVEN user C does not hold a share of secret S
 - WHEN a delegation to C is attempted
 - THEN the system MUST return an error — delegation requires a pre-existing share
 
 #### Scenario: A received copy is not delegated
+@e2e exclude Server-side refusal; covered by DelegationServiceTest::testCreateDelegationRefusesAReceivedCopy and ::testCreateAdminHandoverRefusesAReceivedCopy (phpunit).
 - GIVEN user B holds a received copy of user A's secret S
 - WHEN B delegates that copy, or a vault administrator holding a share of it takes it over
 - THEN the system MUST refuse it
 - AND no SecretDelegation record is stored
 
 #### Scenario: A copy whose share row waits for the scan
+@e2e exclude API-only refusal; covered by DelegationServiceTest::testCreateDelegationOfACopyAwaitingTheScanAnswersScanPending (phpunit).
 - GIVEN user B's copy of S is named by a share row the pending quarantine scan cannot judge
 - WHEN B delegates that copy
 - THEN the system MUST answer `share_scan_pending` (409)
@@ -507,6 +525,7 @@ Both paths delegate only an ORIGINAL secret. A received copy MUST be refused and
 The original owner MUST be able to reclaim ownership at any time while delegations are temporary, revoking all active delegations simultaneously.
 
 #### Scenario: Owner reclaims
+@e2e exclude Service-level removal; covered by DelegationServiceTest::testReclaimDelegationRemovesOnlyTemporaryOwnedRows and DelegationControllerTest::testReclaimForwardsTheSecretIdAndSessionOwnerAndReturnsTheRemovedCount (phpunit).
 - GIVEN secret S has one or more active temporary delegations
 - WHEN the original owner reclaims
 - THEN ALL active SecretDelegation records for S MUST be removed
@@ -517,6 +536,7 @@ The original owner MUST be able to reclaim ownership at any time while delegatio
 When the original owner's EncryptionSuite is revoked or deleted, all temporary delegations for their secrets MUST automatically become permanent, except on an administrator's compromise force-revoke, which revokes them (keepiq#817, ADR-005).
 
 #### Scenario: Original owner's suite revoked or deleted
+@e2e exclude Listener with no UI surface; covered by EncryptionSuiteRevokedListenerTest::testNonCompromiseRevokeStillPromotes (phpunit).
 - GIVEN secret S has one or more active temporary delegations (is_permanent = false)
 - WHEN the original owner's EncryptionSuite is revoked or deleted
 - THEN all SecretDelegation records for S MUST have `is_permanent` set to true and `made_permanent_at` set to now
@@ -524,6 +544,7 @@ When the original owner's EncryptionSuite is revoked or deleted, all temporary d
 - AND the delegates retain co-owner rights permanently — reclaim is no longer possible
 
 #### Scenario: Original owner's suite force-revoked as compromised
+@e2e exclude Listener with no UI surface; covered by EncryptionSuiteRevokedListenerTest::testCompromiseRevokeRevokesTemporaryDelegationsInsteadOfPromoting (phpunit).
 - GIVEN the original owner has created one or more temporary delegations (is_permanent = false)
 - WHEN an administrator force-revokes the owner's EncryptionSuite with `markCompromised: true`
 - THEN every temporary SecretDelegation the owner created MUST be deleted instead of promoted
@@ -541,6 +562,7 @@ The system MUST allow the original owner to revoke a share, removing the recipie
 - AND the SecretShare record MUST be removed in either case
 
 #### Scenario: Revoking a quarantined share is an explicit error
+@e2e exclude API-only refusal; covered by ShareRevocationServiceTest::testRevokingAQuarantinedRowIsAnExplicitError and ShareControllerTest::testRevokingAQuarantinedShareAnswers409 (phpunit).
 - GIVEN a share row the GHSA-m5p9 scan quarantined
 - WHEN its source's owner or an active delegate revokes it
 - THEN the system MUST answer `409` with `error: share_quarantined` and touch neither the row nor its copy
@@ -827,11 +849,13 @@ The owner of a login MUST be able to mark it as privileged. A recipient of a pri
 `PUT /api/v1/secrets/{id}/share-save` MUST take the caller's sparse patch with a required `baseUpdatedAt`, the ciphertext for every local copy (`copies`), the whole value for every active partner share (`federated`), and the copies and partner shares left out on purpose (`skipped`, `suspend`). `{id}` MUST be the caller's own row: the source on the owner path, or the caller's copy on the copy-editor path, where `sourceBaseUpdatedAt` is also required. The server MUST write the caller's row, every copy and every partner share in one database transaction, or write nothing. It MUST answer 409 `stale` with the current row as `current` when `{id}` changed since `baseUpdatedAt`, and 409 `stale_source` when the source changed on the copy-editor path. On the copy-editor path both answers MUST carry a source version as `sourceUpdatedAt`: `stale_source` the source's current version; `stale` the source's current version only when the copy was written with it (the source's `updatedAt` equals the copy's), and otherwise the edit's own `sourceBaseUpdatedAt`, so a `stale` answer never names a source change the conflict does not show. A refusal of the caller's own row, such as a vault policy, MUST roll back the copies too. A save on the copy-editor path MUST also be recorded in the audit trail on the source, with the caller as actor and the user ids of the holders whose copies were skipped (the owner's when the source itself was skipped).
 
 #### Scenario: A copy editor's save is audited on the source
+@e2e exclude Audit trail write with no screen of its own; covered by ShareSaveServiceTest::testACopyEditorWritesTheSourceAndTheOtherCopiesAndIsAudited (phpunit).
 - GIVEN a secret owned by Alice and shared with Bob, who holds a write grade, and with Carol, who has no vault key
 - WHEN Bob saves a new password through his copy and skips Carol's copy
 - THEN the audit trail of Alice's secret MUST record the update with Bob as actor and Carol's user id as skipped
 
 #### Scenario: Everything is written or nothing is
+@e2e exclude Transaction rollback with no visual surface; covered by ShareSaveServiceTest::testAPolicyRefusalOfTheRowRollsBackTheCopiesAndTellsNoPartner (phpunit).
 - GIVEN a secret shared with two users and one partner
 - WHEN the owner sends a share-save and the write of the owner's row is refused by a vault policy
 - THEN no copy and no partner share MUST have changed
@@ -845,6 +869,7 @@ The owner of a login MUST be able to mark it as privileged. A recipient of a pri
 - THEN the server MUST answer 409 `stale` with the current row and change nothing
 
 #### Scenario: A stale copy does not name a source that moved alone
+@e2e exclude API-only conflict body; covered by ShareSaveServiceTest::testAStaleCopyDoesNotNameASourceVersionThatMovedAlone (phpunit).
 - GIVEN a copy editor's edit of a copy, and a copy and a source that both moved since, the source later than the copy
 - WHEN the copy editor sends a share-save with the older `baseUpdatedAt` and `sourceBaseUpdatedAt`
 - THEN the server MUST answer 409 `stale` with the copy as `current` and the edit's own `sourceBaseUpdatedAt` as `sourceUpdatedAt`, and change nothing
@@ -875,11 +900,13 @@ The server MUST answer 409 `incomplete` with the required lists, and change noth
 - THEN the server MUST answer 409 `incomplete` with that copy under `skipRefused`
 
 #### Scenario: The owner saving through a copy must name the partner shares
+@e2e exclude API-only conflict; covered by ShareSaveScopeCompletenessTest::testTheOwnerSavingThroughTheirCopyNamesThePartnerShares (phpunit).
 - GIVEN Dave owns a secret, saves it through his own copy, and the secret has an active partner share
 - WHEN Dave's share-save names no partner shares
 - THEN the server MUST answer 409 `incomplete` naming that partner share
 
 #### Scenario: A copy editor who doesn't own the secret names partner shares
+@e2e exclude API-only conflict; covered by ShareSaveServiceTest::testACopyEditorWhoDoesNotOwnTheSourceNamingPartnerSharesGetsTheIncompleteAnswer (phpunit).
 - GIVEN Carol is a delegate or write-grade editor of a secret she doesn't own, or Dave saved through his own copy, got 409 `incomplete` naming the secret's partner shares, and the secret passed to someone else before his retry
 - WHEN their share-save, or any stage call of it, names partner shares to write or suspend
 - THEN the server MUST answer 409 `incomplete` requiring no partner shares, naming only the ids they sent as unexpected, and write nothing
