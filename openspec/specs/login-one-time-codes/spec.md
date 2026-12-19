@@ -212,6 +212,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **GIVEN** a version saved before a secret could hold a seed or passkeys, which records neither as empty
 - **WHEN** the owner restores it
 - **THEN** the login keeps the seed and passkeys it holds
+- @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreOfAVersionWithoutTotpOrPasskeysKeepsTheHeads (phpunit)
 
 #### Scenario: The version details hide the seed
 
@@ -245,6 +246,7 @@ The web app MUST send `totp` and `passkeys` to a federated partner only when the
 - **GIVEN** a login without a seed or passkeys, shared with a user on a federated partner on an older Keepiq release
 - **WHEN** the owner renames the login
 - **THEN** the patch reaches the partner with `totp` and `passkeys` both null
+- @e2e exclude covered by tests/store/shareSave.valueFields.spec.js::saves to an older partner a login that holds neither, with both fields null (vitest)
 
 ### Requirement: A value for an older partner is refused
 
@@ -457,6 +459,7 @@ A CXF export MUST report a stored code or passkey it cannot export in the unmapp
 - **WHEN** the user exports the vault as CXF
 - **THEN** the item is exported as a CXF item of its own
 - **AND** importing the file again gives a login that holds its seed
+- @e2e exclude covered by tests/vitest/cxf.spec.js::exports a standalone TOTP item as an item of its own, in the CXF 1.0 shape and ::turns an item with only a TOTP into a login carrying it (vitest)
 
 ### Requirement: Backups, the GDPR package and CSV carry the code
 

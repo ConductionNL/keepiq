@@ -37,6 +37,7 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **GIVEN** a member of a group delegated only the "Applications and machine access" area and a pending application
 - **WHEN** they call `POST /api/v1/applications/{id}/approve`
 - **THEN** the application MUST be approved with that member recorded as approver
+- @e2e exclude covered by tests/Unit/Controller/ApplicationControllerCertificateTest.php::testAnApplicationsAreaHolderApprovesAndIsRecordedAsApprover (phpunit)
 
 #### Scenario: Instance administrator keeps every action
 @e2e exclude Server-side guard; covered by AdminAreaAuthorizerTest::testAnInstanceAdminHoldsEveryArea and AdminAreaGuardTest::testTheMiddlewareAdmitsOnlyTheArea (phpunit).
