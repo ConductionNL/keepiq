@@ -25,6 +25,7 @@ The extension MUST sync an account when it unlocks, when the popup opens with a 
 - **GIVEN** a paired account
 - **WHEN** it unlocks and then locks
 - **THEN** a sync runs and a 15-minute alarm is set, and the alarm is cleared on lock
+- @e2e exclude covered by browser-extension/src/background/background.test.ts::creates the sync alarm on unlock and syncs the active account when it fires (a sync runs, a 15-minute alarm is set, and the lock clears it) (extension vitest, run green with npx vitest run in browser-extension)
 
 ### Requirement: Work offline from the snapshot
 When the server cannot be reached the extension MUST keep serving the snapshot: the Vault tab lists and opens items from it, autofill offers logins from it, and the tab shows "Last synced <time>" with an offline note. Changes MUST NOT be queued: while offline the controls that change the vault are disabled with "You are offline. Changes need a connection to Keepiq."

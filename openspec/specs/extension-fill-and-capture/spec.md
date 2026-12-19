@@ -29,6 +29,7 @@ When a login was saved for an https address and the page is plain http, the work
 - **GIVEN** a login saved for https://example.com and a tab on http://example.com
 - **WHEN** the user picks it
 - **THEN** the popup asks first, and fills only on yes
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/VaultList.test.tsx::on an insecure page: asks first, with focus on Cancel, and declining sends nothing more, and ::asks with the plain insecure text for a login saved with http, and fills once confirmed (extension vitest, run green with npx vitest run in browser-extension)
 
 ### Requirement: The save prompt trusts the browser, not the page
 A submitted login MUST be held for the tab it was submitted in, with its site taken from the browser's sender record, never from the page's message. It MUST expire after five minutes and be dropped when its tab closes or its account locks. The popup's prompt and the in-page decision MUST act only on the capture of their own tab. The popup MUST NOT receive the captured password, and saving MUST store what the browser saw submitted, whatever the popup sends.
