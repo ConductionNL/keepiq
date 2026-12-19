@@ -106,6 +106,7 @@ The extension MUST let the user choose the idle lock period per paired account f
 - **GIVEN** a vault owner with an unlocked extension and an administrator maximum of 240 minutes
 - **WHEN** they choose 5 minutes in the popup settings view and leave the browser idle for 5 minutes
 - **THEN** the extension MUST lock and the next fill MUST ask for an unlock
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts 'locks once the timeout has passed since the last interaction' (a 5 minute timeout holds at 4 idle minutes and locks at 6), browser-extension/src/autofill/fill.test.ts 'refuses while locked, without decrypting' and browser-extension/entrypoints/popup/views/VaultList.test.tsx 're-reads the state when the fill gets no answer, so a vault locked meanwhile shows Unlock' (vitest, run green locally, mutation caught)
 
 #### Scenario: The administrator maximum wins
 
