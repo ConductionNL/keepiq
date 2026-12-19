@@ -75,7 +75,7 @@ Clone MUST open the add form filled from the item with " - Clone" after the name
 - **GIVEN** an open item in Work
 - **WHEN** the user moves it to Work / Clients
 - **THEN** the update carries only the folder
-- @e2e exclude covered by browser-extension/src/vault/write.test.ts::saves a move with a plain PUT alone, reading no grade (extension vitest, run with npm test in browser-extension)
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts::saves a move with a plain PUT alone, reading no grade and ::files it with a PUT of only its folder (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Manage folders
 The Vault tab MUST offer a folder manager that shows the folders as a tree, sorted by name, and lets the user add a folder (inside another or at the top), rename one (only the name is sent) and delete one. A blank name or a name with a slash MUST be refused before sending. Deleting MUST follow the server's protocol: an empty folder after "Delete <name>? This cannot be undone."; a folder with items only after the user chose to move them to the parent or delete them; a folder with subfolders only with a choice for its own items and, for every direct subfolder, keep, move its items or delete. The manager MUST say once that folder names are not encrypted. The item form's folder picker MUST offer "New folder…".
