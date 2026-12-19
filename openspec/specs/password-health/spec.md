@@ -10,6 +10,7 @@ The system MUST perform all password health analysis (strength scoring, reuse de
 - **WHEN** the health engine analyses an unlocked vault of 200 secrets
 - **THEN** no HTTP request issued by the analysis contains a plaintext value, score, digest, or full hash
 - **AND** no health data is written to any browser persistence mechanism
+- @e2e exclude covered by tests/store/health.spec.js (an analysis issues only whole-vault GET reads and no POST or PUT, 'does NOT write any health data to localStorage or sessionStorage') and tests/vitest/health-hibp.spec.js 'sends ONLY the 5-char prefix to the range fetcher' (breach checking sends no full hash) (vitest, run green locally, mutation caught)
 
 #### Scenario: Lock discards health state
 @e2e exclude Memory + worker-lifecycle contract — asserting the findings/scores/reuse-map are dropped from memory and the worker is terminated is not DOM-observable; covered by vitest (health store reset() + lock-hook test asserting worker.terminate and state clear).
