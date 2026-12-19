@@ -30,3 +30,4 @@ Each send in the list MUST show its kind and time, how often it was opened of ho
 - **GIVEN** a note and a login
 - **WHEN** each is opened
 - **THEN** only the login offers Send
+- @e2e exclude covered by browser-extension/entrypoints/popup/components/ItemCard.test.tsx::offers Send for logins only (extension vitest, run with npm test in browser-extension)
