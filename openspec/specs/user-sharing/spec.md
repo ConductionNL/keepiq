@@ -468,6 +468,7 @@ When the owner replaces the secret value, sync-on-update (see Requirement: Sync 
 - WHEN the compromise cascade runs
 - THEN the copy's holder MUST be notified about the copy
 - AND nothing is logged as an error
+- @e2e exclude Server-side cascade; covered by CompromiseContainmentServiceTest::testACopyWhoseSourceIsGoneWarnsItsHolderQuietly (phpunit).
 
 #### Scenario: Owner replaces possibly-compromised secret value
 @e2e exclude Server-side propagation and flag lifecycle; covered by ShareServiceTest::testSyncUpdateWritesEveryCopyAndClearsCompromise (every copy written, the copy's flag cleared) and SecretServiceTest::testReplacingTheValueClearsPossiblyCompromised (the original's flag cleared) (phpunit).
