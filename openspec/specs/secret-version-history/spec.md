@@ -80,6 +80,7 @@ The system MUST delete a secret's versions when the secret, a containing folder,
 - GIVEN a secret with prior versions
 - WHEN the owner creates a link share
 - THEN the snapshot MUST contain only the current value and no prior version
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js ('carries the current value and no prior version of the secret': linkSnapshot returns only name, url, login, key and additionalFields, never a version) (vitest, run green locally, mutation caught)
 
 ### Requirement: Restores are auditable
 The system MUST dispatch a typed `SecretVersionRestoredEvent` on restore carrying only the secret id, restored version number, actor, and timestamp — never ciphertext or values.

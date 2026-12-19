@@ -253,6 +253,24 @@ describe('ShareLinkDialog fields that go along', () => {
 		expect(linkSnapshot(secret)).not.toHaveProperty('totp')
 	})
 
+	it('carries the current value and no prior version of the secret', () => {
+		const withHistory = {
+			...secret,
+			versions: [{ number: 1, key: 'old-key-1' }],
+			previousKeys: ['old-key-2'],
+		}
+		const snapshot = linkSnapshot(withHistory)
+		expect(Object.keys(snapshot).sort()).toEqual([
+			'additionalFields',
+			'key',
+			'login',
+			'name',
+			'url',
+		])
+		expect(snapshot.key).toBe('k-1')
+		expect(JSON.stringify(snapshot)).not.toContain('old-key')
+	})
+
 	it('chooses every field at first and refuses to send with none', async () => {
 		setActivePinia(createPinia())
 		vi.restoreAllMocks()
