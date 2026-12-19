@@ -21,3 +21,4 @@ When the organisation's password policy is on, the Generator tab MUST keep a req
 - **GIVEN** a policy requiring numbers and special characters, with a floor of 14
 - **WHEN** the Generator tab opens
 - **THEN** those two controls are on, disabled and labelled, their minimums start at one, and the length starts at 14
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Generator.test.tsx::locks numbers and special characters on under a policy that requires both, with a floor of 14 (extension vitest, run with npm test in browser-extension)
