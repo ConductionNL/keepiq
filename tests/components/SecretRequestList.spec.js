@@ -156,6 +156,12 @@ describe('SecretRequestList', () => {
 					requested_fields: ['key'],
 				},
 				{
+					id: 'refused',
+					status: 'declined',
+					token: 'tok-3',
+					requested_fields: ['key'],
+				},
+				{
 					id: 'lapsed',
 					status: 'pending',
 					token: 'tok-2',
@@ -172,6 +178,9 @@ describe('SecretRequestList', () => {
 
 		expect(
 			wrapper.find('[data-testid="secret-request-row-copy-done"]').exists(),
+		).toBe(false)
+		expect(
+			wrapper.find('[data-testid="secret-request-row-copy-refused"]').exists(),
 		).toBe(false)
 		expect(
 			wrapper.find('[data-testid="secret-request-row-copy-lapsed"]').exists(),
