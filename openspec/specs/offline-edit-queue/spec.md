@@ -164,6 +164,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change
 - **THEN** the replay MUST send the source version that 409 named, and save when the source has not moved again
 - **AND** after a reload, the replay MUST send the same version, stored with the conflict, not the source version the edit was made from
+- @e2e exclude covered by tests/store/offlineQueue.spec.js::keeps the source version it was made from and replays with it, so a source that moved meanwhile is a conflict (keep mine sends the source version the 409 named, and saves once the source holds still) and ::after a reload, "keep mine" on a stale source replays with the source version that 409 named, and saves (vitest, run green locally)
 
 #### Scenario: Keeping mine after the copy moved
 
@@ -171,6 +172,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change, before or after a reload
 - **THEN** the replay MUST send the copy version and the source version that 409 named, and save when neither has moved again
 - **AND** when the copy was written after its source, such as by a change of only its folder, the 409 names the source version the edit was made from, so keeping the change MAY first be refused with 409 `stale_source` and cost the user one more choice before it saves
+- @e2e exclude covered by tests/store/offlineQueue.spec.js::"keep mine" on a stale copy replays on the copy and source versions that 409 named (before and after a reload) and ::"keep mine" on a stale copy keeps the source version that 409 named, so a source that moved right after it is refused again, not saved over (vitest, run green locally)
 
 #### Scenario: Keeping mine keeps a request fill that came after another device merged
 
