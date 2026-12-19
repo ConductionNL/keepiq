@@ -58,7 +58,7 @@ class ApplicationManagerGuard {
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-the-application-page-lists-the-secrets-in-its-vault
 	 */
-	public function mayManage(string $applicationId, string $userId): bool {
+	public function authorizesManager(string $applicationId, string $userId): bool {
 		if ($this->areas->holds(userId: $userId, areaClass: AdminAreaAuthorizerInterface::APPLICATIONS) === true) {
 			return true;
 		}
@@ -68,5 +68,5 @@ class ApplicationManagerGuard {
 		} catch (DoesNotExistException) {
 			return false;
 		}
-	}//end mayManage()
+	}//end authorizesManager()
 }//end class

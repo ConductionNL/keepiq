@@ -78,7 +78,7 @@ class ApplicationVaultController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->managers->mayManage(applicationId: $id, userId: $userId) === false) {
+		if ($this->managers->authorizesManager(applicationId: $id, userId: $userId) === false) {
 			return new JSONResponse(data: []);
 		}
 
