@@ -253,6 +253,22 @@ describe('ShareLinkDialog fields that go along', () => {
 		expect(linkSnapshot(secret)).not.toHaveProperty('totp')
 	})
 
+	it('carries neither the one-time code seed nor the passkeys of a login', () => {
+		const login = {
+			...secret,
+			totp: 'JBSWY3DPEHPK3PXP',
+			passkeys: JSON.stringify([
+				{ credentialId: 'cred-1', privateKey: 'PRIVATE-KEY' },
+			]),
+		}
+		const payload = JSON.stringify(linkSnapshot(login))
+		expect(payload).not.toContain('JBSWY3DPEHPK3PXP')
+		expect(payload).not.toContain('PRIVATE-KEY')
+		expect(payload).not.toContain('cred-1')
+		expect(linkSnapshot(login)).not.toHaveProperty('totp')
+		expect(linkSnapshot(login)).not.toHaveProperty('passkeys')
+	})
+
 	it('carries the current value and no prior version of the secret', () => {
 		const withHistory = {
 			...secret,

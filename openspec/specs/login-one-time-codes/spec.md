@@ -269,6 +269,7 @@ A public link share MUST NOT carry `totp` or `passkeys`. A link recipient decryp
 - **GIVEN** a login that holds a seed and a passkey
 - **WHEN** the owner creates a public link share of it
 - **THEN** the encrypted link payload holds neither the seed nor the passkeys
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js 'carries neither the one-time code seed nor the passkeys of a login' (linkSnapshot, the payload the dialog encrypts, has no totp, passkeys, seed or key material) (vitest, run green locally, mutation caught)
 
 ### Requirement: New items are not created as Authenticator or Passkey items
 
