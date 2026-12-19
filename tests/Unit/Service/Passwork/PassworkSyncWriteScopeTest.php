@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Service\Passwork\PassworkSyncWriteScope
  * @covers \OCA\Keepiq\Service\AuditService
+ * @uses   \OCA\Keepiq\Db\AuditEntry
+ * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  */
 class PassworkSyncWriteScopeTest extends TestCase {
 	/**
