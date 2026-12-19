@@ -24,12 +24,10 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
-use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
-use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Keepiq\Service\ApplicationManagerGuard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -46,20 +44,18 @@ class ApplicationVaultController extends OCSController {
 	/**
 	 * Constructor for ApplicationVaultController.
 	 *
-	 * @param IRequest                     $request           The request object
-	 * @param SecretMapper                 $secretMapper      The secret mapper
-	 * @param ApplicationMapper            $applicationMapper The application mapper (registrant guard)
-	 * @param IUserSession                 $userSession       The user session
-	 * @param AdminAreaAuthorizerInterface $areas             Whether the caller holds the Applications admin area
+	 * @param IRequest                $request      The request object
+	 * @param SecretMapper            $secretMapper The secret mapper
+	 * @param ApplicationManagerGuard $managers     Who may manage an application
+	 * @param IUserSession            $userSession  The user session
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private SecretMapper $secretMapper,
-		private ApplicationMapper $applicationMapper,
+		private ApplicationManagerGuard $managers,
 		private IUserSession $userSession,
-		private AdminAreaAuthorizerInterface $areas,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -82,50 +78,42 @@ class ApplicationVaultController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->mayManageApplication(applicationId: $id, userId: $userId) === false) {
+		if ($this->managers->mayManage(applicationId: $id, userId: $userId) === false) {
 			return new JSONResponse(data: []);
 		}
 
-		$secrets = $this->secretMapper->findByOwner(
-			ownerType: 'application',
-			ownerId: $id,
-			state: SecretMapper::STATE_LIVE
-		);
-
-		return new JSONResponse(
-			data: array_map(
-				static fn (Secret $secret): array => [
-					'id'         => $secret->getId(),
-					'name'       => $secret->getName(),
-					'url'        => $secret->getUrl(),
-					'typeId'     => $secret->getTypeId(),
-					'created_at' => $secret->getCreatedAt()?->format(DATE_ATOM),
-				],
-				$secrets
-			)
-		);
+		return new JSONResponse(data: array_map(self::metadata(...), $this->liveSecretsOf(applicationId: $id)));
 	}//end index()
 
 	/**
-	 * Whether the user may see the application's vault: an applications
-	 * admin, or the user who registered it.
+	 * The live secrets owned by the application.
 	 *
 	 * @param string $applicationId The application id
-	 * @param string $userId        The session user
 	 *
-	 * @return bool
+	 * @return Secret[]
 	 */
-	private function mayManageApplication(string $applicationId, string $userId): bool {
-		if ($this->areas->holds(userId: $userId, areaClass: AdminAreaAuthorizerInterface::APPLICATIONS) === true) {
-			return true;
-		}
+	private function liveSecretsOf(string $applicationId): array {
+		return $this->secretMapper->findByOwner(
+			ownerType: 'application',
+			ownerId: $applicationId,
+			state: SecretMapper::STATE_LIVE
+		);
+	}//end liveSecretsOf()
 
-		try {
-			$application = $this->applicationMapper->findById($applicationId);
-		} catch (DoesNotExistException) {
-			return false;
-		}
-
-		return $application->getRegisteredBy() === $userId;
-	}//end mayManageApplication()
+	/**
+	 * What the application page shows of a secret: never a value.
+	 *
+	 * @param Secret $secret The secret
+	 *
+	 * @return array<string,string|null>
+	 */
+	private static function metadata(Secret $secret): array {
+		return [
+			'id'         => $secret->getId(),
+			'name'       => $secret->getName(),
+			'url'        => $secret->getUrl(),
+			'typeId'     => $secret->getTypeId(),
+			'created_at' => $secret->getCreatedAt()?->format(DATE_ATOM),
+		];
+	}//end metadata()
 }//end class

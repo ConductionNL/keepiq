@@ -32,6 +32,7 @@ use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
+use OCA\Keepiq\Service\ApplicationManagerGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -42,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Keepiq\Controller\ApplicationVaultController
+ * @uses   \OCA\Keepiq\Service\ApplicationManagerGuard
  * @uses   \OCA\Keepiq\Db\Application
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
@@ -122,9 +124,8 @@ class ApplicationVaultControllerTest extends TestCase {
 		return new ApplicationVaultController(
 			request: $this->createMock(IRequest::class),
 			secretMapper: $this->secrets,
-			applicationMapper: $this->applications,
+			managers: new ApplicationManagerGuard(applications: $this->applications, areas: $this->areas),
 			userSession: $this->session,
-			areas: $this->areas,
 		);
 	}//end controllerFor()
 
