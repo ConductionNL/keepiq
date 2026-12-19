@@ -12,6 +12,7 @@ When an account is paired, the extension MUST store the server address as scheme
 - **GIVEN** the pairing form
 - **WHEN** the user pastes `https://one.example/index.php/apps/keepiq/vault`
 - **THEN** the account is stored with the address `https://one.example`
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/AddAccount.test.tsx::requests the host permission, then adds with the server URL and browser-extension/src/accounts/normalize-server-url.test.ts (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Plain http
 - **GIVEN** the pairing form, or an account paired over http earlier
