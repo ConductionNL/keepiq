@@ -22,6 +22,7 @@ When the server cannot be reached, the extension MUST unlock with the suite in t
 - **GIVEN** a locked account
 - **WHEN** the popup opens
 - **THEN** the master password field has the cursor, Show and Hide switch it, and Enter unlocks
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Unlock.test.tsx::shows who, a focused masked field, Unlock and Log out, and no Lock, ::toggles visibility without clearing the value and ::sends the master password as the unlock method (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Lock and log out per account or all
 Settings MUST offer to log out of the account on screen and to log out of all accounts, each after asking: logging out deletes the account's app password in Nextcloud and signs it out here, keeping its address and user, so the user signs in again with a new app password. The signed-out screen MUST say whether the user logged out or the password was revoked. Settings MUST also offer to lock all accounts. The account bar MUST show the initials of the account on screen.

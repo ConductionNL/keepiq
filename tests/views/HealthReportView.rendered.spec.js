@@ -43,12 +43,21 @@ const { default: HealthReportView } =
 
 const HealthCategoryStub = {
 	name: 'HealthCategory',
-	props: ['title', 'description', 'findings', 'testid'],
+	props: {
+		title: String,
+		description: String,
+		findings: Array,
+		testid: String,
+		changePassword: { type: Boolean, default: false },
+	},
 	emits: ['open'],
 	render() {
 		return h(
 			'section',
-			{ 'data-testid': this.testid },
+			{
+				'data-testid': this.testid,
+				'data-change-password': String(this.changePassword),
+			},
 			(this.findings || []).map((f) =>
 				h('span', { class: 'finding' }, f.name),
 			),
@@ -221,6 +230,20 @@ describe('HealthReportView rendered', () => {
 			stalenessThreshold: '365',
 			breachEnabled: true,
 		})
+	})
+
+	it('offers Change password on weak, reused and breached findings only', async () => {
+		state.breachCheckEnabled = true
+		axios.get.mockResolvedValue({ data: { breach_check_opt_in: '1' } })
+
+		const wrapper = await mountView()
+		const offered = (id) =>
+			wrapper.find(`[data-testid="${id}"]`).attributes('data-change-password')
+
+		expect(offered('category-weak')).toBe('true')
+		expect(offered('category-reused')).toBe('true')
+		expect(offered('category-breached')).toBe('true')
+		expect(offered('category-stale')).toBe('false')
 	})
 
 	it('flags every breached secret for rotation from the batch button', async () => {

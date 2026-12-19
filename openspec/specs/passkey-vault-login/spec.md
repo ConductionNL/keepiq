@@ -79,6 +79,7 @@ authenticated and reject cross-user credential access.
 - WHEN they revoke it
 - THEN the server MUST delete its envelope and the authenticator MUST no longer
   be able to unlock the vault
+- @e2e exclude covered by tests/Unit/Service/PasskeyServiceTest.php::testRevokeByOwner and ::testRevokeMissingThrows (phpunit; the envelope is a column of the credential row, so deleting the row deletes it and a later unlock finds nothing)
 
 ### Requirement: PRF support is feature-detected and degrades gracefully
 The system MUST feature-detect WebAuthn PRF availability at runtime and hide the
@@ -99,6 +100,7 @@ suite rotation.
 - WHEN compromise recovery rotates their suite to a new RSA key pair
 - THEN all their passkey envelopes MUST be deleted and re-enrollment MUST be
   required before passwordless unlock is available again
+- @e2e exclude covered by tests/Unit/Service/MigrationServiceTerminationTest.php::testCompleteCallsInOrder and tests/Unit/Service/PasskeyServiceTest.php::testStalenessAndRotationHooks (phpunit)
 
 ## User Stories
 

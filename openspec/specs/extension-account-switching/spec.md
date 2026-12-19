@@ -20,6 +20,7 @@ The extension MUST let a user pair up to five Nextcloud accounts, on the same or
 - **WHEN** they choose "Add account" in the popup and pair `alice@cloud.home.example`
 - **THEN** the popup header MUST list both accounts
 - **AND** the first account MUST keep its lock state
+- @e2e exclude covered by browser-extension/src/background/router.test.ts::switching keeps the other account unlocked and browser-extension/entrypoints/popup/views/AccountSwitcher.test.tsx::labels each account and offers Lock only when unlocked (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: An existing pairing survives the update
 

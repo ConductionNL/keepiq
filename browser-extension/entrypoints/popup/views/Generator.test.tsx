@@ -230,6 +230,20 @@ describe('Generator', () => {
 		expect(lastSaved(sent)).toMatchObject({ options: { password: { length: 14, includeSpecialCharacters: false, minSpecial: 0, avoidAmbiguous: false } } })
 	})
 
+	it('locks numbers and special characters on under a policy that requires both, with a floor of 14', async () => {
+		renderGenerator({ generator: { options: options((o) => Object.assign(o.password, { length: 8, includeDigits: false, minDigits: 0, includeSpecialCharacters: false, minSpecial: 0 })), policy: policy({ minLength: 14, requireDigit: true, requireSymbol: true }) } })
+		await shows('password-1')
+		expect(slider().value).toBe('14')
+		for (const [label, minimum] of [['Numbers (0-9)', 'Minimum numbers'], ['Special characters, such as !@#$%^&*', 'Minimum special']] as const) {
+			const control = toggle(label)
+			expect([control.checked, control.getAttribute('aria-disabled')]).toEqual([true, 'true'])
+			expect(document.getElementById(control.getAttribute('aria-describedby')!)!.textContent).toBe('Set by your organisation')
+			const input = screen.getByRole<HTMLInputElement>('spinbutton', { name: minimum })
+			expect([input.value, input.min]).toEqual(['1', '1'])
+		}
+		expect(lastCall()[1].password).toMatchObject({ length: 14, includeDigits: true, includeSpecialCharacters: true, minDigits: 1, minSpecial: 1 })
+	})
+
 	it('locks nothing without a policy', async () => {
 		renderGenerator()
 		await shows('password-1')

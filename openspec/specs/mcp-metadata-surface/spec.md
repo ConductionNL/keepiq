@@ -51,6 +51,7 @@ The system MUST expose `keepiq.expiryReport` (`#[McpTool(name: 'expiryReport', s
 #### Scenario: Window bounds are enforced
 - **WHEN** `withinDays` is above 365 or below 0
 - **THEN** the tool returns a validation error and no report
+- @e2e exclude covered by tests/Unit/Mcp/McpSurfaceTest.php::testExpiryWindowBounds (phpunit)
 
 ### Requirement: Rotation Status Tool
 The system MUST expose `keepiq.rotationStatus` (`#[McpTool(name: 'rotationStatus', scope: 'read', readOnlyHint: true)]`) returning the invoking user's open rotation flags from `RotationFlagService::openFlags()` — entry `id`/`name`, `reason`, `status`, `flaggedAt`, `keyUpdatedAtAtFlag` (the rotation proof time frozen at flag time: the password's `key_updated_at`, or for a `suite_compromise` flag the latest change of the password, TOTP seed or passkeys) — and aggregate counts (open, overdue by policy, compromised). It MUST NOT resolve, dismiss, or create flags; rotation remains a client-side re-encryption plus a human `markRotated` in the app.

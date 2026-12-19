@@ -213,6 +213,7 @@ Note for implementers: secret-request **fulfilment** is expected to be such a wr
 - **WHEN** the user views their vault and opens that secret
 - **THEN** a warning MUST be shown on the secret and reflected in the vault health surface, stating that the value should be considered exposed and replaced at its source
 - **AND** the warning MUST NOT be dismissible while the flag is still set
+- @e2e exclude covered by tests/components/SecretDetailSidebar.compromise.spec.js 'says the value is exposed and must be replaced at its source, with nothing to dismiss it' (error card on the secret, no dismiss control) and tests/vitest/health-engine.spec.js 'counts possibly-compromised secrets' (the health surface) (vitest).
 
 #### Scenario: Metadata edits do not clear the flag
 

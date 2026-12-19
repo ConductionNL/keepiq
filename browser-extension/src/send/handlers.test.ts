@@ -121,6 +121,7 @@ describe('send.create', () => {
 		if (!reply.ok) throw new Error(reply.error.code)
 		const body = bodyOf('POST /api/v1/sends')
 		expect(body).toMatchObject({ payloadType: 'credential', hasPassword: true, wrappedKey: expect.any(String), argon2idSalt: expect.any(String) })
+		expect(JSON.stringify(body)).not.toContain('één wachtwoord')
 		expect(reply.value.link).toBe(`${SERVER}/index.php/apps/keepiq/public/send/${TOKEN}`)
 		expect(reply.value.row.link).toBe(reply.value.link)
 		expect(await open(await unwrap('één wachtwoord', body), body.encryptedPayload as string)).toBe(CREDENTIAL)

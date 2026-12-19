@@ -61,6 +61,7 @@ The system MUST track when each secret's encrypted `key` ciphertext last changed
 #### Scenario: Stale password flagged
 - **WHEN** a secret's `key_updated_at` is older than the user's staleness threshold
 - **THEN** the health report MUST list the secret as stale
+- @e2e exclude covered by tests/vitest/health-engine.spec.js::flags a key older than the threshold and ::does NOT flag when the threshold is never (vitest)
 
 ### Requirement: Vault Health Report
 The system MUST provide a vault health report view showing an overall health score (0–100, derived from weighted finding counts, shown together with the counts) and per-category finding lists: weak, reused, stale, breached (when breach checking is active), and possibly-compromised (secrets carrying the `possibly_compromised_at` flag from suite compromise recovery). Each finding MUST deep-link to the secret's detail view. A summary card on the Keepiq dashboard MUST show the score and top-line counts and link to the report.

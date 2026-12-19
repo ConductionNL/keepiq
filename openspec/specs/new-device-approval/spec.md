@@ -87,6 +87,7 @@ The user MUST be able to deny a pending request, after which the dialog MUST poi
 - **GIVEN** an administrator who turned device approval off
 - **WHEN** a user opens the lock screen at /lock
 - **THEN** the "Approve from another device" option MUST NOT be shown and the create route MUST refuse
+- @e2e exclude covered by tests/views/LockScreen.more.spec.js::online: shows no device approval option when the administrator turned it off (vitest) and tests/Unit/Controller/DeviceApprovalControllerTest.php::testCreationIsRefusedWhenSwitchedOffOrMalformed (phpunit)
 
 ### Requirement: The administrator path goes through organisation account recovery
 

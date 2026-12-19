@@ -41,6 +41,7 @@ The system MUST delete a send once its view count reaches its maximum (default 1
 - GIVEN a send whose `max_views` is reached
 - WHEN the token is accessed again
 - THEN the system MUST return an error, return no ciphertext, and have deleted the send
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceTest.php::testAccessBurnsAOneViewSendWithoutAConfirm and ::testAccessServesNothingWhenTheCountAffectsNoRow (phpunit)
 
 #### Scenario: Brute-force attempts burn the send
 - GIVEN a password-protected send
@@ -54,6 +55,7 @@ The system MUST let a creator list their own active sends and revoke any before 
 - GIVEN an active send owned by the creator
 - WHEN they revoke it
 - THEN the send MUST be deleted and subsequent access to its token MUST return not-found
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceEdgesTest.php::testAnOwnerListsAndRevokesTheirOwnSend and tests/Unit/Controller/EphemeralSendAccessControllerOutcomesTest.php::testEveryActionAnswersTheSame404ForAnUnknownSend (phpunit)
 
 ## User Stories
 

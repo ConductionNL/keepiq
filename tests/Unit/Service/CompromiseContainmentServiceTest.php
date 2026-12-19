@@ -365,6 +365,53 @@ class CompromiseContainmentServiceTest extends TestCase {
 	}//end testACopyOnTheSecondSuiteWarnsItsSourceOwner()
 
 	/**
+	 * A compromised shared copy whose source secret was deleted: the copy's
+	 * holder is told about the copy itself, and the gone source is expected,
+	 * so nothing is logged as an error and no failure is counted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md
+	 */
+	public function testACopyWhoseSourceIsGoneWarnsItsHolderQuietly(): void {
+		$copy = $this->secret('copy-1', 'alice', 'suite-a');
+
+		$row = new ShareTarget();
+		$row->setSourceSecretId('src-gone');
+		$row->setTargetUserId('alice');
+		$row->setSecretId('copy-1');
+
+		$this->secretMapper->method('findByEncryptionSuiteId')->willReturn([$copy]);
+		$this->secretMapper->method('findById')->willReturnCallback(
+			static fn (string $id): Secret => $id === 'copy-1' ? $copy : throw new DoesNotExistException('deleted')
+		);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willReturn($row);
+		$this->shareTargetMapper->method('findBySourceSecret')->willReturn([]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$logger->expects($this->never())->method('warning');
+		$service = new CompromiseContainmentService(
+			secretMapper: $this->secretMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
+			contactMapper: $this->emergencyContactMapper,
+			notificationService: $this->notificationService,
+			migrationService: $this->migrationService,
+			tokenProvider: $this->tokenProvider,
+			logger: $logger,
+			rotationService: $this->rotationService,
+		);
+
+		$tally = $service->contain($service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$owners = $this->sentFor('secret_compromised');
+		$this->assertArrayHasKey('alice', $owners, 'the holder of the copy must be told');
+		$this->assertSame('copy-1', $owners['alice']['secret_id'], 'the warning names the copy, the source is gone');
+		$this->assertNotNull($copy->getPossiblyCompromisedAt(), 'the copy is stamped');
+		$this->assertSame(0, $tally['failed'], 'a gone source is no failure');
+	}//end testACopyWhoseSourceIsGoneWarnsItsHolderQuietly()
+
+	/**
 	 * An owner with several affected secrets gets one notification that names
 	 * the first and counts the others (keepiq#875).
 	 *

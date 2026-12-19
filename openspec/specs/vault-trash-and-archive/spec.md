@@ -22,6 +22,7 @@ The system MUST move a user-owned secret to the trash when its owner deletes it 
 - **THEN** the secret disappears from the owner's vault list and appears in the Trash view
 - **AND** the colleague can no longer open their shared copy
 - **AND** the audit trail records a `secret.trashed` event
+- @e2e exclude covered by tests/Unit/Service/SecretTrashServiceTest.php::testTrashRevokesSharingAndKeepsTheSecret and tests/Unit/Db/SecretStateFilterTest.php::testEachStateMeansItsConditions (phpunit)
 
 #### Scenario: The delete dialog tells the truth
 
@@ -30,6 +31,7 @@ The system MUST move a user-owned secret to the trash when its owner deletes it 
 - **WHEN** the dialog is shown
 - **THEN** it says the secret moves to the trash for the retention period and that its shares end now
 - **AND** it does not say that there is no trash
+- @e2e exclude covered by tests/dialogs/TrashDeleteCopy.spec.js::says one secret goes to the trash and its shares end now (vitest)
 
 ### Requirement: Restoring and purging trashed secrets
 
@@ -42,6 +44,7 @@ The system MUST let the owner restore a trashed secret through `POST /api/v1/sec
 - **WHEN** the owner opens the Trash view, selects that secret and chooses Restore
 - **THEN** the secret is back in the vault list with the same value, attachments and version history
 - **AND** it has no shares
+- @e2e exclude covered by tests/Unit/Service/SecretTrashServiceTest.php::testRestoreClearsTheTrashMark (phpunit)
 
 #### Scenario: The retention period ends
 

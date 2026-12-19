@@ -536,6 +536,14 @@ describe('updateItem', () => {
 		expect(bodyOf('PUT /api/v1/secrets/s1/share-save').patch).toEqual({ totp: '' })
 	})
 
+	it('carries only the encrypted password when only the password changed', async () => {
+		server()
+		await updateItem('s1', { key: 'new' }, BASE)
+		const patch = bodyOf('PUT /api/v1/secrets/s1/share-save').patch as Record<string, unknown>
+		expect(Object.keys(patch)).toEqual(['key'])
+		expect(await decrypt(patch.key)).toBe('new')
+	})
+
 	it('sends no key when the patch leaves it alone', async () => {
 		server()
 		await updateItem('s1', { key: 'new' }, BASE)

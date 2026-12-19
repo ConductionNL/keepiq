@@ -17,6 +17,7 @@ The backup passphrase MUST meet a zxcvbn ≥ 3 strength floor with live feedback
 #### Scenario: Weak backup passphrase rejected
 - **WHEN** the user enters a backup passphrase below the strength floor
 - **THEN** the export MUST be blocked with live feedback explaining why
+- @e2e exclude covered by tests/dialogs/ExportDialog.controls.spec.js::scores the typed passphrase and shows whether it is strong enough and tests/dialogs/ExportDialog.spec.js::blocks backup submit below the passphrase floor and enables it above (vitest)
 
 #### Scenario: Backup is suite-independent
 @e2e exclude Cryptographic property — decryption uses only the envelope KDF params + salt with no suite key material; covered by vitest (export-backup.spec.js round-trip + parameter-bump tests), not a DOM flow.

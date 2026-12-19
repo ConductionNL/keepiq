@@ -373,6 +373,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **GIVEN** a partner `cloud.partner.example` whose outbound sharing is off, while another partner is outbound
 - **WHEN** Alice shares a secret with Bob on `cloud.partner.example`
 - **THEN** the server MUST answer `outbound_disabled` with 403, no share MUST be created, and the share form MUST say that sharing to that organisation is turned off
+- @e2e exclude covered by tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff (phpunit; the service throws before any share row is written) and tests/components/FederatedShareForm.spec.js::says when sharing with the organisation is turned off (vitest)
 
 #### Scenario: Alice's clock is wrong
 
