@@ -10,6 +10,7 @@ Extend the password health report from the values to the sites: flag logins whos
 The password health report MUST list, in an Unencrypted address category, every login whose main or extra address starts with `http://`, except addresses on `localhost`, loopback or private-network hosts, and MUST offer a Change to https action that edits the address. The browser extension MUST ask for confirmation before filling a login on a page whose address starts with `http://`.
 
 #### Scenario: A vault user finds a login saved with http
+@e2e exclude Covered by vitest: tests/vitest/health-insecure-address.spec.js 'flags a login saved with http and carries its address' (the analyser puts it in the insecure-address category), tests/components/HealthCategory.action.spec.js 'emits the whole finding from the action button, and still opens on the name' (Change to https on the Unencrypted address list) and tests/views/HealthReportView.changeToHttps.spec.js 'saves the address as https and analyses again' (vitest).
 
 - **GIVEN** a vault user whose login for the intranet is saved as `http://intranet.example.org`
 - **WHEN** the user opens the password health report at /password-health
