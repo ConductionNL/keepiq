@@ -95,3 +95,4 @@ The Generator MUST be reachable from the lock screen and MUST generate, copy and
 - **GIVEN** a locked extension
 - **WHEN** the user chooses Generate a password on the lock screen
 - **THEN** a value is generated
+- @e2e exclude covered by browser-extension/entrypoints/popup/App.test.tsx 'generates and copies from the lock screen without unlocking, then goes back' (the Generate a password link opens the Generator on the locked popup, a value is generated and copied, no vault.unlock is sent) (vitest, run green locally, mutation caught)
