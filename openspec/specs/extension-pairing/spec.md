@@ -33,6 +33,7 @@ When the server answers 401 to a stored account's app password, the extension MU
 - **GIVEN** an unlocked account
 - **WHEN** the server answers 401 to its app password
 - **THEN** the account is locked and marked signed out, its app password and snapshot are gone, and unlocking is refused
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts::logs the account out on 401, browser-extension/src/accounts/store.test.ts::on a 401 purges credentials and caches but keeps identity and settings and browser-extension/src/vault/unlock.test.ts::refuses a logged out account (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Sign in again
 - **GIVEN** a signed-out account
