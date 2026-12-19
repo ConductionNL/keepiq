@@ -37,6 +37,7 @@ The system MUST let users filter the vault by the `passkey` type and MUST presen
 - GIVEN the vault is unlocked and a `passkey` secret is opened
 - WHEN the view renders
 - THEN it MUST show the associated site and metadata and MUST mask the private key material (reveal/copy gated)
+- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js (an opened passkey secret renders the passkey display with its reveal control), tests/components/PasskeyDisplay.spec.js (site, account, transports, credential id and date) and tests/components/PasskeyList.spec.js 'keeps the masked private key with reveal and copy' (the key is masked until Show; Copy is gated on it) (vitest, run green locally, mutation caught)
 
 ### Requirement: Creation via API and Bitwarden import
 The system MUST allow passkey creation through the existing secret CRUD API and MUST put Bitwarden `login.fido2Credentials[]` entries on the `passkeys` field of their login during import, in the canonical schema and encrypted in the browser, without creating `passkey`-typed secrets; a Bitwarden entry lacking credential id, RP id, or private key MUST be rejected, not partially created, while its login still imports.
