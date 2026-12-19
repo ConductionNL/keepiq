@@ -438,6 +438,7 @@ The import preview and the duplicates list MUST mark a row that brings a code or
 - **GIVEN** a Bitwarden JSON export with a login that has a `totp`
 - **WHEN** the import wizard shows its preview
 - **THEN** the login's row carries the one-time code marker
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'maps login items incl. TOTP + folder, rejects non-login items' (the Bitwarden login's seed lands on the row's totp field) and tests/dialogs/ImportWizardDialog.spec.js 'marks a preview row that brings a code or passkeys along (keepiq#1327)' (a row with a totp carries the one-time code marker) (vitest, run green locally, mutation caught)
 
 ### Requirement: A CXF export keeps a login's code and passkeys in its item
 
