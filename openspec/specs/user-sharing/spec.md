@@ -949,6 +949,7 @@ A share-save MAY carry `restoredFrom`, the id of a version of `{id}`, on a one-c
 - GIVEN a secret shared with a recipient and a prior version `V`
 - WHEN the owner restores `V` and the share-save is answered 409 `incomplete`
 - THEN neither the owner's row nor the recipient's copy MUST have changed, and no restore MUST be recorded
+- @e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testARestoreAnsweredIncompleteChangesNothingAndRecordsNoRestore (a restore leaving a copy out is answered incomplete naming it; no row or copy written, no commit, no restore recorded or logged) (phpunit, run green locally; mutation-checked)
 
 ### Requirement: A share is made from the current version
 
