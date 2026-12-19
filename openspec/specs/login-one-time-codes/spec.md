@@ -256,6 +256,7 @@ Setting a value, or newly sharing a login that already holds a value, to a partn
 - **WHEN** the owner shares the login with a user on that partner
 - **THEN** nothing is shared
 - **AND** the owner reads that the partner needs a newer Keepiq release before a login with a code or passkeys can be shared with it
+- @e2e exclude covered by tests/store/shareSave.valueFields.spec.js::refuses a login with a seed for an older partner, before anything is sent (vitest)
 
 ### Requirement: Link shares leave the code and passkeys out
 
