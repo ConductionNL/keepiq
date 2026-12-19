@@ -614,6 +614,7 @@ On a renewal notification from a listed partner, whether outbound sharing is on 
 - **THEN** accepting A MUST be refused and the pin MUST stay as it was
 
 #### Scenario: A partner without announcements renews
+@e2e exclude covered by tests/Unit/Federation/PartnerRootRenewalTest.php::testALookupAnnouncingThePinnedRootOrNothingStartsNoCheck (no announcement: no check, nothing offered) and tests/Unit/Controller/FederationPartnerControllerTest.php::testRepinAnswersThePartnerAndWhetherItChanged (the administrator re-pins by hand) (phpunit).
 
 - **GIVEN** a partner on a Keepiq version that publishes no announcement
 - **WHEN** it renews its root
