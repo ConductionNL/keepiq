@@ -142,6 +142,7 @@ When one of the following events is recorded, the system MUST send a Nextcloud n
 - **WHEN** the colleague requests emergency access
 - **THEN** the owner receives a Nextcloud notification at once that names the colleague and the wait period
 - **AND** the audit trail records the request
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRequestStartsTimerAndNotifiesGrantor (emergency_access_requested to the grantor at request time, emergency_access.requested audited) and tests/Unit/Notification/KeepiqNotifierTest.php::testEmergencyAccessRequestedPrefersDisplayName (names the colleague and the wait period) (phpunit, run green locally)
 
 #### Scenario: Administrators are told a decoy was touched
 

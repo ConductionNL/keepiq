@@ -82,4 +82,5 @@ This requirement is scoped to event emission: audit-trail storage, retention, an
 #### Scenario: Event precedes download
 - **WHEN** the export-event endpoint call fails
 - **THEN** the export flow MUST surface the failure and MUST NOT silently skip event emission
+- @e2e exclude covered by tests/store/export.spec.js::calls the export-event endpoint before offering the backup download and ::surfaces an event-endpoint failure and does NOT download (vitest, run green locally)
 
