@@ -15,6 +15,7 @@ Secrets frequently arrive with an accompanying file — license keys, TLS certif
 The system MUST allow the owner of a secret to attach a file whose bytes, filename, and content-type are encrypted in the browser before upload, storing only ciphertext and non-content metadata server-side.
 
 #### Scenario: Upload stores ciphertext only
+@e2e exclude Client-side encryption in the store the upload control calls; covered by tests/vitest/attachment-crypto.spec.js 'uploads only ciphertext — no plaintext bytes, filename, or raw key in the request' (vitest).
 - GIVEN an owner with an unlocked vault viewing a secret they own
 - WHEN they upload a file as an attachment
 - THEN the browser MUST encrypt the bytes and metadata under a random AES-256-GCM file key, RSA-wrap that key under the owner's public certificate, and POST only ciphertext
@@ -24,6 +25,7 @@ The system MUST allow the owner of a secret to attach a file whose bytes, filena
 The system MUST encrypt an attachment's bytes exactly once under a random file key and store one shared ciphertext blob, representing each party's access as a per-copy grant carrying the file key wrapped under that copy's public certificate. The blob MUST NOT be duplicated per recipient.
 
 #### Scenario: Sharing re-wraps the key, not the blob
+@e2e exclude Server-side grant; covered by AttachmentServiceWriteTest::testAddGrantWritesInOrder (one grant row on the existing attachment with the re-wrapped key, no blob write) and AttachmentServiceWriteTest::testAddGrantIsIdempotentPerCopy (phpunit).
 - GIVEN an owner shares a secret with an attachment to a recipient with an active EncryptionSuite
 - WHEN the share is created
 - THEN the browser MUST re-wrap the file key under the recipient's certificate and create a grant referencing the existing blob
