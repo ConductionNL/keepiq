@@ -12,6 +12,7 @@ Each content script MUST tell the worker when its frame loads. The worker MUST r
 - **GIVEN** a tab on example.com with an advert frame, a frame of another site that claims example.com, and a second example.com frame
 - **WHEN** the user fills a login for example.com
 - **THEN** only the top frame and the second example.com frame receive it
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts 'fills only the top frame and the second same-site frame of a page with an advert and a frame claiming the site' (only frames 0 and 4 receive fill.execute) (vitest, run green locally, mutation caught)
 
 ### Requirement: Blocked items are never offered
 The worker MUST leave out a row the server marks blocked (its key cannot be used here) from the logins it offers for a site, online as well as offline. The server already sends such a row without ciphertext.

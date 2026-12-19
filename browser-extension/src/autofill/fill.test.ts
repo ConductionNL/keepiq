@@ -83,6 +83,17 @@ describe('fill', () => {
 		expect(executed().map(({ message, frameId }) => [frameId, (message as { origin: string }).origin])).toEqual([[0, 'https://example.test'], [4, 'https://login.example.test']])
 	})
 
+	it('fills only the top frame and the second same-site frame of a page with an advert and a frame claiming the site', async () => {
+		await vault([await login()])
+		recordFrame(TAB, 0, 'https://example.test/')
+		recordFrame(TAB, 2, 'https://ads.other.test/')
+		recordFrame(TAB, 3, 'https://other.test/?next=https://example.test/')
+		recordFrame(TAB, 4, 'https://login.example.test/frame')
+		answers = { 0: { filled: 'none' }, 2: { filled: 'both' }, 3: { filled: 'both' }, 4: { filled: 'both' } }
+		await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })
+		expect(executed().map(({ frameId }) => frameId)).toEqual([0, 4])
+	})
+
 	it('sends a cross-origin iframe that does not match nothing', async () => {
 		await vault([await login()])
 		recordFrame(TAB, 5, 'https://ads.other.test/')
