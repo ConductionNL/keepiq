@@ -13,11 +13,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { readSecretValue, storeSecret, withStore } from './_vault-actions.ts'
 import { api } from './_vault-users.ts'
-import {
-	APP_BASE,
-	gotoVaultRoute,
-	unlockVault,
-} from './_workflow-helpers.ts'
+import { APP_BASE, gotoVaultRoute, unlockVault } from './_workflow-helpers.ts'
 
 /** Native DOM click: the themed buttons swallow Playwright's synthetic click. */
 async function nativeClick(locator: ReturnType<Page['locator']>): Promise<void> {
@@ -26,7 +22,11 @@ async function nativeClick(locator: ReturnType<Page['locator']>): Promise<void> 
 }
 
 /** Store a note, open it in the sidebar and return its id. */
-async function openNewSecret(page: Page, name: string, value: string): Promise<string> {
+async function openNewSecret(
+	page: Page,
+	name: string,
+	value: string,
+): Promise<string> {
 	await unlockVault(page)
 	await gotoVaultRoute(page, 'secrets')
 	const id = await storeSecret(page, name, value)
@@ -34,7 +34,9 @@ async function openNewSecret(page: Page, name: string, value: string): Promise<s
 	await unlockVault(page)
 	await gotoVaultRoute(page, 'secrets')
 	await page.locator('.secret-list-item', { hasText: name }).first().click()
-	await page.getByTestId('secret-detail-share-link').waitFor({ state: 'attached', timeout: 20_000 })
+	await page
+		.getByTestId('secret-detail-share-link')
+		.waitFor({ state: 'attached', timeout: 20_000 })
 	return id
 }
 
@@ -53,11 +55,17 @@ async function sendLink(
 	if (options.note) {
 		await dialog.getByLabel('Note', { exact: true }).fill(options.note)
 	}
-	await expect(dialog.locator('[data-test=passphrase]').first()).toHaveText(/\S{3,}/)
+	await expect(dialog.locator('[data-test=passphrase]').first()).toHaveText(
+		/\S{3,}/,
+	)
 	await nativeClick(dialog.getByRole('button', { name: 'Send the link' }))
-	await expect(dialog.getByText('The link is on its way.')).toBeVisible({ timeout: 20_000 })
+	await expect(dialog.getByText('The link is on its way.')).toBeVisible({
+		timeout: 20_000,
+	})
 	// Once sent, the call-now note is where the passphrase is shown.
-	const passphrase = (await dialog.locator('[data-test=call-now] strong').innerText()).trim()
+	const passphrase = (
+		await dialog.locator('[data-test=call-now] strong').innerText()
+	).trim()
 	expect(passphrase.length).toBeGreaterThan(8)
 	await options.inspect?.(dialog)
 	await nativeClick(dialog.getByRole('button', { name: 'Cancel' }))
@@ -68,7 +76,9 @@ async function sendLink(
 async function linkToken(page: Page, secretId: string): Promise<string> {
 	const res = await api(page, 'GET', `/secrets/${secretId}/link-shares`)
 	expect(res.status).toBe(200)
-	const shares = Array.isArray(res.body) ? res.body : res.body.shares ?? res.body.data ?? []
+	const shares = Array.isArray(res.body)
+		? res.body
+		: (res.body.shares ?? res.body.data ?? [])
 	expect(shares.length, 'one link share').toBe(1)
 	expect(shares[0].token).toBeTruthy()
 	return shares[0].token
@@ -103,26 +113,35 @@ test.describe('link share: sender to recipient', () => {
 		// A wrong passphrase shows an error and no secret data.
 		await password.fill('not the passphrase')
 		await nativeClick(guest.getByTestId('link-share-submit'))
-		await expect(guest.getByTestId('link-share-unlock-error')).toBeVisible({ timeout: 20_000 })
+		await expect(guest.getByTestId('link-share-unlock-error')).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(guest.getByTestId('link-share-snapshot')).toHaveCount(0)
 		await expect(guest.locator('body')).not.toContainText(value)
 
 		// The right one reveals the snapshot.
 		await password.fill(passphrase)
 		await nativeClick(guest.getByTestId('link-share-submit'))
-		await expect(guest.getByTestId('link-share-snapshot')).toBeVisible({ timeout: 25_000 })
+		await expect(guest.getByTestId('link-share-snapshot')).toBeVisible({
+			timeout: 25_000,
+		})
 		await guest.getByTestId('link-share-toggle-key').click()
 		await expect(guest.getByTestId('link-share-snapshot')).toContainText(value)
 		await context.close()
 
 		// The link worked once: a second visitor finds it gone.
 		const second = await openAnonymously(browser, page, token)
-		await expect(second.guest.getByTestId('link-share-load-error')).toBeVisible({ timeout: 25_000 })
+		await expect(second.guest.getByTestId('link-share-load-error')).toBeVisible({
+			timeout: 25_000,
+		})
 		await expect(second.guest.getByTestId('link-share-password')).toHaveCount(0)
 		await second.context.close()
 	})
 
-	test('a changed secret does not change what the link serves', async ({ page, browser }) => {
+	test('a changed secret does not change what the link serves', async ({
+		page,
+		browser,
+	}) => {
 		// @e2e link-sharing::updated-secret-does-not-change-the-snapshot
 		const original = `original-${Date.now()}`
 		const id = await openNewSecret(page, `Link stale ${Date.now()}`, original)
@@ -141,29 +160,51 @@ test.describe('link share: sender to recipient', () => {
 		const { context, guest } = await openAnonymously(browser, page, token)
 		await guest.getByTestId('link-share-password').fill(passphrase)
 		await nativeClick(guest.getByTestId('link-share-submit'))
-		await expect(guest.getByTestId('link-share-snapshot')).toBeVisible({ timeout: 25_000 })
+		await expect(guest.getByTestId('link-share-snapshot')).toBeVisible({
+			timeout: 25_000,
+		})
 		await guest.getByTestId('link-share-toggle-key').click()
-		await expect(guest.getByTestId('link-share-snapshot')).toContainText(original)
-		await expect(guest.getByTestId('link-share-snapshot')).not.toContainText(changed)
+		await expect(guest.getByTestId('link-share-snapshot')).toContainText(
+			original,
+		)
+		await expect(guest.getByTestId('link-share-snapshot')).not.toContainText(
+			changed,
+		)
 		await context.close()
 	})
 
-	test('the owner revokes a link and it stops working', async ({ page, browser }) => {
+	test('the owner revokes a link and it stops working', async ({
+		page,
+		browser,
+	}) => {
 		// @e2e link-sharing::owner-revokes-a-link-before-the-limit
 		// @e2e link-sharing::revoking-a-share
-		const id = await openNewSecret(page, `Link revoke ${Date.now()}`, 'revoke-value')
+		const id = await openNewSecret(
+			page,
+			`Link revoke ${Date.now()}`,
+			'revoke-value',
+		)
 		await sendLink(page, 'Klaas Klant')
 		const token = await linkToken(page, id)
 
 		const panel = page.getByTestId('secret-detail-link-share-status')
-		await expect(panel.getByTestId('link-share-status-card')).toHaveCount(1, { timeout: 20_000 })
+		await expect(panel.getByTestId('link-share-status-card')).toHaveCount(1, {
+			timeout: 20_000,
+		})
 		await nativeClick(panel.getByTestId('link-share-revoke'))
 		// The card stays, now marked as withdrawn.
-		await expect(panel.getByTestId('link-share-status-state')).toHaveText('Revoked', { timeout: 20_000 })
-		await expect(panel.getByTestId('link-share-status-message')).toHaveText('Revoked')
+		await expect(panel.getByTestId('link-share-status-state')).toHaveText(
+			'Revoked',
+			{ timeout: 20_000 },
+		)
+		await expect(panel.getByTestId('link-share-status-message')).toHaveText(
+			'Revoked',
+		)
 
 		const { context, guest } = await openAnonymously(browser, page, token)
-		await expect(guest.getByTestId('link-share-load-error')).toBeVisible({ timeout: 25_000 })
+		await expect(guest.getByTestId('link-share-load-error')).toBeVisible({
+			timeout: 25_000,
+		})
 		await expect(guest.getByTestId('link-share-password')).toHaveCount(0)
 		await context.close()
 	})
@@ -192,15 +233,22 @@ test.describe('link share: sender to recipient', () => {
 		const card = panel.getByTestId('link-share-status-card')
 		await expect(card).toHaveCount(1, { timeout: 20_000 })
 		await expect(card).toContainText('Fatima Klant')
-		await expect(card.getByTestId('link-share-step-verstuurd')).toHaveClass(/--done/)
+		await expect(card.getByTestId('link-share-step-verstuurd')).toHaveClass(
+			/--done/,
+		)
 
 		// Recording the phone call adds a log entry (before the recipient opens it).
 		const before = await card.getByTestId('link-share-log-entry').count()
 		await nativeClick(card.getByTestId('link-share-read-out'))
-		await expect(card.getByTestId('link-share-log-entry')).toHaveCount(before + 1, { timeout: 20_000 })
+		await expect(card.getByTestId('link-share-log-entry')).toHaveCount(
+			before + 1,
+			{ timeout: 20_000 },
+		)
 
 		// No passphrase and no value anywhere in the panel.
-		const text = await page.getByTestId('secret-detail-link-share-status').textContent()
+		const text = await page
+			.getByTestId('secret-detail-link-share-status')
+			.textContent()
 		expect(text).not.toContain(passphrase)
 		expect(text).not.toContain(value)
 	})
