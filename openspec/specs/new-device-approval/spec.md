@@ -17,6 +17,7 @@ A signed-in client whose vault is locked (the web app at /lock, or the paired br
 - **AND** the user MUST receive a Nextcloud notification about the request
 
 #### Scenario: Request spam is limited
+@e2e exclude API-only rate limit; covered by DeviceApprovalControllerTest::testCreationIsRateLimitedToThreeAnHour (phpunit).
 
 - **GIVEN** a user who created three requests in the last hour
 - **WHEN** a fourth `POST /api/v1/device-approvals` arrives
@@ -37,6 +38,7 @@ The requesting device and the approval dialog MUST show a phrase derived from th
 An unlocked user MUST be able to approve a pending request of their own from the web app only after confirming their master password or a PRF passkey. The approving browser MUST seal the raw vault unlock key to the request public key with HPKE, and MUST send only the sealed key. `POST /api/v1/device-approvals/{id}/approve` MUST require a vault-key proof from the user's active suite for purpose `approve-device` bound to the request id and the sealed key. The system MUST refuse approval of an expired, decided or foreign request.
 
 #### Scenario: The user approves their own new laptop
+@e2e exclude Server-side transition; covered by DeviceApprovalControllerTest::testApprovalStoresTheSealedKeyAndPickupReleasesItOnce (phpunit).
 
 - **GIVEN** a user with Keepiq unlocked on their desktop and a pending request from their new laptop with matching phrases
 - **WHEN** they approve in the dialog and confirm their master password
@@ -71,6 +73,7 @@ The requesting client MUST fetch the result with its request secret. The system 
 The user MUST be able to deny a pending request, after which the dialog MUST point to the Nextcloud security settings to end other sessions. The system MUST expire pending requests after 15 minutes, MUST audit creation, approval, denial, expiry and pickup with identifiers only, and MUST let an administrator turn device approval off with `device_approval_enabled`.
 
 #### Scenario: An unknown device is denied
+@e2e exclude Server-side transition; covered by DeviceApprovalControllerTest::testADeniedRequestNeverReleasesAKey (phpunit).
 
 - **GIVEN** a pending request from a device the user does not recognise
 - **WHEN** the user denies it

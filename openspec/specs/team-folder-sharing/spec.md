@@ -21,6 +21,7 @@ The system MUST allow a folder's owner — and only the owner — to share an ow
 - AND no shared symmetric folder key MUST be created
 
 #### Scenario: Non-owner cannot manage the folder
+@e2e exclude Server-side refusal; covered by TeamFolderServiceTest::testShareFolderRejectsNonOwner (phpunit).
 - GIVEN a recipient of a shared folder who is not its owner
 - WHEN they attempt to change its membership
 - THEN the system MUST reject the request with a 403/forbidden response
@@ -45,6 +46,7 @@ The system MUST auto-share a secret to a team folder's current recipients when i
 The system MUST share a secret in a subfolder to the union of every ancestor team folder's recipient set. A subfolder MAY widen membership but MUST NOT narrow it below any ancestor's set in v1.
 
 #### Scenario: Subfolder secret inherits ancestor members
+@e2e exclude Server-side recipient resolution; covered by TeamFolderServiceTest::testResolveRecipientsUnionsAncestorChain (phpunit).
 - GIVEN a shared folder F with members M and a subfolder S of F
 - WHEN a secret is added to S
 - THEN the secret MUST be shared to all members M of F
@@ -53,6 +55,7 @@ The system MUST share a secret in a subfolder to the union of every ancestor tea
 The system MUST propagate group membership changes to team-folder-derived shares: a user joining a member group MUST require owner approval before inheriting; a user leaving MUST have their team-folder-derived shares auto-revoked.
 
 #### Scenario: Departing member auto-loses access
+@e2e exclude Group-membership listener with no UI surface; covered by TeamFolderServiceTest::testGroupLeaveRevokesUnlessStillCovered (phpunit).
 - GIVEN user Y holds team-folder-derived shares via membership in group G
 - WHEN Y leaves group G
 - THEN all of Y's `team_folder_id`-derived shares for that folder MUST be automatically revoked
@@ -71,6 +74,7 @@ The team folder owner MUST be able to approve one waiting member at a time (keep
 The system MUST provide a single admin action that, given a leaving user and a successor, revokes the leaver's team-folder-derived shares and transfers the team secrets they owned to the successor via the existing permanent-delegation mechanism. The link shares the leaver holds on a transferred secret pass to the successor with it, in the same transaction; link shares a delegate created stay with that delegate. The system MUST keep the leaver as the maker of a handed-over link share, so a compromise revoke of the leaver still revokes it and one of the successor does not.
 
 #### Scenario: Offboarding revokes and transfers
+@e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRevokesAndTransfers (phpunit).
 - GIVEN a leaving user U who holds derived shares and owns team secrets, and successor S
 - WHEN an administrator runs the offboarding action
 - THEN every derived share held by U MUST be revoked
@@ -106,6 +110,7 @@ The admin offboarding action (`POST /api/v1/team-folders/offboard`) MUST, after 
 - **AND** the response MUST report `membershipsRemoved` as 2
 
 #### Scenario: Group coverage is reported, not deleted
+@e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRemovesDirectRowsAndReportsCoveringGroups (phpunit).
 
 - **GIVEN** leaving user `carol` is also covered by group `finance-team`, which is a member of team folder `Finance`
 - **WHEN** an administrator runs the offboarding action for `carol`
@@ -118,6 +123,7 @@ The admin offboarding action (`POST /api/v1/team-folders/offboard`) MUST, after 
 The team folder reconcile (`GET /api/v1/team-folders/{id}/reconcile`) MUST exclude every user whose Nextcloud account is disabled from the recipients and from the missing pairs, even when a membership row still covers that user.
 
 #### Scenario: Disabled leaver in a member group gets no new copy
+@e2e exclude Server-side reconcile; covered by TeamFolderServiceTest::testReconcileSkipsDisabledAccount (phpunit).
 
 - **GIVEN** user `carol` is disabled in Nextcloud, still has an active suite, and is covered by group `finance-team` on team folder `Finance`
 - **WHEN** the owner of `Finance` opens the team folder dialog and the reconcile runs

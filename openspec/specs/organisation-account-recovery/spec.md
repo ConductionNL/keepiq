@@ -16,6 +16,7 @@ The system MUST let an administrator, after Nextcloud password confirmation, nam
 - **THEN** the settings MUST be stored and both officers MUST be notified that they are recovery officers
 
 #### Scenario: A threshold above the officer count is refused
+@e2e exclude Admin API refusal; covered by AccountRecoveryTest::testTheAdministratorSettingsAreChecked, which refuses an optional policy with two officers and a threshold of 3 (phpunit).
 
 - **GIVEN** two named officers
 - **WHEN** an administrator sets the threshold to 3
@@ -26,6 +27,7 @@ The system MUST let an administrator, after Nextcloud password confirmation, nam
 An officer MUST generate the organisation recovery key pair in their own browser. The system MUST store the recovery certificate and, per officer, the recovery private key wrapped to that officer's suite certificate, and MUST NOT receive the recovery private key in any other form. The system MUST return an officer's wrapped copy only to that officer.
 
 #### Scenario: Officer creates the recovery key
+@e2e exclude Server-side storage with no visual check of its own; covered by AccountRecoveryTest::testOnlyOfficersCreateTheKeyAndEachGetsOnlyTheirOwnCopy and RecoveryOfficerControllerTest::testCreateKeyAnswersCreatedWithTheStoredKey (phpunit).
 
 - **GIVEN** officer `olga` with an unlocked vault on the recovery officer page
 - **WHEN** she creates the organisation recovery key
@@ -44,6 +46,7 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 - **AND** the request MUST NOT contain the master password or the private key in plain
 
 #### Scenario: Withdrawal under a required policy is refused
+@e2e exclude API-only refusal; covered by AccountRecoveryTest::testWithdrawalIsRefusedUnderTheRequiredPolicy (phpunit).
 
 - **GIVEN** the policy is `required` and an enrolled user
 - **WHEN** the user calls `DELETE /api/v1/recovery/enrolment`
@@ -65,6 +68,7 @@ An enrolled user whose vault is locked MUST be able to file a recovery request f
 The system MUST count an approval only when it carries a vault-key proof from the approving officer's active suite for purpose `approve-account-recovery`, MUST count each officer once, MUST refuse an officer's approval of their own request, and MUST move a request to `approved` only when distinct approvals reach the threshold. Any officer MAY decline, which ends the request.
 
 #### Scenario: Two officers approve
+@e2e exclude Server-side threshold; covered by AccountRecoveryTest::testTheThresholdCountsDistinctOfficersAndRefusesSelfApproval (phpunit).
 
 - **GIVEN** a pending request, a threshold of 2, and officers `olga` and `omar` who each compared the verification phrase with the user by phone
 - **WHEN** both approve with a valid vault-key proof
@@ -77,6 +81,7 @@ The system MUST count an approval only when it carries a vault-key proof from th
 - **THEN** the system MUST refuse the approval and the count MUST stay unchanged
 
 #### Scenario: Self-approval is refused
+@e2e exclude API-only refusal; covered by AccountRecoveryTest::testTheThresholdCountsDistinctOfficersAndRefusesSelfApproval (phpunit).
 
 - **GIVEN** officer `olga` who filed a recovery request for her own account
 - **WHEN** she tries to approve it
@@ -94,6 +99,7 @@ For an `approved` request the system MUST release the user's enrolment envelope 
 - **AND** the request MUST be `fulfilled` and the sealed result MUST no longer be stored
 
 #### Scenario: Nobody else can fetch the handoff material
+@e2e exclude API-only refusal; covered by AccountRecoveryTest::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion and RecoveryOfficerControllerTest::testHandoffForSomeoneElsesRequestIsNotFound (phpunit).
 
 - **GIVEN** an approved request
 - **WHEN** a user who is not an approving officer asks for the handoff material, or anyone but the requester asks for the sealed result
@@ -114,6 +120,7 @@ After completion the web app MUST tell the user which officer handled the recove
 A compromise-recovery rotation MUST rebuild the user's enrolment for the new suite in the rotating browser, and the system MUST delete enrolments left on the old suite once the migration completes. Revoking a suite MUST delete its enrolment and end its open requests. An officer's rotation MUST re-wrap their recovery copy to their new suite. Removing an officer MUST delete their copy and the admin section MUST offer a recovery key rotation, after which each enrolled user's browser re-enrols at its next unlock.
 
 #### Scenario: Rotation keeps the user enrolled
+@e2e exclude Listener bookkeeping with no visual surface; covered by AccountRecoveryTest::testEnrolmentsAndRequestsFollowTheSuite and RecoverySuiteListenerTest::testACompletedMigrationDropsTheOldSuitesEnrolmentsOnly (phpunit).
 
 - **GIVEN** an enrolled user who completes a compromise-recovery rotation
 - **WHEN** the migration completes

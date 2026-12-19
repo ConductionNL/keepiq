@@ -10,12 +10,14 @@ An owner shares a secret so the recipient can sign in with it through the browse
 The system MUST let the owner mark a user share, a group share, or a team-folder membership with grade `read` as use-only, and MUST refuse use-only on a `write` or `manage` membership. The flag MUST be materialised on each recipient copy; a copy reached through several grants MUST be use-only only when every grant is use-only. Only the owner (or a team-folder manager for memberships) MUST be able to change the flag.
 
 #### Scenario: Owner shares a login as use-only
+@e2e exclude Server-side flag on the copy; covered by UseOnlyShareRefusalTest::testTheOwnerSetsUseOnlyAndTheCopyFollows (phpunit).
 
 - **GIVEN** a vault owner in the share dialog for the secret "Supplier portal"
 - **WHEN** they share it with Bob and tick "Use only (can sign in, cannot view or copy)"
 - **THEN** Bob's copy MUST carry `useOnly` true
 
 #### Scenario: A second, unrestricted grant lifts use-only
+@e2e exclude Server-side resolution; covered by ShareRestrictionResolverTest::testAnUnrestrictedSecondGrantLiftsTheRestriction (phpunit).
 
 - **GIVEN** Bob holds a use-only copy through a direct share
 - **WHEN** the same secret reaches Bob through a team folder where he is a `read` member without use-only
@@ -74,12 +76,14 @@ For a use-only copy, the web app MUST NOT show or copy the value or additional f
 The system MUST refuse any share whose source is a use-only copy (direct, batch, group, team-folder fan-out, link share, delegation and handover), MUST refuse recipient updates and share-saves of a use-only copy, MUST refuse the recipient's version history ciphertext for it, and MUST leave its value ciphertext out of the recipient's GDPR export.
 
 #### Scenario: A modified client cannot share it onward
+@e2e exclude API-only refusal; covered by UseOnlyShareRefusalTest::testAUseOnlyCopyCannotBeSharedOnward, UseOnlyServerRefusalTest::testALinkFromAUseOnlyCopyIsRefused and ::testADelegationOfAUseOnlyCopyIsRefused (phpunit).
 
 - **GIVEN** Bob with a use-only copy
 - **WHEN** a script with Bob's session calls `POST /api/v1/shares/register-batch` with that copy as source
 - **THEN** the system MUST refuse the request and create no copy
 
 #### Scenario: Bob cannot overwrite it
+@e2e exclude API-only refusal; covered by UseOnlyServerRefusalTest::testTheHolderCannotEditAUseOnlyCopy (phpunit).
 
 - **GIVEN** Bob with a use-only copy
 - **WHEN** Bob calls `PUT /api/v1/secrets/{id}/share-save` for it
