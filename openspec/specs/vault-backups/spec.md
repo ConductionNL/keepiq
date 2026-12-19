@@ -10,6 +10,7 @@ Administrators back up every Keepiq vault on a schedule and restore one from the
 The system MUST let an administrator switch scheduled backups on in the Keepiq admin settings, choose the interval in hours (default 24, minimum 1) and the number of archives to keep (default 7). When on, a background job MUST write one archive per interval to the app data folder and MUST remove the oldest archives beyond the retention count after a successful run. The section MUST show the last run time, its result and the archive list. Every run MUST be audited as `BACKUP_CREATED` or `BACKUP_FAILED`.
 
 #### Scenario: Daily backup appears
+@e2e exclude Background job; covered by BackupServiceTest::testDueAndNotDue (due after the interval), BackupServiceTest::testJobRunsOnlyWhenDue and BackupServiceTest::testRunStoresAuditsAndPrunes (archive stored and listed, BACKUP_CREATED audited, retention pruned) (phpunit).
 
 - **GIVEN** an administrator switched on "Vault backups" with interval 24 and retention 7 in the Keepiq admin settings
 - **WHEN** 24 hours pass and Nextcloud cron runs
@@ -82,6 +83,7 @@ After a restore, every user MUST unlock with the master password that was valid 
 The admin settings MUST NOT offer a download of a backup archive, and no Keepiq HTTP endpoint MUST serve archive content.
 
 #### Scenario: Admin section lists without download
+@e2e exclude Server-side listing the section renders; covered by BackupAdminControllerTest::testListHasNoPathAndNoDownloadRouteExists (name, size, time and encrypted per row; no download action or route) (phpunit).
 
 - **GIVEN** an administrator on the "Vault backups" section with three archives
 - **WHEN** they look at the archive list
