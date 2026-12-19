@@ -1516,6 +1516,27 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAManagerReconcilesFromItsOwnCopies()
 
 	/**
+	 * folder-permission-grades 'A missing copy is reported, not faked': the
+	 * manager's reconcile names no copy for a secret they hold none of, and
+	 * the owner's reconcile lists that pair as missing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingManagerCopyIsReportedToTheOwnerAsMissing(): void {
+		$this->managerHoldsACopyOfTheFirstSecret();
+		$this->suiteMapper->method('findActiveByOwner')->willReturn(new EncryptionSuite());
+
+		$owner = $this->serviceWithShareTargets()->reconcile(teamFolderId: 'tf-1', userId: 'alice');
+		$pairs = array_map(
+			static fn (array $pair): string => $pair['userId'].'/'.($pair['sourceSecretId'] ?? $pair['secretId'] ?? ''),
+			$owner['missing']
+		);
+
+		$this->assertContains('olga/sec-2', $pairs);
+		$this->assertNotContains('olga/sec-1', $pairs);
+	}//end testAMissingManagerCopyIsReportedToTheOwnerAsMissing()
+
+	/**
 	 * While the quarantine scan is pending, a manager's share row that the
 	 * scan quarantines on the spot, or cannot judge, names no copy: the
 	 * manager's browser never decrypts that secret for the other members.

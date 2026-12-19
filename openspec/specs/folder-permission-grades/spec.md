@@ -105,6 +105,7 @@ A member with an effective `manage` grade MUST be able to add users and groups a
 - **AND** the audit trail MUST record Olga as the actor of the member addition
 
 #### Scenario: A missing copy is reported, not faked
+<!-- @e2e exclude covered by TeamFolderServiceTest::testAManagerReconcilesFromItsOwnCopies and testAMissingManagerCopyIsReportedToTheOwnerAsMissing (phpunit) -->
 
 - **GIVEN** a manager who holds no copy of one folder secret
 - **WHEN** they add a new member
