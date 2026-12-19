@@ -454,6 +454,7 @@ The system MUST offer the owner a batch certificate lookup over their own partne
 - **AND** the save MUST go through in one share-save
 
 #### Scenario: Another user's partner share is not looked up
+@e2e exclude Needs a second user and a partner instance the CI e2e run does not have; covered by tests/Unit/Service/PartnerCertificateBatchServiceTest.php::testOtherSharesAreRefusedAlike, which asserts both refused as unknown_share with 404 and no partner asked (phpunit)
 
 - **GIVEN** Mallory names one of Alice's partner share ids, and a suspended share of her own, in a batch lookup
 - **WHEN** the server answers
