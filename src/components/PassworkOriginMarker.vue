@@ -40,6 +40,7 @@ export default {
 		 * The last sync, '' for a row that did not come from Passwork.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
 		 */
 		syncedAt() {
 			return typeof this.secret.passworkSyncedAt === 'string'
@@ -51,6 +52,7 @@ export default {
 		 * The last sync in the viewer's locale.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
 		 */
 		syncedAtText() {
 			return localDateTime(this.syncedAt)

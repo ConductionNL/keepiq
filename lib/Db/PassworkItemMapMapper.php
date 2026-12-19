@@ -118,21 +118,36 @@ class PassworkItemMapMapper extends QBMapper {
 	public function syncedAtBySecret(array $secretIds): array {
 		$synced = [];
 		foreach (array_chunk(array_values(array_unique($secretIds)), 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('secret_id', 'last_run_at')
-				->from($this->getTableName())
-				->where($qb->expr()->in('secret_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
-				->andWhere($qb->expr()->neq('fingerprint', $qb->createNamedParameter('trashed')));
-			$result = $qb->executeQuery();
-			while (($row = $result->fetch()) !== false) {
-				$synced[(string) $row['secret_id']] = (new DateTime((string) $row['last_run_at']))->format(format: 'c');
-			}
-
-			$result->closeCursor();
+			$synced = array_merge($synced, $this->syncedAtOfChunk(secretIds: $chunk));
 		}
 
 		return $synced;
 	}//end syncedAtBySecret()
+
+	/**
+	 * One query of {@see syncedAtBySecret()}, for at most 500 secrets.
+	 *
+	 * @param array<int, string> $secretIds The secret UUIDs
+	 *
+	 * @return array<string, string> Secret UUID => last run (ISO 8601)
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	private function syncedAtOfChunk(array $secretIds): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('secret_id', 'last_run_at')
+			->from($this->getTableName())
+			->where($qb->expr()->in('secret_id', $qb->createNamedParameter($secretIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->neq('fingerprint', $qb->createNamedParameter('trashed')));
+		$result = $qb->executeQuery();
+		$synced = [];
+		while (($row = $result->fetch()) !== false) {
+			$synced[(string) $row['secret_id']] = (new DateTime((string) $row['last_run_at']))->format(format: 'c');
+		}
+
+		$result->closeCursor();
+		return $synced;
+	}//end syncedAtOfChunk()
 
 	/**
 	 * Drop the map rows of a deleted secret (delete cascade; idempotent).

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import {
 	addReport,
 	PROBLEM,
+	PROBLEM_MESSAGES,
 	syncProblem,
 } from '../../../../src/sync/passwork/syncProblem.js'
 
@@ -36,9 +37,8 @@ describe('syncProblem', () => {
 
 describe('addReport', () => {
 	it('adds the counts and keeps each failed item with its vault', () => {
-		const first = addReport(
-			null,
-			{
+		const first = addReport(null, {
+			report: {
 				created: 2,
 				updated: 1,
 				unchanged: 0,
@@ -46,11 +46,10 @@ describe('addReport', () => {
 				attachments: 1,
 				failed: [],
 			},
-			'Infra',
-		)
-		const total = addReport(
-			first,
-			{
+			vault: 'Infra',
+		})
+		const total = addReport(first, {
+			report: {
 				created: 1,
 				updated: 0,
 				unchanged: 5,
@@ -58,8 +57,8 @@ describe('addReport', () => {
 				attachments: 0,
 				failed: [{ passworkItemId: 'p9', reason: 'item: x' }],
 			},
-			'Finance',
-		)
+			vault: 'Finance',
+		})
 		expect(total).toEqual({
 			created: 3,
 			updated: 1,
@@ -69,5 +68,12 @@ describe('addReport', () => {
 			failed: [{ passworkItemId: 'p9', reason: 'item: x', vault: 'Finance' }],
 		})
 		expect(first.failed).toEqual([])
+	})
+
+	it('has a message for every problem', () => {
+		const t = (_app, text) => text
+		for (const problem of Object.values(PROBLEM)) {
+			expect(PROBLEM_MESSAGES[problem](t)).toMatch(/\w/)
+		}
 	})
 })

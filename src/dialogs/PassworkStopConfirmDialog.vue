@@ -76,6 +76,7 @@ export default {
 		 * Emit `close` when the dialog is dismissed.
 		 *
 		 * @param {boolean} value The new open state.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
 		 */
 		onUpdateOpen(value) {
 			if (!value) {

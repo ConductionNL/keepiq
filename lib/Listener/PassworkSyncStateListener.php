@@ -25,9 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Listener;
 
-use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
-use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -65,16 +63,20 @@ class PassworkSyncStateListener implements IEventListener {
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof BeforeTemplateRenderedEvent) === false || $event->isLoggedIn() === false) {
-			return;
+		if ((new KeepiqPage())->isRendered(event: $event) === true) {
+			$this->provideOwnerFlag();
 		}
+	}//end handle()
 
-		$response = $event->getResponse();
-		if ($response->getApp() !== AppIdentity::APP_ID || $response->getTemplateName() !== 'index') {
-			return;
-		}
-
+	/**
+	 * Whether the caller is a sync owner, as the `passworkSyncOwner` initial state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+	 */
+	private function provideOwnerFlag(): void {
 		$uid = (string) $this->userSession->getUser()?->getUID();
 		$this->initialState->provideInitialState('passworkSyncOwner', $this->settings->isSyncOwner(uid: $uid));
-	}//end handle()
+	}//end provideOwnerFlag()
 }//end class

@@ -181,9 +181,7 @@ export default {
 
 	computed: {
 		/**
-		 * The sync store.
-		 *
-		 * @return {object}
+		 * @spec exclude Store-ref passthrough: returns the Pinia sync store.
 		 */
 		store() {
 			return usePassworkSyncStore()
@@ -193,15 +191,14 @@ export default {
 		 * The admin state: owners and the stop.
 		 *
 		 * @return {{owners: string[], stopped: boolean, stoppedAt: ?string, stoppedBy: ?string}}
+		 * @spec exclude Store-state passthrough: returns the admin state of the sync store.
 		 */
 		admin() {
 			return this.store.admin
 		},
 
 		/**
-		 * Integriq's connections overview for Keepiq.
-		 *
-		 * @return {string}
+		 * @spec exclude URL passthrough: Integriq's connections overview for Keepiq.
 		 */
 		integriqUrl() {
 			return generateUrl(INTEGRIQ_CONNECTIONS_PATH)
@@ -211,6 +208,7 @@ export default {
 		 * When and by whom the sync was stopped.
 		 *
 		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
 		 */
 		stoppedText() {
 			return this.t('keepiq', 'The sync was stopped on {date} by {user}.', {
@@ -230,6 +228,7 @@ export default {
 		 *
 		 * @param {string} owner The user id.
 		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
 		 */
 		removeLabel(owner) {
 			return this.t('keepiq', 'Remove {user} as owner', { user: owner })
@@ -240,6 +239,7 @@ export default {
 		 *
 		 * @param {function(): Promise} call The request.
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
 		 */
 		async request(call) {
 			this.busy = true
@@ -247,15 +247,25 @@ export default {
 			try {
 				await call()
 			} catch (error) {
-				this.error =
-					error?.response?.data?.message
-					|| this.t(
-						'keepiq',
-						'The Passwork sync settings could not be saved.',
-					)
+				this.error = this.refusal(error)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * The message of a refused request.
+		 *
+		 * @param {unknown} error What the request threw.
+		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+		 */
+		refusal(error) {
+			const fallback = this.t(
+				'keepiq',
+				'The Passwork sync settings could not be saved.',
+			)
+			return error?.response?.data?.message || fallback
 		},
 
 		/**
@@ -263,6 +273,7 @@ export default {
 		 *
 		 * @param {string} query The typed search.
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
 		 */
 		async onSearch(query) {
 			this.searching = true

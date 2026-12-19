@@ -16,9 +16,22 @@
 <template>
 	<CnDialog
 		:name="t('keepiq', 'Sync Passwork')"
-		:open="open"
+		:open="visible"
 		size="normal"
 		@update:open="onUpdateOpen">
+		<template #actions>
+			<NcButton data-testid="passwork-sync-close" @click="onUpdateOpen(false)">
+				{{ t('keepiq', 'Close') }}
+			</NcButton>
+			<NcButton
+				v-if="phase === 'setup' && unlocked"
+				variant="primary"
+				:disabled="busy || !mappedCount"
+				data-testid="passwork-sync-run"
+				@click="runSync">
+				{{ t('keepiq', 'Sync now') }}
+			</NcButton>
+		</template>
 		<div class="passwork-sync" data-testid="passwork-sync-dialog">
 			<NcNoteCard
 				v-if="problemText"
@@ -129,20 +142,6 @@
 				</template>
 			</div>
 		</div>
-
-		<template #actions>
-			<NcButton data-testid="passwork-sync-close" @click="onUpdateOpen(false)">
-				{{ t('keepiq', 'Close') }}
-			</NcButton>
-			<NcButton
-				v-if="phase === 'setup' && unlocked"
-				variant="primary"
-				:disabled="busy || !mappedCount"
-				data-testid="passwork-sync-run"
-				@click="runSync">
-				{{ t('keepiq', 'Sync now') }}
-			</NcButton>
-		</template>
 	</CnDialog>
 </template>
 
@@ -156,10 +155,19 @@ import { usePassworkSyncStore } from '../store/modules/passworkSync.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
 import { createPassworkClient } from '../sync/passwork/client.js'
-import { addReport, PROBLEM, syncProblem } from '../sync/passwork/syncProblem.js'
+import {
+	addReport,
+	PROBLEM,
+	PROBLEM_MESSAGES,
+	syncProblem,
+} from '../sync/passwork/syncProblem.js'
+
+/** The problems after which the dialog has nothing left to offer. */
+const BLOCKING = [PROBLEM.STOPPED, PROBLEM.NOT_OWNER]
 
 /**
- * Sync Passwork vaults into the owner's team folders. Emits `update:open`.
+ * Sync Passwork vaults into the owner's team folders. Opens from the `open`
+ * prop or from `show()`; emits `update:open` when it closes.
  */
 export default {
 	name: 'PassworkSyncDialog',
@@ -172,7 +180,7 @@ export default {
 	},
 
 	props: {
-		/** Whether the dialog is open. */
+		/** Whether the dialog is open; `show()` opens it too. */
 		open: {
 			type: Boolean,
 			default: false,
@@ -195,6 +203,7 @@ export default {
 
 	data() {
 		return {
+			visible: this.open,
 			phase: 'loading',
 			problem: null,
 			busy: false,
@@ -210,18 +219,14 @@ export default {
 
 	computed: {
 		/**
-		 * The sync store.
-		 *
-		 * @return {object}
+		 * @spec exclude Store-ref passthrough: returns the Pinia sync store.
 		 */
 		store() {
 			return usePassworkSyncStore()
 		},
 
 		/**
-		 * Integriq's connections overview for Keepiq.
-		 *
-		 * @return {string}
+		 * @spec exclude URL passthrough: Integriq's connections overview for Keepiq.
 		 */
 		integriqUrl() {
 			return generateUrl(INTEGRIQ_CONNECTIONS_PATH)
@@ -230,7 +235,7 @@ export default {
 		/**
 		 * Secrets to pick the master password from.
 		 *
-		 * @return {Array<{id: string, name: string}>}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-browser-opens-passworks-keys-and-re-encrypts-for-keepiq-req-pws-004
 		 */
 		secretOptions() {
 			return this.secrets.filter((row) => row && row.id && row.name)
@@ -239,7 +244,7 @@ export default {
 		/**
 		 * The owner's team folders, by team folder id, plus "Do not sync".
 		 *
-		 * @return {Array<{teamFolderId: string, label: string}>}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 */
 		folderOptions() {
 			const names = Object.fromEntries(
@@ -257,7 +262,7 @@ export default {
 		/**
 		 * How many vaults go to a team folder.
 		 *
-		 * @return {number}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 */
 		mappedCount() {
 			return Object.values(this.targets).filter(Boolean).length
@@ -266,52 +271,17 @@ export default {
 		/**
 		 * The message for the current problem, '' when there is none.
 		 *
-		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 */
 		problemText() {
-			const messages = {
-				[PROBLEM.STOPPED]: this.t(
-					'keepiq',
-					'An administrator stopped the sync from Passwork. The synced secrets stay in their team folder.',
-				),
-
-				[PROBLEM.NOT_OWNER]: this.t(
-					'keepiq',
-					'Only a sync owner can sync Passwork. Ask an administrator to add you.',
-				),
-
-				[PROBLEM.NO_INTEGRIQ]: this.t(
-					'keepiq',
-					'Integriq is not available, so Keepiq cannot reach Passwork. As a fallback, import a Passwork JSON export with Import.',
-				),
-
-				[PROBLEM.NOT_LINKED]: this.t(
-					'keepiq',
-					'Passwork is not linked yet. Link your Passwork server and its API token to the passwork connection in Integriq. Without API access, import a Passwork JSON export with Import.',
-				),
-
-				[PROBLEM.WRONG_MASTER_PASSWORD]: this.t(
-					'keepiq',
-					'The master password does not open Passwork. Check the secret you picked. Nothing was read or written.',
-				),
-
-				[PROBLEM.SESSION_EXPIRED]: this.t(
-					'keepiq',
-					'The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.',
-				),
-
-				[PROBLEM.OTHER]: this.t(
-					'keepiq',
-					'Passwork could not be read. Run the sync again: it resumes where it stopped.',
-				),
-			}
-			return this.problem ? messages[this.problem] || '' : ''
+			const message = this.problem ? PROBLEM_MESSAGES[this.problem] : null
+			return message ? message(this.t) : ''
 		},
 
 		/**
 		 * The running count.
 		 *
-		 * @return {string}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 */
 		progressText() {
 			const progress = this.store.progress
@@ -326,7 +296,7 @@ export default {
 		/**
 		 * The report counts as labelled rows.
 		 *
-		 * @return {Array<{key: string, label: string, value: number}>}
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 */
 		reportRows() {
 			if (!this.report) {
@@ -343,8 +313,24 @@ export default {
 	},
 
 	watch: {
-		open: {
+		/**
+		 * Follow the `open` prop.
+		 *
+		 * @param {boolean} value Whether the dialog is open.
+		 * @spec exclude Prop passthrough: copies the open prop into local state.
+		 */
+		open(value) {
+			this.visible = value
+		},
+
+		visible: {
 			immediate: true,
+			/**
+			 * Load the vault maps each time the dialog opens.
+			 *
+			 * @param {boolean} value Whether the dialog is open.
+			 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+			 */
 			handler(value) {
 				if (value) {
 					this.load()
@@ -355,8 +341,18 @@ export default {
 
 	methods: {
 		/**
+		 * Open the dialog (from the vault list toolbar).
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+		 */
+		show() {
+			this.visible = true
+		},
+
+		/**
 		 * Load the vault maps; a refusal tells which state to show.
 		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -374,12 +370,30 @@ export default {
 		 * Show a failed step. Stopped and not-an-owner end the dialog's work.
 		 *
 		 * @param {unknown} error What the step threw.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 */
 		fail(error) {
 			this.problem = syncProblem(error)
-			this.phase = [PROBLEM.STOPPED, PROBLEM.NOT_OWNER].includes(this.problem)
-				? 'blocked'
-				: 'setup'
+			this.phase = BLOCKING.includes(this.problem) ? 'blocked' : 'setup'
+		},
+
+		/**
+		 * Run one step with the busy flag; a failure shows its problem.
+		 *
+		 * @param {function(): Promise<void>} step The step.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+		 * @return {Promise<void>}
+		 */
+		async busyStep(step) {
+			this.busy = true
+			this.problem = null
+			try {
+				await step()
+			} catch (error) {
+				this.fail(error)
+			} finally {
+				this.busy = false
+			}
 		},
 
 		/**
@@ -389,9 +403,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async unlock() {
-			this.busy = true
-			this.problem = null
-			try {
+			await this.busyStep(async () => {
 				const secret = await useSecretStore().fetchSecret(
 					this.masterSecret.id,
 				)
@@ -401,19 +413,21 @@ export default {
 				this.client = client
 				this.privateKey = opened.privateKey
 				this.unlocked = true
-				this.targets = Object.fromEntries(
-					this.store.vaultMaps
-						.filter((row) => row.enabled !== false)
-						.map((row) => [
-							String(row.passworkVaultId),
-							row.teamFolderId,
-						]),
-				)
-			} catch (error) {
-				this.fail(error)
-			} finally {
-				this.busy = false
-			}
+				this.prefillTargets()
+			})
+		},
+
+		/**
+		 * Start from the team folders the saved vault maps name.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
+		 */
+		prefillTargets() {
+			this.targets = Object.fromEntries(
+				this.store.vaultMaps
+					.filter((row) => row.enabled !== false)
+					.map((row) => [String(row.passworkVaultId), row.teamFolderId]),
+			)
 		},
 
 		/**
@@ -421,6 +435,7 @@ export default {
 		 *
 		 * @param {string} vaultId The Passwork vault id.
 		 * @return {object} The folder option.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 */
 		targetOf(vaultId) {
 			const teamFolderId = this.targets[String(vaultId)] || ''
@@ -435,6 +450,7 @@ export default {
 		 *
 		 * @param {string} vaultId The Passwork vault id.
 		 * @param {{teamFolderId: string}|null} option The picked option.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 */
 		setTarget(vaultId, option) {
 			this.targets = {
@@ -444,41 +460,58 @@ export default {
 		},
 
 		/**
-		 * Save the vault maps, then sync each mapped vault in turn.
+		 * Save the vault maps, then sync each mapped vault in turn. A run that
+		 * breaks off keeps the report of the vaults it finished.
 		 *
 		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 		 * @return {Promise<void>}
 		 */
 		async runSync() {
-			this.busy = true
-			this.problem = null
 			this.phase = 'running'
-			let total = null
-			try {
+			this.report = null
+			await this.busyStep(async () => {
 				for (const vault of this.vaults) {
-					const teamFolderId = this.targets[String(vault.id)] || ''
-					if (teamFolderId === '') {
-						await this.switchOff(String(vault.id))
-						continue
-					}
-					const map = await this.store.saveVaultMap(String(vault.id), {
-						teamFolderId,
-						enabled: true,
-					})
-					const report = await this.store.run(map, {
-						client: this.client,
-						privateKey: this.privateKey,
-					})
-					total = addReport(total, report, vault.name)
-					this.report = total
+					await this.syncVault(vault)
 				}
 				this.phase = 'setup'
-			} catch (error) {
-				this.report = total
-				this.fail(error)
-			} finally {
-				this.busy = false
+			})
+		},
+
+		/**
+		 * Sync one vault, or leave it out when it has no team folder.
+		 *
+		 * @param {{id: string, name: string}} vault The Passwork vault.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
+		 * @return {Promise<void>}
+		 */
+		async syncVault(vault) {
+			const vaultId = String(vault.id)
+			const teamFolderId = this.targets[vaultId] || ''
+			if (teamFolderId === '') {
+				await this.switchOff(vaultId)
+				return
 			}
+			const report = await this.runMapped(vaultId, teamFolderId)
+			this.report = addReport(this.report, { report, vault: vault.name })
+		},
+
+		/**
+		 * Save the vault's map to its team folder and sync it.
+		 *
+		 * @param {string} vaultId The Passwork vault id.
+		 * @param {string} teamFolderId The team folder it lands in.
+		 * @return {Promise<object>} The vault's run report.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
+		 */
+		async runMapped(vaultId, teamFolderId) {
+			const map = await this.store.saveVaultMap(vaultId, {
+				teamFolderId,
+				enabled: true,
+			})
+			return this.store.run(map, {
+				client: this.client,
+				privateKey: this.privateKey,
+			})
 		},
 
 		/**
@@ -487,6 +520,7 @@ export default {
 		 * needs no write.
 		 *
 		 * @param {string} vaultId The Passwork vault id.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 		 * @return {Promise<void>}
 		 */
 		async switchOff(vaultId) {
@@ -506,12 +540,14 @@ export default {
 		 * Close the dialog. The opened Passwork session is dropped.
 		 *
 		 * @param {boolean} value The new open state.
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-browser-opens-passworks-keys-and-re-encrypts-for-keepiq-req-pws-004
 		 */
 		onUpdateOpen(value) {
 			if (!value) {
 				this.client = null
 				this.privateKey = null
 				this.unlocked = false
+				this.visible = false
 				this.$emit('update:open', false)
 			}
 		},

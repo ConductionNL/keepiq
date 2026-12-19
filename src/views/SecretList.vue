@@ -37,9 +37,8 @@
 				@imported="onImported" />
 			<PassworkSyncDialog
 				v-if="passworkSyncOwner"
-				:open="passworkSyncOpen"
-				:secrets="secrets"
-				@update:open="passworkSyncOpen = $event" />
+				ref="passworkSync"
+				:secrets="secrets" />
 			<TeamFolderDialog
 				:open="teamFolderOpen"
 				:folderId="selectedFolderId"
@@ -682,6 +681,29 @@ function newFolderItem(vm) {
 }
 
 /**
+ * Sync Passwork in the toolbar, for a sync owner only (passwork-sync REQ-PWS-002).
+ *
+ * @param {object} vm The secret list.
+ * @return {object[]} The action, or none.
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+ */
+function passworkSyncItems(vm) {
+	if (!vm.passworkSyncOwner) {
+		return []
+	}
+	return [
+		{
+			id: 'passwork-sync',
+			label: t('keepiq', 'Sync Passwork'),
+			icon: TOOLBAR_ICONS.import,
+			disabled: vm.vaultLocked || vm.offlineReadOnly,
+			testid: 'open-passwork-sync',
+			run: () => vm.$refs.passworkSync?.show(),
+		},
+	]
+}
+
+/**
  * The page action that opens team sharing for the selected folder.
  *
  * @param {object} vm The secret list.
@@ -785,11 +807,6 @@ export default {
 			gdprOpen: false,
 			deletionOpen: false,
 			importOpen: false,
-			passworkSyncOpen: false,
-			/** Whether this user may run the Passwork sync (passwork-sync REQ-PWS-002). */
-			passworkSyncOwner:
-				loadState('keepiq', 'passworkSyncOwner', false) === true,
-
 			teamFolderOpen: false,
 			typeFilter: null,
 			/** Only the user's starred secrets (vault-favourites-tags-and-last-used). */
@@ -868,6 +885,15 @@ export default {
 		 */
 		folderStore() {
 			return useFolderStore()
+		},
+
+		/**
+		 * Whether this user may run the Passwork sync (passwork-sync REQ-PWS-002).
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+		 */
+		passworkSyncOwner() {
+			return loadState('keepiq', 'passworkSyncOwner', false) === true
 		},
 
 		/**
@@ -1332,24 +1358,12 @@ export default {
 					run: () => this.openImport(),
 				},
 			]
-			if (this.passworkSyncOwner) {
-				items.push({
-					id: 'passwork-sync',
-					label: t('keepiq', 'Sync Passwork'),
-					icon: TOOLBAR_ICONS.import,
-					disabled: this.vaultLocked || this.offlineReadOnly,
-					testid: 'open-passwork-sync',
-					run: () => {
-						this.passworkSyncOpen = true
-					},
-				})
-			}
 			// Team folder sharing (team-folder-sharing §5.1): only for a
 			// concrete selected folder; the dialog owns membership + fan-out.
 			if (this.selectedFolderId) {
 				items.push(teamSharingItem(this))
 			}
-			return items
+			return [...items, ...passworkSyncItems(this)]
 		},
 
 		/**

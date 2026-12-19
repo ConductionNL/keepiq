@@ -41,19 +41,54 @@ export function markSyncWrites(client) {
 	if (!request) {
 		return () => {}
 	}
-	const id = request.use((config) => {
-		const method = (config.method ?? 'get').toLowerCase()
-		if (method !== 'get' && String(config.url ?? '').includes(KEEPIQ_API)) {
-			config.headers = config.headers ?? {}
-			if (typeof config.headers.set === 'function') {
-				config.headers.set(SYNC_HEADER, 'passwork')
-			} else {
-				config.headers[SYNC_HEADER] = 'passwork'
-			}
-		}
-		return config
-	})
+	const id = request.use(withSyncHeader)
 	return () => request.eject(id)
+}
+
+/**
+ * Whether a request is one of the run's writes to Keepiq.
+ *
+ * @param {object} config The axios request config.
+ * @return {boolean} True for a non-GET request to the Keepiq API.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+ */
+function isSyncWrite(config) {
+	const method = (config.method ?? 'get').toLowerCase()
+	return method !== 'get' && String(config.url ?? '').includes(KEEPIQ_API)
+}
+
+/**
+ * Put the sync header on one of the run's writes; leave any other request alone.
+ *
+ * @param {object} config The axios request config.
+ * @return {object} The config.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+ */
+export function withSyncHeader(config) {
+	if (!isSyncWrite(config)) {
+		return config
+	}
+	config.headers = config.headers ?? {}
+	if (typeof config.headers.set === 'function') {
+		config.headers.set(SYNC_HEADER, 'passwork')
+		return config
+	}
+	config.headers[SYNC_HEADER] = 'passwork'
+	return config
+}
+
+/**
+ * The error code a failed run leaves in the store.
+ *
+ * @param {unknown} error What the run threw.
+ * @return {string} Its code, `run-failed` when it has none.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+ */
+function runErrorCode(error) {
+	return error && typeof error.code === 'string' ? error.code : 'run-failed'
 }
 
 /**
@@ -305,14 +340,7 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 		 */
 		async run(vaultMap, { client, privateKey, writer = null }) {
-			if (this.running) {
-				throw Object.assign(new Error('A sync is already running'), {
-					code: 'running',
-				})
-			}
-			this.running = true
-			this.error = null
-			this.progress = null
+			this.startRun()
 			const unmark = markSyncWrites(axios)
 			try {
 				const itemMaps = await this.fetchItemMaps(vaultMap.id)
@@ -328,15 +356,28 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 				})
 				return this.report
 			} catch (error) {
-				this.error =
-					error && typeof error.code === 'string'
-						? error.code
-						: 'run-failed'
+				this.error = runErrorCode(error)
 				throw error
 			} finally {
 				unmark()
 				this.running = false
 			}
+		},
+
+		/**
+		 * Claim the store for a run; a second run while one is going is refused.
+		 *
+		 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
+		 */
+		startRun() {
+			if (this.running) {
+				throw Object.assign(new Error('A sync is already running'), {
+					code: 'running',
+				})
+			}
+			this.running = true
+			this.error = null
+			this.progress = null
 		},
 	},
 })
