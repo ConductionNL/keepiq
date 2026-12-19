@@ -69,6 +69,7 @@ The extension MUST keep the last 50 generated values per account with their kind
 - **GIVEN** a generated value in the history
 - **WHEN** the vault locks
 - **THEN** the history is empty
+- @e2e exclude covered by browser-extension/src/generator/history.test.ts::clears, and goes with the key on lock and logout and browser-extension/src/vault/key-store.test.ts::clears the key, what edit forms opened with it and the generator history (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Options remembered per account
 The extension MUST store the generator options and the last sub-tab per account, sanitise them against the ranges and the policy when loading, and forget them when the account is removed.
