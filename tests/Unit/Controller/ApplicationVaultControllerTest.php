@@ -42,6 +42,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Keepiq\Controller\ApplicationVaultController
+ * @uses   \OCA\Keepiq\Db\Application
+ * @uses   \OCA\Keepiq\Db\Secret
+ * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
 class ApplicationVaultControllerTest extends TestCase {
 
