@@ -597,5 +597,13 @@ describe('TeamFolderDialog automatic confirmation (admin-auto-confirm-members §
 			.filter(([url]) => url.endsWith('/team-folders/tf-1/shares'))
 			.flatMap(([, body]) => body.shares)
 		expect(shared.map((row) => row.targetUserId)).toEqual(['bob', 'bob'])
+		// Carol was not approved: she is still listed as waiting.
+		expect(
+			wrapper.find('[data-testid="team-folder-approve-carol"]').exists(),
+		).toBe(true)
+		expect(approve[1]).not.toEqual({ newMemberId: 'carol' })
+		expect(
+			posts.filter(([url]) => url.endsWith('/approve-join')),
+		).toHaveLength(1)
 	})
 })

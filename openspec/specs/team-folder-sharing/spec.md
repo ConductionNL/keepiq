@@ -64,6 +64,7 @@ The system MUST propagate group membership changes to team-folder-derived shares
 The team folder owner MUST be able to approve one waiting member at a time (keepiq#747). The team folder dialog MUST list every member who still lacks copies, each with an Approve button next to the bulk "Encrypt and share now". Approve MUST call `POST /api/v1/team-folders/{id}/approve-join` (the owner and coverage check) and then encrypt and share the copies for that member only, so the other waiting members stay held back.
 
 #### Scenario: The owner approves one of two waiting members
+@e2e exclude covered by tests/components/TeamFolderDialog.spec.js 'approves one waiting member and holds the other back' (vitest).
 - GIVEN members B and C both wait for their copies of team folder T
 - WHEN the owner clicks Approve next to B
 - THEN `approve-join` MUST be called for B
