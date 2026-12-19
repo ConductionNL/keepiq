@@ -106,6 +106,7 @@ The system MUST let the owner of a secret pick two entries in the version histor
 - **THEN** the comparison says that no field changed
 
 #### Scenario: A read-only copy offers no comparison
+@e2e exclude Covered by tests/components/SecretDetailSidebar.federatedCopy.spec.js 'lists its versions without offering a compare or restore', tests/components/VersionHistoryPanel.compare.spec.js 'offers no comparison to a viewer who does not own the secret' and tests/components/VersionHistoryPanel.more.spec.js 'offers restore to the owner only', 'opens the decrypted version read-only and closes it again' (a read-only copy gets a non-managing panel that lists and views each version but has no Compare) (vitest).
 
 - **GIVEN** a read-only copy from another organisation in Bob's vault with two earlier versions
 - **WHEN** Bob opens the version history panel in the secret detail sidebar

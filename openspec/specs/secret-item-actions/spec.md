@@ -28,6 +28,7 @@ The system MUST offer a Preview action for attachments whose decrypted content t
 - **AND** no file is saved to the user's device
 
 #### Scenario: An SVG attachment is not previewed
+@e2e exclude Covered by tests/components/AttachmentPanel.preview.spec.js 'offers Preview for images and text only; SVG and other types keep Download only' and tests/store/attachment.preview.spec.js 'refuses an SVG before anything is fetched or decrypted' (an image/svg+xml attachment offers Download and no Preview) (vitest).
 
 - **GIVEN** an attachment whose content type is `image/svg+xml`
 - **WHEN** the attachments box renders

@@ -28,6 +28,7 @@ The system MUST let the owner mark a user share, a group share, or a team-folder
 The share dialog and the team-folder dialog MUST state, next to the use-only option, that Keepiq's apps will not show or copy the value, that someone with technical skill can still read it from their own device, and that the owner should rotate it when access ends.
 
 #### Scenario: The owner sees the limit before choosing
+@e2e exclude Covered by tests/components/ShareRestrictionFields.spec.js 'shows use-only, its limit, and the end date' (the share form shows the use-only option with its limit explanation next to it) (vitest).
 
 - **GIVEN** a vault owner opening the share dialog
 - **WHEN** the use-only option is shown
