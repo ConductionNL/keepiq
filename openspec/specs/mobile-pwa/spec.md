@@ -40,6 +40,7 @@ The vault list, secret detail with reveal/copy, search, TOTP display, and lock/u
 The unlock → decrypt → reveal → copy path MUST work on iOS Safari and Android Chrome. Copy MUST run inside the user's tap gesture. A secure context (HTTPS) is a WebCrypto prerequisite, and an unavailable `crypto.subtle` MUST surface an honest error, never a fabricated success.
 
 #### Scenario: Copy inside the tap gesture; honest failure without a secure context
+@e2e exclude A real mobile Safari tap gesture cannot be driven headless; covered by tests/components/CopyButton.more.spec.js 'pre-resolves on pointerdown and the click reuses that value' (the click writes the pre-resolved value with no await in the gesture) and tests/views/LockScreen.more.spec.js 'insecure context: the HTTPS banner and no form at all' (vitest).
 - GIVEN a revealed secret on mobile Safari over HTTPS
 - WHEN the user taps copy
 - THEN the value MUST be written to the clipboard synchronously within the gesture
