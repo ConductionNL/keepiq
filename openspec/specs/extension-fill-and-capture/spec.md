@@ -20,6 +20,7 @@ The worker MUST leave out a row the server marks blocked (its key cannot be used
 - **GIVEN** a site match that includes a blocked row
 - **WHEN** the popup asks for logins for the site
 - **THEN** the blocked row is not among them
+- @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::candidatesFor leaves out blocked rows (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Ask before filling an https login into an http page
 When a login was saved for an https address and the page is plain http, the worker MUST NOT fill until the user confirms in the popup. The popup MUST say the page is not secure and that anyone on the network could read what is filled in. Nothing fills when the user declines.
