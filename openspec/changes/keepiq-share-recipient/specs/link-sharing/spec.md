@@ -44,6 +44,7 @@ The public answer for a live token MUST include `attemptsLeft`: how many more se
 - **WHEN** the recipient enters a wrong passphrase
 - **THEN** the page says the passphrase is wrong and that the link can be opened 3 more times
 - **AND** nothing of the secret is shown
+- @e2e exclude covered by tests/views/LinkShareAccess.form.spec.js 'after a wrong passphrase with 3 openings left says Invalid password. Please try again. You can open this link %n more times.' (the unlock error carries the plural for attemptsLeft 3, no confirm is sent, the snapshot stays null) (vitest, run green locally)
 
 ### Requirement: One reveal, then confirm (REQ-KSR-004)
 After the passphrase decrypts the snapshot in the browser, the page MUST show the fields in the shared reveal component, each with a copy button, with a countdown and a "Verberg nu" button that hides the values. A confirm checkbox MUST lead to the existing confirm request, and the page MUST then show the done state. The same component MUST serve the portal handover reveal.
