@@ -44,6 +44,7 @@ The item detail MUST show the name, the type and the folder path ("Work / Client
 - **GIVEN** a login in Work with an extra field `pin` and notes
 - **WHEN** the user opens it
 - **THEN** the header reads "login · Work", the pin is masked until Show, and the notes are shown
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemDetail.test.tsx 'shows a login in Work with its pin masked until Show, and its notes' (vitest, run green locally, mutation caught)
 
 #### Scenario: A blocked item
 - **GIVEN** an item encrypted for a revoked key
