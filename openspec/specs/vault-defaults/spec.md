@@ -31,6 +31,7 @@ The system MUST let a user choose a default item type and a default list view in
 - **THEN** the list renders in the cards view
 
 #### Scenario: A deleted type falls back
+@e2e exclude Needs an administrator to delete a type another user saved as default; covered by tests/dialogs/SecretCreateDialog.defaultType.spec.js 'preselects Login when the saved type was deleted' (Login preselected, no error) (vitest).
 
 
 - **GIVEN** a user whose saved default type was deleted by an administrator
