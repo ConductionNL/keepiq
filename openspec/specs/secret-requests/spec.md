@@ -130,6 +130,7 @@ The consequence MUST be stated rather than implied: the system CANNOT verify tha
 - **AND** MUST NOT claim to have verified their presence, which would require decrypting it
 
 #### Scenario: A fill keeps the owner's other additional fields
+@e2e exclude A two-party flow (an external filler, then the owner's next open) the CI e2e run cannot stage; covered by tests/Unit/Service/SecretRequestServiceTest.php::testFillKeepsTheOwnersExtraFieldsAndHoldsTheFilledBlobPending (phpunit) and tests/store/secret-pending-fields.spec.js 'shows the owner fields and the filled field together' and 'writes the merged blob back after opening and says how many it merged' (vitest)
 - **GIVEN** a user-owned secret whose `additional_fields` blob already holds members A and B
 - **AND** a request asking only for the additional member C
 - **WHEN** the request is filled
