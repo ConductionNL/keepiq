@@ -746,6 +746,7 @@ describe('the bar key', () => {
 
 describe('lifetime', () => {
 	it('expires after five minutes, hiding the bar and forgetting the credential', async () => {
+		expect(CAPTURE_LIFESPAN_MS).toBe(5 * 60_000)
 		await submit(submitted('alice', 'hunter2'))
 		expect(await state()).not.toBeNull()
 		vi.advanceTimersByTime(CAPTURE_LIFESPAN_MS - 1000)
