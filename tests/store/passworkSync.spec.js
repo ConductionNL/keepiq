@@ -13,6 +13,7 @@ import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+	listRows,
 	resolveFolderPath,
 	uploadAndIdentify,
 	usePassworkSyncStore,
@@ -50,6 +51,22 @@ describe('passworkSync store', () => {
 			'/apps/keepiq/api/v1/passwork-sync/items/p1',
 		)
 		expect(put.mock.calls[0][1]).toEqual(row)
+	})
+
+	it('reads the {results} answer the passwork-sync routes give', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { results: [{ passworkItemId: 'p1' }] },
+		})
+		const store = usePassworkSyncStore()
+
+		expect(await store.fetchItemMaps('vm1')).toEqual([{ passworkItemId: 'p1' }])
+		expect(await store.fetchVaultMaps()).toEqual([{ passworkItemId: 'p1' }])
+		expect(store.vaultMaps).toEqual([{ passworkItemId: 'p1' }])
+	})
+
+	it('reads no rows from an answer of another shape', () => {
+		expect(listRows(null)).toEqual([])
+		expect(listRows({ results: 'x' })).toEqual([])
 	})
 
 	it('refuses a second run while one is going and clears running afterwards', async () => {

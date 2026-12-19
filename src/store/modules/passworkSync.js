@@ -24,6 +24,21 @@ const BASE = '/apps/keepiq/api/v1/passwork-sync'
 const ADMIN_BASE = '/apps/keepiq/api/admin/passwork-sync'
 
 /**
+ * The rows of a list answer. The passwork-sync routes answer `{results: [...]}`.
+ *
+ * @param {unknown} data The response body.
+ * @return {Array<object>} The rows, none for any other shape.
+ *
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
+ */
+export function listRows(data) {
+	if (Array.isArray(data)) {
+		return data
+	}
+	return Array.isArray(data?.results) ? data.results : []
+}
+
+/**
  * Find or create the folder path below a team folder.
  *
  * @param {object} folderStore The folder store.
@@ -136,7 +151,7 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 		 */
 		async fetchVaultMaps() {
 			const response = await axios.get(generateUrl(`${BASE}/vaults`))
-			this.vaultMaps = Array.isArray(response.data) ? response.data : []
+			this.vaultMaps = listRows(response.data)
 			return this.vaultMaps
 		},
 
@@ -154,7 +169,7 @@ export const usePassworkSyncStore = defineStore('passworkSync', {
 					`${BASE}/vault-maps/${encodeURIComponent(vaultMapId)}/items`,
 				),
 			)
-			return Array.isArray(response.data) ? response.data : []
+			return listRows(response.data)
 		},
 
 		/**
