@@ -88,11 +88,13 @@ Known limitations: `possibly_compromised_at` is a single timestamp and is not mo
 - **THEN** the flag MUST stay open
 
 #### Scenario: Rotation confirmed by key change
+@e2e exclude Server-side state transition; covered by RotationPolicyServiceTest::testMarkRotatedClosesOnKeyAdvance (phpunit).
 - GIVEN an open rotation flag snapshotting the secret's `key_updated_at`
 - WHEN the owner rewrites the value and marks it rotated
 - THEN the flag MUST transition to `rotated`
 
 #### Scenario: Mark-rotated without a change does not close
+@e2e exclude Server-side state transition; covered by RotationPolicyServiceTest::testMarkRotatedRequiresProvenKeyAdvance (flag stays open, requiresRotation offered) (phpunit).
 - GIVEN an open flag and an unchanged secret
 - WHEN the owner marks it rotated
 - THEN the flag MUST remain open and the response MUST offer the re-request rotation path
@@ -101,11 +103,13 @@ Known limitations: `possibly_compromised_at` is a single timestamp and is not mo
 The system MUST let a client batch-flag secret IDs for rotation with a neutral `user_flagged` reason, MUST auto-flag every `possibly_compromised_at` secret after suite-compromise recovery with reason `suite_compromise`, and MUST NOT persist any breach verdict, strength score, or value digest server-side.
 
 #### Scenario: Client batch-flags without a verdict
+@e2e exclude Server-side flagging; covered by RotationPolicyServiceTest::testFlagBatchOwnerScopedIdsOnly (ids only, reason user_flagged) (phpunit).
 - GIVEN a client that locally found secrets needing rotation
 - WHEN it submits the batch-flag request
 - THEN the body MUST contain only secret IDs and the stored flags MUST carry reason `user_flagged` with no verdict persisted
 
 #### Scenario: Compromise auto-flags
+@e2e exclude Server-side flagging; covered by RotationPolicyServiceTest::testFlagCompromisedSecretsRaisesOnlyMarked (phpunit).
 - GIVEN a suite-compromise recovery marks secrets `possibly_compromised_at`
 - WHEN handling completes
 - THEN each affected secret MUST carry an open `suite_compromise` flag
