@@ -64,6 +64,7 @@ The system MUST clear the in-memory key on a configurable idle timeout, on brows
 - GIVEN an unlocked extension left idle beyond its timeout
 - WHEN the timeout elapses
 - THEN the in-memory key MUST be cleared and the next decrypt attempt MUST require the master password
+- @e2e exclude covered by browser-extension/src/background/background.test.ts::locks on the timeout alarm and browser-extension/src/vault/unlock.test.ts::survives Lock now, lock all and the timeout (a locked extension holds no key, so the next decrypt needs the master password) (extension vitest, run with npm test in browser-extension)
 
 ## User Stories
 

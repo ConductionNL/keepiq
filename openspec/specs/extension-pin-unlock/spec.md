@@ -17,6 +17,7 @@ While an account is unlocked, Settings MUST offer to set a PIN of at least six c
 - **GIVEN** a PIN
 - **WHEN** a wrong PIN is entered five times
 - **THEN** each try says how many are left, and the fifth forgets the PIN
+- @e2e exclude covered by browser-extension/src/vault/unlock.test.ts::says how many attempts are left after a wrong PIN and ::forgets the PIN on the fifth wrong one in a row (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: The master password changed
 - **GIVEN** a PIN set before the master password changed

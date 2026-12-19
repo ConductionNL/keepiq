@@ -26,6 +26,7 @@ The Send tab MUST list the account's sends as "Text send" or "Credential send" w
 - **GIVEN** the Send tab lists a send
 - **WHEN** the user chooses End
 - **THEN** the send ends and the link no longer opens
+- @e2e exclude covered by browser-extension/src/send/handlers.test.ts::revokes the send and ::takes a send that is already gone as removed (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Password-protected sends
 The Send form MUST offer an optional password. With one, the content key MUST be wrapped under an Argon2id key derived from the password in the extension, as the web app does; the server receives the wrapped key and the salt, never the password, and the link carries no key. The list MUST offer Copy link only for sends made while the popup is open.
@@ -35,3 +36,4 @@ The Send form MUST offer an optional password. With one, the content key MUST be
 - **WHEN** the user creates the link
 - **THEN** the link has no key, the request carries a wrapped key and a salt but no password
 - **AND** the recipient opens the send by entering the password
+- @e2e exclude covered by browser-extension/src/send/handlers.test.ts::wraps the key under the send password and hands back a link without one and browser-extension/src/send/link.test.ts::carries no key for a password send (extension vitest, run with npm test in browser-extension)
