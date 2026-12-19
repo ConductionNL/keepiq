@@ -111,3 +111,4 @@ The extension MUST let the user choose the idle lock period per paired account f
 - **WHEN** an administrator sets the extension maximum to 30 minutes in the Keepiq admin settings and the owner next unlocks the extension
 - **THEN** the extension MUST lock after 30 idle minutes
 - **AND** the popup settings view MUST show that 60 and 240 minutes exceed the organisation's maximum
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts::locks a stored 4 hours after 30 idle minutes under a maximum of 30 and browser-extension/entrypoints/popup/views/settings/AccountSecurity.test.tsx::clamps to the organisation maximum and says so (extension vitest, run with npm test in browser-extension)
