@@ -72,6 +72,7 @@ Clone MUST open the add form filled from the item with " - Clone" after the name
 - **GIVEN** an open item named Mail
 - **WHEN** the user clones and saves it
 - **THEN** a new item "Mail - Clone" is created and no update is sent
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemForm.test.tsx::cloning prefills every field with the name suffixed and creates a new item (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Move
 - **GIVEN** an open item in Work
