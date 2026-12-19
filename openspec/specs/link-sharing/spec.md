@@ -183,6 +183,7 @@ When pipelinq is installed the dialog MUST offer its contacts (name, e-mail, pho
 - **GIVEN** neither pipelinq nor stackiq is installed
 - **WHEN** a staff member opens the dialog
 - **THEN** it asks for the recipient's name and e-mail as text, shows no environment picker, and every other part works
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js::without pipelinq or stackiq asks name and e-mail as text, shows no environment picker and still sends (vitest)
 
 #### Scenario: Contact persons come through an event pipelinq answers as the sender
 @e2e exclude the event round trip is asserted by PHPUnit on LinkShareContactsController and pipelinq's listener

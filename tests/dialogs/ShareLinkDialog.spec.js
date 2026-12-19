@@ -177,6 +177,56 @@ describe('ShareLinkDialog environments (REQ-KSS-006)', () => {
 		expect(wrapper.vm.choices.environment).toBe('')
 	})
 
+	it('without pipelinq or stackiq asks name and e-mail as text, shows no environment picker and still sends', async () => {
+		vi.spyOn(handoverApi, 'context').mockResolvedValue({
+			enabled: false,
+			isStaff: false,
+		})
+		useSecretStore().fetchSecret = vi.fn().mockResolvedValue({
+			id: 'secret-7',
+			name: 'API-sleutel',
+			key: 'k-1',
+		})
+		const create = vi
+			.spyOn(useLinkShareStore(), 'createLinkShare')
+			.mockResolvedValue({})
+		vi.spyOn(useLinkShareStore(), 'fetchLinkShareDefaults').mockResolvedValue({
+			defaultExpiry: '30d',
+			expiryChoices: ['24h', '7d', '30d'],
+			reminderHours: 48,
+			passphraseWords: WORDS,
+		})
+		// The dialog body rendered, so the fields it asks for can be read.
+		const wrapper = mount(ShareLinkDialog, {
+			propsData: { secretId: 'secret-7' },
+			shallow: true,
+			global: {
+				stubs: {
+					NcDialog: {
+						template: '<div><slot /><slot name="actions" /></div>',
+					},
+				},
+			},
+		})
+		await flushPromises()
+
+		const labels = wrapper
+			.findAllComponents({ name: 'NcTextField' })
+			.map((field) => field.props('label') ?? field.attributes('label'))
+		expect(labels).toEqual(expect.arrayContaining(['Name', 'Email']))
+		expect(wrapper.find('[data-test="client"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="environment"]').exists()).toBe(false)
+
+		wrapper.vm.recipientName = 'Fatima el Idrissi'
+		wrapper.vm.recipientEmail = 'fatima@zuiddrecht.nl'
+		await wrapper.vm.send()
+
+		expect(create).toHaveBeenCalledTimes(1)
+		expect(create.mock.calls[0][4].recipientEmail).toBe('fatima@zuiddrecht.nl')
+		expect(create.mock.calls[0][4].environment ?? '').toBe('')
+		expect(wrapper.vm.sent).toBe(true)
+	})
+
 	it('offers the chosen client environments and sends the chosen one', async () => {
 		vi.spyOn(handoverApi, 'context').mockResolvedValue({
 			enabled: true,
