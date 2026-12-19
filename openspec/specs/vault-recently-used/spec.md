@@ -19,6 +19,7 @@ The dashboard MUST show a Recently used widget that lists the signed-in user's m
 - **GIVEN** a user who opened three different secrets and one of them twice
 - **WHEN** the user opens the dashboard
 - **THEN** the widget lists three rows, the twice-opened secret once, newest first
+- @e2e exclude covered by tests/Unit/Service/RecentlyUsedServiceTest.php::testDistinctSecretsNewestFirst (phpunit)
 
 #### Scenario: A row opens the secret
 
@@ -31,3 +32,4 @@ The dashboard MUST show a Recently used widget that lists the signed-in user's m
 - **GIVEN** a user who read a secret that has since been deleted
 - **WHEN** the user opens the dashboard
 - **THEN** the widget does not list it
+- @e2e exclude covered by tests/Unit/Service/RecentlyUsedServiceTest.php::testSecretsNoLongerHeldAreDropped (phpunit)

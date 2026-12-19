@@ -60,6 +60,7 @@ The user MUST be able to toggle notification categories on or off.
 - GIVEN a user sets `notify_shares` to false
 - WHEN another user shares a secret with them
 - THEN the system MUST NOT send a notification for this event
+- @e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testNotifyOptedOutReturnsFalse (phpunit)
 
 #### Scenario: Notification toggle respects categories
 - GIVEN a user has `notify_shares` enabled but `notify_group_shares` disabled (V1)
