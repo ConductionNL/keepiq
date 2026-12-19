@@ -32,6 +32,7 @@ The resource `keepiq_secret` MUST accept `value_wo`, `login_wo` and `additional_
 Destroying a `keepiq_secret` resource MUST remove it from state only and MUST emit a warning naming the secret and stating that an administrator deletes it in Keepiq, because the machine API offers no deletion.
 
 #### Scenario: Destroy warns instead of deleting
+@e2e exclude Provider-side, no browser; covered by integrations/terraform-provider-keepiq TestDestroyWarnsAndNamesTheSecret (go test).
 
 - **GIVEN** a managed `keepiq_secret` named `old-token`
 - **WHEN** the engineer runs `terraform destroy`
@@ -43,6 +44,7 @@ Destroying a `keepiq_secret` resource MUST remove it from state only and MUST em
 The data source `keepiq_secret_metadata` MUST return id, name, folder, timestamps, `expires_at` and certificate fingerprint for a secret, and MUST NOT offer a value attribute.
 
 #### Scenario: Plan reacts to an expiry date
+@e2e exclude Provider-side, no browser; covered by integrations/terraform-provider-keepiq TestMetadataHasNoValue (schema carries expires_at and key_updated_at and no value, login or additional field) (go test).
 
 - **GIVEN** a data source `keepiq_secret_metadata` for `db-password`
 - **WHEN** Terraform reads it
@@ -54,6 +56,7 @@ The data source `keepiq_secret_metadata` MUST return id, name, folder, timestamp
 The resource `keepiq_application` MUST register an application from a CSR, approve it through `POST /api/v1/admin/applications/{id}/approve` with the configured admin app password, and export its id and certificate. Destroying it MUST fail unless `allow_vault_deletion` is true, because deleting an application deletes its vault.
 
 #### Scenario: Pipeline application declared in code
+@e2e exclude Provider-side, no browser; covered by integrations/terraform-provider-keepiq TestApplicationCreateApprovesAndReadsTheCertificate (go test).
 
 - **GIVEN** a service account app password holding the "Applications and machine access" area and a CSR for `ci-runner`
 - **WHEN** an engineer applies a `keepiq_application` resource for `ci-runner`
@@ -61,6 +64,7 @@ The resource `keepiq_application` MUST register an application from a CSR, appro
 - **AND** the resource MUST export its certificate
 
 #### Scenario: Accidental destroy is refused
+@e2e exclude Provider-side, no browser; covered by integrations/terraform-provider-keepiq TestApplicationDestroyIsRefusedWithoutTheFlag (go test).
 
 - **GIVEN** a `keepiq_application` resource without `allow_vault_deletion`
 - **WHEN** the engineer runs `terraform destroy`
