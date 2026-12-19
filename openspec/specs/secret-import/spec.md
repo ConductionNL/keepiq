@@ -139,6 +139,7 @@ A malformed row MUST NOT abort the import. Rows that fail at parse time (unparse
 - **WHEN** a CSV with 100 rows contains 3 rows without a name value
 - **THEN** 97 rows MUST proceed through the wizard
 - **AND** the 3 rejected rows MUST be listed with their row numbers and reason
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js::rejects a row with a missing name but keeps the others and tests/dialogs/ImportWizardDialog.steps.spec.js::lists the rejected rows and downloads them as CSV without uploading (vitest)
 
 #### Scenario: Rejected rows downloadable
 @e2e exclude Local CSV blob, no upload; covered by tests/dialogs/ImportWizardDialog.steps.spec.js 'lists the rejected rows and downloads them as CSV without uploading' (vitest).
