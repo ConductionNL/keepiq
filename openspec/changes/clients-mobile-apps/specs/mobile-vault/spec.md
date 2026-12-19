@@ -21,6 +21,7 @@ Opening an item MUST show its fields as its type defines them, with secret value
 - **GIVEN** an open login item
 - **WHEN** the user taps copy on the password
 - **THEN** the password is on the clipboard without a visible preview, and is cleared after the timeout
+- @e2e exclude covered by mobile/shared/src/commonTest/.../vault/SensitiveClipboardTest.kt::aCopyIsMarkedSensitiveAndClearedAfterTheDefaultMinute (marked sensitive, so the system shows no preview; cleared after 60 s) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since) and mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/ScreensTest.kt::aPasswordIsHiddenUntilShownAndCopiesThroughTheCallback (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Use-only item
 - **GIVEN** an item shared as use-only
@@ -76,6 +77,7 @@ A change of an item's `key`, `login`, `additionalFields`, `totp` or `passkeys` M
 - **GIVEN** a login shared with a partner organisation
 - **WHEN** the system autofill offers to update its password
 - **THEN** the update is refused, since the partner gets the whole value and no form showed it, and the phone says the password was not updated and that the app's edit form or the web app makes the change
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../autofill/AutofillSaverTest.kt::aLoginWithAPartnerShareIsNotUpdatedWithoutAForm (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since) and mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/autofill/AutofillToastTest.kt::aSharedLoginsPasswordThatWasNotUpdatedIsSaid (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: A value the device does not hold
 - **GIVEN** an item whose ciphertext from the server differs from the one the device holds for it, also after a sync
@@ -86,12 +88,14 @@ A change of an item's `key`, `login`, `additionalFields`, `totp` or `passkeys` M
 - **GIVEN** a login whose ciphertext from the server differs from the one the device holds for it, also after reading the vault again
 - **WHEN** a site registers a passkey that would go on it, or signs in with a passkey on it whose counter must be written
 - **THEN** the new passkey goes on a new login, and the sign-in fails; nothing is written to that login
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aLoginTheIndexDoesNotHoldAsTheServerSentItTakesNoPasskey (new login, no share-save) and ::aCounterIsNotWrittenOnALoginWhoseKeyTheIndexDoesNotHold (sign-in fails, no share-save) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: A failed sync during the check
 - **GIVEN** an item changed elsewhere since the last sync
 - **WHEN** the user opens it for edit, or a site registers or signs in with a passkey on it, and the sync or the read of the vault fails
 - **THEN** the edit form names the failure, such as being offline or a locked vault, and does not say the server sent a value it doesn't hold
 - **AND** a passkey registration or sign-in fails with that reason, not as a conflict, and makes no new login
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../vault/VaultRepositoryTest.kt::aSyncThatFailsInsideTheCacheMatchIsNotCalledAConflict (edit open fails as OFFLINE or failed, never CONFLICT) and mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aReadAgainThatFailsMakesNoNewLoginAndIsNotAConflict (registration and sign-in fail with the read's reason, no new login) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: A card member the form does not show
 - **GIVEN** a card shared with a partner organisation whose key holds a member the card form has no field for

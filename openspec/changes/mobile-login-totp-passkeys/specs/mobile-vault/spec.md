@@ -43,6 +43,7 @@ In the Android app, where the user may edit the item and the phone is online, ea
 - **GIVEN** a login the user may edit, with two passkeys
 - **WHEN** the user deletes one and confirms
 - **THEN** the login keeps only the other passkey, in the web app as well
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../vault/VaultRepositoryTest.kt::deletingAPasskeyKeepsTheOthersFromTheFreshRow (the share-save carries only the other passkey) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Focus after deleting a passkey
 In the Android app, after a passkey is deleted, focus MUST move to the next passkey row, else the Edit button: input focus for keyboard and switch users, and accessibility focus while touch exploration is on, as with TalkBack.

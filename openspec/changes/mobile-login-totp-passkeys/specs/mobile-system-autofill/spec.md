@@ -12,6 +12,7 @@ When a matched login holds a seed in its own `totp` field, or the site has a TOT
 - **GIVEN** a login for `example.com` with a seed in its `totp` field, and no TOTP item
 - **WHEN** the one-time-code field of `example.com` appears
 - **THEN** Keepiq offers the login's current code and fills it
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../autofill/AutofillIndexTest.kt::aLoginsOwnCodeIsACodeCandidate and mobile/shared/src/jvmTest/.../autofill/AutofillSaverTest.kt::aCodeIsTheCurrentTotpOfTheMatchedItem (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Code on the clipboard on iOS 17
 - **GIVEN** a login with a TOTP item on iOS 17

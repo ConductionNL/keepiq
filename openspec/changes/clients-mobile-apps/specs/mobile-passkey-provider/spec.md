@@ -17,6 +17,7 @@ On iOS 17+ and Android 14+ the apps MUST act as a passkey provider. They offer t
 - **GIVEN** a phone on Android 13
 - **WHEN** the user opens the passkey settings in the app
 - **THEN** the app explains that passkeys need Android 14, while passwords and codes still fill
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/PasskeySettingsTest.kt::androidThirteenExplainsThatPasskeysNeedAndroidFourteen (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Same signing rules as the browser extension
 New passkeys MUST be ES256 on P-256 with an all-zero AAGUID, `none` attestation and a 16-byte random credential id. An assertion MUST sign with flags UP and UV and a DER signature. A non-zero counter MUST go up by one and be written back to the item. A request for another algorithm MUST return the platform's "not available" result so another provider can answer.
@@ -25,11 +26,13 @@ New passkeys MUST be ES256 on P-256 with an all-zero AAGUID, `none` attestation 
 - **GIVEN** a stored passkey with counter 4
 - **WHEN** the user signs in with it
 - **THEN** the assertion carries counter 5 and the item stores 5
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aCounterOfFourSignsAsFiveAndTheItemStoresFive (Passkey item key) and ::signsWithAPasskeyOnALogin (the credential on a login's passkeys) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Unsupported algorithm
 - **GIVEN** a site that only accepts RS256
 - **WHEN** it asks to create a passkey
 - **THEN** Keepiq declines and the system offers another provider
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::onlyRs256OrAnExcludedCredentialIsDeclinedBeforeAnythingIsSent and mobile/shared/src/commonTest/.../crypto/PasskeyCreateTest.kt::aRequestForAnotherAlgorithmIsDeclined (declined before anything is sent, so the system moves on to another provider) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: The relying party comes from the operating system
 The rpId MUST come from the origin the operating system or browser verified: the web origin for a website, or the app's associated domain for an app. The apps MUST NOT take an rpId from content inside the request that the system did not verify.
