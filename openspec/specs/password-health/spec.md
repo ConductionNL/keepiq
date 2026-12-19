@@ -96,6 +96,7 @@ The system MUST support checking password-bearing values against the Have I Been
 - **AND** no request to the breach proxy or to HIBP is made by any flow
 
 #### Scenario: Upstream failure degrades softly
+@e2e exclude An unreachable HIBP range cannot be staged in a shared e2e instance; covered by tests/vitest/health-breach-unavailable.spec.js 'marks the breach check unavailable and still flags weak, reused and stale' and tests/views/HealthReportView.rendered.spec.js 'says the breach check is unavailable when the service could not be reached' (vitest).
 - **WHEN** the HIBP range API is unreachable
 - **THEN** the breach category MUST show as unavailable
 - **AND** weak, reused, and stale findings MUST still be produced
