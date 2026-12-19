@@ -107,3 +107,4 @@ For a user enrolled in organisation account recovery, the requesting device MUST
 - **GIVEN** a user who is not enrolled in organisation account recovery
 - **WHEN** they open the device approval screen
 - **THEN** the option to ask the organisation MUST NOT be shown
+- @e2e exclude covered by tests/components/DeviceApprovalRequest.more.spec.js 'administrator path: with status {enrolled:false, policy:optional} offers it: false' (the Ask your organisation button is absent for a user who is not enrolled) (vitest, run green locally)
