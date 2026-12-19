@@ -240,8 +240,8 @@ class SecretAddressesControllerTest extends TestCase {
 		$this->secretService->method('list')->willReturn(['items' => [['id' => 's1'], ['id' => 's2']], 'total' => 2]);
 		$this->urlMapper->method('findUrlsBySecretIds')->willReturn([]);
 		$maps = $this->createMock(originalClassName: PassworkSyncMaps::class);
-		$maps->expects($this->once())->method('syncedAtBySecret')->with(['s1', 's2'])
-			->willReturn(['s1' => '2026-12-19T14:02:00+00:00']);
+		$maps->expects($this->once())->method('withOrigin')->with([['id' => 's1', 'additionalUrls' => []], ['id' => 's2', 'additionalUrls' => []]])
+			->willReturn([['id' => 's1', 'passworkSyncedAt' => '2026-12-19T14:02:00+00:00'], ['id' => 's2']]);
 		$controller = new SecretController(
 			request: $this->request(),
 			secretService: $this->secretService,

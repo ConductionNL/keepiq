@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Db;
 
+use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -124,7 +125,7 @@ class PassworkItemMapMapper extends QBMapper {
 				->andWhere($qb->expr()->neq('fingerprint', $qb->createNamedParameter('trashed')));
 			$result = $qb->executeQuery();
 			while (($row = $result->fetch()) !== false) {
-				$synced[(string) $row['secret_id']] = (new \DateTime((string) $row['last_run_at']))->format(format: 'c');
+				$synced[(string) $row['secret_id']] = (new DateTime((string) $row['last_run_at']))->format(format: 'c');
 			}
 
 			$result->closeCursor();

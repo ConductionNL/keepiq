@@ -81,6 +81,29 @@ class PassworkSyncMaps {
 	}//end vaultMaps()
 
 	/**
+	 * Mark the list rows that came from Passwork with `passworkSyncedAt` (REQ-PWS-009).
+	 *
+	 * @param array<int, array<string, mixed>> $items The list rows of one page
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	public function withOrigin(array $items): array {
+		$synced = $this->syncedAtBySecret(
+			secretIds: array_map(static fn (array $item): string => (string) ($item['id'] ?? ''), $items)
+		);
+		foreach ($items as $index => $item) {
+			$id = (string) ($item['id'] ?? '');
+			if (isset($synced[$id]) === true) {
+				$items[$index]['passworkSyncedAt'] = $synced[$id];
+			}
+		}
+
+		return $items;
+	}//end withOrigin()
+
+	/**
 	 * When each of these secrets last synced from Passwork, for the From Passwork marker.
 	 *
 	 * Not owner-gated: the caller already reads these secrets, and the answer holds

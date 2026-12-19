@@ -27,7 +27,6 @@ use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Controller\DashboardController;
 use OCA\Keepiq\Service\DashboardSummaryService;
-use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Services\IInitialState;
@@ -89,13 +88,6 @@ class DashboardControllerTest extends TestCase {
 	private IAppManager&MockObject $appManager;
 
 	/**
-	 * Who may run the Passwork sync.
-	 *
-	 * @var PassworkSyncSettings&MockObject
-	 */
-	private PassworkSyncSettings&MockObject $passworkSync;
-
-	/**
 	 * Set up the mocks shared by every test.
 	 *
 	 * @return void
@@ -108,7 +100,6 @@ class DashboardControllerTest extends TestCase {
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->initialState = $this->createMock(IInitialState::class);
 		$this->appManager = $this->createMock(IAppManager::class);
-		$this->passworkSync = $this->createMock(originalClassName: PassworkSyncSettings::class);
 	}//end setUp()
 
 	/**
@@ -134,8 +125,7 @@ class DashboardControllerTest extends TestCase {
 			appManager: $this->appManager,
 			summaryService: $this->summaryService,
 			userSession: $this->userSession,
-			areas: $this->areaAuthorizer(groupManager: $this->groupManager),
-			passworkSync: $this->passworkSync
+			areas: $this->areaAuthorizer(groupManager: $this->groupManager)
 		);
 	}//end controller()
 
@@ -289,32 +279,6 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertSame(['since' => Application::TOTP_PASSKEYS_FIELDS_SINCE], $provided['loginValueFields'] ?? null);
 	}//end testPageDeclaresTheLoginValueFields()
-
-
-	/**
-	 * Only a sync owner gets the flag that shows Sync Passwork (passwork-sync REQ-PWS-002).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
-	 */
-	public function testPageTellsWhetherTheUserIsAPassworkSyncOwner(): void {
-		$this->passworkSync->expects($this->once())
-			->method('isSyncOwner')
-			->with('alice')
-			->willReturn(true);
-		$provided = [];
-		$this->initialState->method('provideInitialState')
-			->willReturnCallback(
-				function (string $key, mixed $data) use (&$provided): void {
-					$provided[$key] = $data;
-				}
-			);
-
-		$this->controller()->page();
-
-		$this->assertTrue(condition: $provided['passworkSyncOwner'] ?? null);
-	}//end testPageTellsWhetherTheUserIsAPassworkSyncOwner()
 
 
 	/**

@@ -166,36 +166,11 @@ class SecretController extends OCSController {
 			return $result;
 		}
 
-		$result['items'] = $this->withPassworkOrigin(items: $this->urls->withUrls(items: array_values($result['items'])));
+		$items = $this->urls->withUrls(items: array_values($result['items']));
+		$result['items'] = $this->passworkMaps?->withOrigin(items: $items) ?? $items;
 		return $result;
 	}//end withExtraUrls()
 
-	/**
-	 * Mark the rows that came from Passwork with their last sync (passwork-sync REQ-PWS-009).
-	 *
-	 * @param array<int, array<string, mixed>> $items The list rows
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
-	 */
-	private function withPassworkOrigin(array $items): array {
-		if ($this->passworkMaps === null || $items === []) {
-			return $items;
-		}
-
-		$synced = $this->passworkMaps->syncedAtBySecret(
-			secretIds: array_map(static fn (array $item): string => (string) ($item['id'] ?? ''), $items)
-		);
-		foreach ($items as $index => $item) {
-			$id = (string) ($item['id'] ?? '');
-			if (isset($synced[$id]) === true) {
-				$items[$index]['passworkSyncedAt'] = $synced[$id];
-			}
-		}
-
-		return $items;
-	}//end withPassworkOrigin()
 
 	/**
 	 * Get a single secret (returns encrypted blobs; never decrypts).

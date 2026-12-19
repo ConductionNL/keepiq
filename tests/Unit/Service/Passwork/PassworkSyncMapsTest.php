@@ -238,4 +238,18 @@ class PassworkSyncMapsTest extends TestCase {
 
 		self::assertSame([], $this->maps()->syncedAtBySecret(secretIds: ['']));
 	}
+
+	/**
+	 * Only the rows that came from Passwork get `passworkSyncedAt`.
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testWithOriginMarksOnlyTheSyncedRows(): void {
+		$this->itemMaps->method('syncedAtBySecret')->willReturn(['s2' => '2026-12-19T14:02:00+00:00']);
+
+		self::assertSame(
+			[['id' => 's1'], ['id' => 's2', 'passworkSyncedAt' => '2026-12-19T14:02:00+00:00']],
+			$this->maps()->withOrigin(items: [['id' => 's1'], ['id' => 's2']])
+		);
+	}
 }
