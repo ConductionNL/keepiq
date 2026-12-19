@@ -100,6 +100,7 @@ On a copy shared with the user to view only (user-sharing, "View-Only Copies"), 
 - **AND** changing either and saving MUST round-trip through decryption
 
 #### Scenario: Remove the last additional field
+@e2e exclude Covered by vitest: tests/dialogs/SecretEditDialog.additionalFields.spec.js 'sends an EMPTY object when the last member is removed', tests/store/secret-additional-fields.spec.js 'sends an EMPTY blob, not null, when the last member is removed', tests/vitest/additional-fields-crypto.spec.js 'an empty blob is still ciphertext, and decrypts to no members' and tests/components/SecretDetailSidebar.additionalFields.spec.js 'shows NO additional-fields section for an empty blob' (vitest).
 - **WHEN** the user removes the only remaining member and saves
 - **THEN** the stored blob MUST be empty rather than null
 - **AND** re-opening the secret MUST show no additional fields and no error
