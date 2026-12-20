@@ -1169,15 +1169,7 @@ class SecretService implements SecretServiceInterface {
 			userId: $edit->userId
 		);
 
-		return $this->updateLoaded(
-			run: new SecretUpdateRun(
-				secret: $secret,
-				data: $edit->data,
-				userId: $edit->userId,
-				savedAt: $edit->savedAt,
-				restoring: $edit->restoring
-			)
-		);
+		return $this->updateLoaded(run: $edit->runOn(secret: $secret));
 	}//end updateEdit()
 
 	/**

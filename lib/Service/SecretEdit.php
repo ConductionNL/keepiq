@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use DateTime;
+use OCA\Keepiq\Db\Secret;
 
 /**
  * The fields, caller and version of one owner edit of a secret.
@@ -54,4 +55,23 @@ final class SecretEdit {
 		public readonly bool $restoring = false,
 	) {
 	}//end __construct()
+
+	/**
+	 * The update run of this edit on the loaded row.
+	 *
+	 * @param Secret $secret The row, loaded for update
+	 *
+	 * @return SecretUpdateRun
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 */
+	public function runOn(Secret $secret): SecretUpdateRun {
+		return new SecretUpdateRun(
+			secret: $secret,
+			data: $this->data,
+			userId: $this->userId,
+			savedAt: $this->savedAt,
+			restoring: $this->restoring
+		);
+	}//end runOn()
 }//end class
