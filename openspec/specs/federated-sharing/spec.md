@@ -432,6 +432,7 @@ The owner MUST be able to resume their own suspended partner share from the shar
 - **AND** Bob's share MUST be active with that value, and Bob's server MUST be told to pull it
 
 #### Scenario: A save that lands during the resume wins
+@e2e exclude Covered by tests/Unit/Service/FederatedShareResumeTest.php::testAValueFromAnOlderVersionIsRefused (409 stale_source naming the current version, rolled back with nothing changed) (phpunit) and tests/components/FederatedShareForm.resume.spec.js 'reads and encrypts the secret again when it changed meanwhile' (the web app reads the secret again and resumes with the newer version) (vitest).
 
 - **GIVEN** Alice resumes Bob's share
 - **WHEN** a share-save of the secret commits after her browser read it
