@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
@@ -156,10 +157,9 @@ class SecretTypeController extends OCSController {
 		try {
 			$type = $this->typeService->updateType(
 				id: $id,
-				label: $label,
+				edit: new TypeEdit(label: $label, fields: $fields),
 				userId: $userId,
 				isAdmin: $isAdmin,
-				fields: $fields,
 			);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);

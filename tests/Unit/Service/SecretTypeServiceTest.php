@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -169,7 +170,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->updateType(id: 'type-1', label: 'Hacked', userId: 'alice', isAdmin: true);
+		$this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Hacked'), userId: 'alice', isAdmin: true);
 	}//end testSystemTypeImmutable()
 
 	/**
@@ -182,7 +183,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->updateType(id: 'type-1', label: 'Mine', userId: 'alice', isAdmin: false);
+		$this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Mine'), userId: 'alice', isAdmin: false);
 	}//end testCannotModifyOtherUsersType()
 
 	/**
@@ -297,7 +298,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		foreach ([
 			fn () => $this->service->deleteType(id: 'missing', userId: 'alice', isAdmin: true),
-			fn () => $this->service->updateType(id: 'missing', label: 'x', userId: 'alice', isAdmin: true),
+			fn () => $this->service->updateType(id: 'missing', edit: new TypeEdit(label: 'x'), userId: 'alice', isAdmin: true),
 		] as $call) {
 			try {
 				$call();

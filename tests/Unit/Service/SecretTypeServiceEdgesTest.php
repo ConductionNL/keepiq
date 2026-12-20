@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -143,7 +144,7 @@ class SecretTypeServiceEdgesTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Label is required');
-		$this->service->updateType(id: 'mine', label: '   ', userId: 'alice', isAdmin: false);
+		$this->service->updateType(id: 'mine', edit: new TypeEdit(label: '   '), userId: 'alice', isAdmin: false);
 	}//end testAnUpdateNeedsALabel()
 
 	/**
@@ -204,7 +205,7 @@ class SecretTypeServiceEdgesTest extends TestCase {
 
 		foreach ([['nope', true, NotFoundException::class, 'Secret type not found'], ['shared', false, ForbiddenException::class, 'Only administrators can manage global types']] as [$id, $isAdmin, $class, $message]) {
 			try {
-				$this->service->updateType(id: $id, label: 'New', userId: 'alice', isAdmin: $isAdmin);
+				$this->service->updateType(id: $id, edit: new TypeEdit(label: 'New'), userId: 'alice', isAdmin: $isAdmin);
 				$this->fail('Expected a refusal for ' . $id);
 			} catch (ForbiddenException|NotFoundException $exception) {
 				$this->assertInstanceOf($class, $exception);
@@ -213,6 +214,6 @@ class SecretTypeServiceEdgesTest extends TestCase {
 		}
 
 		$this->mapper->method('update')->willReturnArgument(0);
-		$this->assertSame('New', $this->service->updateType(id: 'shared', label: 'New', userId: 'alice', isAdmin: true)->getLabel());
+		$this->assertSame('New', $this->service->updateType(id: 'shared', edit: new TypeEdit(label: 'New'), userId: 'alice', isAdmin: true)->getLabel());
 	}//end testManagingIsRefusedForUnknownAndForNonAdminsOnGlobalTypes()
 }//end class

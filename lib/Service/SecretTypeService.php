@@ -224,10 +224,9 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * Rename (relabel) a custom SecretType the requester is allowed to manage.
 	 *
 	 * @param string $id The type ID
-	 * @param string $label The new label
+	 * @param TypeEdit $edit The new label and the new field list, or null fields to keep it (admin-18)
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The new field list, or null to keep it (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -238,14 +237,8 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function updateType(
-		string $id,
-		string $label,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType {
-		$label = trim($label);
+	public function updateType(string $id, TypeEdit $edit, string $userId, bool $isAdmin): SecretType {
+		[$label, $fields] = [trim($edit->label), $edit->fields];
 		if ($label === '') {
 			throw new InvalidArgumentException('Label is required');
 		}

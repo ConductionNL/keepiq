@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -224,14 +225,13 @@ class SecretTypeFieldsTest extends TestCase {
 
 		$updated = $this->service->updateType(
 			id: 'type-1',
-			label: 'Server',
+			edit: new TypeEdit(label: 'Server', fields: [['key' => 'host', 'label' => 'Host', 'kind' => 'url', 'required' => true]]),
 			userId: 'admin',
 			isAdmin: true,
-			fields: [['key' => 'host', 'label' => 'Host', 'kind' => 'url', 'required' => true]],
 		);
 		$this->assertCount(1, $updated->jsonSerialize()['fields']);
 
-		$relabelled = $this->service->updateType(id: 'type-1', label: 'Servers', userId: 'admin', isAdmin: true);
+		$relabelled = $this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Servers'), userId: 'admin', isAdmin: true);
 		$this->assertSame('Servers', $relabelled->getLabel());
 		$this->assertCount(1, $relabelled->jsonSerialize()['fields']);
 	}//end testUpdateReplacesFieldsAndLabelOnlyKeepsThem()

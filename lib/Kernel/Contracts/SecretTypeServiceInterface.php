@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Kernel\Contracts;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Exception\ConflictException;
@@ -93,10 +94,9 @@ interface SecretTypeServiceInterface {
 	 * Rename (relabel) a custom SecretType the requester is allowed to manage.
 	 *
 	 * @param string $id The type ID
-	 * @param string $label The new label
+	 * @param TypeEdit $edit The new label and the new field list, or null fields to keep it (admin-18)
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The new field list, or null to keep it (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -107,11 +107,5 @@ interface SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function updateType(
-		string $id,
-		string $label,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType;
+	public function updateType(string $id, TypeEdit $edit, string $userId, bool $isAdmin): SecretType;
 }//end interface
