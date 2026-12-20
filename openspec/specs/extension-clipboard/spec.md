@@ -12,6 +12,7 @@ Every copy from the popup (a password, username or other field, a one-time code,
 - **GIVEN** an unlocked popup with an item open
 - **WHEN** the user copies its password and the popup closes
 - **THEN** the worker clears the clipboard 30 seconds later
+- @e2e exclude covered by browser-extension/entrypoints/popup/hooks/hooks.test.tsx::copies, toasts and tells the background and browser-extension/src/background/background.test.ts::clears the clipboard from the worker 30 seconds after a popup copy, with the popup gone (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Another delay
 - **GIVEN** the delay set to 10 seconds, or to never
