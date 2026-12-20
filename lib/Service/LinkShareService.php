@@ -131,35 +131,10 @@ class LinkShareService implements LinkShareServiceInterface {
 
 		$this->logger->info("Keepiq: link share created for secret {$link->secretId} by {$link->userId}");
 
-		$this->auditCreated(link: $link, linkShare: $linkShare);
+		$this->auditTrail->recordCreated(linkShare: $linkShare);
 
 		return $linkShare;
 	}//end create()
-
-	/**
-	 * Audit a created link share with its expiry.
-	 *
-	 * @param NewLinkShare $link The request it was created from
-	 * @param LinkShare $linkShare The stored link share
-	 *
-	 * @return void
-	 */
-	private function auditCreated(NewLinkShare $link, LinkShare $linkShare): void {
-		$expiresAtIso = null;
-		if ($link->expiresAt !== null) {
-			$expiresAtIso = $link->expiresAt->format(DateTime::ATOM);
-		}
-
-		$this->auditTrail->recordCreated(
-			userId: $link->userId,
-			linkShareId: $linkShare->getId(),
-			// Always true here: the guard in NewLinkShare::assertValid throws when
-			// the salt is empty, so a link share cannot reach this point without one.
-			hasPassword: true,
-			expiresAtIso: $expiresAtIso,
-			secretId: $link->secretId,
-		);
-	}//end auditCreated()
 
 	/**
 	 * Fetch a valid link share by token for public access (Phase 1).

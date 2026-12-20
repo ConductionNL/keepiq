@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Service\ApplicationSecretUpdateRun;
@@ -73,12 +74,32 @@ class LinkShareAuditTrailTest extends TestCase {
 	}//end last()
 
 	/**
+	 * Anne's stored link share ls-1, without an item.
+	 *
+	 * @param string $salt The Argon2id salt (empty: no password)
+	 * @param string|null $expiresAt The ISO-8601 expiry, or null
+	 *
+	 * @return LinkShare
+	 */
+	private function linkShare(string $salt, ?string $expiresAt): LinkShare {
+		$share = new LinkShare();
+		$share->setId('ls-1');
+		$share->setCreatedBy('anne');
+		$share->setArgon2idSalt($salt);
+		if ($expiresAt !== null) {
+			$share->setExpiresAt(new \DateTime($expiresAt));
+		}
+
+		return $share;
+	}//end linkShare()
+
+	/**
 	 * Creating a link records its owner, whether it has a password and when it expires.
 	 *
 	 * @return void
 	 */
 	public function testACreationIsRecordedForTheOwner(): void {
-		$this->trail()->recordCreated(userId: 'anne', linkShareId: 'ls-1', hasPassword: true, expiresAtIso: '2026-12-01T00:00:00+00:00');
+		$this->trail()->recordCreated(linkShare: $this->linkShare(salt: 'salt', expiresAt: '2026-12-01T00:00:00+00:00'));
 		[$actorType, $actorId, $type, $objectType, $objectId, $metadata] = $this->last();
 		$this->assertSame(expected: ['anne', 'link_share.created', 'link_share', 'ls-1'], actual: [$actorId, $type, $objectType, $objectId]);
 		$this->assertSame(expected: ['hasPassword' => true, 'expiresAt' => '2026-12-01T00:00:00+00:00'], actual: $metadata);
@@ -87,7 +108,9 @@ class LinkShareAuditTrailTest extends TestCase {
 
 	public function testACreationNamesItsItemForTheSendersStatusRead(): void {
 		// keepiq-share-sender D2: the row goes on revoke and after its last view.
-		$this->trail()->recordCreated(userId: 'anne', linkShareId: 'ls-1', hasPassword: true, expiresAtIso: null, secretId: 'sec-9');
+		$share = $this->linkShare(salt: 'salt', expiresAt: null);
+		$share->setSecretId('sec-9');
+		$this->trail()->recordCreated(linkShare: $share);
 		$this->assertSame(expected: ['hasPassword' => true, 'expiresAt' => null, 'secretId' => 'sec-9'], actual: $this->last()[5]);
 	}//end testACreationNamesItsItemForTheSendersStatusRead()
 
@@ -144,7 +167,7 @@ class LinkShareAuditTrailTest extends TestCase {
 	 */
 	public function testWithoutADispatcherNothingHappens(): void {
 		$trail = new LinkShareAuditTrail();
-		$trail->recordCreated(userId: 'anne', linkShareId: 'ls-1', hasPassword: false, expiresAtIso: null);
+		$trail->recordCreated(linkShare: $this->linkShare(salt: '', expiresAt: null));
 		$trail->recordRevoked(userId: 'anne', linkShareId: 'ls-1');
 		$this->assertSame(expected: [], actual: $this->events);
 	}//end testWithoutADispatcherNothingHappens()

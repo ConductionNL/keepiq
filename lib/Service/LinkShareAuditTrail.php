@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use DateTimeInterface;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
@@ -57,39 +59,31 @@ class LinkShareAuditTrail {
 	/**
 	 * Record the creation of a link share by its owner.
 	 *
-	 * @param string $userId The owning Nextcloud user ID
-	 * @param string $linkShareId The link-share ID
-	 * @param bool $hasPassword Whether the snapshot is password protected
-	 * @param string|null $expiresAtIso The ISO-8601 expiry, or null when the link never expires
-	 * @param string|null $secretId The item the share is for
+	 * The owner, password flag, expiry and item all come from the stored row.
+	 *
+	 * @param LinkShare $linkShare The stored link share
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.4
 	 */
-	public function recordCreated(
-		string $userId,
-		string $linkShareId,
-		bool $hasPassword,
-		?string $expiresAtIso,
-		?string $secretId = null,
-	): void {
+	public function recordCreated(LinkShare $linkShare): void {
 		$metadata = [
-			'hasPassword' => $hasPassword,
-			'expiresAt' => $expiresAtIso,
+			'hasPassword' => $linkShare->getArgon2idSalt() !== '',
+			'expiresAt' => $linkShare->getExpiresAt()?->format(DateTimeInterface::ATOM),
 		];
 		// Which item the share is for: the row is deleted on revoke and after
 		// its last view, so the sender's "Delen" tab finds it here (REQ-KSS-003).
-		if ($secretId !== null) {
-			$metadata['secretId'] = $secretId;
+		if ($linkShare->getSecretId() !== '') {
+			$metadata['secretId'] = $linkShare->getSecretId();
 		}
 
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
-				actorId: $userId,
+				actorId: $linkShare->getCreatedBy(),
 				eventType: AuditEventTypes::LINK_SHARE_CREATED,
 				objectType: 'link_share',
-				objectId: $linkShareId,
+				objectId: $linkShare->getId(),
 				metadata: $metadata,
 			)
 		);
