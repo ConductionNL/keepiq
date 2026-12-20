@@ -13,6 +13,7 @@ The popup MUST offer a Send tab to create a send from text, or from a username a
 - **WHEN** the user chooses Send, picks 3 days and creates the link
 - **THEN** the request carries `payloadType` `credential` and `ttlSeconds` 259200 and no plaintext
 - **AND** the link's fragment holds the key
+- @e2e exclude covered by browser-extension/src/send/handlers.test.ts::sends a login picked for 3 days as a credential of 259200 seconds, only as ciphertext, with the key in the fragment and browser-extension/entrypoints/popup/views/send/NewSend.test.tsx::opens the form on the Send tab with the login filled in (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Custom expiry above the cap
 - **GIVEN** the user picks Custom and enters 721 hours

@@ -12,6 +12,7 @@ The extension MUST keep a snapshot of each account's vault in persistent extensi
 - **GIVEN** an unlocked account
 - **WHEN** a sync completes
 - **THEN** the snapshot is stored with one write, with its time and change check
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts::stores the snapshot with one write, with its time and change check (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Sync when it matters and cheaply
 The extension MUST sync an account when it unlocks, when the popup opens with a snapshot older than 15 minutes, every 15 minutes while unlocked, after every change made in the extension and on "Sync now", and never while locked. A sync that is not forced MUST first ask only for the most recently updated secret and the total, and stop there when nothing changed. At most one sync per account MUST run at a time.
