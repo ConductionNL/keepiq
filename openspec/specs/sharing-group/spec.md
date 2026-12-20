@@ -86,6 +86,7 @@ The e2e test keeps the copy through a direct share, which leaving the group does
 - **WHEN** Dan is added to admin
 - **THEN** Alice MUST be notified that Dan can now change the secret for everyone, with nothing to approve, and no second share MUST be created for Dan
 - **AND** the write context of Dan's copy MUST answer `effectiveGrade: 'write'` at once, before Alice answers
+- @e2e exclude covered by tests/Unit/Service/GroupMemberWritesForEveryoneTest.php::testACopyHolderWhoJoinsASharedGroupLaterSavesForEveryone (phpunit)
 
 #### Scenario: A direct-share recipient cannot change their copy
 

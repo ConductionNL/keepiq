@@ -23,6 +23,7 @@ The web app MUST let a signed-in user with an unlocked vault create a recovery k
 - **WHEN** they create a new kit
 - **THEN** the old wrapped copy is deleted
 - **AND** the old recovery code no longer unwraps anything
+- @e2e exclude covered by tests/Unit/Service/RecoveryKitServiceTest.php::testANewKitReplacesTheOldOne (phpunit)
 
 ### Requirement: The recovery code reopens the vault and sets a new master password
 
@@ -49,6 +50,7 @@ The system MUST return a wrapped recovery copy only to the user it belongs to, M
 
 - **WHEN** a user requests another user's wrapped recovery copy
 - **THEN** the request is refused and nothing is returned
+- @e2e exclude covered by tests/Unit/Service/RecoveryKitServiceTest.php::testAnotherUserCannotFetchTheCopy (phpunit)
 
 #### Scenario: Kit events are audited
 

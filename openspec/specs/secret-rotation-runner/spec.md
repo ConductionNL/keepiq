@@ -26,6 +26,7 @@ The project MUST ship `keepiq-runner`, built from `integrations/runner/`, that a
 For each configured rotation, the runner MUST generate a new value locally, record it in a local journal encrypted to the application's own key, set it at the target, log in to the target with it, and only then write it back through `PUT /api/v1/app/secrets/{id}` with `If-Match` set to the ETag it read. When the login fails, the runner MUST set the old value back at the target and MUST leave Keepiq unchanged.
 
 #### Scenario: Weekly database password rotation
+@e2e exclude Runner-side, no browser; covered by integrations/runner go tests TestDueBySchedule (0 3 * * 0 fires on Sunday 03:00 once), TestPostgres (real PostgreSQL 16: new password accepted, old refused; run with KEEPIQ_TEST_POSTGRES) and TestRotationProvesThenRecords (write-back to the vault) (go test).
 
 - **GIVEN** application `ops-runner` owns secret `pg-app-password` and a rotation for it with the `postgres` connector and schedule `0 3 * * 0`
 - **WHEN** the schedule fires
@@ -33,6 +34,7 @@ For each configured rotation, the runner MUST generate a new value locally, reco
 - **AND** `GET /api/v1/app/secrets/by-name/pg-app-password` MUST return an envelope whose decrypted value is the new password
 
 #### Scenario: Failed proof keeps the old credential
+@e2e exclude Runner-side, no browser; covered by integrations/runner TestFailedProofKeepsTheOldCredential (go test).
 
 - **GIVEN** a rotation whose target accepts the change but refuses the login with the new value
 - **WHEN** the rotation runs
@@ -44,6 +46,7 @@ For each configured rotation, the runner MUST generate a new value locally, reco
 When the runner starts and finds a journal entry, it MUST decrypt it with the application key and retry the write-back. After a successful write-back it MUST remove the entry. The journal MUST hold ciphertext only.
 
 #### Scenario: Power loss after the target changed
+@e2e exclude Runner-side, no browser; covered by integrations/runner TestCrashAfterTargetChangeIsCompletedOnNextStart (go test).
 
 - **GIVEN** the runner set a new value at the target and stopped before the write-back
 - **WHEN** the runner starts again
@@ -54,6 +57,7 @@ When the runner starts and finds a journal entry, it MUST decrypt it with the ap
 When the conditional write-back answers 412, the runner MUST set the old value back at the target, MUST NOT retry the write, and MUST report a conflict naming the secret.
 
 #### Scenario: Human changed the secret during rotation
+@e2e exclude Runner-side, no browser; covered by integrations/runner TestConcurrentChangeIsNeverOverwritten (target restored, conflict logged for pg-app-password) and, for the server's 412, ApplicationSecretsWriteLockTest::testAStaleTagIsA412WithoutALock (go test, phpunit).
 
 - **GIVEN** a rotation read `pg-app-password` with ETag `A` and another client updated it to ETag `B`
 - **WHEN** the runner writes back with `If-Match: A`
@@ -65,6 +69,7 @@ When the conditional write-back answers 412, the runner MUST set the old value b
 A rotation MUST run when its cron schedule fires, and, when `followExpiry` is set, when the envelope's `expiresAt` falls within the configured lead time.
 
 #### Scenario: Expiry triggers a rotation
+@e2e exclude Runner-side, no browser; covered by integrations/runner TestDueByExpiryLeadTime (go test).
 
 - **GIVEN** a rotation with `followExpiry` and a lead time of 7 days, and a secret whose `expiresAt` is in 5 days
 - **WHEN** the runner checks its rotations
@@ -75,12 +80,14 @@ A rotation MUST run when its cron schedule fires, and, when `followExpiry` is se
 For each configured sync set, the runner MUST poll `GET /api/v1/app/secrets?updated_since=<last poll>`, decrypt each changed secret in the set, and push it to the destination: AWS Secrets Manager, Azure Key Vault, GitHub Actions secrets (encrypted as a sealed box with the repository public key) or an `exec` hook. It MUST keep per destination entry only the ETag last pushed, MUST NOT push an unchanged secret again, and MUST retry a failed push with backoff without blocking other entries.
 
 #### Scenario: Rotated key reaches AWS
+@e2e exclude Runner-side, no browser; covered by integrations/runner TestAWSCreatesThenUpdates and TestChangedSecretIsPushedOnceAndUnchangedNever (go test).
 
 - **GIVEN** a sync set with secret `stripe-key` and destination `aws-secrets-manager` with prefix `prod/`
 - **WHEN** `stripe-key` is updated in the application vault
 - **THEN** AWS Secrets Manager secret `prod/stripe-key` MUST hold the new value within one sync interval
 
 #### Scenario: GitHub secret is sealed for the repository
+@e2e exclude Runner-side, no browser; covered by integrations/runner TestGitHubSealsWithTheRepositoryKey (go test).
 
 - **GIVEN** a sync set with destination `github-actions` for repository `example/app`
 - **WHEN** the runner pushes `deploy-token`

@@ -70,6 +70,7 @@ When the ownership policy applies to a user, the system MUST refuse to create, i
 - **AND** no secret MUST be stored
 
 #### Scenario: Exempt type stays personal
+@e2e exclude Server-side policy; covered by SecretServiceOrgOwnershipTest::testExemptTypeStaysPersonal (phpunit).
 
 - **GIVEN** the ownership policy applies to vault owner `gina` with the default types
 - **WHEN** `gina` saves a `card` secret in her personal folder `Private`
@@ -80,6 +81,7 @@ When the ownership policy applies to a user, the system MUST refuse to create, i
 The system MUST let a member whose effective grade on a team folder is `write` create a new secret in that folder through `POST /api/v1/team-folders/{id}/secrets`. The request MUST carry the value encrypted in the member's browser under the folder owner's certificate and under every effective member's certificate. The server MUST store the owner row as owned by the folder owner, MUST register a derived copy per member, MUST audit the creation with the member as actor, and MUST NOT decrypt any blob. A member with a `read` grade and a non-member MUST be refused.
 
 #### Scenario: Member saves a work login into the team folder
+@e2e exclude Server-side storage; covered by TeamFolderContributionServiceTest::testWriteMemberContributes (iris owns the row, hank and jack each get a copy encrypted for them) (phpunit).
 
 - **GIVEN** `hank` holds a `write` grade on team folder `Ops`, owned by `iris`, with members `hank` and `jack`
 - **WHEN** `hank` saves a new `login` secret into `Ops` from the secret form
@@ -88,6 +90,7 @@ The system MUST let a member whose effective grade on a team folder is `write` c
 - **AND** the audit trail MUST show `hank` as the actor of the creation
 
 #### Scenario: Read-grade member is refused
+@e2e exclude Server-side refusal; covered by TeamFolderContributionControllerTest::testContributeContract (403 for the read member) and TeamFolderContributionServiceTest::testReadMemberAndNonMemberAreRefused (nothing stored) (phpunit).
 
 - **GIVEN** `jack` holds a `read` grade on team folder `Ops`
 - **WHEN** `jack` calls `POST /api/v1/team-folders/{id}/secrets` for `Ops`

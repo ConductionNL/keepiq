@@ -98,5 +98,7 @@ describe('SecretCreateDialog default item type', () => {
 		const wrapper = await mountDialog()
 
 		expect(wrapper.vm.typeId).toBe('type-login')
+		// The error card renders only while `error` holds text.
+		expect(wrapper.vm.error).toBe('')
 	})
 })

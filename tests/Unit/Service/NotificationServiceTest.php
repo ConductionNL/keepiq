@@ -137,6 +137,37 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyAppPendingBypassesOptOut()
 
 	/**
+	 * notify(): a honey tripwire still pages a user who muted security notifications.
+	 *
+	 * @spec openspec/specs/honey-credentials/spec.md#scenario-alert-delivery-ignores-the-security-notification-opt-out
+	 *
+	 * @return void
+	 */
+	public function testNotifyHoneyAccessIgnoresTheSecurityOptOut(): void {
+		$this->config->method('getUserValue')->willReturn('0');
+
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+
+		$this->manager->method('createNotification')->willReturn($notification);
+		$this->manager->expects($this->once())->method('notify')->with($notification);
+
+		$this->assertTrue(
+			condition: $this->service->notify(
+				subject: 'honey_access',
+				recipientId: 'alice',
+				params: ['channel' => 'ui', 'accessor' => 'bob'],
+				objectType: 'secret',
+				objectId: 'secret-1',
+			)
+		);
+	}//end testNotifyHoneyAccessIgnoresTheSecurityOptOut()
+
+	/**
 	 * notify(): default opt-in (no stored value) delivers.
 	 *
 	 * @return void

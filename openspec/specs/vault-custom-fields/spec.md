@@ -79,6 +79,7 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 - **THEN** saving is blocked until the value is 32 characters or shorter, or the limit is raised
 
 #### Scenario: An import with a value that does not fit
+@e2e exclude Import-side field fitting; covered by tests/vitest/field-schema.spec.js 'drops the schema of an imported value that does not fit, and keeps the value' (vitest).
 
 - **GIVEN** an import file with a field named Port, typed as a number, that holds "n/a"
 - **WHEN** the owner imports the file
@@ -105,6 +106,7 @@ The schemas on the secret MUST NOT come from a fill, because whoever holds a fil
 - **AND** only the PIN value from the fill is merged
 
 #### Scenario: A request for an application's secret names a schema
+@e2e exclude API-only refusal; covered by SecretRequestServiceTest::testARequestForAnApplicationsSecretRefusesFieldSchemas and ApplicationSecretRequestServiceTest::testCreateForApplicationVaultRefusesTheSchemaMember (phpunit).
 
 - **GIVEN** a secret owned by an application
 - **WHEN** a user asks for its PIN with schema `{"type": "string", "hidden": true}`
@@ -115,6 +117,7 @@ The schemas on the secret MUST NOT come from a fill, because whoever holds a fil
 Export and import through CXF MUST carry each field's schema: a hidden field MUST be exported as a concealed field and imported back with `hidden` set, also a built-in type's own masked field without a stored schema, and the type, format and limits MUST round-trip. Formats without a CXF counterpart MUST be carried in the field's extension data. An import that drops a schema a value does not fit MUST keep a hidden field hidden. An imported field whose label is a reserved name (`key`, `login`, `url` or `@schema`, in any case) MUST be stored under that label with " (imported)" added, so its value is kept. An SSH key's public key MUST be imported into, and exported from, the `publicKey` member that the SSH Key form reads (`vault-ssh-key-item`).
 
 #### Scenario: A schema survives a CXF round trip
+@e2e exclude Export and import are pure client functions; covered by tests/vitest/cxf-custom-fields.spec.js 'round-trips the fields and their schemas' (hidden text plus integer with minimum and maximum) (vitest).
 
 - **GIVEN** a secret with one hidden text field and one integer field with a minimum and maximum
 - **WHEN** the owner exports it as CXF and imports the file into an empty vault

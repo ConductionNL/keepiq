@@ -11,6 +11,7 @@ The system MUST parse import files entirely in the browser. The plaintext conten
 An import MUST only be possible while the vault is unlocked (the owner's CryptoKey is in the browser session per the encryption-suites Session Mechanism requirement). Parsed plaintext rows MUST be held only in JavaScript memory — never written to `localStorage`, `sessionStorage`, or IndexedDB — and MUST be discarded when the import wizard closes.
 
 #### Scenario: Plaintext never sent to server
+@e2e exclude Request-body check in the import store; covered by tests/store/import.spec.js 'encrypts sensitive fields client-side; the request body has no plaintext' (vitest).
 - **WHEN** a user imports a file containing plaintext credentials
 - **THEN** every HTTP request issued by the import flow MUST contain only encrypted blobs for key, login, additional_fields, totp, and passkeys
 - **AND** the plaintext-permitted fields in any request MUST be limited to name, url, type, and folder path — the same fields the secrets spec stores unencrypted
@@ -20,6 +21,7 @@ An import MUST only be possible while the vault is unlocked (the owner's CryptoK
 - **THEN** the system MUST redirect to the lock screen and MUST NOT read the file
 
 #### Scenario: Wizard closed mid-import
+@e2e exclude Store state on reset, nothing is committed before confirmation; covered by tests/store/import.spec.js 'reset() releases all plaintext rows' (vitest).
 - **WHEN** the user closes the import wizard before committing
 - **THEN** no secrets or folders are created
 - **AND** the parsed plaintext rows MUST be released from memory
@@ -30,23 +32,27 @@ The system MUST support importing from: generic CSV, Bitwarden JSON export, Bitw
 KDBX (`.kdbx` binary KeePass container) import is OUT OF SCOPE for v1: KDBX is an encrypted container, not an interchange format — supporting it would require shipping a second full crypto stack in the browser and prompting users for a foreign master password inside Keepiq. When a KDBX file is detected (magic bytes), the system MUST reject it with guidance to use KeePass's `File → Export → KeePass XML (2.x)` function and import the resulting XML.
 
 #### Scenario: Bitwarden JSON import
+@e2e exclude Pure parser mapping; covered by tests/vitest/import-parsers.spec.js 'maps login items incl. TOTP + folder, rejects non-login items' and 'keeps a seed that is no authenticator key as an additional field' (vitest).
 - **WHEN** a user selects Bitwarden JSON and provides a valid Bitwarden export file
 - **THEN** the system MUST parse login items into rows with name, url, login, key, and additional fields (including notes)
 - **AND** a login's TOTP seed and passkeys MUST go on that login's own `totp` and `passkeys` fields, never into separate items; a seed that is not an authenticator key (such as a Steam code) MUST stay an additional field
 - **AND** Bitwarden folder/collection names MUST be captured as folder paths
 
 #### Scenario: KeePass XML import
+@e2e exclude Pure parser mapping; covered by tests/vitest/import-parsers.spec.js 'parses entries with group hierarchy as folder paths and ignores History', 'puts a KeePass one-time-code seed on the login's totp field' and 'folds KeePass TimeOtp parameters into the seed and consumes them' (vitest).
 - **WHEN** a user selects KeePass XML and provides a KeePass 2.x XML export
 - **THEN** the system MUST parse entries with their group hierarchy as folder paths
 - **AND** an entry's `otp` string, or its `TimeOtp-Secret-Base32` folded with `TimeOtp-Period`, `TimeOtp-Length` and `TimeOtp-Algorithm`, MUST go on that entry's own `totp` field
 - **AND** entry `History` elements MUST be ignored (only current values import)
 
 #### Scenario: KDBX file rejected with guidance
+@e2e exclude Covered by tests/dialogs/ImportWizardDialog.spec.js 'detects a KDBX file on pick and shows guidance instead of parsing' (nothing is parsed, the KeePass XML export instructions render) and tests/vitest/import-parsers.spec.js 'detects the KDBX magic bytes' (vitest).
 - **WHEN** a user provides a `.kdbx` file
 - **THEN** the system MUST refuse to parse it
 - **AND** MUST display instructions for producing a KeePass XML export instead
 
 #### Scenario: File does not match selected format
+@e2e exclude Parser refusal with a format-specific message; covered by tests/vitest/import-parsers.spec.js 'throws when the KeePass root element is missing' and 'throws on a non-Passwords file' (vitest).
 - **WHEN** the file content cannot be parsed as the selected format (e.g. invalid JSON, wrong structure)
 - **THEN** the system MUST fail at the parse step with a format-specific error message
 - **AND** MUST NOT create any secrets or folders
@@ -57,6 +63,7 @@ The system MUST provide a dedicated migration path for the Nextcloud Passwords a
 Migration is file-based only: the system MUST NOT read the Passwords app's database or API, because a server-side migration would decrypt credentials on the server, violating the always-E2E architecture (ADR-003).
 
 #### Scenario: Passwords app backup imported with folders
+@e2e exclude Pure parser mapping; covered by tests/vitest/import-parsers.spec.js 'maps fields + resolves folder hierarchy + custom fields' (vitest).
 - **WHEN** a user imports a Nextcloud Passwords JSON backup containing passwords organised in folders
 - **THEN** each password MUST become a Keepiq secret with its custom fields and notes preserved as encrypted additional fields
 - **AND** the folder hierarchy MUST be recreated per the folder mapping step
@@ -83,6 +90,7 @@ The system MUST map source hierarchies (CSV folder column, Bitwarden folders/col
 - **THEN** committed secrets MUST be placed in Keepiq folders "Work" and "Work/CI" with the same nesting
 
 #### Scenario: Import under a single new folder
+@e2e exclude Store payload check; covered by tests/store/import.spec.js 'imports everything beneath one new folder when asked (keepiq#749)' (vitest).
 - **WHEN** the user enables "import under one folder"
 - **THEN** all imported folders and secrets MUST be created beneath a single new folder
 
@@ -95,6 +103,7 @@ The system MUST detect duplicates client-side before commit by comparing each ca
 - **AND** with the default resolution, zero secrets are created and the summary reports them as skipped
 
 #### Scenario: Duplicate imported as copy
+@e2e exclude Store payload check, the existing secret is never posted; covered by tests/store/import.spec.js 'detects duplicates and honours skip vs import-as-copy' (vitest).
 - **WHEN** the user resolves a duplicate row with "import as copy"
 - **THEN** a new secret MUST be created with a distinguishing name suffix
 - **AND** the existing secret MUST remain unchanged
@@ -130,6 +139,7 @@ A malformed row MUST NOT abort the import. Rows that fail at parse time (unparse
 - **AND** the 3 rejected rows MUST be listed with their row numbers and reason
 
 #### Scenario: Rejected rows downloadable
+@e2e exclude Local CSV blob, no upload; covered by tests/dialogs/ImportWizardDialog.steps.spec.js 'lists the rejected rows and downloads them as CSV without uploading' (vitest).
 - **WHEN** the summary reports rejected rows
 - **THEN** the user MUST be able to download them as a CSV generated locally in the browser
 

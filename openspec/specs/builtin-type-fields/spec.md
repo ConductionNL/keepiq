@@ -21,6 +21,7 @@ The system MUST give the built-in item types below their own form in the create 
 The value MUST stay in the secret's `key`, so a certificate stays where `certificate-lifecycle` parses it. A left-out field MUST still be shown in the edit dialog when the secret already holds a value for it, so no stored value becomes unreachable. Extra fields MUST be optional. The other built-in types keep their current forms.
 
 #### Scenario: Creating a certificate
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.builtinFields.spec.js 'asks for a certificate in a text area, with its extra fields and no login', 'needs the certificate before it can be created' and 'saves the certificate as the value and the private key under its fixed name' (multi-line Certificate field, Private key and Passphrase, no Login; Create disabled until filled; multi-line PEM saved as key) (vitest).
 
 - **GIVEN** a vault user in the create dialog
 - **WHEN** they pick the Certificate type
@@ -39,6 +40,7 @@ The value MUST stay in the secret's `key`, so a certificate stays where `certifi
 The create dialog MUST mark the secret's value field as required, with the "(required)" marker the type's own required fields carry and the input's `required` attribute, for every type that shows it, because Create stays disabled without a value.
 
 #### Scenario: Creating a login
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.builtinFields.spec.js 'asks a login for its password, marked as required' (label Password (required), Create disabled until a value) (vitest).
 
 - **GIVEN** a vault user in the create dialog
 - **WHEN** they pick the Login type
@@ -61,6 +63,7 @@ The system MUST store a built-in type's extra field values in the encrypted addi
 The detail sidebar MUST show a multi-line value or extra field with its line breaks once revealed, and MUST show a certificate at once, without a show/hide toggle, because it is public by design, unless its value holds a PEM private key block, as a bundle saved with its key does, or the item asks for the master password again before a reveal; then it MUST be masked behind a toggle, in the sidebar and in the create and edit dialogs alike. It MUST show the type's extra fields in the value's box, below the value and in the type's order, and MUST mask a masked or multi-line one until it is revealed, as it masks the value. Only the additional fields the type does not define MUST be listed under "Additional fields", below the type's fields, each as a label above the value, keeping its line breaks.
 
 #### Scenario: Opening a certificate
+@e2e exclude Covered by tests/components/SecretDetailSidebar.builtinFields.spec.js 'shows a certificate at once and masks its private key and passphrase' (certificate multi-line and always shown, private key multi-line and masked, passphrase masked, only owner fields under Additional fields) (vitest).
 
 - **GIVEN** a Certificate secret with a private key and a passphrase
 - **WHEN** its owner opens it in the detail sidebar
@@ -69,6 +72,7 @@ The detail sidebar MUST show a multi-line value or extra field with its line bre
 - **AND** "Additional fields" lists only the fields the owner added themselves
 
 #### Scenario: Opening a certificate saved with its private key
+@e2e exclude Covered by tests/components/SecretDetailSidebar.builtinFields.spec.js 'masks a certificate that holds a private key, as one saved before it had its own field' and tests/dialogs/SecretEditDialog.typedFields.spec.js 'masks a certificate saved with its private key, as the sidebar does' (masked in sidebar and edit dialog) (vitest).
 
 - **GIVEN** a Certificate secret whose value holds the certificate and a `-----BEGIN PRIVATE KEY-----` block
 - **WHEN** its owner opens it in the detail sidebar or in the edit dialog
@@ -79,6 +83,7 @@ The detail sidebar MUST show a multi-line value or extra field with its line bre
 The request dialog MUST list a type's fields with the type's own labels, for a fresh request by the picked type and for any other request by the secret's type. A required value field of a type in the table above MUST be ticked and locked, so the request always asks for it; a field the secret already holds stays unlocked on a plain request, so the dialog never compels an overwrite. Left-out fields MUST NOT be offered.
 
 #### Scenario: Requesting a new certificate
+@e2e exclude Covered by tests/dialogs/SecretRequestCreateDialog.spec.js 'asks for a certificate with the certificate ticked and locked' (Certificate ticked and locked, Private key and Passphrase unticked, no Login) (vitest).
 
 - **GIVEN** a vault user creating a fresh request
 - **WHEN** they pick the Certificate type

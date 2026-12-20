@@ -167,6 +167,7 @@ Secrets associated with a revoked suite MUST still appear in list and search res
 Secrets associated with a revoked suite become accessible again automatically once the suite is reinstated — no user action or migration is required.
 
 #### Scenario: Read secret with revoked suite
+@e2e exclude API-only refusal; covered by SecretServiceTest::testGetRevokedSuiteBlocked and SecretControllerTest::testShowRevokedSuiteForbidden (phpunit).
 - GIVEN a secret's encryption_suite_id points to a suite with status `revoked`
 - WHEN the user requests the secret
 - THEN the system MUST return a 403 response indicating the suite is revoked
@@ -310,6 +311,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder name MUST be updated and all contained secrets are unaffected
 
 #### Scenario: Move folder
+@e2e exclude Server-side parent update; covered by FolderTreeServiceTest::testAFolderMovesUnderAnotherOwnedFolder and ::testAnEmptyNewParentMovesToTheRoot (phpunit).
 - GIVEN a user owns a folder
 - WHEN they move it to a different parent (or to root)
 - THEN the folder's `parent_id` MUST be updated
@@ -321,6 +323,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder MUST be removed
 
 #### Scenario: Delete non-empty folder — default
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteNonEmptyWithoutCascadeConflict (phpunit).
 - GIVEN a folder contains secrets or subfolders
 - WHEN the user deletes it without a cascade parameter
 - THEN the system MUST return a 409 Conflict error: "Folder is not empty"
@@ -382,6 +385,7 @@ The three subfolder actions have recursive semantics:
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted
 
 #### Scenario: Delete folder with subfolders — no body provided
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteWithSubfoldersRequiresResolution (phpunit).
 - GIVEN a folder has subfolders
 - WHEN the user sends `DELETE /folders/{id}` with only `?cascade=delete` or `?cascade=move` (no body)
 - THEN the system MUST return a 409 Conflict error: "Folder contains subfolders — resolution required"
@@ -454,6 +458,7 @@ The fuzzy-match scan (SQL substring pre-filter plus in-memory Levenshtein post-f
 - THEN the system MUST return an empty result set
 
 #### Scenario: Search scan is bounded regardless of vault size
+@e2e exclude A query-size guarantee with no visual surface; covered by SecretServiceTest::testFuzzyScanIsBoundedByCandidateCeiling (phpunit).
 - GIVEN a user's vault contains more secrets than the documented candidate ceiling
 - WHEN they perform a search
 - THEN the system MUST NOT issue a mapper query whose limit equals the user's total secret count
@@ -527,6 +532,7 @@ Cleanup is the other half of the invariant and is already required by the secret
 Known limitation, stated rather than implied: an EXPIRED request remains `pending` — expiry stops submissions but does not revoke — so its placeholder persists as a permanently empty Secret until the request is revoked. Whether expiry should auto-revoke is a change to the Optional Expiry requirement and is out of scope here.
 
 #### Scenario: An ordinary secret still requires a value
+@e2e exclude Server-side refusal; covered by SecretServiceCreateRowTest::testCreateRefusalsInOrder (no key refused) and SecretServiceMachineWriteTest::testCreateByApplicationStillRefusesAnEmptyKeyByDefault (phpunit).
 - **WHEN** a Secret is created without a `key` and without asserting the placeholder exception
 - **THEN** the system MUST refuse it
 
@@ -537,6 +543,7 @@ Known limitation, stated rather than implied: an EXPIRED request remains `pendin
 - **AND** it MUST be owned by the requester and linked to their active EncryptionSuite
 
 #### Scenario: A name is still required for a placeholder
+@e2e exclude Server-side refusal; covered by SecretServiceTest::testUnfilledPlaceholderStillRequiresAName (phpunit).
 - **WHEN** a placeholder is created with an empty `key` and no name
 - **THEN** the system MUST refuse it, because a nameless empty Secret cannot be identified in a vault
 

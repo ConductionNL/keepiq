@@ -45,6 +45,7 @@ non-extractable `CryptoKey` — without the master password being entered or sen
 to the server.
 
 #### Scenario: Passkey unlock opens the vault
+@e2e exclude Covered by tests/store/passkeyUnlock.spec.js 'asks the authenticator for every passkey, sends the assertion to the server and unwraps the envelope it returns' and 'evaluates the PRF with the salt of the passkey that answered', tests/vitest/passkey-prf.spec.js 'the PRF-recovered raw key decrypts the same private-key blob as the master password' and tests/store/session.more.spec.js 'unlocks with the raw unlock key and uses it as the AES key' (passkey unlock unwraps the unlock key and the session reaches the same AES key and unlocked state as the master-password path) (vitest).
 - GIVEN a user with an enrolled, active passkey and a locked vault
 - WHEN they complete the "Unlock with passkey" ceremony
 - THEN the vault MUST reach the same unlocked state as a master-password unlock

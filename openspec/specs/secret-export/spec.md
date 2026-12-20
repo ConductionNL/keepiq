@@ -36,6 +36,7 @@ The backup envelope MUST be versioned and self-describing: it MUST record the fo
 - **WHEN** a user restores a backup with an incorrect passphrase
 - **THEN** decryption MUST fail client-side (AES-GCM tag mismatch) with an error message
 - **AND** no rows enter the import pipeline
+- @e2e exclude covered by tests/vitest/import-backupParser.spec.js::throws on a wrong restore passphrase and yields no rows (vitest)
 
 ### Requirement: Plaintext CSV Export with Re-Authentication
 The system MUST allow a user to export secrets as a plaintext CSV, generated entirely in the browser and never transmitted to the server. The flow MUST be gated by BOTH: (1) an explicit warning dialog stating the file is unencrypted and should be deleted after use, and (2) fresh master-password re-entry even when the vault is already unlocked. Because the server never sees the master password (encryption-suites spec), re-authentication is a client-side proof of knowledge: the entered password MUST successfully decrypt the stored private-key blob before the export proceeds; the freshly derived key MUST be discarded immediately afterwards.

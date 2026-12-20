@@ -14,6 +14,7 @@ Dutch public-sector buyers must evidence credential-hygiene conformity to audito
 The system MUST provide administrators an org-level compliance report aggregating only server-visible metadata (adoption, secrets-per-user counts, share hygiene, rotation posture, audit-trail integrity, emergency-access coverage), containing counts and aggregates only — never a secret value, name, login field, or ciphertext — and computed without any decryption.
 
 #### Scenario: Report aggregates the metadata sections
+@e2e exclude Server-side aggregation; covered by ComplianceReportServiceTest::testAggregateIsAllowlistedAndMetadataOnly (phpunit).
 - GIVEN an administrator with a populated instance
 - WHEN they generate a compliance report
 - THEN the system MUST include the adoption, secrets-per-user, share-hygiene, rotation-posture, audit-integrity, and emergency-access-coverage sections with counts only
@@ -30,6 +31,7 @@ The system MUST NOT include any password strength, reuse, or breach statistic an
 The system MUST persist each generated report as an immutable snapshot carrying a generation timestamp, generating administrator, app-version stamp, and a config snapshot of the settings the aggregate was computed under; no operation MUST edit a persisted snapshot.
 
 #### Scenario: Snapshot records provenance
+@e2e exclude Server-side persistence; covered by ComplianceReportServiceTest::testGeneratePersistsImmutableSnapshot (phpunit).
 - GIVEN an administrator generates a report
 - WHEN the snapshot is persisted
 - THEN it MUST record the generation timestamp, generating admin, app version, and config snapshot, and MUST NOT be editable afterward
@@ -46,6 +48,7 @@ The system MUST let administrators export a persisted snapshot as CSV and PDF, e
 The system MUST restrict all compliance-report endpoints to administrators.
 
 #### Scenario: Non-admin rejected
+@e2e exclude Server-side authorization; covered by ComplianceReportControllerReportsTest::testANonAdminIsRefused, ComplianceReportControllerTest::testMetricsForbidsALoggedInNonAdminWithoutComputingAnything and ComplianceReportControllerTest::testExportedForbidsALoggedInNonAdminWithoutRecordingAnything (phpunit).
 - GIVEN a regular authenticated user
 - WHEN they call any compliance-report endpoint
 - THEN the request MUST be rejected by the admin authorization check before report logic runs

@@ -10,6 +10,7 @@ Show the user, on screen, which algorithms and key sizes protect their vault: th
 The Encryption section of the user settings MUST state, in plain words with the technical names alongside: the algorithm, hash and key size that encrypt secret values; the algorithm and key derivation, with its iteration count, that protect the private key with the master password; how attachments are encrypted; and the key derivation and cipher that protect encrypted backups, link shares and sends. Every value shown MUST come from the parameters the crypto code exports, not from separate text.
 
 #### Scenario: A security officer fills in a supplier questionnaire
+@e2e exclude Covered by tests/components/VaultEncryptionDetails.spec.js 'names the algorithms, key sizes and iteration counts of the code' and tests/components/App.userSettingsRender.spec.js 'shows the active suite and opens the revoke confirmation from its button' (user settings render the encryption details for the active suite, naming RSA-OAEP/SHA-256/4096, AES-256-GCM with PBKDF2-SHA256 at 600,000 iterations, and Argon2id memory/iterations/parallelism for backups and link shares) (vitest).
 
 - **GIVEN** a vault user with an active encryption suite
 - **WHEN** the user opens the user settings and the Encryption section
@@ -18,6 +19,7 @@ The Encryption section of the user settings MUST state, in plain words with the 
 - **AND** it names Argon2id with its memory, iterations and parallelism for backups and link shares
 
 #### Scenario: The screen follows the code
+@e2e exclude Covered by tests/components/VaultEncryptionDetails.spec.js 'follows a changed parameter without other edits' and tests/vitest/crypto-parameters.spec.js 'follows a changed parameter without other edits' (a raised PBKDF2 iteration count shows as 1,200,000 with no other edit) (vitest).
 
 - **GIVEN** a developer who raises the PBKDF2 iteration count in the crypto code
 - **WHEN** the web app is rebuilt

@@ -17,6 +17,7 @@ This feature lets Keepiq store, organise, present, share, and export WebAuthn cr
 The system MUST seed a `passkey` system secret type ("Passkey") as an eighth built-in system type with a stable deterministic UUID, without adding any database column, table, or migration — the credential lives in the existing encrypted `key` field.
 
 #### Scenario: Passkey is a seeded system type
+@e2e exclude Server-side seeding; covered by SeedSecretTypesTest::testPasskeyTypeSeededDeterministically, SeedSecretTypesTest::testEverySeededTypeIsAnOwnerlessSystemType, SecretTypeServiceTest::testSystemTypeImmutable and SecretTypeServiceTest::testSystemTypeCannotBeDeleted (phpunit).
 - GIVEN the app's secret-type seeding has run
 - WHEN the system secret types are listed
 - THEN `passkey` ("Passkey") MUST be present as a system type alongside the other seven and MUST NOT be modifiable or deletable
@@ -52,6 +53,7 @@ The system MUST carry `passkey` secrets through user sharing, link sharing, expo
 - GIVEN the vault contains a `passkey` secret and password-health runs
 - WHEN the health engine processes the vault
 - THEN the passkey's private key MUST NOT be scored, counted for reuse, or breach-checked
+- @e2e exclude covered by tests/store/healthRows.spec.js::decrypts only the analysable secrets into rows with their fallbacks (vitest)
 
 ### Requirement: New passkeys live on the login
 
@@ -62,6 +64,7 @@ A login MUST be able to hold its passkeys in its own encrypted `passkeys` field,
 - **GIVEN** a vault user opening the create dialog
 - **WHEN** the type list is shown
 - **THEN** Passkey MUST NOT be in it
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::leaves out Authenticator and Passkey (vitest)
 
 #### Scenario: A login's passkey uses the canonical schema
 

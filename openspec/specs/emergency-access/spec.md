@@ -158,6 +158,7 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST NOT offer to re-establish C afterwards
 
 #### Scenario: The Emergency Access view warns about an in-flight contact
+@e2e exclude Covered by tests/views/EmergencyAccessView.reestablish.spec.js 'warns, and offers nothing, for a contact with a break-glass in flight' (in-flight warning shown, no Re-establish action) (vitest).
 - **GIVEN** A's contact B was invalidated at completion because its break-glass was in flight
 - **WHEN** A opens the Emergency Access view
 - **THEN** B MUST be shown with a warning and without a Re-establish action
@@ -173,6 +174,7 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** the Emergency Access view MUST NOT offer to re-establish C afterwards
 
 #### Scenario: Retrying from the recovery form keeps the grantor's choices
+@e2e exclude Covered by tests/components/CompromiseRecoveryForm.spec.js 'keeps the initiate list when a retry completes the rotation' and 'never nudges the owner to re-add an unconfirmed or in-flight contact' (after a retry C is named as not confirmed, no removed-by-resumed-rotation text, no Re-establish prompt) (vitest).
 - **GIVEN** A started compromise recovery from the recovery form, left contact C unticked, and a record failed
 - **WHEN** A retries from the form and the rotation completes
 - **THEN** the completion screen MUST name C as not confirmed, without a prompt to re-establish C
@@ -201,6 +203,7 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** MUST NOT disclose the contact's identity
 
 #### Scenario: Revocation proceeds with an explicit override and warns
+@e2e exclude Server-side override; covered by EncryptionSuiteControllerTest::testRevokeProceedsWithOverrideDespiteEmergencyContact and EmergencyAccessServiceTest::testRevocationClearsGrantorEnvelopes (phpunit).
 - **GIVEN** A has a usable emergency contact and the administrator has been shown the destruction warning
 - **WHEN** the administrator revokes A's suite with the explicit override
 - **THEN** the suite MUST be revoked and the recovery envelopes cleared
@@ -229,6 +232,7 @@ Keepiq SHALL let a vault owner register an emergency contact with a configured w
 - **THEN** the owner's browser MUST fetch the contact's currently active EncryptionSuite public key, re-encrypt the relevant key material against it client-side, and only the resulting ciphertext MUST be sent to the server; the record status becomes `active`
 
 #### Scenario: Self-designation is rejected
+@e2e exclude Server-side refusal; covered by EmergencyAccessDesignateTest::testRefusalsComeFirstAndInOrder, whose cases refuse 'Cannot designate yourself as an emergency contact' before anything is stored (phpunit).
 
 - **GIVEN** an authenticated user
 - **WHEN** they attempt to register themselves as their own emergency contact
@@ -245,12 +249,14 @@ Keepiq SHALL let a designated, active emergency contact request access to an own
 - **THEN** the owner MUST receive a notification (in-app + configured channel) within the same request cycle, including a direct reject action
 
 #### Scenario: Owner rejection immediately blocks the request
+@e2e exclude Server-side transition; covered by EmergencyAccessServiceTest::testDeclineReleasesNothing (phpunit).
 
 - **GIVEN** a `requested` emergency access request
 - **WHEN** the owner rejects it before the wait period elapses
 - **THEN** the request status MUST become `rejected` and the contact MUST NOT gain any access, regardless of elapsed time
 
 #### Scenario: Non-contact cannot request access
+@e2e exclude API-only refusal; covered by EmergencyAccessServiceTest::testRequestRejectsNonGrantee (phpunit).
 
 - **GIVEN** a user with no active emergency-contact relationship to a given owner
 - **WHEN** they attempt to submit an access request for that owner
@@ -261,12 +267,14 @@ Keepiq SHALL let a designated, active emergency contact request access to an own
 Keepiq SHALL run a background job that transitions an emergency access request from `requested` to `granted` once its configured wait period has elapsed without an owner rejection, and grant the configured access level (`view` or `takeover`).
 
 #### Scenario: Expiry job grants access after the wait period
+@e2e exclude Background job with no UI surface; covered by EmergencyAccessServiceTest::testPromoteIfElapsedApproves and ::testFetchEnvelopeReleasedWhenApprovedGrantee, and EmergencyAccessLifecycleTest::testTheSweepApprovesOnlyElapsedRequests (phpunit).
 
 - **GIVEN** a `requested` emergency access request with an 24-hour wait period, requested at time T
 - **WHEN** the background job runs at T+25h and the request has not been rejected or cancelled
 - **THEN** the request status MUST become `granted` and the contact MUST subsequently be able to read the owner's secrets (for `view` level) via the existing secret-listing/read endpoints
 
 #### Scenario: Expiry job does not touch requests still within their wait period
+@e2e exclude Background job with no UI surface; covered by EmergencyAccessServiceTest::testPromoteIfElapsedWaitsForDeadline (phpunit).
 
 - **GIVEN** a `requested` emergency access request with a 48-hour wait period, requested 10 hours ago
 - **WHEN** the background job runs
