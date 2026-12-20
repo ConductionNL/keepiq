@@ -30,6 +30,7 @@ The value MUST stay in the secret's `key`, so a certificate stays where `certifi
 - **AND** the pasted PEM block is saved with its line breaks as the secret's `key`
 
 #### Scenario: Editing a database connection that already has a URL
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.typedFields.spec.js 'shows a database URL with its value next to Host, Port and Database' (the edit dialog of a Database secret with a stored url renders URL (optional) with that value beside Host, Port and Database) (vitest).
 
 - **GIVEN** a Database secret whose `url` holds a value
 - **WHEN** its owner opens the edit dialog
