@@ -225,6 +225,19 @@ describe('LockScreen — suite check', () => {
 		expect(wrapper.find('.stub-dar').exists()).toBe(true)
 	})
 
+	// @spec openspec/specs/passkey-vault-login/spec.md#requirement-master-password-remains-the-canonical-fallback
+	it('online: without a passkey offer shows only the master-password unlock', async () => {
+		const { wrapper } = await arrange({ passkey: false, deviceApproval: false })
+
+		expect(wrapper.vm.passkeyOffered).toBe(false)
+		expect(wrapper.find('[data-testid="unlock-with-passkey"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.find('[data-testid="unlock-with-password"]').exists()).toBe(
+			true,
+		)
+	})
+
 	it('online: shows no device approval option when the administrator turned it off', async () => {
 		const { wrapper, fetchStatus } = await arrange({
 			passkey: false,

@@ -86,6 +86,7 @@ The system MUST feature-detect WebAuthn PRF availability at runtime and hide the
 passkey option where unsupported, never blocking the master-password path.
 
 #### Scenario: Unsupported browser shows only the master-password path
+@e2e exclude Covered by tests/store/passkeyUnlock.spec.js 'offers no passkey unlock, and asks the server nothing, in a browser without support', tests/views/LockScreen.more.spec.js 'online: without a passkey offer shows only the master-password unlock' and tests/views/LockScreen.handleUnlock.spec.js 'online: unlocks the session, enrols, and goes to the return URL' (master-password unlock works) (vitest).
 - GIVEN a browser or authenticator without PRF support
 - WHEN the lock screen loads
 - THEN the passkey option MUST NOT be offered and master-password unlock MUST work
