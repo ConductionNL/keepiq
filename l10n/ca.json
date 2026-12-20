@@ -2520,7 +2520,11 @@
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "La sessió de Passwork ha caducat i no s'ha pogut renovar. Renoveu el testimoni d'API a Integriq i torneu a executar la sincronització: continua on es va aturar.",
         "Unchanged": "Sense canvis",
         "From Passwork": "Des de Passwork",
-        "Synced from Passwork on {date}": "Sincronitzat des de Passwork el {date}"
+        "Synced from Passwork on {date}": "Sincronitzat des de Passwork el {date}",
+        "Import each Passwork vault as a team folder": "Importa cada caixa forta de Passwork com a carpeta d'equip",
+        "Members of {vault}": "Membres de {vault}",
+        "Team folders shared: {n}": "Carpetes d'equip compartides: {n}",
+        "Sharing as a team folder failed for: {names}": "No s'ha pogut compartir com a carpeta d'equip: {names}"
     },
     "plurals": {}
 }

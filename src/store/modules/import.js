@@ -24,6 +24,10 @@ import { defineStore } from 'pinia'
 import { importPublicKey, rsaEncrypt } from '../../crypto/index.js'
 import { dedupeKey, folderSegments } from '../../import/model.js'
 import { getParser } from '../../import/parserRegistry.js'
+import {
+	passworkVaults,
+	shareVaultTeamFolders,
+} from '../../import/vaultTeamFolders.js'
 import { evaluateScore, fetchPolicy } from '../../policy/policy.js'
 import { withDerivedFingerprint } from '../../ssh/sshKey.js'
 import { fitImportedBlob } from '../../utils/fieldSchema.js'
@@ -768,9 +772,22 @@ export const useImportStore = defineStore('import', {
 		loading: false,
 		/** @type {string|null} The last surfaced error. */
 		error: null,
+		/** @type {boolean} Whether each Passwork vault becomes a team folder (on by default). */
+		vaultTeamFolders: true,
+		/** @type {Object<string, Array<{type: string, id: string, label: string}>>} Picked members per vault name. */
+		vaultMembers: {},
 	}),
 
 	getters: {
+		/**
+		 * The vaults of a parsed Passwork export, which can become team folders.
+		 *
+		 * @param {object} state The store state.
+		 * @return {Array<string>} The vault names; none for another format.
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		teamFolderVaults: (state) => passworkVaults(state.format, state.rows),
+
 		/**
 		 * Whether some column is mapped to the secret name. Always true for a
 		 * format without an adjustable mapping.
@@ -1045,6 +1062,7 @@ export const useImportStore = defineStore('import', {
 			for (const path of await createEmptyFolders(empty)) {
 				foldersCreated.add(path)
 			}
+			const teams = await this.shareVaults(rootFolder)
 
 			this.summary = {
 				imported: created,
@@ -1059,6 +1077,8 @@ export const useImportStore = defineStore('import', {
 				createdTypes,
 				typeFallbacks,
 				omittedFields: [...this.partialFields],
+				teamFolders: teams.shared,
+				teamFolderFailures: teams.failed,
 			}
 			this.step = 'summary'
 			this.loading = false
@@ -1122,6 +1142,37 @@ export const useImportStore = defineStore('import', {
 		},
 
 		/**
+		 * Set the members picked for one vault.
+		 *
+		 * @param {string} vault The vault name.
+		 * @param {Array<{type: string, id: string, label: string}>} members The members.
+		 * @return {void}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		setVaultMembers(vault, members) {
+			this.vaultMembers = { ...this.vaultMembers, [vault]: [...members] }
+		},
+
+		/**
+		 * After the commit: share each Passwork vault as a team folder when
+		 * the option is on; nothing otherwise.
+		 *
+		 * @param {string} rootFolder The folder the import went beneath, or ''.
+		 * @return {Promise<{shared: number, failed: Array<string>}>}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		async shareVaults(rootFolder) {
+			if (!this.vaultTeamFolders) {
+				return { shared: 0, failed: [] }
+			}
+			return shareVaultTeamFolders({
+				vaults: this.teamFolderVaults,
+				members: this.vaultMembers,
+				rootFolder,
+			})
+		},
+
+		/**
 		 * Remap the columns of the parsed CSV and parse it again, so the
 		 * preview and the import both use the new mapping.
 		 *
@@ -1156,6 +1207,8 @@ export const useImportStore = defineStore('import', {
 			this.sourceText = null
 			this.duplicateResolutions = {}
 			this.duplicates = []
+			this.vaultTeamFolders = true
+			this.vaultMembers = {}
 			this.committedChunks = 0
 			this.totalChunks = 0
 			this.summary = null

@@ -2386,7 +2386,11 @@ OC.L10N.register(
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Sesioni i Passwork skadoi dhe nuk u rinovua dot. Rinovoni tokenin API në Integriq dhe ekzekutojeni sërish sinkronizimin: vazhdon aty ku ndaloi.",
         "Unchanged": "Të pandryshuara",
         "From Passwork": "Nga Passwork",
-        "Synced from Passwork on {date}": "Sinkronizuar nga Passwork më {date}"
+        "Synced from Passwork on {date}": "Sinkronizuar nga Passwork më {date}",
+        "Import each Passwork vault as a team folder": "Importo çdo kasafortë Passwork si dosje ekipi",
+        "Members of {vault}": "Anëtarët: {vault}",
+        "Team folders shared: {n}": "Dosje ekipi të ndara: {n}",
+        "Sharing as a team folder failed for: {names}": "Ndarja si dosje ekipi dështoi për: {names}"
     },
     "nplurals=2; plural=(n != 1);"
 )
