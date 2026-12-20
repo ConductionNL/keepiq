@@ -93,6 +93,7 @@ A passkey on a login MUST be listed by its metadata only; its private key MUST N
 Passkey items created before logins carried passkeys MUST keep showing, editing, sharing and exporting as before, MUST stay in the vault list's Passkey type filter, and MUST stay excluded from password health. Nothing MUST move or rewrite them automatically.
 
 #### Scenario: An existing passkey item after the change
+@e2e exclude Covered by tests/Unit/Db/SecretListTypeFilterTest.php::testAStandalonePasskeyItemStaysInThePasskeyFilter (database-backed: the Passkey type filter of the real list query still returns the standalone passkey item for example.com, type, url and ciphertext unchanged, beside a login carrying a passkey) (phpunit) and tests/components/PasskeyDisplay.spec.js 'shows the display name with the user name after it' and 'shows the bare rp id when the site has no name' (the item shows its site and metadata) (vitest).
 
 - **GIVEN** a vault with a standalone passkey item for `example.com`
 - **WHEN** the user filters the vault by the Passkey type and opens the item
