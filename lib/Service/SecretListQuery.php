@@ -36,28 +36,16 @@ final class SecretListQuery {
 	/**
 	 * Capture the query.
 	 *
-	 * @param string|null $folderId Only this folder (null = any)
-	 * @param string|null $sort The sort column (null = the default order)
-	 * @param string $direction The sort direction
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $typeId Only this secret type (null = any)
-	 * @param string $state The trash/archive state (SecretMapper::STATE_*), live by default
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param SecretListFilters $filters The folder, type, star and tag filters
+	 * @param SecretListWindow  $window  The sort and the page window
+	 * @param string            $state   The trash/archive state (SecretMapper::STATE_*), live by default
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		public readonly string|null $folderId = null,
-		public readonly string|null $sort = null,
-		public readonly string $direction = 'asc',
-		public readonly int $page = 1,
-		public readonly int $limit = SecretServiceInterface::DEFAULT_LIMIT,
-		public readonly string|null $typeId = null,
+		public readonly SecretListFilters $filters = new SecretListFilters(),
+		public readonly SecretListWindow $window = new SecretListWindow(),
 		public readonly string $state = SecretMapper::STATE_LIVE,
-		public readonly bool|null $favourite = null,
-		public readonly string|null $tag = null,
 	) {
 	}//end __construct()
 
@@ -73,15 +61,19 @@ final class SecretListQuery {
 	 */
 	public function ofRoute(array $route): self {
 		return new self(
-			folderId: $this->optional(value: $route['folderId'] ?? null),
-			sort: $this->optional(value: $route['sort'] ?? null),
-			direction: (string)($route['direction'] ?? 'asc'),
-			page: (int)($route['page'] ?? 1),
-			limit: (int)($route['limit'] ?? SecretServiceInterface::DEFAULT_LIMIT),
-			typeId: $this->optional(value: $route['typeId'] ?? null),
-			state: (string)($route['state'] ?? SecretMapper::STATE_LIVE),
-			favourite: in_array(strtolower((string)($route['favourite'] ?? '')), ['1', 'true'], true),
-			tag: $this->optional(value: $route['tag'] ?? null)
+			filters: new SecretListFilters(
+				folderId: $this->optional(value: $route['folderId'] ?? null),
+				typeId: $this->optional(value: $route['typeId'] ?? null),
+				favourite: in_array(strtolower((string)($route['favourite'] ?? '')), ['1', 'true'], true),
+				tag: $this->optional(value: $route['tag'] ?? null)
+			),
+			window: new SecretListWindow(
+				sort: $this->optional(value: $route['sort'] ?? null),
+				direction: (string)($route['direction'] ?? 'asc'),
+				page: (int)($route['page'] ?? 1),
+				limit: (int)($route['limit'] ?? SecretServiceInterface::DEFAULT_LIMIT)
+			),
+			state: (string)($route['state'] ?? SecretMapper::STATE_LIVE)
 		);
 	}//end ofRoute()
 
@@ -96,11 +88,11 @@ final class SecretListQuery {
 		return new SecretListFilter(
 			ownerType: 'user',
 			ownerId: $userId,
-			folderId: $this->folderId,
-			typeId: $this->typeId,
+			folderId: $this->filters->folderId,
+			typeId: $this->filters->typeId,
 			state: $this->state,
-			favourite: $this->favourite,
-			tag: $this->tag
+			favourite: $this->filters->favourite,
+			tag: $this->filters->tag
 		);
 	}//end filterFor()
 

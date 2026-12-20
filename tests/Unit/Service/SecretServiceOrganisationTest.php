@@ -27,7 +27,9 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretDeleteCascade;
+use OCA\Keepiq\Service\SecretListFilters;
 use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
@@ -124,7 +126,7 @@ class SecretServiceOrganisationTest extends TestCase {
 		$this->mapper->expects($this->never())->method('markUsed');
 		$this->tags->method('findTagsBySecretIds')->with('alice', ['s-1'])->willReturn(['s-1' => ['finance']]);
 
-		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(folderId: null, sort: 'last_used_at', direction: 'desc', page: 1, limit: 50, typeId: null, state: SecretMapper::STATE_LIVE, favourite: true, tag: 'finance'));
+		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(filters: new SecretListFilters(favourite: true, tag: 'finance'), window: new SecretListWindow(sort: 'last_used_at', direction: 'desc', page: 1, limit: 50), state: SecretMapper::STATE_LIVE));
 
 		$this->assertTrue($args[9]);
 		$this->assertSame('finance', $args[10]);

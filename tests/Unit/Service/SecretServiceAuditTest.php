@@ -28,6 +28,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
@@ -181,7 +182,7 @@ class SecretServiceAuditTest extends TestCase {
 			}
 		);
 
-		$this->service->list(userId: 'alice', query: new SecretListQuery(folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50));
+		$this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$reads = array_filter(
 			$events,

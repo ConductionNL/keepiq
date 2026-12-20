@@ -38,7 +38,9 @@ use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretDeleteCascade;
+use OCA\Keepiq\Service\SecretListFilters;
 use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
@@ -472,7 +474,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('countByOwner')->willReturn(1);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'revoked'));
 
-		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50));
+		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$item = $result['items'][0];
 		$this->assertTrue($item['blocked']);
@@ -496,7 +498,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('countByOwner')->willReturn(1);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'active'));
 
-		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50));
+		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$item = $result['items'][0];
 		$this->assertFalse($item['blocked']);
@@ -1126,7 +1128,7 @@ class SecretServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchEmptyTerm(): void {
-		$result = $this->service->search(userId: 'alice', term: '   ', query: new SecretListQuery(page: 1, limit: 50));
+		$result = $this->service->search(userId: 'alice', term: '   ', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 50)));
 		$this->assertSame(0, $result['total']);
 		$this->assertSame([], $result['items']);
 	}//end testSearchEmptyTerm()
@@ -1142,7 +1144,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
-		$result = $this->service->search(userId: 'alice', term: ' GitHub ', query: new SecretListQuery(page: 0, limit: 0));
+		$result = $this->service->search(userId: 'alice', term: ' GitHub ', query: new SecretListQuery(window: new SecretListWindow(page: 0, limit: 0)));
 
 		$this->assertSame(1, $result['total']);
 		$this->assertSame(1, $result['page']);
@@ -1167,7 +1169,7 @@ class SecretServiceTest extends TestCase {
 		]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
-		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(page: 2, limit: 1));
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(window: new SecretListWindow(page: 2, limit: 1)));
 
 		$this->assertSame(4, $result['total']);
 		$this->assertCount(1, $result['items']);
@@ -1203,7 +1205,7 @@ class SecretServiceTest extends TestCase {
 		);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
-		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(page: 1, limit: 10, folderId: 'folder-1', typeId: 'type-passkey', favourite: true, tag: ' Work '));
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(filters: new SecretListFilters(folderId: 'folder-1', typeId: 'type-passkey', favourite: true, tag: ' Work '), window: new SecretListWindow(page: 1, limit: 10)));
 
 		$this->assertSame(1, $result['total']);
 		$this->assertSame(['b'], array_column($result['items'], 'id'));
@@ -1219,7 +1221,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findByOwner')->willReturn([]);
 		$this->mapper->method('countByOwner')->willReturn(0);
 
-		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(page: 1, limit: 10, typeId: 'type-passkey'));
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(filters: new SecretListFilters(typeId: 'type-passkey'), window: new SecretListWindow(page: 1, limit: 10)));
 
 		$this->assertSame(0, $result['total']);
 		$this->assertSame([], $result['items']);
@@ -1251,7 +1253,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findByOwner')->willReturn([]);
 		$this->suiteMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
 
-		$item = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(page: 1, limit: 10))['items'][0];
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 10)))['items'][0];
 
 		$this->assertTrue($item['blocked']);
 		$this->assertSame('Encryption suite not found', $item['blockedReason']);
@@ -1271,7 +1273,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findByOwner')->willReturn([]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'compromised'));
 
-		$item = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(page: 1, limit: 10))['items'][0];
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 10)))['items'][0];
 
 		$this->assertTrue($item['blocked']);
 		$this->assertStringContainsString('did not migrate', $item['blockedReason']);

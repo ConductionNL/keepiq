@@ -1751,12 +1751,12 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function list(string $userId, SecretListQuery $query): array {
-		$limit = $this->clampLimit(limit: $query->limit);
-		$page = max(1, $query->page);
+		$limit = $this->clampLimit(limit: $query->window->limit);
+		$page = max(1, $query->window->page);
 		$offset = (($page - 1) * $limit);
 
-		$secrets = $this->mapper->findByOwner('user', $userId, $query->folderId, $query->sort, $query->direction, $limit, $offset,
-			$query->typeId, $query->state, $query->favourite, $query->tag);
+		$secrets = $this->mapper->findByOwner('user', $userId, $query->filters->folderId, $query->window->sort, $query->window->direction, $limit, $offset,
+			$query->filters->typeId, $query->state, $query->filters->favourite, $query->filters->tag);
 		$total = $this->mapper->countByOwner($query->filterFor(userId: $userId));
 
 		return [
@@ -1779,16 +1779,16 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function search(string $userId, string $term, SecretListQuery $query): array {
-		$limit = $this->clampLimit(limit: $query->limit);
-		$page = max(1, $query->page);
+		$limit = $this->clampLimit(limit: $query->window->limit);
+		$page = max(1, $query->window->page);
 		$term = trim($term);
 
 		if ($term === '') {
 			return ['items' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
 		}
 
-		$tag = mb_strtolower(trim((string)$query->tag));
-		$filtered = ($query->folderId !== null || $query->typeId !== null || $query->favourite === true || $tag !== '');
+		$tag = mb_strtolower(trim((string)$query->filters->tag));
+		$filtered = ($query->filters->folderId !== null || $query->filters->typeId !== null || $query->filters->favourite === true || $tag !== '');
 
 		// Pass the requested window so the paged scan can stop early once it
 		// is filled with margin (bound-fuzzy-secret-search §1.2/§1.4). With a
@@ -1855,7 +1855,11 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		$allowed = [];
-		$rows = $this->mapper->findByOwner('user', $userId, $query->folderId, null, 'asc', $total, 0, $query->typeId, $live, $query->favourite, $tagFilter);
+		$filters = $query->filters;
+		$rows = $this->mapper->findByOwner(
+			'user', $userId, $filters->folderId, null, 'asc', $total, 0,
+			$filters->typeId, $live, $filters->favourite, $tagFilter
+		);
 		foreach ($rows as $row) {
 			$allowed[(string)$row->getId()] = true;
 		}
