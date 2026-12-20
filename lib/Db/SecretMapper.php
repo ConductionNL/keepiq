@@ -379,20 +379,19 @@ class SecretMapper extends QBMapper {
 	}//end findByOwner()
 
 	/**
-	 * Every secret of an owner (up to ALL_ROWS), for the sweeps that walk a
+	 * Every secret of an owner, trashed and archived included (up to ALL_ROWS), for the sweeps that walk a
 	 * whole vault: cleanup, GDPR export, account deletion, key rotation.
 	 *
-	 * @param string      $ownerType The owner type
-	 * @param string      $ownerId   The owner ID
-	 * @param string|null $state     One of the STATE_* constants; null = every row, trashed and archived included
+	 * @param string $ownerType The owner type
+	 * @param string $ownerId   The owner ID
 	 *
 	 * @return Secret[]
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 */
-	public function findAllByOwner(string $ownerType, string $ownerId, string|null $state=null): array {
+	public function findAllByOwner(string $ownerType, string $ownerId): array {
 		return $this->findByOwner(
-			filter: new SecretListFilter(ownerType: $ownerType, ownerId: $ownerId, state: $state),
+			filter: new SecretListFilter(ownerType: $ownerType, ownerId: $ownerId),
 			window: new SecretRowWindow(limit: self::ALL_ROWS)
 		);
 	}//end findAllByOwner()

@@ -282,12 +282,12 @@ class SecretMapperQueriesTest extends TestCase {
 	}//end testFindByOwnerKeepsAnAllowedSortColumn()
 
 	/**
-	 * A whole-vault sweep reads up to ALL_ROWS rows of the named state, in name order.
+	 * A whole-vault sweep reads up to ALL_ROWS rows, in name order.
 	 *
 	 * @return void
 	 */
 	public function testFindAllByOwnerReadsTheWholeVault(): void {
-		$this->mapper()->findAllByOwner(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE);
+		$this->mapper()->findAllByOwner(ownerType: 'user', ownerId: 'alice');
 
 		$ops = $this->opsOf(index: 0);
 		$this->assertSame(

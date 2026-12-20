@@ -317,7 +317,7 @@ class SecretServiceOrgOwnershipTest extends TestCase {
 			$secret->setFolderId($folder);
 			$rows[] = $secret;
 		}
-		$this->mapper->method('findAllByOwner')->willReturn($rows);
+		$this->mapper->method('findByOwner')->willReturn($rows);
 
 		$this->assertSame(['old-login'], array_column($this->findingsGuard->findings(userId: 'gina'), 'id'));
 
