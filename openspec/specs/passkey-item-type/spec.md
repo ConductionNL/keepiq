@@ -26,6 +26,7 @@ The system MUST seed a `passkey` system secret type ("Passkey") as an eighth bui
 The system MUST store a passkey as one canonical JSON object in the encrypted `key` field (credential id, RP id, RP name, user name, user display name, user handle, private key, COSE algorithm, counter, transports, created-at), with the core fields mapping 1:1 to the FIDO CXF passkey entity and `counter`/`transports`/`createdAt` as documented Keepiq extensions. Only the RP id MAY additionally be mirrored into the plaintext `url` field.
 
 #### Scenario: Credential stored ciphertext, RP id in url
+@e2e exclude Covered by tests/store/secret-value-fields.spec.js 'stores a passkey credential encrypted in key with only its RP id in the plain url' (the whole credential leaves the browser only as the encrypted key, url is example.com, and no credential material is in any other field of the request body) (vitest).
 - GIVEN a user creates a `passkey` secret with a canonical credential JSON for `example.com`
 - WHEN the secret is stored
 - THEN the entire credential MUST be encrypted in `key`, `example.com` MUST be in the plaintext `url`, and no credential material MUST appear in any plaintext field or request body
