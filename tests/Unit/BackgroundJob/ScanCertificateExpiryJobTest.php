@@ -123,7 +123,7 @@ class ScanCertificateExpiryJobTest extends TestCase {
 	 * certificate_expiring reminder per threshold (30, 7, 1) and no
 	 * duplicate, always for the suite and its owner.
 	 *
-	 * @spec openspec/specs/certificate-lifecycle/spec.md
+	 * @spec openspec/specs/certificate-lifecycle/spec.md#requirement-expiry-monitoring-reuses-the-rotation-expiry-reminder-machinery
 	 *
 	 * @return void
 	 */
