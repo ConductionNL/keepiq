@@ -185,6 +185,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **AND** when the server still holds some of the merged blobs at the head of its list, the replay MUST send their number as the count
 
 #### Scenario: A pending sync from before the change is finished
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'an entry left at "sync" is saved with its copies while the row still holds it, without the merge count' (one share save on the unchanged row's version with the queued ciphertext, no mergedPending, queue emptied) (vitest).
 
 - **GIVEN** a queued entry whose owner row saved but whose recipient sync was still pending, and an owner row that hasn't changed since
 - **WHEN** the replay runs
