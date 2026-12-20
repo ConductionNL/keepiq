@@ -136,9 +136,7 @@ class PasskeyUnlockCeremony {
 				rpId: $rpId,
 				challenge: $challenge,
 				assertion: $assertion,
-				credentialId: $credential->getCredentialId(),
-				publicKey: (string)$credential->getPublicKey(),
-				counter: $credential->getSignCount(),
+				enrolled: $credential->enrolled(),
 			);
 		} catch (PasskeyVerificationException $exception) {
 			$this->refuse(uid: $uid, reason: $exception->getMessage());

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
@@ -708,7 +709,7 @@ class PasskeyServiceTest extends TestCase {
 		$this->challenges->expects($this->once())->method('takeUnlock')->with('alice')->willReturn('U-raw');
 		$assertion = ['rawId' => 'cred-p1'];
 		$this->verifier->expects($this->once())->method('verifyUnlock')
-			->with('alice', 'cloud.example.com', 'U-raw', $assertion, 'cred-p1', 'PK', 4)
+			->with('alice', 'cloud.example.com', 'U-raw', $assertion, new EnrolledCredential(credentialId: 'cred-p1', publicKey: 'PK', counter: 4))
 			->willReturn(9);
 		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($credential));
 
@@ -769,7 +770,7 @@ class PasskeyServiceTest extends TestCase {
 		$assertion = ['rawId' => 'cred-e1'];
 		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyUnlock')
-			->with('handle', 'cloud.example.com', 'X1', $assertion, 'cred-e1', 'PK', 5, true)
+			->with('handle', 'cloud.example.com', 'X1', $assertion, new EnrolledCredential(credentialId: 'cred-e1', publicKey: 'PK', counter: 5), true)
 			->willReturn(6);
 		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($credential));
 

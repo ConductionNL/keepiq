@@ -273,9 +273,7 @@ class ExtensionPasskeyCeremony {
 				rpId: $this->rpId(),
 				challenge: $pending['challenge'],
 				assertion: $assertion,
-				credentialId: $credential->getCredentialId(),
-				publicKey: (string)$credential->getPublicKey(),
-				counter: $credential->getSignCount(),
+				enrolled: $credential->enrolled(),
 				extension: true,
 			);
 		} catch (PasskeyCounterException $exception) {

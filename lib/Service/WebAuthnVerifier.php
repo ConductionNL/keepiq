@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use Cose\Algorithm\Manager as AlgorithmManager;
 use Cose\Algorithm\Signature\ECDSA\ES256;
 use Cose\Algorithm\Signature\RSA\RS256;
@@ -156,9 +157,7 @@ class WebAuthnVerifier {
 	 * @param string $rpId The relying party id the ceremony must be bound to
 	 * @param string $challenge The raw get() challenge the server issued
 	 * @param array<string,mixed> $assertion The get() PublicKeyCredential as JSON
-	 * @param string $credentialId The enrolled base64url credential id
-	 * @param string $publicKey The enrolled base64url COSE public key
-	 * @param int $counter The stored signature counter
+	 * @param EnrolledCredential $enrolled The enrolled base64url credential id, base64url COSE public key and signature counter
 	 * @param bool $extension Whether a browser extension runs the ceremony
 	 *
 	 * @return int The signature counter the assertion carried
@@ -175,22 +174,20 @@ class WebAuthnVerifier {
 		string $rpId,
 		string $challenge,
 		array $assertion,
-		string $credentialId,
-		string $publicKey,
-		int $counter,
+		EnrolledCredential $enrolled,
 		bool $extension = false,
 	): int {
 		if (class_exists(AuthenticatorAssertionResponseValidator::class) === false) {
 			throw new PasskeyVerificationException(message: 'The server WebAuthn library is not available');
 		}
 
-		$rawKey = $this->fromB64url(value: $publicKey);
+		$rawKey = $this->fromB64url(value: $enrolled->publicKey);
 		if ($rawKey === '') {
 			throw new PasskeyVerificationException(message: 'The passkey has no verified public key');
 		}
 
 		$source = new PublicKeyCredentialSource(
-			publicKeyCredentialId: $this->fromB64url(value: $credentialId),
+			publicKeyCredentialId: $this->fromB64url(value: $enrolled->credentialId),
 			type: PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY,
 			transports: [],
 			attestationType: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
@@ -198,7 +195,7 @@ class WebAuthnVerifier {
 			aaguid: new NilUuid(),
 			credentialPublicKey: $rawKey,
 			userHandle: $uid,
-			counter: $counter,
+			counter: $enrolled->counter,
 		);
 
 		try {

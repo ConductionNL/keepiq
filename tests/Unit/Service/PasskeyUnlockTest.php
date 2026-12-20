@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
@@ -397,9 +398,7 @@ class PasskeyUnlockTest extends TestCase {
 			rpId: WebAuthnFixture::RP_ID,
 			challenge: random_bytes(32),
 			assertion: $this->passkey->assertion(random_bytes(32), self::UID),
-			credentialId: $this->passkey->credentialIdB64(),
-			publicKey: '',
-			counter: 0,
+			enrolled: new EnrolledCredential(credentialId: $this->passkey->credentialIdB64(), publicKey: '', counter: 0),
 		);
 	}//end testTheVerifierRefusesACredentialWithoutAPublicKey()
 }//end class

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCA\Keepiq\Service\VerifiedPasskey;
@@ -319,9 +320,7 @@ class WebAuthnVerifierTest extends TestCase {
 			rpId: WebAuthnFixture::RP_ID,
 			challenge: $challenge,
 			assertion: $this->passkey->assertion($challenge, self::UID, ['counter' => 2]),
-			credentialId: $verified->credentialId,
-			publicKey: $verified->publicKey,
-			counter: 2,
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: $verified->publicKey, counter: 2),
 		);
 	}//end testACounterThatDidNotIncreaseIsToldApart()
 	/**

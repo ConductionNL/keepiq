@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
@@ -334,7 +335,7 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 	 */
 	public function testVerifiesAnUnlock(): void {
 		$this->verifier->expects($this->once())->method('verifyUnlock')
-			->with('handle', 'cloud.example', 'U1', ['x' => 1], 'cred-1', 'pk', 4, true)
+			->with('handle', 'cloud.example', 'U1', ['x' => 1], new EnrolledCredential(credentialId: 'cred-1', publicKey: 'pk', counter: 4), true)
 			->willReturn(5);
 
 		$counter = $this->ceremony->verifyUnlock(

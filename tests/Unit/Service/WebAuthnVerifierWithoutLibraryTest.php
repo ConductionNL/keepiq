@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
@@ -112,9 +113,7 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 				rpId: 'cloud.example.com',
 				challenge: 'c',
 				assertion: [],
-				credentialId: 'Y3JlZA',
-				publicKey: 'UEs',
-				counter: 1,
+				enrolled: new EnrolledCredential(credentialId: 'Y3JlZA', publicKey: 'UEs', counter: 1),
 				extension: true,
 			);
 			$this->fail('An unlock without the WebAuthn library must be refused');
