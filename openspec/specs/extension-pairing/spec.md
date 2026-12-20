@@ -42,3 +42,4 @@ When the server answers 401 to a stored account's app password, the extension MU
 - **GIVEN** a signed-out account
 - **WHEN** the user enters a new app password in the popup
 - **THEN** a refused password changes nothing, and an accepted one is stored and the account can unlock
+- @e2e exclude covered by browser-extension/src/background/router.test.ts::changes nothing for a refused app password, and unlocks with an accepted one (extension vitest, run with npm test in browser-extension)
