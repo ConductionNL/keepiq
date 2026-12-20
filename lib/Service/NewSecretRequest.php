@@ -65,6 +65,24 @@ final class NewSecretRequest {
 	}//end asReRequest()
 
 	/**
+	 * The same request, encrypted to another suite (an application's active one).
+	 *
+	 * @param string $encryptionSuiteId The suite the request is encrypted to
+	 *
+	 * @return self
+	 */
+	public function withSuite(string $encryptionSuiteId): self {
+		$copy            = new self(
+			secretId: $this->secretId,
+			encryptionSuiteId: $encryptionSuiteId,
+			requestedFields: $this->requestedFields,
+			expiresAt: $this->expiresAt
+		);
+		$copy->reRequest = $this->reRequest;
+		return $copy;
+	}//end withSuite()
+
+	/**
 	 * Whether this is a re-request.
 	 *
 	 * @return boolean

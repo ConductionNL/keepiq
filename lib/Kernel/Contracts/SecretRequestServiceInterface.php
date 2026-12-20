@@ -85,10 +85,8 @@ interface SecretRequestServiceInterface {
 	 * invariants as `create()` plus an explicit application-active check
 	 * (no requests for pending or rejected applications).
 	 *
-	 * @param string $secretId The Secret ID
 	 * @param string $applicationId The recipient application ID
-	 * @param RequestedFields $requestedFields Field names to be filled in, with the schemas of the custom ones
-	 * @param DateTime|null $expiresAt Optional expiry
+	 * @param NewSecretRequest $request The Secret, requested fields and expiry; its suite is replaced by the application's
 	 * @param string $userId The Nextcloud user creating the request
 	 *
 	 * @return SecretRequest
@@ -98,13 +96,7 @@ interface SecretRequestServiceInterface {
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-3.3
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
-	public function createForApplication(
-		string $secretId,
-		string $applicationId,
-		RequestedFields $requestedFields,
-		?DateTime $expiresAt,
-		string $userId,
-	): SecretRequest;
+	public function createForApplication(string $applicationId, NewSecretRequest $request, string $userId): SecretRequest;
 
 	/**
 	 * Create a FRESH request in the requester's own vault, creating the Secret.

@@ -284,7 +284,7 @@ class SecretRequestControllerTest extends TestCase {
 			->willReturn($this->made());
 		$this->service->expects($this->once())
 			->method('createForApplication')
-			->with('sec-1', 'app-1', new RequestedFields(names: ['PIN'], schemas: $schemas), null, 'alice')
+			->with('app-1', new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['PIN'], schemas: $schemas)), 'alice')
 			->willReturn($this->made());
 
 		$controller = $this->controllerWithBody(body: ['fieldSchemas' => $schemas]);

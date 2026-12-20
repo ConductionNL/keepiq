@@ -1518,10 +1518,8 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectException(ForbiddenException::class);
 
 		$service->createForApplication(
-			secretId: 'sec-1',
 			applicationId: 'app-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			expiresAt: null,
+			request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['key'])),
 			userId: 'requester',
 		);
 	}//end testCreateForApplicationIsRefusedWhileWriteLocked()
@@ -1618,10 +1616,8 @@ class SecretRequestServiceTest extends TestCase {
 		);
 
 		$result = $service->createForApplication(
-			secretId: 'sec-1',
 			applicationId: 'app-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			expiresAt: null,
+			request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['key'])),
 			userId: 'requester',
 		);
 
@@ -1663,10 +1659,8 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectExceptionMessage('No active EncryptionSuite for application app-1');
 
 		$service->createForApplication(
-			secretId: 'sec-1',
 			applicationId: 'app-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			expiresAt: null,
+			request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['key'])),
 			userId: 'requester',
 		);
 	}//end testCreateForApplicationRejectsMissingSuite()
