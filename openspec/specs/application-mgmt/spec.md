@@ -176,9 +176,10 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 
 ### Requirement: The application page lists the secrets in its vault
 
-The application detail page MUST list the secrets in the application's vault with their name, type and creation date, for the administrators and the registrant who may manage the application. The list MUST be served from `GET /api/v1/secrets` filtered on the application as owner, and MUST return metadata only: no `key`, `login`, `additional_fields`, `totp` or `passkeys`, encrypted or not. A user who may not manage the application MUST get the same empty answer as for an application without secrets, so the list reveals nothing about another application's vault.
+The application detail page MUST list the secrets in the application's vault with their name, type and creation date, for the administrators and the registrant who may manage the application. The list MUST be served from `GET /api/v1/applications/{id}/secrets`, which reads the vault owned by that application, and MUST return metadata only: no `key`, `login`, `additional_fields`, `totp` or `passkeys`, encrypted or not. A user who may not manage the application MUST get the same empty answer as for an application without secrets, so the list reveals nothing about another application's vault.
 
 #### Scenario: An administrator sees what an application holds
+@e2e exclude Covered by ApplicationVaultControllerTest::testAnAdministratorSeesWhatAnApplicationHolds (both secrets with type and creation date, no ciphertext in the answer) (phpunit) and tests/store/application.spec.js "asks the application's own vault, not the caller's" (vitest).
 
 - **GIVEN** an active application `zgw-connector` with the secrets `zgw-api-token` and `db-password` in its vault
 - **WHEN** an administrator opens the application detail page at /applications/{id}
@@ -186,6 +187,7 @@ The application detail page MUST list the secrets in the application's vault wit
 - **AND** no value of either secret is shown or sent to the browser
 
 #### Scenario: A user who may not manage the application sees nothing
+@e2e exclude Server-side guard; covered by ApplicationVaultControllerTest::testAUserWhoMayNotManageTheApplicationSeesNothing (phpunit).
 
 - **GIVEN** a regular user who is neither an administrator nor the registrant of `zgw-connector`
 - **WHEN** the user requests the secrets of that application

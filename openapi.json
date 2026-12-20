@@ -66,6 +66,9 @@
             "name": "application-token"
         },
         {
+            "name": "application-vault"
+        },
+        {
             "name": "attachment"
         },
         {
@@ -5229,6 +5232,66 @@
                     },
                     "404": {
                         "description": "Not found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Problem"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/Error"
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/applications/{id}/secrets": {
+            "get": {
+                "operationId": "application-vault-index",
+                "summary": "The live secrets in an application's vault, without any value",
+                "description": "The live secrets in an application's vault, without any value.",
+                "tags": [
+                    "application-vault"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": true
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

@@ -23,8 +23,36 @@ import type { Page } from '@playwright/test'
  *     CA-signed X.509 certificate.
  */
 import { expect } from '@playwright/test'
+import * as fs from 'fs'
+import * as path from 'path'
 
 export const APP_BASE = '/index.php/apps/keepiq'
+
+/**
+ * The localStorage key that marks the first-run setup wizard as closed.
+ *
+ * CnAppRoot opens the wizard while optional steps are pending, and its welcome
+ * step covers every click. It keys the close by the manifest's
+ * `setup.version`, so the key is read from the manifest, as
+ * tests/e2e/global-setup.ts does for the single-instance suite.
+ *
+ * @return The key, such as `cn-setup-wizard-dismissed:keepiq:1`.
+ */
+export function setupWizardDismissedKey(): string {
+	let version: unknown = 0
+	try {
+		const manifest = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '..', '..', '..', 'src', 'manifest.json'),
+				'utf8',
+			),
+		)
+		version = manifest?.setup?.version || 0
+	} catch {
+		// No manifest: the key then misses and the spec sees the wizard.
+	}
+	return `cn-setup-wizard-dismissed:keepiq:${version}`
+}
 
 /**
  * The known development master password. Seeded by

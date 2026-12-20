@@ -153,9 +153,16 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Image tags
         id: tags
+        # Only a cli-v tag names a version. A pull request's ref name
+        # ("2334/merge") is no valid image tag, so the dry run uses "pr", as
+        # integrations-runner.yml does.
         run: |
-          version="${GITHUB_REF_NAME#cli-v}"
-          echo "tags=ghcr.io/conductionnl/keepiq-cli:${version},ghcr.io/conductionnl/keepiq-cli:latest" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/cli-v* ]]; then
+            version="${GITHUB_REF_NAME#cli-v}"
+            echo "tags=ghcr.io/conductionnl/keepiq-cli:${version},ghcr.io/conductionnl/keepiq-cli:latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=ghcr.io/conductionnl/keepiq-cli:pr" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: cli

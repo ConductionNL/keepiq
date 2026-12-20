@@ -395,6 +395,9 @@ $extra = [
     ['name' => 'applicationRequestAdmin#index',   'url' => '/api/v1/applications/{id}/secret-requests', 'verb' => 'GET'],
     ['name' => 'applicationRequestAdmin#destroy', 'url' => '/api/v1/applications/{id}/secret-requests/{requestId}', 'verb' => 'DELETE'],
 
+    // The secrets in an application's vault, as metadata, for its admins and registrant.
+    ['name' => 'applicationVault#index', 'url' => '/api/v1/applications/{id}/secrets', 'verb' => 'GET'],
+
     ['name' => 'application#show',    'url' => '/api/v1/applications/{id}',              'verb' => 'GET'],
     ['name' => 'application#destroy', 'url' => '/api/v1/applications/{id}',              'verb' => 'DELETE'],
 
