@@ -17,6 +17,7 @@ import {
 	DEV_MASTER_PASSWORD,
 	gotoVaultRoute,
 	openVault,
+	setupWizardDismissedKey,
 } from './_workflow-helpers.ts'
 
 export const HERE = (
@@ -63,15 +64,17 @@ export async function login(
 		storageState: { cookies: [], origins: [] },
 		viewport: { width: 1600, height: 1000 },
 	})
-	// The first-visit support dialog and walkthrough would sit over the app.
-	await context.addInitScript(() => {
+	// The first-visit support dialog, walkthrough and setup wizard would sit
+	// over the app.
+	await context.addInitScript((setupKey: string) => {
 		try {
 			window.localStorage.setItem('cn-support-dialog-shown:keepiq', '1')
 			window.localStorage.setItem('cn-walkthrough-seen:keepiq', '999.0.0')
+			window.localStorage.setItem(setupKey, '1')
 		} catch {
 			// storage off: the dialogs then show, and the test sees them
 		}
-	})
+	}, setupWizardDismissedKey())
 	const page = await context.newPage()
 	await page.goto('/index.php/login', { waitUntil: 'domcontentloaded' })
 	await page.locator('input[name="user"]').fill(user.uid)

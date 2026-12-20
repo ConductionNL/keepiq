@@ -146,7 +146,10 @@ export default {
 		scrollToPendingSection() {
 			const id = this.pendingSection
 			this.pendingSection = ''
-			const section = id && typeof document !== 'undefined' ? document.getElementById(id) : null
+			const section =
+				id && typeof document !== 'undefined'
+					? document.getElementById(id)
+					: null
 			if (section && typeof section.scrollIntoView === 'function') {
 				section.scrollIntoView({ block: 'start' })
 			}

@@ -12,6 +12,7 @@ on:
     paths: ["integrations/kubernetes/**", "sdk/go/**", "sdk/testdata/**", "cli/**", ".github/workflows/integrations-kubernetes.yml"]
     tags: ["k8s-v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths: ["integrations/kubernetes/**", "sdk/go/**", "sdk/testdata/**", "cli/**", ".github/workflows/integrations-kubernetes.yml"]
   workflow_dispatch:
@@ -21,6 +22,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # envtest starts a real kube-apiserver and etcd; a cold module cache is
     # the slow part.
@@ -42,6 +44,7 @@ jobs:
       - run: go test ./...
 
   chart:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -52,6 +55,7 @@ jobs:
       - run: bash integrations/kubernetes/test/chart.sh
 
   kind:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     needs: [test, chart]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -75,7 +79,7 @@ jobs:
       - run: bash integrations/kubernetes/test/kind.sh
 
   release:
-    if: startsWith(github.ref, 'refs/tags/k8s-v')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (startsWith(github.ref, 'refs/tags/k8s-v'))
     needs: kind
     runs-on: ubuntu-latest
     timeout-minutes: 30

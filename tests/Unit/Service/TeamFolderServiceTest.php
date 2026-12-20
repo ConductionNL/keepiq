@@ -1496,6 +1496,58 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAManagerRemovesViewersAndMayLeave()
 
 	/**
+	 * folder-permission-grades 'A manager leaves': removing her own membership
+	 * deletes the membership and revokes her derived copies, as for any member.
+	 *
+	 * @return void
+	 */
+	public function testAManagerLeavingRevokesHerDerivedCopies(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->folderMapper->method('findById')->willReturn($this->buildFolder('folder-1'));
+		$olga = new TeamFolderMember();
+		$olga->setId('mem-olga');
+		$olga->setTeamFolderId('tf-1');
+		$olga->setMemberType('user');
+		$olga->setMemberId('olga');
+		$olga->setGrade('manage');
+		$this->memberMapper->method('findById')->willReturn($olga);
+
+		$left = false;
+		$this->memberMapper->method('findByTeamFolder')->willReturnCallback(
+			static function () use (&$left, $olga): array {
+				return $left === true ? [] : [$olga];
+			}
+		);
+		$this->memberMapper->method('delete')->willReturnCallback(
+			static function ($row) use (&$left) {
+				$left = true;
+				return $row;
+			}
+		);
+
+		$copy = new ShareTarget();
+		$copy->setId('st-olga');
+		$copy->setSecretId('olga-copy-1');
+		$this->bulkGrantMapper->method('findByTeamFolderAndTargetUser')->willReturnCallback(
+			static fn (string $teamFolderId, string $targetUserId) => $targetUserId === 'olga' ? [$copy] : []
+		);
+		$this->secretMapper->method('findById')->willThrowException(new DoesNotExistException(''));
+		$deleted = [];
+		$this->shareTargetMapper->method('delete')->willReturnCallback(
+			static function (ShareTarget $row) use (&$deleted) {
+				$deleted[] = $row->getId();
+				return $row;
+			}
+		);
+
+		$revoked = $this->service->removeMember(teamFolderId: 'tf-1', membershipId: 'mem-olga', userId: 'olga');
+
+		$this->assertTrue($left, 'her membership is removed');
+		$this->assertSame(1, $revoked);
+		$this->assertSame(['st-olga'], $deleted);
+	}//end testAManagerLeavingRevokesHerDerivedCopies()
+
+	/**
 	 * A manager's reconcile names the manager's own copy of each folder
 	 * secret, or none when the manager holds no copy; an editor gets no
 	 * reconcile at all.
@@ -1514,6 +1566,27 @@ class TeamFolderServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->reconcile(teamFolderId: 'tf-1', userId: 'ed');
 	}//end testAManagerReconcilesFromItsOwnCopies()
+
+	/**
+	 * folder-permission-grades 'A missing copy is reported, not faked': the
+	 * manager's reconcile names no copy for a secret they hold none of, and
+	 * the owner's reconcile lists that pair as missing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingManagerCopyIsReportedToTheOwnerAsMissing(): void {
+		$this->managerHoldsACopyOfTheFirstSecret();
+		$this->suiteMapper->method('findActiveByOwner')->willReturn(new EncryptionSuite());
+
+		$owner = $this->serviceWithShareTargets()->reconcile(teamFolderId: 'tf-1', userId: 'alice');
+		$pairs = array_map(
+			static fn (array $pair): string => $pair['userId'].'/'.($pair['sourceSecretId'] ?? $pair['secretId'] ?? ''),
+			$owner['missing']
+		);
+
+		$this->assertContains('olga/sec-2', $pairs);
+		$this->assertNotContains('olga/sec-1', $pairs);
+	}//end testAMissingManagerCopyIsReportedToTheOwnerAsMissing()
 
 	/**
 	 * While the quarantine scan is pending, a manager's share row that the
@@ -2333,6 +2406,8 @@ class TeamFolderServiceTest extends TestCase {
 	 * shareFolder attaches a new TeamFolder to a folder that is not shared yet,
 	 * owned by the caller and pointing at that folder.
 	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-owner-shares-a-folder
+	 *
 	 * @return void
 	 */
 	public function testShareFolderCreatesATeamFolderForAnUnsharedFolder(): void {
@@ -2354,7 +2429,25 @@ class TeamFolderServiceTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/', $result->getId());
 		$this->assertInstanceOf(DateTime::class, $result->getCreatedAt());
 		$this->assertInstanceOf(DateTime::class, $result->getUpdatedAt());
+		// Per-recipient copies only: the team-folder record carries no shared
+		// symmetric folder key, nor anything else to decrypt with.
+		$this->assertSame(
+			['createdAt', 'folderId', 'id', 'ownerId', 'updatedAt'],
+			self::sortedKeys(array_keys($result->getFieldTypes()))
+		);
 	}//end testShareFolderCreatesATeamFolderForAnUnsharedFolder()
+
+	/**
+	 * Field names in a stable order.
+	 *
+	 * @param list<string> $keys The names
+	 *
+	 * @return list<string>
+	 */
+	private static function sortedKeys(array $keys): array {
+		sort($keys);
+		return $keys;
+	}//end sortedKeys()
 
 	/**
 	 * shareFolder refuses a folder that does not exist.

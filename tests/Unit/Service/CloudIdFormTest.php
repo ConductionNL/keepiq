@@ -30,22 +30,23 @@ use PHPUnit\Framework\TestCase;
  */
 class CloudIdFormTest extends TestCase {
 	/**
+	 * The shared cases in tests/vectors/cloud-id/canonical.json, which the web app and the browser extension also run.
+	 *
 	 * @return array<string, array{string, string}>
 	 */
 	public static function canonicalCases(): array {
-		return [
-			'plain' => ['alice@cloud.example', 'alice@cloud.example'],
-			'scheme stripped' => ['alice@https://cloud.example', 'alice@cloud.example'],
-			'http scheme uppercase' => ['alice@HTTP://Cloud.Example/', 'alice@cloud.example'],
-			'trailing slashes' => ['alice@cloud.example//', 'alice@cloud.example'],
-			'user part keeps case' => ['Alice@Cloud.Example', 'Alice@cloud.example'],
-			'last at sign splits' => ['a@b@cloud.example', 'a@b@cloud.example'],
-			'path kept lowercased' => ['bob@cloud.example/NC', 'bob@cloud.example/nc'],
-			'no at sign' => ['alice', ''],
-			'leading at sign' => ['@cloud.example', ''],
-			'empty remote' => ['alice@', ''],
-			'remote only scheme' => ['alice@https:///', ''],
-		];
+		$vectors = json_decode(
+			json: (string)file_get_contents(__DIR__ . '/../../vectors/cloud-id/canonical.json'),
+			associative: true,
+			flags: JSON_THROW_ON_ERROR
+		);
+
+		$cases = [];
+		foreach ($vectors['cases'] as $case) {
+			$cases[$case['name']] = [$case['input'], $case['canonical']];
+		}
+
+		return $cases;
 	}
 
 	#[DataProvider('canonicalCases')]
@@ -61,6 +62,22 @@ class CloudIdFormTest extends TestCase {
 
 	public function testSameIsCaseSensitiveOnTheUserPart(): void {
 		$this->assertFalse((new CloudIdForm())->same('Alice@cloud.example', 'alice@cloud.example'));
+	}
+
+	public function testSameFoldsOnlyTheCaseOfTheRemotesHost(): void {
+		$form = new CloudIdForm();
+
+		$this->assertTrue($form->same('bob@Cloud.Example:8443/NC', 'bob@cloud.example:8443/NC'));
+		$this->assertFalse($form->same('bob@cloud.example/NC', 'bob@cloud.example/nc'));
+		$this->assertFalse($form->same('Bob@cloud.example', 'bob@cloud.example'));
+	}
+
+	public function testSameNeverMovesTheSplitOfAnIdWithAScheme(): void {
+		$this->assertFalse((new CloudIdForm())->same('a@http://b@c.example', 'a@b@c.example'));
+	}
+
+	public function testSameNeverMatchesIdsWithABackslash(): void {
+		$this->assertFalse((new CloudIdForm())->same('bob@a.example\\x@B.example', 'bob@a.example\\x@b.example'));
 	}
 
 	public function testSameNeverMatchesTwoInvalidIds(): void {

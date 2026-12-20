@@ -193,6 +193,7 @@ class PassworkSyncMapsTest extends TestCase {
 			'spaces in an id'    => [['vaultMapId' => 'm1', 'secretId' => 'a b', 'fingerprint' => 'f'], 'secretId'],
 			'attachments as map' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => ['pa1' => 'ka1']], 'attachments'],
 			'half a pair'        => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => [['passwork' => 'pa1']]], 'attachments'],
+			'a pair that is no pair' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => ['pa1']], 'attachments'],
 		];
 	}
 
@@ -209,10 +210,57 @@ class PassworkSyncMapsTest extends TestCase {
 		self::assertSame([400, $field], [$refusal->getStatus(), $refusal->getCheck()]);
 	}
 
+	public function testAnOwnerReadsTheItemMapsOfAKnownVaultMap(): void {
+		$this->owner();
+		$this->vaultMaps->method('findById')->willReturn(new PassworkVaultMap());
+		$row = new PassworkItemMap();
+		$row->setId('x1');
+		$this->itemMaps->expects(self::once())->method('findByVaultMap')->with('m1')->willReturn([$row]);
+
+		self::assertSame([$row], $this->maps()->itemMaps(uid: 'ruben', vaultMapId: 'm1'));
+	}
+
 	public function testAnItemOfAnUnknownVaultMapIs404(): void {
 		$this->owner();
 		$this->vaultMaps->method('findById')->willThrowException(new DoesNotExistException('none'));
 
 		self::assertSame(404, $this->refusal(fn () => $this->maps()->itemMaps(uid: 'ruben', vaultMapId: 'gone'))->getStatus());
+	}
+
+	/**
+	 * The origin lookup skips empty ids and asks the mapper once; with no ids it asks nothing.
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testSyncedAtAsksTheMapperOnceForThePage(): void {
+		$this->itemMaps->expects($this->once())->method('syncedAtBySecret')->with(['s1', 's2'])
+			->willReturn(['s2' => '2026-12-19T14:02:00+00:00']);
+
+		self::assertSame(['s2' => '2026-12-19T14:02:00+00:00'], $this->maps()->syncedAtBySecret(secretIds: ['s1', '', 's2']));
+	}
+
+	/**
+	 * A page without ids makes no query.
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testSyncedAtWithoutIdsMakesNoQuery(): void {
+		$this->itemMaps->expects($this->never())->method('syncedAtBySecret');
+
+		self::assertSame([], $this->maps()->syncedAtBySecret(secretIds: ['']));
+	}
+
+	/**
+	 * Only the rows that came from Passwork get `passworkSyncedAt`.
+	 *
+	 * @spec openspec/changes/passwork-sync/tasks.md#4.2
+	 */
+	public function testWithOriginMarksOnlyTheSyncedRows(): void {
+		$this->itemMaps->method('syncedAtBySecret')->willReturn(['s2' => '2026-12-19T14:02:00+00:00']);
+
+		self::assertSame(
+			[['id' => 's1'], ['id' => 's2', 'passworkSyncedAt' => '2026-12-19T14:02:00+00:00']],
+			$this->maps()->withOrigin(items: [['id' => 's1'], ['id' => 's2']])
+		);
 	}
 }

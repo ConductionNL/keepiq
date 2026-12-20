@@ -138,6 +138,19 @@ describe('re-login', () => {
 		await vi.waitFor(async () => expect(await readPolicy(account.id)).toMatchObject({ minLength: 20 }))
 	})
 
+	it('changes nothing for a refused app password, and unlocks with an accepted one', async () => {
+		const account = await stored()
+		await markLoggedOut(account.id)
+		fetchMock.mockImplementation(async () => new Response(null, { status: 401 }))
+		expect((await send({ kind: 'accounts.reauthenticate', accountId: account.id, appPassword: 'wrong' })).ok).toBe(false)
+		expect((await getAccount(account.id))?.appPassword).toBeNull()
+
+		nextcloud()
+		expect((await state({ kind: 'accounts.reauthenticate', accountId: account.id, appPassword: 'right' })).screen).toBe('unlock')
+		expect((await getAccount(account.id))?.appPassword).toBe('right')
+		expect((await state(unlockWith(account.id))).screen).toBe('unlocked')
+	})
+
 	it('refuses an app password of another user', async () => {
 		const account = await stored()
 		await markLoggedOut(account.id)
@@ -161,6 +174,37 @@ describe('accounts', () => {
 		await stored('a')
 		await stored('b')
 		expect((await state({ kind: 'accounts.removeAll' })).screen).toBe('add_account')
+	})
+
+	const deletedAppPasswords = () => fetchMock.mock.calls
+		.filter(([url, init]) => String(url) === 'https://cloud.example.org/ocs/v2.php/core/apppassword' && init?.method === 'DELETE')
+		.map(([, init]) => (init?.headers as Record<string, string>).Authorization)
+		.sort()
+
+	it('deletes the app password in Nextcloud on Log out, of that account only', async () => {
+		fetchMock.mockImplementation(async () => json({}))
+		const a = await stored('a')
+		const b = await stored('b')
+		await state({ kind: 'accounts.remove', accountId: a.id })
+		expect(deletedAppPasswords()).toEqual([`Basic ${btoa('a:pw')}`])
+		expect(await getAccount(a.id)).toBeUndefined()
+		expect(await getAccount(b.id)).toMatchObject({ appPassword: 'pw' })
+	})
+
+	it('deletes every app password on Log out all, but none of an account already signed out', async () => {
+		fetchMock.mockImplementation(async () => json({}))
+		await stored('a')
+		await stored('b')
+		await markLoggedOut((await stored('c')).id)
+		await state({ kind: 'accounts.removeAll' })
+		expect(deletedAppPasswords()).toEqual([`Basic ${btoa('a:pw')}`, `Basic ${btoa('b:pw')}`])
+	})
+
+	it('logs out here when the server cannot be reached', async () => {
+		fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+		const a = await stored('a')
+		expect((await state({ kind: 'accounts.remove', accountId: a.id })).screen).toBe('add_account')
+		expect(await getAccount(a.id)).toBeUndefined()
 	})
 
 	it('maps a wrong master password to its code', async () => {

@@ -343,3 +343,26 @@ export function manifestForLockState(manifest, store) {
 
 	return withoutWalkthrough
 }
+
+/**
+ * The manifest for this user's role: first-time setup switched off for a
+ * user who is not an administrator.
+ *
+ * `GET /api/setup/status` is admin-only (`#[AuthorizedAdminSetting]`), so
+ * the shell's setup check answered every other user with a 403 in the
+ * console on each page load. The shell already treats that 403 as "setup is
+ * not your concern"; `setup.enabled: false` reaches the same outcome without
+ * the request.
+ *
+ * @param {object} manifest The merged manifest.
+ * @param {boolean} isAdmin Whether the current user is an administrator.
+ * @return {object} The manifest, with setup disabled for a non-admin.
+ * @spec openspec/specs/first-time-setup/spec.md
+ */
+export function manifestForRole(manifest, isAdmin) {
+	if (isAdmin === true || !manifest?.setup) {
+		return manifest
+	}
+
+	return { ...manifest, setup: { ...manifest.setup, enabled: false } }
+}

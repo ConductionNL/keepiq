@@ -383,16 +383,4 @@ class FederatedCertificateBuiltTest {
             assertEquals(emptyList(), mismatches(0..255, { pathLen(value(it)) }) { if (accepted(it)) "accepted" else "malformed" }, label)
         }
     }
-
-    @Test
-    fun canonicalCloudId() {
-        val cases = mapOf(
-            "bob@http://Cloud.Partner.example/" to "bob@cloud.partner.example",
-            "Bob@https://cloud.partner.example:8443/nc" to "Bob@cloud.partner.example:8443/nc",
-            "bob@Cloud.Partner.example/NC/" to "bob@cloud.partner.example/NC",
-            "bob" to "",
-            "bob@" to "",
-        )
-        for ((input, expected) in cases) assertEquals(expected, FederatedCertificate.canonicalCloudId(input), input)
-    }
 }

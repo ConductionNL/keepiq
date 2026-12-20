@@ -13,7 +13,10 @@
 
 import { describe, expect, it } from 'vitest'
 import { createPassworkClient } from '../../../../src/sync/passwork/client.js'
-import { runVaultSync, TRASHED_FINGERPRINT } from '../../../../src/sync/passwork/runner.js'
+import {
+	runVaultSync,
+	TRASHED_FINGERPRINT,
+} from '../../../../src/sync/passwork/runner.js'
 import { synthetic, syntheticProxy } from './fixtures.js'
 
 const expected = synthetic('expected.json')
@@ -53,18 +56,29 @@ function memoryKeepiq() {
 		async updateSecret(id, data) {
 			keepiq.calls.push(['update', id])
 			const prior = keepiq.secrets.get(id)
-			keepiq.secrets.set(id, { ...prior, ...data, versions: [...prior.versions, prior.key] })
+			keepiq.secrets.set(id, {
+				...prior,
+				...data,
+				versions: [...prior.versions, prior.key],
+			})
 		},
 		async trashSecret(id) {
 			keepiq.calls.push(['trash', id])
 			keepiq.trash.add(id)
 		},
 		async uploadAttachment(secretId, file) {
-			keepiq.uploads.push({ secretId, name: file.name, size: file.bytes.length })
+			keepiq.uploads.push({
+				secretId,
+				name: file.name,
+				size: file.bytes.length,
+			})
 			return `a-${keepiq.uploads.length}`
 		},
 		async saveItemMap(passworkItemId, row) {
-			if (keepiq.itemMaps.size >= keepiq.failSaveAfter && !keepiq.itemMaps.has(passworkItemId)) {
+			if (
+				keepiq.itemMaps.size >= keepiq.failSaveAfter
+				&& !keepiq.itemMaps.has(passworkItemId)
+			) {
 				throw Object.assign(new Error('tab closed'), { code: 'tab-closed' })
 			}
 			keepiq.itemMaps.set(passworkItemId, { passworkItemId, ...row })
@@ -90,12 +104,21 @@ function editedProxy(edit = (item) => item) {
 	const transport = async (payload) => {
 		const answer = await inner(payload)
 		if (payload.path === '/api/v1/items/search') {
-			return { ...answer, body: { items: answer.body.items.map((item) => edit({ ...item })).filter(Boolean) } }
+			return {
+				...answer,
+				body: {
+					items: answer.body.items
+						.map((item) => edit({ ...item }))
+						.filter(Boolean),
+				},
+			}
 		}
 		if (payload.path === '/api/v1/batch') {
-			const responses = answer.body.responses.map((response) => (
-				response.statusCode === 200 ? { ...response, body: edit({ ...response.body }) } : response
-			))
+			const responses = answer.body.responses.map((response) =>
+				response.statusCode === 200
+					? { ...response, body: edit({ ...response.body }) }
+					: response,
+			)
 			return { ...answer, body: { responses } }
 		}
 		return answer
@@ -113,7 +136,13 @@ function editedProxy(edit = (item) => item) {
 async function sync(keepiq, proxy = editedProxy()) {
 	const client = createPassworkClient({ transport: proxy.transport })
 	const { privateKey } = await client.unlock(expected.masterPassword)
-	const report = await runVaultSync({ client, privateKey, vaultMap: VAULT_MAP, itemMaps: keepiq.rows(), writer: keepiq.writer })
+	const report = await runVaultSync({
+		client,
+		privateKey,
+		vaultMap: VAULT_MAP,
+		itemMaps: keepiq.rows(),
+		writer: keepiq.writer,
+	})
 	return { report, proxy }
 }
 
@@ -126,7 +155,11 @@ async function sync(keepiq, proxy = editedProxy()) {
 function batched(proxy) {
 	return proxy.requests
 		.filter((request) => request.path === '/api/v1/batch')
-		.flatMap((request) => request.body.requests.map((entry) => decodeURIComponent(entry.relativeUrl.split('/').pop())))
+		.flatMap((request) =>
+			request.body.requests.map((entry) =>
+				decodeURIComponent(entry.relativeUrl.split('/').pop()),
+			),
+		)
 }
 
 describe('Passwork vault sync', () => {
@@ -134,17 +167,41 @@ describe('Passwork vault sync', () => {
 		const keepiq = memoryKeepiq()
 		const { report } = await sync(keepiq)
 
-		expect(report).toMatchObject({ created: 3, updated: 0, unchanged: 0, trashed: 0, attachments: 2 })
-		expect(report.failed).toEqual([{ passworkItemId: BROKEN, reason: 'item: attachment-hash' }])
+		expect(report).toMatchObject({
+			created: 3,
+			updated: 0,
+			unchanged: 0,
+			trashed: 0,
+			attachments: 2,
+		})
+		expect(report.failed).toEqual([
+			{ passworkItemId: BROKEN, reason: 'item: attachment-hash' },
+		])
 		expect(keepiq.itemMaps.has(BROKEN)).toBe(false)
 		expect(keepiq.itemMaps.has(LEGACY)).toBe(false)
-		expect([...keepiq.itemMaps.keys()].sort()).toEqual([SMTP, GITHUB, CANARY].sort())
+		expect([...keepiq.itemMaps.keys()].sort()).toEqual(
+			[SMTP, GITHUB, CANARY].sort(),
+		)
 
 		const smtp = keepiq.secrets.get(keepiq.itemMaps.get(SMTP).secretId)
-		expect(smtp).toMatchObject({ name: 'SMTP relay', key: 'T3st!pass', folderId: 'team-1/Mail/Relays' })
-		expect(keepiq.itemMaps.get(SMTP)).toMatchObject({ vaultMapId: 'vm-1', attachments: [{ passwork: '6d0000000000000000000001', keepiq: expect.any(String) }] })
-		expect(keepiq.secrets.get(keepiq.itemMaps.get(GITHUB).secretId).totp).not.toBe('')
-		expect(keepiq.uploads.map((upload) => upload.name).sort()).toEqual(['recovery-codes.txt', 'relay-cert.der'])
+		expect(smtp).toMatchObject({
+			name: 'SMTP relay',
+			key: 'T3st!pass',
+			folderId: 'team-1/Mail/Relays',
+		})
+		expect(keepiq.itemMaps.get(SMTP)).toMatchObject({
+			vaultMapId: 'vm-1',
+			attachments: [
+				{ passwork: '6d0000000000000000000001', keepiq: expect.any(String) },
+			],
+		})
+		expect(
+			keepiq.secrets.get(keepiq.itemMaps.get(GITHUB).secretId).totp,
+		).not.toBe('')
+		expect(keepiq.uploads.map((upload) => upload.name).sort()).toEqual([
+			'recovery-codes.txt',
+			'relay-cert.der',
+		])
 	})
 
 	it('changes nothing and fetches only the held-back item on a second run', async () => {
@@ -154,7 +211,13 @@ describe('Passwork vault sync', () => {
 		const uploads = keepiq.uploads.length
 
 		const { report, proxy } = await sync(keepiq)
-		expect(report).toMatchObject({ created: 0, updated: 0, unchanged: 3, trashed: 0, attachments: 0 })
+		expect(report).toMatchObject({
+			created: 0,
+			updated: 0,
+			unchanged: 3,
+			trashed: 0,
+			attachments: 0,
+		})
 		expect(batched(proxy)).toEqual([BROKEN])
 		expect(keepiq.calls.length).toBe(writes)
 		expect(keepiq.uploads.length).toBe(uploads)
@@ -166,15 +229,26 @@ describe('Passwork vault sync', () => {
 		const secretId = keepiq.itemMaps.get(SMTP).secretId
 		keepiq.secrets.get(secretId).key = 'edited-in-keepiq'
 
-		const edit = (item) => (item.id === SMTP ? { ...item, name: 'SMTP relay (moved)' } : item)
+		const edit = (item) =>
+			item.id === SMTP ? { ...item, name: 'SMTP relay (moved)' } : item
 		const { report, proxy } = await sync(keepiq, editedProxy(edit))
 
-		expect(report).toMatchObject({ created: 0, updated: 1, unchanged: 2, attachments: 0 })
+		expect(report).toMatchObject({
+			created: 0,
+			updated: 1,
+			unchanged: 2,
+			attachments: 0,
+		})
 		expect(batched(proxy).sort()).toEqual([SMTP, BROKEN].sort())
 		const secret = keepiq.secrets.get(secretId)
-		expect(secret).toMatchObject({ name: 'SMTP relay (moved)', key: 'T3st!pass' })
+		expect(secret).toMatchObject({
+			name: 'SMTP relay (moved)',
+			key: 'T3st!pass',
+		})
 		expect(secret.versions).toContain('edited-in-keepiq')
-		expect(keepiq.uploads.filter((upload) => upload.secretId === secretId)).toHaveLength(1)
+		expect(
+			keepiq.uploads.filter((upload) => upload.secretId === secretId),
+		).toHaveLength(1)
 	})
 
 	it('trashes an item removed from Passwork once, without purging it', async () => {

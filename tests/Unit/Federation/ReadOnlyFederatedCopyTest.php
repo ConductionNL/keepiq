@@ -313,6 +313,7 @@ class ReadOnlyFederatedCopyTest extends TestCase {
 			$suites,
 			$this->session(),
 			$this->createMock(IURLGenerator::class),
+			$this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
 		))->create('copy', 'BLOB', 'SALT');
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());

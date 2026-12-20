@@ -23,6 +23,7 @@ The web app MUST let a signed-in user with an unlocked vault create a recovery k
 - **WHEN** they create a new kit
 - **THEN** the old wrapped copy is deleted
 - **AND** the old recovery code no longer unwraps anything
+- @e2e exclude covered by tests/Unit/Service/RecoveryKitServiceTest.php::testANewKitReplacesTheOldOne (phpunit)
 
 ### Requirement: The recovery code reopens the vault and sets a new master password
 
@@ -40,6 +41,7 @@ The lock screen MUST offer a way in for a user who lost their master password. W
 
 - **WHEN** a user enters a recovery code that does not match their kit
 - **THEN** the vault stays locked and the attempt counts against the rate limit
+- @e2e exclude covered by tests/components/RecoveryKitPanel.spec.js::opens nothing on a wrong code, and says so (vitest) and tests/Unit/Service/RecoveryKitServiceTest.php::testTheRoutesAreTheSessionUsersOwnAndTheFetchIsLimited (phpunit)
 
 ### Requirement: Recovery is limited to the owner and leaves a trail
 
@@ -49,8 +51,10 @@ The system MUST return a wrapped recovery copy only to the user it belongs to, M
 
 - **WHEN** a user requests another user's wrapped recovery copy
 - **THEN** the request is refused and nothing is returned
+- @e2e exclude covered by tests/Unit/Service/RecoveryKitServiceTest.php::testAnotherUserCannotFetchTheCopy (phpunit)
 
 #### Scenario: Kit events are audited
 
 - **WHEN** a user creates a kit, recovers with it, or replaces it
 - **THEN** the audit trail records each event with the user and the time
+- @e2e exclude covered by tests/Unit/Service/RecoveryKitServiceTest.php::testAKitIsStoredForTheUsersActiveSuite, ::testANewKitReplacesTheOldOne and ::testASpentKitIsDeletedAndRecorded (phpunit; each audit entry names the user)

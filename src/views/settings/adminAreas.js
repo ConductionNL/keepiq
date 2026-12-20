@@ -70,6 +70,8 @@ export const ADMIN_AREAS = [
 			'AdminSuiteSection',
 			'AccountRecoverySection',
 			'HandoverGateSection',
+			'DepositFoldersSection',
+			'PassworkSyncSection',
 		],
 	},
 	{
@@ -145,9 +147,10 @@ export function adminTabs(areas, translate) {
 	if (areas.length < 2) {
 		return []
 	}
-	return ADMIN_AREAS.filter((area) => areas.includes(area.key)).map(
-		(area) => ({ id: area.key, label: translate(area.label) }),
-	)
+	return ADMIN_AREAS.filter((area) => areas.includes(area.key)).map((area) => ({
+		id: area.key,
+		label: translate(area.label),
+	}))
 }
 
 /**
@@ -161,6 +164,7 @@ export function adminTabs(areas, translate) {
 export const SECTION_AREAS = {
 	'section-breach-check': 'general',
 	'section-siem': 'audit',
+	'section-passwork-sync': 'people',
 }
 
 /**

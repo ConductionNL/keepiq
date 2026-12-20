@@ -99,6 +99,8 @@ class FederationPartnerController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 409
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
@@ -123,6 +125,8 @@ class FederationPartnerController extends Controller {
 	 * @param bool|null $allowInbound Whether the partner may look up and deliver here (absent is no)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 409
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
@@ -193,6 +197,8 @@ class FederationPartnerController extends Controller {
 	 * @param bool|null $acceptRenewal Whether this accepts the offered renewal (absent is no)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 409
 	 *
 	 * @spec openspec/changes/partner-share-temporary-refusals/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#scenario-an-administrator-accepts-a-verified-renewal

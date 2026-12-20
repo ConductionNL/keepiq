@@ -120,6 +120,20 @@ describe('Generator', () => {
 		expect(lastSaved(sent)).toMatchObject({ options: { password: { length: 30 } } })
 	})
 
+	it('brings back the saved length and Passphrase choice when the popup opens again', async () => {
+		const stored = options((o) => {
+			o.tab = 'passphrase'
+			o.password.length = 24
+		})
+		const { user } = renderGenerator({ generator: { options: stored } })
+		await shows('passphrase-1')
+		expect(tab('Passphrase').getAttribute('aria-selected')).toBe('true')
+		await user.click(tab('Password'))
+		await shows(/^password-/)
+		expect(slider().value).toBe('24')
+		expect(lastCall()[1].password.length).toBe(24)
+	})
+
 	it('opens on the sub-tab the account last used', async () => {
 		renderGenerator({ generator: { options: options((o) => (o.tab = 'username')) } })
 		await shows('username-1')
@@ -228,6 +242,20 @@ describe('Generator', () => {
 		expect(lastCall()[2]).toEqual(policy({ minLength: 20, requireSymbol: true }))
 		await user.click(toggle('Avoid ambiguous characters'))
 		expect(lastSaved(sent)).toMatchObject({ options: { password: { length: 14, includeSpecialCharacters: false, minSpecial: 0, avoidAmbiguous: false } } })
+	})
+
+	it('locks numbers and special characters on under a policy that requires both, with a floor of 14', async () => {
+		renderGenerator({ generator: { options: options((o) => Object.assign(o.password, { length: 8, includeDigits: false, minDigits: 0, includeSpecialCharacters: false, minSpecial: 0 })), policy: policy({ minLength: 14, requireDigit: true, requireSymbol: true }) } })
+		await shows('password-1')
+		expect(slider().value).toBe('14')
+		for (const [label, minimum] of [['Numbers (0-9)', 'Minimum numbers'], ['Special characters, such as !@#$%^&*', 'Minimum special']] as const) {
+			const control = toggle(label)
+			expect([control.checked, control.getAttribute('aria-disabled')]).toEqual([true, 'true'])
+			expect(document.getElementById(control.getAttribute('aria-describedby')!)!.textContent).toBe('Set by your organisation')
+			const input = screen.getByRole<HTMLInputElement>('spinbutton', { name: minimum })
+			expect([input.value, input.min]).toEqual(['1', '1'])
+		}
+		expect(lastCall()[1].password).toMatchObject({ length: 14, includeDigits: true, includeSpecialCharacters: true, minDigits: 1, minSpecial: 1 })
 	})
 
 	it('locks nothing without a policy', async () => {

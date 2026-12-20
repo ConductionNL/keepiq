@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Listener;
 
 use OCA\Keepiq\Kernel\AppIdentity;
-use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -82,12 +81,7 @@ class WalkthroughStateListener implements IEventListener {
 	 * @spec openspec/specs/getting-started-walkthrough/spec.md
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof BeforeTemplateRenderedEvent) === false || $event->isLoggedIn() === false) {
-			return;
-		}
-
-		$response = $event->getResponse();
-		if ($response->getApp() !== AppIdentity::APP_ID || $response->getTemplateName() !== 'index') {
+		if ((new KeepiqPage())->isRendered(event: $event) === false) {
 			return;
 		}
 

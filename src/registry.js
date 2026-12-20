@@ -66,6 +66,10 @@ const SecretShareDialog = lazyComponent(
 	() => import('./dialogs/SecretShareDialog.vue'),
 	'SecretShareDialog',
 )
+const ShareLinkDialog = lazyComponent(
+	() => import('./dialogs/ShareLinkDialog.vue'),
+	'ShareLinkDialog',
+)
 const SecretPrintModal = lazyComponent(
 	() => import('./modals/SecretPrintModal.vue'),
 	'SecretPrintModal',
@@ -180,6 +184,7 @@ export default {
 	'secret-print': { kind: 'modal', component: SecretPrintModal, propsSchema: {} },
 	'secret-qr': { kind: 'modal', component: SecretQrModal, propsSchema: {} },
 	'secret-share': { kind: 'modal', component: SecretShareDialog, propsSchema: {} },
+	'share-link': { kind: 'modal', component: ShareLinkDialog, propsSchema: {} },
 	'application-register': {
 		kind: 'modal',
 		component: ApplicationRegisterDialog,

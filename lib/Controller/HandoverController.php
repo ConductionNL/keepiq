@@ -107,6 +107,8 @@ class HandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-keepiq-resolves-client-organisations-from-the-app-that-owns-them-req-cos-001
 	 */
 	#[NoAdminRequired]
@@ -122,6 +124,8 @@ class HandoverController extends Controller {
 	 * @param string $clientId The client organisation id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-keepiq-resolves-the-environments-of-a-client-organisation-from-stackiq-req-cos-002
 	 */
@@ -142,6 +146,8 @@ class HandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-contacts-with-the-client-administrator-role-can-be-recipients-req-cos-003
 	 */
 	#[NoAdminRequired]
@@ -158,6 +164,8 @@ class HandoverController extends Controller {
 	 * Create a handover from items sealed in the staff browser.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 409 422 429
 	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-payload-is-sealed-in-the-staff-browser-and-wrapped-with-icrypto-req-pho-003
 	 */
@@ -198,6 +206,8 @@ class HandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-see-every-handover-item-with-the-action-its-status-allows-req-hst-006
 	 */
 	#[NoAdminRequired]
@@ -216,6 +226,8 @@ class HandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
 	 */
 	#[NoAdminRequired]
@@ -227,6 +239,8 @@ class HandoverController extends Controller {
 	 * The handover log as CSV, without any value.
 	 *
 	 * @return Response
+	 *
+	 * @openapi-status 404
 	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-key-figures-cover-the-last-90-days-req-hst-007
 	 */
@@ -249,6 +263,8 @@ class HandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 409
+	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-revoke-before-the-reveal-and-only-then-req-pho-007
 	 */
 	#[NoAdminRequired]
@@ -267,6 +283,8 @@ class HandoverController extends Controller {
 	 * @param string $itemId The item id
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404 409 429
 	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-resend-from-the-vault-and-remind-req-pho-009
 	 */

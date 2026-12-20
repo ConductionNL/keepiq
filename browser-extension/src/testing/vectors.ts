@@ -22,6 +22,11 @@ export function generatorCases(): GeneratorCase[] {
 	return JSON.parse(readFileSync(new URL('../../../tests/vectors/generator/cases.json', import.meta.url), 'utf8')).cases
 }
 
+/** Canonical cloud ids that the web app and Keepiq's PHP also test (`tests/vectors/cloud-id/` in the app repo). */
+export function cloudIdCases(): { name: string, input: string, canonical: string }[] {
+	return JSON.parse(readFileSync(new URL('../../../tests/vectors/cloud-id/canonical.json', import.meta.url), 'utf8')).cases
+}
+
 /** The app repo's `tests/vectors/seeded-random.mjs`: xorshift32, one step per draw, then `min + x % range`. */
 export function seededRandom(seed: number): (min: number, max: number) => number {
 	let x = seed >>> 0 || 1
@@ -50,6 +55,7 @@ export const FEDERATION_NAMES = [
 	'intermediateAExpired', 'intermediateAKeyCertSignInPadding', 'intermediateANoBasicConstraints', 'intermediateANoCertSign', 'intermediateANotCa',
 	'intermediateANotYetValid', 'intermediateAPathLen0', 'intermediateAUnknownCritical', 'intermediateAUnknownNonCritical',
 	'bob', 'bobPss', 'bobOtherRoot', 'mallory', 'leafMarkedCa', 'leafSignedByLeaf', 'leafSignedByRoot',
+	'aliceEmail', 'bobPath', 'bobAtRemote',
 ] as const
 
 /** Real openssl certificates from the app repo's `tests/fixtures/generate-federation-chain.sh`. */

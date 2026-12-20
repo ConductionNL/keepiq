@@ -195,6 +195,18 @@ describe('PasswordField', () => {
 		).toBe('Copy value')
 	})
 
+	it('offers no reveal toggle and no copy action on a use-only copy', async () => {
+		const resolve = vi.fn().mockResolvedValue('secret')
+		const wrapper = mount(PasswordField, {
+			propsData: { resolve, useOnly: true },
+		})
+		await flushPromises()
+
+		expect(wrapper.findComponent({ name: 'RevealToggle' }).exists()).toBe(false)
+		expect(wrapper.find('button').exists()).toBe(false)
+		expect(resolve).not.toHaveBeenCalled()
+	})
+
 	it('never reveals an always-shown value on a use-only copy', async () => {
 		const resolve = vi.fn().mockResolvedValue('public')
 		const wrapper = mount(PasswordField, {

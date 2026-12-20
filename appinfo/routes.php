@@ -20,6 +20,11 @@ $extra = [
     // Dashboard summary (domain aggregator — DashboardController::summary()).
     ['name' => 'dashboard#summary', 'url' => '/api/dashboard/summary', 'verb' => 'GET'],
 
+    // First-time setup wizard (ADR-042), the standard CnSetupWizard contract.
+    ['name' => 'setup#status',     'url' => '/api/setup/status',             'verb' => 'GET'],
+    ['name' => 'setup#runAction',  'url' => '/api/setup/action/{actionId}',  'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
+    ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',             'verb' => 'POST'],
+
     // Admin settings, one route pair per admin area, each guarded by its own
     // area class (admin-scoped-roles D2). The People area owns no settings keys.
     ['name' => 'adminAreaSettings#getGeneralSettings',        'url' => '/api/settings/admin/general',      'verb' => 'GET'],
@@ -150,11 +155,18 @@ $extra = [
     ['name' => 'secretOrganisation#tagIndex',  'url' => '/api/v1/tags',                   'verb' => 'GET'],
 
     // Link sharing — authenticated CRUD (secret owner).
+    ['name' => 'linkShareStatus#index', 'url' => '/api/v1/secrets/{secretId}/link-shares/status', 'verb' => 'GET'],
     ['name' => 'linkShare#index',   'url' => '/api/v1/secrets/{secretId}/link-shares', 'verb' => 'GET'],
     ['name' => 'linkShare#create',  'url' => '/api/v1/secrets/{secretId}/link-shares', 'verb' => 'POST'],
     ['name' => 'linkShare#destroy', 'url' => '/api/v1/link-shares/{id}',                'verb' => 'DELETE'],
+    ['name' => 'linkShareStatus#resend',            'url' => '/api/v1/link-shares/{id}/resend',              'verb' => 'POST'],
+    ['name' => 'linkShareStatus#remind',            'url' => '/api/v1/link-shares/{id}/remind',              'verb' => 'POST'],
+    ['name' => 'linkShareStatus#passphraseReadOut', 'url' => '/api/v1/link-shares/{id}/passphrase-read-out', 'verb' => 'POST'],
+    ['name' => 'linkShareSenderDefaults#index',     'url' => '/api/v1/link-share-defaults',                  'verb' => 'GET'],
+    ['name' => 'linkShareContacts#index',           'url' => '/api/v1/link-share-contacts',                  'verb' => 'GET'],
 
     // Link sharing — public access (no Nextcloud auth; two-phase protocol).
+    ['name' => 'linkShareAccess#about',   'url' => '/api/v1/public/link-shares/{token}/about',   'verb' => 'GET'],
     ['name' => 'linkShareAccess#show',    'url' => '/api/v1/public/link-shares/{token}',         'verb' => 'GET'],
     ['name' => 'linkShareAccess#confirm', 'url' => '/api/v1/public/link-shares/{token}/confirm', 'verb' => 'POST'],
 
@@ -383,6 +395,9 @@ $extra = [
     ['name' => 'applicationRequestAdmin#index',   'url' => '/api/v1/applications/{id}/secret-requests', 'verb' => 'GET'],
     ['name' => 'applicationRequestAdmin#destroy', 'url' => '/api/v1/applications/{id}/secret-requests/{requestId}', 'verb' => 'DELETE'],
 
+    // The secrets in an application's vault, as metadata, for its admins and registrant.
+    ['name' => 'applicationVault#index', 'url' => '/api/v1/applications/{id}/secrets', 'verb' => 'GET'],
+
     ['name' => 'application#show',    'url' => '/api/v1/applications/{id}',              'verb' => 'GET'],
     ['name' => 'application#destroy', 'url' => '/api/v1/applications/{id}',              'verb' => 'DELETE'],
 
@@ -565,6 +580,11 @@ $extra = [
     ['name' => 'handover#organisations', 'url' => '/api/handovers/organisations', 'verb' => 'GET'],
     ['name' => 'handover#environments', 'url' => '/api/handovers/organisations/{clientId}/environments', 'verb' => 'GET'],
     ['name' => 'handover#contacts', 'url' => '/api/handovers/organisations/{clientId}/contacts', 'verb' => 'GET'],
+    // client-admin-handover REQ-ELH-003: the deposit request for an environment's client admin login.
+    ['name' => 'environmentLoginRequest#create', 'url' => '/api/handovers/organisations/{clientId}/environment-login-requests', 'verb' => 'POST'],
+    // client-admin-handover REQ-ELH-004: the deposit folder per client, set by the People area admin.
+    ['name' => 'depositFolders#index', 'url' => '/api/admin/handover-deposit-folders', 'verb' => 'GET'],
+    ['name' => 'depositFolders#update', 'url' => '/api/admin/handover-deposit-folders/{clientId}', 'verb' => 'PUT'],
     ['name' => 'handover#create', 'url' => '/api/handovers', 'verb' => 'POST'],
     ['name' => 'handover#index', 'url' => '/api/handovers/items', 'verb' => 'GET'],
     ['name' => 'handover#export', 'url' => '/api/handovers/export', 'verb' => 'GET'],

@@ -84,6 +84,8 @@ class SecretRequestFillController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 408 410 423
+	 *
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-4.2
 	 * @spec openspec/specs/builtin-type-fields/spec.md#requirement-the-fill-page-shows-the-fields-of-the-requested-type
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
@@ -161,6 +163,8 @@ class SecretRequestFillController extends OCSController {
 	 * @param array|null $plainFields Plaintext metadata (url); unencrypted by design
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 404 408 409 410 423
 	 *
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-4.2
 	 */

@@ -90,6 +90,8 @@ class FederatedInboundController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 409 502
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-accepts-a-shared-login
 	 */
 	#[NoAdminRequired]

@@ -10,12 +10,14 @@ A user who forgot their master password gets their vault back, with the same key
 The system MUST let an administrator, after Nextcloud password confirmation, name recovery officers from Nextcloud users with an active encryption suite, set an approval threshold between 1 and the number of officers, and set `account_recovery_policy` to `off` (default), `optional` or `required`. It MUST refuse a threshold above the officer count.
 
 #### Scenario: Administrator sets up two-person recovery
+@e2e exclude Admin API and notifications; covered by RecoveryPolicyServiceTest::testSettingUpTwoPersonRecoveryStoresItAndTellsBothOfficers, which stores optional with officers olga and omar and threshold 2 and notifies both (phpunit).
 
 - **GIVEN** an administrator on the account recovery section of the Keepiq admin settings who has confirmed their password
 - **WHEN** they name officers `olga` and `omar`, set the threshold to 2 and the policy to `optional`
 - **THEN** the settings MUST be stored and both officers MUST be notified that they are recovery officers
 
 #### Scenario: A threshold above the officer count is refused
+@e2e exclude Admin API refusal; covered by AccountRecoveryTest::testTheAdministratorSettingsAreChecked, which refuses an optional policy with two officers and a threshold of 3 (phpunit).
 
 - **GIVEN** two named officers
 - **WHEN** an administrator sets the threshold to 3
@@ -26,6 +28,7 @@ The system MUST let an administrator, after Nextcloud password confirmation, nam
 An officer MUST generate the organisation recovery key pair in their own browser. The system MUST store the recovery certificate and, per officer, the recovery private key wrapped to that officer's suite certificate, and MUST NOT receive the recovery private key in any other form. The system MUST return an officer's wrapped copy only to that officer.
 
 #### Scenario: Officer creates the recovery key
+@e2e exclude Server-side storage with no visual check of its own; covered by AccountRecoveryTest::testOnlyOfficersCreateTheKeyAndEachGetsOnlyTheirOwnCopy and RecoveryOfficerControllerTest::testCreateKeyAnswersCreatedWithTheStoredKey (phpunit).
 
 - **GIVEN** officer `olga` with an unlocked vault on the recovery officer page
 - **WHEN** she creates the organisation recovery key
@@ -42,8 +45,10 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 - **WHEN** the user unlocks their vault at /lock with their master password
 - **THEN** the web app MUST post an enrolment envelope and tell the user they are enrolled, showing the certificate fingerprint
 - **AND** the request MUST NOT contain the master password or the private key in plain
+- @e2e exclude covered by tests/store/accountRecovery.officer.spec.js::enrols under the required policy when not current, tests/views/LockScreen.more.spec.js::a password unlock that enrols in recovery shows the enrolment toast and tests/store/accountRecovery.spec.js::enrols with an envelope that opens with the recovery key and holds no PEM or password (vitest)
 
 #### Scenario: Withdrawal under a required policy is refused
+@e2e exclude API-only refusal; covered by AccountRecoveryTest::testWithdrawalIsRefusedUnderTheRequiredPolicy (phpunit).
 
 - **GIVEN** the policy is `required` and an enrolled user
 - **WHEN** the user calls `DELETE /api/v1/recovery/enrolment`
@@ -54,6 +59,7 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 An enrolled user whose vault is locked MUST be able to file a recovery request from the lock screen. The user's browser MUST generate a one-time X25519 key pair, keep the private key in that browser only, and send the public key. The request MUST expire after 72 hours. The user's screen and every officer's approval dialog MUST show the same verification phrase derived from the request public key.
 
 #### Scenario: Forgotten password starts a request
+@e2e exclude covered by tests/Unit/Service/RecoveryRequestLifecycleGapsTest.php::testANewRequestIsPendingFor72HoursAndEveryOfficerIsTold (pending, 72 hour expiry, every officer notified; phpunit) and tests/components/ForgotPasswordRecovery.spec.js::starts a request, then shows its phrase and a check-again button (vitest).
 
 - **GIVEN** an enrolled user who forgot their master password
 - **WHEN** they choose "Forgot your master password?" on the lock screen at /lock and confirm
@@ -65,18 +71,21 @@ An enrolled user whose vault is locked MUST be able to file a recovery request f
 The system MUST count an approval only when it carries a vault-key proof from the approving officer's active suite for purpose `approve-account-recovery`, MUST count each officer once, MUST refuse an officer's approval of their own request, and MUST move a request to `approved` only when distinct approvals reach the threshold. Any officer MAY decline, which ends the request.
 
 #### Scenario: Two officers approve
+@e2e exclude Server-side threshold; covered by AccountRecoveryTest::testTheThresholdCountsDistinctOfficersAndRefusesSelfApproval (phpunit).
 
 - **GIVEN** a pending request, a threshold of 2, and officers `olga` and `omar` who each compared the verification phrase with the user by phone
 - **WHEN** both approve with a valid vault-key proof
 - **THEN** the request MUST move to `approved`
 
 #### Scenario: An approval without a proof is refused
+@e2e exclude Refusal is the key-proof guard in front of the controller; covered by VaultKeyProofAttributesTest::testDestructiveMethodCarriesTheGuard ('approve an account recovery' names RecoveryOfficerController::approve), VaultKeyProofServiceTest::testAMissingProofIsRefused and VaultKeyProofMiddlewareTest::testAfterExceptionMapsTheGuardExceptionTo428 (phpunit).
 
 - **GIVEN** a pending request
 - **WHEN** an officer calls `POST /api/v1/recovery/requests/{id}/approve` with a valid session but no vault-key proof
 - **THEN** the system MUST refuse the approval and the count MUST stay unchanged
 
 #### Scenario: Self-approval is refused
+@e2e exclude API-only refusal; covered by AccountRecoveryTest::testTheThresholdCountsDistinctOfficersAndRefusesSelfApproval (phpunit).
 
 - **GIVEN** officer `olga` who filed a recovery request for her own account
 - **WHEN** she tries to approve it
@@ -92,8 +101,10 @@ For an `approved` request the system MUST release the user's enrolment envelope 
 - **WHEN** the user, in the browser that filed the request, opens the recovery screen and sets a new master password
 - **THEN** their suite MUST be re-wrapped under the new password and their existing secrets MUST decrypt
 - **AND** the request MUST be `fulfilled` and the sealed result MUST no longer be stored
+- @e2e exclude covered by tests/store/accountRecovery.spec.js::completes: new wrapping with a proof, request fulfilled, one-time key dropped (vitest) and tests/Unit/Service/AccountRecoveryTest.php::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion (PHPUnit: fulfilled, sealed result dropped)
 
 #### Scenario: Nobody else can fetch the handoff material
+@e2e exclude API-only refusal; covered by AccountRecoveryTest::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion and RecoveryOfficerControllerTest::testHandoffForSomeoneElsesRequestIsNotFound (phpunit).
 
 - **GIVEN** an approved request
 - **WHEN** a user who is not an approving officer asks for the handoff material, or anyone but the requester asks for the sealed result
@@ -108,12 +119,14 @@ After completion the web app MUST tell the user which officer handled the recove
 - **GIVEN** a user who just completed a recovery handled by officer `omar`
 - **WHEN** the vault opens
 - **THEN** the web app MUST show that `omar` handled the recovery and offer to rotate the vault key
+- @e2e exclude covered by tests/views/LockScreen.more.spec.js::recovery: names the officer in a permanent toast, then enters the vault (vitest; the toast offers the key rotation)
 
 ### Requirement: Enrolments and officer copies follow the suite
 
 A compromise-recovery rotation MUST rebuild the user's enrolment for the new suite in the rotating browser, and the system MUST delete enrolments left on the old suite once the migration completes. Revoking a suite MUST delete its enrolment and end its open requests. An officer's rotation MUST re-wrap their recovery copy to their new suite. Removing an officer MUST delete their copy and the admin section MUST offer a recovery key rotation, after which each enrolled user's browser re-enrols at its next unlock.
 
 #### Scenario: Rotation keeps the user enrolled
+@e2e exclude Listener bookkeeping with no visual surface; covered by AccountRecoveryTest::testEnrolmentsAndRequestsFollowTheSuite and RecoverySuiteListenerTest::testACompletedMigrationDropsTheOldSuitesEnrolmentsOnly (phpunit).
 
 - **GIVEN** an enrolled user who completes a compromise-recovery rotation
 - **WHEN** the migration completes
@@ -124,6 +137,7 @@ A compromise-recovery rotation MUST rebuild the user's enrolment for the new sui
 The administrator suite section MUST warn, before a force-revocation, that the suite's owner is enrolled in account recovery and that recovery keeps their secrets while revocation deletes the enrolment.
 
 #### Scenario: Warning before revoking an enrolled user's suite
+@e2e exclude Covered by tests/components/AdminSuiteSection.recovery.spec.js 'warns when the trimmed suite id belongs to an enrolled user' (typing an enrolled user's suite id shows the recovery warning in the encryption suites section) (vitest).
 
 - **GIVEN** an administrator in the encryption suites section of the Keepiq admin settings
 - **WHEN** they enter the suite id of an enrolled user

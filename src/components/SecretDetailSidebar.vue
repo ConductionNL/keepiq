@@ -1106,6 +1106,22 @@
 									:sourceSecretId="sharingSourceId"
 									data-testid="secret-detail-group-share-list" />
 
+								<!-- "Delen": what became of each link share (keepiq-share-sender). -->
+								<NcButton
+									v-if="
+										managesSharing === true && !offlineReadOnly
+									"
+									variant="secondary"
+									data-testid="secret-detail-share-link"
+									@click="openShareLink">
+									{{ t('keepiq', 'Share via link with a client') }}
+								</NcButton>
+								<LinkShareStatusPanel
+									v-if="managesSharing === true"
+									ref="linkShareStatus"
+									:secretId="secretId"
+									data-testid="secret-detail-link-share-status" />
+
 								<!-- Only the source's owner delegates. -->
 								<DelegationManager
 									v-if="
@@ -1288,7 +1304,7 @@
 								<VersionHistoryPanel
 									v-if="!useOnly"
 									:secretId="secretId"
-									:canManage="isOwner && !viewOnlyCopy"
+									:canManage="managesVersions"
 									@restored="load" />
 							</div>
 						</div>
@@ -1404,6 +1420,7 @@ import SecretRequestList from './secretRequest/SecretRequestList.vue'
 import AdminHandoverPanel from './share/AdminHandoverPanel.vue'
 import DelegationManager from './share/DelegationManager.vue'
 import GroupShareList from './share/GroupShareList.vue'
+import LinkShareStatusPanel from './share/LinkShareStatusPanel.vue'
 import ShareList from './share/ShareList.vue'
 import ShareRequestForm from './share/ShareRequestForm.vue'
 import TotpDisplay from './TotpDisplay.vue'
@@ -1521,6 +1538,7 @@ export default {
 		SecretRequestCreateDialog,
 		SecretRequestList,
 		GroupShareList,
+		LinkShareStatusPanel,
 		ShareList,
 		ShareRequestForm,
 		TotpDisplay,
@@ -2357,6 +2375,17 @@ export default {
 		},
 
 		/**
+		 * Whether the user may compare and restore versions: the owner, unless the secret is a view-only copy or a read-only copy from another organisation.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/federated-sharing/spec.md#requirement-remote-copies-are-read-only
+		 * @spec openspec/specs/secret-version-history/spec.md#requirement-list-view-and-restore-versions
+		 */
+		managesVersions() {
+			return this.isOwner && !this.viewOnlyCopy && !this.federatedReadOnly
+		},
+
+		/**
 		 * The secret's decrypted `totp` field, for the code row only; '' when
 		 * it has none. Read whatever the type: only a login can be given one
 		 * here, but the server stores it on any secret.
@@ -2908,6 +2937,21 @@ export default {
 		openShare() {
 			this.cnOpenModal('secret-share', {
 				secretId: this.secretId,
+			})
+		},
+
+		/**
+		 * Open the share-via-link dialog for a client (keepiq-share-sender);
+		 * the Delen panel reloads once a link is sent.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/link-sharing/spec.md
+		 */
+		openShareLink() {
+			this.cnOpenModal('share-link', {
+				secretId: this.secretId,
+				secretName: this.secret?.name || '',
+				onSaved: () => this.$refs.linkShareStatus?.load?.(),
 			})
 		},
 

@@ -323,6 +323,31 @@ kotlin.sourceSets.commonTest {
     kotlin.srcDir(generateAutofillVectors)
 }
 
+// The canonical cloud ids in tests/vectors/cloud-id/, which the server, the
+// web app and the extension also test, are compiled into commonTest the same way.
+val cloudIdVectorsFile = layout.projectDirectory.file("../../tests/vectors/cloud-id/canonical.json")
+val generatedCloudIdVectors = layout.buildDirectory.dir("generated/cloud-id-vectors/kotlin")
+val generateCloudIdVectors by tasks.registering {
+    inputs.file(cloudIdVectorsFile).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(generatedCloudIdVectors)
+    val sourceFile = cloudIdVectorsFile.asFile
+    val outDir = generatedCloudIdVectors.get().asFile
+    doLast {
+        val encoded = Base64.getEncoder().encodeToString(sourceFile.readBytes())
+        val parts = encoded.chunked(16_000).joinToString(",\n        ") { "\"$it\"" }
+        val target = File(outDir, "nl/conduction/keepiq/shared/vectors/GeneratedCloudIdVectors.kt")
+        target.parentFile.mkdirs()
+        target.writeText(
+            "// Generated from tests/vectors/cloud-id by :shared:generateCloudIdVectors. Do not edit.\n" +
+                "package nl.conduction.keepiq.shared.vectors\n\n" +
+                "internal object GeneratedCloudIdVectors {\n    val cases: List<String> = listOf(\n        $parts,\n    )\n}\n",
+        )
+    }
+}
+kotlin.sourceSets.commonTest {
+    kotlin.srcDir(generateCloudIdVectors)
+}
+
 // The partner certificate chains the web app and the extension verify
 // (federated-certificate tests) are compiled into commonTest the same way.
 val certificateFixtures = mapOf(

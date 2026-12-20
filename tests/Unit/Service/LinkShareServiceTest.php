@@ -748,6 +748,23 @@ class LinkShareServiceTest extends TestCase {
 	}//end testServeCountsTheUseBeforeReturningTheBlob()
 
 	/**
+	 * After two serves without a confirmed decrypt, three attempts are left (REQ-KSR-003).
+	 *
+	 * @return void
+	 */
+	public function testServeSaysHowManyAttemptsAreLeft(): void {
+		$before = $this->makeShare(overrides: ['usageCount' => 1, 'usageLimit' => 10, 'failedAttempts' => 1]);
+		$after = $this->makeShare(overrides: ['usageCount' => 2, 'usageLimit' => 10, 'failedAttempts' => 2]);
+		$this->mapper->method('countServeIfAllowed')->willReturn(1);
+		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
+
+		$payload = $this->service->serve(token: 'tok');
+
+		$this->assertSame(expected: 3, actual: $payload['attemptsLeft']);
+		$this->assertArrayNotHasKey(key: 'failedAttempts', array: $payload);
+	}//end testServeSaysHowManyAttemptsAreLeft()
+
+	/**
 	 * The serve that reaches the usage limit deletes the share, without a
 	 * confirm from the client.
 	 *
@@ -997,4 +1014,73 @@ class LinkShareServiceTest extends TestCase {
 		$this->assertCount(3, $calls);
 		$this->assertSame('2099-05-06T07:08:09+00:00', $calls[2][4]['expiresAt'] ?? null);
 	}//end testCreateStoresLogsAndAuditsTheLinkShare()
+
+	/**
+	 * Two links on one secret: revoking one leaves the other usable with its own token, salt and limit.
+	 *
+	 * @return void
+	 */
+	public function testConcurrentLinksAreIndependent(): void {
+		$table = [];
+		$this->mapper->method('insert')->willReturnCallback(
+			static function (LinkShare $share) use (&$table): LinkShare {
+				$table[$share->getId()] = $share;
+				return $share;
+			}
+		);
+		$this->mapper->method('findById')->willReturnCallback(
+			static function (string $id) use (&$table): LinkShare {
+				return $table[$id] ?? throw new DoesNotExistException('gone');
+			}
+		);
+		$this->mapper->method('findByToken')->willReturnCallback(
+			static function (string $token) use (&$table): LinkShare {
+				foreach ($table as $share) {
+					if ($share->getToken() === $token) {
+						return $share;
+					}
+				}
+
+				throw new DoesNotExistException('gone');
+			}
+		);
+		$this->mapper->method('delete')->willReturnCallback(
+			static function (LinkShare $share) use (&$table): LinkShare {
+				unset($table[$share->getId()]);
+				return $share;
+			}
+		);
+		$link = fn (string $salt, int $limit): LinkShare => $this->service->create(
+			link: new NewLinkShare(
+				secretId: 'secret-9',
+				encryptedSnapshot: 'blob-' . $salt,
+				salt: $salt,
+				encryptionSuiteId: 'suite-42',
+				usageLimit: $limit,
+				expiresAt: null,
+				userId: 'alice'
+			)
+		);
+		$first = $link('salt-a', 1);
+		$second = $link('salt-b', 5);
+		$this->assertNotSame($first->getId(), $second->getId());
+		$this->assertNotSame($first->getToken(), $second->getToken());
+
+		$this->service->delete(id: $first->getId(), userId: 'alice');
+
+		$refused = false;
+		try {
+			$this->service->getByToken($first->getToken());
+		} catch (RuntimeException) {
+			$refused = true;
+		}
+
+		$this->assertTrue($refused, 'the revoked link still opens');
+
+		$other = $this->service->getByToken($second->getToken());
+		$this->assertSame($second->getId(), $other->getId());
+		$this->assertSame('salt-b', $other->getArgon2idSalt());
+		$this->assertSame('blob-salt-b', $other->getEncryptedSecretSnapshot());
+		$this->assertSame(5, $other->getUsageLimit());
+	}//end testConcurrentLinksAreIndependent()
 }//end class

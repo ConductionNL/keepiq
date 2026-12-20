@@ -80,6 +80,7 @@ your own secret meant asking a stranger to submit it.
 On a copy shared with the user to view only (user-sharing, "View-Only Copies"), the detail view MUST NOT offer Edit and MUST say "Shared with you to view only. Ask its owner for edit rights to change it."; when the edit dialog learns from the write-context that the copy is view-only, it MUST show the same note and keep Save disabled. Offline the copy's grade is not known, so Edit stays available there and the replay refuses the change (offline-edit-queue).
 
 #### Scenario: A view-only copy offers no Edit
+@e2e exclude Covered by tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'with grade read shows the note and no edit, restore or new request' (the detail view of a copy without a write grade shows no Edit and says it is shared to view only) (vitest).
 - **GIVEN** a secret shared directly with the user
 - **WHEN** the user opens their copy online
 - **THEN** the detail view MUST NOT show Edit and MUST say that it is shared with them to view only
@@ -99,6 +100,7 @@ On a copy shared with the user to view only (user-sharing, "View-Only Copies"), 
 - **AND** changing either and saving MUST round-trip through decryption
 
 #### Scenario: Remove the last additional field
+@e2e exclude Covered by vitest: tests/dialogs/SecretEditDialog.additionalFields.spec.js 'sends an EMPTY object when the last member is removed', tests/store/secret-additional-fields.spec.js 'sends an EMPTY blob, not null, when the last member is removed', tests/vitest/additional-fields-crypto.spec.js 'an empty blob is still ciphertext, and decrypts to no members' and tests/components/SecretDetailSidebar.additionalFields.spec.js 'shows NO additional-fields section for an empty blob' (vitest).
 - **WHEN** the user removes the only remaining member and saves
 - **THEN** the stored blob MUST be empty rather than null
 - **AND** re-opening the secret MUST show no additional fields and no error
@@ -138,6 +140,7 @@ revoke one.
 - **THEN** the share token MUST resolve via the public endpoint `GET /api/v1/public/link-shares/{token}`
 
 #### Scenario: Revoke a link share
+@e2e exclude Covered by tests/components/SecretShareDialog.revoke.spec.js 'deletes the share and drops its row, keeping the other one' (the dialog's revoke button deletes that share and its row leaves the list) (vitest).
 - **WHEN** the owner revokes an existing link share from the dialog
 - **THEN** the system MUST delete it and it MUST disappear from the list
 
@@ -194,21 +197,25 @@ The inner copy-password control MUST remain independently focusable, and activat
 The edit dialog MUST send the `updatedAt` of the version it opened on as `baseUpdatedAt` and, on a copy, the source version it opened on as `sourceBaseUpdatedAt`; offline that is the source version the cached row carries. When a merge write-back of the secret saved, the dialog MUST send the versions that write-back wrote instead; one that failed MUST leave them as opened, and one still running when the dialog saves MUST be waited for. Opening the secret while its write-back runs MUST wait for that one instead of starting a second. When no source version is known, the share-save MUST take the source version of its own moment. When the share-save fails, the dialog MUST stay open and show a translated reason: the secret changed meanwhile (`stale`, `stale_source`), a recipient changed during the save (`incomplete` after three attempts), a partner can't be reached, or not being allowed to save for everyone it is shared with. A refusal that is not the share-save's own, such as a vault policy, MUST show the server's own message. After a copy editor's successful save, the dialog MUST say when partner shares receive the change only with the owner's next save.
 
 #### Scenario: The secret changed while the dialog was open
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'shows a stale refusal as translated text and stays open' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a shared secret open in the edit dialog, and another browser saved it in the meantime
 - WHEN the user saves a new password
 - THEN the dialog MUST stay open with a message that the secret changed meanwhile, and nothing MUST be saved
 
 #### Scenario: The owner's change makes a write-back fail
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'refuses a copy held behind a merge write-back that a source change made fail, keeping the versions it opened on' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a copy open in the edit dialog whose merge write-back is still running, and the owner changes the source through a route that leaves the copy as it is (a plain update or the old restore) before it lands
 - WHEN the write-back is refused and the user saves a new password
 - THEN the dialog MUST send the source version it opened on, stay open with a message that the original changed, and nothing MUST be saved
 
 #### Scenario: Opened while the sidebar's write-back runs
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'saves a copy opened while the sidebar's merge write-back runs on the versions that write-back saved, without starting a second' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a copy whose merge write-back the sidebar started, and the user opens it in the edit dialog before that write-back lands
 - WHEN the write-back saves and the user saves a new password
 - THEN no second write-back MUST be sent, and the dialog MUST save on the versions the sidebar's write-back wrote
 
 #### Scenario: A vault policy keeps its own message
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.shareSave.spec.js 'shows a vault policy refusal with the server's own message' (the edit dialog mounted against a share-save server double) (vitest).
 - GIVEN a work login in a team folder that a vault policy keeps there
 - WHEN the user moves it out and saves
 - THEN the dialog MUST show the policy's own refusal, not the sharing refusal

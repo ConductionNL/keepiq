@@ -59,6 +59,8 @@ The `X-Master-Key-Hash` header comes from the browser as a request field, and in
 
 Keepiq declares the `passwork` connection with `withholdBodies: true`, so integriq keeps a call record without bodies or headers for every call on it. Keepiq's controller logs only the path template and the status. Passwork sends item names, logins and URLs unencrypted. These pass through server memory and are written nowhere.
 
+The runner writes through Keepiq's ordinary secret and attachment routes, and those record an audit entry with the secret's name. So the run marks its own writes with the `X-Keepiq-Sync: passwork` header (an axios interceptor that lives only while a run goes), and `AuditService` records a marked write by a sync owner without an object name (`PassworkSyncWriteScope`). The entry keeps its actor, event type and object id. The mark counts for sync owners only, so nobody else can use it to keep a name out of the audit trail. Decided 19 Dec 2026 (option a of the REQ-PWS-003 question): the sync records no name rather than the scenario reading fewer entries.
+
 ### D4: Mapping lives in Keepiq's own tables
 
 - `keepiq_passwork_vault_map`: Passwork vault id, Keepiq team folder id, the sync owner, `enabled`.

@@ -11,6 +11,7 @@
  * @spec openspec/specs/cxf-import-export/spec.md#requirement-re-auth-gated-client-side-cxf-export
  * @spec openspec/specs/cxf-import-export/spec.md#requirement-unmapped-item-report
  * @spec openspec/specs/gdpr-compliance/spec.md
+ * @spec openspec/specs/vault-policies/spec.md#scenario-gdpr-package-still-downloads
  */
 
 import axios from '@nextcloud/axios'
@@ -221,6 +222,30 @@ describe('exportGdprPackage', () => {
 			available: false,
 			unavailable: VAULT_UNAVAILABLE_REASON,
 		})
+	})
+
+	// vault-policies: the export ban refuses every export mode at POST
+	// /export/events; the GDPR access package never reports a mode there, so
+	// a banned owner still gets it.
+	it('downloads the GDPR package under an export ban, reporting no export mode', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({ data: { user: 'erin' } })
+		const post = vi.spyOn(axios, 'post').mockRejectedValue(
+			Object.assign(new Error('Request failed with status code 403'), {
+				response: {
+					status: 403,
+					data: { code: 'export_disabled_by_policy' },
+				},
+			}),
+		)
+		const store = useExportStore()
+
+		await store.exportGdprPackage(null, [])
+
+		expect(post).not.toHaveBeenCalled()
+		expect(downloads).toEqual(['keepiq-gdpr-export.json'])
+		const pkg = JSON.parse(await blobText(blobs[0]))
+		expect(pkg.metadata).toEqual({ user: 'erin' })
+		expect(store.error).toBeNull()
 	})
 
 	it('downloads nothing when the metadata request fails', async () => {

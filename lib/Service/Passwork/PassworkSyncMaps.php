@@ -72,11 +72,57 @@ class PassworkSyncMaps {
 	 * @return PassworkVaultMap[]
 	 *
 	 * @throws PassworkSyncException 403 for a caller who is not a sync owner.
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 	 */
 	public function vaultMaps(string $uid): array {
 		$this->assertOwner(uid: $uid);
 		return $this->vaultMaps->findAllMaps();
 	}//end vaultMaps()
+
+	/**
+	 * Mark the list rows that came from Passwork with `passworkSyncedAt` (REQ-PWS-009).
+	 *
+	 * @param array<int, array<string, mixed>> $items The list rows of one page
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	public function withOrigin(array $items): array {
+		$synced = $this->syncedAtBySecret(
+			secretIds: array_map(static fn (array $item): string => (string) ($item['id'] ?? ''), $items)
+		);
+		foreach ($items as $index => $item) {
+			$id = (string) ($item['id'] ?? '');
+			if (isset($synced[$id]) === true) {
+				$items[$index]['passworkSyncedAt'] = $synced[$id];
+			}
+		}
+
+		return $items;
+	}//end withOrigin()
+
+	/**
+	 * When each of these secrets last synced from Passwork, for the From Passwork marker.
+	 *
+	 * Not owner-gated: the caller already reads these secrets, and the answer holds
+	 * only their own ids and a time (REQ-PWS-009 keeps the origin visible after cutover).
+	 *
+	 * @param array<int, string> $secretIds The secret UUIDs of one list page
+	 *
+	 * @return array<string, string> Secret UUID => last run (ISO 8601)
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-an-administrator-stops-the-sync-at-cutover-req-pws-009
+	 */
+	public function syncedAtBySecret(array $secretIds): array {
+		$ids = array_values(array_filter($secretIds, static fn (string $id): bool => $id !== ''));
+		if ($ids === []) {
+			return [];
+		}
+
+		return $this->itemMaps->syncedAtBySecret(secretIds: $ids);
+	}//end syncedAtBySecret()
 
 	/**
 	 * Map a Passwork vault to a team folder, or switch it off; creates the map on first use.
@@ -128,6 +174,8 @@ class PassworkSyncMaps {
 	 * @return PassworkItemMap[]
 	 *
 	 * @throws PassworkSyncException 403 not an owner, 404 unknown vault map.
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 	 */
 	public function itemMaps(string $uid, string $vaultMapId): array {
 		$this->assertOwner(uid: $uid);

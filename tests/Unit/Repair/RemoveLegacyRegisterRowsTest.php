@@ -309,8 +309,19 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 				$this->dataTables['openregister_table_20_66'] = 3;
 			}
 
-			$this->step()->run($this->createMock(IOutput::class));
+			$warnings = [];
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->method('warning')->willReturnCallback(function (string $message, array $context = []) use (&$warnings): void {
+				$warnings[] = [$message, $context];
+			});
+			$this->step(logger: $logger)->run($this->createMock(IOutput::class));
 
+			$count = ($shared === true) ? 2 : 3;
+			self::assertContains(
+				['RemoveLegacyRegisterRows: schema "{slug}" ({id}) still holds {count} row(s); kept.', ['slug' => 'example', 'id' => 66, 'count' => $count]],
+				$warnings,
+				$case . ': the kept schema is named with its row count'
+			);
 			self::assertArrayHasKey(66, $this->schemas, $case . ': schema kept');
 			self::assertArrayHasKey('openregister_table_20_66', $this->dataTables, $case . ': data table kept');
 			self::assertArrayHasKey(20, $this->registers, $case . ': its register kept');

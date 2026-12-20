@@ -40,6 +40,7 @@ The dialogs MUST offer a preset per custom field: Text (`string`), Multi-line te
 - **WHEN** the owner picks the URL preset and opens Advanced
 - **THEN** Advanced shows type `string` and format `uri`
 - **AND** setting a maximum length there changes the preset to Custom
+- @e2e exclude covered by tests/components/AdditionalFieldsEditor.schema.spec.js::gives a member the schema of the picked preset (URL gives type string, format uri) and ::shows Advanced on request and offers Custom for a schema no preset matches (a uri schema with maxLength reads Custom) (vitest, run green locally)
 
 ### Requirement: Any custom field can be hidden
 
@@ -79,6 +80,7 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 - **THEN** saving is blocked until the value is 32 characters or shorter, or the limit is raised
 
 #### Scenario: An import with a value that does not fit
+@e2e exclude Import-side field fitting; covered by tests/vitest/field-schema.spec.js 'drops the schema of an imported value that does not fit, and keeps the value' (vitest).
 
 - **GIVEN** an import file with a field named Port, typed as a number, that holds "n/a"
 - **WHEN** the owner imports the file
@@ -91,6 +93,7 @@ A secret request MUST store each requested custom field's schema with the reques
 The schemas on the secret MUST NOT come from a fill, because whoever holds a fill link seals the filled blob and can put anything in it. Making a request MUST NOT write into the secret, so a fresh request's placeholder stays empty until it is filled. The fill page MUST send only the values, the server MUST keep every filled additional-fields blob of a user-owned secret apart as pending, also when the secret has no additional fields yet, and the owner's browser MUST take only the values from it when merging: a `@schema` member in a filled blob MUST be ignored. The server MUST store, with each pending blob, the checked schemas of the request that filled it, and MUST return them in `pendingFieldSchemas`, in the same order as `pendingAdditionalFields`, so they survive the request being deleted, as trashing the secret does. A filled field MUST keep the schema stored on the secret; a filled field without one MUST get the schema stored with its blob. A fill can still set the value of any field, as before. A request for an application's secret MUST NOT carry field schemas, and the server MUST refuse one that does with a 400: a fill writes an application's additional-fields blob as the fill page sealed it to the application's key, so the server cannot add the schemas to it and no owner's browser merges it.
 
 #### Scenario: Filling a requested PIN
+@e2e exclude Covered by tests/views/SecretRequestFill.schema.spec.js 'masks a hidden field, offers a yes/no box and blocks a PIN that does not fit' (the PIN field is masked, '12a4' shows the reason and disables submit, '1234' clears it) and tests/store/secret-pending-fields.spec.js 'gives a filled field without a stored schema the one stored with its blob, never the fill’s' and 'keeps the owner’s schemas when a fill seals its own' (after the fill the owner's secret holds PIN with the request's schema) (vitest).
 
 - **GIVEN** a request for a field named PIN with schema `{"type": "string", "pattern": "^[0-9]{4,6}$", "hidden": true}`
 - **WHEN** the recipient opens the fill link and types "12a4"
@@ -103,8 +106,10 @@ The schemas on the secret MUST NOT come from a fill, because whoever holds a fil
 - **WHEN** a fill seals a blob whose `@schema` makes Host plain text and PIN a boolean
 - **THEN** the owner's secret keeps Host hidden and PIN with the schema the request gave it
 - **AND** only the PIN value from the fill is merged
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::takes only the values from a fill: the stored schemas stay (Host stays hidden, the fill's boolean PIN schema is dropped) and ::gives a filled field without a stored schema its request's, never the fill's (vitest, run green locally)
 
 #### Scenario: A request for an application's secret names a schema
+@e2e exclude API-only refusal; covered by SecretRequestServiceTest::testARequestForAnApplicationsSecretRefusesFieldSchemas and ApplicationSecretRequestServiceTest::testCreateForApplicationVaultRefusesTheSchemaMember (phpunit).
 
 - **GIVEN** a secret owned by an application
 - **WHEN** a user asks for its PIN with schema `{"type": "string", "hidden": true}`
@@ -115,6 +120,7 @@ The schemas on the secret MUST NOT come from a fill, because whoever holds a fil
 Export and import through CXF MUST carry each field's schema: a hidden field MUST be exported as a concealed field and imported back with `hidden` set, also a built-in type's own masked field without a stored schema, and the type, format and limits MUST round-trip. Formats without a CXF counterpart MUST be carried in the field's extension data. An import that drops a schema a value does not fit MUST keep a hidden field hidden. An imported field whose label is a reserved name (`key`, `login`, `url` or `@schema`, in any case) MUST be stored under that label with " (imported)" added, so its value is kept. An SSH key's public key MUST be imported into, and exported from, the `publicKey` member that the SSH Key form reads (`vault-ssh-key-item`).
 
 #### Scenario: A schema survives a CXF round trip
+@e2e exclude Export and import are pure client functions; covered by tests/vitest/cxf-custom-fields.spec.js 'round-trips the fields and their schemas' (hidden text plus integer with minimum and maximum) (vitest).
 
 - **GIVEN** a secret with one hidden text field and one integer field with a minimum and maximum
 - **WHEN** the owner exports it as CXF and imports the file into an empty vault

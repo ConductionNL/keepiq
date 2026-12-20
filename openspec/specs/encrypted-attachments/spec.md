@@ -15,6 +15,7 @@ Secrets frequently arrive with an accompanying file — license keys, TLS certif
 The system MUST allow the owner of a secret to attach a file whose bytes, filename, and content-type are encrypted in the browser before upload, storing only ciphertext and non-content metadata server-side.
 
 #### Scenario: Upload stores ciphertext only
+@e2e exclude Client-side encryption in the store the upload control calls; covered by tests/vitest/attachment-crypto.spec.js 'uploads only ciphertext — no plaintext bytes, filename, or raw key in the request' (vitest).
 - GIVEN an owner with an unlocked vault viewing a secret they own
 - WHEN they upload a file as an attachment
 - THEN the browser MUST encrypt the bytes and metadata under a random AES-256-GCM file key, RSA-wrap that key under the owner's public certificate, and POST only ciphertext
@@ -24,6 +25,7 @@ The system MUST allow the owner of a secret to attach a file whose bytes, filena
 The system MUST encrypt an attachment's bytes exactly once under a random file key and store one shared ciphertext blob, representing each party's access as a per-copy grant carrying the file key wrapped under that copy's public certificate. The blob MUST NOT be duplicated per recipient.
 
 #### Scenario: Sharing re-wraps the key, not the blob
+@e2e exclude Server-side grant; covered by AttachmentServiceWriteTest::testAddGrantWritesInOrder (one grant row on the existing attachment with the re-wrapped key, no blob write) and AttachmentServiceWriteTest::testAddGrantIsIdempotentPerCopy (phpunit).
 - GIVEN an owner shares a secret with an attachment to a recipient with an active EncryptionSuite
 - WHEN the share is created
 - THEN the browser MUST re-wrap the file key under the recipient's certificate and create a grant referencing the existing blob
@@ -93,6 +95,7 @@ data, not a rename.
 The system MUST enforce an admin-configurable per-attachment maximum size (default 25 MiB) and per-user storage quota (default 100 MiB) in stored ciphertext bytes, server-side at upload time.
 
 #### Scenario: Quota exhaustion rejected
+@e2e exclude API-only refusal; covered by AttachmentServiceTest::testUploadEnforcesQuota (phpunit).
 - GIVEN a user at or near their attachment quota
 - WHEN an upload would exceed the quota
 - THEN the server MUST reject it and persist nothing
@@ -110,6 +113,7 @@ The system MUST include attachments in the GDPR personal-data export and in the 
 The system MUST delete a secret's attachments (grants and reference-counted blobs) when the secret is deleted, when a containing folder is cascade-deleted, and when a user's account data is deleted; revoking a recipient's share or suite MUST remove only that recipient's grants.
 
 #### Scenario: Deleting a secret removes its attachments
+@e2e exclude Server-side cascade with no visual surface; covered by AttachmentServiceTest::testDeleteForSecretGcsBlobsIdempotently and ::testBlobSurvivesWhileGrantsRemain (phpunit).
 - GIVEN a secret with attachments
 - WHEN the owner deletes it
 - THEN all grants MUST be deleted, every blob whose last grant was removed MUST be unlinked, and quota MUST be reclaimed
@@ -127,6 +131,7 @@ The system MUST dispatch typed events for attachment upload, download, and delet
 The create and edit secret dialogs MUST offer a drop zone with an Add file button at the bottom of the form, where the user can drop or pick one or more files. The files MUST wait in the dialog and MUST NOT be uploaded before Create or Save succeeds. After the secret is saved, each file MUST be encrypted in the browser and uploaded exactly as an upload from the secret detail sidebar, under the same per-attachment size limit and per-user quota. When an upload is refused, the secret MUST stay saved, the dialog MUST stay open and show the refused file with the server's reason and Retry and Remove actions, and retrying MUST NOT create the secret again. Files MUST only be added where the sidebar allows uploads: the user owns the secret and the vault is not offline read-only. Files already listed when that stops being true MUST stay listed with the reason, and the save MUST wait until they are removed. The edit dialog MUST report the secret saved to its caller once, when it closes.
 
 #### Scenario: A vault user creates a login with a recovery-codes file
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.attachments.spec.js 'uploads the files to the created secret and closes' and tests/vitest/attachment-crypto.spec.js 'uploads only ciphertext — no plaintext bytes, filename, or raw key in the request' (secret created, dropped file uploaded to it as ciphertext, dialog closes) (vitest).
 
 - **GIVEN** a vault user with an unlocked vault in the New secret dialog on /secrets
 - **WHEN** the user fills in a login, drops "recovery-codes.png" on the drop zone and chooses Create secret
@@ -134,12 +139,14 @@ The create and edit secret dialogs MUST offer a drop zone with an Add file butto
 - **AND** the dialog closes
 
 #### Scenario: Cancel uploads nothing
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.attachments.spec.js 'uploads nothing on Cancel' (a waiting file is not uploaded after Cancel) (vitest).
 
 - **GIVEN** a vault user in the Edit secret dialog with a file waiting in the drop zone
 - **WHEN** the user chooses Cancel
 - **THEN** no attachment is uploaded
 
 #### Scenario: A file over the size limit is refused after the save
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.attachments.spec.js 'stays open on a refused file and only retries the upload' and 'closes when the refused file is removed' (secret created once, dialog stays open with the server reason, retry re-uploads only, removing the file closes without a second create) (vitest).
 
 - **GIVEN** a vault user in the New secret dialog with a file larger than the per-attachment limit waiting
 - **WHEN** the user chooses Create secret
@@ -148,6 +155,7 @@ The create and edit secret dialogs MUST offer a drop zone with an Add file butto
 - **AND** removing the file closes the dialog without creating a second secret
 
 #### Scenario: Files stay listed when the destination changes
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.attachments.spec.js 'keeps added files when switching to a team folder and blocks the save until they are removed' (file stays listed with an unavailable reason, save blocked until removed) (vitest).
 
 - **GIVEN** a vault user in the New secret dialog with "codes.png" waiting in the drop zone
 - **WHEN** the user picks a team folder they can write to but do not own
@@ -155,6 +163,7 @@ The create and edit secret dialogs MUST offer a drop zone with an Add file butto
 - **AND** Create secret is unavailable until the file is removed
 
 #### Scenario: No drop zone on a shared copy
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.attachments.spec.js 'offers no drop zone on a shared copy' (no AttachmentDropZone on a shared copy) (vitest).
 
 - **GIVEN** a vault user editing a secret that was shared with them
 - **WHEN** the Edit secret dialog opens

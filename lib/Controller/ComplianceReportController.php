@@ -93,6 +93,8 @@ class ComplianceReportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-immutable-timestamped-evidence-snapshot
 	 */
 	#[NoAdminRequired]
@@ -114,6 +116,8 @@ class ComplianceReportController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-immutable-timestamped-evidence-snapshot
 	 */
@@ -145,6 +149,8 @@ class ComplianceReportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-immutable-timestamped-evidence-snapshot
 	 */
 	#[NoAdminRequired]
@@ -167,6 +173,8 @@ class ComplianceReportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-org-level-metadata-only-compliance-report
 	 */
 	#[NoAdminRequired]
@@ -188,6 +196,8 @@ class ComplianceReportController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-csv-and-pdf-export
 	 */

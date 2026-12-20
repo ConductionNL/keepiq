@@ -29,7 +29,7 @@
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useLinkShareStore } from '../../src/store/modules/linkShare.js'
+import { sentChoices, useLinkShareStore } from '../../src/store/modules/linkShare.js'
 
 /**
  * A Storage-shaped stub that records every write.
@@ -119,6 +119,11 @@ describe('useLinkShareStore', () => {
 			expect(serialised).not.toContain(snapshot.key)
 			expect(serialised).not.toContain(snapshot.login)
 			expect(serialised).not.toContain('rotate quarterly')
+
+			// The one-time password the user is shown never reaches the server.
+			expect(typeof store.createdPassword).toBe('string')
+			expect(store.createdPassword.length).toBeGreaterThan(0)
+			expect(serialised).not.toContain(store.createdPassword)
 		})
 
 		it('rehydrates the response row into state and records the one-time password + link URL', async () => {
@@ -211,6 +216,37 @@ describe('useLinkShareStore', () => {
 		})
 	})
 
+	describe('fetchLinkShareDefaults', () => {
+		it('reads the dialog defaults from their endpoint', async () => {
+			const defaults = {
+				defaultExpiry: '30d',
+				expiryChoices: ['24h', '7d', '30d'],
+				reminderHours: 24,
+				passphraseWords: ['appel', 'brug'],
+			}
+			const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: defaults })
+
+			const store = useLinkShareStore()
+
+			await expect(store.fetchLinkShareDefaults()).resolves.toEqual(defaults)
+			expect(get).toHaveBeenCalledWith(
+				'/apps/keepiq/api/v1/link-share-defaults',
+			)
+		})
+
+		it('falls back to the built-in defaults on an empty answer', async () => {
+			vi.spyOn(axios, 'get').mockResolvedValue({ data: null })
+			const store = useLinkShareStore()
+
+			await expect(store.fetchLinkShareDefaults()).resolves.toEqual({
+				defaultExpiry: '7d',
+				expiryChoices: ['24h', '7d', '30d'],
+				reminderHours: 48,
+				passphraseWords: [],
+			})
+		})
+	})
+
 	describe('deleteLinkShare', () => {
 		it('calls DELETE and removes the row by id', async () => {
 			const del = vi.spyOn(axios, 'delete').mockResolvedValue({ data: {} })
@@ -241,5 +277,65 @@ describe('useLinkShareStore', () => {
 			expect(store.createdPassword).toBeNull()
 			expect(store.createdLinkUrl).toBeNull()
 		})
+	})
+})
+
+describe('createLinkShare with the share dialog choices (keepiq-share-sender)', () => {
+	beforeEach(() => {
+		setActivePinia(createPinia())
+	})
+
+	it('encrypts with the chosen passphrase and never sends it', async () => {
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({
+			data: { id: 'ls-010', token: 't', linkUrl: '/u' },
+		})
+		const store = useLinkShareStore()
+		await store.createLinkShare('secret-9', { key: 'x' }, 1, null, {
+			passphrase: ' tulp molen kade fiets 42 ',
+			expiry: '24h',
+			passphraseDelivery: 'phone',
+			recipientName: 'Bram Kok',
+			recipientEmail: 'b.kok@example.nl',
+			environment: '',
+			note: 'Voor de koppeling',
+			usageLimit: 9,
+		})
+		const [, body] = post.mock.lastCall
+		expect(store.createdPassword).toBe('tulp molen kade fiets 42')
+		expect(JSON.stringify(body)).not.toContain('tulp molen')
+		expect(body).not.toHaveProperty('passphrase')
+		expect(body.expiry).toBe('24h')
+		expect(body.passphraseDelivery).toBe('phone')
+		expect(body.recipientName).toBe('Bram Kok')
+		expect(body.recipientEmail).toBe('b.kok@example.nl')
+		expect(body.note).toBe('Voor de koppeling')
+		expect(body).not.toHaveProperty('environment')
+		expect(body.usageLimit).toBe(1)
+	})
+
+	it('falls back to a generated password when no passphrase is chosen', async () => {
+		vi.spyOn(axios, 'post').mockResolvedValue({
+			data: { id: 'ls-011', token: 't', linkUrl: '/u' },
+		})
+		const store = useLinkShareStore()
+		await store.createLinkShare('secret-9', { key: 'x' }, 1, null, {
+			passphrase: '   ',
+		})
+		expect(store.createdPassword).toHaveLength(20)
+	})
+})
+
+describe('sentChoices', () => {
+	it('keeps only the stored choices with text, trimmed', () => {
+		expect(
+			sentChoices({
+				passphrase: 'secret words 12',
+				expiry: ' 7d ',
+				note: '',
+				recipientName: 3,
+				other: 'x',
+			}),
+		).toEqual({ expiry: '7d' })
+		expect(sentChoices(null)).toEqual({})
 	})
 })

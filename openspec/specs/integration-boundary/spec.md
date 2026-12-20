@@ -11,7 +11,7 @@ The system MUST NOT copy, mirror, or link secret material into OpenRegister obje
 #### Scenario: No vault data reaches OpenRegister
 - **WHEN** the OpenRegister object store is inspected on an instance with a populated Keepiq vault
 - **THEN** no OR object contains a secret value, entry name, folder path, expiry date, or certificate identity originating from the vault
-@e2e exclude documented-decision boundary; asserted by the register-shape guard test (tests/unit/Settings/RegisterLeafGuardTest.php) and code review — no runtime surface exists to exercise.
+@e2e exclude documented-decision boundary; asserted by the register-shape guard test (tests/Unit/Settings/RegisterLeafGuardTest.php) and code review — no runtime surface exists to exercise.
 
 #### Scenario: A sync or export path cannot widen access
 - **WHEN** any Keepiq feature hands data to another Nextcloud app's storage
@@ -30,9 +30,10 @@ A guard test MUST assert the absence of leaf configuration in the register JSON 
 - **WHEN** `keepiq_register.json` and every `register.d/*.json` fragment are scanned
 - **THEN** no schema carries `linkedTypes` or `mailObjectTemplate`
 - **AND** the guard test fails if either key appears
-@e2e exclude static configuration assertion; covered by PHPUnit (tests/unit/Settings/RegisterLeafGuardTest.php).
+@e2e exclude static configuration assertion; covered by PHPUnit (tests/Unit/Settings/RegisterLeafGuardTest.php).
 
 #### Scenario: A leaf-bearing fragment is rejected in review
+@e2e exclude covered by RegisterLeafGuardTest::testTheGuardRefusesALeafBearingFragment, which flags linkedTypes and mailObjectTemplate in a fragment, and ::testNoShippedDeclarationCarriesAnIntegrationLeaf (phpunit).
 - **WHEN** a change proposes adding `linkedTypes` to a Keepiq schema without modifying this capability
 - **THEN** the guard test fails and the change MUST be rejected until this spec's requirements are explicitly modified
 

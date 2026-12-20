@@ -544,6 +544,7 @@
 							<input
 								v-model="confirmationRequired"
 								type="checkbox"
+								:disabled="hasEnvironmentLogin"
 								data-testid="handover-confirmation" />
 							<span>
 								<strong>{{
@@ -717,6 +718,7 @@ import { defaultType, eligibleTypes, fieldsOf } from '../../handover/vaultItems.
 import { useSecretStore } from '../../store/modules/secret.js'
 import { useSecretTypeStore } from '../../store/modules/secretType.js'
 
+const ENVIRONMENT_LOGIN = 'environment-login'
 const SEARCH_DELAY_MS = 250
 
 export default {
@@ -789,6 +791,16 @@ export default {
 		},
 
 		/**
+		 * Whether an environment login is in the handover: it expires within 7 days and is always confirmed.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-an-environment-login-has-stricter-handover-rules-req-elh-002
+		 */
+		hasEnvironmentLogin() {
+			return this.items.some((item) => item.type === ENVIRONMENT_LOGIN)
+		},
+
+		/**
 		 * The expiry choices with their explanation (board CnKqHandover).
 		 *
 		 * @return {Array<{hours: number, label: string, text: string}>}
@@ -818,7 +830,11 @@ export default {
 			const allowed = this.context.expiryHours?.length
 				? this.context.expiryHours
 				: [24, 168, 720]
-			return all.filter((option) => allowed.includes(option.hours))
+			return all.filter(
+				(option) =>
+					allowed.includes(option.hours)
+					&& (!this.hasEnvironmentLogin || option.hours <= 168),
+			)
 		},
 
 		/**
@@ -848,6 +864,8 @@ export default {
 
 	/**
 	 * Load the context and the clients, then apply a prefill from the address.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-hand-over-secrets-to-a-client-organisation-through-the-portal-req-pho-001
 	 */
 	async created() {
 		const query = this.$route?.query ?? {}
@@ -879,6 +897,8 @@ export default {
 
 	/**
 	 * Drop the decrypted values when the page closes.
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-the-content-key-is-handled-so-no-copy-outlives-the-item-req-hhd-004
 	 */
 	beforeUnmount() {
 		clearTimeout(this.searchTimer)
@@ -1182,6 +1202,18 @@ export default {
 						name: item.name,
 					})
 				}
+				if (
+					item.type === ENVIRONMENT_LOGIN
+					&& (!item.secret?.login
+						|| !item.secret?.url
+						|| String(item.secret.login).toLowerCase() === 'admin')
+				) {
+					return t(
+						'keepiq',
+						'An environment login needs a user name other than admin and a URL: {name}.',
+						{ name: item.name },
+					)
+				}
 			}
 			if (this.noteHasSecret) {
 				return t(
@@ -1190,6 +1222,23 @@ export default {
 				)
 			}
 			return ''
+		},
+
+		/**
+		 * The user name and URL an environment login shows before the reveal; nothing for other types.
+		 *
+		 * @param {object} item The item.
+		 * @return {object}
+		 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-an-environment-login-has-stricter-handover-rules-req-elh-002
+		 */
+		clearFieldsOf(item) {
+			if (item.type !== ENVIRONMENT_LOGIN) {
+				return {}
+			}
+			return {
+				username: String(item.secret.login),
+				url: String(item.secret.url),
+			}
 		},
 
 		/**
@@ -1222,6 +1271,7 @@ export default {
 						this.clientId,
 					)
 					sealedItems.push({
+						...this.clearFieldsOf(item),
 						id,
 						secretId: item.secretId,
 						label: item.label.trim(),
@@ -1235,8 +1285,13 @@ export default {
 					environmentRef: this.environmentRef,
 					recipients: [...this.recipients],
 					items: sealedItems,
-					expiryHours: this.expiryHours,
-					confirmationRequired: this.confirmationRequired,
+					expiryHours: this.hasEnvironmentLogin
+						? Math.min(this.expiryHours, 168)
+						: this.expiryHours,
+
+					confirmationRequired:
+						this.hasEnvironmentLogin || this.confirmationRequired,
+
 					rotationAllowed: this.rotationAllowed,
 					note: this.note.trim(),
 				}

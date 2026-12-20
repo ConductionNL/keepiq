@@ -73,6 +73,8 @@ class FederatedShareResumeController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 409
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-the-owner-resumes-a-suspended-partner-share
 	 */
 	#[NoAdminRequired]

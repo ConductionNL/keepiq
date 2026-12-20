@@ -31,6 +31,7 @@ import AttachmentLimitsSection from '../../components/settings/AttachmentLimitsS
 import BreachCheckSection from '../../components/settings/BreachCheckSection.vue'
 import CaHealthSection from '../../components/settings/CaHealthSection.vue'
 import ComplianceSection from '../../components/settings/ComplianceSection.vue'
+import DepositFoldersSection from '../../components/settings/DepositFoldersSection.vue'
 import DeviceApprovalSection from '../../components/settings/DeviceApprovalSection.vue'
 import ExtensionSection from '../../components/settings/ExtensionSection.vue'
 import FederationPartnersSection from '../../components/settings/FederationPartnersSection.vue'
@@ -43,6 +44,7 @@ import OffboardingSection from '../../components/settings/OffboardingSection.vue
 import OfflineCacheSection from '../../components/settings/OfflineCacheSection.vue'
 import OrgPasswordPolicySection from '../../components/settings/OrgPasswordPolicySection.vue'
 import PasswordPolicySection from '../../components/settings/PasswordPolicySection.vue'
+import PassworkSyncSection from '../../components/settings/PassworkSyncSection.vue'
 import RetentionPolicySection from '../../components/settings/RetentionPolicySection.vue'
 import RotationPolicySection from '../../components/settings/RotationPolicySection.vue'
 import SiemSection from '../../components/settings/SiemSection.vue'
@@ -78,6 +80,7 @@ export default {
 		AccountRecoverySection,
 		ExtensionSection,
 		FederationPartnersSection,
+		DepositFoldersSection,
 		HandoverGateSection,
 		MemberOverviewSection,
 		OffboardingSection,
@@ -86,6 +89,7 @@ export default {
 		AdminFlowTriggersSection,
 		VaultPolicySection,
 		VaultBackupSection,
+		PassworkSyncSection,
 	},
 
 	props: {

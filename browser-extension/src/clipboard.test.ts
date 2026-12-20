@@ -34,6 +34,12 @@ describe('scheduleClipboardClear', () => {
 		expect(await browser.alarms.get(CLIPBOARD_ALARM)).toMatchObject({ scheduledTime: 21_000 })
 	})
 
+	it('clears 10 seconds after the second of two copies 8 seconds apart', async () => {
+		await scheduleClipboardClear(10_000, 1_000)
+		await scheduleClipboardClear(10_000, 9_000)
+		expect(await browser.alarms.get(CLIPBOARD_ALARM)).toMatchObject({ scheduledTime: 19_000 })
+	})
+
 	it('schedules nothing when the delay is never', async () => {
 		await scheduleClipboardClear(0)
 		expect(await browser.alarms.get(CLIPBOARD_ALARM)).toBeUndefined()

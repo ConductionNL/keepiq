@@ -17,6 +17,7 @@ This feature adds CXF as a new format on Keepiq's already-shipped, always-E2E im
 The system MUST parse a CXF JSON document entirely in the browser, encrypt every sensitive field with the owner's active EncryptionSuite public certificate before persistence, require an unlocked vault, and register as a format in the existing import pipeline so it reuses mapping preview, folder mapping, duplicate detection, chunked commit, rejected rows, and summary.
 
 #### Scenario: CXF plaintext never sent to the server
+@e2e exclude Covered by tests/vitest/cxf.spec.js 'maps each supported entity to its Keepiq type' and tests/store/import.spec.js 'encrypts sensitive fields client-side; the request body has no plaintext' (parsed rows are committed with key, login and additional fields only as ciphertext; name, url and folder path plain) (vitest).
 - GIVEN a user imports a CXF file with plaintext credentials
 - WHEN the import flow runs
 - THEN every request MUST carry only ciphertext for key/login/additional_fields; only name, url, type, and folder path may be plaintext
@@ -25,6 +26,7 @@ The system MUST parse a CXF JSON document entirely in the browser, encrypt every
 The system MUST map CXF entities to Keepiq secret types bidirectionally: passwords → `login`, notes → `note`, API keys → `api_key`, SSH keys → `ssh_key`, Wi-Fi → `note` with custom fields; export applies the reverse mapping. On export, a secret's `totp` and `passkeys` MUST be written as TOTP and passkey entities in that secret's own CXF item, while a standalone `totp` or `passkey` item keeps exporting as an item of its own.
 
 #### Scenario: A login keeps its code and passkeys through CXF
+@e2e exclude Export/import round trip of the pure mapper; covered by tests/vitest/cxf.spec.js 'comes back as the same login after an export and import' (vitest).
 - GIVEN a login with a `totp` seed and passkeys
 - WHEN it is exported as CXF and the file is imported again
 - THEN one login MUST come back holding a seed that gives the same code, and the same passkeys
@@ -36,11 +38,13 @@ A TOTP or passkey entity MUST go on the `totp` or `passkeys` field of the first 
 - GIVEN a CXF document with an item holding a passkey entity and no other credential
 - WHEN it is imported
 - THEN a login MUST be created with the credential in its `passkeys` field per the `passkey-item-type` canonical schema, encrypted in the browser, and its RP id in `url`
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'turns an item with only a passkey into a login carrying it' (a login row whose passkeys field holds the canonical credential and whose url is the RP id) and tests/store/import.spec.js 'imports a Bitwarden login with its code and passkeys as one encrypted item (keepiq#1327)' (the commit encrypts the passkeys field in the browser) (vitest, run green locally, mutation caught)
 
 ### Requirement: CXF TOTP and passkey entity shapes
 TOTP entities follow CXF 1.0: a base32 `secret` with `period`, `digits` and `algorithm`, stored as the bare secret when they are 30, 6 and `sha1` with no `issuer` or `username`, and as an otpauth URI otherwise; a TOTP with an algorithm or digit count Keepiq cannot generate MUST be rejected with a reason (CXF: importers MUST ignore unknown algorithms). The `url` shape of earlier Keepiq exports MUST still be read.
 
 #### Scenario: A TOTP with an unknown algorithm
+@e2e exclude Client-side parser rule, no browser surface; covered by tests/vitest/cxf.spec.js 'rejects a CXF TOTP with an unknown algorithm or digit count, not a wrong code' (vitest).
 - GIVEN a CXF TOTP entity whose `algorithm` is not `sha1`, `sha256` or `sha512`
 - WHEN it is imported
 - THEN it MUST appear in the rejected list with a reason and no seed MUST be stored
@@ -52,11 +56,13 @@ The system MUST surface every unrepresentable item rather than silently dropping
 - GIVEN a CXF entity Keepiq cannot represent
 - WHEN the file is imported
 - THEN the entity MUST appear in the rejected-rows list with a reason and be counted in the summary, never silently dropped
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'rejects unrepresentable and partial entries with reasons — never silently drops' (the rejected row carries the reason) and tests/dialogs/ImportWizardDialog.steps.spec.js 'lists the rejected rows and downloads them as CSV without uploading' (the summary counts and lists it) (vitest, run green locally, mutation caught)
 
 ### Requirement: Re-auth-gated client-side CXF export
 The system MUST assemble the CXF document client-side, gate export by an unencrypted-file warning AND fresh master-password re-authentication (because a raw CXF file is plaintext), report to the export-event endpoint before download, and emit a `SecretExportedEvent` with mode `cxf` carrying no secret material.
 
 #### Scenario: CXF export requires warning and re-auth
+@e2e exclude Covered by tests/dialogs/ExportDialogs.steps.spec.js 'asks a CXF export for the unencrypted-file warning and a fresh master password before writing' (warning shown, Export disabled until it is acknowledged and a password entered, a wrong password writes nothing) and 'exports a clean CXF report at once' (vitest).
 - GIVEN a user with an unlocked vault starts a CXF export
 - WHEN the flow begins
 - THEN an unencrypted-file warning MUST be acknowledged and fresh master-password re-entry MUST be required before the file is generated locally

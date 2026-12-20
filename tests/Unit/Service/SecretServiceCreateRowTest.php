@@ -300,6 +300,31 @@ class SecretServiceCreateRowTest extends TestCase {
 	}//end testCreateForApplicationStoresAnApplicationRow()
 
 	/**
+	 * Write-without-read: the user who wrote a secret for an application cannot
+	 * open or edit it afterwards, because the row belongs to the application.
+	 *
+	 * @return void
+	 */
+	public function testWritingUserCannotReadBackASecretWrittenForAnApplication(): void {
+		$secret = $this->service->createForApplication(
+			data: ['name' => 'Token', 'key' => 'KEY', 'url' => '', 'login' => '', 'additionalFields' => '', 'totp' => '', 'folderId' => ''],
+			applicationId: 'app-1',
+			writingUserId: 'alice'
+		);
+		$this->mapper->method('findById')->willReturn($secret);
+
+		try {
+			$this->service->get(id: $secret->getId(), userId: 'alice');
+			$this->fail('The writing user must not read the secret back');
+		} catch (ForbiddenException) {
+			$this->addToAssertionCount(1);
+		}
+
+		$this->expectException(ForbiddenException::class);
+		$this->service->loadForUpdate(id: $secret->getId(), fields: ['name'], userId: 'alice');
+	}//end testWritingUserCannotReadBackASecretWrittenForAnApplication()
+
+	/**
 	 * A machine create is typed under the application, audited for it, and may
 	 * be a keyless shell when it opts in.
 	 *

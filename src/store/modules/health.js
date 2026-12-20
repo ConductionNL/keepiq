@@ -17,6 +17,7 @@
  */
 
 import axios from '@nextcloud/axios'
+import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { rsaDecrypt } from '../../crypto/index.js'
@@ -329,6 +330,28 @@ function isDirectoryCopy(copy) {
 	)
 }
 
+/**
+ * Fetch the site directory copy and read the answer: `ready` with the copy,
+ * `off` on a 404 (the administrator left it off), `unavailable` otherwise.
+ *
+ * @return {Promise<{directory: object|null, status: string}>}
+ * @spec openspec/specs/health-site-checks/spec.md#requirement-the-site-directory-is-fetched-whole-and-taught-nothing
+ */
+async function fetchSiteDirectory() {
+	try {
+		const response = await axios.get(
+			generateUrl('/apps/keepiq/api/v1/site-directory'),
+		)
+		const directory = usableDirectory(response?.data)
+		return { directory, status: directory === null ? 'unavailable' : 'ready' }
+	} catch (e) {
+		return {
+			directory: null,
+			status: e?.response?.status === 404 ? 'off' : 'unavailable',
+		}
+	}
+}
+
 export const useHealthStore = defineStore('health', {
 	state: () => ({
 		/** @type {Array<object>} Per-secret findings (memory only). */
@@ -504,19 +527,14 @@ export const useHealthStore = defineStore('health', {
 		 * @spec openspec/specs/health-site-checks/spec.md#requirement-the-site-directory-is-fetched-whole-and-taught-nothing
 		 */
 		async loadSiteDirectory() {
-			try {
-				const response = await axios.get(
-					generateUrl('/apps/keepiq/api/v1/site-directory'),
-				)
-				const directory = usableDirectory(response?.data)
-				this.siteDirectoryStatus =
-					directory === null ? 'unavailable' : 'ready'
-				return directory
-			} catch (e) {
-				this.siteDirectoryStatus =
-					e?.response?.status === 404 ? 'off' : 'unavailable'
-				return null
-			}
+			// The page says whether the administrator switched it on; while it
+			// is off the endpoint can only answer 404, so it is not asked.
+			const { directory, status } =
+				loadState('keepiq', 'siteDirectoryEnabled', true) === false
+					? { directory: null, status: 'off' }
+					: await fetchSiteDirectory()
+			this.siteDirectoryStatus = status
+			return directory
 		},
 
 		/**

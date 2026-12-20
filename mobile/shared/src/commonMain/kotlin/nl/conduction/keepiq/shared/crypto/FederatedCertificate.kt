@@ -122,15 +122,34 @@ object FederatedCertificate {
         return VerifiedFederatedCertificate(sha256Hex(certs[0].der), certs[0].spki)
     }
 
-    /** `user@host[:port][/path]`: an http instance names its users `bob@http://host`, while the share holds `bob@host`. Only the host's case is folded. */
+    /**
+     * `user@host[:port][/path]`, split at the last `@` before the first `/` or `:` as Nextcloud's CloudIdManager splits it: an http instance names its users `bob@http://host`, while the share holds `bob@host`.
+     * Only the host's ASCII letters are lowercased, as PHP's strtolower does. A host that is empty, ends in `:` or holds an `@` gives "", and so does an id with a `\` or `//index.php` (see [refusedText]).
+     * A `/index.php` stays part of the path. The web app, the extension and the server test the same cases (tests/vectors/cloud-id/canonical.json).
+     */
     fun canonicalCloudId(cloudId: String): String {
-        val at = cloudId.lastIndexOf('@')
-        if (at <= 0) return ""
-        val remote = cloudId.substring(at + 1).replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").replace(Regex("/+$"), "")
-        if (remote.isEmpty()) return ""
+        val parts = splitCloudId(cloudId)
+        if (parts == null || refusedText(cloudId)) return ""
+        val remote = parts.second.replace(SCHEME, "").trimEnd('/')
         val host = remote.substringBefore('/')
-        return cloudId.substring(0, at) + "@" + host.lowercase() + remote.substring(host.length)
+        if (!validHost(host)) return ""
+        return parts.first + "@" + host.map { if (it in 'A'..'Z') it.lowercaseChar() else it }.joinToString("") + remote.substring(host.length)
     }
+
+    /** User and remote, or null when the user is empty. */
+    private fun splitCloudId(text: String): Pair<String, String>? {
+        val end = text.indexOfAny(charArrayOf('/', ':')).let { if (it == -1) text.length else it }
+        val at = text.lastIndexOf('@', end - 1)
+        return if (at <= 0) null else text.substring(0, at) to text.substring(at + 1)
+    }
+
+    /** A `\`, which Nextcloud reads as `/`, or `//index.php`, where Nextcloud's cut can reach into the scheme and read another host. */
+    private fun refusedText(text: String): Boolean = '\\' in text || "//index.php" in text
+
+    private fun validHost(host: String): Boolean = host.isNotEmpty() && !host.startsWith(':') && !host.endsWith(':') && '@' !in host
+
+    // Spelled out: IGNORE_CASE would also match a non-ASCII letter such as `ſ`, which PHP and JavaScript do not.
+    private val SCHEME = Regex("^[hH][tT][tT][pP][sS]?://")
 
     private fun signedBy(cert: Parsed, issuer: Parsed): Boolean {
         if (!cert.issuer.contentEquals(issuer.subject)) return false

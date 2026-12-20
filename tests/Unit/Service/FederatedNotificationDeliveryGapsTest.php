@@ -117,6 +117,28 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	}//end share()
 
 	/**
+	 * A share-save whose first notification failed stays pending, and the
+	 * retry sweep sends its SHARE_UPDATED once it is due.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-delivery-that-fails-is-retried
+	 */
+	public function testTheRetrySweepSendsAPendingUpdate(): void {
+		$row = $this->share(status: FederatedShare::STATUS_ACTIVE, pending: FederatedNotificationDelivery::SHARE_UPDATED, attempts: 1);
+		$this->shareMapper->method('findDueNotifications')->willReturn([$row]);
+		$this->shareMapper->method('findById')->with('share-1')->willReturn($row);
+		$this->shareMapper->method('updateIfUnchanged')->willReturn(1);
+		$this->messenger->expects($this->once())
+			->method('notify')
+			->with($row, FederatedNotificationDelivery::SHARE_UPDATED)
+			->willReturn(FederatedShareMessenger::TAKEN);
+
+		$this->assertSame(expected: 1, actual: $this->delivery->retryDue(now: new DateTime()));
+		$this->assertNull($row->getPendingNotification());
+	}//end testTheRetrySweepSendsAPendingUpdate()
+
+	/**
 	 * An update for a share that is no longer live is not queued and not sent.
 	 *
 	 * @return void

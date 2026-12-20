@@ -62,12 +62,11 @@ class ConnectionsDeclarationTest extends TestCase {
 	/**
 	 * Connections that link no admin section yet.
 	 *
-	 * The Passwork sync admin section is passwork-sync task 4.2 (drawn to the
-	 * 1.2 boards); its `settingsUrl` lands with it.
+	 * Empty since the Passwork sync admin section landed (passwork-sync 4.2).
 	 *
 	 * @var array<int, string>
 	 */
-	private const WITHOUT_SECTION = ['passwork'];
+	private const WITHOUT_SECTION = [];
 
 	/**
 	 * Each linked anchor, and the settings section component that must carry it.
@@ -75,8 +74,9 @@ class ConnectionsDeclarationTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const ANCHOR_COMPONENTS = [
-		'section-breach-check' => 'BreachCheckSection',
-		'section-siem'         => 'SiemSection',
+		'section-breach-check'  => 'BreachCheckSection',
+		'section-siem'          => 'SiemSection',
+		'section-passwork-sync' => 'PassworkSyncSection',
 	];
 
 	/**
@@ -350,6 +350,7 @@ class ConnectionsDeclarationTest extends TestCase {
 		$passwork = $byKey[PassworkCallProxy::CONNECTION];
 
 		$this->assertTrue(condition: $passwork['withholdBodies']);
+		$this->assertSame(expected: 'passwork', actual: $passwork['sourceTemplate'], message: 'Add integration needs the template slug to link a Passwork source');
 		$this->assertSame(expected: [PassworkCallProxy::MASTER_KEY_HEADER], actual: $passwork['passHeaders']);
 		$this->assertArrayNotHasKey(key: 'reportedOnly', array: $passwork, message: 'integriq probes the linked Passwork source itself');
 		$this->assertArrayNotHasKey(key: 'switch', array: $passwork, message: 'stopping the sync is a Keepiq setting, not a connection switch');

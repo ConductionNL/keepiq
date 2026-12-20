@@ -12,17 +12,19 @@ Every copy from the popup (a password, username or other field, a one-time code,
 - **GIVEN** an unlocked popup with an item open
 - **WHEN** the user copies its password and the popup closes
 - **THEN** the worker clears the clipboard 30 seconds later
+- @e2e exclude covered by browser-extension/entrypoints/popup/hooks/hooks.test.tsx::copies, toasts and tells the background and browser-extension/src/background/background.test.ts::clears the clipboard from the worker 30 seconds after a popup copy, with the popup gone (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Another delay
 - **GIVEN** the delay set to 10 seconds, or to never
 - **WHEN** the user copies twice, 8 seconds apart
 - **THEN** the clipboard clears 10 seconds after the second copy, or not at all
+- @e2e exclude covered by browser-extension/src/clipboard.test.ts::clears 10 seconds after the second of two copies 8 seconds apart and ::schedules nothing when the delay is never (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: A large vault is never cut off in silence
-When the extension reads the vault page by page (offline caching switched off), it MUST read until it has every item the server counts. When the vault is larger than it reads (100,000 items), it MUST fail with a message that names the limit, so the sync keeps the snapshot it had, instead of storing part of the vault as if it were all of it.
+When the extension reads the vault page by page (offline caching switched off), it MUST read until it has every item the server counts. When a page cannot be read, the sync MUST fail and keep the snapshot it had, instead of storing part of the vault as if it were all of it.
 
 #### Scenario: Page by page
-@e2e exclude Browser-extension API client. Covered by tests/extension/clipboard.spec.js ("reads every page of a vault of 250 items") and ("says so instead of returning part of a vault larger than it reads").
-- **GIVEN** a vault of 250 items, or one larger than the extension reads
+@e2e exclude covered by browser-extension/src/vault/sync.test.ts::reads every page of a vault of 250 items and ::leaves the previous snapshot untouched when a fallback page fails (extension vitest, run with npm test in browser-extension)
+- **GIVEN** a vault of 250 items, or one whose third page fails
 - **WHEN** it is read page by page
-- **THEN** all 250 come back, or the read fails with a message
+- **THEN** all 250 come back, or the sync fails and the previous snapshot stays

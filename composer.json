@@ -15,7 +15,7 @@
         }
     },
     "require": {
-        "php": "^8.3.37",
+        "php": "^8.4.28",
         "phpseclib/phpseclib": "^4.0",
         "ramsey/uuid": "^4.9",
         "web-token/jwt-library": "^4.0"
@@ -47,6 +47,7 @@
         "phpmetrics": "./vendor/bin/phpmetrics --report-html=phpmetrics lib/",
         "psalm": "./vendor-bin/psalm/vendor/bin/psalm --threads=1 --no-cache --memory-limit=2G",
         "phpstan": "./vendor/bin/phpstan analyse --memory-limit=1G",
+        "openapi:check": "php scripts/generate-openapi.php --check",
         "test:unit": "./vendor/bin/phpunit --colors=always --no-coverage",
         "test:all": "./vendor/bin/phpunit --colors=always --no-coverage",
         "check": "E=0; for CMD in lint phpcs psalm test:unit; do echo; echo \"=== $CMD ===\"; composer $CMD || E=1; done; echo; if [ $E -eq 0 ]; then echo \"ALL CHECKS PASSED\"; else echo \"SOME CHECKS FAILED (see above)\"; fi; exit $E",
@@ -89,7 +90,7 @@
         "optimize-autoloader": true,
         "sort-packages": true,
         "platform": {
-            "php": "8.3.37",
+            "php": "8.4.28",
             "ext-xsl": "1"
         },
         "platform-check": false

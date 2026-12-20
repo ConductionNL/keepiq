@@ -1525,6 +1525,33 @@ class ShareSaveServiceTest extends TestCase {
 		$this->assertSame('Old router', $this->rowSaves[0]['data']['name']);
 	}
 
+	/**
+	 * A restore the server answers incomplete (a copy left out) writes no row or copy and records no restore.
+	 *
+	 * @return void
+	 */
+	public function testARestoreAnsweredIncompleteChangesNothingAndRecordsNoRestore(): void {
+		$this->delivery->method('deliver')->willReturn(true);
+		$this->versionHistory->method('getVersion')->willReturn($this->version());
+		$this->versionHistory->expects($this->never())->method('recordRestored');
+		$this->versionHistory->expects($this->never())->method('logRestored');
+
+		$refusal = $this->refusal(
+			fn () => $this->service()->save(id: 'src', request: $this->ownerRequest([
+				'restoredFrom' => 'v-1',
+				'patch' => ['key' => 'K-OLD', 'login' => null, 'additionalFields' => null, 'name' => 'Old router'],
+				'copies' => [
+					['secretId' => 'c-bob', 'key' => 'K-BOB', 'login' => null, 'additionalFields' => null],
+				],
+			]), userId: 'alice')
+		);
+
+		$this->assertInstanceOf(IncompleteShareSaveException::class, $refusal);
+		$this->assertSame(['c-carol'], $refusal->getBody()['copies']['missing']);
+		$this->assertNotContains('commit', $this->log);
+		$this->assertSame([], array_values(array_filter($this->log, static fn (string $entry): bool => str_starts_with($entry, 'copy ') || str_starts_with($entry, 'row '))));
+	}
+
 	public function testARestoreThatFailsAfterItsAuditIsNotLogged(): void {
 		$this->bobWritesOnAGrade();
 		$this->versionHistory->method('getVersion')->willReturn($this->version(secretId: 'c-bob'));
@@ -1566,6 +1593,33 @@ class ShareSaveServiceTest extends TestCase {
 			$this->assertSame(['version_refused', 400, $message], [$refusal->getError(), $refusal->getStatus(), $refusal->getMessage()]);
 		}
 
+		$this->assertSame([], $this->log);
+	}
+
+	/**
+	 * A restore of a read-only copy from another organisation is refused before its version is read or anything is written.
+	 */
+	public function testARestoreOfAReadOnlyCopyIsRefusedUntouched(): void {
+		$this->addRow(id: 'fed', owner: 'bob', updatedAt: self::BOB_BASE)->setReadOnly(true);
+		$this->secrets = $this->createMock(SecretService::class);
+		$this->secrets->method('loadForUpdate')->willReturnCallback(
+			fn (string $id, array $fields): Secret => $this->rows[$id]->assertEditableByHolder(fields: $fields)
+		);
+		$this->secrets->expects($this->never())->method('update');
+		$this->secretMapper->expects($this->never())->method('update');
+		$this->versionHistory->expects($this->never())->method('getVersion');
+		$this->versionHistory->expects($this->never())->method('recordRestored');
+		$this->federated->expects($this->never())->method('writeCiphertext');
+
+		$refusal = $this->refusal(fn () => $this->service()->save(id: 'fed', request: new ShareSaveRequest([
+			'baseUpdatedAt' => self::BOB_BASE,
+			'restoredFrom' => 'v-1',
+			'patch' => ['key' => 'K-OLD', 'login' => 'L-OLD', 'additionalFields' => 'F-OLD'],
+			'copies' => [],
+		]), userId: 'bob'));
+
+		$this->assertInstanceOf(ForbiddenException::class, $refusal);
+		$this->assertSame(Secret::READ_ONLY_REFUSAL, $refusal->getMessage());
 		$this->assertSame([], $this->log);
 	}
 

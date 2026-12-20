@@ -10,6 +10,7 @@ The system MUST perform all password health analysis (strength scoring, reuse de
 - **WHEN** the health engine analyses an unlocked vault of 200 secrets
 - **THEN** no HTTP request issued by the analysis contains a plaintext value, score, digest, or full hash
 - **AND** no health data is written to any browser persistence mechanism
+- @e2e exclude covered by tests/store/health.spec.js (an analysis issues only whole-vault GET reads and no POST or PUT, 'does NOT write any health data to localStorage or sessionStorage') and tests/vitest/health-hibp.spec.js 'sends ONLY the 5-char prefix to the range fetcher' (breach checking sends no full hash) (vitest, run green locally, mutation caught)
 
 #### Scenario: Lock discards health state
 @e2e exclude Memory + worker-lifecycle contract — asserting the findings/scores/reuse-map are dropped from memory and the worker is terminated is not DOM-observable; covered by vitest (health store reset() + lock-hook test asserting worker.terminate and state clear).
@@ -61,6 +62,7 @@ The system MUST track when each secret's encrypted `key` ciphertext last changed
 #### Scenario: Stale password flagged
 - **WHEN** a secret's `key_updated_at` is older than the user's staleness threshold
 - **THEN** the health report MUST list the secret as stale
+- @e2e exclude covered by tests/vitest/health-engine.spec.js::flags a key older than the threshold and ::does NOT flag when the threshold is never (vitest)
 
 ### Requirement: Vault Health Report
 The system MUST provide a vault health report view showing an overall health score (0–100, derived from weighted finding counts, shown together with the counts) and per-category finding lists: weak, reused, stale, breached (when breach checking is active), and possibly-compromised (secrets carrying the `possibly_compromised_at` flag from suite compromise recovery). Each finding MUST deep-link to the secret's detail view. A summary card on the Keepiq dashboard MUST show the score and top-line counts and link to the report.
@@ -72,6 +74,7 @@ The system MUST provide a vault health report view showing an overall health sco
 - **AND** clicking a finding MUST navigate to that secret's detail view
 
 #### Scenario: Suite-compromise findings included
+@e2e exclude Covered by tests/vitest/health-engine.spec.js 'counts possibly-compromised secrets' (possiblyCompromisedAt flags the row), tests/store/health.breach.spec.js (a 'compromised' finding lands in compromisedFindings) and tests/views/HealthReportView.rendered.spec.js 'lists a secret flagged by a compromise recovery under Possibly compromised with a rotate call' (listed under Possibly compromised, description 'Rotate these values.') (vitest).
 - **WHEN** a secret carries `possibly_compromised_at` after a compromise-recovery migration
 - **THEN** the health report MUST list it under possibly-compromised with a rotate-this-value call to action
 
@@ -96,6 +99,7 @@ The system MUST support checking password-bearing values against the Have I Been
 - **AND** no request to the breach proxy or to HIBP is made by any flow
 
 #### Scenario: Upstream failure degrades softly
+@e2e exclude An unreachable HIBP range cannot be staged in a shared e2e instance; covered by tests/vitest/health-breach-unavailable.spec.js 'marks the breach check unavailable and still flags weak, reused and stale' and tests/views/HealthReportView.rendered.spec.js 'says the breach check is unavailable when the service could not be reached' (vitest).
 - **WHEN** the HIBP range API is unreachable
 - **THEN** the breach category MUST show as unavailable
 - **AND** weak, reused, and stale findings MUST still be produced

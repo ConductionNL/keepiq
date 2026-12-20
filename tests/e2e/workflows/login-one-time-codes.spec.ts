@@ -40,9 +40,15 @@ const RUN = Date.now().toString(36)
  * @param totp The plaintext seed, or null for none.
  * @return The new secret's id.
  */
-async function storeLogin(page: Page, name: string, totp: null | string): Promise<string> {
+async function storeLogin(
+	page: Page,
+	name: string,
+	totp: null | string,
+): Promise<string> {
 	const types = await api(page, 'GET', '/secret-types')
-	const login = (types.body as Array<{ id: string; name: string }>).find((t) => t.name === 'login')
+	const login = (types.body as Array<{ id: string; name: string }>).find(
+		(t) => t.name === 'login',
+	)
 	expect(login, 'the login secret type').toBeTruthy()
 	const id = await withStore<string>(
 		page,
@@ -63,7 +69,7 @@ async function storeLogin(page: Page, name: string, totp: null | string): Promis
 	return id
 }
 
-test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.md', () => {
+test.describe("Workflow: a login's one-time code — login-one-time-codes/spec.md", () => {
 	test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
 	const made: string[] = []
@@ -76,7 +82,11 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 		await unlockVault(page)
 		await openVault(page)
 		if (made.length === 0) {
-			ids.withCode = await storeLogin(page, WITH_CODE, `otpauth://totp/Example:jan@example.com?secret=${SEED}&issuer=Example`)
+			ids.withCode = await storeLogin(
+				page,
+				WITH_CODE,
+				`otpauth://totp/Example:jan@example.com?secret=${SEED}&issuer=Example`,
+			)
 			ids.broken = await storeLogin(page, BROKEN, 'not a seed at all!')
 			ids.plain = await storeLogin(page, PLAIN, null)
 			made.push(ids.withCode, ids.broken, ids.plain)
@@ -93,51 +103,73 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 	})
 
 	// @e2e login-one-time-codes::a-vault-user-reads-the-code-of-a-login
-	test('the detail sidebar shows a live code with a countdown and a copy button, never the seed', async ({ page }) => {
+	test('the detail sidebar shows a live code with a countdown and a copy button, never the seed', async ({
+		page,
+	}) => {
 		await gotoVaultRoute(page, `secrets/${ids.withCode}`)
 		const totp = page.getByTestId('secret-detail-login-totp')
 		await expect(totp).toBeVisible({ timeout: 30_000 })
-		await expect(totp.getByTestId('totp-code')).toHaveText(/^\s*\d{3}\s?\d{3}\s*$/, { timeout: 15_000 })
+		await expect(totp.getByTestId('totp-code')).toHaveText(
+			/^\s*\d{3}\s?\d{3}\s*$/,
+			{ timeout: 15_000 },
+		)
 		await expect(totp.locator('.totp-display__ring')).toBeVisible()
-		await expect(totp.getByRole('button', { name: 'Copy one-time code' })).toBeVisible()
+		await expect(
+			totp.getByRole('button', { name: 'Copy one-time code' }),
+		).toBeVisible()
 		await expect(totp.getByTestId('totp-invalid')).toHaveCount(0)
 		await expect(page.locator('body')).not.toContainText(SEED)
 		await expect(page.locator('body')).not.toContainText('otpauth://')
 	})
 
 	// @e2e login-one-time-codes::a-malformed-seed
-	test('a seed that is no TOTP secret shows the invalid state and no code', async ({ page }) => {
+	test('a seed that is no TOTP secret shows the invalid state and no code', async ({
+		page,
+	}) => {
 		await gotoVaultRoute(page, `secrets/${ids.broken}`)
 		const totp = page.getByTestId('secret-detail-login-totp')
 		await expect(totp).toBeVisible({ timeout: 30_000 })
-		await expect(totp.getByTestId('totp-invalid')).toHaveText(/Not a valid authenticator secret/)
+		await expect(totp.getByTestId('totp-invalid')).toHaveText(
+			/Not a valid authenticator secret/,
+		)
 		await expect(totp.getByTestId('totp-code')).toHaveCount(0)
 	})
 
 	// @e2e login-one-time-codes::a-login-with-a-code-in-the-table-view
-	test('in the table view the login with a seed carries the one-time code marker only', async ({ page }) => {
+	test('in the table view the login with a seed carries the one-time code marker only', async ({
+		page,
+	}) => {
 		await gotoVaultRoute(page, 'secrets')
-		await page.getByRole('button', { name: /^table/i }).first().click()
+		await page
+			.getByRole('button', { name: /^table/i })
+			.first()
+			.click()
 		const row = (name: string) => page.locator('tr').filter({ hasText: name })
 		await expect(row(WITH_CODE)).toBeVisible({ timeout: 30_000 })
 		const marker = row(WITH_CODE).getByTestId('login-marker-totp')
 		await expect(marker).toBeVisible()
 		await expect(marker.locator('title')).toHaveText('Has a one-time code')
-		await expect(row(WITH_CODE).getByTestId('login-marker-passkeys')).toHaveCount(0)
+		await expect(
+			row(WITH_CODE).getByTestId('login-marker-passkeys'),
+		).toHaveCount(0)
 		await expect(row(PLAIN)).toBeVisible()
 		await expect(row(PLAIN).getByTestId('login-marker-totp')).toHaveCount(0)
 	})
 
 	// @e2e login-one-time-codes::a-screen-reader-user-in-the-list-view
-	test('in the list view a login with a seed is announced as having a one-time code', async ({ page }) => {
+	test('in the list view a login with a seed is announced as having a one-time code', async ({
+		page,
+	}) => {
 		await gotoVaultRoute(page, 'secrets')
 		await page.getByRole('button', { name: /^list/i }).first().click()
-		await expect(page.locator('.secret-list-item').filter({ hasText: WITH_CODE })).toHaveAttribute(
-			'aria-label',
-			`Open ${WITH_CODE}, has a one-time code`,
-			{ timeout: 30_000 },
-		)
-		await expect(page.locator('.secret-list-item').filter({ hasText: PLAIN })).toHaveAttribute('aria-label', `Open ${PLAIN}`)
+		await expect(
+			page.locator('.secret-list-item').filter({ hasText: WITH_CODE }),
+		).toHaveAttribute('aria-label', `Open ${WITH_CODE}, has a one-time code`, {
+			timeout: 30_000,
+		})
+		await expect(
+			page.locator('.secret-list-item').filter({ hasText: PLAIN }),
+		).toHaveAttribute('aria-label', `Open ${PLAIN}`)
 	})
 
 	/**
@@ -149,13 +181,19 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 	 */
 	async function openEdit(page: Page, id: string) {
 		await gotoVaultRoute(page, `secrets/${id}`)
-		await expect(page.locator('.secret-detail__actions')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.secret-detail__actions')).toBeVisible({
+			timeout: 30_000,
+		})
 		await page.evaluate(() => {
-			const button = Array.from(document.querySelectorAll('.secret-detail__actions button'))
-				.find((b) => /^\s*Edit\s*$/i.test(b.textContent || '')) as HTMLButtonElement | undefined
+			const button = Array.from(
+				document.querySelectorAll('.secret-detail__actions button'),
+			).find((b) => /^\s*Edit\s*$/i.test(b.textContent || '')) as
+				HTMLButtonElement | undefined
 			button?.click()
 		})
-		const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('authenticator-key') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByTestId('authenticator-key') })
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		return dialog
 	}
@@ -168,11 +206,17 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 	 * @param id The login's id.
 	 * @return The request body.
 	 */
-	async function saveEdit(page: Page, dialog: ReturnType<Page['getByRole']>, id: string): Promise<Record<string, unknown>> {
+	async function saveEdit(
+		page: Page,
+		dialog: ReturnType<Page['getByRole']>,
+		id: string,
+	): Promise<Record<string, unknown>> {
 		// A changed value saves through share-save, which carries the fields as
 		// `patch`; a change of name alone is a plain update of the secret.
 		const url = new RegExp(`/api/v1/secrets/${id}(/share-save)?$`)
-		const sent = page.waitForRequest((r) => r.method() === 'PUT' && url.test(r.url()))
+		const sent = page.waitForRequest(
+			(r) => r.method() === 'PUT' && url.test(r.url()),
+		)
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		const body = (await sent).postDataJSON() as Record<string, unknown>
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
@@ -180,18 +224,26 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 	}
 
 	// @e2e login-one-time-codes::a-key-the-generator-cannot-read
-	test('a key that is no TOTP secret is refused in the field and not saved', async ({ page }) => {
+	test('a key that is no TOTP secret is refused in the field and not saved', async ({
+		page,
+	}) => {
 		const dialog = await openEdit(page, ids.plain)
 		await dialog.getByLabel('Authenticator key (optional)').fill('hello world!')
 		await expect(dialog.getByTestId('authenticator-key-error')).toBeVisible()
-		await expect(dialog.getByTestId('authenticator-key-error')).not.toHaveText('')
-		await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
+		await expect(dialog.getByTestId('authenticator-key-error')).not.toHaveText(
+			'',
+		)
+		await expect(
+			dialog.getByRole('button', { name: 'Save', exact: true }),
+		).toBeDisabled()
 		await dialog.getByTestId('secret-edit-cancel').click()
 		await expect(dialog).toBeHidden()
 	})
 
 	// @e2e login-one-time-codes::a-vault-user-adds-a-seed-to-a-login
-	test('a seed pasted in the edit dialog is sent only as ciphertext and is not shown again', async ({ page }) => {
+	test('a seed pasted in the edit dialog is sent only as ciphertext and is not shown again', async ({
+		page,
+	}) => {
 		const uri = `otpauth://totp/Example:piet@example.com?secret=${SEED}&issuer=Example`
 		let dialog = await openEdit(page, ids.plain)
 		await dialog.getByLabel('Authenticator key (optional)').fill(uri)
@@ -203,7 +255,9 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 		expect(JSON.stringify(body)).not.toContain('otpauth')
 
 		dialog = await openEdit(page, ids.plain)
-		await expect(dialog.getByTestId('authenticator-key-state')).toHaveText(/Authenticator key saved/)
+		await expect(dialog.getByTestId('authenticator-key-state')).toHaveText(
+			/Authenticator key saved/,
+		)
 		await expect(dialog.getByTestId('authenticator-key-replace')).toBeVisible()
 		await expect(dialog.getByTestId('authenticator-key-remove')).toBeVisible()
 		await expect(dialog.getByTestId('authenticator-key-input')).toHaveCount(0)
@@ -212,24 +266,32 @@ test.describe('Workflow: a login\'s one-time code — login-one-time-codes/spec.
 	})
 
 	// @e2e login-one-time-codes::editing-a-login-without-touching-the-key
-	test('renaming a login with a seed sends no totp and keeps the code', async ({ page }) => {
+	test('renaming a login with a seed sends no totp and keeps the code', async ({
+		page,
+	}) => {
 		const dialog = await openEdit(page, ids.plain)
 		const name = dialog.getByLabel(/^Name/).first()
 		await name.fill(`${PLAIN}-renamed`)
 		const body = await saveEdit(page, dialog, ids.plain)
 		expect(body).not.toHaveProperty('totp')
 		await gotoVaultRoute(page, `secrets/${ids.plain}`)
-		await expect(page.getByTestId('secret-detail-login-totp').getByTestId('totp-code')).toHaveText(/\d{3}\s?\d{3}/, { timeout: 30_000 })
+		await expect(
+			page.getByTestId('secret-detail-login-totp').getByTestId('totp-code'),
+		).toHaveText(/\d{3}\s?\d{3}/, { timeout: 30_000 })
 	})
 
 	// @e2e login-one-time-codes::removing-the-key
-	test('Remove sends an empty totp and the login shows no code any more', async ({ page }) => {
+	test('Remove sends an empty totp and the login shows no code any more', async ({
+		page,
+	}) => {
 		const dialog = await openEdit(page, ids.plain)
 		await dialog.getByTestId('authenticator-key-remove').click()
 		const body = await saveEdit(page, dialog, ids.plain)
 		expect(body.totp).toBe('')
 		await gotoVaultRoute(page, `secrets/${ids.plain}`)
-		await expect(page.locator('.secret-detail__actions')).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('.secret-detail__actions')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('secret-detail-login-totp')).toHaveCount(0)
 		await expect(page.getByTestId('totp-code')).toHaveCount(0)
 	})

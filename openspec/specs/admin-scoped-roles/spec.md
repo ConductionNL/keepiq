@@ -37,8 +37,10 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **GIVEN** a member of a group delegated only the "Applications and machine access" area and a pending application
 - **WHEN** they call `POST /api/v1/applications/{id}/approve`
 - **THEN** the application MUST be approved with that member recorded as approver
+- @e2e exclude covered by tests/Unit/Controller/ApplicationControllerCertificateTest.php::testAnApplicationsAreaHolderApprovesAndIsRecordedAsApprover (phpunit)
 
 #### Scenario: Instance administrator keeps every action
+@e2e exclude Server-side guard; covered by AdminAreaAuthorizerTest::testAnInstanceAdminHoldsEveryArea and AdminAreaGuardTest::testTheMiddlewareAdmitsOnlyTheArea (phpunit).
 
 - **GIVEN** an instance administrator with no Keepiq delegation
 - **WHEN** they call `POST /api/v1/suites/{id}/force-revoke` after password confirmation
@@ -55,6 +57,7 @@ The admin handover panel in the secret sidebar and the team offboarding action M
 - **THEN** the admin handover panel MUST be shown
 
 #### Scenario: A vault_admin member without a delegation is refused
+@e2e exclude Covered by tests/Unit/Service/VaultAdminWithoutDelegationTest.php::testHandoverAndOffboardingAreRefusedAndCanHandoverIsFalse (a vault_admin member with no delegated area: canHandover false, the admin handover refused, offboarding refused before any share or transfer work) and tests/Unit/Controller/DelegationHandoverControllerTest.php::testCapabilitiesReportsFalseForANonAdmin (GET /api/v1/delegations/capabilities reports canHandover false) (phpunit).
 
 - **GIVEN** a member of the `vault_admin` group who is not an instance administrator, and no area is delegated to any of their groups
 - **WHEN** they ask for the admin handover of a secret they hold a share of, or offboard a team member

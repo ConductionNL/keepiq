@@ -127,6 +127,53 @@ class RecoveryRequestLifecycleGapsTest extends TestCase {
 	}//end testCreateEndsTheUsersOpenRequests()
 
 	/**
+	 * A new request is pending for 72 hours and every officer is told.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-account-recovery/spec.md#scenario-forgotten-password-starts-a-request
+	 */
+	public function testANewRequestIsPendingFor72HoursAndEveryOfficerIsTold(): void {
+		$this->service();
+		$enrolment = new RecoveryEnrolment();
+		$enrolment->setSuiteId('suite-1');
+		$this->enrolment->method('current')->with(userId: 'alice')->willReturn($enrolment);
+		$this->requests->method('findByUser')->willReturn([]);
+		$this->requests->method('insert')->willReturnArgument(0);
+
+		$policy = $this->createMock(originalClassName: RecoveryPolicyService::class);
+		$policy->method('policy')->willReturn('optional');
+		$policy->method('officers')->willReturn(['olga', 'omar']);
+		$told = [];
+		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications->method('notify')->willReturnCallback(
+			static function (string $subject, string $recipientId) use (&$told): bool {
+				$told[] = $subject . ':' . $recipientId;
+				return true;
+			}
+		);
+		$service = new RecoveryRequestService(
+			requests: $this->requests,
+			approvals: $this->createMock(originalClassName: RecoveryApprovalMapper::class),
+			enrolments: $this->createMock(originalClassName: RecoveryEnrolmentMapper::class),
+			enrolment: $this->enrolment,
+			keys: $this->createMock(originalClassName: RecoveryKeyService::class),
+			policy: $policy,
+			notifications: $notifications,
+			audit: $this->createMock(originalClassName: RecoveryAudit::class),
+		);
+
+		$before  = time();
+		$created = $service->create(userId: 'alice', publicKey: base64_encode(str_repeat('k', 32)));
+
+		$this->assertSame(expected: RecoveryRequestService::STATUS_PENDING, actual: $created->getStatus());
+		$lapse = $created->getExpiresAt()?->getTimestamp() - $before;
+		$this->assertGreaterThanOrEqual(72 * 3600, $lapse);
+		$this->assertLessThan(72 * 3600 + 60, $lapse);
+		$this->assertSame(['recovery_requested:olga', 'recovery_requested:omar'], $told);
+	}//end testANewRequestIsPendingFor72HoursAndEveryOfficerIsTold()
+
+	/**
 	 * A pending request past its expiry is shown to the user as expired.
 	 *
 	 * @return void

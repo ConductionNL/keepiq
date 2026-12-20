@@ -18,6 +18,7 @@ on:
     paths: ["sdk/**", ".github/workflows/sdk.yml"]
     tags: ["sdk/go/v*", "sdk-py-v*", "sdk-js-v*"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
     paths: ["sdk/**", ".github/workflows/sdk.yml"]
   workflow_dispatch:
@@ -27,6 +28,7 @@ permissions:
 
 jobs:
   go:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # Stdlib-only Go; the RSA-4096 key generation in the tests is the slow part.
     timeout-minutes: 15
@@ -46,6 +48,7 @@ jobs:
           echo "Released ${GITHUB_REF_NAME}; consumers fetch it with go get github.com/ConductionNL/keepiq/sdk/go@${GITHUB_REF_NAME#sdk/go/}"
 
   python:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: python (${{ matrix.python }})
     # setup-python has no 3.9 build for the newest ubuntu-latest image, so that cell keeps an older runner.
     runs-on: ${{ matrix.runner }}
@@ -69,6 +72,7 @@ jobs:
           python -m pytest -q
 
   js:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -83,6 +87,7 @@ jobs:
           npm test
 
   python-package:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     needs: python
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -115,6 +120,7 @@ jobs:
           packages-dir: sdk/python/dist
 
   js-package:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     needs: js
     runs-on: ubuntu-latest
     timeout-minutes: 10

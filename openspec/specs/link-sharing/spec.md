@@ -39,6 +39,7 @@ The system MUST allow a user to create a link share for a secret they own, or ma
 - WHEN they create a link share with a usage limit of N (1-10, default 1)
 - THEN the system MUST generate a unique token, encrypt a snapshot of the secret using a key derived from a generated password, and return both the link and the password to the user
 - AND the password MUST NOT be stored or recoverable server-side
+- @e2e exclude covered by tests/store/linkShare.spec.js::createLinkShare encrypts the snapshot client-side and posts only the blob + salt (never the plaintext) and ::rehydrates the response row into state and records the one-time password + link URL (vitest) and tests/Unit/Service/LinkShareServiceTest.php::testCreateGeneratesTokenAndPersists, ::testCreateRejectsUsageLimitZero, ::testCreateRejectsUsageLimitEleven (PHPUnit)
 
 ### Requirement: Who May Create A Link Share
 A public link widens the audience beyond what the owner chose, so only the secret's owner, or a recipient whose share permits re-sharing, MUST be able to create a link share for it (keepiq#214). On development a share permits re-sharing when its recipient is an active delegate of the secret (delegation grants share management rights). A use-only recipient MUST NEVER create a link share. A received copy is owned by its recipient, so `LinkShareService::create()` MUST judge a copy by its source secret. A delegate is judged on their own copy whether they name it or the source, and with no copy or two they MUST be refused. Everyone else MUST be refused with `404`, the same answer as a missing secret.
@@ -49,11 +50,13 @@ A public link widens the audience beyond what the owner chose, so only the secre
 - THEN the link share MUST be created
 
 #### Scenario: A delegate creates a link share from their copy
+@e2e exclude Server-side authorization; covered by LinkShareServiceTest::testADelegateMayCreateALinkShareFromTheirCopy (phpunit).
 - GIVEN user B holds a copy of A's secret S and an active delegation for S
 - WHEN B creates a link share for their copy
 - THEN the link share MUST be created
 
 #### Scenario: A plain recipient or a stranger is refused
+@e2e exclude API-only refusal; covered by LinkShareServiceTest::testAPlainRecipientIsRefused and ::testAStrangerIsRefused (phpunit).
 - GIVEN user C holds a copy of S without a delegation, and user D holds nothing of S
 - WHEN C creates a link share for their copy, or D for S
 - THEN the request MUST be refused with `404` and no link share MUST be written
@@ -100,6 +103,7 @@ The snapshot MUST be encrypted using AES-256 with a key derived from the link pa
 The system MUST rate-limit password attempts by token. After **5 consecutive failed password attempts** on a given token, the link share MUST be permanently deleted (same as reaching the usage limit). This is treated as a hostile access attempt.
 
 #### Scenario: Brute-force attempt
+@e2e exclude Server-side counter with no visual surface; covered by LinkShareServiceTest::testRecordFailedAttemptDeletesAtThreshold and ::testGetByTokenThrowsAndDeletesWhenBruteForced (phpunit).
 - GIVEN a valid link share token
 - WHEN 5 consecutive incorrect passwords are submitted
 - THEN the link share MUST be permanently deleted
@@ -121,6 +125,7 @@ A secret MAY have multiple active link shares simultaneously, and the system MUS
 - WHEN the owner revokes one of the link shares
 - THEN that link MUST become unusable
 - AND the other link shares MUST remain active with their own tokens, passwords, and usage limits
+- @e2e exclude covered by tests/Unit/Service/LinkShareServiceTest.php::testConcurrentLinksAreIndependent (two links on one secret; revoking the first makes its token refuse, the second keeps its token, salt, snapshot and usage limit) (phpunit, run green locally; mutation-checked)
 
 ### Requirement: Manual revocation
 The secret owner MUST be able to revoke a link share before the usage limit is reached.
@@ -135,12 +140,14 @@ The secret owner MUST be able to revoke a link share before the usage limit is r
 The link share dialog MUST let the owner set an optional end date on a new link share, stored as its `expires_at`, and MUST refuse a date in the past. From the end date on, an access with the token MUST answer the same not found error as a revoked link, without revealing that the link existed, and the link share and its encrypted snapshot MUST be deleted. The server MUST check `expires_at` at access time, so a link is closed on its end date even if no cleanup job has run. The usage limit still applies: the link ends at whichever comes first.
 
 #### Scenario: An owner shares a login until Friday
+@e2e exclude Covered by tests/dialogs/SecretShareDialog.untilFriday.spec.js 'sends the limit of 5 and the end date, shows the link and password, and lists the end date' (the POST carries usageLimit 5 and the end of Friday, the link and the one-time password are shown, the password is not in the body, and the list row reads 'Used 0 of 5 Expires <date>') (vitest).
 
 - **GIVEN** an owner in the link share dialog for the secret "Supplier portal"
 - **WHEN** the owner creates a password-protected link with a usage limit of 5 and an end date of Friday
 - **THEN** the link and its password are shown, and the owner's list of link shares shows the end date
 
 #### Scenario: The link is opened after its end date
+@e2e exclude Server-side expiry, the page text is not asserted here; covered by LinkShareServiceTest::testGetByTokenThrowsAndDeletesWhenExpired (phpunit).
 
 - **GIVEN** a link share whose end date has passed and whose usage limit is not reached
 - **WHEN** someone opens the link and enters the right password
@@ -154,6 +161,107 @@ The link share dialog MUST let the owner set an optional end date on a new link 
 - **GIVEN** an owner in the link share dialog
 - **WHEN** the owner submits an end date in the past
 - **THEN** no link share is created and the dialog says the date must be in the future
+
+### Requirement: A staff member shares an item with a client through one dialog (REQ-KSS-001)
+The secret page MUST offer "Deel via link met een klant", opening a dialog from `src/dialogs/` (never inline). The dialog MUST take the recipient, an optional environment, which fields go along, the expiry (24 hours, 7 days or 30 days, preselected from app config, 7 days when unset) and a note. The view count MUST be one and not editable. A live preview MUST show the mail and the page without any field value.
+
+#### Scenario: Sharing with a pipelinq contact
+
+
+@e2e exclude Covered by tests/dialogs/ShareLinkDialog.spec.js 'asks for contact persons after typing and fills the recipient from the pick' (picking Fatima el Idrissi fills her name and e-mail), 'takes the served default expiry and draws a passphrase from the served words' (the configured default expiry), 'sends one view with the choices, and the passphrase is not among what is sent' (one view), and 'reads as the mail: sender, recipient, label, environment and end, never the passphrase' with 'shows what the sent link carries: the chosen field names and the note, never a value' (the preview names her and shows no field value) (vitest).
+- **GIVEN** pipelinq is installed and holds the contact "Fatima el Idrissi" with e-mail and phone
+- **WHEN** a staff member opens "Deel via link met een klant" on a secret and picks Fatima
+- **THEN** the dialog fills her name and e-mail, the expiry shows the configured default and the view count shows one
+- **AND** the preview shows the mail and page with Fatima's name and no field value
+
+#### Scenario: The sent dialog shows what the link carries
+- **GIVEN** a staff member shares the fields "Login" and "API key" with a note
+- **WHEN** the link is sent
+- **THEN** the sent dialog shows "Wat de link toont" with the two field names and the note
+- **AND** the field names come from the plaintext in the sender's browser and are not stored in clear on the server
+
+### Requirement: The recipient comes from pipelinq when it is installed (REQ-KSS-006)
+When pipelinq is installed the dialog MUST offer its contacts (name, e-mail, phone), and when stackiq is installed its environments. Without them it MUST take the recipient's name and e-mail as text and leave the environment out.
+
+#### Scenario: Sharing without pipelinq or stackiq
+- **GIVEN** neither pipelinq nor stackiq is installed
+- **WHEN** a staff member opens the dialog
+- **THEN** it asks for the recipient's name and e-mail as text, shows no environment picker, and every other part works
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js::without pipelinq or stackiq asks name and e-mail as text, shows no environment picker and still sends (vitest)
+
+#### Scenario: Contact persons come through an event pipelinq answers as the sender
+@e2e exclude the event round trip is asserted by PHPUnit on LinkShareContactsController and pipelinq's listener
+- **GIVEN** pipelinq is installed and answers `LinkShareContactsRequestedEvent`
+- **WHEN** the sender types two or more characters of a name, e-mail address or organisation
+- **THEN** keepiq offers at most 20 contact persons with name, e-mail and phone, read with the sender's own rights, and refuses a row without a name or a valid e-mail address
+- **AND** when nobody answers or the answer fails the dialog keeps the text fields
+
+### Requirement: The passphrase is generated, always required and passed on outside the mail (REQ-KSS-002)
+The dialog MUST generate a passphrase of four words from the configured word list and a number, in the browser, and MUST NOT let the share be saved without one. The sender MUST choose how it is passed on: "Ik bel <naam> en lees hem voor" or "<naam> kent hem al". The passphrase MUST NOT be sent to the server, stored, logged or put in the mail.
+
+#### Scenario: The passphrase never leaves the browser
+@e2e exclude the absence of a value in requests is asserted by vitest on the request payloads and PHPUnit on the stored row
+- **GIVEN** a staff member saves a share with the generated passphrase and "Ik bel Fatima en lees hem voor"
+- **WHEN** the share is created
+- **THEN** no request carries the passphrase and the stored share holds only the ciphertext and the chosen way of passing it on
+- **AND** the mail to Fatima does not contain it
+
+### Requirement: The "Delen" tab shows what became of each link share (REQ-KSS-003)
+The secret page MUST have a "Delen" tab listing the item's link shares with recipient, expiry and status: verstuurd, geopend, getoond, bevestigd, or the end states verlopen and ingetrokken, derived from the share and its audit trail. Only a user who may share the item MUST be able to read it.
+
+#### Scenario: A share that was opened but not yet revealed
+@e2e exclude Covered by tests/components/LinkShareStatusPanel.spec.js 'shows sent and opened reached, shown and confirmed not yet' (the sharing tab's status panel for an opened, unrevealed share) (vitest).
+- **GIVEN** a link share for Fatima whose page was opened and whose secret was not yet shown
+- **WHEN** the staff member opens the "Delen" tab
+- **THEN** the share shows verstuurd and geopend reached, getoond and bevestigd not yet
+
+#### Scenario: Another user's item
+@e2e exclude Server-side refusal; covered by LinkShareStatusReaderTest::testAUserWhoMayNotShareTheItemGetsNotFound and LinkShareStatusControllerTest::testAnotherUsersItemIsTheSameNotFoundAsAnUnknownOne (phpunit).
+- **GIVEN** a user who may not share an item
+- **WHEN** that user asks for the item's link shares
+- **THEN** the answer is the same not-found as for an unknown item
+
+### Requirement: The sender can remind, resend, revoke and record the read-out (REQ-KSS-004)
+Each live share in the "Delen" tab MUST offer herinner (through `HandoverReminders`), opnieuw sturen and intrekken (the existing revoke). The sender MUST be able to record "wachtwoordzin telefonisch doorgegeven", which adds an audit entry. The tab MUST show the share's log through `LinkShareAuditTrail`.
+
+#### Scenario: Revoking a share
+- **GIVEN** a live link share for Fatima
+- **WHEN** the staff member chooses intrekken
+- **THEN** the share shows ingetrokken and its link answers the generic not-found
+
+#### Scenario: Recording that the passphrase was read out
+- **WHEN** the staff member records "wachtwoordzin telefonisch doorgegeven"
+- **THEN** the log shows that entry with the staff member and the time, and no passphrase
+
+### Requirement: An unopened share gets one reminder (REQ-KSS-005)
+A link share that is sent and not opened after the configured delay (48 hours when unset) MUST get one reminder to the recipient, without the secret or the passphrase. A share that is opened, expired or revoked MUST NOT be reminded.
+
+#### Scenario: No opening in 48 hours
+@e2e exclude a background job; covered by PHPUnit with a fixed clock
+- **GIVEN** a share sent 49 hours ago and never opened, with no reminder delay configured
+- **WHEN** the reminder job runs
+- **THEN** the recipient gets one reminder and a second run sends none
+
+### Requirement: The portal is offered where a client app keeps the clients (REQ-KSS-007)
+When a client app keeps the clients and the user may hand over to them, the dialog MUST offer "Liever via het portaal", which opens the portal handover form for the same item and the chosen client. After sending, the dialog MUST suggest the portal for next time, naming the recipient, with a link to the client app to invite them. Without such an app neither MUST appear.
+
+#### Scenario: Preferring the portal
+@e2e exclude Needs pipelinq installed beside keepiq; covered by tests/dialogs/ShareLinkDialog.spec.js 'hands over through the portal with this item and the chosen client, and invites after sending' (the handover URL carries the item and the chosen client) (vitest).
+- **GIVEN** pipelinq keeps the clients and the staff member chose Gemeente Zuiddrecht in the dialog
+- **WHEN** they choose "Liever via het portaal"
+- **THEN** the portal handover form opens with this item and Gemeente Zuiddrecht filled in
+
+#### Scenario: The portal suggested after sending
+@e2e exclude Needs pipelinq installed beside keepiq; covered by tests/dialogs/ShareLinkDialog.spec.js 'hands over through the portal with this item and the chosen client, and invites after sending' (the sent state's invite text, label and client-app URL) (vitest).
+- **GIVEN** pipelinq keeps the clients and a link was just sent to Fatima el Idrissi
+- **WHEN** the sent dialog shows
+- **THEN** it says that with a portal account Fatima sees all access details in one place, without mail or passphrase, and offers "Nodig Fatima uit voor het portaal" in the client app
+
+#### Scenario: No client app
+@e2e exclude Needs pipelinq installed beside keepiq; covered by tests/dialogs/ShareLinkDialog.spec.js 'offers no portal when no app keeps the clients' (portalAvailable is false, which gates both the portal choice and the suggestion) (vitest).
+- **GIVEN** no app keeps the clients
+- **WHEN** a staff member shares a link
+- **THEN** the dialog shows neither "Liever via het portaal" nor the suggestion
 
 ## User Stories
 

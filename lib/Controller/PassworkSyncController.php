@@ -72,6 +72,8 @@ class PassworkSyncController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 409 503
+	 *
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
 	 */
 	#[NoAdminRequired]
@@ -91,6 +93,8 @@ class PassworkSyncController extends Controller {
 	 *
 	 * @return JSONResponse `{ results: [...] }`
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 	 */
 	#[NoAdminRequired]
@@ -105,6 +109,8 @@ class PassworkSyncController extends Controller {
 	 * @param string $teamFolderId    The team folder the vault lands in; `enabled: false` in the body leaves the vault out.
 	 *
 	 * @return JSONResponse The map.
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 	 */
@@ -127,6 +133,8 @@ class PassworkSyncController extends Controller {
 	 *
 	 * @return JSONResponse `{ results: [...] }`
 	 *
+	 * @openapi-status 403 404
+	 *
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-the-owner-sees-each-run-and-can-resume-it-req-pws-008
 	 */
 	#[NoAdminRequired]
@@ -144,6 +152,8 @@ class PassworkSyncController extends Controller {
 	 * @param array<mixed> $attachments    `[{ passwork, keepiq }]` attachment id pairs.
 	 *
 	 * @return JSONResponse The item map.
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 	 */

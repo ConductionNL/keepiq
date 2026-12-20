@@ -9,7 +9,7 @@ import { clearPolicy, readPolicy, writePolicy } from '@/src/generator/store'
 import { blockedRow, folderRow, secretRow, typeRows } from '@/src/testing/vault'
 import { envelope, suiteRow } from '@/src/testing/vectors'
 import { hasKey, neverLockKey, putKey } from './key-store'
-import { checkedAt, markChecked, readSnapshot, writeSnapshot } from './store'
+import { checkedAt, markChecked, readSnapshot, vaultCacheKey, writeSnapshot } from './store'
 import { isStale, refreshPolicy, sync, syncStatus } from './sync'
 import { unlock } from './unlock'
 import type { VaultSnapshot } from './types'
@@ -72,6 +72,19 @@ describe('full sync', () => {
 		expect(snapshot).not.toHaveProperty('defaultSecretType')
 		expect(status).toEqual({ syncing: false, syncedAt: snapshot!.syncedAt, offline: false, lastError: null })
 		expect(await isStale(accountId)).toBe(false)
+	})
+
+	it('stores the snapshot with one write, with its time and change check', async () => {
+		server({ '/api/v1/offline/manifest': () => json(manifest) })
+		const set = vi.spyOn(browser.storage.local, 'set')
+		await sync(accountId)
+		const writes = set.mock.calls.filter(([values]) => Object.keys(values).some((key) => key.startsWith('vaultCache.') || key.startsWith('vaultCheckedAt.')))
+		expect(writes).toHaveLength(1)
+		const values = writes[0]![0] as Record<string, unknown>
+		const snapshot = values[vaultCacheKey(accountId)] as VaultSnapshot
+		expect(Object.keys(values).sort()).toEqual([vaultCacheKey(accountId), `vaultCheckedAt.${accountId}`].sort())
+		expect(values[`vaultCheckedAt.${accountId}`]).toBe(snapshot.syncedAt)
+		expect(snapshot).toMatchObject({ total: 2, newestUpdatedAt: '2026-04-01T10:00:00+00:00' })
 	})
 
 	it('keeps the Keepiq version the health check names, and the stored one when it names none', async () => {
@@ -280,6 +293,25 @@ describe('two-factor policy', () => {
 })
 
 describe('server quirks', () => {
+	it('reads every page of a vault of 250 items', async () => {
+		const many = Array.from({ length: 250 }, (_, i) => secretRow({ id: `s${i}` }))
+		server({
+			'/api/v1/offline/manifest': manifestDisabled,
+			'/api/v1/secrets': (url) => {
+				const page = Number(url.searchParams.get('page'))
+				return json({ items: many.slice((page - 1) * 100, page * 100), total: 250, page, limit: 100 })
+			},
+			'/api/v1/folders': () => json([]),
+			'/api/v1/secret-types': () => json([]),
+			'/api/v1/suites': () => json([suiteRow]),
+		})
+		await sync(accountId)
+		expect(paths().filter((path) => path.startsWith('/api/v1/secrets?'))).toEqual([1, 2, 3].map((page) => `/api/v1/secrets?sort=created_at&direction=asc&limit=100&page=${page}`))
+		const snapshot = await readSnapshot(accountId)
+		expect(snapshot?.secrets.map((row) => row.id).sort()).toEqual(many.map((row) => row.id).sort())
+		expect(snapshot?.total).toBe(250)
+	})
+
 	it('pages instead when the manifest hit its row limit', async () => {
 		const many = Array.from({ length: 1001 }, (_, i) => secretRow({ id: `s${i}` }))
 		server({

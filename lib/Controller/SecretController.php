@@ -29,6 +29,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
 use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
 use OCP\AppFramework\Http;
@@ -64,6 +65,7 @@ class SecretController extends OCSController {
 	 * @param SecretServiceInterface $secretService The secret service
 	 * @param IUserSession $userSession The user session
 	 * @param SecretUrlService|null $urls The extra website addresses of a login
+	 * @param PassworkSyncMaps|null $passworkMaps Which secrets came from Passwork
 	 *
 	 * @return void
 	 */
@@ -72,6 +74,7 @@ class SecretController extends OCSController {
 		private SecretServiceInterface $secretService,
 		private IUserSession $userSession,
 		private ?SecretUrlService $urls = null,
+		private ?PassworkSyncMaps $passworkMaps = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -93,12 +96,17 @@ class SecretController extends OCSController {
 	/**
 	 * List or search the current user's secrets.
 	 *
+	 * The list is paged by `page` (1-based) and `limit`. `limit` is at most
+	 * 100: a larger value answers 100 items, and 0 or less answers the
+	 * default of 50. The answer's `limit` field is the page size actually
+	 * used. There is no `offset` parameter: read the next page with `page`.
+	 *
 	 * @param string|null $folderId Filter by folder (omit = all)
 	 * @param string|null $search Fuzzy search term
 	 * @param string|null $sort Sort column
 	 * @param string $direction Sort direction (asc/desc)
 	 * @param int $page Page number (1-based)
-	 * @param int $limit Items per page
+	 * @param int $limit Items per page, 1 to 100 (capped at 100)
 	 * @param string|null $typeId Filter by secret-type ID (omit = all types)
 	 * @param string $state live (default), trashed, archived or kept (live and archived)
 	 * @param string|null $favourite '1' or 'true' for only the user's starred secrets
@@ -163,9 +171,11 @@ class SecretController extends OCSController {
 			return $result;
 		}
 
-		$result['items'] = $this->urls->withUrls(items: array_values($result['items']));
+		$items = $this->urls->withUrls(items: array_values($result['items']));
+		$result['items'] = $this->passworkMaps?->withOrigin(items: $items) ?? $items;
 		return $result;
 	}//end withExtraUrls()
+
 
 	/**
 	 * Get a single secret (returns encrypted blobs; never decrypts).
@@ -232,6 +242,8 @@ class SecretController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 423
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.1
 	 * @spec openspec/changes/archive/2026-11-17-crypto-item-reprompt/tasks.md#task-1.1

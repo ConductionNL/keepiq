@@ -168,3 +168,26 @@ describe('parseBitwardenJson', () => {
 		expect(json).toBe(fs.readFileSync(GOLDEN, 'utf8'))
 	})
 })
+
+describe('parseBitwardenJson hidden custom fields', () => {
+	it('masks a hidden custom field (type 1) and leaves a text field plain', () => {
+		const [row] = parseBitwardenJson({
+			items: [
+				{
+					type: 1,
+					name: 'Db',
+					fields: [
+						{ name: 'Root password', value: 's3cret', type: 1 },
+						{ name: 'Host', value: 'db.test', type: 0 },
+					],
+					login: { password: 'pw' },
+				},
+			],
+		})
+		expect(row.additionalFields).toEqual({
+			'Root password': 's3cret',
+			Host: 'db.test',
+			'@schema': { 'Root password': { type: 'string', hidden: true } },
+		})
+	})
+})

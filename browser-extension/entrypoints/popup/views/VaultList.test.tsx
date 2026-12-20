@@ -68,6 +68,17 @@ describe('search', () => {
 		expect(listed()).toEqual(['Work mail'])
 	})
 
+	it('says nothing matches a search, and Clear filters brings the items back', async () => {
+		renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Work mail' }), itemMeta({ id: '2', name: 'Bank' })] }))
+		const user = userEvent.setup()
+		await user.type(screen.getByRole('searchbox'), 'zzz')
+		expect(listed()).toEqual([])
+		expect(screen.getByText('No items match')).toBeTruthy()
+		await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+		expect(screen.queryByText('No items match')).toBeNull()
+		expect(listed()).toEqual(['Bank', 'Work mail'])
+	})
+
 	it('does not search usernames and says what it covers', async () => {
 		renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Mail', url: 'mail.test' })] }), { decrypted: { 1: { login: 'alice' } } })
 		await userEvent.setup().type(screen.getByRole('searchbox'), 'alice')
