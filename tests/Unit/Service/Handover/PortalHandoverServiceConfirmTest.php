@@ -180,7 +180,7 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 		$this->scope->method('names')->willReturnOnConsecutiveCalls(true, false);
 		$this->audit->expects($this->once())->method('item')->with(
 			AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
-			$this->callback(static fn (HandedItem $on): bool => $on->item->getId() === 'i-1'),
+			$this->callback(static fn (HandedItem $handed): bool => $handed->item->getId() === 'i-1'),
 			['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'],
 			['check' => 'expired']
 		);

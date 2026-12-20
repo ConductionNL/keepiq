@@ -244,7 +244,7 @@ class RotationApprovalService {
 		);
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_DECLINED,
-			on: new HandedItem(item: $item, handover: $handover),
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $uid, 'name' => $name],
 			extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'reason' => (string)$request->getDeclineReason()]
 		);
@@ -304,7 +304,7 @@ class RotationApprovalService {
 
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_HANDED_OVER,
-			on: new HandedItem(item: $item, handover: $original),
+			handed: new HandedItem(item: $item, handover: $original),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $uid, 'name' => $handover->getCreatedByName()],
 			extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'newHandoverId' => $handover->getId()]
 		);
@@ -361,7 +361,7 @@ class RotationApprovalService {
 			[$item, $handover] = $this->scope->load(itemId: $request->getItemId());
 			$this->audit->item(
 				eventType: AuditEventTypes::ROTATION_REQUEST_STEP,
-				on: new HandedItem(item: $item, handover: $handover),
+				handed: new HandedItem(item: $item, handover: $handover),
 				actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $uid, 'name' => $uid],
 				extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'step' => $step]
 			);

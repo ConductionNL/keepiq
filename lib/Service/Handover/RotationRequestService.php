@@ -121,7 +121,7 @@ class RotationRequestService {
 		$this->rotation->flag(secretId: $item->getSecretId(), reason: 'client_requested');
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_CREATED,
-			on: new HandedItem(item: $item, handover: $handover),
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: $actor,
 			extra: $this->requestMeta(request: $request) + [
 				'urgency' => $urgency,
@@ -169,13 +169,13 @@ class RotationRequestService {
 		$system = ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''];
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_CLOSED,
-			on: new HandedItem(item: $item, handover: $handover),
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: $system,
 			extra: $this->requestMeta(request: $request)
 		);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REPLACED,
-			on: new HandedItem(item: $item, handover: $handover),
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: $system,
 			extra: ['reference' => $request->getReference()]
 		);
@@ -218,7 +218,7 @@ class RotationRequestService {
 		$request = $open[0];
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_ADDED,
-			on: new HandedItem(item: $item, handover: $handover),
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: $actor,
 			extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'reason' => $reason]
 		);

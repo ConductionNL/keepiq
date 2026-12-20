@@ -90,7 +90,7 @@ class HandoverAudit {
 	 * An entry about one item, on its secret.
 	 *
 	 * @param string               $eventType One of the handover_item / rotation_request event types
-	 * @param HandedItem           $on        The item and its handover
+	 * @param HandedItem           $handed    The item and its handover
 	 * @param array<string, mixed> $actor     ['kind' => staff|portal|system, 'id' => ?string, 'name' => string]
 	 * @param array<string, mixed> $extra     Extra whitelisted metadata
 	 *
@@ -98,16 +98,16 @@ class HandoverAudit {
 	 *
 	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
 	 */
-	public function item(string $eventType, HandedItem $on, array $actor, array $extra = []): void {
+	public function item(string $eventType, HandedItem $handed, array $actor, array $extra = []): void {
 		$metadata = array_merge(
 			[
-				'itemId' => $on->item->getId(),
-				'handoverId' => $on->handover->getId(),
-				'clientOrganisationId' => $on->handover->getClientOrganisationId(),
-				'clientOrganisationName' => $on->handover->getClientOrganisationName(),
-				'environmentLabel' => $on->handover->getEnvironmentLabel(),
+				'itemId' => $handed->item->getId(),
+				'handoverId' => $handed->handover->getId(),
+				'clientOrganisationId' => $handed->handover->getClientOrganisationId(),
+				'clientOrganisationName' => $handed->handover->getClientOrganisationName(),
+				'environmentLabel' => $handed->handover->getEnvironmentLabel(),
 				'actorName' => (string)($actor['name'] ?? ''),
-				'label' => $on->item->getLabel(),
+				'label' => $handed->item->getLabel(),
 			],
 			$extra
 		);
@@ -117,8 +117,8 @@ class HandoverAudit {
 		$event = $this->events->forSystem(
 			eventType: $eventType,
 			objectType: 'secret',
-			objectId: $on->item->getSecretId(),
-			objectName: $on->item->getLabel(),
+			objectId: $handed->item->getSecretId(),
+			objectName: $handed->item->getLabel(),
 			metadata: $metadata
 		);
 		if ($kind === self::ACTOR_PORTAL && $actorId !== '') {
@@ -126,8 +126,8 @@ class HandoverAudit {
 				subjectRef: $actorId,
 				eventType: $eventType,
 				objectType: 'secret',
-				objectId: $on->item->getSecretId(),
-				objectName: $on->item->getLabel(),
+				objectId: $handed->item->getSecretId(),
+				objectName: $handed->item->getLabel(),
 				metadata: $metadata
 			);
 		}
@@ -137,8 +137,8 @@ class HandoverAudit {
 				actorId: $actorId,
 				eventType: $eventType,
 				objectType: 'secret',
-				objectId: $on->item->getSecretId(),
-				objectName: $on->item->getLabel(),
+				objectId: $handed->item->getSecretId(),
+				objectName: $handed->item->getLabel(),
 				metadata: $metadata
 			);
 		}
