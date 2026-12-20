@@ -32,6 +32,9 @@ unlock key — never the master password, the plaintext unlock key, or the raw P
 output.
 
 #### Scenario: Enrollment while unlocked stores a wrapped envelope
+
+
+@e2e exclude Covered by tests/store/passkeyEnroll.golden.spec.js 'enrolls with a label' (the only write is POST /api/v1/passkeys with credentialId, wrappedUnlockKey, prfSalt and the attestation: no master password, no unlock key, no PRF output; 'vault locked: no key' sends nothing) and tests/Unit/Service/PasskeyServiceTest.php::testEnrollBindsCurrentEpoch and testEnrollRejectsMissingEnvelope (the credential record is persisted with its envelope) (vitest, phpunit).
 - GIVEN a user with an unlocked vault and a PRF-capable authenticator
 - WHEN they enroll a passkey
 - THEN the system MUST persist a credential record plus an AES-256-GCM envelope
