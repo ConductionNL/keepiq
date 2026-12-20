@@ -40,6 +40,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
 use OCA\Keepiq\Service\ShareSave\ShareSaveWrite;
+use OCA\Keepiq\Service\ShareSave\StagedBase;
 use OCA\Keepiq\Service\ShareSave\StageKey;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\TTransactional;
@@ -119,11 +120,9 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$this->scope->assertWithinReach(path: $path, entries: $entries, chunks: $chunks + 1, userId: $userId);
 
 		$key = new StageKey(
-			stageId: $request->stageId,
 			userId: $userId,
 			secretId: $path->row->getId(),
-			base: $request->baseUpdatedAt,
-			sourceBase: $request->sourceBaseUpdatedAt
+			at: new StagedBase(stageId: $request->stageId, base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt)
 		);
 		$added = $this->stages->add(key: $key, entries: $request->entries, expiresAt: $expiresAt);
 
@@ -231,8 +230,9 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$chunks = 0;
 		if ($request->stageId !== null) {
 			$staged = $this->stages->load(key: new StageKey(
-				stageId: $request->stageId, userId: $userId, secretId: $path->row->getId(),
-				base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt
+				userId: $userId,
+				secretId: $path->row->getId(),
+				at: new StagedBase(stageId: $request->stageId, base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt)
 			));
 			$entries = $staged['entries']->merge($request->entries);
 			$expiresAt = $staged['expiresAt'];

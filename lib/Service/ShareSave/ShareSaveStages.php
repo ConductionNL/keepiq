@@ -66,12 +66,12 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function load(StageKey $key): array {
-		$chunks = $this->liveChunks(stageId: (string)$key->stageId);
+		$chunks = $this->liveChunks(stageId: (string)$key->at->stageId);
 		$entries = new ShareSaveEntries();
 		foreach ($chunks as $chunk) {
 			if ($chunk->getUserId() !== $key->userId || $chunk->getSecretId() !== $key->secretId
-				|| $chunk->getBaseUpdatedAt()?->getTimestamp() !== $key->base->getTimestamp()
-				|| $chunk->getSourceBaseUpdatedAt()?->getTimestamp() !== $key->sourceBase?->getTimestamp()
+				|| $chunk->getBaseUpdatedAt()?->getTimestamp() !== $key->at->base->getTimestamp()
+				|| $chunk->getSourceBaseUpdatedAt()?->getTimestamp() !== $key->at->sourceBase?->getTimestamp()
 			) {
 				throw new ShareSaveRefusal(
 					error: 'stage_mismatch',
@@ -147,7 +147,7 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-large-share-save-is-staged-in-chunks
 	 */
 	public function add(StageKey $key, ShareSaveEntries $entries, ?DateTime $expiresAt): array {
-		[$stageId, $userId, $secretId] = [$key->stageId, $key->userId, $key->secretId];
+		[$stageId, $userId, $secretId] = [$key->at->stageId, $key->userId, $key->secretId];
 		$now = new DateTime();
 		if ($stageId === null || $expiresAt === null) {
 			$this->mapper->deleteByUserAndSecret(userId: $userId, secretId: $secretId);
@@ -160,8 +160,8 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 		$chunk->setStageId($stageId);
 		$chunk->setUserId($userId);
 		$chunk->setSecretId($secretId);
-		$chunk->setBaseUpdatedAt(clone $key->base);
-		$chunk->setSourceBaseUpdatedAt($key->sourceBase);
+		$chunk->setBaseUpdatedAt(clone $key->at->base);
+		$chunk->setSourceBaseUpdatedAt($key->at->sourceBase);
 		$chunk->setEntries($entries->toJson());
 		$chunk->setCopyCount($entries->copyCount());
 		$chunk->setFederatedCount($entries->federatedCount());
