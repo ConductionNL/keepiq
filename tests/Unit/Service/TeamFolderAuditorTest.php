@@ -125,7 +125,11 @@ class TeamFolderAuditorTest extends TestCase {
 	 * @return void
 	 */
 	public function testMemberRemoved(): void {
-		$this->auditor->memberRemoved(actorId: 'alice', teamFolderId: 'tf-1', memberType: 'user', memberId: 'bob', revoked: 2);
+		$membership = new TeamFolderMember();
+		$membership->setTeamFolderId('tf-1');
+		$membership->setMemberType('user');
+		$membership->setMemberId('bob');
+		$this->auditor->memberRemoved(membership: $membership, actorId: 'alice', revoked: 2);
 
 		$event = $this->onlyEvent(eventType: AuditEventTypes::TEAM_FOLDER_MEMBER_REMOVED, actorId: 'alice', objectId: 'tf-1');
 		$this->assertSame(['memberType' => 'user', 'memberId' => 'bob', 'revokedCount' => 2], $event->getMetadata());

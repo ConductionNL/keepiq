@@ -528,13 +528,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			throw $exception;
 		}
 
-		$this->audit->memberRemoved(
-			actorId: $userId,
-			teamFolderId: $teamFolderId,
-			memberType: $membership->getMemberType(),
-			memberId: $membership->getMemberId(),
-			revoked: $revoked,
-		);
+		$this->audit->memberRemoved(membership: $membership, actorId: $userId, revoked: $revoked);
 
 		return $revoked;
 	}//end dropMembership()

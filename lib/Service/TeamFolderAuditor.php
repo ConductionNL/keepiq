@@ -158,33 +158,25 @@ class TeamFolderAuditor {
 	/**
 	 * Record a membership removed from a team folder and its revocations.
 	 *
-	 * @param string $actorId The acting user
-	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
-	 * @param int $revoked The number of derived shares revoked
+	 * @param TeamFolderMember $membership The removed membership: its team folder, member type (`user`|`group`) and member
+	 * @param string           $actorId    The acting user
+	 * @param int              $revoked    The number of derived shares revoked
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
 	 */
-	public function memberRemoved(
-		string $actorId,
-		string $teamFolderId,
-		string $memberType,
-		string $memberId,
-		int $revoked,
-	): void {
+	public function memberRemoved(TeamFolderMember $membership, string $actorId, int $revoked): void {
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
 				actorId: $actorId,
 				eventType: AuditEventTypes::TEAM_FOLDER_MEMBER_REMOVED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $teamFolderId,
+				objectId: (string)$membership->getTeamFolderId(),
 				objectName: '',
 				metadata: [
-					'memberType' => $memberType,
-					'memberId' => $memberId,
+					'memberType' => $membership->getMemberType(),
+					'memberId' => $membership->getMemberId(),
 					'revokedCount' => $revoked,
 				],
 			)
