@@ -33,6 +33,9 @@ IndexedDB snapshot (wrapped private-key blob + KDF params + all secret ciphertex
 secret names/URLs and folder metadata encrypted at rest under the vault unlock key.
 
 #### Scenario: Unlocking online populates the cache
+
+
+@e2e exclude Covered by tests/components/App.shellOptions.spec.js 'warms the snapshot after an online unlock that was not served from cache' (an online unlock starts the write-through), tests/store/offline-store-steps.spec.js 'writes the snapshot and records when it synced' and tests/vitest/offline-snapshot.spec.js 'stores RSA ciphertext as-is and encrypts plaintext metadata at rest' and 'round-trips back to a readable vault with the right key' (the snapshot holds the wrapped private-key envelope with its KDF parameters, every secret's ciphertext, the folder tree and syncedAt, with name, url and folder names encrypted at rest) (vitest).
 - GIVEN offline caching is enabled and a user unlocks online
 - WHEN the write-through completes
 - THEN the snapshot MUST hold the wrapped private-key blob, KDF params, all secret
