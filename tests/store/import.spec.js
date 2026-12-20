@@ -304,6 +304,8 @@ describe('useImportStore', () => {
 			},
 		]
 		Object.defineProperty(rows, 'folderPaths', {
+			configurable: true,
+			writable: true,
 			value: [
 				['Team'],
 				['Team', 'Infra'],
@@ -319,6 +321,34 @@ describe('useImportStore', () => {
 			['Empty vault', 'r'],
 		])
 		expect(store.summary.foldersCreated).toBe(4)
+	})
+
+	it("carries a Passwork export's empty vault from parse to commit", async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		const folderStore = useFolderStore()
+		vi.spyOn(folderStore, 'fetchFolders').mockResolvedValue()
+		const createFolder = vi
+			.spyOn(folderStore, 'createFolder')
+			.mockResolvedValue({ id: 'e' })
+		vi.spyOn(axios, 'post').mockResolvedValue({
+			data: { results: [{ index: 0, status: 'created', secretId: 'a' }] },
+		})
+
+		const store = useImportStore()
+		await store.parseFile(
+			JSON.stringify({
+				vaults: [
+					{ id: 'v1', name: 'Team' },
+					{ id: 'v2', name: 'Empty vault' },
+				],
+				passwords: [{ vaultId: 'v1', fields: { name: 'A', password: 'p' } }],
+			}),
+			'passwork-json',
+		)
+		await store.commit()
+
+		expect(createFolder.mock.calls).toEqual([['Empty vault', null]])
 	})
 
 	it('chunks at 50 and reports progress', async () => {

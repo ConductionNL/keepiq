@@ -167,7 +167,12 @@ export function parsePassworkJson(input) {
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function withFolderPaths(rows, paths) {
-	Object.defineProperty(rows, 'folderPaths', { value: paths, enumerable: false })
+	Object.defineProperty(rows, 'folderPaths', {
+		value: paths,
+		configurable: true,
+		writable: true,
+		enumerable: false,
+	})
 	return rows
 }
 

@@ -287,11 +287,6 @@ async function storeTags(entries) {
  * @spec openspec/specs/secret-import/spec.md#requirement-supported-import-formats
  */
 function readState(read, format) {
-	const rows = read.rows.filter(rowIsClean)
-	Object.defineProperty(rows, 'folderPaths', {
-		value: sourceFolderPaths(read.rows),
-		enumerable: false,
-	})
 	return {
 		mapping: read.mapping,
 		headers: read.headers,
@@ -299,9 +294,25 @@ function readState(read, format) {
 		sourceText: read.sourceText,
 		format,
 		partialFields: partialFieldsOf(read.rows),
-		rows,
+		rows: cleanRows(read.rows),
 		rejected: read.rows.filter((r) => !rowIsClean(r)).map(parseRejection),
 	}
+}
+
+/**
+ * The clean rows of a read, keeping the parser's folder paths on the list.
+ *
+ * @param {Array<object>} parsed The parsed rows.
+ * @return {Array<object>} The clean rows.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function cleanRows(parsed) {
+	return Object.defineProperty(parsed.filter(rowIsClean), 'folderPaths', {
+		value: sourceFolderPaths(parsed),
+		configurable: true,
+		writable: true,
+		enumerable: false,
+	})
 }
 
 /**
