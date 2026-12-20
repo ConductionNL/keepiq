@@ -179,10 +179,10 @@ class ExtensionPasskeyCeremony {
 			$verified = $this->verifier->verifyEnrolment(
 				uid: $userHandle,
 				rpId: $this->rpId(),
-				challenge: $pending['challenge'],
-				assertionChallenge: $pending['assertionChallenge'],
-				attestation: $attestation,
-				assertion: $assertion,
+				proof: new EnrolmentProof(
+					challenge: $pending['challenge'], assertionChallenge: $pending['assertionChallenge'],
+					attestation: $attestation, assertion: $assertion
+				),
 				extension: true,
 			);
 		} catch (PasskeyVerificationException $exception) {

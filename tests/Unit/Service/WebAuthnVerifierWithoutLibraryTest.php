@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
@@ -92,10 +93,7 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: 'alice',
 			rpId: 'cloud.example.com',
-			challenge: 'c',
-			assertionChallenge: 'a',
-			attestation: [],
-			assertion: [],
+			proof: new EnrolmentProof(challenge: 'c', assertionChallenge: 'a', attestation: [], assertion: []),
 		);
 	}//end testEnrolmentIsRefusedWithoutTheLibrary()
 

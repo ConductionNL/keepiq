@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
@@ -92,8 +93,8 @@ class PasskeyServiceTest extends TestCase {
 		$this->challenges->method('issueUnlock')->willReturn('U1');
 		$this->verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
 		$this->verifier->method('verifyEnrolment')->willReturnCallback(
-			static fn (string $uid, string $rpId, string $challenge, string $assertionChallenge, array $attestation) => new VerifiedPasskey(
-				credentialId: (string)($attestation['id'] ?? ''),
+			static fn (string $uid, string $rpId, EnrolmentProof $proof) => new VerifiedPasskey(
+				credentialId: (string)($proof->attestation['id'] ?? ''),
 				publicKey: 'PK',
 				aaguid: '00112233-4455-6677-8899-aabbccddeeff',
 				counter: 1,
@@ -550,7 +551,7 @@ class PasskeyServiceTest extends TestCase {
 	public function testEnrollRefusesAFailedVerification(): void {
 		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyEnrolment')
-			->with('alice', 'cloud.example.com', 'C1', 'C2', ['id' => 'c'], ['id' => 'c'])
+			->with('alice', 'cloud.example.com', new EnrolmentProof(challenge: 'C1', assertionChallenge: 'C2', attestation: ['id' => 'c'], assertion: ['id' => 'c']))
 			->willThrowException(new PasskeyVerificationException('Invalid signature.'));
 
 		$this->assertRefused(
@@ -593,10 +594,7 @@ class PasskeyServiceTest extends TestCase {
 			->with(
 				$this->logicalNot($this->equalTo('alice')),
 				'cloud.example.com',
-				'X1',
-				'X2',
-				$this->anything(),
-				$this->anything(),
+				$this->callback(static fn (EnrolmentProof $proof): bool => $proof->challenge === 'X1' && $proof->assertionChallenge === 'X2'),
 				true,
 			)
 			->willReturn(new VerifiedPasskey('c', 'PK', 'aaguid', 1));

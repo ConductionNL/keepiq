@@ -100,10 +100,7 @@ class WebAuthnVerifier {
 	 *
 	 * @param string $uid The enrolling user (the WebAuthn user handle)
 	 * @param string $rpId The relying party id the ceremony must be bound to
-	 * @param string $challenge The raw create() challenge the server issued
-	 * @param string $assertionChallenge The raw get() challenge the server issued
-	 * @param array<string,mixed> $attestation The create() PublicKeyCredential as JSON
-	 * @param array<string,mixed> $assertion The get() PublicKeyCredential as JSON
+	 * @param EnrolmentProof $proof The create() and get() challenges the server issued and the PublicKeyCredentials answering them
 	 * @param bool $extension Whether a browser extension runs the ceremony
 	 *
 	 * @return VerifiedPasskey
@@ -114,26 +111,18 @@ class WebAuthnVerifier {
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkey-enrollment-requires-an-unlocked-vault
 	 */
-	public function verifyEnrolment(
-		string $uid,
-		string $rpId,
-		string $challenge,
-		string $assertionChallenge,
-		array $attestation,
-		array $assertion,
-		bool $extension = false,
-	): VerifiedPasskey {
+	public function verifyEnrolment(string $uid, string $rpId, EnrolmentProof $proof, bool $extension = false): VerifiedPasskey {
 		if (class_exists(AuthenticatorAttestationResponseValidator::class) === false) {
 			throw new PasskeyVerificationException(message: 'The server WebAuthn library is not available');
 		}
 
 		try {
-			$source = $this->verifyAttestation(uid: $uid, rpId: $rpId, challenge: $challenge, attestation: $attestation, extension: $extension);
+			$source = $this->verifyAttestation(uid: $uid, rpId: $rpId, challenge: $proof->challenge, attestation: $proof->attestation, extension: $extension);
 			$source = $this->verifyAssertion(
 				uid: $uid,
 				rpId: $rpId,
-				challenge: $assertionChallenge,
-				assertion: $assertion,
+				challenge: $proof->assertionChallenge,
+				assertion: $proof->assertion,
 				source: $source,
 				extension: $extension,
 			);

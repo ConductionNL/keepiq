@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
@@ -116,10 +117,7 @@ class PasskeyUnlockTest extends TestCase {
 		$verified = $this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $challenge,
-			assertionChallenge: $assertionChallenge,
-			attestation: $passkey->attestation($challenge),
-			assertion: $passkey->assertion($assertionChallenge, self::UID, ['counter' => 4]),
+			proof: new EnrolmentProof(challenge: $challenge, assertionChallenge: $assertionChallenge, attestation: $passkey->attestation($challenge), assertion: $passkey->assertion($assertionChallenge, self::UID, ['counter' => 4])),
 		);
 
 		$credential = new PasskeyCredential();

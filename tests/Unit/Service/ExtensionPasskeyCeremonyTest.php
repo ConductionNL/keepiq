@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\PasskeyCredential;
@@ -238,10 +239,10 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 	public function testVerifiesAnEnrolment(): void {
 		$verified = new VerifiedPasskey(credentialId: 'cred-1', publicKey: 'pk', aaguid: 'aa', counter: 0);
 		$this->verifier->expects($this->once())->method('verifyEnrolment')
-			->willReturnCallback(function (string $uid, string $rpId, string $challenge, string $assertionChallenge, array $attestation, array $assertion, bool $extension) use ($verified): VerifiedPasskey {
+			->willReturnCallback(function (string $uid, string $rpId, EnrolmentProof $proof, bool $extension) use ($verified): VerifiedPasskey {
 				$this->assertSame('cloud.example', $rpId);
-				$this->assertSame('C1', $challenge);
-				$this->assertSame('C2', $assertionChallenge);
+				$this->assertSame('C1', $proof->challenge);
+				$this->assertSame('C2', $proof->assertionChallenge);
 				$this->assertTrue($extension);
 				return $verified;
 			});
