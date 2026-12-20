@@ -625,6 +625,9 @@ The admin panel MUST display the current CA status at all times.
 | Action required | Root within 90 days of expiry, or intermediate revoked |
 
 #### Scenario: Admin panel reflects current CA status
+
+
+@e2e exclude Covered by tests/components/CaHealthSection.actions.spec.js 'shows %s as a %s indicator labelled %s' (healthy, expiring_soon, action_required and not_configured from GET /api/v1/ca/status render as Healthy, Expiring soon, Action required and Not configured) and the status evaluation in tests/Unit/Service/CertificateAuthorityServiceTest.php testGetStatus* (vitest, phpunit).
 - GIVEN an administrator opens the Keepiq admin panel
 - WHEN the CA health status is evaluated
 - THEN the panel MUST display the current status (Not configured, Healthy, Expiring soon, or Action required)
