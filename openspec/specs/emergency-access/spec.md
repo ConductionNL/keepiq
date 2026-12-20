@@ -296,6 +296,7 @@ Keepiq's secret-read authorization SHALL treat a `granted` emergency access requ
 - **GIVEN** no `granted` emergency access request exists between a given contact and owner
 - **WHEN** the contact calls the secret read endpoint for one of that owner's secret ids
 - **THEN** the response MUST be 403/forbidden, identical to the existing non-owner behavior
+- @e2e exclude covered by tests/Unit/Service/SecretServiceTest.php::testGetForeignSecretForbidden and tests/Unit/Controller/SecretControllerTest.php::testShowForeignSecretForbidden (SecretService::get has no emergency-contact path, so a contact without a granted request is a plain non-owner: ForbiddenException, answered 403; phpunit, run green locally, owner-check mutation caught)
 
 ### Requirement: Every emergency-access state transition is auditable
 

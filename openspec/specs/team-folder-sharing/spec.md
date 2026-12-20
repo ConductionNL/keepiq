@@ -93,6 +93,7 @@ The system MUST provide a single admin action that, given a leaving user and a s
 - AND both links MUST keep working for their recipients
 - AND a compromise revoke of U MUST revoke the link share U created
 - AND a compromise revoke of S MUST NOT revoke it
+- @e2e exclude covered by tests/Unit/Db/LinkShareOwnerTransferTest.php::testATransferHandsThePreviousOwnersLinksToTheNewOwner, ::testTheLeaversCompromiseRevokeStillCutsTheLinksTheyMade and ::testTheSuccessorsCompromiseRevokeLeavesTheLinksHandedToThem (offboarding goes through SecretOwnerTransferService: U's link gets S as creator with U as maker, the delegate's link keeps its creator, rows and tokens stay; U's compromise revoke cuts it, S's does not), with tests/Unit/Service/LinkShareServiceTest.php::testListBySecretFiltersByOwner and ::testDeleteByNonOwnerRejected for list and revoke following the creator (phpunit against a real database, run green locally, reassignCreator mutation caught)
 
 ### Requirement: Auditable without exposing secret material
 The system MUST dispatch typed events for share, unshare, member add, member remove, and offboarding carrying only identifiers — never key material or secret plaintext.
