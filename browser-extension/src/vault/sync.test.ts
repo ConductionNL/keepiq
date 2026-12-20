@@ -80,7 +80,7 @@ describe('full sync', () => {
 		await sync(accountId)
 		const writes = set.mock.calls.filter(([values]) => Object.keys(values).some((key) => key.startsWith('vaultCache.') || key.startsWith('vaultCheckedAt.')))
 		expect(writes).toHaveLength(1)
-		const [values] = writes[0]!
+		const values = writes[0]![0] as Record<string, unknown>
 		const snapshot = values[vaultCacheKey(accountId)] as VaultSnapshot
 		expect(Object.keys(values).sort()).toEqual([vaultCacheKey(accountId), `vaultCheckedAt.${accountId}`].sort())
 		expect(values[`vaultCheckedAt.${accountId}`]).toBe(snapshot.syncedAt)
