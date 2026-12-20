@@ -280,6 +280,25 @@ describe('two-factor policy', () => {
 })
 
 describe('server quirks', () => {
+	it('reads every page of a vault of 250 items', async () => {
+		const many = Array.from({ length: 250 }, (_, i) => secretRow({ id: `s${i}` }))
+		server({
+			'/api/v1/offline/manifest': manifestDisabled,
+			'/api/v1/secrets': (url) => {
+				const page = Number(url.searchParams.get('page'))
+				return json({ items: many.slice((page - 1) * 100, page * 100), total: 250, page, limit: 100 })
+			},
+			'/api/v1/folders': () => json([]),
+			'/api/v1/secret-types': () => json([]),
+			'/api/v1/suites': () => json([suiteRow]),
+		})
+		await sync(accountId)
+		expect(paths().filter((path) => path.startsWith('/api/v1/secrets?'))).toEqual([1, 2, 3].map((page) => `/api/v1/secrets?sort=created_at&direction=asc&limit=100&page=${page}`))
+		const snapshot = await readSnapshot(accountId)
+		expect(snapshot?.secrets.map((row) => row.id).sort()).toEqual(many.map((row) => row.id).sort())
+		expect(snapshot?.total).toBe(250)
+	})
+
 	it('pages instead when the manifest hit its row limit', async () => {
 		const many = Array.from({ length: 1001 }, (_, i) => secretRow({ id: `s${i}` }))
 		server({
