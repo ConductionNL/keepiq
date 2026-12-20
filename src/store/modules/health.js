@@ -17,6 +17,7 @@
  */
 
 import axios from '@nextcloud/axios'
+import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { rsaDecrypt } from '../../crypto/index.js'
@@ -504,6 +505,12 @@ export const useHealthStore = defineStore('health', {
 		 * @spec openspec/specs/health-site-checks/spec.md#requirement-the-site-directory-is-fetched-whole-and-taught-nothing
 		 */
 		async loadSiteDirectory() {
+			// The page says whether the administrator switched it on; while it
+			// is off the endpoint can only answer 404, so it is not asked.
+			if (loadState('keepiq', 'siteDirectoryEnabled', true) === false) {
+				this.siteDirectoryStatus = 'off'
+				return null
+			}
 			try {
 				const response = await axios.get(
 					generateUrl('/apps/keepiq/api/v1/site-directory'),

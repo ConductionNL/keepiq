@@ -26,6 +26,7 @@ use OCA\Keepiq\Event\CredentialExpiryRequestedEvent;
 use OCA\Keepiq\Listener\CredentialExpiryRequestedListener;
 use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Listener\PassworkSyncStateListener;
+use OCA\Keepiq\Listener\SiteDirectoryStateListener;
 use OCA\Keepiq\Middleware\MiddlewareRegistrar;
 use OCA\Keepiq\Notification\NotificationRegistrar;
 use OCA\Keepiq\Search\SearchRegistrar;
@@ -81,6 +82,12 @@ final class PlatformIntegrationRegistrar {
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
 			listener: PassworkSyncStateListener::class
+		);
+		// ...and whether the site directory is on, so the health report
+		// asks for it only then (health-site-checks).
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: SiteDirectoryStateListener::class
 		);
 
 	}//end register()
