@@ -15,6 +15,9 @@ Keepiq can share individual secrets with users and groups, but a team needs to s
 The system MUST allow a folder's owner — and only the owner — to share an owned folder with Nextcloud users and groups, without creating any shared symmetric key. Access MUST be granted by fanning out per-recipient RSA-encrypted copies of the contained secrets.
 
 #### Scenario: Owner shares a folder
+
+
+@e2e exclude Covered by tests/Unit/Service/TeamFolderServiceTest.php::testShareFolderCreatesATeamFolderForAnUnsharedFolder (the team-folder record, whose fields hold no folder key) and testRegisterFanOutSharesIdempotent (each copy row carries team_folder_id) (phpunit), and tests/store/teamFolder.fanOut.golden.spec.js 'posts full chunks while encrypting and the rest at the end' (15 secrets x 2 recipients = 30 copies, each encrypted for that recipient's certificate) (vitest).
 - GIVEN a user owns a folder containing N secrets
 - WHEN the owner shares it with users and groups totalling R eligible recipients
 - THEN the system MUST create a team-folder record and up to N×R per-recipient encrypted copies, each linked via `team_folder_id`

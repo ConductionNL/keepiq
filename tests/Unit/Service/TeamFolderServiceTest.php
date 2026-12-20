@@ -2406,6 +2406,8 @@ class TeamFolderServiceTest extends TestCase {
 	 * shareFolder attaches a new TeamFolder to a folder that is not shared yet,
 	 * owned by the caller and pointing at that folder.
 	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-owner-shares-a-folder
+	 *
 	 * @return void
 	 */
 	public function testShareFolderCreatesATeamFolderForAnUnsharedFolder(): void {
@@ -2427,7 +2429,25 @@ class TeamFolderServiceTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/', $result->getId());
 		$this->assertInstanceOf(DateTime::class, $result->getCreatedAt());
 		$this->assertInstanceOf(DateTime::class, $result->getUpdatedAt());
+		// Per-recipient copies only: the team-folder record carries no shared
+		// symmetric folder key, nor anything else to decrypt with.
+		$this->assertSame(
+			['createdAt', 'folderId', 'id', 'ownerId', 'updatedAt'],
+			self::sortedKeys(array_keys($result->getFieldTypes()))
+		);
 	}//end testShareFolderCreatesATeamFolderForAnUnsharedFolder()
+
+	/**
+	 * Field names in a stable order.
+	 *
+	 * @param list<string> $keys The names
+	 *
+	 * @return list<string>
+	 */
+	private static function sortedKeys(array $keys): array {
+		sort($keys);
+		return $keys;
+	}//end sortedKeys()
 
 	/**
 	 * shareFolder refuses a folder that does not exist.
