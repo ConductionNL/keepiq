@@ -50,24 +50,25 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AccountShareCleanupService;
 use OCA\Keepiq\Service\AuditService;
+use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\DelegatedSecretTransfer;
 use OCA\Keepiq\Service\DeletionReport;
 use OCA\Keepiq\Service\DirectShareRegistrar;
 use OCA\Keepiq\Service\GroupShareService;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\PartnerShareRevoker;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\RecipientSecretCopyService;
-use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\SecretOwnerTransferService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
-use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareGrantReader;
+use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
-use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareService;
@@ -77,6 +78,7 @@ use OCA\Keepiq\Service\ShareSyncService;
 use OCA\Keepiq\Service\SiemService;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderShareService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -85,7 +87,6 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
 use PHPUnit\Framework\Attributes\DataProvider;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
@@ -656,8 +657,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			source: $this->sourceA,
 			updates: [['secretId' => $this->secretV->getId(), 'key' => 'EVIL']],
 			allowedIds: [$this->secretV->getId() => true],
-			savedAt: new DateTime(),
-			writerId: $this->attacker,
+			write: new CopyBlobWrite(savedAt: new DateTime(), writerId: $this->attacker)
 		);
 
 		$this->assertSame(($pending === true ? 'CIPHERTEXT' : 'EVIL'), $this->storedV()?->getKey());
@@ -849,8 +849,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 			source: $this->sourceA,
 			updates: [['secretId' => $this->secretV->getId(), 'key' => 'x'], ['secretId' => $this->secretV->getId(), 'key' => 'EVIL']],
 			allowedIds: [$this->secretV->getId() => true],
-			savedAt: new DateTime(),
-			writerId: $this->attacker,
+			write: new CopyBlobWrite(savedAt: new DateTime(), writerId: $this->attacker)
 		);
 
 		$this->assertSame(0, $updated);

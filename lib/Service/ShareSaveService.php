@@ -353,9 +353,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			source: $path->source,
 			updates: $entries->copies,
 			allowedIds: array_fill_keys(array_keys($required['copies']), true),
-			savedAt: $savedAt,
-			writerId: $userId,
-			restored: $restored,
+			write: new CopyBlobWrite(savedAt: $savedAt, writerId: $userId, restored: $restored)
 		);
 		$federatedRows = $this->writePartners(
 			path: $path,

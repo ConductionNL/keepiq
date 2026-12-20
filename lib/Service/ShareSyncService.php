@@ -265,9 +265,7 @@ class ShareSyncService {
 					source: $source,
 					updates: $updates,
 					allowedIds: $allowedIds,
-					savedAt: $savedAt,
-					writerId: $userId,
-					judged: $judged
+					write: new CopyBlobWrite(savedAt: $savedAt, writerId: $userId, judged: $judged)
 				);
 				if ($updated > 0) {
 					$this->recordNonOwnerSync(source: $source, userId: $userId, writesOn: $writesOn);
@@ -473,10 +471,7 @@ class ShareSyncService {
 	 * @param Secret $source The source secret being synced
 	 * @param array<int,array<string,string|null>> $updates The per-recipient blobs
 	 * @param array<string,bool> $allowedIds The secret ids this sync may write
-	 * @param DateTime $savedAt The version every written row gets
-	 * @param string $writerId The caller
-	 * @param string[] $restored The fields a restore writes back from a version, which replace no exposed value
-	 * @param JudgedShareRows|null $judged The source's rows already judged for this request, or null to read them
+	 * @param CopyBlobWrite $write When, by whom and with which judged rows the copies are written
 	 *
 	 * @return int Number of recipient copies updated.
 	 *
@@ -488,17 +483,14 @@ class ShareSyncService {
 		Secret $source,
 		array $updates,
 		array $allowedIds,
-		DateTime $savedAt,
-		string $writerId,
-		array $restored = [],
-		?JudgedShareRows $judged = null,
+		CopyBlobWrite $write,
 	): int {
 		// Defence in depth: the share row that owns each recipient copy, so a
 		// copy whose row does not genuinely belong to its target (a poisoned or
 		// drifted `secret_id`) is skipped rather than overwritten, and so is the
 		// copy of a row the pending quarantine scan holds back. The source row
 		// itself carries no share row and is always writable.
-		$judged ??= $this->rowJudge->rowsOfSource(sourceId: $source->getId());
+		$judged = ($write->judged ?? $this->rowJudge->rowsOfSource(sourceId: $source->getId()));
 		$shareRows = [];
 		foreach ($judged->all() as $shareRow) {
 			$shareRows[$shareRow->getSecretId()] = $shareRow;
@@ -529,8 +521,8 @@ class ShareSyncService {
 			}
 
 			$preUpdate = clone $copy;
-			$this->applyRecipientBlob(copy: $copy, update: $update, savedAt: $savedAt, restored: $restored);
-			$this->keepVersion(source: $source, preUpdate: $preUpdate, after: $copy, writerId: $writerId);
+			$this->applyRecipientBlob(copy: $copy, update: $update, savedAt: $write->savedAt, restored: $write->restored);
+			$this->keepVersion(source: $source, preUpdate: $preUpdate, after: $copy, writerId: $write->writerId);
 			$this->secretMapper->update($copy);
 			++$updated;
 		}//end foreach
