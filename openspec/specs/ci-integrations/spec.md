@@ -15,6 +15,7 @@ A GitHub Action and a GitLab CI template that bring Keepiq application secrets i
 The project MUST ship a composite GitHub Action at `integrations/github-action/`, usable as `ConductionNL/keepiq/integrations/github-action@<tag>`. It MUST take the instance URL, application id, application private key and a list of secret names. It MUST install the CLI for the runner from the matching release and MUST refuse a binary whose checksum does not match the release checksums. With the `run` input it MUST execute that command through `keepiq ci run`, so values exist only in that command's environment and nothing is written to disk.
 
 #### Scenario: Deploy step gets a database password
+@e2e exclude A CI runner scenario with no browser surface; covered by integrations/test/run.sh (run by .github/workflows/integrations.yml) checks 'run mode puts the value in the command's environment, without the application key' (the command sees KEEPIQ_DB_PASSWORD) and 'run mode writes the value to no file' (no file under HOME or RUNNER_TEMP holds it) (bash integration test).
 
 - **GIVEN** a workflow with the application private key in GitHub secret `KEEPIQ_APP_KEY`
 - **WHEN** a step uses the action with `secrets: DB_PASSWORD` and `run: ./deploy.sh`
@@ -26,6 +27,7 @@ The project MUST ship a composite GitHub Action at `integrations/github-action/`
 The action MUST NOT export values to later steps unless `export-env` is `true`. When it exports, it MUST register every value with `::add-mask::` (every line of a multi-line value) before writing it to `$GITHUB_ENV`. Without `run` and without `export-env`, the step MUST fail and name both options.
 
 #### Scenario: Exported value is masked in logs
+@e2e exclude A CI runner scenario with no browser surface; covered by integrations/test/run.sh check 'export-env masks every line and writes the multi-line value to GITHUB_ENV' (every line of the value is announced with ::add-mask::, which makes the runner mask it in later steps' logs, before it reaches GITHUB_ENV) (bash integration test).
 
 - **GIVEN** a step using the action with `secrets: API_TOKEN` and `export-env: true`
 - **WHEN** a later step echoes `$KEEPIQ_API_TOKEN`
@@ -47,6 +49,7 @@ The project MUST ship `integrations/gitlab-ci/keepiq.gitlab-ci.yml` defining a h
 Each `cli-v*` release MUST include a `SHA256SUMS` file for every binary and MUST publish the container image `ghcr.io/conductionnl/keepiq-cli` with the same version.
 
 #### Scenario: Pipeline verifies the downloaded CLI
+@e2e exclude A CI runner scenario with no browser surface; covered by integrations/test/run.sh checks 'run mode puts the value in the command's environment' (prints 'checksum verified' for a binary matching its SHA256SUMS line), 'a binary that does not match SHA256SUMS is refused' and 'the GitLab template refuses a binary that does not match SHA256SUMS' (bash integration test).
 
 - **GIVEN** release `cli-v0.2.0`
 - **WHEN** a pipeline downloads `keepiq-linux-amd64` and `SHA256SUMS` from it
