@@ -48,15 +48,15 @@ final class SecretListQuery {
 	 * @return void
 	 */
 	public function __construct(
-		public readonly ?string $folderId = null,
-		public readonly ?string $sort = null,
+		public readonly string|null $folderId = null,
+		public readonly string|null $sort = null,
 		public readonly string $direction = 'asc',
 		public readonly int $page = 1,
 		public readonly int $limit = SecretServiceInterface::DEFAULT_LIMIT,
-		public readonly ?string $typeId = null,
+		public readonly string|null $typeId = null,
 		public readonly string $state = SecretMapper::STATE_LIVE,
-		public readonly ?bool $favourite = null,
-		public readonly ?string $tag = null,
+		public readonly bool|null $favourite = null,
+		public readonly string|null $tag = null,
 	) {
 	}//end __construct()
 
