@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\EmergencyContact;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -59,35 +60,25 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a grantor designated (or re-established) a grantee.
 	 *
-	 * @param string $grantorUserId The grantor Nextcloud user ID
-	 * @param string $granteeUserId The grantee Nextcloud user ID
-	 * @param string $id The relationship ID
-	 * @param string $accessLevel The granted access level
-	 * @param int $waitPeriodDays The configured wait period
+	 * @param EmergencyContact $contact The saved relationship: its grantor, grantee, id, access level and wait period
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-designate-emergency-contact
 	 */
-	public function recordGranted(
-		string $grantorUserId,
-		string $granteeUserId,
-		string $id,
-		string $accessLevel,
-		int $waitPeriodDays,
-	): void {
+	public function recordGranted(EmergencyContact $contact): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $grantorUserId,
+				actorId: $contact->getGrantorUserId(),
 				eventType: AuditEventTypes::EMERGENCY_ACCESS_GRANTED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
+				objectId: $contact->getId(),
+				objectName: $contact->getGranteeUserId(),
 				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
-					'accessLevel' => $accessLevel,
-					'waitPeriodDays' => $waitPeriodDays,
+					'grantorUserId' => $contact->getGrantorUserId(),
+					'granteeUserId' => $contact->getGranteeUserId(),
+					'accessLevel' => $contact->getAccessLevel(),
+					'waitPeriodDays' => $contact->getWaitPeriodDays(),
 				],
 			)
 		);
@@ -96,35 +87,26 @@ class EmergencyAccessAuditTrail {
 	/**
 	 * Record that a granted contact was carried to the new key in a rotation.
 	 *
-	 * @param string $grantorUserId The grantor (the rotating owner)
-	 * @param string $granteeUserId The grantee
-	 * @param string $id            The emergency-contact id
-	 * @param string $fromSuiteId   The suite rotated away from
-	 * @param string $toSuiteId     The suite the new envelope escrows
+	 * @param EmergencyContact $contact     The carried contact: its grantor (the rotating owner), grantee, id, and the suite its new envelope escrows
+	 * @param string           $fromSuiteId The suite rotated away from
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-emergency-access/specs/emergency-access/spec.md#requirement-designate-emergency-contact
 	 */
-	public function recordCarried(
-		string $grantorUserId,
-		string $granteeUserId,
-		string $id,
-		string $fromSuiteId,
-		string $toSuiteId,
-	): void {
+	public function recordCarried(EmergencyContact $contact, string $fromSuiteId): void {
 		$this->eventDispatcher->dispatchTyped(
 			$this->auditEvents->forUser(
-				actorId: $grantorUserId,
+				actorId: $contact->getGrantorUserId(),
 				eventType: AuditEventTypes::EMERGENCY_ACCESS_CARRIED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $id,
-				objectName: $granteeUserId,
+				objectId: $contact->getId(),
+				objectName: $contact->getGranteeUserId(),
 				metadata: [
-					'grantorUserId' => $grantorUserId,
-					'granteeUserId' => $granteeUserId,
+					'grantorUserId' => $contact->getGrantorUserId(),
+					'granteeUserId' => $contact->getGranteeUserId(),
 					'fromSuiteId' => $fromSuiteId,
-					'toSuiteId' => $toSuiteId,
+					'toSuiteId' => $contact->getGrantorSuiteId(),
 				],
 			)
 		);

@@ -167,13 +167,7 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 
 		$this->logger->debug('Keepiq: emergency contact designated for grantee ' . $designation->granteeUserId);
 
-		$this->auditTrail->recordGranted(
-			grantorUserId: $designation->grantorUserId,
-			granteeUserId: $designation->granteeUserId,
-			id: $contact->getId(),
-			accessLevel: EmergencyContact::ACCESS_VIEW,
-			waitPeriodDays: $designation->waitPeriodDays,
-		);
+		$this->auditTrail->recordGranted(contact: $contact);
 
 		return $contact;
 	}//end designate()

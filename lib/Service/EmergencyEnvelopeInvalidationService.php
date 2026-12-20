@@ -287,13 +287,7 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 
 		// Audited as a CARRY, not a grant, so it can't be mistaken for a fresh
 		// designation after an incident (#804 review).
-		$this->auditTrail->recordCarried(
-			grantorUserId: $updated->getGrantorUserId(),
-			granteeUserId: $updated->getGranteeUserId(),
-			id: $updated->getId(),
-			fromSuiteId: $carry->oldSuiteId,
-			toSuiteId: $carry->newSuiteId,
-		);
+		$this->auditTrail->recordCarried(contact: $updated, fromSuiteId: $carry->oldSuiteId);
 
 		return $updated;
 	}//end carry()
