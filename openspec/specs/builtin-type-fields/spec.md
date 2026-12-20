@@ -53,6 +53,7 @@ The create dialog MUST mark the secret's value field as required, with the "(req
 The system MUST store a built-in type's extra field values in the encrypted additional fields under the field's fixed English name ("Private key", "Passphrase", "API secret", "Host", "Port", "Database"), whatever the user's language, and MUST show them with a translated label. An empty extra field MUST NOT be stored.
 
 #### Scenario: A Dutch user saves a private key
+@e2e exclude Covered by tests/components/builtinTypeFields.dutch.spec.js 'stores it under "Private key" and shows it as Privésleutel' (with the Dutch catalogue value, the merged additional fields hold the key under 'Private key', the field's displayLabel that the detail sidebar shows is 'Privésleutel', and the edit dialog's typed form labels it 'Privésleutel') (vitest).
 
 - **GIVEN** a vault user whose language is Dutch
 - **WHEN** they save a certificate with a private key
