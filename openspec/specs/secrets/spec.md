@@ -426,6 +426,9 @@ The list MUST support sorting by:
 Each list response MUST include the total count of matching records to support pagination controls.
 
 #### Scenario: List own and received secrets
+
+
+@e2e exclude An API/DB scenario with no visual surface; covered by tests/Unit/Db/SecretListOwnAndReceivedTest.php::testTheListHoldsOwnAndReceivedSecrets (phpunit, database-backed): the owner query behind GET /api/v1/secrets returns Bob's own secret and the copy Alice shared with him in one list and count, never Alice's source.
 - GIVEN a user has their master password in session
 - WHEN they request their secrets list
 - THEN the system MUST return both owned secrets and received shares in the same list
