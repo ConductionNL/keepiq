@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
@@ -1058,8 +1059,8 @@ class SecretServiceTest extends TestCase {
 
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args) use (&$requestedLimits, $fullPage): array {
-				// Signature: ownerType, ownerId, folderId, sort, direction, limit, offset.
-				$requestedLimits[] = $args[5];
+				// Signature: the filter, then the window (sort, direction, limit, offset).
+				$requestedLimits[] = $args[1]->limit;
 				return $fullPage;
 			}
 		);
@@ -1103,7 +1104,7 @@ class SecretServiceTest extends TestCase {
 
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args) use ($filler, $target): array {
-				$offset = $args[6];
+				$offset = $args[1]->offset;
 				if ($offset === 0) {
 					return $filler;
 				}
@@ -1193,13 +1194,14 @@ class SecretServiceTest extends TestCase {
 			->with(new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work'))
 			->willReturn(2);
 		$this->mapper->method('findByOwner')->willReturnCallback(
-			function (...$args): array {
-				if (($args[7] ?? null) === null) {
+			function (SecretListFilter $filter, SecretRowWindow $window): array {
+				if ($filter->typeId === null) {
 					// The fuzzy scan's unfiltered page.
 					return [];
 				}
 
-				$this->assertSame(['user', 'alice', 'folder-1', null, 'asc', 2, 0, 'type-passkey', 'live', true, 'work'], $args);
+				$this->assertEquals(new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work'), $filter);
+				$this->assertEquals(new SecretRowWindow(limit: 2), $window);
 				return [$this->makeNamedSecret(id: 'b', name: 'GitHub'), $this->makeNamedSecret(id: 'x', name: 'Other')];
 			}
 		);

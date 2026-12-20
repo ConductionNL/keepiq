@@ -196,7 +196,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function emptyBaseline(): void {
-		$this->m['secret']->method('findByOwner')->willReturn([]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 		$this->m['share']->method('findByTargetUser')->willReturn([]);
 		$this->m['link']->method('findByCreatedBy')->willReturn([]);
@@ -216,7 +216,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testDelegatedSecretTransfersOwnership(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['secret']->method('findById')->willReturn($secret);
 
 		$delegation = new SecretDelegation();
@@ -261,7 +261,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testLinkSharesOnADelegatedSecretAreDeletedNotHandedOver(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['secret']->method('findById')->willReturn($secret);
 
 		$delegation = new SecretDelegation();
@@ -324,7 +324,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testASecondDelegationLeavesTheFirstDelegatesLinksAlone(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['secret']->method('findById')->willReturn($secret);
 		$this->m['secret']->method('reassignOwner')->willReturnCallback(
 			static function (string $secretId, string $newOwnerId) use ($secret): void {
@@ -407,7 +407,7 @@ class AccountDeletionServiceTest extends TestCase {
 	public function testGrantedShareDetachedWithNonPersonalTombstone(): void {
 		$service = $this->build();
 		$secret = $this->secret('sec-1');
-		$this->m['secret']->method('findByOwner')->willReturn([$secret]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([$secret]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 
 		$share = new ShareTarget();
@@ -453,7 +453,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	public function testReceivedSharesRemoved(): void {
 		$service = $this->build();
-		$this->m['secret']->method('findByOwner')->willReturn([]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 
 		$received = new ShareTarget();
@@ -489,7 +489,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	public function testFullCascadeCountsAndSuiteRemoval(): void {
 		$service = $this->build();
-		$this->m['secret']->method('findByOwner')->willReturn([]);
+		$this->m['secret']->method('findAllByOwner')->willReturn([]);
 		$this->m['delegation']->method('findByOriginalOwner')->willReturn([]);
 		$this->m['share']->method('findByTargetUser')->willReturn([]);
 		$this->m['link']->method('findByCreatedBy')->willReturn(['a', 'b']);
@@ -725,7 +725,7 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	private function wireSecretTable(): void {
 		$secrets = $this->m['secret'];
-		$secrets->method('findByOwner')->willReturnCallback(fn (string $ownerType, string $ownerId): array => array_values(
+		$secrets->method('findAllByOwner')->willReturnCallback(fn (string $ownerType, string $ownerId): array => array_values(
 			array_filter($this->secrets, static fn (Secret $secret): bool => $secret->getOwnerId() === $ownerId)
 		));
 		$secrets->method('findById')->willReturnCallback(

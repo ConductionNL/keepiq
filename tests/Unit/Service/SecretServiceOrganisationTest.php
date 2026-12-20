@@ -128,8 +128,10 @@ class SecretServiceOrganisationTest extends TestCase {
 
 		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(filters: new SecretListFilters(favourite: true, tag: 'finance'), window: new SecretListWindow(sort: 'last_used_at', direction: 'desc', page: 1, limit: 50), state: SecretMapper::STATE_LIVE));
 
-		$this->assertTrue($args[9]);
-		$this->assertSame('finance', $args[10]);
+		$this->assertSame(['user', 'alice'], [$args[0]->ownerType, $args[0]->ownerId]);
+		$this->assertTrue($args[0]->favourite);
+		$this->assertSame('finance', $args[0]->tag);
+		$this->assertSame(['last_used_at', 'desc'], [$args[1]->sort, $args[1]->direction]);
 		$this->assertSame(['finance'], $result['items'][0]['tags']);
 	}//end testListFiltersCarriesTagsAndStampsNothing()
 

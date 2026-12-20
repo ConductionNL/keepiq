@@ -74,7 +74,7 @@ class GdprServiceTest extends TestCase {
 	 */
 	public function testCollectMetadataHasAllSections(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$suiteMapper->method('findByOwner')->willReturn([]);
 		$settingsService->method('getUserPreferences')->willReturn(['default_view' => 'list']);
 
@@ -98,7 +98,7 @@ class GdprServiceTest extends TestCase {
 	 */
 	public function testSuitePrivateKeyExcludedWithNote(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$settingsService->method('getUserPreferences')->willReturn([]);
 
 		$suite = new EncryptionSuite();
@@ -138,7 +138,7 @@ class GdprServiceTest extends TestCase {
 		$link->setOriginalCreatedBy('alice');
 
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findByOwner')->willReturn([]);
 		$settingsService = $this->createMock(SettingsService::class);
@@ -184,8 +184,8 @@ class GdprServiceTest extends TestCase {
 	public function testStrictlySelfScoped(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
 		$secretMapper->expects($this->once())
-			->method('findByOwner')
-			->with('user', 'alice', null, null, 'asc', 100000, 0)
+			->method('findAllByOwner')
+			->with('user', 'alice')
 			->willReturn([]);
 		$suiteMapper->expects($this->once())
 			->method('findByOwner')

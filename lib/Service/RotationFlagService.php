@@ -286,7 +286,7 @@ class RotationFlagService implements RotationFlagServiceInterface {
 	 */
 	public function flagCompromisedSecrets(string $ownerId): int {
 		$count = 0;
-		foreach ($this->secretMapper->findByOwner('user', $ownerId, null, null, 'asc', 100000, 0) as $secret) {
+		foreach ($this->secretMapper->findAllByOwner('user', $ownerId) as $secret) {
 			if ($secret->getPossiblyCompromisedAt() === null) {
 				continue;
 			}

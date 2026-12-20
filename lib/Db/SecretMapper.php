@@ -41,6 +41,11 @@ use OCP\IDBConnection;
  *   place across several classes for no benefit.
  * @SuppressWarnings(PHPMD.TooManyMethods) Same reason: one focused query per
  *   method; the favourite and last-used writes belong with the table.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Same reason: the class sum
+ *   counts every small query; findAllByOwner() is the one-line whole-vault form
+ *   that lets six sweeps skip the listing's value objects.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The listing's filter and row
+ *   window are value objects of this table (SecretListFilter, SecretRowWindow).
  */
 class SecretMapper extends QBMapper {
 
@@ -73,6 +78,13 @@ class SecretMapper extends QBMapper {
 	 * @var string
 	 */
 	public const STATE_KEPT = 'kept';
+
+	/**
+	 * The row cap of findAllByOwner(): far above any real vault.
+	 *
+	 * @var integer
+	 */
+	public const ALL_ROWS = 100000;
 
 	/**
 	 * The states a list request may name.
@@ -336,69 +348,54 @@ class SecretMapper extends QBMapper {
 	}//end findAccessEndingBetween()
 
 	/**
-	 * Find secrets owned by an owner, with optional folder filter, sort, and
-	 * pagination.
+	 * Find the secrets of an owner that pass a listing's filters, in the
+	 * window's order and slice. Access-expired copies are left out.
 	 *
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
-	 * @param string|null $folderId Filter by folder ID (null = no folder filter)
-	 * @param string|null $sort Sort column (name, url, created_at, updated_at)
-	 * @param string $direction Sort direction (asc/desc)
-	 * @param int $limit Maximum rows
-	 * @param int $offset Row offset
-	 * @param string|null $typeId Filter by secret-type ID (null = all types)
-	 * @param string|null $state  One of the STATE_* constants; null = every row,
-	 *                            trashed and archived included (GDPR, account
-	 *                            deletion and key rotation need them all)
-	 * @param bool|null $favourite Only the holder's starred rows when true
-	 * @param string|null $tag     Only rows the holder tagged with this tag
+	 * @param SecretListFilter $filter The owner and the optional folder, type, state, favourite and tag filters;
+	 *                                 a null state lists every row, trashed and archived included (GDPR,
+	 *                                 account deletion and key rotation need them all)
+	 * @param SecretRowWindow  $window The sort column, direction, limit and offset
 	 *
 	 * @return Secret[]
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-sort-by-date-last-used
 	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Each argument is one optional
-	 *   filter of the paged list; a parameter object would only rename them.
 	 */
-	public function findByOwner(
-		string $ownerType,
-		string $ownerId,
-		?string $folderId = null,
-		?string $sort = null,
-		string $direction = 'asc',
-		int $limit = 1000,
-		int $offset = 0,
-		?string $typeId = null,
-		?string $state = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array {
-		$filter = new SecretListFilter(
-			ownerType: $ownerType,
-			ownerId: $ownerId,
-			folderId: $folderId,
-			typeId: $typeId,
-			state: $state,
-			favourite: $favourite,
-			tag: $tag
-		);
-
+	public function findByOwner(SecretListFilter $filter, SecretRowWindow $window=new SecretRowWindow()): array {
 		$qb = $this->selectAll();
 		$filter->narrow(qb: $qb, types: new SecretTypeMatch(db: $this->db));
 		$this->excludeAccessExpired(qb: $qb);
 		$organisation = $filter->organise(qb: $qb);
 		$organisation->order(
 			qb: $qb,
-			column: $this->resolveSortColumn(sort: $sort),
-			direction: $organisation->sqlDirection(requested: $direction)
+			column: $this->resolveSortColumn(sort: $window->sort),
+			direction: $organisation->sqlDirection(requested: $window->direction)
 		);
-		$qb->setMaxResults($limit)
-			->setFirstResult($offset);
+		$qb->setMaxResults($window->limit)
+			->setFirstResult($window->offset);
 
 		return $this->findEntities(query: $qb);
 	}//end findByOwner()
+
+	/**
+	 * Every secret of an owner (up to ALL_ROWS), for the sweeps that walk a
+	 * whole vault: cleanup, GDPR export, account deletion, key rotation.
+	 *
+	 * @param string      $ownerType The owner type
+	 * @param string      $ownerId   The owner ID
+	 * @param string|null $state     One of the STATE_* constants; null = every row, trashed and archived included
+	 *
+	 * @return Secret[]
+	 *
+	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
+	 */
+	public function findAllByOwner(string $ownerType, string $ownerId, string|null $state=null): array {
+		return $this->findByOwner(
+			filter: new SecretListFilter(ownerType: $ownerType, ownerId: $ownerId, state: $state),
+			window: new SecretRowWindow(limit: self::ALL_ROWS)
+		);
+	}//end findAllByOwner()
 
 	/**
 	 * Page through ALL user-owned secrets (rotation-expiry-policies §4.1

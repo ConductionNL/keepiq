@@ -126,7 +126,7 @@ class SecretServiceTrashStateTest extends TestCase {
 		$states = [];
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args) use (&$states): array {
-				$states[] = $args[8];
+				$states[] = $args[0]->state;
 				return [];
 			}
 		);

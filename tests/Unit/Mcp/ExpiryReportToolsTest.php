@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Mcp;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Mcp\ExpiryReportTools;
@@ -63,7 +64,7 @@ class ExpiryReportToolsTest extends TestCase {
 		$certificates->method('inventory')->with('alice', false)->willReturn(['stored' => $stored, 'suites' => [], 'ca' => []]);
 		$mapper = $this->createMock(SecretMapper::class);
 		$mapper->method('findByOwner')
-			->with('user', 'alice', null, null, 'asc', 1000, 0, null, SecretMapper::STATE_LIVE)
+			->with(new SecretListFilter(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE))
 			->willReturn($secrets);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn () => new DateTime(self::NOW));

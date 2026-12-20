@@ -416,7 +416,7 @@ class NoticesFollowOnlyJudgedRowsTest extends TestCase {
 	 */
 	private function findingsOf(?string $verdict): array {
 		$secrets = $this->secretMapper();
-		$secrets->method('findByOwner')->willReturn([$this->secrets['V']]);
+		$secrets->method('findAllByOwner')->willReturn([$this->secrets['V']]);
 		$policies = $this->createMock(VaultPolicyService::class);
 		$policies->method('appliesTo')->willReturn(true);
 		$policies->method('ownershipTypes')->willReturn(['login']);

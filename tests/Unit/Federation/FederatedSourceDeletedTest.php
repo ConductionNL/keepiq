@@ -392,7 +392,7 @@ class FederatedSourceDeletedTest extends TestCase {
 		$mapper->method('findById')->willReturnCallback(
 			fn (string $id): Secret => $this->secrets[$id] ?? throw new DoesNotExistException('gone')
 		);
-		$mapper->method('findByOwner')->willReturnCallback(
+		$mapper->method('findAllByOwner')->willReturnCallback(
 			fn (string $ownerType, string $ownerId): array => array_values(
 				array_filter($this->secrets, static fn (Secret $s): bool => $s->getOwnerType() === $ownerType && $s->getOwnerId() === $ownerId)
 			)

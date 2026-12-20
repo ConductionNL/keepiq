@@ -37,6 +37,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
@@ -1755,9 +1756,12 @@ class SecretService implements SecretServiceInterface {
 		$page = max(1, $query->window->page);
 		$offset = (($page - 1) * $limit);
 
-		$secrets = $this->mapper->findByOwner('user', $userId, $query->filters->folderId, $query->window->sort, $query->window->direction, $limit, $offset,
-			$query->filters->typeId, $query->state, $query->filters->favourite, $query->filters->tag);
-		$total = $this->mapper->countByOwner($query->filterFor(userId: $userId));
+		$filter  = $query->filterFor(userId: $userId);
+		$secrets = $this->mapper->findByOwner(
+			filter: $filter,
+			window: new SecretRowWindow(sort: $query->window->sort, direction: $query->window->direction, limit: $limit, offset: $offset)
+		);
+		$total   = $this->mapper->countByOwner($filter);
 
 		return [
 			'items' => $this->withTags(items: $this->serialiseAllFor(secrets: $secrets, userId: $userId), userId: $userId),
@@ -1844,18 +1848,14 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		$live  = SecretMapper::STATE_LIVE;
-		$total = $this->mapper->countByOwner($query->filterFor(userId: $userId)->inStateTagged(state: $live, tag: $tagFilter));
+		$filter = $query->filterFor(userId: $userId)->inStateTagged(state: $live, tag: $tagFilter);
+		$total  = $this->mapper->countByOwner($filter);
 		if ($total === 0) {
 			return [];
 		}
 
 		$allowed = [];
-		$filters = $query->filters;
-		$rows = $this->mapper->findByOwner(
-			'user', $userId, $filters->folderId, null, 'asc', $total, 0,
-			$filters->typeId, $live, $filters->favourite, $tagFilter
-		);
-		foreach ($rows as $row) {
+		foreach ($this->mapper->findByOwner(filter: $filter, window: new SecretRowWindow(limit: $total)) as $row) {
 			$allowed[(string)$row->getId()] = true;
 		}
 
@@ -1906,15 +1906,8 @@ class SecretService implements SecretServiceInterface {
 		$offset = 0;
 		while ($scanned < self::FUZZY_SCAN_MAX_CANDIDATES) {
 			$pageRows = $this->mapper->findByOwner(
-				'user',
-				$userId,
-				null,
-				'name',
-				'asc',
-				self::FUZZY_SCAN_PAGE_SIZE,
-				$offset,
-				null,
-				SecretMapper::STATE_LIVE
+				filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE),
+				window: new SecretRowWindow(sort: 'name', limit: self::FUZZY_SCAN_PAGE_SIZE, offset: $offset)
 			);
 			if ($pageRows === []) {
 				break;

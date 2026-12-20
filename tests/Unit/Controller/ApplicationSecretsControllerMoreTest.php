@@ -30,6 +30,7 @@ use OCA\Keepiq\Controller\ApplicationSecretsController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
 use OCA\Keepiq\Service\MachineSecretResponseService;
@@ -220,7 +221,7 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 		$this->secretMapper->expects($this->never())->method('findByOwnerUpdatedSince');
 		$this->secretMapper->expects($this->once())
 			->method('findByOwner')
-			->with('application', 'app-1')
+			->with(new SecretListFilter(ownerType: 'application', ownerId: 'app-1'))
 			->willReturn([$first, $second]);
 		$this->envelopeService->method('serialize')->willReturnCallback(
 			static fn (Secret $secret): array => ['id' => $secret->getId()]

@@ -27,6 +27,7 @@ use DateTimeZone;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -254,12 +255,8 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [$this->row(id: 's1')]);
 
 		$found = $this->mapper()->findByOwner(
-			ownerType: 'user',
-			ownerId: 'alice',
-			sort: 'key; DROP TABLE',
-			direction: 'desc',
-			limit: 10,
-			offset: 20
+			filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice'),
+			window: new SecretRowWindow(sort: 'key; DROP TABLE', direction: 'desc', limit: 10, offset: 20)
 		);
 
 		$this->assertSame(expected: ['s1'], actual: $this->ids(secrets: $found));
@@ -276,13 +273,30 @@ class SecretMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindByOwnerKeepsAnAllowedSortColumn(): void {
-		$this->mapper()->findByOwner(ownerType: 'user', ownerId: 'alice', sort: 'created_at', direction: 'asc');
+		$this->mapper()->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice'), window: new SecretRowWindow(sort: 'created_at'));
 
 		$this->assertSame(
 			expected: ['orderBy(created_at, ASC)', 'addOrderBy(name, ASC)', 'setMaxResults(1000)', 'setFirstResult(0)'],
 			actual: array_slice($this->opsOf(index: 0), -4)
 		);
 	}//end testFindByOwnerKeepsAnAllowedSortColumn()
+
+	/**
+	 * A whole-vault sweep reads up to ALL_ROWS rows of the named state, in name order.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByOwnerReadsTheWholeVault(): void {
+		$this->mapper()->findAllByOwner(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE);
+
+		$ops = $this->opsOf(index: 0);
+		$this->assertSame(
+			expected: ['orderBy(name, ASC)', 'setMaxResults(100000)', 'setFirstResult(0)'],
+			actual: array_slice($ops, -3)
+		);
+		$this->assertSame(expected: SecretMapper::ALL_ROWS, actual: 100000);
+		$this->assertContains(needle: 'alice', haystack: $this->paramsOf(index: 0));
+	}//end testFindAllByOwnerReadsTheWholeVault()
 
 	/**
 	 * A type filter looks the type up first; on Passkey the listing and its
@@ -297,7 +311,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [$this->row(id: 'pk-item'), $this->row(id: 'login-with-passkey')]);
 		$mapper = $this->mapper();
 
-		$found = $mapper->findByOwner(ownerType: 'user', ownerId: 'alice', typeId: 't-passkey');
+		$found = $mapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice', typeId: 't-passkey'));
 
 		$this->assertSame(expected: ['pk-item', 'login-with-passkey'], actual: $this->ids(secrets: $found));
 		$this->assertSame(

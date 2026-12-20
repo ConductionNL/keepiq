@@ -28,6 +28,7 @@ use DateTime;
 use DateTimeInterface;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCP\DB\IResult;
@@ -154,8 +155,8 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 		$since = new DateTime('2026-01-02 03:04:05');
 
 		return match ($name) {
-			'findByOwner plain' => $secrets->findByOwner('user', 'alice'),
-			'findByOwner filtered' => $secrets->findByOwner('user', 'alice', 'folder-1', 'updated_at', 'DESC', 20, 40, 'type-1', SecretMapper::STATE_LIVE, true, 'work'),
+			'findByOwner plain' => $secrets->findByOwner(new SecretListFilter('user', 'alice')),
+			'findByOwner filtered' => $secrets->findByOwner(new SecretListFilter('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_LIVE, true, 'work'), new SecretRowWindow('updated_at', 'DESC', 20, 40)),
 			'countByOwner plain' => $secrets->countByOwner(new SecretListFilter('application', 'app-1')),
 			'countByOwner filtered' => $secrets->countByOwner(new SecretListFilter('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_ARCHIVED, true, 'work')),
 			'findByName' => $secrets->findByName('application', 'app-1', 'db-password'),

@@ -114,11 +114,7 @@ class GdprService implements GdprServiceInterface {
 	 * @spec openspec/specs/gdpr-compliance/spec.md
 	 */
 	public function collectMetadata(string $userId): array {
-		$ownedSecrets = $this->secretMapper->findByOwner(
-			ownerType: 'user',
-			ownerId: $userId,
-			limit: 100000,
-		);
+		$ownedSecrets = $this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId);
 
 		return [
 			'format' => self::FORMAT,

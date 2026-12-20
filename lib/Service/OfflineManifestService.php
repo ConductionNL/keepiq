@@ -29,6 +29,7 @@ use DateTime;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
@@ -144,7 +145,7 @@ class OfflineManifestService implements OfflineManifestServiceInterface {
 				...$this->servable(secret: $secret, userId: $userId),
 				'sourceUpdatedAt' => $sourceVersions[$secret->getId()] ?? null,
 			],
-			$this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE)
+			$this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE))
 		);
 	}//end liveSecrets()
 

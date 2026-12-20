@@ -40,6 +40,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PreconditionFailedException;
@@ -170,10 +171,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 			);
 		}
 
-		return $this->secretMapper->findByOwner(
-			ownerType: 'application',
-			ownerId: $applicationId
-		);
+		return $this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'application', ownerId: $applicationId));
 	}//end fetchOwnedSecrets()
 
 	/**

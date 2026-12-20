@@ -138,7 +138,7 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 
 		$types = $this->policies->ownershipTypes();
 		$findings = [];
-		foreach ($this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, limit: 100000, state: SecretMapper::STATE_LIVE) as $secret) {
+		foreach ($this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE) as $secret) {
 			$typeId = (string)$secret->getTypeId();
 			if (in_array($this->typeName(typeId: $typeId), $types, true) === false
 				|| $this->inOwnTeamFolder(userId: $userId, folderId: $secret->getFolderId()) === true
