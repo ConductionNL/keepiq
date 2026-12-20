@@ -563,13 +563,8 @@ class ShareSyncService {
 	 */
 	private function applyRecipientBlob(Secret $copy, array $update, DateTime $savedAt, array $restored): void {
 		$before = clone $copy;
-		// A new key is a real rotation, on the source row and on a copy alike:
-		// keyUpdatedAt moves so rotation proofs and the compromise rule see it
-		// (folder-permission-grades §2.3).
-		if (isset($update['key']) === true && (string)$update['key'] !== $copy->getKey()) {
-			$copy->setKey((string)$update['key']);
-			$copy->setKeyUpdatedAt(clone $savedAt);
-		}
+		$copy->setUpdatedAt(clone $savedAt);
+		$this->rotateKey(copy: $copy, update: $update);
 
 		$this->writeValueFields(copy: $copy, update: $update);
 
@@ -582,7 +577,6 @@ class ShareSyncService {
 		if ($restored === []) {
 			$credentials->stampChanges(after: $copy, before: $before, now: $savedAt);
 		}
-		$copy->setUpdatedAt(clone $savedAt);
 
 		// A copy flagged as possibly compromised (e.g. an EncryptionSuite
 		// migration mid-air) is cleared by the same rule as the head: once
@@ -591,6 +585,27 @@ class ShareSyncService {
 			$copy->setPossiblyCompromisedAt(null);
 		}
 	}//end applyRecipientBlob()
+
+	/**
+	 * Write the key a blob row sends when it differs from the copy's own. A new
+	 * key is a real rotation, on the source row and on a copy alike:
+	 * keyUpdatedAt moves to the copy's new version (its updatedAt, set before
+	 * this call) so rotation proofs and the compromise rule see it
+	 * (folder-permission-grades §2.3).
+	 *
+	 * @param Secret                    $copy   The recipient copy to mutate, its updatedAt already set
+	 * @param array<string,string|null> $update The blob row for this recipient
+	 *
+	 * @return void
+	 */
+	private function rotateKey(Secret $copy, array $update): void {
+		if (isset($update['key']) === false || (string)$update['key'] === $copy->getKey()) {
+			return;
+		}
+
+		$copy->setKey((string)$update['key']);
+		$copy->setKeyUpdatedAt(clone ($copy->getUpdatedAt() ?? new DateTime()));
+	}//end rotateKey()
 
 	/**
 	 * Write the value fields a blob row sends onto a copy. An absent field
