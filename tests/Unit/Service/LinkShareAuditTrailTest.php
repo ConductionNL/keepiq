@@ -106,6 +106,16 @@ class LinkShareAuditTrailTest extends TestCase {
 		$this->assertNotSame(expected: '', actual: $actorType);
 	}//end testACreationIsRecordedForTheOwner()
 
+	/**
+	 * A row without an Argon2id salt is recorded as having no password.
+	 *
+	 * @return void
+	 */
+	public function testACreationWithoutASaltRecordsNoPassword(): void {
+		$this->trail()->recordCreated(linkShare: $this->linkShare(salt: '', expiresAt: null));
+		$this->assertSame(expected: ['hasPassword' => false, 'expiresAt' => null], actual: $this->last()[5]);
+	}//end testACreationWithoutASaltRecordsNoPassword()
+
 	public function testACreationNamesItsItemForTheSendersStatusRead(): void {
 		// keepiq-share-sender D2: the row goes on revoke and after its last view.
 		$share = $this->linkShare(salt: 'salt', expiresAt: null);
