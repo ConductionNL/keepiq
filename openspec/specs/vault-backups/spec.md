@@ -22,6 +22,7 @@ The system MUST let an administrator switch scheduled backups on in the Keepiq a
 Each archive MUST contain every Keepiq table and every attachment blob exactly as stored, plus a manifest with the format `keepiq-vault-backup-v1`, the app version, the schema fingerprint, and a row count and SHA-256 per file. An archive MUST NOT contain any plaintext secret value, master password or unwrapped private key. The table list MUST be checked against the schema by an automated test.
 
 #### Scenario: Secret values stay ciphertext in the archive
+@e2e exclude Covered by tests/Unit/Backup/ArchiveTest.php::testASecretValueOccursOnlyAsCiphertextInTheArchive (alice's secret row is archived with the RSA ciphertext of YOUR_TOKEN_HERE, which decrypts back to it, and the token occurs in no archive entry nor in the zip bytes) (phpunit).
 
 - **GIVEN** vault owner `alice` has a secret whose value is `YOUR_TOKEN_HERE`
 - **WHEN** an administrator runs `occ keepiq:backup:create` and inspects the archive
