@@ -1149,7 +1149,9 @@ class SecretService implements SecretServiceInterface {
 			userId: $userId
 		);
 
-		return $this->updateLoaded(secret: $secret, data: $data, userId: $userId, savedAt: $savedAt, restoring: $restoring);
+		return $this->updateLoaded(
+			run: new SecretUpdateRun(secret: $secret, data: $data, userId: $userId, savedAt: $savedAt, restoring: $restoring)
+		);
 	}//end update()
 
 	/**
@@ -1180,17 +1182,14 @@ class SecretService implements SecretServiceInterface {
 		$this->viewOnlyCopies->assertMayChangeValue(row: $secret, fields: $changed, userId: $userId);
 		$this->shareSaveRequired->assertSavedAlone(row: $secret, fields: $changed);
 
-		return $this->updateLoaded(secret: $secret, data: $data, userId: $userId);
+		return $this->updateLoaded(run: new SecretUpdateRun(secret: $secret, data: $data, userId: $userId, savedAt: null, restoring: false));
 	}//end updateAlone()
 
 	/**
 	 * Apply an update to a row loaded and checked by update() or updateAlone().
 	 *
-	 * @param Secret $secret The row as loaded
-	 * @param array<string,mixed> $data The fields to update
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $savedAt The new version; a share-save passes the one it already locked in
-	 * @param bool $restoring Whether the data is a version being restored (a share-save restore)
+	 * @param SecretUpdateRun $run The row as loaded, the fields to update, the user, the new version (a share-save
+	 *                             passes the one it already locked in) and whether it restores a version
 	 *
 	 * @return Secret
 	 *
@@ -1198,23 +1197,14 @@ class SecretService implements SecretServiceInterface {
 	 * @throws StaleWriteException When `baseUpdatedAt` names an older version, or the row moved on after it was read
 	 *
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) As update().
 	 */
-	private function updateLoaded(Secret $secret, array $data, string $userId, ?DateTime $savedAt = null, bool $restoring = false): Secret {
+	private function updateLoaded(SecretUpdateRun $run): Secret {
 		// The run locks the write against the version just read, whether or
 		// not the client named one; the edit guard compares a named one. A
 		// share-save locked its own version already. The pre-update snapshot
 		// is captured before any field is applied and persisted only when a
 		// field actually changes (a no-op resubmit creates no version).
-		$run = new SecretUpdateRun(
-			secret: $secret,
-			data: $this->editGuard->checkedUpdate(secret: $secret, data: $data),
-			userId: $userId,
-			savedAt: $savedAt,
-			restoring: $restoring
-		);
-
-		return $this->applyUpdate(run: $run);
+		return $this->applyUpdate(run: $run->withData(data: $this->editGuard->checkedUpdate(secret: $run->secret, data: $run->data)));
 	}//end updateLoaded()
 
 	/**
