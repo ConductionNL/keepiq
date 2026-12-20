@@ -2386,7 +2386,11 @@ OC.L10N.register(
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork seansas baigėsi ir jo nepavyko atnaujinti. Atnaujinkite API raktą Integriq ir paleiskite sinchronizavimą dar kartą: jis tęsiamas nuo ten, kur sustojo.",
         "Unchanged": "Nepakeisti",
         "From Passwork": "Iš Passwork",
-        "Synced from Passwork on {date}": "Sinchronizuota iš Passwork {date}"
+        "Synced from Passwork on {date}": "Sinchronizuota iš Passwork {date}",
+        "Import each Passwork vault as a team folder": "Importuoti kiekvieną Passwork saugyklą kaip komandos aplanką",
+        "Members of {vault}": "Nariai: {vault}",
+        "Team folders shared: {n}": "Bendrinami komandos aplankai: {n}",
+        "Sharing as a team folder failed for: {names}": "Nepavyko bendrinti kaip komandos aplanko: {names}"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

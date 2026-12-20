@@ -24,6 +24,10 @@ import { defineStore } from 'pinia'
 import { importPublicKey, rsaEncrypt } from '../../crypto/index.js'
 import { dedupeKey, folderSegments } from '../../import/model.js'
 import { getParser } from '../../import/parserRegistry.js'
+import {
+	passworkVaults,
+	shareVaultTeamFolders,
+} from '../../import/vaultTeamFolders.js'
 import { evaluateScore, fetchPolicy } from '../../policy/policy.js'
 import { withDerivedFingerprint } from '../../ssh/sshKey.js'
 import { fitImportedBlob } from '../../utils/fieldSchema.js'
@@ -772,6 +776,15 @@ export const useImportStore = defineStore('import', {
 
 	getters: {
 		/**
+		 * The vaults of a parsed Passwork export, which can become team folders.
+		 *
+		 * @param {object} state The store state.
+		 * @return {Array<string>} The vault names; none for another format.
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		teamFolderVaults: (state) => passworkVaults(state.format, state.rows),
+
+		/**
 		 * Whether some column is mapped to the secret name. Always true for a
 		 * format without an adjustable mapping.
 		 *
@@ -1045,6 +1058,7 @@ export const useImportStore = defineStore('import', {
 			for (const path of await createEmptyFolders(empty)) {
 				foldersCreated.add(path)
 			}
+			const teams = await this.shareVaults(rootFolder)
 
 			this.summary = {
 				imported: created,
@@ -1059,6 +1073,8 @@ export const useImportStore = defineStore('import', {
 				createdTypes,
 				typeFallbacks,
 				omittedFields: [...this.partialFields],
+				teamFolders: teams.shared,
+				teamFolderFailures: teams.failed,
 			}
 			this.step = 'summary'
 			this.loading = false
@@ -1119,6 +1135,18 @@ export const useImportStore = defineStore('import', {
 		 */
 		goToStep(step) {
 			this.step = step
+		},
+
+		/**
+		 * After the commit: share each Passwork vault as a team folder when
+		 * the wizard's option is on (useVaultSharingStore); nothing otherwise.
+		 *
+		 * @param {string} rootFolder The folder the import went beneath, or ''.
+		 * @return {Promise<{shared: number, failed: Array<string>}>}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		async shareVaults(rootFolder) {
+			return shareVaultTeamFolders(this.teamFolderVaults, rootFolder)
 		},
 
 		/**

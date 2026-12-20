@@ -271,4 +271,122 @@ test.describe('secret import', () => {
 		await expect(page.getByText('Root password').first()).toBeVisible()
 		await expect(page.getByText('e2e-hidden-value')).toHaveCount(0)
 	})
+
+	/**
+	 * Import a synthetic two-vault Passwork export through the wizard.
+	 *
+	 * @param page The page.
+	 * @param vaults The two vault names.
+	 * @param asTeamFolders Whether to leave the team-folder option on.
+	 */
+	async function importTwoVaults(page, vaults: string[], asTeamFolders: boolean) {
+		const exportJson = JSON.stringify({
+			vaults: vaults.map((name, i) => ({ id: `v${i}`, name, folders: [] })),
+			passwords: vaults.map((vault, i) => ({
+				vaultId: `v${i}`,
+				fields: {
+					name: `${vault} item`,
+					login: 'e2e',
+					password: 'e2e-pass',
+				},
+			})),
+		})
+		await gotoLockSettled(page)
+		await unlockVault(page, DEV_MASTER_PASSWORD)
+		await gotoVaultRoute(page, 'secrets')
+		await clickOverflowAction(page, 'import-secrets')
+
+		const wizard = page.locator('.modal-container')
+		await wizard.getByRole('combobox', { name: 'Source format' }).click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: 'Passwork (JSON export)' })
+			.first()
+			.click()
+		await page.getByTestId('import-file').setInputFiles({
+			name: 'passwork-export.json',
+			mimeType: 'application/json',
+			buffer: Buffer.from(exportJson),
+		})
+		await expect(page.getByText(/rows? parsed/i)).toBeVisible({
+			timeout: 20_000,
+		})
+		await wizard.getByRole('button', { name: /^Next$/ }).click()
+		const option = page.getByTestId('import-vault-team-folders')
+		await expect(
+			option.getByText('Import each Passwork vault as a team folder'),
+		).toBeVisible()
+		for (const vault of vaults) {
+			await expect(
+				option.getByRole('combobox', { name: `Members of ${vault}` }),
+			).toBeVisible()
+		}
+		if (!asTeamFolders) {
+			await option
+				.getByText('Import each Passwork vault as a team folder')
+				.click()
+			await expect(option.getByRole('combobox')).toHaveCount(0)
+		}
+		await wizard.getByRole('button', { name: /^Next$/ }).click()
+		await wizard.getByRole('button', { name: /^Import$/ }).click()
+		await expect(page.getByText(/Imported:\s*2/)).toBeVisible({
+			timeout: 30_000,
+		})
+	}
+
+	/**
+	 * The names of the folders the user owns as team folders.
+	 *
+	 * @param page The page.
+	 * @return The folder names.
+	 */
+	async function teamFolderNames(page): Promise<string[]> {
+		return page.evaluate(async () => {
+			const oc = (window as any).OC
+			const get = async (path: string) =>
+				(
+					await fetch(oc.generateUrl(path), {
+						headers: { requesttoken: oc.requestToken },
+					})
+				).json()
+			const folders = await get('/apps/keepiq/api/v1/folders')
+			const teams = await get('/apps/keepiq/api/v1/team-folders')
+			const shared = new Set(
+				(teams.owned ?? []).map((tf: { folderId: string }) =>
+					String(tf.folderId),
+				),
+			)
+			return folders
+				.filter((f: { id: string }) => shared.has(String(f.id)))
+				.map((f: { name: string }) => f.name)
+		})
+	}
+
+	test('imports each Passwork vault as a team folder owned by the importer', async ({
+		page,
+	}) => {
+		// @e2e secret-import::each-vault-becomes-a-team-folder-with-the-picked-members
+		const run = Date.now()
+		const vaults = [`E2E Ops ${run}`, `E2E Finance ${run}`]
+		await importTwoVaults(page, vaults, true)
+		await expect(page.getByText(/Team folders shared:\s*2/)).toBeVisible()
+		await expect(page.getByTestId('import-team-folder-failures')).toHaveCount(0)
+
+		const names = await teamFolderNames(page)
+		expect(names).toEqual(expect.arrayContaining(vaults))
+	})
+
+	test('imports Passwork vaults as private folders with the option off', async ({
+		page,
+	}) => {
+		// @e2e secret-import::the-option-off-imports-private-folders
+		const run = Date.now()
+		const vaults = [`E2E Private A ${run}`, `E2E Private B ${run}`]
+		await importTwoVaults(page, vaults, false)
+		await expect(page.getByText(/Team folders shared/)).toHaveCount(0)
+
+		const names = await teamFolderNames(page)
+		expect(names).not.toContain(vaults[0])
+		expect(names).not.toContain(vaults[1])
+	})
 })

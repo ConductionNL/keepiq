@@ -2520,7 +2520,11 @@
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "A Passwork-munkamenet lejárt, és nem sikerült megújítani. Újítsa meg az API-tokent az Integriqben, majd futtassa újra a szinkronizálást: ott folytatja, ahol abbamaradt.",
         "Unchanged": "Változatlan",
         "From Passwork": "A Passworkből",
-        "Synced from Passwork on {date}": "Szinkronizálva a Passworkből: {date}"
+        "Synced from Passwork on {date}": "Szinkronizálva a Passworkből: {date}",
+        "Import each Passwork vault as a team folder": "Minden Passwork-széf importálása csapatmappaként",
+        "Members of {vault}": "Tagok: {vault}",
+        "Team folders shared: {n}": "Megosztott csapatmappák: {n}",
+        "Sharing as a team folder failed for: {names}": "A csapatmappaként való megosztás sikertelen: {names}"
     },
     "plurals": {}
 }
