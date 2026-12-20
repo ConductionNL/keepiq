@@ -56,6 +56,7 @@ The CSV column layout MUST be round-trippable through the secret-import generic 
 - **THEN** an explicit warning about the unencrypted nature of the file MUST be acknowledged before the password prompt
 
 #### Scenario: CSV generated locally
+@e2e exclude Covered by tests/store/export.spec.js 'builds the CSV in the browser and sends no secret value in any request' (the CSV is a local Blob download through an anchor click; no get/post/put/patch/delete, the export event included, carries the value or the login) (vitest).
 - **WHEN** the plaintext CSV export completes
 - **THEN** the file MUST be generated in the browser (local download)
 - **AND** no plaintext secret value appears in any HTTP request
