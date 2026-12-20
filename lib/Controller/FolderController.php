@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Exception\ConflictException;
@@ -194,19 +195,17 @@ class FolderController extends OCSController {
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 */
 	#[NoAdminRequired]
-	public function create(
-		string $name,
-		?string $parentId = null,
-		?string $customIcon = null,
-		?string $customColor = null,
-	): JSONResponse {
+	public function create(string $name, ?string $parentId = null, ?string $customIcon = null, ?string $customColor = null): JSONResponse {
 		$userId = $this->uid();
 		if ($userId === null) {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
 		try {
-			$folder = $this->folderService->create($name, $parentId, $userId, $customIcon, $customColor);
+			$folder = $this->folderService->create(
+				folder: new NewFolder(name: $name, parentId: $parentId, customIcon: $customIcon, customColor: $customColor),
+				userId: $userId
+			);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (ForbiddenException $e) {

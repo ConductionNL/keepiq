@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
@@ -136,7 +137,7 @@ class FolderTreeServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
-		$this->service->create(name: $name, parentId: null, userId: 'alice');
+		$this->service->create(folder: new NewFolder(name: $name, parentId: null), userId: 'alice');
 	}//end testCreateRefusesABadName()
 
 	/**
@@ -167,7 +168,7 @@ class FolderTreeServiceTest extends TestCase {
 		$this->names->expects($this->once())->method('assertNameUnique')->with('user', 'alice', null, 'Bank');
 		$this->mapper->expects($this->once())->method('insert');
 
-		$folder = $this->service->create(name: ' Bank ', parentId: '', userId: 'alice');
+		$folder = $this->service->create(folder: new NewFolder(name: ' Bank ', parentId: ''), userId: 'alice');
 
 		$this->assertNull($folder->getParentId());
 		$this->assertSame('Bank', $folder->getName());

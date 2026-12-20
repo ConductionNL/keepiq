@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
@@ -132,7 +133,7 @@ class FolderServiceTest extends TestCase {
 	public function testCreateRootFolder(): void {
 		$this->mapper->expects($this->once())->method('insert');
 
-		$folder = $this->service->create(name: 'Work', parentId: null, userId: 'alice');
+		$folder = $this->service->create(folder: new NewFolder(name: 'Work', parentId: null), userId: 'alice');
 
 		$this->assertSame('Work', $folder->getName());
 		$this->assertNull($folder->getParentId());
@@ -146,7 +147,7 @@ class FolderServiceTest extends TestCase {
 	 */
 	public function testCreateFolderSlashRejected(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->service->create(name: 'a/b', parentId: null, userId: 'alice');
+		$this->service->create(folder: new NewFolder(name: 'a/b', parentId: null), userId: 'alice');
 	}//end testCreateFolderSlashRejected()
 
 	/**
@@ -158,7 +159,7 @@ class FolderServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($this->makeFolder(ownerId: 'bob'));
 
 		$this->expectException(ForbiddenException::class);
-		$this->service->create(name: 'Sub', parentId: 'f-1', userId: 'alice');
+		$this->service->create(folder: new NewFolder(name: 'Sub', parentId: 'f-1'), userId: 'alice');
 	}//end testCreateUnderForeignParentForbidden()
 
 	/**
@@ -364,7 +365,7 @@ class FolderServiceTest extends TestCase {
 		$this->expectException(DuplicateFolderNameException::class);
 		$this->expectExceptionMessageMatches('/already exists/');
 
-		$this->service->create(name: 'Duplicate', parentId: null, userId: 'alice');
+		$this->service->create(folder: new NewFolder(name: 'Duplicate', parentId: null), userId: 'alice');
 	}//end testCreateDuplicateNameRejected()
 
 	/**
@@ -421,11 +422,8 @@ class FolderServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 
 		$folder = $this->service->create(
-			name: 'Work',
-			parentId: null,
+			folder: new NewFolder(name: 'Work', parentId: null, customIcon: 'briefcase', customColor: 'blue'),
 			userId: 'alice',
-			customIcon: 'briefcase',
-			customColor: 'blue',
 		);
 
 		$this->assertSame('briefcase', $folder->getCustomIcon());
@@ -443,10 +441,8 @@ class FolderServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->create(
-			name: 'Work',
-			parentId: null,
+			folder: new NewFolder(name: 'Work', parentId: null, customColor: '#ff0000'),
 			userId: 'alice',
-			customColor: '#ff0000',
 		);
 	}//end testCreateInvalidCustomColorRejected()
 
