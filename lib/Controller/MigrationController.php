@@ -36,6 +36,7 @@ use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationWorkServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\EnvelopeCarry;
 use OCA\Keepiq\Service\MigrationRecordRef;
 use OCA\Keepiq\Service\ResealedFields;
 use OCA\Keepiq\Support\MessageResponse;
@@ -513,14 +514,14 @@ class MigrationController extends OCSController {
 				);
 			}
 
-			$contact = $this->envelopeService->reEnvelopeForRotation(
+			$contact = $this->envelopeService->reEnvelopeForRotation(carry: new EnvelopeCarry(
 				ownerId: $userId,
 				oldSuiteId: $migration->getOldSuiteId(),
 				newSuiteId: $migration->getNewSuiteId(),
 				contactId: $contactId,
 				recoveryEnvelope: $recoveryEnvelope,
 				sealedSuiteId: $granteeSuiteId
-			);
+			));
 
 			return new JSONResponse(
 				data: [

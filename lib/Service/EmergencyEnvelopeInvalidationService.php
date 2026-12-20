@@ -222,12 +222,7 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 	 * migration belongs to $ownerId, and this insists the contact does too and is
 	 * still on $oldSuiteId before touching it.
 	 *
-	 * @param string $ownerId The migration owner (the contact's grantor)
-	 * @param string $oldSuiteId The migration's old suite (the contact must be on it)
-	 * @param string $newSuiteId The migration's new suite (the contact is re-pointed to it)
-	 * @param string $contactId The emergency-contact ID to re-point
-	 * @param string $recoveryEnvelope The fresh envelope escrowing the new private key
-	 * @param string $sealedSuiteId The grantee suite the client sealed to
+	 * @param EnvelopeCarry $carry The migration owner (the contact's grantor), the migration's old suite (the contact must be on it) and new suite (the contact is re-pointed to it), the contact, the fresh envelope escrowing the new private key, and the grantee suite the client sealed to
 	 *
 	 * @return EmergencyContact The re-pointed contact
 	 *
@@ -237,24 +232,8 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 	 *
 	 * @spec openspec/changes/migrate-emergency-access-on-rotation/specs/emergency-access/spec.md#requirement-envelope-invalidation-on-key-change
 	 */
-	public function reEnvelopeForRotation(
-		string $ownerId,
-		string $oldSuiteId,
-		string $newSuiteId,
-		string $contactId,
-		string $recoveryEnvelope,
-		string $sealedSuiteId,
-	): EmergencyContact {
-		return $this->carry(
-			carry: new EnvelopeCarry(
-				ownerId: $ownerId,
-				oldSuiteId: $oldSuiteId,
-				newSuiteId: $newSuiteId,
-				contactId: $contactId,
-				recoveryEnvelope: $recoveryEnvelope,
-				sealedSuiteId: $sealedSuiteId,
-			)
-		);
+	public function reEnvelopeForRotation(EnvelopeCarry $carry): EmergencyContact {
+		return $this->carry(carry: $carry);
 	}//end reEnvelopeForRotation()
 
 	/**

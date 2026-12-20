@@ -34,6 +34,7 @@ use OCA\Keepiq\Exception\MigrationIncompleteException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\EnvelopeCarry;
 use OCA\Keepiq\Service\MigrationRecordRef;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\MigrationWorkService;
@@ -642,7 +643,7 @@ class MigrationControllerTest extends TestCase {
 
 		$this->envelopeService->expects($this->once())
 			->method('reEnvelopeForRotation')
-			->with('testuser', 'suite-1', 'suite-2', 'rel-1', 'ENV', 'grantee-suite')
+			->with(new EnvelopeCarry(ownerId: 'testuser', oldSuiteId: 'suite-1', newSuiteId: 'suite-2', contactId: 'rel-1', recoveryEnvelope: 'ENV', sealedSuiteId: 'grantee-suite'))
 			->willReturn($repointed);
 
 		$response = $this->controller->reEnvelopeEmergencyContact(
