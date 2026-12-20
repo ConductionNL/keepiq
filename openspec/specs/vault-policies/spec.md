@@ -56,6 +56,7 @@ When the two-factor policy applies to a user and Nextcloud reports no enabled tw
 - @e2e exclude covered by tests/Unit/Controller/EncryptionSuiteControllerTest.php::testAnEnabledProviderRestoresThePrivateKey (phpunit; the key comes back with no unlockBlocked, so the ordinary unlock path runs)
 
 #### Scenario: The CLI gets the same answer
+@e2e exclude A CLI scenario with no browser surface; covered by cli/policy_test.go TestListExitsNamingTwoFactorRequired (go test): `keepiq list` with an app password, against a server that sends the suite with unlockBlocked two_factor_required, exits 1 with an error naming two_factor_required and asks for no secret; sdk/go/client TestActiveSuiteTwoFactorRequired covers the client.
 
 - **GIVEN** the two-factor policy applies to vault owner `frank`, who has no two-factor provider enabled
 - **WHEN** `frank` runs `keepiq list` with an app password
