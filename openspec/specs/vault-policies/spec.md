@@ -29,6 +29,7 @@ When the export ban applies to a user, `POST /api/v1/export/events` MUST refuse 
 - **AND** a direct `POST /api/v1/export/events` with mode `encrypted-backup` MUST return 403 with code `export_disabled_by_policy`
 
 #### Scenario: GDPR package still downloads
+@e2e exclude Covered by tests/store/export.cxf.spec.js 'downloads the GDPR package under an export ban, reporting no export mode' (the package downloads and never reaches POST /api/v1/export/events, the one place the ban refuses) and tests/Unit/Controller/ExportControllerTest.php::testExportBanRefusesEveryMode (the ban answers 403 export_disabled_by_policy on export/events only) (vitest, phpunit).
 
 - **GIVEN** the export ban applies to vault owner `erin`
 - **WHEN** `erin` requests her GDPR data package from the user settings
