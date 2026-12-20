@@ -335,14 +335,8 @@ class CompromiseContainmentService {
 		}
 
 		foreach ($byOwner as $ownerId => $group) {
-			$this->send(
-				subject: 'secret_compromised',
-				recipientId: (string)$ownerId,
-				first: $group['first'],
-				count: count($group['ids']),
-				extra: ['suiteId' => $suite->getId(), 'revokedBy' => $revokedBy],
-				tally: $tally
-			);
+			$extra = ['suiteId' => $suite->getId(), 'revokedBy' => $revokedBy];
+			$this->send(notice: ['subject' => 'secret_compromised', 'recipientId' => (string)$ownerId, 'group' => $group, 'extra' => $extra], tally: $tally);
 		}
 	}//end warnOwners()
 
@@ -362,14 +356,7 @@ class CompromiseContainmentService {
 		}
 
 		foreach ($byRecipient as $recipientId => $group) {
-			$this->send(
-				subject: 'shared_secret_compromised',
-				recipientId: (string)$recipientId,
-				first: $group['first'],
-				count: count($group['ids']),
-				extra: [],
-				tally: $tally
-			);
+			$this->send(notice: ['subject' => 'shared_secret_compromised', 'recipientId' => (string)$recipientId, 'group' => $group, 'extra' => []], tally: $tally);
 		}
 	}//end warnRecipients()
 
@@ -411,16 +398,18 @@ class CompromiseContainmentService {
 	/**
 	 * Send one aggregated secret warning, containing its own failure.
 	 *
-	 * @param string                                        $subject     The notification subject
-	 * @param string                                        $recipientId Who is warned
-	 * @param Secret                                        $first       The secret the notice names and links
-	 * @param int                                           $count       How many secrets the notice covers
-	 * @param array<string,string>                          $extra       Extra subject parameters
-	 * @param array{stamped: int, notified: int, failed: int} $tally       Running counts
+	 * The notice names its subject, who is warned, the group of secrets it
+	 * covers (the first one, which it names and links, and the ids of all of
+	 * them) and extra subject parameters.
+	 *
+	 * @param array{subject: string, recipientId: string, group: array{first: Secret, ids: array<array-key,true>}, extra: array<string,string>} $notice The notice
+	 * @param array{stamped: int, notified: int, failed: int}                                                                                $tally  Running counts
 	 *
 	 * @return void
 	 */
-	private function send(string $subject, string $recipientId, Secret $first, int $count, array $extra, array &$tally): void {
+	private function send(array $notice, array &$tally): void {
+		['subject' => $subject, 'recipientId' => $recipientId, 'extra' => $extra] = $notice;
+		[$first, $count] = [$notice['group']['first'], count($notice['group']['ids'])];
 		try {
 			$sent = $this->notificationService->notify(
 				subject: $subject,
