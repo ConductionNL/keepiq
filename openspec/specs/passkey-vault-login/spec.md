@@ -65,6 +65,7 @@ all times; a lost or removed authenticator MUST NOT cause any loss of vault data
 or access.
 
 #### Scenario: Lost authenticator loses no data
+@e2e exclude Covered by tests/views/LockScreen.more.spec.js "online: offers passkey and device approval from the stores' answers" (with a passkey enrolled the master-password unlock stays offered) and tests/views/LockScreen.handleUnlock.spec.js 'online: unlocks the session, enrols, and goes to the return URL' (the master password unlocks the vault; passkey envelopes only wrap the unlock key, the vault is untouched) (vitest).
 - GIVEN a user whose only enrolled authenticator is lost
 - WHEN they open the lock screen
 - THEN they MUST be able to unlock with their master password with no secret lost

@@ -222,6 +222,11 @@ describe('LockScreen — suite check', () => {
 		expect(wrapper.find('[data-testid="unlock-with-passkey"]').exists()).toBe(
 			true,
 		)
+		// A lost authenticator never locks the user out: the master password
+		// stays offered next to the passkey.
+		expect(wrapper.find('[data-testid="unlock-with-password"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.find('.stub-dar').exists()).toBe(true)
 	})
 
