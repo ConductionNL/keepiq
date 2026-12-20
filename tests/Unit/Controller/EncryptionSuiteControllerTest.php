@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\SuiteMigrationInProgressException;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Service\CompromiseBlastRadius;
 use OCA\Keepiq\Service\AdminSuiteRevocationService;
 use OCA\Keepiq\Service\CompromiseContainmentService;
@@ -438,7 +439,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 			->with('suite-1')
 			->willReturn($owned);
 		$this->suiteService->method('revokeSuite')
-			->with('suite-1', 'security concern', 'testuser')
+			->with('suite-1', new SuiteRevocation(reason: 'security concern', revokedBy: 'testuser'))
 			->willReturn($suite);
 
 		$response = $this->controller->revoke('suite-1', 'security concern');
@@ -551,7 +552,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		$this->emergencyService->method('countUsableForGrantorSuite')->willReturn(2);
 		$this->suiteService->expects($this->once())
 			->method('revokeSuite')
-			->with('suite-1', 'lost password', 'testuser')
+			->with('suite-1', new SuiteRevocation(reason: 'lost password', revokedBy: 'testuser'))
 			->willReturn($revoked);
 
 		$response = $this->controller->revoke('suite-1', 'lost password', acceptEmergencyLoss: true);
@@ -1089,10 +1090,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 			->method('revokeSuite')
 			->with(
 				'00000000-0000-0000-0000-000000000000',
-				'application retired',
-				'testuser',
-				false,
-				0
+				new SuiteRevocation(reason: 'application retired', revokedBy: 'testuser', contactsDestroyed: 0)
 			)
 			->willReturn($revoked);
 
@@ -1126,7 +1124,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 		// the revoke is NOT gated on it (unlike the owner path).
 		$this->suiteService->expects($this->once())
 			->method('revokeSuite')
-			->with('suite-1', 'compromise', 'testuser', true, 3)
+			->with('suite-1', (new SuiteRevocation(reason: 'compromise', revokedBy: 'testuser', contactsDestroyed: 3))->asCompromise())
 			->willReturn($revoked);
 
 		$response = $this->controller->forceRevoke('suite-1', 'compromise', markCompromised: true, confirmSuiteId: 'suite-1');

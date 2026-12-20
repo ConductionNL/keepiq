@@ -89,10 +89,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 
 		$suite = $this->suiteService->revokeSuite(
 			id: $suiteId,
-			reason: $reason,
-			revokedBy: $adminUid,
-			markCompromised: false,
-			emergencyContactsDestroyed: $emergencyCount,
+			revocation: new SuiteRevocation(reason: $reason, revokedBy: $adminUid, contactsDestroyed: $emergencyCount)
 		);
 		$this->containment->notifyEmergencyAccessCleared(suite: $suite, count: $emergencyCount);
 
@@ -155,10 +152,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		$emergencyCount = $this->emergencyService->countUsableForGrantorSuite($suiteId);
 		$suite = $this->suiteService->revokeSuite(
 			id: $suiteId,
-			reason: $reason,
-			revokedBy: $adminUid,
-			markCompromised: true,
-			emergencyContactsDestroyed: $emergencyCount,
+			revocation: (new SuiteRevocation(reason: $reason, revokedBy: $adminUid, contactsDestroyed: $emergencyCount))->asCompromise()
 		);
 
 		$data = $suite->jsonSerialize();
@@ -362,10 +356,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		$otherCount = $this->emergencyService->countUsableForGrantorSuite($otherId);
 		$this->suiteService->revokeSuite(
 			id: $otherId,
-			reason: $reason,
-			revokedBy: $adminUid,
-			markCompromised: true,
-			emergencyContactsDestroyed: $otherCount,
+			revocation: (new SuiteRevocation(reason: $reason, revokedBy: $adminUid, contactsDestroyed: $otherCount))->asCompromise()
 		);
 
 		$this->migrationService->terminateForCompromise(migration: $migration, actorId: $adminUid);

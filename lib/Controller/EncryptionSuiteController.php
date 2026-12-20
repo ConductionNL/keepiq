@@ -33,6 +33,7 @@ use OCA\Keepiq\Kernel\Contracts\EmergencyEnvelopeInvalidationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -530,7 +531,7 @@ class EncryptionSuiteController extends OCSController {
 				}
 			}
 
-			$suite = $this->suiteService->revokeSuite(id: $id, reason: $reason, revokedBy: $userId);
+			$suite = $this->suiteService->revokeSuite(id: $id, revocation: new SuiteRevocation(reason: $reason, revokedBy: $userId));
 			return new JSONResponse(data: $suite->jsonSerialize());
 		} catch (SuiteMigrationInProgressException $e) {
 			return new JSONResponse(
