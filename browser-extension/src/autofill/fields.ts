@@ -245,8 +245,17 @@ const isInput = (control: FormControl): control is HTMLInputElement => control.l
 const hasUsableType = (control: FormControl) =>
 	isInput(control) ? FIELD_TYPES.has(control.type) : control.localName === 'textarea' || !(control as HTMLSelectElement).multiple
 
+/** `aria-hidden` or `inert` on the field or any ancestor, across shadow roots: a honeypot decoy hides that way while it still takes up room. */
+const silencedByAncestors = (control: FormControl) =>
+	[...composedAncestors(control)].some((element) => element.getAttribute('aria-hidden') === 'true' || element.hasAttribute('inert'))
+
 const isUsable = (control: FormControl) =>
-	hasUsableType(control) && !control.disabled && !(control as HTMLInputElement).readOnly && !control.closest('fieldset[disabled]') && isVisible(control)
+	hasUsableType(control) &&
+	!control.disabled &&
+	!(control as HTMLInputElement).readOnly &&
+	!control.closest('fieldset[disabled]') &&
+	isVisible(control) &&
+	!silencedByAncestors(control)
 
 const isControl = (el: Element): el is FormControl => ['input', 'select', 'textarea'].includes(el.localName)
 
