@@ -41,6 +41,9 @@ The system MUST let Keepiq receive a CXP request, gate the export with the exist
 The system MUST report a CXP export to the existing export-event endpoint so a `SecretExportedEvent` with mode `cxp` is emitted, carrying no secret names, values, or ciphertext.
 
 #### Scenario: Event records the sealed transfer without secret material
+
+
+@e2e exclude An API scenario with no visual surface; covered by tests/Unit/Controller/ExportControllerTest.php::testACxpExportIsRecordedWithoutSecretMaterial (phpunit): mode cxp dispatches one SecretExportedEvent whose metadata is mode, scope and count only, with no secret name or ciphertext the request carried.
 - GIVEN a completed CXP export
 - WHEN the export-event endpoint is called
 - THEN a `SecretExportedEvent` with mode `cxp` MUST be emitted with no secret names, values, or ciphertext
