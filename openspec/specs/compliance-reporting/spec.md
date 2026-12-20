@@ -23,6 +23,7 @@ The system MUST provide administrators an org-level compliance report aggregatin
 The system MUST NOT include any password strength, reuse, or breach statistic and MUST NOT include any per-secret verdict; ciphertext-age figures derived from `key_updated_at` MUST be labelled as ciphertext-age, and the report MUST print its metadata-only boundary statement.
 
 #### Scenario: No strength or breach statistics appear
+@e2e exclude Covered by tests/Unit/Service/ComplianceReportServiceTest.php::testAggregateIsAllowlistedAndMetadataOnly (no strength, reuse or breach key or value anywhere in the aggregate) (phpunit) and tests/dialogs/ComplianceSnapshotDialog.spec.js 'renders sections with known titles and falls back to the key' and 'prints the rendered detail and records a pdf export' (the metadata-only boundary statement is shown and printed) (vitest).
 - GIVEN a vault whose passwords a client has locally scored and breach-checked
 - WHEN a compliance report is generated
 - THEN the report MUST NOT contain any strength score, reuse figure, or breach count, and MUST print the metadata-only boundary statement

@@ -63,6 +63,7 @@ The user MUST be able to toggle notification categories on or off.
 - @e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testNotifyOptedOutReturnsFalse (phpunit)
 
 #### Scenario: Notification toggle respects categories
+@e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testADirectShareNotifiesWhileGroupShareAdditionsAreOff (notify_shares on, notify_group_shares off: secret_shared is delivered, group_member_added is not) (phpunit)
 - GIVEN a user has `notify_shares` enabled but `notify_group_shares` disabled (V1)
 - WHEN a direct share is created → notification sent
 - AND when a group share addition occurs → notification NOT sent
