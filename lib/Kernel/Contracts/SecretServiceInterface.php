@@ -35,6 +35,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
+use OCA\Keepiq\Service\SecretEdit;
 use OCA\Keepiq\Service\SecretListQuery;
 
 /**
@@ -271,8 +272,6 @@ interface SecretServiceInterface {
 	 * @param string $id The secret ID
 	 * @param array<string,mixed> $data The fields to update
 	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $savedAt The new version; a share-save passes the one it already locked in
-	 * @param bool $restoring Whether the data is a version being restored (a share-save restore)
 	 *
 	 * @return Secret
 	 *
@@ -286,11 +285,29 @@ interface SecretServiceInterface {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
 	 * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `$restoring` only tells the
-	 *   compromise rule that the totp and passkeys written are old values; the
-	 *   write itself is the same.
 	 */
-	public function update(string $id, array $data, string $userId, ?DateTime $savedAt = null, bool $restoring = false): Secret;
+	public function update(string $id, array $data, string $userId): Secret;
+
+	/**
+	 * Update a secret owned by the user.
+	 *
+	 * @param string     $id   The secret ID
+	 * @param SecretEdit $edit The fields, caller, version and restore flag of the edit
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the secret does not exist
+	 * @throws ForbiddenException When the secret belongs to another user, or its value changes on a copy its holder may only view
+	 * @throws WriteLockedException When a compromise-recovery migration is in progress
+	 * @throws InvalidArgumentException When a provided field is invalid
+	 * @throws StaleWriteException When `baseUpdatedAt` names an older version, or the row moved on after it was read
+	 * @throws ShareScanPendingException When the secret is a copy whose share row waits for the share quarantine scan
+	 *
+	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
+	 * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 */
+	public function updateEdit(string $id, SecretEdit $edit): Secret;
 
 	/**
 	 * Update a secret through the plain `PUT /api/v1/secrets/{id}`: as

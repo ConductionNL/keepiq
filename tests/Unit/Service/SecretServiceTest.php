@@ -39,6 +39,7 @@ use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretDeleteCascade;
+use OCA\Keepiq\Service\SecretEdit;
 use OCA\Keepiq\Service\SecretListFilters;
 use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretListWindow;
@@ -753,12 +754,7 @@ class SecretServiceTest extends TestCase {
 		);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 
-		$restored = $this->service->update(
-			id: 's-1',
-			data: ['key' => 'VERSION-KEY', 'totp' => 'VERSION-TOTP', 'passkeys' => 'VERSION-PASSKEYS'],
-			userId: 'alice',
-			restoring: true
-		);
+		$restored = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'VERSION-KEY', 'totp' => 'VERSION-TOTP', 'passkeys' => 'VERSION-PASSKEYS'], userId: 'alice', restoring: true));
 		$this->assertNotNull($restored->getPossiblyCompromisedAt());
 		$this->assertNull($restored->getKeyUpdatedAt());
 		$this->assertNull($restored->getTotpUpdatedAt());
@@ -789,12 +785,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($head);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 
-		$restored = $this->service->update(
-			id: 's-1',
-			data: ['key' => 'PRE-FLAG-KEY', 'totp' => 'PRE-FLAG-TOTP'],
-			userId: 'alice',
-			restoring: true
-		);
+		$restored = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'PRE-FLAG-KEY', 'totp' => 'PRE-FLAG-TOTP'], userId: 'alice', restoring: true));
 
 		$this->assertNotNull($restored->getPossiblyCompromisedAt());
 		$this->assertNull($restored->getKeyUpdatedAt());
@@ -819,12 +810,7 @@ class SecretServiceTest extends TestCase {
 		$versionService = $this->createPartialMock(SecretVersionService::class, ['snapshot', 'compromiseFlagOpen']);
 		$versionService->method('compromiseFlagOpen')->with('s-1')->willReturn(true);
 
-		$restored = $this->serviceWithVersions($versionService)->update(
-			id: 's-1',
-			data: ['key' => 'PRE-FLAG-KEY'],
-			userId: 'alice',
-			restoring: true
-		);
+		$restored = $this->serviceWithVersions($versionService)->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'PRE-FLAG-KEY'], userId: 'alice', restoring: true));
 
 		$this->assertNull($restored->getKeyUpdatedAt());
 		$this->assertFalse(
@@ -852,7 +838,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($head);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 
-		$restored = $this->service->update(id: 's-1', data: ['totp' => 'NEVER-HELD'], userId: 'alice', restoring: true);
+		$restored = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['totp' => 'NEVER-HELD'], userId: 'alice', restoring: true));
 
 		$this->assertSame('NEVER-HELD', $restored->getTotp());
 		$this->assertNull($restored->getTotpUpdatedAt());
@@ -1512,7 +1498,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->expects($this->never())->method('advanceVersion');
 		$savedAt = new \DateTime('2030-01-01T00:00:01+00:00');
 
-		$secret = $this->service->update(id: 's-1', data: ['key' => 'NEW-CIPHERTEXT'], userId: 'alice', savedAt: $savedAt);
+		$secret = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'NEW-CIPHERTEXT'], userId: 'alice', savedAt: $savedAt));
 
 		$this->assertSame($savedAt->getTimestamp(), $secret->getUpdatedAt()?->getTimestamp());
 	}//end testUpdateTakesTheVersionAShareSaveLockedIn()

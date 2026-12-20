@@ -349,12 +349,14 @@ class ShareSaveService implements ShareSaveServiceInterface {
 
 		// The row goes last, through the same path as PUT /secrets/{id}, so its
 		// snapshot, policy checks and audit are the ones every edit gets.
-		$secret = $this->secrets->update(
+		$secret = $this->secrets->updateEdit(
 			id: $path->row->getId(),
-			data: $save->patch,
-			userId: $save->terms->userId,
-			savedAt: $save->terms->savedAt,
-			restoring: $save->terms->version !== null
+			edit: new SecretEdit(
+				data: $save->patch,
+				userId: $save->terms->userId,
+				savedAt: $save->terms->savedAt,
+				restoring: $save->terms->version !== null
+			)
 		);
 
 		if ($save->terms->version !== null) {
