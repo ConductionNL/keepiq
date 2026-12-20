@@ -43,7 +43,9 @@ use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
+use OCA\Keepiq\Service\MigrationRecordRef;
 use OCA\Keepiq\Service\MigrationWorkService;
+use OCA\Keepiq\Service\ResealedFields;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -185,7 +187,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->commitSecret(
+		$this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -210,7 +212,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->commitSecret(
+		$this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -231,7 +233,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->expectException(NotFoundException::class);
 
-		$this->service->commitSecret(
+		$this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -254,7 +256,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($secret);
 		$this->secretMapper->method('update')->willReturnArgument(0);
 
-		$result = $this->service->commitSecret(
+		$result = $this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -301,7 +303,7 @@ class MigrationWorkServiceTest extends TestCase {
 			->method('clearRecord')
 			->with('migration-1', 'versions', 'version-2');
 
-		$this->service->commitVersion(
+		$this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-2',
@@ -327,7 +329,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($secret);
 		$this->secretMapper->method('update')->willReturnArgument(0);
 
-		$result = $this->service->commitSecret(
+		$result = $this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -355,7 +357,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($secret);
 		$this->secretMapper->method('update')->willReturnArgument(0);
 
-		$result = $this->service->commitSecret(
+		$result = $this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -458,7 +460,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->commitVersion(
+		$this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-1',
@@ -484,7 +486,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->commitVersion(
+		$this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-1',
@@ -514,7 +516,7 @@ class MigrationWorkServiceTest extends TestCase {
 		// The head is already on the new suite.
 		$this->secretMapper->method('findById')->willReturn($this->makeSecret(suiteId: 'new-suite'));
 
-		$result = $this->service->commitVersion(
+		$result = $this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-1',
@@ -837,7 +839,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->versionMapper->method('findById')->willReturn($version);
 		$this->versionMapper->method('update')->willReturnArgument(0);
 
-		$committedSecret = $this->service->commitSecret(
+		$committedSecret = $this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -847,7 +849,7 @@ class MigrationWorkServiceTest extends TestCase {
 			totp: 'NEW-TOTP-CIPHERTEXT',
 			passkeys: 'NEW-PASSKEYS-CIPHERTEXT'
 		);
-		$committedVersion = $this->service->commitVersion(
+		$committedVersion = $this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-1',
@@ -880,7 +882,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->secretMapper->expects($this->never())->method('update');
 
 		try {
-			$this->service->commitSecret(
+			$this->commitSecret(
 				migration: $this->makeMigration(),
 				ownerId: 'alice',
 				secretId: 'secret-1',
@@ -914,7 +916,7 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->expectException(FieldsNotReencryptedException::class);
 
-		$this->service->commitVersion(
+		$this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-1',
@@ -938,7 +940,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->versionMapper->method('findById')->willReturn($version);
 		$this->versionMapper->method('update')->willReturnArgument(0);
 
-		$committedSecret = $this->service->commitSecret(
+		$committedSecret = $this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -946,7 +948,7 @@ class MigrationWorkServiceTest extends TestCase {
 			login: 'NEW-LOGIN-CIPHERTEXT',
 			additionalFields: 'NEW-FIELDS-CIPHERTEXT'
 		);
-		$committedVersion = $this->service->commitVersion(
+		$committedVersion = $this->commitVersion(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			versionId: 'version-1',
@@ -979,7 +981,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->versionMapper->expects($this->never())->method('update');
 
 		$commits = [
-			fn () => $this->service->commitSecret(
+			fn () => $this->commitSecret(
 				migration: $this->makeMigration(),
 				ownerId: 'alice',
 				secretId: 'secret-1',
@@ -988,7 +990,7 @@ class MigrationWorkServiceTest extends TestCase {
 				additionalFields: null,
 				totp: 'PLANTED-TOTP'
 			),
-			fn () => $this->service->commitVersion(
+			fn () => $this->commitVersion(
 				migration: $this->makeMigration(),
 				ownerId: 'alice',
 				versionId: 'version-1',
@@ -1025,7 +1027,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->secretMapper->method('update')->willReturnArgument(0);
 
 		try {
-			$this->service->commitSecret(
+			$this->commitSecret(
 				migration: $this->makeMigration(),
 				ownerId: 'alice',
 				secretId: 'secret-1',
@@ -1044,7 +1046,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->assertSame('old-suite', $secret->getEncryptionSuiteId());
 
 		$secret->setTotp(null);
-		$committed = $this->service->commitSecret(
+		$committed = $this->commitSecret(
 			migration: $this->makeMigration(),
 			ownerId: 'alice',
 			secretId: 'secret-1',
@@ -1304,4 +1306,64 @@ class MigrationWorkServiceTest extends TestCase {
 
 		$this->assertSame(0, $service->dropVersionsBeyondWindow(migration: $this->makeMigration(), ownerId: 'alice'));
 	}//end testDropVersionsBeyondWindowWithNothingToDrop()
+	/**
+	 * Commit a re-encrypted secret through the parameter-object API.
+	 *
+	 * @param SuiteMigration $migration        The migration
+	 * @param string         $ownerId          The acting user
+	 * @param string         $secretId         The secret to re-point
+	 * @param string         $key              The new key ciphertext
+	 * @param string|null    $login            The new login ciphertext
+	 * @param string|null    $additionalFields The new additional-fields ciphertext
+	 * @param string|null    $totp             The new TOTP ciphertext
+	 * @param string|null    $passkeys         The new passkeys ciphertext
+	 *
+	 * @return Secret
+	 */
+	private function commitSecret(
+		SuiteMigration $migration,
+		string $ownerId,
+		string $secretId,
+		string $key,
+		?string $login,
+		?string $additionalFields,
+		?string $totp = null,
+		?string $passkeys = null,
+	): Secret {
+		return $this->service->commitResealedSecret(
+			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $secretId),
+			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
+		);
+	}//end commitSecret()
+
+	/**
+	 * Commit a re-encrypted version through the parameter-object API.
+	 *
+	 * @param SuiteMigration $migration        The migration
+	 * @param string         $ownerId          The acting user
+	 * @param string         $versionId        The version to re-point
+	 * @param string         $key              The new key ciphertext
+	 * @param string|null    $login            The new login ciphertext
+	 * @param string|null    $additionalFields The new additional-fields ciphertext
+	 * @param string|null    $totp             The new TOTP ciphertext
+	 * @param string|null    $passkeys         The new passkeys ciphertext
+	 *
+	 * @return SecretVersion
+	 */
+	private function commitVersion(
+		SuiteMigration $migration,
+		string $ownerId,
+		string $versionId,
+		string $key,
+		?string $login,
+		?string $additionalFields,
+		?string $totp = null,
+		?string $passkeys = null,
+	): SecretVersion {
+		return $this->service->commitResealedVersion(
+			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $versionId),
+			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
+		);
+	}//end commitVersion()
+
 }//end class

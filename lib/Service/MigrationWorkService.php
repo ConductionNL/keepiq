@@ -569,43 +569,6 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	}//end collectVersionWork()
 
 	/**
-	 * Commit a re-encrypted secret.
-	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $secretId The secret to re-point
-	 * @param string $key The new key ciphertext
-	 * @param string|null $login The new login ciphertext
-	 * @param string|null $additionalFields The new additional-fields ciphertext
-	 * @param string|null $totp The new TOTP ciphertext, null when not sent
-	 * @param string|null $passkeys The new passkeys ciphertext, null when not sent
-	 *
-	 * @return Secret
-	 *
-	 * @throws NotFoundException When the secret does not exist
-	 * @throws ForbiddenException When the row is not this migration's to touch
-	 * @throws FieldsNotReencryptedException When a stored value field was not re-encrypted
-	 * @throws InvalidArgumentException When a value field the record holds none for is sent one
-	 *
-	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
-	 */
-	public function commitSecret(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $secretId,
-		string $key,
-		?string $login,
-		?string $additionalFields,
-		?string $totp = null,
-		?string $passkeys = null,
-	): Secret {
-		return $this->commitResealedSecret(
-			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $secretId),
-			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
-		);
-	}//end commitSecret()
-
-	/**
 	 * Commit one re-encrypted secret head: re-point it to the new suite and
 	 * flag it possibly compromised, in one transaction with clearing its
 	 * recorded failure.
@@ -647,43 +610,6 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 			}
 		);
 	}//end commitResealedSecret()
-
-	/**
-	 * Commit a re-encrypted secret version.
-	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $versionId The version to re-point
-	 * @param string $key The new key ciphertext
-	 * @param string|null $login The new login ciphertext
-	 * @param string|null $additionalFields The new additional-fields ciphertext
-	 * @param string|null $totp The new TOTP ciphertext, null when not sent
-	 * @param string|null $passkeys The new passkeys ciphertext, null when not sent
-	 *
-	 * @return SecretVersion
-	 *
-	 * @throws NotFoundException When the version or its secret does not exist
-	 * @throws ForbiddenException When the row is not this migration's to touch
-	 * @throws FieldsNotReencryptedException When a stored value field was not re-encrypted
-	 * @throws InvalidArgumentException When a value field the record holds none for is sent one
-	 *
-	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
-	 */
-	public function commitVersion(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $versionId,
-		string $key,
-		?string $login,
-		?string $additionalFields,
-		?string $totp = null,
-		?string $passkeys = null,
-	): SecretVersion {
-		return $this->commitResealedVersion(
-			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $versionId),
-			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
-		);
-	}//end commitVersion()
 
 	/**
 	 * Commit one re-encrypted version: re-point it to the new suite, in one
