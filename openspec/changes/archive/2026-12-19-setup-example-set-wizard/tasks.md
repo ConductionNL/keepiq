@@ -1,0 +1,5 @@
+- [x] SetupController, routes, loader interface and service
+- [x] manifest.setup step
+- [x] Unit tests for the controller
+- [x] Verify the wizard in a running Nextcloud with OpenRegister enabled
+  - Verified 19 Dec 2026 on Nextcloud 35 (sqlite, php -S) with OpenRegister main and Keepiq main. Before OpenRegister was enabled: status `available: false`, `load-example-set` 500 "Enable it first" and the step stays open. With OpenRegister: a fresh status lists "None" first and the step open; `load-example-set` `zuiddrecht` 200 (about 56 s) while a second load posted during it answered 409; the step is then answered (`example_set=zuiddrecht`). `skip-example-set` 200 records `skipped` and loads nothing. In the browser the wizard opens for the admin (Welcome, Load example data?, All set), shows None and Zuiddrecht as cards, picking None posts only `/api/setup/config` (no load) and Finish shows "Setup complete."; no page errors.

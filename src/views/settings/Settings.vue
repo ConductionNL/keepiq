@@ -44,6 +44,7 @@ import OffboardingSection from '../../components/settings/OffboardingSection.vue
 import OfflineCacheSection from '../../components/settings/OfflineCacheSection.vue'
 import OrgPasswordPolicySection from '../../components/settings/OrgPasswordPolicySection.vue'
 import PasswordPolicySection from '../../components/settings/PasswordPolicySection.vue'
+import PassworkSyncSection from '../../components/settings/PassworkSyncSection.vue'
 import RetentionPolicySection from '../../components/settings/RetentionPolicySection.vue'
 import RotationPolicySection from '../../components/settings/RotationPolicySection.vue'
 import SiemSection from '../../components/settings/SiemSection.vue'
@@ -88,6 +89,7 @@ export default {
 		AdminFlowTriggersSection,
 		VaultPolicySection,
 		VaultBackupSection,
+		PassworkSyncSection,
 	},
 
 	props: {

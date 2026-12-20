@@ -25,12 +25,14 @@ namespace OCA\Keepiq\AppInfo;
 use OCA\Keepiq\Event\CredentialExpiryRequestedEvent;
 use OCA\Keepiq\Listener\CredentialExpiryRequestedListener;
 use OCA\Keepiq\Listener\FederationEventRegistrar;
+use OCA\Keepiq\Listener\PassworkSyncStateListener;
 use OCA\Keepiq\Middleware\MiddlewareRegistrar;
 use OCA\Keepiq\Notification\NotificationRegistrar;
 use OCA\Keepiq\Search\SearchRegistrar;
 use OCA\Keepiq\SetupCheck\SetupCheckRegistrar;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 
 /**
  * Plugs Keepiq into Nextcloud's own extension points.
@@ -72,6 +74,13 @@ final class PlatformIntegrationRegistrar {
 		$context->registerEventListener(
 			event: CredentialExpiryRequestedEvent::class,
 			listener: CredentialExpiryRequestedListener::class
+		);
+
+		// The keepiq page learns whether the viewer may run the Passwork
+		// sync (passwork-sync REQ-PWS-002).
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: PassworkSyncStateListener::class
 		);
 
 	}//end register()

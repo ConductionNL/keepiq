@@ -29,6 +29,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Kernel\AppIdentity;
+use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
 use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
 use OCP\AppFramework\Http;
@@ -64,6 +65,7 @@ class SecretController extends OCSController {
 	 * @param SecretServiceInterface $secretService The secret service
 	 * @param IUserSession $userSession The user session
 	 * @param SecretUrlService|null $urls The extra website addresses of a login
+	 * @param PassworkSyncMaps|null $passworkMaps Which secrets came from Passwork
 	 *
 	 * @return void
 	 */
@@ -72,6 +74,7 @@ class SecretController extends OCSController {
 		private SecretServiceInterface $secretService,
 		private IUserSession $userSession,
 		private ?SecretUrlService $urls = null,
+		private ?PassworkSyncMaps $passworkMaps = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -163,9 +166,11 @@ class SecretController extends OCSController {
 			return $result;
 		}
 
-		$result['items'] = $this->urls->withUrls(items: array_values($result['items']));
+		$items = $this->urls->withUrls(items: array_values($result['items']));
+		$result['items'] = $this->passworkMaps?->withOrigin(items: $items) ?? $items;
 		return $result;
 	}//end withExtraUrls()
+
 
 	/**
 	 * Get a single secret (returns encrypted blobs; never decrypts).

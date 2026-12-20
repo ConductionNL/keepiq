@@ -11,7 +11,6 @@ The system MUST declare a `passwork` connection in `lib/Settings/connections.jso
 - **THEN** it validates and holds a `passwork` entry with `withholdBodies` set to true
 
 #### Scenario: Without a linked source the sync says so
-@e2e exclude spec first: no build yet, the build change adds the test and drops this line
 - **GIVEN** integriq is installed and no source is linked to `passwork`
 - **WHEN** a sync owner opens the Passwork sync dialog
 - **THEN** the dialog says the connection is not linked yet and links to integriq's Integrations page
@@ -45,7 +44,6 @@ The system MUST offer `POST /api/v1/passwork-sync/call` with a method, a path, a
 The system MUST NOT write a Passwork request or response body, a header, an item name, a login, a URL or a folder name to a log, an audit entry, a cache or any table. The call proxy MUST log only the path template and the status. Audit entries for a sync run MUST hold only counts.
 
 #### Scenario: A run leaves no item names in the logs
-@e2e exclude spec first: no build yet, the build change adds the test and drops this line
 - **GIVEN** a test vault holding an item named `pw-canary-7f3a`
 - **WHEN** a full sync run completes
 - **THEN** the Nextcloud log, Keepiq's audit trail and integriq's call log, read as text, do not contain `pw-canary-7f3a`
@@ -61,7 +59,6 @@ The system MUST derive the Passwork master key in the browser from the master pa
 - **THEN** it yields `SMTP relay` with key `T3st!pass`, its custom fields and its attachment bytes, and the attachment hash matches
 
 #### Scenario: A wrong master password stops the run
-@e2e exclude spec first: no build yet, the build change adds the test and drops this line
 - **GIVEN** the sync owner's master password secret holds an outdated password
 - **WHEN** a run starts
 - **THEN** the run stops at the key step and says the Passwork master password did not open the account
@@ -88,7 +85,6 @@ The system MUST map Passwork fields as design D6 lists. A custom of type `totp` 
 - **THEN** the Keepiq secret shows a one-time code from that seed and holds `recovery-codes.txt` with the same bytes
 
 #### Scenario: A broken attachment holds the item back
-@e2e exclude spec first: no build yet, the build change adds the test and drops this line
 - **GIVEN** an item whose attachment hash does not match
 - **WHEN** it syncs
 - **THEN** the run report lists the item and the reason, and no Keepiq secret is created for it

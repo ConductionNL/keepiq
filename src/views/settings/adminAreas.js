@@ -71,6 +71,7 @@ export const ADMIN_AREAS = [
 			'AccountRecoverySection',
 			'HandoverGateSection',
 			'DepositFoldersSection',
+			'PassworkSyncSection',
 		],
 	},
 	{
@@ -163,6 +164,7 @@ export function adminTabs(areas, translate) {
 export const SECTION_AREAS = {
 	'section-breach-check': 'general',
 	'section-siem': 'audit',
+	'section-passwork-sync': 'people',
 }
 
 /**
