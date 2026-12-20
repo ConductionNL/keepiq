@@ -112,6 +112,7 @@ Because `url` is plaintext by design and the rest is ciphertext, a fill submissi
 The consequence MUST be stated rather than implied: the system CANNOT verify that the requested additional members were actually filled, because it never decrypts the blob (ADR-003). It can only confirm that a blob arrived. Per-member completeness is a client-side concern.
 
 #### Scenario: A request names top-level and additional fields together
+@e2e exclude Covered by tests/views/SecretRequestFill.spec.js 'asks for key, url and an additional field together and routes each one' (all three inputs shown; key posted as ciphertext, url as plaintext metadata, api-interface-id only inside the encrypted additional-fields blob) (vitest).
 - **GIVEN** a requester creates a request for `key`, `url` and `api-interface-id`
 - **WHEN** the fill-in link is opened
 - **THEN** the recipient MUST be prompted for all three
