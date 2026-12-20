@@ -881,9 +881,7 @@ class SecretMapper extends QBMapper {
 	 * out from under it: a migrated row leaves the result set entirely, so an
 	 * unstable order would let the client skip rows between pages.
 	 *
-	 * @param string $encryptionSuiteId The suite ID
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
+	 * @param SuiteOwnerRef $ref The suite and the owner
 	 * @param int $limit Maximum rows
 	 * @param int $offset Row offset
 	 *
@@ -891,15 +889,9 @@ class SecretMapper extends QBMapper {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
-	public function findBySuiteForOwner(
-		string $encryptionSuiteId,
-		string $ownerType,
-		string $ownerId,
-		int $limit = 100,
-		int $offset = 0,
-	): array {
+	public function findBySuiteForOwner(SuiteOwnerRef $ref, int $limit = 100, int $offset = 0): array {
 		$qb = $this->selectAll();
-		(new SuiteOwnerRef(encryptionSuiteId: $encryptionSuiteId, ownerType: $ownerType, ownerId: $ownerId))->narrow(qb: $qb)
+		$ref->narrow(qb: $qb)
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit))
 			->setFirstResult(max(0, $offset));

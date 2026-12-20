@@ -27,6 +27,7 @@ use DateTimeZone;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -663,7 +664,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->assertSame(expected: 9, actual: $mapper->countBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'));
 		$this->assertSame(expected: 1, actual: $mapper->countUnaccountedBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'));
 		$failed = $mapper->findFailedBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice', limit: 0);
-		$paged = $mapper->findBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice', limit: 10, offset: -5);
+		$paged = $mapper->findBySuiteForOwner(ref: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'), limit: 10, offset: -5);
 
 		$this->assertSame(expected: ['s1'], actual: $this->ids(secrets: $failed));
 		$this->assertSame(expected: ['s2'], actual: $this->ids(secrets: $paged));

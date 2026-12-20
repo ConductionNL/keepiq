@@ -37,6 +37,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
@@ -474,13 +475,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function secretWorkRecords(MigrationWorkPage $page): array {
-		$secrets = $this->secretMapper->findBySuiteForOwner(
-			encryptionSuiteId: $page->oldSuiteId(),
-			ownerType: 'user',
-			ownerId: $page->ownerId,
-			limit: $page->limit,
-			offset: $page->offset
-		);
+		$secrets = $this->secretMapper->findBySuiteForOwner(ref: $page->suiteOwner(), limit: $page->limit, offset: $page->offset);
 
 		$records = [];
 		foreach ($secrets as $secret) {
@@ -506,13 +501,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function grantWorkRecords(MigrationWorkPage $page): array {
-		$grants = $this->grantMapper->findBySuiteForRecipient(
-			encryptionSuiteId: $page->oldSuiteId(),
-			recipientType: 'user',
-			recipientId: $page->ownerId,
-			limit: $page->limit,
-			offset: $page->offset
-		);
+		$grants = $this->grantMapper->findBySuiteForRecipient(recipient: $page->suiteOwner(), limit: $page->limit, offset: $page->offset);
 
 		$records = [];
 		foreach ($grants as $grant) {
@@ -542,13 +531,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 */
 	private function collectVersionWork(MigrationWorkPage $page): array {
 		$window = $this->getVersionWindow();
-		$secretIds = $this->versionMapper->findSecretIdsWithSuiteVersionsForOwner(
-			encryptionSuiteId: $page->oldSuiteId(),
-			ownerType: 'user',
-			ownerId: $page->ownerId,
-			limit: $page->limit,
-			offset: $page->offset
-		);
+		$secretIds = $this->versionMapper->findSecretIdsWithSuiteVersionsForOwner(ref: $page->suiteOwner(), limit: $page->limit, offset: $page->offset);
 
 		$records = [];
 		$dropCount = 0;
@@ -819,11 +802,8 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 		// previous pass deleted rows, which shifts every later offset.
 		while (true) {
 			$secretIds = $this->versionMapper->findSecretIdsWithSuiteVersionsForOwner(
-				encryptionSuiteId: $oldSuiteId,
-				ownerType: 'user',
-				ownerId: $ownerId,
-				limit: 200,
-				offset: 0
+				ref: new SuiteOwnerRef(encryptionSuiteId: $oldSuiteId, ownerType: 'user', ownerId: $ownerId),
+				limit: 200
 			);
 
 			if ($secretIds === []) {

@@ -31,6 +31,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\MigrationWorkService;
 use OCP\IAppConfig;
@@ -163,13 +164,13 @@ class MigrationWorkPageTest extends TestCase {
 		$version->setKey('VK');
 
 		$this->secretMapper->method('findBySuiteForOwner')->willReturnCallback(
-			fn (...$args) => $this->read(read: 'secrets '.json_encode($args), answer: [$secret])
+			fn (SuiteOwnerRef $ref, ...$args) => $this->read(read: 'secrets '.json_encode([$ref->encryptionSuiteId, $ref->ownerType, $ref->ownerId, ...$args]), answer: [$secret])
 		);
 		$this->grantMapper->method('findBySuiteForRecipient')->willReturnCallback(
-			fn (...$args) => $this->read(read: 'grants '.json_encode($args), answer: [$grant])
+			fn (SuiteOwnerRef $ref, ...$args) => $this->read(read: 'grants '.json_encode([$ref->encryptionSuiteId, $ref->ownerType, $ref->ownerId, ...$args]), answer: [$grant])
 		);
 		$this->versionMapper->method('findSecretIdsWithSuiteVersionsForOwner')->willReturnCallback(
-			fn (...$args) => $this->read(read: 'versionSecrets '.json_encode($args), answer: ['s-1'])
+			fn (SuiteOwnerRef $ref, ...$args) => $this->read(read: 'versionSecrets '.json_encode([$ref->encryptionSuiteId, $ref->ownerType, $ref->ownerId, ...$args]), answer: ['s-1'])
 		);
 		$this->versionMapper->method('findBySecretAndSuite')->willReturnCallback(
 			fn (...$args) => $this->read(read: 'versions '.json_encode($args), answer: [$version])

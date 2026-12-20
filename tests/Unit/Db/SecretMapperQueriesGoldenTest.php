@@ -29,6 +29,7 @@ use DateTimeInterface;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersionMapper;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -169,12 +170,12 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 			'countBySuiteForOwner' => $secrets->countBySuiteForOwner('suite-1', 'user', 'alice'),
 			'countUnaccountedBySuiteForOwner' => $secrets->countUnaccountedBySuiteForOwner('suite-1', 'user', 'alice'),
 			'findFailedBySuiteForOwner' => $secrets->findFailedBySuiteForOwner('suite-1', 'user', 'alice', 0),
-			'findBySuiteForOwner' => $secrets->findBySuiteForOwner('suite-1', 'user', 'alice', 10, -5),
+			'findBySuiteForOwner' => $secrets->findBySuiteForOwner(new SuiteOwnerRef('suite-1', 'user', 'alice'), 10, -5),
 			'deleteByOwnerUser' => $secrets->deleteByOwnerUser('alice'),
 			'deleteByOwnerApplication' => $secrets->deleteByOwnerApplication('app-1'),
 			'version countBySuiteForOwner' => $versions->countBySuiteForOwner('suite-1', 'user', 'alice'),
 			'version countUnaccountedBySuiteForOwner' => $versions->countUnaccountedBySuiteForOwner('suite-1', 'user', 'alice'),
-			'version findSecretIdsWithSuiteVersionsForOwner' => $versions->findSecretIdsWithSuiteVersionsForOwner('suite-1', 'user', 'alice', 10, 20),
+			'version findSecretIdsWithSuiteVersionsForOwner' => $versions->findSecretIdsWithSuiteVersionsForOwner(new SuiteOwnerRef('suite-1', 'user', 'alice'), 10, 20),
 		};
 	}//end callMapper()
 

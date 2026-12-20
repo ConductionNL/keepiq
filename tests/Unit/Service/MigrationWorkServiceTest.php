@@ -40,6 +40,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
@@ -1262,7 +1263,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$service = $this->serviceWithWindow(window: 2, logger: $logger);
 
 		$this->versionMapper->expects($this->exactly(2))->method('findSecretIdsWithSuiteVersionsForOwner')
-			->with('old-suite', 'user', 'alice', 200, 0)
+			->with(new SuiteOwnerRef(encryptionSuiteId: 'old-suite', ownerType: 'user', ownerId: 'alice'), 200)
 			->willReturn(['secret-a', 'secret-b']);
 		$this->versionMapper->method('findBySecretAndSuite')->willReturnOnConsecutiveCalls(
 			$this->makeVersions(secretId: 'secret-a', count: 4),
