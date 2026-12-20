@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/admin-scoped-roles/spec.md
+ * @spec openspec/specs/admin-scoped-roles/spec.md#requirement-in-app-admin-actions-follow-the-people-and-offboarding-area
  */
 
 declare(strict_types=1);
