@@ -17,6 +17,7 @@ import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ComplianceSnapshotDialog from '../../src/dialogs/ComplianceSnapshotDialog.vue'
+import { localDateTime } from '../../src/utils/dateTime.js'
 
 const stubs = {
 	NcDialog: {
@@ -79,7 +80,19 @@ function readBlob(blob) {
 function mountDialog(report = REPORT) {
 	return mount(ComplianceSnapshotDialog, {
 		props: { report },
-		global: { stubs },
+		global: {
+			stubs,
+			mixins: [
+				{
+					methods: {
+						t: (app, s, vars) =>
+							s.replace(/\{(\w+)\}/g, (m, k) =>
+								vars && k in vars ? vars[k] : m,
+							),
+					},
+				},
+			],
+		},
 		attachTo: document.body,
 	})
 }
@@ -220,6 +233,25 @@ describe('ComplianceSnapshotDialog', () => {
 			html.startsWith('<html><head><title>Keepiq compliance snapshot</title>'),
 		).toBe(true)
 		expect(html).toContain('Adoption')
+		// Provenance (compliance-reporting 'Export carries provenance'): the
+		// printed copy carries the same generation stamp, configuration snapshot
+		// and figures as the CSV of the same snapshot.
+		const printed = document.createElement('div')
+		printed.innerHTML = html
+		const text = printed.textContent.replace(/\s+/g, ' ')
+		expect(text).toContain(
+			`Generated ${localDateTime('2026-03-04T05:06:07Z')} by admin on Keepiq 1.2.3`,
+		)
+		const pairs = [...printed.querySelectorAll('dt')].map((dt) => [
+			dt.textContent.trim(),
+			dt.nextElementSibling.textContent.trim(),
+		])
+		expect(pairs).toEqual([
+			['users', '3'],
+			['ratio', '{"a":1}'],
+			['note', 'say "hi"'],
+			['mfa', 'true'],
+		])
 		expect(printWindow.document.close).toHaveBeenCalled()
 		expect(printWindow.print).toHaveBeenCalled()
 		expect(axios.post).toHaveBeenCalledWith(

@@ -40,6 +40,7 @@ The system MUST persist each generated report as an immutable snapshot carrying 
 The system MUST let administrators export a persisted snapshot as CSV and PDF, each carrying the snapshot's generation timestamp and config snapshot and reporting identical figures.
 
 #### Scenario: Export carries provenance
+@e2e exclude Covered by tests/dialogs/ComplianceSnapshotDialog.spec.js 'exports a quoted CSV named after the report and fires the beacon' (CSV meta rows generatedAt/generatedBy/appVersion, config rows, the aggregate figures) and 'prints the rendered detail and records a pdf export' (the printed copy carries the same generation stamp, configuration snapshot and the same figures) (vitest).
 - GIVEN a persisted snapshot
 - WHEN an administrator exports it as CSV or PDF
 - THEN each export MUST carry the generation timestamp and config snapshot and MUST report identical figures
