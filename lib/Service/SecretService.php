@@ -50,6 +50,7 @@ use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -2081,7 +2082,7 @@ class SecretService implements SecretServiceInterface {
 			return $data;
 		}
 
-		return $this->privilegedGate->servable(secret: $secret, data: $data, userId: $userId, channel: 'web');
+		return $this->privilegedGate->servable(secret: $secret, data: $data, to: new ServedTo(userId: $userId, channel: 'web'));
 	}//end serialiseFor()
 
 	/**

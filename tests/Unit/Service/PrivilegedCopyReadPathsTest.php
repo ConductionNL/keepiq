@@ -36,6 +36,7 @@ use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\OfflineEditGuard;
 use OCA\Keepiq\Service\OfflineManifestService;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
@@ -172,7 +173,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 	 */
 	public function testTheListServesWhatTheGateLeaves(): void {
 		$this->gate->expects($this->once())->method('servable')
-			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'web')
+			->with($this->copy, $this->copy->jsonSerialize(), new ServedTo(userId: 'bob', channel: 'web'))
 			->willReturn(['id' => 'c1', 'blocked' => true, 'privilegedAccess' => 'privileged_access_required']);
 
 		$result = $this->secretService()->list(userId: 'bob', query: new SecretListQuery(folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50));
@@ -209,7 +210,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->gate->expects($this->once())->method('servable')
-			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'extension', true)
+			->with($this->copy, $this->copy->jsonSerialize(), (new ServedTo(userId: 'bob', channel: 'extension'))->audited())
 			->willReturn(['id' => 'c1', 'blocked' => true]);
 
 		$controller = new ExtensionController(
@@ -233,7 +234,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$shareTargets = $this->createMock(ShareTargetMapper::class);
 		$shareTargets->method('findByTargetUser')->willReturn([]);
 		$this->gate->expects($this->once())->method('servable')
-			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'offline')
+			->with($this->copy, $this->copy->jsonSerialize(), new ServedTo(userId: 'bob', channel: 'offline'))
 			->willReturn(['id' => 'c1', 'blocked' => true]);
 
 		$service = new OfflineManifestService(

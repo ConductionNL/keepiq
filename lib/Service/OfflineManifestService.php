@@ -33,6 +33,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Kernel\Contracts\OfflineManifestServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -164,7 +165,7 @@ class OfflineManifestService implements OfflineManifestServiceInterface {
 			return $data;
 		}
 
-		return $this->privilegedGate->servable(secret: $secret, data: $data, userId: $userId, channel: 'offline');
+		return $this->privilegedGate->servable(secret: $secret, data: $data, to: new ServedTo(userId: $userId, channel: 'offline'));
 	}//end servable()
 
 	/**
