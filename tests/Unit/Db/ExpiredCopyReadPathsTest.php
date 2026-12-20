@@ -38,6 +38,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Search\SecretSearchProvider;
 use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\OfflineManifestService;
+use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretService;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
@@ -162,7 +163,7 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListLeavesTheExpiredCopyOut(): void {
-		$result = \OC::$server->get(SecretService::class)->list($this->uid, null, null, 'asc', 1, 100, null, 'live', false, null);
+		$result = \OC::$server->get(SecretService::class)->list(userId: $this->uid, query: new SecretListQuery(folderId: null, sort: null, direction: 'asc', page: 1, limit: 100, typeId: null, state: 'live', favourite: false, tag: null));
 
 		$this->assertServedWithoutTheExpiredCopy(ids: array_column($result['items'], 'id'));
 		$this->assertSame(2, $result['total']);
@@ -174,7 +175,7 @@ class ExpiredCopyReadPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVaultSearchLeavesTheExpiredCopyOut(): void {
-		$result = \OC::$server->get(SecretService::class)->search($this->uid, $this->marker, 1, 100);
+		$result = \OC::$server->get(SecretService::class)->search(userId: $this->uid, term: $this->marker, query: new SecretListQuery(page: 1, limit: 100));
 
 		$this->assertServedWithoutTheExpiredCopy(ids: array_column($result['items'], 'id'));
 	}//end testTheVaultSearchLeavesTheExpiredCopyOut()

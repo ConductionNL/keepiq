@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Mcp;
 
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
+use OCA\Keepiq\Service\SecretListQuery;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -105,7 +106,7 @@ class EntryMetadataTools {
 	private function rows(string $userId, ?string $folderId, ?string $typeId, ?string $query): array {
 		if ($query !== null && trim($query) !== '') {
 			$found = array_filter(
-				$this->secretService->search(userId: $userId, term: $query, page: 1, limit: self::LIMIT)['items'],
+				$this->secretService->search(userId: $userId, term: $query, query: new SecretListQuery(limit: self::LIMIT))['items'],
 				static fn (array $row): bool => ($folderId === null || ($row['folderId'] ?? null) === $folderId)
 					&& ($typeId === null || ($row['typeId'] ?? null) === $typeId)
 			);
@@ -114,12 +115,7 @@ class EntryMetadataTools {
 
 		$items = $this->secretService->list(
 			userId: $userId,
-			folderId: $folderId,
-			sort: null,
-			direction: 'asc',
-			page: 1,
-			limit: self::LIMIT,
-			typeId: $typeId
+			query: new SecretListQuery(folderId: $folderId, limit: self::LIMIT, typeId: $typeId)
 		)['items'];
 		return $this->project(items: $items);
 	}//end rows()

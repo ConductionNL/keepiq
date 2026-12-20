@@ -1752,40 +1752,22 @@ class SecretService implements SecretServiceInterface {
 	 * Blocked secrets (revoked/compromised suite) are included with metadata
 	 * only — their encrypted blobs are omitted.
 	 *
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param string|null $folderId The folder filter (null = no filter)
-	 * @param string|null $sort The sort column
-	 * @param string $direction The sort direction
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $typeId The secret-type filter (null = all types)
-	 * @param string $state The trash/archive state (SecretMapper::STATE_*), live by default
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param string          $userId The requesting Nextcloud user ID
+	 * @param SecretListQuery $query  The filters, state, sort and page window
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function list(
-		string $userId,
-		?string $folderId,
-		?string $sort,
-		string $direction,
-		int $page,
-		int $limit,
-		?string $typeId = null,
-		string $state = SecretMapper::STATE_LIVE,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array {
-		$limit = $this->clampLimit(limit: $limit);
-		$page = max(1, $page);
+	public function list(string $userId, SecretListQuery $query): array {
+		$limit = $this->clampLimit(limit: $query->limit);
+		$page = max(1, $query->page);
 		$offset = (($page - 1) * $limit);
 
-		$secrets = $this->mapper->findByOwner('user', $userId, $folderId, $sort, $direction, $limit, $offset, $typeId, $state, $favourite, $tag);
-		$total = $this->mapper->countByOwner('user', $userId, $folderId, $typeId, $state, $favourite, $tag);
+		$secrets = $this->mapper->findByOwner('user', $userId, $query->folderId, $query->sort, $query->direction, $limit, $offset,
+			$query->typeId, $query->state, $query->favourite, $query->tag);
+		$total = $this->mapper->countByOwner('user', $userId, $query->folderId, $query->typeId, $query->state, $query->favourite, $query->tag);
 
 		return [
 			'items' => $this->withTags(items: $this->serialiseAllFor(secrets: $secrets, userId: $userId), userId: $userId),
@@ -1798,39 +1780,25 @@ class SecretService implements SecretServiceInterface {
 	/**
 	 * Search a user's secrets with two-stage fuzzy matching.
 	 *
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param string $term The search term
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $folderId Only this folder (null = any)
-	 * @param string|null $typeId Only this secret type (null = any)
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param string          $userId The requesting Nextcloud user ID
+	 * @param string          $term   The search term
+	 * @param SecretListQuery $query  The page window and the folder, type, star and tag filters (sort and state are not used)
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function search(
-		string $userId,
-		string $term,
-		int $page,
-		int $limit,
-		?string $folderId = null,
-		?string $typeId = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array {
-		$limit = $this->clampLimit(limit: $limit);
-		$page = max(1, $page);
+	public function search(string $userId, string $term, SecretListQuery $query): array {
+		$limit = $this->clampLimit(limit: $query->limit);
+		$page = max(1, $query->page);
 		$term = trim($term);
 
 		if ($term === '') {
 			return ['items' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
 		}
 
-		$tag = mb_strtolower(trim((string)$tag));
-		$filtered = ($folderId !== null || $typeId !== null || $favourite === true || $tag !== '');
+		$tag = mb_strtolower(trim((string)$query->tag));
+		$filtered = ($query->folderId !== null || $query->typeId !== null || $query->favourite === true || $tag !== '');
 
 		// Pass the requested window so the paged scan can stop early once it
 		// is filled with margin (bound-fuzzy-secret-search §1.2/§1.4). With a
@@ -1843,7 +1811,7 @@ class SecretService implements SecretServiceInterface {
 
 		$matched = $this->fuzzyMatch(userId: $userId, term: $term, targetCount: $targetCount);
 		if ($filtered === true) {
-			$matched = $this->keepListFilters(secrets: $matched, userId: $userId, folderId: $folderId, typeId: $typeId, favourite: $favourite, tag: $tag);
+			$matched = $this->keepListFilters(secrets: $matched, userId: $userId, query: $query, tag: $tag);
 		}
 
 		$total = count($matched);
@@ -1865,12 +1833,10 @@ class SecretService implements SecretServiceInterface {
 	 * Passkey type also keeps logins that carry a passkey, a tag is the
 	 * holder's own.
 	 *
-	 * @param Secret[]    $secrets   The search hits
-	 * @param string      $userId    The holder
-	 * @param string|null $folderId  Only this folder (null = any)
-	 * @param string|null $typeId    Only this secret type (null = any)
-	 * @param bool|null   $favourite Only starred rows when true
-	 * @param string      $tag       Only rows carrying this tag ('' = any)
+	 * @param Secret[]        $secrets The search hits
+	 * @param string          $userId  The holder
+	 * @param SecretListQuery $query   The folder, type and star filters
+	 * @param string          $tag     Only rows carrying this tag, normalised ('' = any)
 	 *
 	 * @return Secret[]
 	 *
@@ -1880,9 +1846,7 @@ class SecretService implements SecretServiceInterface {
 	private function keepListFilters(
 		array $secrets,
 		string $userId,
-		?string $folderId,
-		?string $typeId,
-		?bool $favourite,
+		SecretListQuery $query,
 		string $tag,
 	): array {
 		if ($secrets === []) {
@@ -1895,13 +1859,14 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		$live  = SecretMapper::STATE_LIVE;
-		$total = $this->mapper->countByOwner('user', $userId, $folderId, $typeId, $live, $favourite, $tagFilter);
+		$total = $this->mapper->countByOwner('user', $userId, $query->folderId, $query->typeId, $live, $query->favourite, $tagFilter);
 		if ($total === 0) {
 			return [];
 		}
 
 		$allowed = [];
-		foreach ($this->mapper->findByOwner('user', $userId, $folderId, null, 'asc', $total, 0, $typeId, $live, $favourite, $tagFilter) as $row) {
+		$rows = $this->mapper->findByOwner('user', $userId, $query->folderId, null, 'asc', $total, 0, $query->typeId, $live, $query->favourite, $tagFilter);
+		foreach ($rows as $row) {
 			$allowed[(string)$row->getId()] = true;
 		}
 

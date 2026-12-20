@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Mcp\EntryMetadataTools;
 use OCA\Keepiq\Mcp\McpToolContext;
+use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -94,7 +95,7 @@ class EntryMetadataToolsTest extends TestCase {
 		$this->suites->expects($this->once())->method('findActiveByOwner')->with('user', 'alice')->willReturn(new EncryptionSuite());
 		$this->secrets->expects($this->never())->method('search');
 		$this->secrets->expects($this->once())->method('list')
-			->with('alice', 'f1', null, 'asc', 1, 200, 't1')
+			->with('alice', new SecretListQuery(folderId: 'f1', limit: 200, typeId: 't1'))
 			->willReturn(['items' => [
 				['id' => 'e1', 'name' => 'one', 'key' => 'CIPHER', 'folderId' => 'f1', 'typeId' => 't1'],
 				['id' => 'e2', 'name' => 'two', 'login' => 'CIPHER', 'folderId' => 'f1', 'typeId' => 't1'],
@@ -136,7 +137,7 @@ class EntryMetadataToolsTest extends TestCase {
 	public function testSearchPathFiltersByTypeAndReindexes(): void {
 		$this->suites->method('findActiveByOwner')->willReturn(new EncryptionSuite());
 		$this->secrets->expects($this->never())->method('list');
-		$this->secrets->expects($this->once())->method('search')->with('alice', 'db', 1, 200)->willReturn(['items' => [
+		$this->secrets->expects($this->once())->method('search')->with('alice', 'db', new SecretListQuery(limit: 200))->willReturn(['items' => [
 			['id' => 'e1', 'name' => 'db one', 'typeId' => 'web'],
 			['id' => 'e2', 'name' => 'db two', 'typeId' => 'db'],
 			['id' => 'e3', 'name' => 'db three'],

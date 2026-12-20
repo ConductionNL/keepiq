@@ -28,6 +28,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\SecretDeleteCascade;
+use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
@@ -130,8 +131,8 @@ class SecretServiceTrashStateTest extends TestCase {
 		);
 		$this->mapper->method('countByOwner')->willReturn(0);
 
-		$this->service->list('alice', null, null, 'asc', 1, 50);
-		$this->service->list('alice', null, null, 'asc', 1, 50, null, SecretMapper::STATE_TRASHED);
+		$this->service->list(userId: 'alice', query: new SecretListQuery(folderId: null, sort: null, direction: 'asc', page: 1, limit: 50));
+		$this->service->list(userId: 'alice', query: new SecretListQuery(folderId: null, sort: null, direction: 'asc', page: 1, limit: 50, typeId: null, state: SecretMapper::STATE_TRASHED));
 
 		$this->assertSame([SecretMapper::STATE_LIVE, SecretMapper::STATE_TRASHED], $states);
 	}//end testListReadsOneState()

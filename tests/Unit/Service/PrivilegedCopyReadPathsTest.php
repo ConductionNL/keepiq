@@ -36,10 +36,11 @@ use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\OfflineEditGuard;
 use OCA\Keepiq\Service\OfflineManifestService;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
-use OCA\Keepiq\Service\TwoFactorGate;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
+use OCA\Keepiq\Service\TwoFactorGate;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
@@ -174,7 +175,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'web')
 			->willReturn(['id' => 'c1', 'blocked' => true, 'privilegedAccess' => 'privileged_access_required']);
 
-		$result = $this->secretService()->list(userId: 'bob', folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50);
+		$result = $this->secretService()->list(userId: 'bob', query: new SecretListQuery(folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50));
 
 		$this->assertSame([['id' => 'c1', 'blocked' => true, 'privilegedAccess' => 'privileged_access_required', 'tags' => []]], $result['items']);
 	}//end testTheListServesWhatTheGateLeaves()
@@ -192,7 +193,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$this->suites->method('findById')->willReturn($revoked);
 		$this->gate->expects($this->never())->method('servable');
 
-		$result = $this->secretService()->list(userId: 'bob', folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50);
+		$result = $this->secretService()->list(userId: 'bob', query: new SecretListQuery(folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50));
 
 		$this->assertTrue($result['items'][0]['blocked']);
 	}//end testASuiteBlockedRowSkipsTheGate()
