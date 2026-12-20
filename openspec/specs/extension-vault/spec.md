@@ -95,6 +95,7 @@ The worker MUST NOT send a passkey's private key to the popup. The popup receive
 - **THEN** the popup shows its site and account, no clone or Send, no key field, and the private key appears nowhere in the popup
 
 #### Scenario: Creating or re-keying a passkey
+@e2e exclude Worker write path and form options, no page surface. Covered by browser-extension/src/vault/write.test.ts ("refuses to create a passkey item, which only a passkey ceremony makes", "refuses to change a passkey's credential, and writes nothing") and browser-extension/entrypoints/popup/views/ItemForm.test.tsx ("preselects the user's default type and leaves passkeys out").
 - **GIVEN** an unlocked vault
 - **WHEN** a save would create a passkey or change a passkey's key
 - **THEN** the worker refuses it, and the new-item form offers no passkey type
