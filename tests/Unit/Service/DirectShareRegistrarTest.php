@@ -1032,7 +1032,7 @@ class DirectShareRegistrarTest extends TestCase {
 			}
 		);
 		$this->copyFactory->method('createCopy')->willReturnCallback(
-			fn (Secret $source, string $targetUserId): ?Secret => $targetUserId === 'frank' ? null : $this->recipientCopy('copy-' . $source->getId() . '-' . $targetUserId, $targetUserId)
+			fn (Secret $source, RecipientCiphertext $ct): ?Secret => $ct->recipientId === 'frank' ? null : $this->recipientCopy('copy-' . $source->getId() . '-' . $ct->recipientId, $ct->recipientId)
 		);
 		$stored = [];
 		$this->mapper->method('insert')->willReturnCallback(
@@ -1103,7 +1103,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->secrets(['src-1' => $this->ownerSecret('src-1', 'alice'), 'src-2' => $this->ownerSecret('src-2', 'alice')]);
 		$this->mapper->method('findBySourceSecretAndTargetUser')->willThrowException(new DoesNotExistException('none'));
 		$this->copyFactory->method('createCopy')->willReturnCallback(
-			fn (Secret $source, string $targetUserId): ?Secret => $this->recipientCopy('copy-' . $source->getId() . '-' . $targetUserId, $targetUserId)
+			fn (Secret $source, RecipientCiphertext $ct): ?Secret => $this->recipientCopy('copy-' . $source->getId() . '-' . $ct->recipientId, $ct->recipientId)
 		);
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$notified = [];
