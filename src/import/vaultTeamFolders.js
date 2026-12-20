@@ -150,6 +150,17 @@ async function currentFolders() {
 }
 
 /**
+ * The folder path of a vault: beneath the one-folder root when there is one.
+ *
+ * @param {string} rootFolder The folder the import went beneath, or ''.
+ * @param {string} vault The vault name.
+ * @return {Array<string>} The path of names.
+ */
+function vaultPath(rootFolder, vault) {
+	return rootFolder !== '' ? [rootFolder, vault] : [vault]
+}
+
+/**
  * Share each vault's top-level folder as a team folder with its picked
  * members. Runs after the items are created; a vault that fails is listed
  * and the others go on.
@@ -161,14 +172,11 @@ async function currentFolders() {
  */
 export async function shareVaultTeamFolders(vaults, rootFolder) {
 	const sharing = useVaultSharingStore()
+	const wanted = sharing.enabled ? vaults : []
+	const folders = wanted.length > 0 ? await currentFolders() : []
 	const result = { shared: 0, failed: [] }
-	if (!sharing.enabled || vaults.length === 0) {
-		return result
-	}
-	const folders = await currentFolders()
-	const prefix = rootFolder !== '' ? [rootFolder] : []
-	for (const vault of vaults) {
-		const folder = folderAt(folders, [...prefix, vault])
+	for (const vault of wanted) {
+		const folder = folderAt(folders, vaultPath(rootFolder, vault))
 		if (await sharedVault(folder, sharing.members[vault] ?? [])) {
 			result.shared += 1
 		} else {
