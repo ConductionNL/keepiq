@@ -40,6 +40,7 @@ The save offer for a new login, in the page and in the popup, MUST offer "Never 
 - **GIVEN** a login submitted on new.example
 - **WHEN** the user picks Never for this site
 - **THEN** the next submit there gets no offer, until the user removes the site in Settings
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts::with never, checks the press and appends the base domain to the excluded domains once and browser-extension/entrypoints/popup/views/settings/Notifications.test.tsx::removes an entry (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Save a new login into a folder
 The popup's save offer for a new login MUST offer the vault's folders, "No folder" first, and save into the folder chosen. An update keeps the login where it is.

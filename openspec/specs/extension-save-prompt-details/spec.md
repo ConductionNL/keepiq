@@ -18,6 +18,7 @@ A submitted login MUST be offered as an update only when exactly one saved login
 - **GIVEN** an update offer
 - **WHEN** the user takes it, and the login still exists or was deleted meanwhile
 - **THEN** only the password and suite change, or a new login is saved
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts::re-fetches the item and saves a share-save patch of only key, beside baseUpdatedAt, then closes the bar after three seconds and ::turns into a new login when the item was deleted meanwhile, which Save then adds without another state (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: The offer follows the site, not the page
 A login form often redirects after submit. The next page of the same site (same registrable domain) in that tab MUST show the waiting offer again, in the top frame only. A page on another site MUST drop it.
@@ -35,3 +36,4 @@ A new login MUST be saved with the login type. After a save or update the extens
 - **GIVEN** a save from the bar
 - **WHEN** it completes or fails
 - **THEN** the bar says which, and the vault syncs
+- @e2e exclude covered by browser-extension/entrypoints/notification/bar.test.ts::reads Login saved without the question or buttons, and asks for nothing more and ::puts the error in the question's place, keeps the question as the button's description, and keeps Save, and browser-extension/src/autofill/capture-queue.test.ts::checks the press with the host, then encrypts and saves under the host, origin, login type and folder, syncs and closes the bar after three seconds (extension vitest, run with npm test in browser-extension)
