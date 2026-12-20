@@ -37,6 +37,7 @@ The extension MUST show the active account in the popup header and switch to ano
 - **GIVEN** two unlocked accounts with different logins for `example.com`
 - **WHEN** the user switches the active account in the popup header while on `example.com`
 - **THEN** the candidate list MUST show only the newly active account's logins
+- @e2e exclude covered by browser-extension/src/background/requests.test.ts::suggests only the active account’s logins for the site, and the other account’s after a switch (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: A cross-account fill is refused
 
