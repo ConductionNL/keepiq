@@ -156,8 +156,7 @@ class HandoverService {
 		$item->setRevokeReason($reason);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REVOKED,
-			item: $item,
-			handover: $handover,
+			on: new HandedItem(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $staff->getUID(), 'name' => $staff->getDisplayName()],
 			extra: ['reason' => $reason]
 		);
@@ -194,8 +193,7 @@ class HandoverService {
 		$this->writerUpdateEntity(item: $item);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REMINDED,
-			item: $item,
-			handover: $handover,
+			on: new HandedItem(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $staff->getUID(), 'name' => $staff->getDisplayName()]
 		);
 		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_REMINDER, handover: $handover, waiting: 1);
@@ -225,8 +223,7 @@ class HandoverService {
 
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_RESENT,
-			item: $old,
-			handover: $oldHandover,
+			on: new HandedItem(item: $old, handover: $oldHandover),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $staff->getUID(), 'name' => $staff->getDisplayName()],
 			extra: ['newHandoverId' => $handover->getId()]
 		);

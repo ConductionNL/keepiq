@@ -26,6 +26,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
 use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Portal\PortalSubject;
+use OCA\Keepiq\Service\Handover\HandedItem;
 use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCA\Keepiq\Service\Handover\HandoverExpiry;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
@@ -179,8 +180,7 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 		$this->scope->method('names')->willReturnOnConsecutiveCalls(true, false);
 		$this->audit->expects($this->once())->method('item')->with(
 			AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
-			$this->anything(),
-			$this->anything(),
+			$this->callback(static fn (HandedItem $on): bool => $on->item->getId() === 'i-1'),
 			['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'],
 			['check' => 'expired']
 		);
