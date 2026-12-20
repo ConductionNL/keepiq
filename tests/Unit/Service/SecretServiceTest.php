@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
@@ -1187,7 +1188,7 @@ class SecretServiceTest extends TestCase {
 			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
 		]);
 		$this->mapper->method('countByOwner')
-			->with('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work')
+			->with(new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work'))
 			->willReturn(2);
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args): array {

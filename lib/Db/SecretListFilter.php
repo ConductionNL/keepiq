@@ -46,13 +46,33 @@ final class SecretListFilter {
 	public function __construct(
 		public readonly string $ownerType,
 		public readonly string $ownerId,
-		public readonly ?string $folderId,
-		public readonly ?string $typeId,
-		public readonly ?string $state,
-		public readonly ?bool $favourite,
-		public readonly ?string $tag,
+		public readonly ?string $folderId=null,
+		public readonly ?string $typeId=null,
+		public readonly ?string $state=null,
+		public readonly ?bool $favourite=null,
+		public readonly ?string $tag=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same filter for another state and tag.
+	 *
+	 * @param string|null $state The state to list
+	 * @param string|null $tag   The tag to list
+	 *
+	 * @return self
+	 */
+	public function inStateTagged(?string $state, ?string $tag): self {
+		return new self(
+			ownerType: $this->ownerType,
+			ownerId: $this->ownerId,
+			folderId: $this->folderId,
+			typeId: $this->typeId,
+			state: $state,
+			favourite: $this->favourite,
+			tag: $tag
+		);
+	}//end inStateTagged()
 
 	/**
 	 * Narrow a secrets query to the owner, then the folder and type when

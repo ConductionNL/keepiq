@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCP\DB\IResult;
@@ -154,8 +155,8 @@ class SecretMapperQueriesGoldenTest extends TestCase {
 		return match ($name) {
 			'findByOwner plain' => $secrets->findByOwner('user', 'alice'),
 			'findByOwner filtered' => $secrets->findByOwner('user', 'alice', 'folder-1', 'updated_at', 'DESC', 20, 40, 'type-1', SecretMapper::STATE_LIVE, true, 'work'),
-			'countByOwner plain' => $secrets->countByOwner('application', 'app-1'),
-			'countByOwner filtered' => $secrets->countByOwner('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_ARCHIVED, true, 'work'),
+			'countByOwner plain' => $secrets->countByOwner(new SecretListFilter('application', 'app-1')),
+			'countByOwner filtered' => $secrets->countByOwner(new SecretListFilter('user', 'alice', 'folder-1', 'type-1', SecretMapper::STATE_ARCHIVED, true, 'work')),
 			'findByName' => $secrets->findByName('application', 'app-1', 'db-password'),
 			'findByName in folder' => $secrets->findByName('application', 'app-1', 'db-password', 'folder-1'),
 			'findByOwnerUpdatedSince' => $secrets->findByOwnerUpdatedSince('application', 'app-1', $since, 10),

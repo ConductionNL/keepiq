@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
 
@@ -83,6 +84,25 @@ final class SecretListQuery {
 			tag: $this->optional(value: $route['tag'] ?? null)
 		);
 	}//end ofRoute()
+
+	/**
+	 * This query as one user's filter.
+	 *
+	 * @param string $userId The vault owner
+	 *
+	 * @return SecretListFilter
+	 */
+	public function filterFor(string $userId): SecretListFilter {
+		return new SecretListFilter(
+			ownerType: 'user',
+			ownerId: $userId,
+			folderId: $this->folderId,
+			typeId: $this->typeId,
+			state: $this->state,
+			favourite: $this->favourite,
+			tag: $this->tag
+		);
+	}//end filterFor()
 
 	/**
 	 * A route value as an optional string.

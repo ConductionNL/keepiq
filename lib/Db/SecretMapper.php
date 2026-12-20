@@ -493,15 +493,9 @@ class SecretMapper extends QBMapper {
 	}//end findByOwnerUpdatedSince()
 
 	/**
-	 * Count the secrets owned by an owner, with an optional folder filter.
+	 * Count the secrets an owner holds under the filter (folder, type, state, favourite, tag).
 	 *
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
-	 * @param string|null $folderId Filter by folder ID (null = no folder filter)
-	 * @param string|null $typeId Filter by secret-type ID (null = all types)
-	 * @param string|null $state  One of the STATE_* constants; null = every row
-	 * @param bool|null $favourite Only the holder's starred rows when true
-	 * @param string|null $tag     Only rows the holder tagged with this tag
+	 * @param SecretListFilter $filter The owner and the optional filters
 	 *
 	 * @return int
 	 *
@@ -509,25 +503,7 @@ class SecretMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
 	 */
-	public function countByOwner(
-		string $ownerType,
-		string $ownerId,
-		?string $folderId = null,
-		?string $typeId = null,
-		?string $state = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): int {
-		$filter = new SecretListFilter(
-			ownerType: $ownerType,
-			ownerId: $ownerId,
-			folderId: $folderId,
-			typeId: $typeId,
-			state: $state,
-			favourite: $favourite,
-			tag: $tag
-		);
-
+	public function countByOwner(SecretListFilter $filter): int {
 		$qb = $this->selectCount();
 		$filter->narrow(qb: $qb, types: new SecretTypeMatch(db: $this->db));
 		$this->excludeAccessExpired(qb: $qb);

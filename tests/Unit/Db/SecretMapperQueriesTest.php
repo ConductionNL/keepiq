@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use DateTimeZone;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -320,7 +321,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [['name' => 'login']]);
 		$this->queueRows(rows: [['cnt' => 3]]);
 
-		$this->assertSame(expected: 3, actual: $this->mapper()->countByOwner(ownerType: 'user', ownerId: 'alice', typeId: 't-login'));
+		$this->assertSame(expected: 3, actual: $this->mapper()->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: 'alice', typeId: 't-login')));
 		$this->assertContains(needle: 'andWhere(eq(type_id, :p2))', haystack: $this->opsOf(index: 0));
 		$this->assertSame(expected: [], actual: preg_grep(pattern: '/passkeys/', array: $this->opsOf(index: 0)));
 	}//end testAnotherTypeFilterMatchesTheTypeOnly()
@@ -563,7 +564,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$mapper = $this->mapper();
 		$before = new DateTime('2026-06-01T00:00:00+00:00');
 
-		$this->assertSame(expected: 5, actual: $mapper->countByOwner(ownerType: 'user', ownerId: 'alice'));
+		$this->assertSame(expected: 5, actual: $mapper->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: 'alice')));
 		$this->assertSame(expected: 2, actual: $mapper->countByTypeId(typeId: 'cert', expiresBefore: $before));
 		$this->assertSame(expected: 0, actual: $mapper->countByFolder(folderId: 'f1'));
 		$this->assertSame(expected: 7, actual: $mapper->countByFolderIds(folderIds: ['f1', 'f2']));

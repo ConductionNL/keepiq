@@ -35,6 +35,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\GroupShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegationMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
@@ -1767,7 +1768,7 @@ class SecretService implements SecretServiceInterface {
 
 		$secrets = $this->mapper->findByOwner('user', $userId, $query->folderId, $query->sort, $query->direction, $limit, $offset,
 			$query->typeId, $query->state, $query->favourite, $query->tag);
-		$total = $this->mapper->countByOwner('user', $userId, $query->folderId, $query->typeId, $query->state, $query->favourite, $query->tag);
+		$total = $this->mapper->countByOwner($query->filterFor(userId: $userId));
 
 		return [
 			'items' => $this->withTags(items: $this->serialiseAllFor(secrets: $secrets, userId: $userId), userId: $userId),
@@ -1859,7 +1860,7 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		$live  = SecretMapper::STATE_LIVE;
-		$total = $this->mapper->countByOwner('user', $userId, $query->folderId, $query->typeId, $live, $query->favourite, $tagFilter);
+		$total = $this->mapper->countByOwner($query->filterFor(userId: $userId)->inStateTagged(state: $live, tag: $tagFilter));
 		if ($total === 0) {
 			return [];
 		}

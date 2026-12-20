@@ -97,7 +97,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willReturnCallback(
 			function (...$args) use ($scenario): int {
-				$this->log[] = array_merge(['countByOwner'], $args);
+				$this->log[] = ['countByOwner', $args[0]->ownerType, $args[0]->ownerId, $args[0]->folderId, $args[0]->typeId, $args[0]->state, $args[0]->favourite, $args[0]->tag];
 				return $scenario['existing'];
 			}
 		);
