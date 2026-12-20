@@ -180,7 +180,6 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 		$this->audit->expects($this->once())->method('item')->with(
 			AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
 			$this->anything(),
-			$this->anything(),
 			['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'],
 			['check' => 'expired']
 		);

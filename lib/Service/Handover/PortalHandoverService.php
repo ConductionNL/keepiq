@@ -121,7 +121,7 @@ class PortalHandoverService {
 			throw new HandoverException(message: 'Not found', check: 'race');
 		}
 
-		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, item: $item, handover: $handover, actor: $actor);
+		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, subject: new HandoverItemSubject(item: $item, handover: $handover), actor: $actor);
 		$this->notices->staff(
 			uid: $handover->getCreatedBy(),
 			subject: 'handover_shown',
@@ -182,8 +182,7 @@ class PortalHandoverService {
 		$actor = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
-			item: $item,
-			handover: $handover,
+			subject: new HandoverItemSubject(item: $item, handover: $handover),
 			actor: $actor,
 			extra: ['statement' => true]
 		);
@@ -248,8 +247,7 @@ class PortalHandoverService {
 
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
-			item: $item,
-			handover: $handover,
+			subject: new HandoverItemSubject(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subjectRef, 'name' => $name],
 			extra: ['check' => $check]
 		);
@@ -276,8 +274,7 @@ class PortalHandoverService {
 		$this->items->update($item);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_THROTTLED,
-			item: $item,
-			handover: $handover,
+			subject: new HandoverItemSubject(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''],
 			extra: ['attempts' => $attempts]
 		);
@@ -310,8 +307,7 @@ class PortalHandoverService {
 		} catch (HandoverException $failure) {
 			$this->audit->item(
 				eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
-				item: $item,
-				handover: $handover,
+				subject: new HandoverItemSubject(item: $item, handover: $handover),
 				actor: $actor,
 				extra: ['check' => $failure->getCheck()]
 			);

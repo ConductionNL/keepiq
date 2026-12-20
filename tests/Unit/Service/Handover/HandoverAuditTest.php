@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\Handover\HandoverAudit;
+use OCA\Keepiq\Service\Handover\HandoverItemSubject;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 
@@ -103,7 +104,7 @@ class HandoverAuditTest extends TestCase {
 		];
 		foreach ($cases as [$actor, $type]) {
 			$event = null;
-			$this->audit($event)->item(AuditEventTypes::HANDOVER_ITEM_REVEALED, $item, $handover, $actor, ['reason' => 'x']);
+			$this->audit($event)->item(AuditEventTypes::HANDOVER_ITEM_REVEALED, new HandoverItemSubject($item, $handover), $actor, ['reason' => 'x']);
 			$this->assertSame('s-1', $event->getObjectId());
 			$this->assertSame('x', $event->getMetadata()['reason']);
 			$this->assertSame('i-1', $event->getMetadata()['itemId']);

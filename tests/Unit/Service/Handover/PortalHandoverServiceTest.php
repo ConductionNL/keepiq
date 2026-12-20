@@ -222,7 +222,7 @@ class PortalHandoverServiceTest extends TestCase {
 	 */
 	public function testAnUnopenableKeyExpiresTheItem(): void {
 		$this->unwrappable = false;
-		$this->audit->expects($this->once())->method('item')->with(AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED, $this->anything(), $this->anything(), $this->anything(), ['check' => 'key_unavailable']);
+		$this->audit->expects($this->once())->method('item')->with(AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED, $this->anything(), $this->anything(), ['check' => 'key_unavailable']);
 		$this->expiry->expects($this->once())->method('expire')->with($this->anything(), $this->anything(), HandoverExpiry::REASON_KEY_UNAVAILABLE, $this->anything());
 
 		try {

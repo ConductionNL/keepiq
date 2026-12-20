@@ -118,8 +118,7 @@ class HandoverExpiry {
 		$item->setExpireReason($reason);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_EXPIRED,
-			item: $item,
-			handover: $handover,
+			subject: new HandoverItemSubject(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''],
 			extra: ['reason' => $reason]
 		);

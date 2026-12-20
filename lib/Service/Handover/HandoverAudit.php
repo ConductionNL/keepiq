@@ -90,8 +90,7 @@ class HandoverAudit {
 	 * An entry about one item, on its secret.
 	 *
 	 * @param string               $eventType One of the handover_item / rotation_request event types
-	 * @param HandoverItem         $item      The item
-	 * @param Handover             $handover  Its handover
+	 * @param HandoverItemSubject  $subject   The item and its handover
 	 * @param array<string, mixed> $actor     ['kind' => staff|portal|system, 'id' => ?string, 'name' => string]
 	 * @param array<string, mixed> $extra     Extra whitelisted metadata
 	 *
@@ -99,7 +98,9 @@ class HandoverAudit {
 	 *
 	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
 	 */
-	public function item(string $eventType, HandoverItem $item, Handover $handover, array $actor, array $extra = []): void {
+	public function item(string $eventType, HandoverItemSubject $subject, array $actor, array $extra = []): void {
+		$item     = $subject->item;
+		$handover = $subject->handover;
 		$metadata = array_merge(
 			[
 				'itemId' => $item->getId(),
