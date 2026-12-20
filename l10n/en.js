@@ -44,7 +44,8 @@ OC.L10N.register(
         "_Wrong password. {count} attempt left before the message is destroyed._::_Wrong password. {count} attempts left before the message is destroyed._": ["Wrong password. {count} attempt left before the message is destroyed.","Wrong password. {count} attempts left before the message is destroyed."],
         "_{seconds} second until the code refreshes_::_{seconds} seconds until the code refreshes_": ["{seconds} second until the code refreshes","{seconds} seconds until the code refreshes"],
         "_Expires after {days} day_::_Expires after {days} days_": ["Expires after {days} day","Expires after {days} days"],
-        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} of {threshold} approval","{approvals} of {threshold} approvals"]
+        "_{approvals} of {threshold} approval_::_{approvals} of {threshold} approvals_": ["{approvals} of {threshold} approval","{approvals} of {threshold} approvals"],
+        "_You can open this link %n more time._::_You can open this link %n more times._": ["You can open this link %n more time.","You can open this link %n more times."]
     },
     "nplurals=2; plural=(n != 1);"
 )

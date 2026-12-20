@@ -115,28 +115,33 @@ describe('SubfolderResolutionDialog', () => {
 		expect(wrapper.emitted('update:open').pop()).toEqual([false])
 	})
 
-	it.each(['move', 'delete'])('submit(): a folder without subfolders sends the cascade=%s shorthand, not a plan', async (choice) => {
-		const folderStore = useFolderStore()
-		folderStore.deleteFolder = vi.fn().mockResolvedValue()
+	it.each(['move', 'delete'])(
+		'submit(): a folder without subfolders sends the cascade=%s shorthand, not a plan',
+		async (choice) => {
+			const folderStore = useFolderStore()
+			folderStore.deleteFolder = vi.fn().mockResolvedValue()
 
-		const wrapper = mount(SubfolderResolutionDialog, {
-			propsData: {
-				open: true,
-				folderId: 'f-leaf',
-				children: { directSecretCount: 5, subfolders: [] },
-			},
-		})
+			const wrapper = mount(SubfolderResolutionDialog, {
+				propsData: {
+					open: true,
+					folderId: 'f-leaf',
+					children: { directSecretCount: 5, subfolders: [] },
+				},
+			})
 
-		await wrapper.vm.$nextTick()
-		wrapper.vm.directSecrets = choice
+			await wrapper.vm.$nextTick()
+			wrapper.vm.directSecrets = choice
 
-		await wrapper.vm.submit()
+			await wrapper.vm.submit()
 
-		// The server answers a plan body for a leaf folder with 409
-		// "Folder is not empty": only ?cascade= deletes it.
-		expect(folderStore.deleteFolder).toHaveBeenCalledWith('f-leaf', { cascade: choice })
-		expect(wrapper.emitted('deleted')[0]).toEqual(['f-leaf'])
-	})
+			// The server answers a plan body for a leaf folder with 409
+			// "Folder is not empty": only ?cascade= deletes it.
+			expect(folderStore.deleteFolder).toHaveBeenCalledWith('f-leaf', {
+				cascade: choice,
+			})
+			expect(wrapper.emitted('deleted')[0]).toEqual(['f-leaf'])
+		},
+	)
 
 	it('submit(): surfaces the server error message AND keeps the dialog open', async () => {
 		const folderStore = useFolderStore()

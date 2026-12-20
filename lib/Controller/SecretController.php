@@ -29,8 +29,10 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Kernel\AppIdentity;
-use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
+use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretUrlService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -64,6 +66,7 @@ class SecretController extends OCSController {
 	 * @param SecretServiceInterface $secretService The secret service
 	 * @param IUserSession $userSession The user session
 	 * @param SecretUrlService|null $urls The extra website addresses of a login
+	 * @param PassworkSyncMaps|null $passworkMaps Which secrets came from Passwork
 	 *
 	 * @return void
 	 */
@@ -72,6 +75,7 @@ class SecretController extends OCSController {
 		private SecretServiceInterface $secretService,
 		private IUserSession $userSession,
 		private ?SecretUrlService $urls = null,
+		private ?PassworkSyncMaps $passworkMaps = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -135,14 +139,14 @@ class SecretController extends OCSController {
 		}
 
 		try {
-			$onlyFavourites = in_array(strtolower((string)$favourite), ['1', 'true'], true);
-			$result = $this->secretService->list($userId, $folderId, $sort, $direction, $page, $limit, $typeId, $state, $onlyFavourites, $tag);
+			$query = (new SecretListQuery())->ofRoute(route: compact('folderId', 'sort', 'direction', 'page', 'limit', 'typeId', 'state', 'favourite', 'tag'));
+			$result = $this->secretService->list(userId: $userId, query: $query);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		if ($state === 'live' && $search !== null && trim($search) !== '') {
-			$result = $this->secretService->search($userId, $search, $page, $limit, $folderId, $typeId, $onlyFavourites, $tag);
+			$result = $this->secretService->search(userId: $userId, term: $search, query: $query);
 		}
 
 		return new JSONResponse(data: $this->withExtraUrls(result: $result));
@@ -163,9 +167,11 @@ class SecretController extends OCSController {
 			return $result;
 		}
 
-		$result['items'] = $this->urls->withUrls(items: array_values($result['items']));
+		$items = $this->urls->withUrls(items: array_values($result['items']));
+		$result['items'] = $this->passworkMaps?->withOrigin(items: $items) ?? $items;
 		return $result;
 	}//end withExtraUrls()
+
 
 	/**
 	 * Get a single secret (returns encrypted blobs; never decrypts).
@@ -232,6 +238,8 @@ class SecretController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403 423
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.1
 	 * @spec openspec/changes/archive/2026-11-17-crypto-item-reprompt/tasks.md#task-1.1

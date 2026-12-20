@@ -466,7 +466,7 @@ class CertificateAuthorityService implements CertificateAuthorityServiceInterfac
 		$rootCsr = openssl_csr_new(
 			distinguished_names: array_merge(CertificateIssuanceService::DEFAULT_DN, ['commonName' => 'Keepiq Root CA']),
 			private_key: $rootKey,
-			options: ['digest_alg' => 'sha256']
+			options: CertificateIssuanceService::CSR_OPTIONS
 		);
 
 		return openssl_csr_sign(
@@ -493,7 +493,7 @@ class CertificateAuthorityService implements CertificateAuthorityServiceInterfac
 				['commonName' => 'Keepiq Intermediate CA']
 			),
 			private_key: $intKey,
-			options: ['digest_alg' => 'sha256']
+			options: CertificateIssuanceService::CSR_OPTIONS
 		);
 	}//end intermediateCsr()
 

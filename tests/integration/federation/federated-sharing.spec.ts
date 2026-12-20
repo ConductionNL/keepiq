@@ -44,6 +44,7 @@ import { expect, test } from '@playwright/test'
 import {
 	DEV_MASTER_PASSWORD,
 	gotoVaultRoute,
+	setupWizardDismissedKey,
 	unlockVault,
 } from '../../e2e/workflows/_workflow-helpers.ts'
 
@@ -91,12 +92,13 @@ async function signIn(browser: Browser, baseURL: string): Promise<Page> {
 	await page.waitForURL((url) => !/\/login/.test(url.pathname), {
 		timeout: 60_000,
 	})
-	// No product tour and no support note, as tests/e2e/global-setup.ts does
-	// for the single-instance suite.
-	await page.evaluate(() => {
+	// No product tour, no support note and no setup wizard, as
+	// tests/e2e/global-setup.ts does for the single-instance suite.
+	await page.evaluate((setupKey) => {
 		window.localStorage.setItem('cn-walkthrough-seen:keepiq', '999.0.0')
 		window.localStorage.setItem('cn-support-dialog-shown:keepiq', '1')
-	})
+		window.localStorage.setItem(setupKey, '1')
+	}, setupWizardDismissedKey())
 	await unlockVault(page)
 	return page
 }

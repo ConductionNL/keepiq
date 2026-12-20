@@ -70,6 +70,15 @@ When no regex is provided, the system MUST generate a key from the resolved char
 - WHEN the user opens the generator and generates a password
 - THEN the value MUST be generated without any request to `/api/v1/generate-key`
 
+### Requirement: API Values Hold Every Chosen Kind
+A value from `POST /api/v1/generate-key` without a `regex` MUST hold at least one character of every chosen kind (upper case, lower case and digits, plus special characters when `include_special_characters = true`) that `excluded_characters` leaves in the set, with or without an organisation policy, as the browser generator's values do.
+
+#### Scenario: Every chosen kind without a policy
+@e2e exclude Server-side output contract of the deprecated API route, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php.
+- GIVEN no organisation password policy
+- WHEN an API client requests a value of 8 characters with `include_special_characters = true` and no `regex`
+- THEN the value MUST contain at least one upper-case letter, one lower-case letter, one digit and one special character
+
 ### Requirement: Special Characters Definition
 The special characters set MUST be the OWASP recommended symbol set:
 

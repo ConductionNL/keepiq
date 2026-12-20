@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Mcp;
 use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\CertificateLifecycleServiceInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
@@ -110,8 +111,8 @@ class ExpiryReportTools {
 	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
 	 */
 	private function expiringSecrets(string $userId, DateTime $now, DateTime $until, array $skip): array {
-		$secrets = [];
-		foreach ($this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE) as $secret) {
+		[$secrets, $filter] = [[], new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE)];
+		foreach ($this->secretMapper->findByOwner(filter: $filter) as $secret) {
 			$when = $secret->getExpiresAt();
 			if ($when === null || $when > $until || isset($skip[$secret->getId()]) === true) {
 				continue;

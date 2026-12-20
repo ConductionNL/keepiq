@@ -123,15 +123,15 @@ class TeamFolderOffboardingService {
 
 		$this->audit->offboarded(
 			adminId: $adminId,
-			leavingUserId: $leavingUserId,
-			successorUserId: $successorUserId,
-			revoked: $revoked,
-			transferred: $transferred,
-			linksTransferred: $transfer['linksTransferred'],
-			membershipsRemoved: $membershipsRemoved,
-			coveringGroupIds: array_values(
-				array_unique(array_column($stillCoveredByGroups, 'groupId'))
-			),
+			outcome: [
+				'leavingUserId' => $leavingUserId,
+				'successorUserId' => $successorUserId,
+				'revokedCount' => $revoked,
+				'transferredCount' => $transferred,
+				'linkSharesTransferredCount' => $transfer['linksTransferred'],
+				'membershipsRemovedCount' => $membershipsRemoved,
+				'coveringGroupIds' => array_values(array_unique(array_column($stillCoveredByGroups, 'groupId'))),
+			],
 		);
 
 		return [

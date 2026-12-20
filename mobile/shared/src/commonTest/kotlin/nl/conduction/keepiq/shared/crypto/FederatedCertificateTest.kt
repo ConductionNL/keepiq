@@ -6,11 +6,14 @@ package nl.conduction.keepiq.shared.crypto
 import kotlinx.serialization.json.JsonObject
 import nl.conduction.keepiq.shared.send.IsoTime
 import nl.conduction.keepiq.shared.vectors.Vectors
+import nl.conduction.keepiq.shared.vectors.arr
+import nl.conduction.keepiq.shared.vectors.objects
 import nl.conduction.keepiq.shared.vectors.str
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 /**
  * The partner certificate check on the chains the web app and the extension
@@ -86,7 +89,7 @@ class FederatedCertificateTest {
     /** Every entry of the fixtures, so one added there gets a case here (the `_note` entries are no certificate). */
     @Test
     fun readsEveryEntryOfTheFixtures() {
-        assertEquals(listOf("bob", "bobOtherRoot", "bobPss", "intermediateA", "intermediateABasicConstraintsOnly", "intermediateADuplicateBasicConstraints", "intermediateAEmptyKeyUsageWithUnusedBits", "intermediateAExpired", "intermediateAKeyCertSignInPadding", "intermediateANoBasicConstraints", "intermediateANoCertSign", "intermediateANotCa", "intermediateANotYetValid", "intermediateAPathLen0", "intermediateAUnknownCritical", "intermediateAUnknownNonCritical", "intermediateB", "leafMarkedCa", "leafSignedByLeaf", "leafSignedByRoot", "mallory", "rootA", "rootAExpired", "rootAExpiredFingerprint", "rootAFingerprint", "rootAPathLen0", "rootAPathLen0Fingerprint", "rootB", "rootBFingerprint"), f.keys.sorted())
+        assertEquals(listOf("aliceEmail", "bob", "bobAtRemote", "bobOtherRoot", "bobPath", "bobPss", "intermediateA", "intermediateABasicConstraintsOnly", "intermediateADuplicateBasicConstraints", "intermediateAEmptyKeyUsageWithUnusedBits", "intermediateAExpired", "intermediateAKeyCertSignInPadding", "intermediateANoBasicConstraints", "intermediateANoCertSign", "intermediateANotCa", "intermediateANotYetValid", "intermediateAPathLen0", "intermediateAUnknownCritical", "intermediateAUnknownNonCritical", "intermediateB", "leafMarkedCa", "leafSignedByLeaf", "leafSignedByRoot", "mallory", "rootA", "rootAExpired", "rootAExpiredFingerprint", "rootAFingerprint", "rootAPathLen0", "rootAPathLen0Fingerprint", "rootB", "rootBFingerprint"), f.keys.sorted())
         assertEquals(listOf("_note", "forgedAlice", "intermediate", "intermediateDuplicateBasicConstraints", "intermediateExpired", "intermediateNoBasicConstraints", "intermediateNoCertSign", "intermediateNotCa", "intermediateNotYetValid", "intermediatePathLen0", "intermediateUnknownCritical", "mallory", "malloryByRoot", "malloryBySubIntermediate", "malloryDuplicateExtension", "malloryKey", "malloryUnknownCritical", "malloryUnknownNonCritical", "root", "rootExpired", "rootExpiredFingerprint", "rootFingerprint", "rootPathLen0", "rootPathLen0Fingerprint", "subIntermediate"), c.keys.sorted())
         assertEquals(listOf("_note", "intermediate", "leaf", "leafResigned", "opensslLeafResigned", "root", "rootFingerprint"), p.keys.sorted())
     }
@@ -150,6 +153,24 @@ class FederatedCertificateTest {
         assertEquals(FederatedCertificateReason.NAME_MISMATCH, reasonOf { verify(cloudId = "BOB@cloud.partner.example") })
         assertEquals(FederatedCertificateReason.NAME_MISMATCH, reasonOf { verify(cloudId = "bob@cloud.partner.example.evil") })
         assertEquals(FederatedCertificateReason.NAME_MISMATCH, reasonOf { verify(cloudId = "bob@http://cloud.other.example") })
+    }
+
+    @Test
+    fun splitsTheCommonNameWhereNextcloudSplitsACloudId() {
+        fun leaf(name: String, cloudId: String) = verify(certificate = f.pem(name), cloudId = cloudId, now = minted(f.pem(name), f.pem("intermediateA"), f.pem("rootA")))
+        assertEquals(sha256Hex(f.pem("aliceEmail")), leaf("aliceEmail", "alice@example.com@Cloud.Partner.example").fingerprint)
+        assertEquals(sha256Hex(f.pem("bobPath")), leaf("bobPath", "bob@cloud.partner.example/NC").fingerprint)
+        assertEquals(FederatedCertificateReason.NAME_MISMATCH, reasonOf { leaf("bobPath", "bob@cloud.partner.example/nc") })
+        assertEquals(FederatedCertificateReason.NAME_MISMATCH, reasonOf { leaf("bobAtRemote", "bob@hostB:443@cloud.partner.example") })
+    }
+
+    /** tests/vectors/cloud-id/canonical.json, as the server, the web app and the extension read it. */
+    @Test
+    fun canonicalCloudIdGivesTheSharedVectors() {
+        val cases = Vectors.cloudIds.arr("cases").objects()
+        val wrong = cases.filter { FederatedCertificate.canonicalCloudId(it.str("input")) != it.str("canonical") }.map { it.str("name") }
+        assertEquals(emptyList(), wrong)
+        assertTrue(cases.isNotEmpty())
     }
 
     @Test

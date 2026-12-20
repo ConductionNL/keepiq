@@ -162,6 +162,7 @@
 								<input
 									v-model="evidenceLink"
 									type="url"
+									:aria-label="t('keepiq', 'Link to the evidence')"
 									:placeholder="
 										t('keepiq', 'Link to the evidence')
 									"
@@ -169,6 +170,12 @@
 								<input
 									v-model="evidenceNote"
 									type="text"
+									:aria-label="
+										t(
+											'keepiq',
+											'What it shows, or how a finding was accepted',
+										)
+									"
 									:placeholder="
 										t(
 											'keepiq',
@@ -315,6 +322,8 @@ export default {
 
 	/**
 	 * Load the gate.
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-handovers-stay-off-until-the-release-gate-has-evidence-req-hhd-001
 	 */
 	async created() {
 		await this.run(() => gateApi.get())

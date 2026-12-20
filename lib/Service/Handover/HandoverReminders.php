@@ -134,7 +134,7 @@ class HandoverReminders {
 					'contact' => (string)$item->getRevealedByName(),
 					'at' => $item->getRevealedAt()?->format(DATE_ATOM),
 				],
-				objectId: $item->getId()
+				object: new NoticeObject(id: $item->getId())
 			);
 			$reminded++;
 		}

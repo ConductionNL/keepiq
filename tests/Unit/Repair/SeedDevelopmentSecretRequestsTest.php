@@ -23,6 +23,7 @@ use DateTime;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
@@ -135,7 +136,7 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 			},
 			$ids
 		);
-		$this->secrets->method('findByOwner')->with('user', 'admin')->willReturn($secrets);
+		$this->secrets->method('findByOwner')->with(new SecretListFilter(ownerType: 'user', ownerId: 'admin'))->willReturn($secrets);
 	}//end devVault()
 
 	/**

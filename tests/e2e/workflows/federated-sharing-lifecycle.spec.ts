@@ -178,6 +178,7 @@ test.describe('the life of a federated share', () => {
 
 	test('Bob files his read-only copy in a folder of his own', async () => {
 		// @e2e federated-sharing::bob-files-his-copy-in-a-folder
+		// @e2e secret-version-history::a-read-only-copy-keeps-no-version
 		const name = `Filed portal ${stamp}`
 		const { copyId } = await sharedAndAccepted(name, 'filed-Pa55word!')
 		const folder = await api(bobSide.page, 'POST', '/folders', {
@@ -222,6 +223,14 @@ test.describe('the life of a federated share', () => {
 			)
 			.toBe(folderId)
 		expect(await readSecretValue(bobSide.page, copyId)).toBe('filed-Pa55word!')
+		// The move kept no version of the copy.
+		const versions = await api(
+			bobSide.page,
+			'GET',
+			`/secrets/${copyId}/versions`,
+		)
+		expect(versions.status, JSON.stringify(versions.body)).toBe(200)
+		expect(versions.body).toEqual([])
 		await openDetail(bobSide.page, copyId)
 		await expect(bobSide.page.locator('.secret-detail').first()).toContainText(
 			name,

@@ -27,6 +27,7 @@ use OCA\Keepiq\Exception\KeyProofRequiredException;
 use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Middleware\VaultKeyProofMiddleware;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\KeyProof;
 use OCA\Keepiq\Service\VaultKeyProofExemption;
 use OCA\Keepiq\Service\VaultKeyProofService;
 use OCP\AppFramework\Controller;
@@ -213,9 +214,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 		]);
 		$this->suiteService->expects($this->once())->method('getSuite')->with('s-9')->willReturn(self::suite('CERT-9'));
 		$this->proofService->expects($this->once())->method('verify')->with(
-			'N',
-			'SIG',
-			'CERT-9',
+			new KeyProof('N', 'SIG', 'CERT-9'),
 			'alice',
 			'edge-param',
 			[],
@@ -230,7 +229,7 @@ class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 		$this->request->method('getHeader')->willReturn('');
 		$this->suiteService->method('getActiveSuite')->willReturn(self::suite('CERT'));
 		$this->proofService->expects($this->once())->method('verify')
-			->with($this->anything(), $this->anything(), 'CERT', 'alice', 'edge-active', ['12', '']);
+			->with(new KeyProof('', '', 'CERT'), 'alice', 'edge-active', ['12', '']);
 
 		$this->middleware()->beforeController($this->controller, 'guardedActive');
 	}

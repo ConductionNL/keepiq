@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<AttachmentGrant>
  */
 class AttachmentGrantMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -58,12 +59,7 @@ class AttachmentGrantMapper extends QBMapper {
 	 * @return AttachmentGrant[]
 	 */
 	public function findByAttachment(string $attachmentId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('attachment_id', $qb->createNamedParameter($attachmentId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'attachment_id', value: $attachmentId));
 	}//end findByAttachment()
 
 	/**
@@ -95,12 +91,7 @@ class AttachmentGrantMapper extends QBMapper {
 	 * @return AttachmentGrant[]
 	 */
 	public function findBySecret(string $secretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecret()
 
 	/**
@@ -199,9 +190,7 @@ class AttachmentGrantMapper extends QBMapper {
 	/**
 	 * List a recipient's own grants still bound to a suite, paged.
 	 *
-	 * @param string $encryptionSuiteId The suite ID
-	 * @param string $recipientType The recipient type
-	 * @param string $recipientId The recipient ID
+	 * @param SuiteOwnerRef $recipient The suite and the recipient (its owner type and ID are the recipient's)
 	 * @param int $limit Maximum rows
 	 * @param int $offset Row offset
 	 *
@@ -209,19 +198,13 @@ class AttachmentGrantMapper extends QBMapper {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
-	public function findBySuiteForRecipient(
-		string $encryptionSuiteId,
-		string $recipientType,
-		string $recipientId,
-		int $limit = 100,
-		int $offset = 0,
-	): array {
+	public function findBySuiteForRecipient(SuiteOwnerRef $recipient, int $limit = 100, int $offset = 0): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('encryption_suite_id', $qb->createNamedParameter($encryptionSuiteId)))
-			->andWhere($qb->expr()->eq('recipient_type', $qb->createNamedParameter($recipientType)))
-			->andWhere($qb->expr()->eq('recipient_id', $qb->createNamedParameter($recipientId)))
+			->where($qb->expr()->eq('encryption_suite_id', $qb->createNamedParameter($recipient->encryptionSuiteId)))
+			->andWhere($qb->expr()->eq('recipient_type', $qb->createNamedParameter($recipient->ownerType)))
+			->andWhere($qb->expr()->eq('recipient_id', $qb->createNamedParameter($recipient->ownerId)))
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit))
 			->setFirstResult(max(0, $offset));

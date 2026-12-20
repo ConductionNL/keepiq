@@ -366,4 +366,20 @@ class ShareService implements ShareServiceInterface {
 	public function revokeAllForSecret(string $sourceSecretId): void {
 		$this->revocationService->revokeAllForSecret(sourceSecretId: $sourceSecretId);
 	}//end revokeAllForSecret()
+
+	/**
+	 * Have the pending quarantine scan judge every share row of a secret
+	 * about to be trashed, before the trash's transaction opens.
+	 *
+	 * @param string $sourceSecretId The source secret ID
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of its rows
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function judgeAllForSecret(string $sourceSecretId): void {
+		$this->revocationService->judgeAllForSecret(sourceSecretId: $sourceSecretId);
+	}//end judgeAllForSecret()
 }//end class

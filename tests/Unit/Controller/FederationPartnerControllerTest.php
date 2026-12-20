@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Service\NewPartner;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\FederationPartnerController;
 use OCA\Keepiq\Db\FederationPartner;
@@ -229,7 +230,7 @@ class FederationPartnerControllerTest extends TestCase {
 		$admin->method('getUID')->willReturn('admin');
 		$this->session->method('getUser')->willReturn($admin);
 		$this->partners->expects($this->once())->method('add')
-			->with('https://partner.example', 'sha256:p', true, false, 'admin')
+			->with(new NewPartner(url: 'https://partner.example', confirmedFingerprint: 'sha256:p', allowOutbound: true, allowInbound: false), 'admin')
 			->willReturn($this->partner(['id' => 'p-1']));
 
 		$response = $this->controller()->create(

@@ -36,6 +36,7 @@ use OCA\Keepiq\Db\CertificateMetadataMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
@@ -100,7 +101,7 @@ class CertificateLifecycleService implements CertificateLifecycleServiceInterfac
 		$certTypeId = $this->metadataService->certificateTypeId();
 		if ($certTypeId !== null) {
 			$metadataBySecret = $this->metadataMapper->findByOwner($userId);
-			foreach ($this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, typeId: $certTypeId) as $secret) {
+			foreach ($this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, typeId: $certTypeId)) as $secret) {
 				$stored[] = $this->storedRow(secret: $secret, metadata: ($metadataBySecret[$secret->getId()] ?? null));
 			}
 		}

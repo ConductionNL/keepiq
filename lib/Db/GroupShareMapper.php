@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<GroupShare>
  */
 class GroupShareMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -70,12 +71,7 @@ class GroupShareMapper extends QBMapper {
 	 * @return GroupShare[]
 	 */
 	public function findBySecret(string $secretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecret()
 
 	/**
@@ -86,12 +82,7 @@ class GroupShareMapper extends QBMapper {
 	 * @return GroupShare[]
 	 */
 	public function findByGroup(string $groupId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('group_id', $qb->createNamedParameter($groupId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'group_id', value: $groupId));
 	}//end findByGroup()
 
 	/**

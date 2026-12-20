@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use DateTimeInterface;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
@@ -57,31 +59,32 @@ class LinkShareAuditTrail {
 	/**
 	 * Record the creation of a link share by its owner.
 	 *
-	 * @param string $userId The owning Nextcloud user ID
-	 * @param string $linkShareId The link-share ID
-	 * @param bool $hasPassword Whether the snapshot is password protected
-	 * @param string|null $expiresAtIso The ISO-8601 expiry, or null when the link never expires
+	 * The owner, password flag, expiry and item all come from the stored row.
+	 *
+	 * @param LinkShare $linkShare The stored link share
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.4
 	 */
-	public function recordCreated(
-		string $userId,
-		string $linkShareId,
-		bool $hasPassword,
-		?string $expiresAtIso,
-	): void {
+	public function recordCreated(LinkShare $linkShare): void {
+		$metadata = [
+			'hasPassword' => $linkShare->getArgon2idSalt() !== '',
+			'expiresAt' => $linkShare->getExpiresAt()?->format(DateTimeInterface::ATOM),
+		];
+		// Which item the share is for: the row is deleted on revoke and after
+		// its last view, so the sender's "Delen" tab finds it here (REQ-KSS-003).
+		if ($linkShare->getSecretId() !== '') {
+			$metadata['secretId'] = $linkShare->getSecretId();
+		}
+
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
-				actorId: $userId,
+				actorId: $linkShare->getCreatedBy(),
 				eventType: AuditEventTypes::LINK_SHARE_CREATED,
 				objectType: 'link_share',
-				objectId: $linkShareId,
-				metadata: [
-					'hasPassword' => $hasPassword,
-					'expiresAt' => $expiresAtIso,
-				],
+				objectId: $linkShare->getId(),
+				metadata: $metadata,
 			)
 		);
 	}//end recordCreated()
@@ -104,6 +107,91 @@ class LinkShareAuditTrail {
 			)
 		);
 	}//end recordAccessed()
+
+	/**
+	 * Record that the recipient read the link page (`about`), before any passphrase.
+	 *
+	 * @param string $linkShareId The link share
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	public function recordOpened(string $linkShareId): void {
+		$this->dispatch(
+			event: $this->auditEvents->forLinkVisitor(
+				eventType: AuditEventTypes::LINK_SHARE_OPENED,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+			)
+		);
+	}//end recordOpened()
+
+	/**
+	 * Record that the recipient confirmed a successful decrypt (`/confirm`).
+	 *
+	 * @param string $linkShareId The link share
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	public function recordConfirmed(string $linkShareId): void {
+		$this->dispatch(
+			event: $this->auditEvents->forLinkVisitor(
+				eventType: AuditEventTypes::LINK_SHARE_CONFIRMED,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+			)
+		);
+	}//end recordConfirmed()
+
+	/**
+	 * Record a sender's action on a link share: resent, reminded or the
+	 * passphrase read out by phone. No passphrase is ever part of it.
+	 *
+	 * @param string              $userId      The sender, or the app for an automatic reminder
+	 * @param string              $eventType   One of the LINK_SHARE_RESENT/REMINDED/PASSPHRASE_READ_OUT types
+	 * @param string              $linkShareId The link share
+	 * @param array<string, bool> $metadata    Whether the mail went out, whether it was automatic
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	public function recordSenderAction(string $userId, string $eventType, string $linkShareId, array $metadata = []): void {
+		$this->dispatch(
+			event: $this->auditEvents->forUser(
+				actorId: $userId,
+				eventType: $eventType,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+				metadata: $metadata,
+			)
+		);
+	}//end recordSenderAction()
+
+	/**
+	 * Record the automatic reminder of an unopened link share, actored by the app.
+	 *
+	 * @param string $linkShareId The link share
+	 * @param bool   $mailSent    Whether the mail went out
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	public function recordAutomaticReminder(string $linkShareId, bool $mailSent): void {
+		$this->dispatch(
+			event: $this->auditEvents->forApplication(
+				actorId: 'keepiq',
+				eventType: AuditEventTypes::LINK_SHARE_REMINDED,
+				objectType: 'link_share',
+				objectId: $linkShareId,
+				metadata: ['mailSent' => $mailSent, 'automatic' => true],
+			)
+		);
+	}//end recordAutomaticReminder()
 
 	/**
 	 * Record a failed password attempt against a link share.

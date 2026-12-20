@@ -182,9 +182,15 @@
 				<template v-if="store.duplicates.length">
 					<p>
 						{{
-							n('keepiq', '{count} row matches an existing secret.', '{count} rows match an existing secret.', store.duplicates.length, {
-								count: store.duplicates.length,
-							})
+							n(
+								'keepiq',
+								'{count} row matches an existing secret.',
+								'{count} rows match an existing secret.',
+								store.duplicates.length,
+								{
+									count: store.duplicates.length,
+								},
+							)
 						}}
 					</p>
 					<div class="import-wizard__bulk">

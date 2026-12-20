@@ -37,8 +37,15 @@ const BASE32_LOOKUP = (() => {
 })()
 
 const SALTED = 'Salted__'
-const PBKDF2_DIGESTS = { sha256: 'SHA-256', sha384: 'SHA-384', sha512: 'SHA-512', sha1: 'SHA-1' }
-const RSA_ENCRYPTION_OID = [0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01]
+const PBKDF2_DIGESTS = {
+	sha256: 'SHA-256',
+	sha384: 'SHA-384',
+	sha512: 'SHA-512',
+	sha1: 'SHA-1',
+}
+const RSA_ENCRYPTION_OID = [
+	0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01,
+]
 
 const encoder = new TextEncoder()
 const strictDecoder = new TextDecoder('utf-8', { fatal: true })
@@ -111,7 +118,10 @@ export function parseMasterKeyOptions(options) {
 		|| !Number.isInteger(bytes)
 		|| bytes < 1
 	) {
-		throw new PassworkCryptoError('bad-format', 'Unexpected Passwork master key options')
+		throw new PassworkCryptoError(
+			'bad-format',
+			'Unexpected Passwork master key options',
+		)
 	}
 	return { digest, iterations, bytes, salt: parts.slice(4).join(':') }
 }
@@ -134,7 +144,12 @@ export async function deriveMasterKey(masterPassword, options) {
 		['deriveBits'],
 	)
 	const bits = await crypto.subtle.deriveBits(
-		{ name: 'PBKDF2', hash: PBKDF2_DIGESTS[digest], salt: encoder.encode(salt), iterations },
+		{
+			name: 'PBKDF2',
+			hash: PBKDF2_DIGESTS[digest],
+			salt: encoder.encode(salt),
+			iterations,
+		},
 		base,
 		bytes * 8,
 	)
@@ -149,7 +164,9 @@ export async function deriveMasterKey(masterPassword, options) {
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-004
  */
 export async function masterKeyHash(masterKey) {
-	return toHex(await crypto.subtle.digest('SHA-256', encoder.encode(String(masterKey))))
+	return toHex(
+		await crypto.subtle.digest('SHA-256', encoder.encode(String(masterKey))),
+	)
 }
 
 /**
@@ -187,15 +204,30 @@ export async function decryptAes(encrypted, passphrase) {
 	try {
 		raw = fromBase64(bytesToBinary(base32Decode(encrypted)))
 	} catch {
-		throw new PassworkCryptoError('bad-format', 'Passwork value is not base32 of base64')
+		throw new PassworkCryptoError(
+			'bad-format',
+			'Passwork value is not base32 of base64',
+		)
 	}
 	if (raw.length < 32 || bytesToBinary(raw.subarray(0, 8)) !== SALTED) {
-		throw new PassworkCryptoError('bad-format', 'Passwork value has no OpenSSL salt header')
+		throw new PassworkCryptoError(
+			'bad-format',
+			'Passwork value has no OpenSSL salt header',
+		)
 	}
-	const { key, iv } = evpBytesToKey(encoder.encode(String(passphrase)), raw.subarray(8, 16))
+	const { key, iv } = evpBytesToKey(
+		encoder.encode(String(passphrase)),
+		raw.subarray(8, 16),
+	)
 	try {
-		const aesKey = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['decrypt'])
-		const plain = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, raw.subarray(16))
+		const aesKey = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, [
+			'decrypt',
+		])
+		const plain = await crypto.subtle.decrypt(
+			{ name: 'AES-CBC', iv },
+			aesKey,
+			raw.subarray(16),
+		)
 		return new Uint8Array(plain)
 	} catch {
 		throw new PassworkCryptoError('decrypt', 'Passwork value did not decrypt')
@@ -242,7 +274,10 @@ export async function openPrivateKey(privateEncrypted, masterKey) {
 			'The Passwork master password did not open the account',
 		)
 	}
-	const match = /-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----([\s\S]+?)-----END \1-----/.exec(pem)
+	const match =
+		/-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----([\s\S]+?)-----END \1-----/.exec(
+			pem,
+		)
 	if (match === null) {
 		throw new PassworkCryptoError(
 			'wrong-master-password',
@@ -278,7 +313,11 @@ export async function openVaultKey(masterKeyEncrypted, privateKey) {
 		throw new PassworkCryptoError('bad-format', 'Vault key is not base64')
 	}
 	try {
-		const plain = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privateKey.oaepKey, wrapped)
+		const plain = await crypto.subtle.decrypt(
+			{ name: 'RSA-OAEP' },
+			privateKey.oaepKey,
+			wrapped,
+		)
 		return strictDecoder.decode(plain)
 	} catch {
 		// Older Passwork keys use PKCS#1 v1.5, which Web Crypto cannot decrypt.
@@ -335,7 +374,10 @@ async function openValue(value, itemKey) {
 	try {
 		return strictDecoder.decode(fromBase64(String(value)))
 	} catch {
-		throw new PassworkCryptoError('bad-format', 'Passwork value is not base64 text')
+		throw new PassworkCryptoError(
+			'bad-format',
+			'Passwork value is not base64 text',
+		)
 	}
 }
 
@@ -350,7 +392,9 @@ async function openValue(value, itemKey) {
  */
 export async function decryptItem(item, privateKey) {
 	const itemKey = await openItemKey(item, privateKey)
-	const password = item.passwordEncrypted ? await openValue(item.passwordEncrypted, itemKey) : ''
+	const password = item.passwordEncrypted
+		? await openValue(item.passwordEncrypted, itemKey)
+		: ''
 	const customs = []
 	for (const custom of item.customs || []) {
 		customs.push({
@@ -397,7 +441,9 @@ export async function decryptAttachment(attachment, itemKey) {
 	try {
 		if (itemKey) {
 			const key = await decryptAesText(attachment.encryptedKey, itemKey)
-			bytes = fromBase64(bytesToBinary(await decryptAes(attachment.encryptedData, key)))
+			bytes = fromBase64(
+				bytesToBinary(await decryptAes(attachment.encryptedData, key)),
+			)
 		} else {
 			bytes = fromBase64(atob(String(attachment.encryptedData)))
 		}
@@ -407,8 +453,13 @@ export async function decryptAttachment(attachment, itemKey) {
 		}
 		throw new PassworkCryptoError('decrypt', 'The attachment did not decrypt')
 	}
-	if ((await attachmentHash(bytes)) !== String(attachment.hash ?? '').toLowerCase()) {
-		throw new PassworkCryptoError('attachment-hash', 'The attachment does not match its hash')
+	if (
+		(await attachmentHash(bytes)) !== String(attachment.hash ?? '').toLowerCase()
+	) {
+		throw new PassworkCryptoError(
+			'attachment-hash',
+			'The attachment does not match its hash',
+		)
 	}
 	return { name: String(attachment.name ?? ''), bytes }
 }
@@ -421,7 +472,10 @@ export async function decryptAttachment(attachment, itemKey) {
  */
 function pkcs1ToPkcs8(pkcs1) {
 	const version = Uint8Array.from([0x02, 0x01, 0x00])
-	const algorithm = derElement(0x30, concat(Uint8Array.from(RSA_ENCRYPTION_OID), Uint8Array.from([0x05, 0x00])))
+	const algorithm = derElement(
+		0x30,
+		concat(Uint8Array.from(RSA_ENCRYPTION_OID), Uint8Array.from([0x05, 0x00])),
+	)
 	return derElement(0x30, concat(version, algorithm, derElement(0x04, pkcs1)))
 }
 
@@ -497,5 +551,7 @@ function binaryToBytes(binary) {
  * @return {string} The hex.
  */
 function toHex(buffer) {
-	return Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('')
+	return Array.from(new Uint8Array(buffer), (byte) =>
+		byte.toString(16).padStart(2, '0'),
+	).join('')
 }

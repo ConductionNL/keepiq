@@ -26,6 +26,9 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\SecretController;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\SecretListFilters;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -126,7 +129,7 @@ class SecretControllerMoreTest extends TestCase {
 
 		$this->secretService->expects($this->once())
 			->method('list')
-			->with('alice', 'folder-1', 'name', 'desc', 2, 10, 'login', 'live', true, 'work')
+			->with('alice', new SecretListQuery(filters: new SecretListFilters(folderId: 'folder-1', typeId: 'login', favourite: true, tag: 'work'), window: new SecretListWindow(sort: 'name', direction: 'desc', page: 2, limit: 10), state: 'live'))
 			->willReturn($page);
 		$this->secretService->expects($this->never())->method('search');
 
@@ -158,11 +161,11 @@ class SecretControllerMoreTest extends TestCase {
 
 		$this->secretService->expects($this->once())
 			->method('list')
-			->with('alice', null, null, 'asc', 3, 5, null, 'live', false, null)
+			->with('alice', new SecretListQuery(filters: new SecretListFilters(favourite: false), window: new SecretListWindow(page: 3, limit: 5)))
 			->willReturn(['results' => [], 'total' => 0]);
 		$this->secretService->expects($this->once())
 			->method('search')
-			->with('alice', 'git', 3, 5)
+			->with('alice', 'git', new SecretListQuery(filters: new SecretListFilters(favourite: false), window: new SecretListWindow(page: 3, limit: 5)))
 			->willReturn($found);
 
 		$response = $this->controller()->index(search: 'git', page: 3, limit: 5);

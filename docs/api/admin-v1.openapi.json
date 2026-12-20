@@ -1160,6 +1160,101 @@
         "x-keepiq-area": "audit"
       }
     },
+    "/api/v1/admin/handover-deposit-folders": {
+      "get": {
+        "operationId": "depositFoldersIndex",
+        "summary": "Read the deposit folder per client",
+        "description": "The customer-service team folder per client organisation that environment logins are deposited in, as folders keyed by client organisation id. Never a secret. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The folders by client organisation id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people"
+      }
+    },
+    "/api/v1/admin/handover-deposit-folders/{clientId}": {
+      "put": {
+        "operationId": "depositFoldersUpdate",
+        "summary": "Set or clear the deposit folder of a client",
+        "description": "Sets the team folder a client's environment logins are deposited in; an empty folderId clears it. A client or folder id that is empty or longer than 64 characters answers 422 and writes nothing. Admin area: People and offboarding.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OcsApiRequest"
+          },
+          {
+            "name": "clientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The folders by client organisation id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-keepiq-area": "people",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "folderId": {
+                    "type": "string",
+                    "description": "The team folder id; empty clears it"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/handover-gate": {
       "get": {
         "operationId": "handoverGateShow",

@@ -404,16 +404,16 @@ class DirectShareRegistrar {
 	 * @return Secret|null The copy, or null when the recipient has no active suite
 	 */
 	private function mintCopy(DirectShareMint $mint): ?Secret {
-		$row = $mint->share->row;
+		$row  = $mint->share->row;
+		$blob = fn (string $field): ?string => $this->optionalString(value: ($row[$field] ?? null));
 
-		return $this->copyFactory->create(
+		return $this->copyFactory->createCopy(
 			source: $mint->source,
-			targetUserId: $mint->share->targetUserId,
-			encryptedKey: $mint->share->encryptedKey,
-			encryptedLogin: $this->optionalString(value: ($row['encryptedLogin'] ?? null)),
-			encryptedExtras: $this->optionalString(value: ($row['encryptedAdditionalFields'] ?? null)),
-			encryptedTotp: $this->optionalString(value: ($row['encryptedTotp'] ?? null)),
-			encryptedPasskeys: $this->optionalString(value: ($row['encryptedPasskeys'] ?? null)),
+			ciphertext: new RecipientCiphertext(
+				recipientId: $mint->share->targetUserId, key: $mint->share->encryptedKey,
+				login: $blob('encryptedLogin'), additionalFields: $blob('encryptedAdditionalFields'),
+				totp: $blob('encryptedTotp'), passkeys: $blob('encryptedPasskeys')
+			)
 		);
 	}//end mintCopy()
 

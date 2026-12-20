@@ -26,6 +26,7 @@ namespace OCA\Keepiq\BackgroundJob;
 use DateTime;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\HandoverReconciler;
+use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
@@ -73,6 +74,8 @@ class HandoverAuditReconcileJob extends TimedJob {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is mandated by TimedJob::run().
+	 *
+	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-the-audit-is-checked-against-the-handover-states-every-night-req-hhd-006
 	 */
 	protected function run($argument): void {
 		try {
@@ -97,8 +100,7 @@ class HandoverAuditReconcileJob extends TimedJob {
 				uid: $admin->getUID(),
 				subject: 'handover_audit_gap',
 				params: $params,
-				objectId: date('Y-m-d'),
-				object: 'handover_audit'
+				object: new NoticeObject(id: date('Y-m-d'), type: 'handover_audit')
 			);
 		}
 	}//end run()

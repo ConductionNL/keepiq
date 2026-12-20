@@ -41,13 +41,13 @@ class PartnerShareAdoption {
 	 * @param FederationPartnerMapper $partnerMapper The partners
 	 * @param FederatedShareMapper $shareMapper Shares from users here
 	 * @param FederatedInboundMapper $inboundMapper Shares to users here
-	 * @param FederationPartnerService $partners For the host of a cloud id's remote
+	 * @param CloudIdHost $cloudIdHost The host of a cloud id's remote
 	 */
 	public function __construct(
 		private FederationPartnerMapper $partnerMapper,
 		private FederatedShareMapper $shareMapper,
 		private FederatedInboundMapper $inboundMapper,
-		private FederationPartnerService $partners,
+		private CloudIdHost $cloudIdHost,
 	) {
 	}//end __construct()
 
@@ -73,33 +73,17 @@ class PartnerShareAdoption {
 
 		$count = 0;
 		foreach ($this->shareMapper->findWithoutPartner(partnerIds: $live) as $row) {
-			if ($this->hostOfCloudId(cloudId: (string)$row->getRecipientCloudId()) === $host) {
-				$count += $this->shareMapper->repointPartner(id: (string)$row->getId(), from: (string)$row->getPartnerId(), to: (string)$partner->getId());
+			if ($this->cloudIdHost->hostOf(cloudId: (string)$row->getRecipientCloudId()) === $host) {
+				$count += $this->shareMapper->repointPartner(row: $row, to: (string)$partner->getId());
 			}
 		}
 
 		foreach ($this->inboundMapper->findWithoutPartner(partnerIds: $live) as $row) {
-			if ($this->hostOfCloudId(cloudId: (string)$row->getSenderCloudId()) === $host) {
-				$count += $this->inboundMapper->repointPartner(id: (string)$row->getId(), from: (string)$row->getPartnerId(), to: (string)$partner->getId());
+			if ($this->cloudIdHost->hostOf(cloudId: (string)$row->getSenderCloudId()) === $host) {
+				$count += $this->inboundMapper->repointPartner(row: $row, to: (string)$partner->getId());
 			}
 		}
 
 		return $count;
 	}//end adopt()
-
-	/**
-	 * The host of a cloud id's remote (`user@remote`), as partners store it.
-	 *
-	 * @param string $cloudId The cloud id
-	 *
-	 * @return string|null
-	 */
-	private function hostOfCloudId(string $cloudId): ?string {
-		$at = strrpos($cloudId, '@');
-		if ($at === false) {
-			return null;
-		}
-
-		return $this->partners->hostOf(url: substr($cloudId, $at + 1));
-	}//end hostOfCloudId()
 }//end class

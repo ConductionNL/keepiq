@@ -90,7 +90,7 @@ class SeedDevelopmentSkipsTest extends TestCase {
 
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findByOwner')->willReturnCallback(static function (...$args) use (&$calls): array {
-			$calls[] = ['secrets', $args[0], $args[1]];
+			$calls[] = ['secrets', $args[0]->ownerType, $args[0]->ownerId];
 			return [];
 		});
 

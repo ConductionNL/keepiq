@@ -36,7 +36,8 @@ async function opened(answer) {
 		busy: false,
 		error: 'old',
 		t: (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text),
-		n: (app, one, other, count, vars) => `${count === 1 ? one : other} ${JSON.stringify(vars)}`,
+		n: (app, one, other, count, vars) =>
+			`${count === 1 ? one : other} ${JSON.stringify(vars)}`,
 		...EphemeralSendAccess.methods,
 	}
 	await page.onOpen()

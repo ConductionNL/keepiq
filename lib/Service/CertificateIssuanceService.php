@@ -83,6 +83,18 @@ class CertificateIssuanceService {
 	public const OPENSSL_CONFIG = __DIR__ . '/certificate-extensions.cnf';
 
 	/**
+	 * The openssl_csr_new() options of every certificate Keepiq issues:
+	 * Keepiq's config, so the subject names are UTF8Strings whatever the
+	 * host openssl.cnf's string_mask.
+	 *
+	 * @var array<string,string>
+	 */
+	public const CSR_OPTIONS = [
+		'digest_alg' => 'sha256',
+		'config' => self::OPENSSL_CONFIG,
+	];
+
+	/**
 	 * The openssl_csr_sign() options for a user or application certificate,
 	 * which is no CA.
 	 *
@@ -225,7 +237,7 @@ class CertificateIssuanceService {
 			call: static fn () => openssl_csr_new(
 				distinguished_names: $csrDn,
 				private_key: $csrKey,
-				options: ['digest_alg' => 'sha256']
+				options: self::CSR_OPTIONS
 			)
 		);
 		if ($csr === false) {

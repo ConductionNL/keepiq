@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\SecretTypeController;
 use OCA\Keepiq\Db\SecretType;
@@ -184,7 +185,7 @@ class SecretTypeControllerManageTest extends TestCase {
 		$this->signIn(isAdmin: true);
 		$fields = [['name' => 'ssid', 'type' => 'text']];
 		$this->service->expects($this->once())->method('updateType')
-			->with('type-1', 'Wi-Fi', 'alice', true, $fields)
+			->with('type-1', new TypeEdit(label: 'Wi-Fi', fields: $fields), 'alice', true)
 			->willReturn($this->type());
 
 		$response = $this->controller->update(id: 'type-1', label: 'Wi-Fi', fields: $fields);

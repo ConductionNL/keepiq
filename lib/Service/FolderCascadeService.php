@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -113,9 +114,7 @@ class FolderCascadeService {
 		}
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $subfolder->getOwnerType(),
-			ownerId: $subfolder->getOwnerId(),
-			parentId: $deleted->getParentId(),
+			place: new FolderPlace(ownerType: $subfolder->getOwnerType(), ownerId: $subfolder->getOwnerId(), parentId: $deleted->getParentId()),
 			name: $subfolder->getName(),
 			excludeId: $subfolder->getId()
 		);

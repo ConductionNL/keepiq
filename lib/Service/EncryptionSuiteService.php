@@ -158,33 +158,17 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 	 * Revoke an EncryptionSuite.
 	 *
 	 * @param string $id The suite ID
-	 * @param string $reason The reason for revocation
-	 * @param string $revokedBy The user who revoked the suite
-	 * @param bool $markCompromised Treat the suite's secrets as compromised (admin force-revoke)
-	 * @param int $emergencyContactsDestroyed Usable emergency contacts cleared by the revoke (audit only)
+	 * @param SuiteRevocation $revocation The reason, the revoking user, the emergency contacts
+	 *   it clears (audit only) and whether it is an administrator's compromise revoke (ADR-005)
 	 *
 	 * @return EncryptionSuite
 	 *
 	 * @throws DoesNotExistException
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is the
-	 *   administrator's explicit, transient compromise decision (ADR-005),
-	 *   threaded onto the dispatched event and the audit metadata; the owner
-	 *   path leaves it at its default and stays behaviourally unchanged.
-	 * @SuppressWarnings(PHPMD.LongVariable) $emergencyContactsDestroyed is the
-	 *   audit-metadata / response contract name (ADR-005 D5) it threads through;
-	 *   the descriptive name is deliberate and matches the surfaced field.
-	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-2
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 */
-	public function revokeSuite(
-		string $id,
-		string $reason,
-		string $revokedBy,
-		bool $markCompromised = false,
-		int $emergencyContactsDestroyed = 0,
-	): EncryptionSuite {
+	public function revokeSuite(string $id, SuiteRevocation $revocation): EncryptionSuite {
 		$suite = $this->mapper->findById($id);
 
 		if ($suite->getStatus() === 'compromised') {
@@ -193,6 +177,7 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 
 		$suite->setStatus('revoked');
 		$suite->setRevokedAt(new DateTime());
+		[$reason, $revokedBy] = [$revocation->reason, $revocation->revokedBy];
 		$suite->setRevokedReason($reason);
 		$suite->setRevokedBy($revokedBy);
 
@@ -206,7 +191,7 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 		// compromise flag is carried on the event for its listeners; the
 		// compromise cascade itself runs from CompromiseContainmentService,
 		// called by the administrator's force-revoke (keepiq#863). It stays
-		// false on the owner path, which never passes $markCompromised.
+		// false on the owner path, which never revokes asCompromise().
 		if ($this->eventDispatcher !== null) {
 			$this->eventDispatcher->dispatchTyped(
 				new EncryptionSuiteRevokedEvent(
@@ -214,7 +199,7 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 					ownerType: $suite->getOwnerType(),
 					ownerId: $suite->getOwnerId(),
 					revokedBy: $revokedBy,
-					compromised: $markCompromised,
+					compromised: $revocation->isCompromise(),
 				)
 			);
 		}
@@ -227,8 +212,8 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 				objectId: $id,
 				metadata: [
 					'reason' => $reason,
-					'markCompromised' => $markCompromised,
-					'emergencyContactsDestroyed' => $emergencyContactsDestroyed,
+					'markCompromised' => $revocation->isCompromise(),
+					'emergencyContactsDestroyed' => $revocation->contactsDestroyed,
 				],
 			)
 		);

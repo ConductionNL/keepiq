@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\MigrationFailureKey;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\AttachmentGrant;
@@ -36,6 +37,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
@@ -473,13 +475,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function secretWorkRecords(MigrationWorkPage $page): array {
-		$secrets = $this->secretMapper->findBySuiteForOwner(
-			encryptionSuiteId: $page->oldSuiteId(),
-			ownerType: 'user',
-			ownerId: $page->ownerId,
-			limit: $page->limit,
-			offset: $page->offset
-		);
+		$secrets = $this->secretMapper->findBySuiteForOwner(ref: $page->suiteOwner(), limit: $page->limit, offset: $page->offset);
 
 		$records = [];
 		foreach ($secrets as $secret) {
@@ -505,13 +501,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function grantWorkRecords(MigrationWorkPage $page): array {
-		$grants = $this->grantMapper->findBySuiteForRecipient(
-			encryptionSuiteId: $page->oldSuiteId(),
-			recipientType: 'user',
-			recipientId: $page->ownerId,
-			limit: $page->limit,
-			offset: $page->offset
-		);
+		$grants = $this->grantMapper->findBySuiteForRecipient(recipient: $page->suiteOwner(), limit: $page->limit, offset: $page->offset);
 
 		$records = [];
 		foreach ($grants as $grant) {
@@ -541,13 +531,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 */
 	private function collectVersionWork(MigrationWorkPage $page): array {
 		$window = $this->getVersionWindow();
-		$secretIds = $this->versionMapper->findSecretIdsWithSuiteVersionsForOwner(
-			encryptionSuiteId: $page->oldSuiteId(),
-			ownerType: 'user',
-			ownerId: $page->ownerId,
-			limit: $page->limit,
-			offset: $page->offset
-		);
+		$secretIds = $this->versionMapper->findSecretIdsWithSuiteVersionsForOwner(ref: $page->suiteOwner(), limit: $page->limit, offset: $page->offset);
 
 		$records = [];
 		$dropCount = 0;
@@ -567,43 +551,6 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 			'dropCount' => $dropCount,
 		];
 	}//end collectVersionWork()
-
-	/**
-	 * Commit a re-encrypted secret.
-	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $secretId The secret to re-point
-	 * @param string $key The new key ciphertext
-	 * @param string|null $login The new login ciphertext
-	 * @param string|null $additionalFields The new additional-fields ciphertext
-	 * @param string|null $totp The new TOTP ciphertext, null when not sent
-	 * @param string|null $passkeys The new passkeys ciphertext, null when not sent
-	 *
-	 * @return Secret
-	 *
-	 * @throws NotFoundException When the secret does not exist
-	 * @throws ForbiddenException When the row is not this migration's to touch
-	 * @throws FieldsNotReencryptedException When a stored value field was not re-encrypted
-	 * @throws InvalidArgumentException When a value field the record holds none for is sent one
-	 *
-	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
-	 */
-	public function commitSecret(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $secretId,
-		string $key,
-		?string $login,
-		?string $additionalFields,
-		?string $totp = null,
-		?string $passkeys = null,
-	): Secret {
-		return $this->commitResealedSecret(
-			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $secretId),
-			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
-		);
-	}//end commitSecret()
 
 	/**
 	 * Commit one re-encrypted secret head: re-point it to the new suite and
@@ -647,43 +594,6 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 			}
 		);
 	}//end commitResealedSecret()
-
-	/**
-	 * Commit a re-encrypted secret version.
-	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $versionId The version to re-point
-	 * @param string $key The new key ciphertext
-	 * @param string|null $login The new login ciphertext
-	 * @param string|null $additionalFields The new additional-fields ciphertext
-	 * @param string|null $totp The new TOTP ciphertext, null when not sent
-	 * @param string|null $passkeys The new passkeys ciphertext, null when not sent
-	 *
-	 * @return SecretVersion
-	 *
-	 * @throws NotFoundException When the version or its secret does not exist
-	 * @throws ForbiddenException When the row is not this migration's to touch
-	 * @throws FieldsNotReencryptedException When a stored value field was not re-encrypted
-	 * @throws InvalidArgumentException When a value field the record holds none for is sent one
-	 *
-	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
-	 */
-	public function commitVersion(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $versionId,
-		string $key,
-		?string $login,
-		?string $additionalFields,
-		?string $totp = null,
-		?string $passkeys = null,
-	): SecretVersion {
-		return $this->commitResealedVersion(
-			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $versionId),
-			fields: new ResealedFields(key: $key, login: $login, additionalFields: $additionalFields, totp: $totp, passkeys: $passkeys)
-		);
-	}//end commitVersion()
 
 	/**
 	 * Commit one re-encrypted version: re-point it to the new suite, in one
@@ -820,11 +730,9 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 *
 	 * A failure never aborts the run — the caller records and moves on.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $store The store the failure came from
-	 * @param string $recordId The failing record's ID
-	 * @param string $message The failure message
+	 * @param MigrationRecordRef $record  The migration, the acting user and the failing record's ID
+	 * @param string             $store   The store the failure came from
+	 * @param string             $message The failure message
 	 *
 	 * @return string The secret ID the failure was recorded against
 	 *
@@ -833,17 +741,9 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-re-encrypted-ciphertext-is-verified-before-the-original-is-discarded
 	 */
-	public function recordFailure(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $store,
-		string $recordId,
-		string $message,
-	): string {
-		$secretId = $this->resolveOwningSecretId(
-			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $recordId),
-			store: $store
-		);
+	public function recordFailure(MigrationRecordRef $record, string $store, string $message): string {
+		[$migration, $recordId] = [$record->migration, $record->recordId];
+		$secretId = $this->resolveOwningSecretId(record: $record, store: $store);
 
 		// Recorded against the RECORD, not against its owning secret. One
 		// secret owns its head plus N versions plus M attachment grants, so a
@@ -858,9 +758,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 		// acknowledgement threshold stays equal to the number of records
 		// actually lost.
 		$this->failureMapper->record(
-			migrationId: $migration->getId(),
-			store: $store,
-			recordId: $recordId,
+			key: new MigrationFailureKey(migrationId: $migration->getId(), store: $store, recordId: $recordId),
 			secretId: $secretId,
 			// Bound the stored text: it is echoed back to the user and the
 			// column is not a log sink.
@@ -904,11 +802,8 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 		// previous pass deleted rows, which shifts every later offset.
 		while (true) {
 			$secretIds = $this->versionMapper->findSecretIdsWithSuiteVersionsForOwner(
-				encryptionSuiteId: $oldSuiteId,
-				ownerType: 'user',
-				ownerId: $ownerId,
-				limit: 200,
-				offset: 0
+				ref: new SuiteOwnerRef(encryptionSuiteId: $oldSuiteId, ownerType: 'user', ownerId: $ownerId),
+				limit: 200
 			);
 
 			if ($secretIds === []) {

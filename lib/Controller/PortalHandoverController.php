@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\Handover\PortalHandoverService;
 use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
@@ -79,10 +80,14 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
+	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-the-client-lists-the-items-of-their-environment-req-pho-006
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
 	public function index(string $environmentRef=''): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_LIST,
@@ -98,10 +103,14 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
+	 *
 	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-a-recipient-reveals-an-item-once-in-the-portal-without-a-vault-req-pho-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 30, period: 60)]
 	public function reveal(string $itemId=''): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_REVEAL,
@@ -117,10 +126,14 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 429
+	 * @openapi-status-unreachable 422
+	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-and-client-read-the-same-item-log-req-hst-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
 	public function log(string $itemId=''): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_LOG,
@@ -137,10 +150,13 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 422 429
+	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-the-contact-who-revealed-an-item-confirms-its-receipt-req-hst-002
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 30, period: 60)]
 	public function confirm(string $itemId='', mixed $statement=null): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_CONFIRM,
@@ -164,10 +180,13 @@ class PortalHandoverController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404 422 429
+	 *
 	 * @spec openspec/changes/client-rotation-request/specs/client-rotation-request/spec.md#requirement-a-client-administrator-requests-rotation-of-a-received-item-req-crr-001
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 60)]
 	public function rotation(string $itemId='', string $reason='', string $urgency='', string $note='', array $notify=[]): JSONResponse {
 		return $this->answer(
 			action: PortalRequestGate::ACTION_ROTATION,

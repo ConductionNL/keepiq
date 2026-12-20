@@ -25,18 +25,24 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Exception\ForbiddenException;
-use OCA\Keepiq\Service\CredentialFields;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Exception\WriteLockedException;
+use OCA\Keepiq\Service\CredentialFields;
+use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
-use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\SecretDeleteCascade;
+use OCA\Keepiq\Service\SecretEdit;
+use OCA\Keepiq\Service\SecretListFilters;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\SecretVersionService;
@@ -470,14 +476,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('countByOwner')->willReturn(1);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'revoked'));
 
-		$result = $this->service->list(
-			userId: 'alice',
-			folderId: null,
-			sort: 'name',
-			direction: 'asc',
-			page: 1,
-			limit: 50,
-		);
+		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$item = $result['items'][0];
 		$this->assertTrue($item['blocked']);
@@ -501,14 +500,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('countByOwner')->willReturn(1);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'active'));
 
-		$result = $this->service->list(
-			userId: 'alice',
-			folderId: null,
-			sort: 'name',
-			direction: 'asc',
-			page: 1,
-			limit: 50,
-		);
+		$result = $this->service->list(userId: 'alice', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$item = $result['items'][0];
 		$this->assertFalse($item['blocked']);
@@ -762,12 +754,7 @@ class SecretServiceTest extends TestCase {
 		);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 
-		$restored = $this->service->update(
-			id: 's-1',
-			data: ['key' => 'VERSION-KEY', 'totp' => 'VERSION-TOTP', 'passkeys' => 'VERSION-PASSKEYS'],
-			userId: 'alice',
-			restoring: true
-		);
+		$restored = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'VERSION-KEY', 'totp' => 'VERSION-TOTP', 'passkeys' => 'VERSION-PASSKEYS'], userId: 'alice', restoring: true));
 		$this->assertNotNull($restored->getPossiblyCompromisedAt());
 		$this->assertNull($restored->getKeyUpdatedAt());
 		$this->assertNull($restored->getTotpUpdatedAt());
@@ -798,12 +785,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($head);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 
-		$restored = $this->service->update(
-			id: 's-1',
-			data: ['key' => 'PRE-FLAG-KEY', 'totp' => 'PRE-FLAG-TOTP'],
-			userId: 'alice',
-			restoring: true
-		);
+		$restored = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'PRE-FLAG-KEY', 'totp' => 'PRE-FLAG-TOTP'], userId: 'alice', restoring: true));
 
 		$this->assertNotNull($restored->getPossiblyCompromisedAt());
 		$this->assertNull($restored->getKeyUpdatedAt());
@@ -828,12 +810,7 @@ class SecretServiceTest extends TestCase {
 		$versionService = $this->createPartialMock(SecretVersionService::class, ['snapshot', 'compromiseFlagOpen']);
 		$versionService->method('compromiseFlagOpen')->with('s-1')->willReturn(true);
 
-		$restored = $this->serviceWithVersions($versionService)->update(
-			id: 's-1',
-			data: ['key' => 'PRE-FLAG-KEY'],
-			userId: 'alice',
-			restoring: true
-		);
+		$restored = $this->serviceWithVersions($versionService)->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'PRE-FLAG-KEY'], userId: 'alice', restoring: true));
 
 		$this->assertNull($restored->getKeyUpdatedAt());
 		$this->assertFalse(
@@ -861,7 +838,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($head);
 		$this->mapper->method('advanceVersion')->willReturn(1);
 
-		$restored = $this->service->update(id: 's-1', data: ['totp' => 'NEVER-HELD'], userId: 'alice', restoring: true);
+		$restored = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['totp' => 'NEVER-HELD'], userId: 'alice', restoring: true));
 
 		$this->assertSame('NEVER-HELD', $restored->getTotp());
 		$this->assertNull($restored->getTotpUpdatedAt());
@@ -1068,8 +1045,8 @@ class SecretServiceTest extends TestCase {
 
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args) use (&$requestedLimits, $fullPage): array {
-				// Signature: ownerType, ownerId, folderId, sort, direction, limit, offset.
-				$requestedLimits[] = $args[5];
+				// Signature: the filter, then the window (sort, direction, limit, offset).
+				$requestedLimits[] = $args[1]->limit;
 				return $fullPage;
 			}
 		);
@@ -1113,7 +1090,7 @@ class SecretServiceTest extends TestCase {
 
 		$this->mapper->method('findByOwner')->willReturnCallback(
 			function (...$args) use ($filler, $target): array {
-				$offset = $args[6];
+				$offset = $args[1]->offset;
 				if ($offset === 0) {
 					return $filler;
 				}
@@ -1138,7 +1115,7 @@ class SecretServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchEmptyTerm(): void {
-		$result = $this->service->search(userId: 'alice', term: '   ', page: 1, limit: 50);
+		$result = $this->service->search(userId: 'alice', term: '   ', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 50)));
 		$this->assertSame(0, $result['total']);
 		$this->assertSame([], $result['items']);
 	}//end testSearchEmptyTerm()
@@ -1154,7 +1131,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findByOwner')->willReturn([]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
-		$result = $this->service->search(userId: 'alice', term: ' GitHub ', page: 0, limit: 0);
+		$result = $this->service->search(userId: 'alice', term: ' GitHub ', query: new SecretListQuery(window: new SecretListWindow(page: 0, limit: 0)));
 
 		$this->assertSame(1, $result['total']);
 		$this->assertSame(1, $result['page']);
@@ -1179,7 +1156,7 @@ class SecretServiceTest extends TestCase {
 		]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
-		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 2, limit: 1);
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(window: new SecretListWindow(page: 2, limit: 1)));
 
 		$this->assertSame(4, $result['total']);
 		$this->assertCount(1, $result['items']);
@@ -1200,22 +1177,23 @@ class SecretServiceTest extends TestCase {
 			$this->makeNamedSecret(id: 'c', name: 'GitHub'),
 		]);
 		$this->mapper->method('countByOwner')
-			->with('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work')
+			->with(new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work'))
 			->willReturn(2);
 		$this->mapper->method('findByOwner')->willReturnCallback(
-			function (...$args): array {
-				if (($args[7] ?? null) === null) {
+			function (SecretListFilter $filter, SecretRowWindow $window): array {
+				if ($filter->typeId === null) {
 					// The fuzzy scan's unfiltered page.
 					return [];
 				}
 
-				$this->assertSame(['user', 'alice', 'folder-1', null, 'asc', 2, 0, 'type-passkey', 'live', true, 'work'], $args);
+				$this->assertEquals(new SecretListFilter('user', 'alice', 'folder-1', 'type-passkey', 'live', true, 'work'), $filter);
+				$this->assertEquals(new SecretRowWindow(limit: 2), $window);
 				return [$this->makeNamedSecret(id: 'b', name: 'GitHub'), $this->makeNamedSecret(id: 'x', name: 'Other')];
 			}
 		);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite());
 
-		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10, folderId: 'folder-1', typeId: 'type-passkey', favourite: true, tag: ' Work ');
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(filters: new SecretListFilters(folderId: 'folder-1', typeId: 'type-passkey', favourite: true, tag: ' Work '), window: new SecretListWindow(page: 1, limit: 10)));
 
 		$this->assertSame(1, $result['total']);
 		$this->assertSame(['b'], array_column($result['items'], 'id'));
@@ -1231,7 +1209,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findByOwner')->willReturn([]);
 		$this->mapper->method('countByOwner')->willReturn(0);
 
-		$result = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10, typeId: 'type-passkey');
+		$result = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(filters: new SecretListFilters(typeId: 'type-passkey'), window: new SecretListWindow(page: 1, limit: 10)));
 
 		$this->assertSame(0, $result['total']);
 		$this->assertSame([], $result['items']);
@@ -1263,7 +1241,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findByOwner')->willReturn([]);
 		$this->suiteMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
 
-		$item = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10)['items'][0];
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 10)))['items'][0];
 
 		$this->assertTrue($item['blocked']);
 		$this->assertSame('Encryption suite not found', $item['blockedReason']);
@@ -1283,7 +1261,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->method('findByOwner')->willReturn([]);
 		$this->suiteMapper->method('findById')->willReturn($this->makeSuite(status: 'compromised'));
 
-		$item = $this->service->search(userId: 'alice', term: 'GitHub', page: 1, limit: 10)['items'][0];
+		$item = $this->service->search(userId: 'alice', term: 'GitHub', query: new SecretListQuery(window: new SecretListWindow(page: 1, limit: 10)))['items'][0];
 
 		$this->assertTrue($item['blocked']);
 		$this->assertStringContainsString('did not migrate', $item['blockedReason']);
@@ -1520,7 +1498,7 @@ class SecretServiceTest extends TestCase {
 		$this->mapper->expects($this->never())->method('advanceVersion');
 		$savedAt = new \DateTime('2030-01-01T00:00:01+00:00');
 
-		$secret = $this->service->update(id: 's-1', data: ['key' => 'NEW-CIPHERTEXT'], userId: 'alice', savedAt: $savedAt);
+		$secret = $this->service->updateEdit(id: 's-1', edit: new SecretEdit(data: ['key' => 'NEW-CIPHERTEXT'], userId: 'alice', savedAt: $savedAt));
 
 		$this->assertSame($savedAt->getTimestamp(), $secret->getUpdatedAt()?->getTimestamp());
 	}//end testUpdateTakesTheVersionAShareSaveLockedIn()

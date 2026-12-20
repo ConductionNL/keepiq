@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\NewPartner;
 use InvalidArgumentException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederationPartnerServiceInterface;
@@ -99,6 +100,8 @@ class FederationPartnerController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 409
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
@@ -124,6 +127,8 @@ class FederationPartnerController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 409
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
@@ -140,10 +145,10 @@ class FederationPartnerController extends Controller {
 
 		try {
 			$partner = $this->partners->add(
-				url: $url,
-				confirmedFingerprint: $rootFingerprint,
-				allowOutbound: $allowOutbound === true,
-				allowInbound: $allowInbound === true,
+				approved: new NewPartner(
+					url: $url, confirmedFingerprint: $rootFingerprint,
+					allowOutbound: $allowOutbound === true, allowInbound: $allowInbound === true
+				),
 				adminId: (string)$this->userSession->getUser()?->getUID(),
 			);
 		} catch (InvalidArgumentException $exception) {
@@ -193,6 +198,8 @@ class FederationPartnerController extends Controller {
 	 * @param bool|null $acceptRenewal Whether this accepts the offered renewal (absent is no)
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 409
 	 *
 	 * @spec openspec/changes/partner-share-temporary-refusals/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 * @spec openspec/changes/partner-root-renewal-announcement/specs/federated-sharing/spec.md#scenario-an-administrator-accepts-a-verified-renewal

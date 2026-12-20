@@ -26,7 +26,9 @@ import { openVault, unlockVault } from './_workflow-helpers.ts'
  */
 function row(page: Page, name: string) {
 	return page.locator('.secret-list-item').filter({
-		has: page.locator('.secret-list-item__name', { hasText: new RegExp(`^\\s*${name}`) }),
+		has: page.locator('.secret-list-item__name', {
+			hasText: new RegExp(`^\\s*${name}`),
+		}),
 	})
 }
 
@@ -70,6 +72,8 @@ test.describe('searching the vault list', () => {
 	test('a query like nothing in the vault lists nothing', async ({ page }) => {
 		await search(page, 'qzxwvkjq')
 
-		await expect(page.locator('.secret-list-item')).toHaveCount(0, { timeout: 15_000 })
+		await expect(page.locator('.secret-list-item')).toHaveCount(0, {
+			timeout: 15_000,
+		})
 	})
 })

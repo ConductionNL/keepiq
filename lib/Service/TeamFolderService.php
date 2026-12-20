@@ -228,8 +228,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * membership's use-only flag and end date, which is audited.
 	 *
 	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param MemberRef $member The Nextcloud user or group to add
 	 * @param string $userId The caller (the owner or a manager)
 	 * @param ShareRestriction|null $restriction Use-only (read grade only) and end date of the membership
 	 *
@@ -245,27 +244,26 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 */
 	public function addMember(
 		string $teamFolderId,
-		string $memberType,
-		string $memberId,
+		MemberRef $member,
 		string $userId,
 		?ShareRestriction $restriction = null,
 	): array {
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $userId);
 		$this->memberships->assertMemberAddable(
 			teamFolder: $teamFolder,
-			memberType: $memberType,
-			memberId: $memberId
+			memberType: $member->type,
+			memberId: $member->id
 		);
 
 		$this->queries->assertCoversNoManager(
 			teamFolder: $teamFolder,
-			memberType: $memberType,
-			memberId: $memberId,
+			memberType: $member->type,
+			memberId: $member->id,
 			userId: $userId
 		);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
-		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $memberType, memberId: $memberId);
+		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
 		if ($membership !== null && $restriction !== null) {
 			$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $userId, leaving: false);
 		}
@@ -273,8 +271,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$isNew = ($membership === null);
 		$membership ??= $this->createMembership(
 			teamFolderId: $teamFolderId,
-			memberType: $memberType,
-			memberId: $memberId,
+			memberType: $member->type,
+			memberId: $member->id,
 			userId: $userId
 		);
 		if ($restriction !== null) {
@@ -286,7 +284,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 		$newUsers = array_values(
 			array_diff(
-				$this->memberships->expandMember(memberType: $memberType, memberId: $memberId),
+				$this->memberships->expandMember(memberType: $member->type, memberId: $member->id),
 				$coveredBefore,
 				[$teamFolder->getOwnerId()]
 			)
@@ -353,12 +351,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$membership->setCreatedAt(new DateTime());
 		$membership = $this->memberMapper->insert($membership);
 
-		$this->audit->memberAdded(
-			actorId: $userId,
-			teamFolderId: $teamFolderId,
-			memberType: $memberType,
-			memberId: $memberId,
-		);
+		$this->audit->memberAdded(actorId: $userId, membership: $membership);
 
 		return $membership;
 	}//end createMembership()
@@ -528,13 +521,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			throw $exception;
 		}
 
-		$this->audit->memberRemoved(
-			actorId: $userId,
-			teamFolderId: $teamFolderId,
-			memberType: $membership->getMemberType(),
-			memberId: $membership->getMemberId(),
-			revoked: $revoked,
-		);
+		$this->audit->memberRemoved(membership: $membership, actorId: $userId, revoked: $revoked);
 
 		return $revoked;
 	}//end dropMembership()
@@ -774,9 +761,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @param string $teamFolderId The team folder UUID
 	 * @param string $memberId The membership row UUID
-	 * @param string $grade The grade (`read`|`write`)
+	 * @param GradeChange $change The grade (`read`|`write`|`manage`) and the new use-only flag and end date (null = leave them)
 	 * @param string $ownerId The calling user (the owner or a manager)
-	 * @param ShareRestriction|null $restriction New use-only flag and end date (null = leave them)
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -787,13 +773,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	public function setMemberGrade(
-		string $teamFolderId,
-		string $memberId,
-		string $grade,
-		string $ownerId,
-		?ShareRestriction $restriction = null,
-	): TeamFolderMember {
+	public function setMemberGrade(string $teamFolderId, string $memberId, GradeChange $change, string $ownerId): TeamFolderMember {
+		[$grade, $restriction] = [$change->grade, $change->restriction];
 		if (in_array($grade, TeamFolderMember::GRADES, true) === false) {
 			throw new InvalidArgumentException(message: 'grade must be read, write or manage');
 		}

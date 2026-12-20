@@ -35,6 +35,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\AuditForbiddenMetadataException;
 use OCA\Keepiq\Kernel\Contracts\AuditServiceInterface;
+use OCA\Keepiq\Service\Passwork\PassworkSyncWriteScope;
 
 /**
  * Single write path + query API for the append-only audit log.
@@ -43,12 +44,14 @@ class AuditService implements AuditServiceInterface {
 	/**
 	 * Constructor for AuditService.
 	 *
-	 * @param AuditEntryMapper $mapper The audit entry mapper
+	 * @param AuditEntryMapper            $mapper     The audit entry mapper
+	 * @param PassworkSyncWriteScope|null $syncWrites Tells a Passwork sync write apart
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private AuditEntryMapper $mapper,
+		private ?PassworkSyncWriteScope $syncWrites = null,
 	) {
 	}//end __construct()
 
@@ -77,7 +80,7 @@ class AuditService implements AuditServiceInterface {
 		$entry->setEventType($event->getEventType());
 		$entry->setObjectType($event->getObjectType());
 		$entry->setObjectId($event->getObjectId());
-		$entry->setObjectName($this->truncate(value: $event->getObjectName(), maxLength: 255));
+		$entry->setObjectName($this->truncate(value: $this->objectName(event: $event), maxLength: 255));
 
 		$entry->setMetadata(null);
 		if (count($metadata) > 0) {
@@ -86,6 +89,24 @@ class AuditService implements AuditServiceInterface {
 
 		return $this->mapper->insert($entry);
 	}//end record()
+
+	/**
+	 * The name the entry records: none for a Passwork sync write, whose
+	 * names come from Passwork (passwork-sync REQ-PWS-003).
+	 *
+	 * @param AuditEvent $event The audited operation
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-nothing-from-passwork-is-written-outside-keepiqs-mapping-req-pws-003
+	 */
+	private function objectName(AuditEvent $event): ?string {
+		if ($this->syncWrites !== null && $this->syncWrites->isSyncWrite() === true) {
+			return null;
+		}
+
+		return $event->getObjectName();
+	}//end objectName()
 
 	/**
 	 * Validate + filter metadata: reject forbidden keys anywhere, drop unknown.

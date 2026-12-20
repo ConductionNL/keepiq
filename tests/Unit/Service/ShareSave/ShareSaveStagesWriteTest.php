@@ -25,6 +25,8 @@ use OCA\Keepiq\Db\ShareSaveStage;
 use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
+use OCA\Keepiq\Service\ShareSave\StagedBase;
+use OCA\Keepiq\Service\ShareSave\StageKey;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -73,11 +75,11 @@ class ShareSaveStagesWriteTest extends TestCase {
 		$sourceBase = new DateTime('2026-09-30T08:00:00+00:00');
 		$before = time();
 		$result = (new ShareSaveStages(mapper: $mapper))->add(
-			stageId: null,
-			userId: 'alice',
-			secretId: 'src',
-			base: $base,
-			sourceBase: $sourceBase,
+			key: new StageKey(
+				userId: 'alice',
+				secretId: 'src',
+				staged: new StagedBase(stageId: null, base: $base, sourceBase: $sourceBase)
+			),
 			entries: $this->entries(),
 			expiresAt: null,
 		);
@@ -120,11 +122,11 @@ class ShareSaveStagesWriteTest extends TestCase {
 
 		$expiresAt = new DateTime('2026-10-01T10:30:00+00:00');
 		$result = (new ShareSaveStages(mapper: $mapper))->add(
-			stageId: 'stage-1',
-			userId: 'alice',
-			secretId: 'src',
-			base: new DateTime('2026-10-01T10:00:00+00:00'),
-			sourceBase: null,
+			key: new StageKey(
+				userId: 'alice',
+				secretId: 'src',
+				staged: new StagedBase(stageId: 'stage-1', base: new DateTime('2026-10-01T10:00:00+00:00'), sourceBase: null)
+			),
 			entries: new ShareSaveEntries(),
 			expiresAt: $expiresAt,
 		);
@@ -147,11 +149,11 @@ class ShareSaveStagesWriteTest extends TestCase {
 		$mapper->method('insert')->willReturnArgument(0);
 
 		$result = (new ShareSaveStages(mapper: $mapper))->add(
-			stageId: 'stage-1',
-			userId: 'alice',
-			secretId: 'src',
-			base: new DateTime(),
-			sourceBase: null,
+			key: new StageKey(
+				userId: 'alice',
+				secretId: 'src',
+				staged: new StagedBase(stageId: 'stage-1', base: new DateTime(), sourceBase: null)
+			),
 			entries: new ShareSaveEntries(),
 			expiresAt: null,
 		);
@@ -193,13 +195,11 @@ class ShareSaveStagesWriteTest extends TestCase {
 		$mapper->expects($this->once())->method('findLiveByStage')->with('st', $this->isInstanceOf(DateTime::class))->willReturn([$chunk]);
 
 		$before = time();
-		$loaded = (new ShareSaveStages(mapper: $mapper))->load(
-			stageId: 'st',
+		$loaded = (new ShareSaveStages(mapper: $mapper))->load(key: new StageKey(
 			userId: 'alice',
 			secretId: 'src',
-			base: new DateTime('2026-10-01T10:00:00+00:00'),
-			sourceBase: new DateTime('2026-09-30T08:00:00+00:00'),
-		);
+			staged: new StagedBase(stageId: 'st', base: new DateTime('2026-10-01T10:00:00+00:00'), sourceBase: new DateTime('2026-09-30T08:00:00+00:00'))
+		));
 
 		$this->assertSame(1, $loaded['chunks']);
 		$this->assertSame([['secretId' => 'c-1']], $loaded['entries']->copies);

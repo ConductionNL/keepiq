@@ -24,7 +24,6 @@ namespace OCA\Keepiq\Db;
 
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -35,8 +34,10 @@ use OCP\IDBConnection;
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
 class FederatedInboundMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
+	use RepointsPartners;
 
 	/**
 	 * Constructor for FederatedInboundMapper.
@@ -97,12 +98,7 @@ class FederatedInboundMapper extends QBMapper {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-owner-updates-reach-the-remote-copy-and-revocation-removes-it
 	 */
 	public function findByRemoteShareId(string $remoteShareId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('remote_share_id', $qb->createNamedParameter($remoteShareId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'remote_share_id', value: $remoteShareId));
 	}//end findByRemoteShareId()
 
 	/**
@@ -115,12 +111,7 @@ class FederatedInboundMapper extends QBMapper {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-deletes-his-copy
 	 */
 	public function findBySecretId(string $secretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecretId()
 
 	/**
@@ -141,6 +132,7 @@ class FederatedInboundMapper extends QBMapper {
 
 		return $this->findEntities(query: $qb);
 	}//end findByRecipient()
+
 	/**
 	 * Every inbound share whose partner is none of the given ones: its partner was removed.
 	 *
@@ -151,33 +143,6 @@ class FederatedInboundMapper extends QBMapper {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-re-added-partner-takes-its-shares-back
 	 */
 	public function findWithoutPartner(array $partnerIds): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')->from($this->getTableName());
-		if ($partnerIds !== []) {
-			$qb->where($qb->expr()->notIn('partner_id', $qb->createNamedParameter(array_values($partnerIds), IQueryBuilder::PARAM_STR_ARRAY)));
-		}
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->withoutPartnerQuery(partnerIds: $partnerIds));
 	}//end findWithoutPartner()
-
-	/**
-	 * Point one inbound share at a partner, only while it still names the old one.
-	 *
-	 * @param string $id The row id
-	 * @param string $from The partner id it names now
-	 * @param string $to The partner id it names after
-	 *
-	 * @return int The rows changed, 0 or 1
-	 *
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-re-added-partner-takes-its-shares-back
-	 */
-	public function repointPartner(string $id, string $from, string $to): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('partner_id', $qb->createNamedParameter($to))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($id)))
-			->andWhere($qb->expr()->eq('partner_id', $qb->createNamedParameter($from)));
-
-		return $qb->executeStatement();
-	}//end repointPartner()
 }//end class

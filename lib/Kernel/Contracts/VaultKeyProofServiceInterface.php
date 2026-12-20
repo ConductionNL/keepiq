@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Kernel\Contracts;
 
 use OCA\Keepiq\Exception\KeyProofRequiredException;
+use OCA\Keepiq\Service\KeyProof;
 
 /**
  * Contract of VaultKeyProofService.
@@ -113,9 +114,7 @@ interface VaultKeyProofServiceInterface {
 	 * Every failure path throws the same KeyProofRequiredException with no
 	 * indication of which check failed, so a caller learns only pass/fail.
 	 *
-	 * @param string $nonce The challenge the client echoed back
-	 * @param string $signatureB64 The base64 signature over the bound payload
-	 * @param string $certificatePem The subject suite's certificate (its public key)
+	 * @param KeyProof $proof The challenge, signature and certificate the client presented
 	 * @param string $userId The caller, which the challenge must name
 	 * @param string $purpose The operation, which the challenge must name
 	 * @param string[] $boundValues The request parameter values the proof commits to
@@ -126,12 +125,5 @@ interface VaultKeyProofServiceInterface {
 	 *
 	 * @spec openspec/specs/vault-key-proof/spec.md#requirement-irreversible-operations-require-a-verified-key-proof
 	 */
-	public function verify(
-		string $nonce,
-		string $signatureB64,
-		string $certificatePem,
-		string $userId,
-		string $purpose,
-		array $boundValues,
-	): void;
+	public function verify(KeyProof $proof, string $userId, string $purpose, array $boundValues): void;
 }//end interface

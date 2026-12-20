@@ -28,7 +28,9 @@ use Exception;
 use InvalidArgumentException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\SecretRequestServiceInterface;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
+use OCA\Keepiq\Service\SecretRequestRoute;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -39,6 +41,10 @@ use OCP\IUserSession;
 
 /**
  * Authenticated API controller for SecretRequest CRUD.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create input travels as
+ *   RequestedFields and NewSecretRequest value objects, which add couplings but
+ *   no dependency.
  *
  * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
  * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
@@ -170,6 +176,8 @@ class SecretRequestController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-4.1
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
@@ -209,18 +217,18 @@ class SecretRequestController extends OCSController {
 
 		try {
 			$entity = $this->dispatchCreate(
-				mode: $this->createMode(secretId: $secretId, isReRequest: $isReRequest, applicationId: $applicationId),
-				secretId: $secretId,
-				encryptionSuiteId: $encryptionSuiteId,
-				requestedFields: new RequestedFields(names: $requestedFields, schemas: $this->fieldSchemas()),
-				expiry: $this->parseExpiry(expiresAt: $expiresAt),
-				applicationId: (string)$applicationId,
-				userId: $user->getUID(),
-				placeholder: [
-					'name' => $name,
-					'folderId' => $folderId,
-					'typeId' => $this->typeId(),
-				]
+				request: new NewSecretRequest(
+					secretId: $secretId,
+					encryptionSuiteId: $encryptionSuiteId,
+					requestedFields: new RequestedFields(names: $requestedFields, schemas: $this->fieldSchemas()),
+					expiresAt: $this->parseExpiry(expiresAt: $expiresAt)
+				),
+				route: new SecretRequestRoute(
+					mode: $this->createMode(secretId: $secretId, isReRequest: $isReRequest, applicationId: $applicationId),
+					userId: $user->getUID(),
+					applicationId: (string)$applicationId,
+					placeholder: ['name' => $name, 'folderId' => $folderId, 'typeId' => $this->typeId()]
+				)
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(
@@ -331,18 +339,10 @@ class SecretRequestController extends OCSController {
 	}//end parseExpiry()
 
 	/**
-	 * Route a create to the application, re-request or plain service path.
+	 * Route a create to the application, fresh, re-request or plain service path.
 	 *
-	 * @param string $mode One of the MODE_* constants
-	 * @param string $secretId The Secret ID
-	 * @param string $encryptionSuiteId The recipient's active suite ID
-	 * @param RequestedFields $requestedFields Field names to be filled in, with the schemas of the custom ones
-	 * @param DateTime|null $expiry Parsed expiry, or null
-	 * @param string $applicationId Owning application ID ('' unless
-	 *                              $mode is MODE_APPLICATION)
-	 * @param string $userId The requesting user
-	 * @param array{name: ?string, folderId: ?string, typeId: ?string} $placeholder What a
-	 *        FRESH request's created Secret is made from; unused by the other modes
+	 * @param NewSecretRequest   $request The Secret, suite, requested fields and expiry
+	 * @param SecretRequestRoute $route   The path, the requesting user, the application and the placeholder
 	 *
 	 * @return \OCA\Keepiq\Db\SecretRequest
 	 *
@@ -350,52 +350,30 @@ class SecretRequestController extends OCSController {
 	 *
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
-	private function dispatchCreate(
-		string $mode,
-		string $secretId,
-		string $encryptionSuiteId,
-		RequestedFields $requestedFields,
-		?DateTime $expiry,
-		string $applicationId,
-		string $userId,
-		array $placeholder,
-	): \OCA\Keepiq\Db\SecretRequest {
-		if ($mode === self::MODE_APPLICATION) {
-			return $this->service->createForApplication(
-				secretId: $secretId,
-				applicationId: $applicationId,
-				requestedFields: $requestedFields,
-				expiresAt: $expiry,
-				userId: $userId,
-			);
+	private function dispatchCreate(NewSecretRequest $request, SecretRequestRoute $route): \OCA\Keepiq\Db\SecretRequest {
+		if ($route->mode === self::MODE_APPLICATION) {
+			return $this->service->createForApplication(applicationId: $route->applicationId, request: $request, userId: $route->userId);
 		}
 
-		if ($mode === self::MODE_FRESH) {
+		if ($route->mode === self::MODE_FRESH) {
 			return $this->service->createForUserVault(
-				userId: $userId,
-				requestedFields: $requestedFields,
-				placeholder: $placeholder,
-				expiresAt: $expiry,
+				userId: $route->userId,
+				requestedFields: $request->requestedFields,
+				placeholder: $route->placeholder,
+				expiresAt: $request->expiresAt,
 			);
 		}
 
-		if ($mode === self::MODE_RE_REQUEST) {
+		if ($route->mode === self::MODE_RE_REQUEST) {
 			return $this->service->createReRequest(
-				secretId: $secretId,
-				requestedFields: $requestedFields,
-				expiresAt: $expiry,
-				userId: $userId,
+				secretId: $request->secretId,
+				requestedFields: $request->requestedFields,
+				expiresAt: $request->expiresAt,
+				userId: $route->userId,
 			);
 		}
 
-		return $this->service->create(
-			secretId: $secretId,
-			encryptionSuiteId: $encryptionSuiteId,
-			requestedFields: $requestedFields,
-			isReRequest: false,
-			expiresAt: $expiry,
-			userId: $userId,
-		);
+		return $this->service->create(request: $request, userId: $route->userId);
 	}//end dispatchCreate()
 
 	/**

@@ -137,7 +137,7 @@ class ApplicationDeleteCascadeTest extends TestCase {
 	public function testDeleteRemovesSecretsRequestsAndSuite(): void {
 		$secret = new Secret();
 		$secret->setId('sec-app');
-		$this->secretMapper->method('findByOwner')
+		$this->secretMapper->method('findAllByOwner')
 			->with('application', 'app-1')
 			->willReturn([$secret]);
 
@@ -187,7 +187,7 @@ class ApplicationDeleteCascadeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedCascadeRollsBackAndKeepsTheApplication(): void {
-		$this->secretMapper->method('findByOwner')->willReturn([]);
+		$this->secretMapper->method('findAllByOwner')->willReturn([]);
 		$this->suiteMapper->method('findByOwner')->willReturn([]);
 		$this->secretMapper->method('deleteByOwnerApplication')
 			->willThrowException(new RuntimeException('database gone'));

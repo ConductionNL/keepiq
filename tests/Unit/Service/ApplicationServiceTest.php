@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\ApplicationLifecycleService;
 use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -126,12 +127,9 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$result = $this->service->register(
-			name: 'OpenConnector',
-			description: 'a connector',
-			type: Application::TYPE_INTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'OpenConnector', description: 'a connector', type: Application::TYPE_INTERNAL, csr: null),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 
 		$this->assertSame($captured, $result);
@@ -159,12 +157,9 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$result = $this->service->register(
-			name: 'CI Bot',
-			description: null,
-			type: Application::TYPE_EXTERNAL,
-			csr: '-----BEGIN CERTIFICATE REQUEST-----',
+			application: new NewApplication(name: 'CI Bot', description: null, type: Application::TYPE_EXTERNAL, csr: '-----BEGIN CERTIFICATE REQUEST-----'),
 			userId: 'alice',
-			isAdmin: false
+			isAdmin: false,
 		);
 
 		$this->assertSame(Application::STATUS_PENDING, $result->getStatus());
@@ -283,12 +278,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
 		$result = $this->service->register(
-			name: 'OK',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'OK', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 
 		$this->assertSame(Application::STATUS_ACTIVE, $result->getStatus());
@@ -307,12 +299,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/below the 4096-bit minimum/');
 		$this->service->register(
-			name: 'Weak',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'Weak', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 	}//end testRegisterAdminRejectsWeakCsr()
 
@@ -327,12 +316,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches('/PKCS#10 format not recognised/');
 		$this->service->register(
-			name: 'Malformed',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: 'not-a-csr',
+			application: new NewApplication(name: 'Malformed', description: null, type: Application::TYPE_INTERNAL, csr: 'not-a-csr'),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 	}//end testRegisterAdminRejectsMalformedCsr()
 
@@ -347,12 +333,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
 		$result = $this->service->register(
-			name: 'Pending',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: 'not-validated-here',
+			application: new NewApplication(name: 'Pending', description: null, type: Application::TYPE_INTERNAL, csr: 'not-validated-here'),
 			userId: 'alice',
-			isAdmin: false
+			isAdmin: false,
 		);
 
 		$this->assertSame(Application::STATUS_PENDING, $result->getStatus());
@@ -448,10 +431,7 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$service->register(
-			name: 'Bot',
-			description: null,
-			type: Application::TYPE_EXTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'Bot', description: null, type: Application::TYPE_EXTERNAL, csr: null),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -513,10 +493,7 @@ class ApplicationServiceTest extends TestCase {
 			);
 
 		$service->register(
-			name: 'Anon Bot',
-			description: null,
-			type: Application::TYPE_EXTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'Anon Bot', description: null, type: Application::TYPE_EXTERNAL, csr: null),
 			userId: null,
 			isAdmin: false,
 		);
@@ -550,10 +527,7 @@ class ApplicationServiceTest extends TestCase {
 		$notifications->expects($this->never())->method('notify');
 
 		$service->register(
-			name: 'AdminApp',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: null,
+			application: new NewApplication(name: 'AdminApp', description: null, type: Application::TYPE_INTERNAL, csr: null),
 			userId: 'admin',
 			isAdmin: true,
 		);
@@ -587,10 +561,7 @@ class ApplicationServiceTest extends TestCase {
 		);
 
 		$service->register(
-			name: 'AdminApp',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'AdminApp', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
 			isAdmin: true,
 		);
@@ -752,12 +723,9 @@ class ApplicationServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Invalid CSR: public key not readable');
 		$this->service->register(
-			name: 'Unreadable',
-			description: null,
-			type: Application::TYPE_INTERNAL,
-			csr: $csr,
+			application: new NewApplication(name: 'Unreadable', description: null, type: Application::TYPE_INTERNAL, csr: $csr),
 			userId: 'admin',
-			isAdmin: true
+			isAdmin: true,
 		);
 	}//end testRegisterAdminRejectsUnreadableCsrKey()
 }//end class

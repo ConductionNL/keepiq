@@ -27,7 +27,6 @@ use OCA\Keepiq\Db\ComplianceReport;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\ComplianceReportServiceInterface;
-use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -40,6 +39,8 @@ use OCP\IUserSession;
  * Admin endpoints for compliance reporting.
  */
 class ComplianceReportController extends OCSController {
+	use AuditAdminCaller;
+
 	/**
 	 * Constructor for ComplianceReportController.
 	 *
@@ -60,21 +61,6 @@ class ComplianceReportController extends OCSController {
 	}//end __construct()
 
 	/**
-	 * The admin uid, or null for any non-admin caller (§7.3 — the gate
-	 * runs before any report logic).
-	 *
-	 * @return string|null
-	 */
-	private function adminUid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->areas->holds(userId: $user->getUID(), areaClass: AuditAdminSettings::class) === false) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end adminUid()
-
-	/**
 	 * 403 for non-admin callers.
 	 *
 	 * @return JSONResponse
@@ -92,6 +78,8 @@ class ComplianceReportController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-immutable-timestamped-evidence-snapshot
 	 */
@@ -114,6 +102,8 @@ class ComplianceReportController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-immutable-timestamped-evidence-snapshot
 	 */
@@ -145,6 +135,8 @@ class ComplianceReportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-immutable-timestamped-evidence-snapshot
 	 */
 	#[NoAdminRequired]
@@ -167,6 +159,8 @@ class ComplianceReportController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403
+	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-org-level-metadata-only-compliance-report
 	 */
 	#[NoAdminRequired]
@@ -188,6 +182,8 @@ class ComplianceReportController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 403
 	 *
 	 * @spec openspec/specs/compliance-reporting/spec.md#requirement-csv-and-pdf-export
 	 */

@@ -177,30 +177,18 @@ class ShareSyncService {
 		// cannot judge refuses the sync, and the writes read the same
 		// verdicts, so a copy is never skipped on a second, different answer.
 		$judged = $this->guards->judgedRowsOf(source: $source)->judgeAll();
+		$terms = new SyncTerms(base: $base, savedAt: $savedAt, writesOn: $writesOn, userId: $userId);
+		$sync  = new LockedSync(source: $source, updates: $updates, terms: $terms);
 		for ($attempt = 1; $attempt < self::REREAD_ATTEMPTS; $attempt++) {
 			try {
-				return $this->writeUnderLock(
-					source: $source,
-					updates: $updates,
-					lock: ['base' => $base, 'savedAt' => $savedAt],
-					writer: ['writesOn' => $writesOn, 'userId' => $userId],
-					judged: $judged,
-					judgeNewRowsHere: false
-				);
+				return $this->writeUnderLock(sync: $sync, judged: $judged);
 			} catch (ShareRowsAppearedException $appeared) {
 				// Judge the rows that appeared outside the rolled-back transaction.
 				$judged = $appeared->rows->judgeAll();
 			}
 		}
 
-		return $this->writeUnderLock(
-			source: $source,
-			updates: $updates,
-			lock: ['base' => $base, 'savedAt' => $savedAt],
-			writer: ['writesOn' => $writesOn, 'userId' => $userId],
-			judged: $judged,
-			judgeNewRowsHere: true
-		);
+		return $this->writeUnderLock(sync: $sync->judgingNewRowsHere(), judged: $judged);
 	}//end syncUpdate()
 
 	/**
@@ -216,12 +204,8 @@ class ShareSyncService {
 	 * re-read is not written by this sync, being in neither the judged rows nor
 	 * the allowed ids, so no copy is ever written without a verdict.
 	 *
-	 * @param Secret                                     $source  The source secret
-	 * @param array<int,array<string,string|null>>       $updates The per-recipient blobs
-	 * @param array{base:?DateTime,savedAt:DateTime}     $lock    The version the source is locked against, and the new one
-	 * @param array{writesOn:?string,userId:string}      $writer  How the caller writes, and who they are
-	 * @param JudgedShareRows                            $judged           The source's rows, every one judged
-	 * @param bool                                       $judgeNewRowsHere Whether a row that appeared is judged inside the transaction
+	 * @param LockedSync      $sync   The source, its blobs, its lock, the writer, and where a row that appeared is judged
+	 * @param JudgedShareRows $judged The source's rows, every one judged
 	 *
 	 * @return int Number of recipient copies updated
 	 *
@@ -229,45 +213,30 @@ class ShareSyncService {
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
-	private function writeUnderLock(
-		Secret $source,
-		array $updates,
-		array $lock,
-		array $writer,
-		JudgedShareRows $judged,
-		bool $judgeNewRowsHere,
-	): int {
-		['base' => $base, 'savedAt' => $savedAt] = $lock;
-		['writesOn' => $writesOn, 'userId' => $userId] = $writer;
+	private function writeUnderLock(LockedSync $sync, JudgedShareRows $judged): int {
+		[$source, $updates, $terms] = [$sync->source, $sync->updates, $sync->terms];
+		[$savedAt, $writesOn, $userId] = [$terms->savedAt, $terms->writesOn, $terms->userId];
 		$this->guards->assertCopiesJudged(source: $source, updates: $updates, writesOn: $writesOn, judged: $judged);
 		return $this->atomic(
-			fn: function () use ($source, $updates, $base, $savedAt, $writesOn, $userId, $judged, $judgeNewRowsHere): int {
-				$this->lockSource(source: $source, base: $base, savedAt: $savedAt);
+			fn: function () use ($sync, $source, $updates, $savedAt, $writesOn, $userId, $judged): int {
+				$this->lockSource(source: $source, base: $sync->terms->base, savedAt: $savedAt);
 				// A row already judged keeps its verdict.
 				$judged = $this->guards->judgedRowsOf(source: $source, before: $judged);
-				if ($judgeNewRowsHere === false && $judged->appearedSince() === true) {
+				if ($sync->judgesNewRowsHere() === false && $judged->appearedSince() === true) {
 					throw new ShareRowsAppearedException(rows: $judged);
 				}
 
 				$this->guards->assertCopiesJudged(source: $source, updates: $updates, writesOn: $writesOn, judged: $judged);
 				$allowedIds = $this->collectSyncTargets(source: $source, judged: $judged);
 				if ($writesOn === self::GROUP_WRITE) {
-					[$writesOn, $allowedIds] = $this->guards->assertGroupWrite(
-						sync: $this,
-						source: $source,
-						updates: $updates,
-						userId: $userId,
-						judged: $judged
-					);
+					[$writesOn, $allowedIds] = $this->guards->assertGroupWrite(sync: $this, locked: $sync, judged: $judged);
 				}
 
 				$updated = $this->writeCopyBlobs(
 					source: $source,
 					updates: $updates,
 					allowedIds: $allowedIds,
-					savedAt: $savedAt,
-					writerId: $userId,
-					judged: $judged
+					write: new CopyBlobWrite(savedAt: $savedAt, writerId: $userId, judged: $judged)
 				);
 				if ($updated > 0) {
 					$this->recordNonOwnerSync(source: $source, userId: $userId, writesOn: $writesOn);
@@ -341,8 +310,7 @@ class ShareSyncService {
 
 		$this->auditTrail->recordTeamWriteSync(
 			userId: $userId,
-			secretId: $source->getId(),
-			secretName: $source->getName(),
+			source: $source,
 			changedFields: $changedFields,
 		);
 	}//end recordNonOwnerSync()
@@ -473,10 +441,7 @@ class ShareSyncService {
 	 * @param Secret $source The source secret being synced
 	 * @param array<int,array<string,string|null>> $updates The per-recipient blobs
 	 * @param array<string,bool> $allowedIds The secret ids this sync may write
-	 * @param DateTime $savedAt The version every written row gets
-	 * @param string $writerId The caller
-	 * @param string[] $restored The fields a restore writes back from a version, which replace no exposed value
-	 * @param JudgedShareRows|null $judged The source's rows already judged for this request, or null to read them
+	 * @param CopyBlobWrite $write When, by whom and with which judged rows the copies are written
 	 *
 	 * @return int Number of recipient copies updated.
 	 *
@@ -488,17 +453,14 @@ class ShareSyncService {
 		Secret $source,
 		array $updates,
 		array $allowedIds,
-		DateTime $savedAt,
-		string $writerId,
-		array $restored = [],
-		?JudgedShareRows $judged = null,
+		CopyBlobWrite $write,
 	): int {
 		// Defence in depth: the share row that owns each recipient copy, so a
 		// copy whose row does not genuinely belong to its target (a poisoned or
 		// drifted `secret_id`) is skipped rather than overwritten, and so is the
 		// copy of a row the pending quarantine scan holds back. The source row
 		// itself carries no share row and is always writable.
-		$judged ??= $this->rowJudge->rowsOfSource(sourceId: $source->getId());
+		$judged = ($write->judged ?? $this->rowJudge->rowsOfSource(sourceId: $source->getId()));
 		$shareRows = [];
 		foreach ($judged->all() as $shareRow) {
 			$shareRows[$shareRow->getSecretId()] = $shareRow;
@@ -529,8 +491,8 @@ class ShareSyncService {
 			}
 
 			$preUpdate = clone $copy;
-			$this->applyRecipientBlob(copy: $copy, update: $update, savedAt: $savedAt, restored: $restored);
-			$this->keepVersion(source: $source, preUpdate: $preUpdate, after: $copy, writerId: $writerId);
+			$this->applyRecipientBlob(copy: $copy, update: $update, savedAt: $write->savedAt, restored: $write->restored);
+			$this->keepVersion(source: $source, preUpdate: $preUpdate, after: $copy, writerId: $write->writerId);
 			$this->secretMapper->update($copy);
 			++$updated;
 		}//end foreach
@@ -601,25 +563,20 @@ class ShareSyncService {
 	 */
 	private function applyRecipientBlob(Secret $copy, array $update, DateTime $savedAt, array $restored): void {
 		$before = clone $copy;
-		// A new key is a real rotation, on the source row and on a copy alike:
-		// keyUpdatedAt moves so rotation proofs and the compromise rule see it
-		// (folder-permission-grades §2.3).
-		if (isset($update['key']) === true && (string)$update['key'] !== $copy->getKey()) {
-			$copy->setKey((string)$update['key']);
-			$copy->setKeyUpdatedAt(clone $savedAt);
-		}
+		$copy->setUpdatedAt(clone $savedAt);
+		$this->rotateKey(copy: $copy, update: $update);
 
 		$this->writeValueFields(copy: $copy, update: $update);
 
 		$credentials = new CredentialFields();
-		$credentials->stamp(
-			after: $copy,
-			before: $before,
-			now: $savedAt,
-			restored: $restored,
-			compromiseFlagOpen: $restored !== [] && $this->versionService->compromiseFlagOpen(secretId: $copy->getId())
-		);
-		$copy->setUpdatedAt(clone $savedAt);
+		if ($restored !== []) {
+			$flagOpen = $this->versionService->compromiseFlagOpen(secretId: $copy->getId());
+			$credentials->stampRestore(after: $copy, before: $before, now: $savedAt, compromiseFlagOpen: $flagOpen);
+		}
+
+		if ($restored === []) {
+			$credentials->stampChanges(after: $copy, before: $before, now: $savedAt);
+		}
 
 		// A copy flagged as possibly compromised (e.g. an EncryptionSuite
 		// migration mid-air) is cleared by the same rule as the head: once
@@ -628,6 +585,27 @@ class ShareSyncService {
 			$copy->setPossiblyCompromisedAt(null);
 		}
 	}//end applyRecipientBlob()
+
+	/**
+	 * Write the key a blob row sends when it differs from the copy's own. A new
+	 * key is a real rotation, on the source row and on a copy alike:
+	 * keyUpdatedAt moves to the copy's new version (its updatedAt, set before
+	 * this call) so rotation proofs and the compromise rule see it
+	 * (folder-permission-grades §2.3).
+	 *
+	 * @param Secret                    $copy   The recipient copy to mutate, its updatedAt already set
+	 * @param array<string,string|null> $update The blob row for this recipient
+	 *
+	 * @return void
+	 */
+	private function rotateKey(Secret $copy, array $update): void {
+		if (isset($update['key']) === false || (string)$update['key'] === $copy->getKey()) {
+			return;
+		}
+
+		$copy->setKey((string)$update['key']);
+		$copy->setKeyUpdatedAt(clone ($copy->getUpdatedAt() ?? new DateTime()));
+	}//end rotateKey()
 
 	/**
 	 * Write the value fields a blob row sends onto a copy. An absent field

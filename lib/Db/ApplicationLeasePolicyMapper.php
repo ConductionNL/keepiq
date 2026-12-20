@@ -34,6 +34,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<ApplicationLeasePolicy>
  */
 class ApplicationLeasePolicyMapper extends QBMapper {
+	use FindsByColumn;
 	/**
 	 * Constructor for ApplicationLeasePolicyMapper.
 	 *
@@ -55,12 +56,7 @@ class ApplicationLeasePolicyMapper extends QBMapper {
 	 * @throws DoesNotExistException When the application has no override
 	 */
 	public function findByApplication(string $applicationId): ApplicationLeasePolicy {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('application_id', $qb->createNamedParameter($applicationId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'application_id', value: $applicationId));
 	}//end findByApplication()
 
 	/**

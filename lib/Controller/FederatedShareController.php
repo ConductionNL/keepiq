@@ -33,6 +33,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,6 +44,10 @@ use RuntimeException;
 
 /**
  * Owner-side federated share routes.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The routes map each share
+ *   refusal to its own status, and the create input travels as a
+ *   PartnerRecipient value object, which adds a coupling but no dependency.
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
@@ -90,6 +95,8 @@ class FederatedShareController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409 502
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-sharing-with-a-new-party-requires-a-verified-key-proof
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-a-received-copy-is-not-shared-with-a-partner
@@ -115,8 +122,7 @@ class FederatedShareController extends Controller {
 			$share = $this->shares->create(
 				secretId: $secretId,
 				userId: $user->getUID(),
-				recipientCloudId: $recipientCloudId,
-				certFingerprint: $certFingerprint,
+				recipient: new PartnerRecipient(cloudId: $recipientCloudId, certFingerprint: $certFingerprint),
 				ciphertext: [
 					'key' => $key,
 					'login' => $login,
@@ -182,6 +188,9 @@ class FederatedShareController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 403 409 502
+	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-revocation-removes-bobs-copy
 	 */
 	#[NoAdminRequired]
@@ -210,6 +219,9 @@ class FederatedShareController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 404
+	 * @openapi-status-unreachable 403 409 502
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-owner-updates-reach-the-remote-copy-and-revocation-removes-it
 	 */

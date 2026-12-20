@@ -67,6 +67,13 @@ class ShareRevocationService {
 	private const REVOKE_REFUSAL = 'This share waits for the share quarantine scan and cannot be revoked yet';
 
 	/**
+	 * The refusal of a trash one of whose rows the pending quarantine scan cannot judge.
+	 *
+	 * @var string
+	 */
+	private const TRASH_REFUSAL = 'A share of this secret waits for the share quarantine scan, so the secret cannot be deleted yet';
+
+	/**
 	 * The share audit trail.
 	 *
 	 * @var ShareAuditTrail
@@ -231,15 +238,31 @@ class ShareRevocationService {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
 	public function revokeAllForSecret(string $sourceSecretId): void {
-		$refusal = 'A share of this secret waits for the share quarantine scan, so the secret cannot be deleted yet';
-		// Before the transaction, so a quarantine this makes is not rolled
-		// back with a refused delete.
-		foreach ($this->mapper->findBySourceSecret($sourceSecretId) as $share) {
-			$this->quarantineScan->refuseUnjudged(row: $share, refusal: $refusal);
-		}
-
-		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: $refusal);
+		// The caller judges first, before its own transaction (judgeAllForSecret()); this judges again
+		// any row that appeared since.
+		$this->judgeAllForSecret(sourceSecretId: $sourceSecretId);
+		$this->deleteAll(sourceSecretId: $sourceSecretId, refusal: self::TRASH_REFUSAL);
 	}//end revokeAllForSecret()
+
+	/**
+	 * Have the pending quarantine scan judge every share row of a secret
+	 * about to be trashed. A caller that revokes them in a transaction of its
+	 * own calls this first, so a quarantine made here commits even when the
+	 * trash is refused.
+	 *
+	 * @param string $sourceSecretId The source secret ID
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge one of its rows
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
+	 */
+	public function judgeAllForSecret(string $sourceSecretId): void {
+		foreach ($this->mapper->findBySourceSecret($sourceSecretId) as $share) {
+			$this->quarantineScan->refuseUnjudged(row: $share, refusal: self::TRASH_REFUSAL);
+		}
+	}//end judgeAllForSecret()
 
 	/**
 	 * Delete every share row of a secret and the copies they hold, in one

@@ -81,7 +81,9 @@ test.describe('Admin settings — spec: admin-settings/spec.md', () => {
 	test('Password Policy section renders', async ({ page }) => {
 		const errors = collectKeepiqErrors(page)
 		// The policies sit on their own tab (admin-settings-tabs).
-		await page.goto(`${ADMIN_SETTINGS}#policies`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${ADMIN_SETTINGS}#policies`, {
+			waitUntil: 'domcontentloaded',
+		})
 
 		const content = page.locator('#app-content, #content').first()
 		await expect(content.getByText(/Password Policy/i).first()).toBeVisible({

@@ -118,11 +118,7 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 		$report = new DeletionReport();
 
 		// Snapshot the user's own secrets once; reused across the share steps.
-		$ownedSecrets = $this->secretMapper->findByOwner(
-			ownerType: 'user',
-			ownerId: $userId,
-			limit: 100000,
-		);
+		$ownedSecrets = $this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId);
 
 		// Link shares go before the delegated transfer, which would otherwise
 		// hand the ones on a delegated secret to the delegate. deleteByUserId

@@ -18,7 +18,7 @@ import { objectToMembers } from '../utils/additionalFields.js'
 export const VAULT_TYPE_CHOICES = {
 	api_key: ['api_key', 'client_secret'],
 	client_secret: ['client_secret'],
-	login: ['login', 'password'],
+	login: ['login', 'password', 'environment-login'],
 	password: ['password'],
 }
 

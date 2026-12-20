@@ -87,6 +87,8 @@ class MachineLeaseController extends ApplicationApiController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 404
+	 *
 	 * @spec openspec/changes/machine-secret-leases/specs/machine-secret-leases/spec.md#requirement-lease-revocation
 	 */
 	#[PublicPage]

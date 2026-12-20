@@ -336,12 +336,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
-import {
-	NcButton,
-	NcNoteCard,
-	NcProgressBar,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcProgressBar, NcSelect } from '@nextcloud/vue'
 import Account from 'vue-material-design-icons/Account.vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import Close from 'vue-material-design-icons/Close.vue'
