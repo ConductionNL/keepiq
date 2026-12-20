@@ -177,30 +177,17 @@ class ShareSyncService {
 		// cannot judge refuses the sync, and the writes read the same
 		// verdicts, so a copy is never skipped on a second, different answer.
 		$judged = $this->guards->judgedRowsOf(source: $source)->judgeAll();
+		$sync = new LockedSync(source: $source, updates: $updates, base: $base, savedAt: $savedAt, writesOn: $writesOn, userId: $userId);
 		for ($attempt = 1; $attempt < self::REREAD_ATTEMPTS; $attempt++) {
 			try {
-				return $this->writeUnderLock(
-					source: $source,
-					updates: $updates,
-					lock: ['base' => $base, 'savedAt' => $savedAt],
-					writer: ['writesOn' => $writesOn, 'userId' => $userId],
-					judged: $judged,
-					judgeNewRowsHere: false
-				);
+				return $this->writeUnderLock(sync: $sync, judged: $judged);
 			} catch (ShareRowsAppearedException $appeared) {
 				// Judge the rows that appeared outside the rolled-back transaction.
 				$judged = $appeared->rows->judgeAll();
 			}
 		}
 
-		return $this->writeUnderLock(
-			source: $source,
-			updates: $updates,
-			lock: ['base' => $base, 'savedAt' => $savedAt],
-			writer: ['writesOn' => $writesOn, 'userId' => $userId],
-			judged: $judged,
-			judgeNewRowsHere: true
-		);
+		return $this->writeUnderLock(sync: $sync->judgingNewRowsHere(), judged: $judged);
 	}//end syncUpdate()
 
 	/**
@@ -216,12 +203,8 @@ class ShareSyncService {
 	 * re-read is not written by this sync, being in neither the judged rows nor
 	 * the allowed ids, so no copy is ever written without a verdict.
 	 *
-	 * @param Secret                                     $source  The source secret
-	 * @param array<int,array<string,string|null>>       $updates The per-recipient blobs
-	 * @param array{base:?DateTime,savedAt:DateTime}     $lock    The version the source is locked against, and the new one
-	 * @param array{writesOn:?string,userId:string}      $writer  How the caller writes, and who they are
-	 * @param JudgedShareRows                            $judged           The source's rows, every one judged
-	 * @param bool                                       $judgeNewRowsHere Whether a row that appeared is judged inside the transaction
+	 * @param LockedSync      $sync   The source, its blobs, its lock, the writer, and where a row that appeared is judged
+	 * @param JudgedShareRows $judged The source's rows, every one judged
 	 *
 	 * @return int Number of recipient copies updated
 	 *
@@ -229,23 +212,15 @@ class ShareSyncService {
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
-	private function writeUnderLock(
-		Secret $source,
-		array $updates,
-		array $lock,
-		array $writer,
-		JudgedShareRows $judged,
-		bool $judgeNewRowsHere,
-	): int {
-		['base' => $base, 'savedAt' => $savedAt] = $lock;
-		['writesOn' => $writesOn, 'userId' => $userId] = $writer;
+	private function writeUnderLock(LockedSync $sync, JudgedShareRows $judged): int {
+		[$source, $updates, $savedAt, $writesOn, $userId] = [$sync->source, $sync->updates, $sync->savedAt, $sync->writesOn, $sync->userId];
 		$this->guards->assertCopiesJudged(source: $source, updates: $updates, writesOn: $writesOn, judged: $judged);
 		return $this->atomic(
-			fn: function () use ($source, $updates, $base, $savedAt, $writesOn, $userId, $judged, $judgeNewRowsHere): int {
-				$this->lockSource(source: $source, base: $base, savedAt: $savedAt);
+			fn: function () use ($sync, $source, $updates, $savedAt, $writesOn, $userId, $judged): int {
+				$this->lockSource(source: $source, base: $sync->base, savedAt: $savedAt);
 				// A row already judged keeps its verdict.
 				$judged = $this->guards->judgedRowsOf(source: $source, before: $judged);
-				if ($judgeNewRowsHere === false && $judged->appearedSince() === true) {
+				if ($sync->judgeNewRowsHere === false && $judged->appearedSince() === true) {
 					throw new ShareRowsAppearedException(rows: $judged);
 				}
 
