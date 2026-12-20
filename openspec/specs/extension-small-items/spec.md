@@ -9,7 +9,7 @@ Smaller behaviour of the extension: match order, new item defaults, form checks,
 Among logins that match a site equally well, the one used last MUST come first.
 
 #### Scenario: Two equal matches
-@e2e exclude Pure matching function. Covered by tests/extension/smallItems.spec.js ("puts the login used last first among equally good matches").
+@e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::sorts by last used, newest first, then by name (extension vitest, run with npm test in browser-extension)
 - **GIVEN** three logins for example.com, two used at different times and one never
 - **WHEN** the popup asks for logins for the site
 - **THEN** the one used last comes first and the unused one last
@@ -23,7 +23,7 @@ A new item MUST start with the address of the site the popup is on (its origin, 
 - **THEN** its address was https://example.com, and nothing asked first
 
 #### Scenario: A bad authenticator secret
-@e2e exclude Pure form validation. Covered by tests/extension/smallItems.spec.js ("refuses an authenticator secret the code generator cannot read").
+@e2e exclude covered by browser-extension/src/vault/fields.test.ts::refuses an invalid authenticator secret (extension vitest, run with npm test in browser-extension)
 - **GIVEN** an authenticator item
 - **WHEN** its secret is not base32 or an otpauth address
 - **THEN** the form refuses it

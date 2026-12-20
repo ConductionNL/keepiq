@@ -6,13 +6,13 @@ The finer behaviour of the extension's save prompt: which login to update, an up
 ## Requirements
 
 ### Requirement: Update the one login that is meant
-A submitted login MUST be offered as an update only when exactly one saved login for the site has its username and another password. When several do, which one is meant cannot be told, so nothing MUST be offered. An update MUST read the saved login again first and change its password only; name, address and username stay. When the login is gone by then, the capture MUST be saved as a new login instead.
+A submitted login MUST be offered as an update only when exactly one saved login for the site has its username and another password. When several do, which one is meant cannot be told, so no update MUST be offered; the submission is offered as a new login instead. An update MUST read the saved login again first and change its password only; name, address and username stay. When the login is gone by then, the capture MUST be saved as a new login instead.
 
 #### Scenario: One or several
-@e2e exclude Pure capture classification. Covered by tests/extension/savePromptDetails.spec.js ("updates the one saved login with the username, and offers nothing when several match").
+@e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts::offers to update the one item with this username, naming the item and its username and ::offers a new login when several items hold the username, since which one changed is unknown (extension vitest, run with npm test in browser-extension)
 - **GIVEN** one saved login with the username, or two
 - **WHEN** a new password is submitted
-- **THEN** the one is offered for update, and with two nothing is offered
+- **THEN** the one is offered for update, and with two no update is offered, only a new login
 
 #### Scenario: Update or gone
 - **GIVEN** an update offer
