@@ -33,6 +33,7 @@ const ensureSkipActionsTarget = vi.fn(() => calls.push('skip-actions'))
 const vaultGuard = vi.fn()
 const createVaultGuard = vi.fn(() => vaultGuard)
 const manifestForLockState = vi.fn((manifest) => ({ ...manifest, locked: false }))
+const manifestForRole = vi.fn((manifest) => manifest)
 const sessionStore = { isLocked: false }
 const useSessionStore = vi.fn(() => sessionStore)
 const fragmentCtx = vi.fn((key) => ({ fragment: key }))
@@ -131,6 +132,7 @@ vi.mock('../../src/registry.js', () => ({
 vi.mock('../../src/router/guards.js', () => ({
 	createVaultGuard: (...args) => createVaultGuard(...args),
 	manifestForLockState: (...args) => manifestForLockState(...args),
+	manifestForRole: (...args) => manifestForRole(...args),
 }))
 
 vi.mock('../../src/store/modules/session.js', () => ({
@@ -333,6 +335,8 @@ describe('main.js bootstrap', () => {
 		const vnode = apps[0].root.render()
 		expect(vnode.type.name).toBe('App')
 		expect(manifestForLockState).toHaveBeenCalledWith(MERGED, sessionStore)
+		// No logged-in admin under jsdom: the shell gets the non-admin manifest.
+		expect(manifestForRole).toHaveBeenCalledWith(MERGED, false)
 		expect(vnode.props.manifest).toEqual({ ...MERGED, locked: false })
 		expect(vnode.props.customComponents).toEqual({ LockScreen: PageComponent })
 		expect(vnode.props.pageTypes).toEqual({
