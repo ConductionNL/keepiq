@@ -17,6 +17,9 @@ An import MUST only be possible while the vault is unlocked (the owner's CryptoK
 - **AND** the plaintext-permitted fields in any request MUST be limited to name, url, type, and folder path — the same fields the secrets spec stores unencrypted
 
 #### Scenario: Import requires unlocked vault
+
+
+@e2e exclude Covered by tests/router/guards.spec.js 'redirects %s to the lock screen' (every vault route, SecretList included, redirects to the lock screen while no key is in session) and 'redirects to the lock screen with the current path as returnUrl' (a vault that locks mid-session), and tests/views/SecretList.methods.more.spec.js 'refuses to open the import wizard while locked' (the wizard, the only reader of the file, never opens) (vitest).
 - **WHEN** a user opens the import wizard while the vault is locked (no CryptoKey in session)
 - **THEN** the system MUST redirect to the lock screen and MUST NOT read the file
 
