@@ -76,6 +76,15 @@ const KNOWN_KEYS = new Set([
 const TOTP_NAMES =
 	/^(totp|otp|2fa|one[- ]?time[- ]?(code|password)|authenticator)\b/i
 
+/** The keys a password's custom fields may sit under. */
+const CUSTOM_KEYS = ['custom', 'customs', 'customFields']
+
+/** The keys a password's notes may sit under, in the order they are joined. */
+const NOTE_KEYS = ['note', 'notes', 'description']
+
+/** How deep the folder walks go before they stop (a cycle guard). */
+const MAX_DEPTH = 100
+
 /**
  * Whether a value is present (neither null nor undefined).
  *
@@ -84,6 +93,38 @@ const TOTP_NAMES =
  */
 function isSet(value) {
 	return value !== null && value !== undefined
+}
+
+/**
+ * Whether a value is a non-null object.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for an object.
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * The value as a list; none when it is not one.
+ *
+ * @param {unknown} value The value.
+ * @return {Array} The list.
+ */
+function listOf(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The first of the values that is set, or the fallback.
+ *
+ * @param {Array<unknown>} values The candidates, in order.
+ * @param {unknown} fallback The value when none is set.
+ * @return {unknown} The first set value.
+ */
+function firstSet(values, fallback) {
+	const found = values.find(isSet)
+	return isSet(found) ? found : fallback
 }
 
 /**
@@ -115,29 +156,49 @@ function collectEntries(data) {
 	if (Array.isArray(data)) {
 		return walkNested(data, [])
 	}
-	if (!data || typeof data !== 'object') {
+	if (!isObject(data)) {
 		return null
 	}
-	const nested = walkNested(listOf(data.vaults ?? data.folders), [])
-	if (Array.isArray(data.passwords) || Array.isArray(data.items)) {
-		const index = folderIndex(data)
-		const flat = listOf(data.passwords ?? data.items).map((password) => ({
-			password,
-			segments: flatSegments(password, index),
-		}))
-		return [...flat, ...nested]
+	if (!hasStructure(data)) {
+		return null
 	}
-	return Array.isArray(data.vaults) || Array.isArray(data.folders) ? nested : null
+	return [...flatEntries(data), ...walkNested(topNodes(data), [])]
 }
 
 /**
- * The value as a list; none when it is not one.
+ * Whether the export holds a passwords list or a vaults or folders list.
  *
- * @param {unknown} value The value.
- * @return {Array} The list.
+ * @param {object} data The export.
+ * @return {boolean} True when there is something to read.
  */
-function listOf(value) {
-	return Array.isArray(value) ? value : []
+function hasStructure(data) {
+	return ['passwords', 'items', 'vaults', 'folders'].some((key) =>
+		Array.isArray(data[key]),
+	)
+}
+
+/**
+ * The top-level vaults, or the folders when there are no vaults.
+ *
+ * @param {object} data The export.
+ * @return {Array<object>} The nodes.
+ */
+function topNodes(data) {
+	return listOf(firstSet([data.vaults, data.folders], []))
+}
+
+/**
+ * The passwords of a flat export, each with its folder segments.
+ *
+ * @param {object} data The export.
+ * @return {Array<{password: object, segments: Array<string>}>} The entries.
+ */
+function flatEntries(data) {
+	const index = folderIndex(data)
+	return listOf(firstSet([data.passwords, data.items], [])).map((password) => ({
+		password,
+		segments: flatSegments(password, index),
+	}))
 }
 
 /**
@@ -145,26 +206,29 @@ function listOf(value) {
  *
  * @param {Array<object>} nodes The vaults or folders at this level.
  * @param {Array<string>} parent The folder segments of the level.
- * @param {number} depth Recursion guard.
  * @return {Array<{password: object, segments: Array<string>}>} The entries.
  */
-function walkNested(nodes, parent, depth = 0) {
-	const out = []
-	if (depth > 100) {
-		return out
+function walkNested(nodes, parent) {
+	if (parent.length > MAX_DEPTH) {
+		return []
 	}
-	for (const node of nodes) {
-		if (!node || typeof node !== 'object') {
-			continue
-		}
-		const segments = node.name ? [...parent, String(node.name)] : parent
-		for (const password of listOf(node.passwords ?? node.items)) {
-			out.push({ password, segments })
-		}
-		const children = [...listOf(node.folders), ...listOf(node.children)]
-		out.push(...walkNested(children, segments, depth + 1))
-	}
-	return out
+	return nodes.filter(isObject).flatMap((node) => nodeEntries(node, parent))
+}
+
+/**
+ * The passwords of one vault or folder and of everything beneath it.
+ *
+ * @param {object} node The vault or folder.
+ * @param {Array<string>} parent The folder segments above it.
+ * @return {Array<{password: object, segments: Array<string>}>} The entries.
+ */
+function nodeEntries(node, parent) {
+	const segments = node.name ? [...parent, String(node.name)] : parent
+	const own = listOf(firstSet([node.passwords, node.items], [])).map(
+		(password) => ({ password, segments }),
+	)
+	const children = [...listOf(node.folders), ...listOf(node.children)]
+	return [...own, ...walkNested(children, segments)]
 }
 
 /**
@@ -174,24 +238,27 @@ function walkNested(nodes, parent, depth = 0) {
  * @return {{vaults: Map<string, string>, folders: Map<string, object>}} The index.
  */
 function folderIndex(data) {
-	const vaults = new Map()
-	const folders = new Map()
-	for (const vault of listOf(data.vaults)) {
-		if (vault && isSet(vault.id)) {
-			vaults.set(String(vault.id), String(vault.name ?? ''))
-		}
-		for (const folder of listOf(vault?.folders)) {
-			if (folder && isSet(folder.id)) {
-				folders.set(String(folder.id), folder)
-			}
-		}
+	const vaults = listOf(data.vaults).filter(hasId)
+	const folders = [
+		...vaults.flatMap((vault) => listOf(vault.folders)),
+		...listOf(data.folders),
+	].filter(hasId)
+	return {
+		vaults: new Map(
+			vaults.map((v) => [String(v.id), String(firstSet([v.name], ''))]),
+		),
+		folders: new Map(folders.map((f) => [String(f.id), f])),
 	}
-	for (const folder of listOf(data.folders)) {
-		if (folder && isSet(folder.id)) {
-			folders.set(String(folder.id), folder)
-		}
-	}
-	return { vaults, folders }
+}
+
+/**
+ * Whether a vault or folder carries an id.
+ *
+ * @param {unknown} node The vault or folder.
+ * @return {boolean} True when it has one.
+ */
+function hasId(node) {
+	return isObject(node) && isSet(node.id)
 }
 
 /**
@@ -203,15 +270,40 @@ function folderIndex(data) {
  * @return {Array<string>} The segments.
  */
 function flatSegments(password, index) {
-	if (!password || typeof password !== 'object') {
+	if (!isObject(password)) {
 		return []
 	}
-	const vault =
-		password.vaultName ?? index.vaults.get(String(password.vaultId ?? '')) ?? ''
-	const path = Array.isArray(password.path)
-		? password.path.map((step) => step?.name ?? '')
-		: folderChain(password.folderId, index.folders)
-	return [vault, ...path]
+	return [
+		vaultName(password, index.vaults),
+		...folderPath(password, index.folders),
+	]
+}
+
+/**
+ * The name of a password's vault, by name or by id.
+ *
+ * @param {object} password The Passwork password.
+ * @param {Map<string, string>} vaults The vault names by id.
+ * @return {string} The name, or '' when unknown.
+ */
+function vaultName(password, vaults) {
+	return firstSet([password.vaultName, vaults.get(String(password.vaultId))], '')
+}
+
+/**
+ * A password's folder names from the root down: its `path`, else its folder's chain.
+ *
+ * @param {object} password The Passwork password.
+ * @param {Map<string, object>} folders The folders by id.
+ * @return {Array<string>} The names.
+ */
+function folderPath(password, folders) {
+	if (Array.isArray(password.path)) {
+		return password.path.map((step) =>
+			isObject(step) ? String(firstSet([step.name], '')) : '',
+		)
+	}
+	return folderChain(password.folderId, folders)
 }
 
 /**
@@ -223,12 +315,10 @@ function flatSegments(password, index) {
  */
 function folderChain(id, folders) {
 	const chain = []
-	let current = isSet(id) ? folders.get(String(id)) : undefined
-	while (current && chain.length < 100) {
-		chain.unshift(String(current.name ?? ''))
-		current = isSet(current.parentId)
-			? folders.get(String(current.parentId))
-			: undefined
+	let current = folders.get(String(id))
+	while (current && chain.length < MAX_DEPTH) {
+		chain.unshift(String(firstSet([current.name], '')))
+		current = folders.get(String(current.parentId))
 	}
 	return chain
 }
@@ -241,29 +331,46 @@ function folderChain(id, folders) {
  * @return {object} The normalized row.
  */
 function passwordRow(entry, sourceRow) {
-	const password =
-		entry.password && typeof entry.password === 'object' ? entry.password : {}
-	const fields = { ...password, ...(password.fields ?? {}) }
-	const row = makeRow(
-		{
-			name: fields.name ?? fields.title ?? '',
-			url: fields.url || null,
-			login: fields.login ?? fields.username ?? null,
-			password: fields.password ?? null,
-			folder: joinFolderPath(entry.segments),
-			type: 'login',
-			additionalFields: null,
-		},
-		sourceRow,
-	)
+	const fields = passwordFields(entry.password)
+	const row = makeRow(rowFields(fields, entry.segments), sourceRow)
 	addNotes(row, fields)
 	addCustomFields(row, customList(fields))
 	addTags(row, fields.tags)
 	addUnknownFields(row, fields)
-	if (listOf(fields.attachments).length > 0 || fields.attachments === true) {
-		appendNote(row, ATTACHMENT_NOTE)
-	}
+	addAttachmentNote(row, fields.attachments)
 	return row
+}
+
+/**
+ * A password's own keys with its `fields` block laid over them.
+ *
+ * @param {unknown} password The Passwork password.
+ * @return {object} The fields.
+ */
+function passwordFields(password) {
+	if (!isObject(password)) {
+		return {}
+	}
+	return { ...password, ...(isObject(password.fields) ? password.fields : {}) }
+}
+
+/**
+ * The row fields read straight off the password.
+ *
+ * @param {object} fields The password fields.
+ * @param {Array<string>} segments The folder segments.
+ * @return {object} The row fields.
+ */
+function rowFields(fields, segments) {
+	return {
+		name: firstSet([fields.name, fields.title], ''),
+		url: fields.url || null,
+		login: firstSet([fields.login, fields.username], null),
+		password: firstSet([fields.password], null),
+		folder: joinFolderPath(segments),
+		type: 'login',
+		additionalFields: null,
+	}
 }
 
 /**
@@ -274,10 +381,21 @@ function passwordRow(entry, sourceRow) {
  * @return {void}
  */
 function addNotes(row, fields) {
-	for (const key of ['note', 'notes', 'description']) {
-		if (typeof fields[key] === 'string' && fields[key] !== '') {
-			appendNote(row, fields[key])
-		}
+	NOTE_KEYS.map((key) => fields[key])
+		.filter((text) => typeof text === 'string' && text !== '')
+		.forEach((text) => appendNote(row, text))
+}
+
+/**
+ * Note on the row that the export left its attachments out.
+ *
+ * @param {object} row The row (mutated).
+ * @param {unknown} attachments The password's attachments.
+ * @return {void}
+ */
+function addAttachmentNote(row, attachments) {
+	if (attachments === true || listOf(attachments).length > 0) {
+		appendNote(row, ATTACHMENT_NOTE)
 	}
 }
 
@@ -300,11 +418,7 @@ function appendNote(row, text) {
  * @return {Array<object>} The custom fields.
  */
 function customList(fields) {
-	return [
-		...listOf(fields.custom),
-		...listOf(fields.customs),
-		...listOf(fields.customFields),
-	]
+	return CUSTOM_KEYS.flatMap((key) => listOf(fields[key]))
 }
 
 /**
@@ -317,17 +431,33 @@ function customList(fields) {
  * @return {void}
  */
 function addCustomFields(row, custom) {
-	for (const field of custom) {
-		if (!field || !isSet(field.value) || field.value === '') {
-			continue
-		}
-		const name = String(field.name ?? field.label ?? 'Custom field')
-		const value = String(field.value)
-		if (isTotp(field, name) && attachTotp(row, value) === null) {
-			continue
-		}
-		keepAsAdditionalField(row, freeName(row, name), value)
+	custom.filter(hasValue).forEach((field) => addCustomField(row, field))
+}
+
+/**
+ * Whether a custom field carries a value.
+ *
+ * @param {unknown} field The custom field.
+ * @return {boolean} True when it has one.
+ */
+function hasValue(field) {
+	return isObject(field) && isSet(field.value) && field.value !== ''
+}
+
+/**
+ * Put one custom field on the row.
+ *
+ * @param {object} row The row (mutated).
+ * @param {object} field The custom field.
+ * @return {void}
+ */
+function addCustomField(row, field) {
+	const name = String(firstSet([field.name, field.label], 'Custom field'))
+	const value = String(field.value)
+	if (isTotp(field, name) && attachTotp(row, value) === null) {
+		return
 	}
+	keepAsAdditionalField(row, freeName(row, name), value)
 }
 
 /**
@@ -338,7 +468,10 @@ function addCustomFields(row, custom) {
  * @return {boolean} True for a TOTP field.
  */
 function isTotp(field, name) {
-	return String(field.type ?? '').toLowerCase() === 'totp' || TOTP_NAMES.test(name)
+	return (
+		String(firstSet([field.type], '')).toLowerCase() === 'totp'
+		|| TOTP_NAMES.test(name)
+	)
 }
 
 /**
@@ -350,14 +483,11 @@ function isTotp(field, name) {
  */
 function freeName(row, name) {
 	const taken = row.additionalFields ?? {}
-	if (!(name in taken)) {
-		return name
+	let candidate = name
+	for (let n = 2; candidate in taken; n++) {
+		candidate = `${name} (${n})`
 	}
-	let n = 2
-	while (`${name} (${n})` in taken) {
-		n++
-	}
-	return `${name} (${n})`
+	return candidate
 }
 
 /**
@@ -368,15 +498,25 @@ function freeName(row, name) {
  * @return {void}
  */
 function addTags(row, tags) {
-	const names = (Array.isArray(tags) ? tags : tags ? [tags] : [])
-		.map((tag) =>
-			tag && typeof tag === 'object' ? (tag.name ?? tag.title) : tag,
-		)
-		.filter((tag) => isSet(tag) && String(tag).trim() !== '')
-		.map((tag) => String(tag).trim())
+	const names = (Array.isArray(tags) ? tags : [tags])
+		.map(tagName)
+		.filter((tag) => tag !== '')
 	if (names.length > 0) {
 		keepAsAdditionalField(row, freeName(row, 'tags'), names.join(', '))
 	}
+}
+
+/**
+ * The name of one tag, trimmed; '' for none.
+ *
+ * @param {unknown} tag A tag: text, or `{ name }` / `{ title }`.
+ * @return {string} The name.
+ */
+function tagName(tag) {
+	const name = isObject(tag)
+		? firstSet([tag.name, tag.title], '')
+		: firstSet([tag], '')
+	return String(name).trim()
 }
 
 /**
@@ -388,14 +528,21 @@ function addTags(row, tags) {
  * @return {void}
  */
 function addUnknownFields(row, fields) {
-	for (const [key, value] of Object.entries(fields)) {
-		if (KNOWN_KEYS.has(key) || !isSet(value) || value === '') {
-			continue
-		}
-		if (typeof value === 'string' || typeof value === 'number') {
-			keepAsAdditionalField(row, freeName(row, key), String(value))
-		}
-	}
+	Object.entries(fields)
+		.filter(([key, value]) => !KNOWN_KEYS.has(key) && isKeepable(value))
+		.forEach(([key, value]) =>
+			keepAsAdditionalField(row, freeName(row, key), String(value)),
+		)
+}
+
+/**
+ * Whether an unknown field's value is text or a number worth keeping.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True to keep it.
+ */
+function isKeepable(value) {
+	return (typeof value === 'string' && value !== '') || typeof value === 'number'
 }
 
 /** The Passwork JSON parser descriptor. */
