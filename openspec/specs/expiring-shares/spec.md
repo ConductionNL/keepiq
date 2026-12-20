@@ -73,6 +73,7 @@ The recipient MUST be notified a day before the end date and when access ends. T
 The offline manifest MUST carry each copy's `accessExpiresAt`, and the offline client MUST refuse to decrypt a copy past it and drop it at the next sync.
 
 #### Scenario: An offline snapshot past the end date
+@e2e exclude Covered by tests/store/offlineEndedCopy.spec.js 'decrypts nothing, asks the server nothing and says the access ended' (opening the ended copy from the offline snapshot throws 'Your access to this secret has ended' with no decrypt) and 'still opens a copy whose end is ahead from the same snapshot' (vitest).
 
 - **GIVEN** Carla's offline snapshot holding a copy whose end date has passed
 - **WHEN** she unlocks offline and opens it
