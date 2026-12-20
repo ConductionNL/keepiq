@@ -213,10 +213,7 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 * the one the partner publishes, so a change between preview and save is
 	 * caught.
 	 *
-	 * @param string $url The partner address
-	 * @param string $confirmedFingerprint The fingerprint the administrator compared
-	 * @param bool $allowOutbound Whether users here may share to the partner
-	 * @param bool $allowInbound Whether the partner may look up and deliver here
+	 * @param NewPartner $approved The partner address, the fingerprint the administrator compared and the share directions
 	 * @param string $adminId The administrator
 	 *
 	 * @return FederationPartner
@@ -225,15 +222,9 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
-	public function add(
-		string $url,
-		string $confirmedFingerprint,
-		bool $allowOutbound,
-		bool $allowInbound,
-		string $adminId,
-	): FederationPartner {
-		$preview = $this->preview(url: $url);
-		if (hash_equals($preview['rootFingerprint'], strtolower(trim($confirmedFingerprint))) === false) {
+	public function add(NewPartner $approved, string $adminId): FederationPartner {
+		$preview = $this->preview(url: $approved->url);
+		if (hash_equals($preview['rootFingerprint'], strtolower(trim($approved->confirmedFingerprint))) === false) {
 			throw new InvalidArgumentException('The partner root fingerprint is not the one you confirmed');
 		}
 
@@ -246,8 +237,8 @@ class FederationPartnerService implements FederationPartnerServiceInterface {
 		$partner->setBaseUrl($preview['baseUrl']);
 		$partner->setHost($preview['host']);
 		$partner->setRootFingerprint($preview['rootFingerprint']);
-		$partner->setAllowOutbound($allowOutbound);
-		$partner->setAllowInbound($allowInbound);
+		$partner->setAllowOutbound($approved->allowOutbound);
+		$partner->setAllowInbound($approved->allowInbound);
 		$partner->setAddedBy($adminId);
 		$partner->setAddedAt(new DateTime());
 
