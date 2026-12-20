@@ -96,6 +96,7 @@ The user MUST be able to deny a pending request, after which the dialog MUST poi
 For a user enrolled in organisation account recovery, the requesting device MUST offer to file a recovery request with purpose `device` carrying its one-time key, approved by recovery officers under that capability's threshold and verification phrase. For purpose `device`, the device MUST unlock the session with the recovered private key without asking for a new master password. For a user who is not enrolled, no administrator path MUST be offered.
 
 #### Scenario: Officers approve a device for an enrolled user
+@e2e exclude Covered by tests/components/DeviceApprovalRequest.more.spec.js 'files a device-purpose request and shows its phrase' and 'unlocks the device once an officer handed the key over' (Ask your organisation instead files the request, shows the phrase to compare, and unlocks the laptop once approved), tests/store/accountRecovery.spec.js 'files with purpose device and unlocks once from the recovered key, without a password reset' (the session unlocks from the handoff opened with the request key kept in this browser) and tests/store/accountRecovery.officer.spec.js 'posts only a result sealed to the request key' (the server only ever holds the result sealed to the laptop's request key, which never leaves the browser) (vitest).
 
 - **GIVEN** an enrolled user on a new laptop with no other unlocked device
 - **WHEN** they choose "Ask your organisation instead" and the required officers approve after comparing the phrase
