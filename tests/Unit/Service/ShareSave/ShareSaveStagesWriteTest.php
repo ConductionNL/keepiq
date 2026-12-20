@@ -78,7 +78,7 @@ class ShareSaveStagesWriteTest extends TestCase {
 			key: new StageKey(
 				userId: 'alice',
 				secretId: 'src',
-				at: new StagedBase(stageId: null, base: $base, sourceBase: $sourceBase)
+				staged: new StagedBase(stageId: null, base: $base, sourceBase: $sourceBase)
 			),
 			entries: $this->entries(),
 			expiresAt: null,
@@ -125,7 +125,7 @@ class ShareSaveStagesWriteTest extends TestCase {
 			key: new StageKey(
 				userId: 'alice',
 				secretId: 'src',
-				at: new StagedBase(stageId: 'stage-1', base: new DateTime('2026-10-01T10:00:00+00:00'), sourceBase: null)
+				staged: new StagedBase(stageId: 'stage-1', base: new DateTime('2026-10-01T10:00:00+00:00'), sourceBase: null)
 			),
 			entries: new ShareSaveEntries(),
 			expiresAt: $expiresAt,
@@ -152,7 +152,7 @@ class ShareSaveStagesWriteTest extends TestCase {
 			key: new StageKey(
 				userId: 'alice',
 				secretId: 'src',
-				at: new StagedBase(stageId: 'stage-1', base: new DateTime(), sourceBase: null)
+				staged: new StagedBase(stageId: 'stage-1', base: new DateTime(), sourceBase: null)
 			),
 			entries: new ShareSaveEntries(),
 			expiresAt: null,
@@ -198,7 +198,7 @@ class ShareSaveStagesWriteTest extends TestCase {
 		$loaded = (new ShareSaveStages(mapper: $mapper))->load(key: new StageKey(
 			userId: 'alice',
 			secretId: 'src',
-			at: new StagedBase(stageId: 'st', base: new DateTime('2026-10-01T10:00:00+00:00'), sourceBase: new DateTime('2026-09-30T08:00:00+00:00'))
+			staged: new StagedBase(stageId: 'st', base: new DateTime('2026-10-01T10:00:00+00:00'), sourceBase: new DateTime('2026-09-30T08:00:00+00:00'))
 		));
 
 		$this->assertSame(1, $loaded['chunks']);

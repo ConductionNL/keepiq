@@ -34,14 +34,14 @@ final class StageKey {
 	 *
 	 * @param string     $userId   The caller
 	 * @param string     $secretId The row, `{id}`
-	 * @param StagedBase $at       The stage and the base versions it was made against
+	 * @param StagedBase $staged   The stage and the base versions it was made against
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		public readonly string $userId,
 		public readonly string $secretId,
-		public readonly StagedBase $at,
+		public readonly StagedBase $staged,
 	) {
 	}//end __construct()
 }//end class

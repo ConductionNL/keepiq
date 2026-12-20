@@ -77,7 +77,7 @@ class ShareSaveStagesTest extends TestCase {
 			$this->chunk(['copies' => [['secretId' => 'c-2']], 'federated' => [['shareId' => 'f-1']], 'suspend' => [['shareId' => 'f-2']], 'skipped' => [['secretId' => 's-2']]]),
 		]);
 
-		$loaded = $stages->load(key: new StageKey(userId: 'alice', secretId: 'src', at: new StagedBase(stageId: 'st', base: new DateTime(self::BASE), sourceBase: null)));
+		$loaded = $stages->load(key: new StageKey(userId: 'alice', secretId: 'src', staged: new StagedBase(stageId: 'st', base: new DateTime(self::BASE), sourceBase: null)));
 
 		$this->assertSame(2, $loaded['chunks']);
 		$this->assertSame('2026-10-01T11:00:00+00:00', $loaded['expiresAt']->format(DATE_ATOM));
@@ -105,7 +105,7 @@ class ShareSaveStagesTest extends TestCase {
 				$stages->load(key: new StageKey(
 					userId: $userId,
 					secretId: $secretId,
-					at: new StagedBase(stageId: 'st', base: new DateTime($base), sourceBase: $sourceBase === null ? null : new DateTime($sourceBase))
+					staged: new StagedBase(stageId: 'st', base: new DateTime($base), sourceBase: $sourceBase === null ? null : new DateTime($sourceBase))
 				));
 				$this->fail($name . ' loaded the stage');
 			} catch (ShareSaveRefusal $refusal) {
@@ -121,7 +121,7 @@ class ShareSaveStagesTest extends TestCase {
 	 */
 	public function testAStageWithoutLiveChunksIsUnknown(): void {
 		try {
-			$this->stages([])->load(key: new StageKey(userId: 'alice', secretId: 'src', at: new StagedBase(stageId: 'st', base: new DateTime(self::BASE), sourceBase: null)));
+			$this->stages([])->load(key: new StageKey(userId: 'alice', secretId: 'src', staged: new StagedBase(stageId: 'st', base: new DateTime(self::BASE), sourceBase: null)));
 			$this->fail('loaded an empty stage');
 		} catch (ShareSaveRefusal $refusal) {
 			$this->assertSame(['stage_unknown', 404, 'The stage does not exist or expired'], [$refusal->getError(), $refusal->getStatus(), $refusal->getMessage()]);

@@ -122,7 +122,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$key = new StageKey(
 			userId: $userId,
 			secretId: $path->row->getId(),
-			at: new StagedBase(stageId: $request->stageId, base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt)
+			staged: new StagedBase(stageId: $request->stageId, base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt)
 		);
 		$added = $this->stages->add(key: $key, entries: $request->entries, expiresAt: $expiresAt);
 
@@ -232,7 +232,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			$staged = $this->stages->load(key: new StageKey(
 				userId: $userId,
 				secretId: $path->row->getId(),
-				at: new StagedBase(stageId: $request->stageId, base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt)
+				staged: new StagedBase(stageId: $request->stageId, base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt)
 			));
 			$entries = $staged['entries']->merge($request->entries);
 			$expiresAt = $staged['expiresAt'];
