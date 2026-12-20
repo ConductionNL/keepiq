@@ -82,6 +82,37 @@ describe('secret store: trash and archive', () => {
 		expect(post.mock.calls[0][0]).toContain('/api/v1/secrets/a/archive')
 	})
 
+	it('archives a login out of the vault list, and the Archive view asks for it', async () => {
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
+		store.secrets = [{ id: 'retired' }, { id: 'kept' }]
+		store.totalCount = 2
+
+		await store.changeSecretState('retired', 'archive')
+
+		expect(post.mock.calls[0][0]).toContain('/api/v1/secrets/retired/archive')
+		expect(store.secrets.map((s) => s.id)).toEqual(['kept'])
+		expect(store.totalCount).toBe(1)
+
+		store.setListQuery({ state: 'archived' })
+		await store.fetchSecrets()
+		expect(lastParams().state).toBe('archived')
+	})
+
+	it('unarchives from the Archive view, and the vault list asks for live secrets again', async () => {
+		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
+		store.setListQuery({ state: 'archived' })
+		store.secrets = [{ id: 'retired' }]
+
+		await store.changeSecretState('retired', 'unarchive')
+
+		expect(post.mock.calls[0][0]).toContain('/api/v1/secrets/retired/unarchive')
+		expect(store.secrets).toEqual([])
+
+		store.setListQuery({ state: 'live' })
+		await store.fetchSecrets()
+		expect('state' in lastParams()).toBe(false)
+	})
+
 	it('hands back what the server said, so a restore can report a federated share', async () => {
 		vi.spyOn(axios, 'post').mockResolvedValue({
 			data: { id: 'a', federatedShare: 'ended' },

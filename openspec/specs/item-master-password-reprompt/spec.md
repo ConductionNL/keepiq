@@ -38,6 +38,7 @@ For a flagged secret, the web app MUST verify the master password in the browser
 The browser extension MUST ask for the master password in its popup and verify it against the vault key envelope before filling a flagged item. A wrong or missing password MUST fill nothing.
 
 #### Scenario: Filling a flagged login from the extension
+@e2e exclude Covered by browser-extension/entrypoints/popup/views/VaultList.test.tsx 'asks again after a wrong password and fills after the right one' and 'asks, says what it protects, and cancelling sends nothing more' (the popup asks for the master password on a pick) and browser-extension/src/autofill/fill.test.ts 'asks the popup for the master password and decrypts and sends nothing until then', 'fills nothing with a wrong master password and says it was wrong' and 'fills with the right master password, and asks again on the next fill' (the background verifies against the vault key envelope and fills only after the right password) (vitest).
 
 - **GIVEN** an unlocked extension on the sign-in page of the flagged login's site
 - **WHEN** the user picks the login in the popup

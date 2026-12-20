@@ -236,6 +236,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** the save MUST go through with Bob's share suspended
 
 #### Scenario: A re-added partner takes its shares back
+@e2e exclude covered by tests/Unit/Service/PartnerShareAdoptionTest.php::testSharesOfTheRemovedRecordOnTheSameHostNameTheNewPartner (outbound and inbound rows of the removed record on that host name the new partner; the repoint sets only partner_id, so a suspended share stays suspended) and tests/Unit/Service/FederatedShareResumeTest.php::testASuspendedShareResumesWithTheValueEncryptedNow (the owner's resume goes live and delivers SHARE_UPDATED) (phpunit).
 
 - **GIVEN** Alice's share with Bob is suspended because an administrator removed `cloud.partner.example`
 - **WHEN** an administrator adds `cloud.partner.example` as a partner again and Alice resumes the share
@@ -320,6 +321,7 @@ A partner share's ciphertext MUST change in the same transaction as the owner's 
 - **THEN** Bob's share MUST keep its old ciphertext and Bob's server MUST NOT be notified
 
 #### Scenario: A delivery that fails is retried
+@e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testAFailedNotificationLeavesTheShareQueued (the save commits, the share stays queued) and tests/Unit/Service/FederatedNotificationDeliveryGapsTest.php::testTheRetrySweepSendsAPendingUpdate (the retry job sends SHARE_UPDATED) (phpunit).
 
 - **GIVEN** Alice's share-save committed a new value for Bob's partner share
 - **WHEN** the notification to Bob's server fails
@@ -347,6 +349,7 @@ A partner share's ciphertext MUST change in the same transaction as the owner's 
 When the partner certificate lookup for an active partner share answers that the partner can't be reached, that sharing to that partner is turned off (`outbound_disabled`), or a certificate whose chain does not end at the pinned partner root (`untrusted_root`), the owner's browser, in the web app and in the browser extension, MUST save nothing and MUST tell the owner which partners it couldn't save for and why, offering to save without them. Saving without them MUST suspend those partner shares in the same share-save; a suspended share stays suspended until the owner resumes it, revokes it or shares again, and the browser MUST say before the owner confirms that the share stops. When a partner certificate is not valid at the browser's current time (`not_valid_now`), the browser MUST save nothing, MUST ask the owner to check the device's date and time, and MUST NOT offer to save without that partner. An accept from the recipient's server MUST NOT change a suspended share. A decline from the recipient's server MUST end a suspended share as declined and drop its ciphertext, so that neither a later accept nor a resume can make it live again (decision of 25 Nov 2026). A local server error or a lost connection MUST abort the save with an ordinary error and MUST NOT offer to suspend anything. `unknown_recipient`, `not_a_partner` and `bad_chain` count as the share being gone, and `outbound_disabled` as sharing to that partner being turned off, only with the status this server sends them with (404, 403, 502 and 403); with any other status they are a local server error. The lookup, the batch lookup and creating a new partner share MUST answer `outbound_disabled` with 403 when the recipient's host is a partner whose outbound sharing is off. For a host that is no partner, the lookups MUST answer `not_a_partner` with 403 and creating a share MUST answer it with 400. When the lookup is rate-limited, the browser MUST wait as long as the server asks, keep what it already encrypted and continue, and MUST abort with its own error after five minutes of waiting in total. Certificates verified during a failed save MAY be reused for up to five minutes by the save that follows it, and MUST be forgotten when the vault locks.
 
 #### Scenario: Bob's server is down
+@e2e exclude covered by tests/store/shareSave.spec.js::stops for a partner whose server is down, and suspends that share only when the user saves without it (nothing saved, the text names the partner and what saving without them does, the save without them suspends the share; vitest).
 
 - **GIVEN** a secret shared with Bob on a partner instance that doesn't answer
 - **WHEN** Alice saves a new password
@@ -373,6 +376,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **GIVEN** a partner `cloud.partner.example` whose outbound sharing is off, while another partner is outbound
 - **WHEN** Alice shares a secret with Bob on `cloud.partner.example`
 - **THEN** the server MUST answer `outbound_disabled` with 403, no share MUST be created, and the share form MUST say that sharing to that organisation is turned off
+- @e2e exclude covered by tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff (phpunit; the service throws before any share row is written) and tests/components/FederatedShareForm.spec.js::says when sharing with the organisation is turned off (vitest)
 
 #### Scenario: Alice's clock is wrong
 
@@ -410,6 +414,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **THEN** the save MUST fail with an ordinary error and Bob's share MUST stay active
 
 #### Scenario: Many partner shares wait out the lookup limit
+@e2e exclude covered by tests/store/shareSave.spec.js::waits out the lookup limit for 250 partner shares and saves them in one share-save (batches of 100, a wait on the limit, one final share-save carrying all 250) and tests/dialogs/SecretEditDialog.shareSave.spec.js::says so while the save waits on the partner lookup limit (vitest).
 
 - **GIVEN** a secret shared with 250 partner shares, looked up in batches of 100
 - **WHEN** Alice saves a new password and the lookup is rate-limited before the third batch
@@ -427,6 +432,7 @@ The owner MUST be able to resume their own suspended partner share from the shar
 - **AND** Bob's share MUST be active with that value, and Bob's server MUST be told to pull it
 
 #### Scenario: A save that lands during the resume wins
+@e2e exclude Covered by tests/Unit/Service/FederatedShareResumeTest.php::testAValueFromAnOlderVersionIsRefused (409 stale_source naming the current version, rolled back with nothing changed) (phpunit) and tests/components/FederatedShareForm.resume.spec.js 'reads and encrypts the secret again when it changed meanwhile' (the web app reads the secret again and resumes with the newer version) (vitest).
 
 - **GIVEN** Alice resumes Bob's share
 - **WHEN** a share-save of the secret commits after her browser read it
@@ -610,6 +616,7 @@ On a renewal notification from a listed partner, whether outbound sharing is on 
 - **THEN** accepting A MUST be refused and the pin MUST stay as it was
 
 #### Scenario: A partner without announcements renews
+@e2e exclude covered by tests/Unit/Federation/PartnerRootRenewalTest.php::testALookupAnnouncingThePinnedRootOrNothingStartsNoCheck (no announcement: no check, nothing offered) and tests/Unit/Controller/FederationPartnerControllerTest.php::testRepinAnswersThePartnerAndWhetherItChanged (the administrator re-pins by hand) (phpunit).
 
 - **GIVEN** a partner on a Keepiq version that publishes no announcement
 - **WHEN** it renews its root

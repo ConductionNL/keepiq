@@ -119,6 +119,11 @@ describe('useLinkShareStore', () => {
 			expect(serialised).not.toContain(snapshot.key)
 			expect(serialised).not.toContain(snapshot.login)
 			expect(serialised).not.toContain('rotate quarterly')
+
+			// The one-time password the user is shown never reaches the server.
+			expect(typeof store.createdPassword).toBe('string')
+			expect(store.createdPassword.length).toBeGreaterThan(0)
+			expect(serialised).not.toContain(store.createdPassword)
 		})
 
 		it('rehydrates the response row into state and records the one-time password + link URL', async () => {

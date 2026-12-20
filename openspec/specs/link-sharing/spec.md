@@ -39,6 +39,7 @@ The system MUST allow a user to create a link share for a secret they own, or ma
 - WHEN they create a link share with a usage limit of N (1-10, default 1)
 - THEN the system MUST generate a unique token, encrypt a snapshot of the secret using a key derived from a generated password, and return both the link and the password to the user
 - AND the password MUST NOT be stored or recoverable server-side
+- @e2e exclude covered by tests/store/linkShare.spec.js::createLinkShare encrypts the snapshot client-side and posts only the blob + salt (never the plaintext) and ::rehydrates the response row into state and records the one-time password + link URL (vitest) and tests/Unit/Service/LinkShareServiceTest.php::testCreateGeneratesTokenAndPersists, ::testCreateRejectsUsageLimitZero, ::testCreateRejectsUsageLimitEleven (PHPUnit)
 
 ### Requirement: Who May Create A Link Share
 A public link widens the audience beyond what the owner chose, so only the secret's owner, or a recipient whose share permits re-sharing, MUST be able to create a link share for it (keepiq#214). On development a share permits re-sharing when its recipient is an active delegate of the secret (delegation grants share management rights). A use-only recipient MUST NEVER create a link share. A received copy is owned by its recipient, so `LinkShareService::create()` MUST judge a copy by its source secret. A delegate is judged on their own copy whether they name it or the source, and with no copy or two they MUST be refused. Everyone else MUST be refused with `404`, the same answer as a missing secret.
@@ -124,6 +125,7 @@ A secret MAY have multiple active link shares simultaneously, and the system MUS
 - WHEN the owner revokes one of the link shares
 - THEN that link MUST become unusable
 - AND the other link shares MUST remain active with their own tokens, passwords, and usage limits
+- @e2e exclude covered by tests/Unit/Service/LinkShareServiceTest.php::testConcurrentLinksAreIndependent (two links on one secret; revoking the first makes its token refuse, the second keeps its token, salt, snapshot and usage limit) (phpunit, run green locally; mutation-checked)
 
 ### Requirement: Manual revocation
 The secret owner MUST be able to revoke a link share before the usage limit is reached.
@@ -138,6 +140,7 @@ The secret owner MUST be able to revoke a link share before the usage limit is r
 The link share dialog MUST let the owner set an optional end date on a new link share, stored as its `expires_at`, and MUST refuse a date in the past. From the end date on, an access with the token MUST answer the same not found error as a revoked link, without revealing that the link existed, and the link share and its encrypted snapshot MUST be deleted. The server MUST check `expires_at` at access time, so a link is closed on its end date even if no cleanup job has run. The usage limit still applies: the link ends at whichever comes first.
 
 #### Scenario: An owner shares a login until Friday
+@e2e exclude Covered by tests/dialogs/SecretShareDialog.untilFriday.spec.js 'sends the limit of 5 and the end date, shows the link and password, and lists the end date' (the POST carries usageLimit 5 and the end of Friday, the link and the one-time password are shown, the password is not in the body, and the list row reads 'Used 0 of 5 Expires <date>') (vitest).
 
 - **GIVEN** an owner in the link share dialog for the secret "Supplier portal"
 - **WHEN** the owner creates a password-protected link with a usage limit of 5 and an end date of Friday
@@ -163,6 +166,9 @@ The link share dialog MUST let the owner set an optional end date on a new link 
 The secret page MUST offer "Deel via link met een klant", opening a dialog from `src/dialogs/` (never inline). The dialog MUST take the recipient, an optional environment, which fields go along, the expiry (24 hours, 7 days or 30 days, preselected from app config, 7 days when unset) and a note. The view count MUST be one and not editable. A live preview MUST show the mail and the page without any field value.
 
 #### Scenario: Sharing with a pipelinq contact
+
+
+@e2e exclude Covered by tests/dialogs/ShareLinkDialog.spec.js 'asks for contact persons after typing and fills the recipient from the pick' (picking Fatima el Idrissi fills her name and e-mail), 'takes the served default expiry and draws a passphrase from the served words' (the configured default expiry), 'sends one view with the choices, and the passphrase is not among what is sent' (one view), and 'reads as the mail: sender, recipient, label, environment and end, never the passphrase' with 'shows what the sent link carries: the chosen field names and the note, never a value' (the preview names her and shows no field value) (vitest).
 - **GIVEN** pipelinq is installed and holds the contact "Fatima el Idrissi" with e-mail and phone
 - **WHEN** a staff member opens "Deel via link met een klant" on a secret and picks Fatima
 - **THEN** the dialog fills her name and e-mail, the expiry shows the configured default and the view count shows one
@@ -181,6 +187,7 @@ When pipelinq is installed the dialog MUST offer its contacts (name, e-mail, pho
 - **GIVEN** neither pipelinq nor stackiq is installed
 - **WHEN** a staff member opens the dialog
 - **THEN** it asks for the recipient's name and e-mail as text, shows no environment picker, and every other part works
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js::without pipelinq or stackiq asks name and e-mail as text, shows no environment picker and still sends (vitest)
 
 #### Scenario: Contact persons come through an event pipelinq answers as the sender
 @e2e exclude the event round trip is asserted by PHPUnit on LinkShareContactsController and pipelinq's listener

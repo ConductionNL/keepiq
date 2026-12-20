@@ -77,6 +77,7 @@ When an admin save writes `breach_check_enabled`, Keepiq SHALL send `ConnectionR
 - **WHEN** an admin saves the breach check switch, a lookup runs or a drain runs
 - **THEN** no event SHALL be sent and nothing SHALL be logged
 - **AND** the save, lookup or drain SHALL answer as it did before this change
+- @e2e exclude covered by tests/Unit/Service/Connection/ConnectionReporterTest.php::testWithoutIntegriqNothingIsReadSentStoredOrLogged (breach-check save, a lookup and a SIEM drain: no event dispatched, no config read or written, nothing logged) (phpunit, run green locally)
 
 ### Requirement: REQ-KEEPIQ-CONN-003 A report names a status code or a host, and nothing a user typed
 

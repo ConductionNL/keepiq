@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { i18n } from '#i18n'
-import { LOGIN_FLOW_FAILURE } from '@/src/accounts/login-flow'
+import { LOGIN_FLOW_FAILURE } from '@/src/accounts/login-flow-failure'
 import { normalizeServerUrl, serverOrigins } from '@/src/accounts/normalize-server-url'
 import type { ErrorCode } from '@/src/messages'
 import { Button } from '../components/Button'

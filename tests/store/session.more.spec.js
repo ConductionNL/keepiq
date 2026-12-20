@@ -219,6 +219,8 @@ describe('session store unlock paths', () => {
 
 		expect(get).not.toHaveBeenCalled()
 		expect(await openWith(store.cryptoKey)).toBe('ping')
+		// offline-readonly-cache: the unwrapped private key stays in the browser.
+		expect(store.cryptoKey.extractable).toBe(false)
 		expect(store.suiteId).toBe('offline-suite')
 		expect(store.certificate).toBe(CERT)
 		expect(store.encryptedPrivateKey).toBe(envelope)

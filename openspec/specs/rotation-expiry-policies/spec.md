@@ -18,11 +18,13 @@ The system MUST let a secret owner set or clear an `expires_at` on a secret with
 - GIVEN an owner viewing their own secret
 - WHEN they set an `expires_at`
 - THEN the system MUST store it and MUST leave `key_updated_at` unchanged
+- @e2e exclude covered by tests/Unit/Service/SecretServiceSetExpiryTest.php::testTheOwnerSetsAnExpiryWithoutTouchingTheKey (expires_at stored; key and key_updated_at as they were) (phpunit, run green locally; mutation-checked)
 
 #### Scenario: Cross-owner expiry rejected
 - GIVEN user A and a secret owned by user B
 - WHEN A attempts to set expiry on B's secret
 - THEN the system MUST return an authorization error and store nothing
+- @e2e exclude covered by tests/Unit/Service/SecretServiceSetExpiryTest.php::testAnotherUserCannotSetAnExpiry (ForbiddenException, no update or insert) (phpunit, run green locally)
 
 ### Requirement: Expiry policies with admin default and user override
 The system MUST support max-age expiry policies scoped to a secret type or folder subtree, an instance-wide admin default (shipped disabled) and reminder cadence, and a per-user override. The effective rotate-by instant MUST be the earliest of the per-secret `expires_at` and each applicable policy's `key_updated_at + max_age_days`, computed from server-visible fields only.
@@ -128,6 +130,7 @@ The system MUST emit audit events for setting expiry, flagging, rotating, dismis
 #### Scenario: Rotation completion audited without secret material
 - WHEN a flag transitions to `rotated`
 - THEN a `secret.rotated` audit event MUST be recorded with no key, login, value, or ciphertext field
+- @e2e exclude covered by tests/Unit/Service/RotationFlagServiceOwnershipTest.php::testMarkRotatedAuditsWithoutSecretMaterial (secret.rotated with metadata {reason} only; no key, login, value or ciphertext in the event) (phpunit, run green locally; mutation-checked)
 
 ## User Stories
 

@@ -4,8 +4,7 @@ import { Failure } from '@/src/failure'
 /** Nextcloud's own limit on a Login Flow v2 token. */
 export const LOGIN_FLOW_TIMEOUT_MS = 20 * 60_000
 export const LOGIN_FLOW_POLL_MS = 2_000
-/** `storage.session`: the error code and host of a flow that ended after the popup closed, for the add form to show. */
-export const LOGIN_FLOW_FAILURE = 'loginFlowFailure'
+export { LOGIN_FLOW_FAILURE } from './login-flow-failure'
 
 export interface LoginFlowStart {
 	loginUrl: string

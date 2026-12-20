@@ -285,6 +285,17 @@ describe('generate buttons', () => {
 		expect(field('Password').value).toBe('Gen3rated!')
 	})
 
+	it('puts a picked password in its field and leaves the typed name and username as they were', async () => {
+		const { shell, user } = renderForm()
+		await user.type(field('Name'), 'GitHub')
+		await user.type(field('Username'), 'alice')
+		await user.click(screen.getByRole('button', { name: 'Generate password' }))
+		act(() => shell.generate.mock.calls[0]![1]('Gen3rated!'))
+		expect(field('Password').value).toBe('Gen3rated!')
+		expect(field('Name').value).toBe('GitHub')
+		expect(field('Username').value).toBe('alice')
+	})
+
 	it.each(['database', 'api_key', 'custom_thing'])('offers the password button on the credential type %s', async (name) => {
 		const snapshot = withTypes('database', 'custom_thing')
 		renderForm({ snapshot })

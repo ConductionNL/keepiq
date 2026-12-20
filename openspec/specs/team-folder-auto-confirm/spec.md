@@ -10,6 +10,7 @@ TBD - created by archiving change admin-auto-confirm-members. Update Purpose aft
 The system MUST offer an admin policy switch `team_folder_auto_confirm`, off by default, in the Policies area of the Keepiq admin settings. Only an administrator MUST be able to change it. Every change MUST be audited. `GET /api/settings/policy` MUST expose its value to the browser. With the switch off, new members MUST receive copies only through the owner's fan-out, as before.
 
 #### Scenario: Administrator turns on automatic confirmation
+<!-- @e2e exclude covered by AdminSettingsServiceTest::testSwitchingOnIsStoredExposedAndAudited (phpunit) -->
 
 - **GIVEN** an administrator on the Keepiq admin settings page
 - **WHEN** they switch on "Automatically confirm new team folder members" and save

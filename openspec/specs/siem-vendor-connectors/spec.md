@@ -42,6 +42,7 @@ The system MUST let an administrator create a SIEM sink with one of these connec
 The system MUST deliver to a `splunk_hec` sink by posting one event per request to the configured endpoint with the header `Authorization: Splunk <token>` and a body carrying `time`, `host`, `source` `keepiq`, `sourcetype` (default `keepiq:audit`), an optional `index`, and the sanitized payload as `event`. Delivery MUST count as successful only on HTTP 200 with a response `code` of 0; any other outcome MUST enter the existing retry and dead-letter path.
 
 #### Scenario: Accepted event
+@e2e exclude Background delivery with no UI surface; covered by SiemConnectorTransportTest::testAnAcceptedSplunkEventIsMarkedDelivered (Splunk answers 200 with code 0: the queue item is delivered and the sink's last delivery status is ok) and SiemConnectorTransportTest::testSplunkDelivery (a non-zero code is refused) (phpunit).
 
 - **GIVEN** an enabled `splunk_hec` sink and a queued audit event
 - **WHEN** the delivery job posts the event and Splunk answers HTTP 200 with `code` 0

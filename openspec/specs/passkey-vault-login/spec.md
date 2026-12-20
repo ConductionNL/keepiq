@@ -32,6 +32,9 @@ unlock key — never the master password, the plaintext unlock key, or the raw P
 output.
 
 #### Scenario: Enrollment while unlocked stores a wrapped envelope
+
+
+@e2e exclude Covered by tests/store/passkeyEnroll.golden.spec.js 'enrolls with a label' (the only write is POST /api/v1/passkeys with credentialId, wrappedUnlockKey, prfSalt and the attestation: no master password, no unlock key, no PRF output; 'vault locked: no key' sends nothing) and tests/Unit/Service/PasskeyServiceTest.php::testEnrollBindsCurrentEpoch and testEnrollRejectsMissingEnvelope (the credential record is persisted with its envelope) (vitest, phpunit).
 - GIVEN a user with an unlocked vault and a PRF-capable authenticator
 - WHEN they enroll a passkey
 - THEN the system MUST persist a credential record plus an AES-256-GCM envelope
@@ -65,6 +68,7 @@ all times; a lost or removed authenticator MUST NOT cause any loss of vault data
 or access.
 
 #### Scenario: Lost authenticator loses no data
+@e2e exclude Covered by tests/views/LockScreen.more.spec.js "online: offers passkey and device approval from the stores' answers" (with a passkey enrolled the master-password unlock stays offered) and tests/views/LockScreen.handleUnlock.spec.js 'online: unlocks the session, enrols, and goes to the return URL' (the master password unlocks the vault; passkey envelopes only wrap the unlock key, the vault is untouched) (vitest).
 - GIVEN a user whose only enrolled authenticator is lost
 - WHEN they open the lock screen
 - THEN they MUST be able to unlock with their master password with no secret lost
@@ -79,12 +83,14 @@ authenticated and reject cross-user credential access.
 - WHEN they revoke it
 - THEN the server MUST delete its envelope and the authenticator MUST no longer
   be able to unlock the vault
+- @e2e exclude covered by tests/Unit/Service/PasskeyServiceTest.php::testRevokeByOwner and ::testRevokeMissingThrows (phpunit; the envelope is a column of the credential row, so deleting the row deletes it and a later unlock finds nothing)
 
 ### Requirement: PRF support is feature-detected and degrades gracefully
 The system MUST feature-detect WebAuthn PRF availability at runtime and hide the
 passkey option where unsupported, never blocking the master-password path.
 
 #### Scenario: Unsupported browser shows only the master-password path
+@e2e exclude Covered by tests/store/passkeyUnlock.spec.js 'offers no passkey unlock, and asks the server nothing, in a browser without support', tests/views/LockScreen.more.spec.js 'online: without a passkey offer shows only the master-password unlock' and tests/views/LockScreen.handleUnlock.spec.js 'online: unlocks the session, enrols, and goes to the return URL' (master-password unlock works) (vitest).
 - GIVEN a browser or authenticator without PRF support
 - WHEN the lock screen loads
 - THEN the passkey option MUST NOT be offered and master-password unlock MUST work
@@ -99,6 +105,7 @@ suite rotation.
 - WHEN compromise recovery rotates their suite to a new RSA key pair
 - THEN all their passkey envelopes MUST be deleted and re-enrollment MUST be
   required before passwordless unlock is available again
+- @e2e exclude covered by tests/Unit/Service/MigrationServiceTerminationTest.php::testCompleteCallsInOrder and tests/Unit/Service/PasskeyServiceTest.php::testStalenessAndRotationHooks (phpunit)
 
 ## User Stories
 

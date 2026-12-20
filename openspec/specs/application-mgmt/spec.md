@@ -73,6 +73,7 @@ When a CSR is uploaded during registration, the system MUST use the public key f
 - AND the private key is NOT stored — the application manages it externally
 
 #### Scenario: Register without CSR
+@e2e exclude covered by tests/Unit/Service/ApplicationServiceTest.php::testApproveWithoutCsrActivatesWithoutASuiteOrKey (active, no suite provisioned, no private key in the answer) and tests/Unit/Service/SecretServiceTest.php::testCreateForApplicationRejectsMissingSuite (write refused with 'No active EncryptionSuite for application') (phpunit).
 - GIVEN no CSR is uploaded
 - WHEN the application is approved
 - THEN the application MUST become active without an EncryptionSuite
@@ -130,6 +131,7 @@ Once an application is active, users with appropriate permission MUST be able to
 - WHEN a user with permission writes a secret for the application
 - THEN the secret MUST be encrypted with the application's public certificate
 - AND the writing user MUST NOT be able to read it back (write-without-read)
+- @e2e exclude covered by tests/Unit/Service/SecretServiceCreateRowTest.php::testCreateForApplicationStoresAnApplicationRow and ::testWritingUserCannotReadBackASecretWrittenForAnApplication (phpunit)
 
 ### Requirement: Outstanding Application Requests Visible to Administrators
 
@@ -144,6 +146,7 @@ Visibility MUST be scoped to administrators, not to whoever registered the appli
 The listing MUST NOT render a request's full token, and MUST NOT expose any submitted value — write-without-read is unaffected by who is looking.
 
 #### Scenario: An administrator sees what an application is asking for
+@e2e exclude covered by tests/components/SecretRequestList.spec.js::lists the expiry, and reads a lapsed row as expired (status, every requested field, expiry; vitest) and tests/Unit/Controller/ApplicationRequestAdminControllerTest.php::testAnAdministratorSeesTheApplicationsRequests (phpunit).
 - **GIVEN** an application has created pending secret requests
 - **WHEN** an administrator opens that application
 - **THEN** those requests MUST be listed with their status, requested field names and expiry
@@ -154,6 +157,7 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **THEN** the system MUST refuse, regardless of whether that user registered the application
 
 #### Scenario: The user's own listing is unchanged
+@e2e exclude covered by tests/Unit/Service/SecretRequestServiceTest.php::testListByUserStillQueriesTheRawUid (phpunit).
 - **GIVEN** an instance with both user-created and application-created requests
 - **WHEN** a user lists their own requests
 - **THEN** only requests they created MUST be returned, exactly as before
@@ -166,6 +170,7 @@ The listing MUST NOT render a request's full token, and MUST NOT expose any subm
 - **AND** the unfilled placeholder Secret MUST be deleted, per the Revoke Request requirement
 
 #### Scenario: The listing does not leak the token or the values
+@e2e exclude covered by tests/components/SecretRequestList.spec.js::never renders a full token (vitest) and tests/Unit/Controller/ApplicationRequestAdminControllerTest.php::testTheListingCarriesNoSubmittedValue (phpunit).
 - **WHEN** an application's requests are listed for an administrator
 - **THEN** each row MUST show the token truncated
 - **AND** no submitted value MUST be readable from the listing

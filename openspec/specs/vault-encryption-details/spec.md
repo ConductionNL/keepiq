@@ -30,6 +30,7 @@ The Encryption section of the user settings MUST state, in plain words with the 
 The certificate inventory MUST include the key type, key size and signature algorithm of each vault certificate, read by the server from the certificate. The certificates page MUST show them next to the subject and expiry. No private key material MUST be read or shown.
 
 #### Scenario: A vault user inspects their certificate
+@e2e exclude Covered by tests/views/CertificateInventoryView.rendered.spec.js 'shows the vault certificate key type, size and signature algorithm' (the /certificates table row shows 'RSA, 4096-bit' and sha256WithRSAEncryption under Key and Signature algorithm) and tests/Unit/Service/CertificateLifecycleServiceTest.php::testParseCaCertificateReadsKeyAndSignatureAlgorithm (the server reads RSA, 4096 and the algorithm from the certificate, no private key) (vitest, phpunit).
 
 - **GIVEN** a vault user on the certificates page at /certificates
 - **WHEN** the vault encryption certificates table renders

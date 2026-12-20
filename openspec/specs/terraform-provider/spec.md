@@ -11,6 +11,8 @@ The `keepiq` provider MUST decrypt and encrypt secret values only in its own pro
 
 #### Scenario: Ephemeral read feeds another provider
 
+@e2e exclude Provider-side, no browser; covered by integrations/terraform-provider-keepiq TestTerraformEndToEnd (go test, real Terraform CLI: the ephemeral value reaches the other resource, and neither the saved plan nor the state holds it).
+
 - **GIVEN** application `infra` with secret `db-password` and a configuration that passes `ephemeral.keepiq_secret.db.value` to a database provider
 - **WHEN** an engineer runs `terraform apply`
 - **THEN** the database provider MUST receive the decrypted value
@@ -21,6 +23,8 @@ The `keepiq` provider MUST decrypt and encrypt secret values only in its own pro
 The resource `keepiq_secret` MUST accept `value_wo`, `login_wo` and `additional_fields_wo` as write-only arguments, MUST encrypt them to the application's key after checking the vault certificate fingerprint, and MUST create or update the secret through `POST /api/v1/app/secrets` or `PUT /api/v1/app/secrets/{id}`. An update of the value MUST happen only when `value_wo_version` changes. State MUST hold only id, metadata, ETag and `key_updated_at`.
 
 #### Scenario: Engineer rotates a value by bumping the version
+
+@e2e exclude Provider-side, no browser; covered by integrations/terraform-provider-keepiq TestTerraformEndToEnd (go test, real Terraform CLI: a version bump writes the new value, a value change alone plans nothing, and no state or plan file holds either value).
 
 - **GIVEN** a `keepiq_secret` resource `api_token` with `value_wo_version = 1`
 - **WHEN** the engineer sets a new `value_wo` and `value_wo_version = 2` and runs `terraform apply`

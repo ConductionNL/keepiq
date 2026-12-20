@@ -96,6 +96,9 @@ describe('OwnershipFindings', () => {
 		expect(
 			wrapper.find('[data-testid="ownership-finding-old-login"]').exists(),
 		).toBe(true)
+		expect(wrapper.find('[data-testid="ownership-move-old-login"]').text()).toBe(
+			'Move to a team folder',
+		)
 		expect(
 			wrapper.vm.targetOptions.map((option) => [option.kind, option.label]),
 		).toEqual([

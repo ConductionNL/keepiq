@@ -22,7 +22,6 @@ When the administrator setting `offline_edits_enabled` is true and the vault is 
 - **AND** the IndexedDB queue MUST hold one entry whose stored form contains neither the new password nor the name "Pump station router" in plain
 
 #### Scenario: Offline edits disabled keeps the cache read-only
-@e2e exclude Store-level refusal; covered by tests/store/offlineQueue.spec.js 'refuses with an explanation when offline edits are off, and queues nothing' (read-only offline message) (vitest).
 
 - **GIVEN** offline edits are disabled by the administrator
 - **WHEN** a vault owner reading offline tries to edit a secret
@@ -62,6 +61,7 @@ When the browser is online and the vault is unlocked, the web app MUST replay qu
 `PUT /api/v1/secrets/{id}` and `DELETE /api/v1/secrets/{id}` MUST accept an optional `baseUpdatedAt`; when it is present and differs from the stored `updatedAt`, the server MUST change nothing and answer `409 Conflict` with the current row. A `PUT` without `baseUpdatedAt` is not compared with a client base, but a change that lands between the server's read of the secret and its write MUST NOT be overwritten: the server MUST apply the update once more to the secret as it is now, which keeps that change as a version, and when the secret changes again during that second attempt, change nothing and answer `409 Conflict` with the current row. On a 409 the web app MUST stop that entry and let the user keep their offline version or the server version.
 
 #### Scenario: The secret changed online meanwhile
+@e2e exclude Covered by SecretServiceTest::testUpdateWithAStaleBaseChangesNothing and SecretUpdateControllerTest::testAStaleBaseAnswers409WithTheCurrentRow (a stale baseUpdatedAt answers 409 with the current row and changes nothing) (phpunit), tests/store/offlineQueue.spec.js 'a 409 keeps the entry for the user, and "keep mine" replays on the server version' (vitest) and tests/components/OfflineEdits.spec.js 'the conflict dialog' '%s applies the choice' (both versions shown, keep mine / keep server applied) (vitest).
 
 - **GIVEN** a vault owner who edited a secret offline, and the same secret changed from another browser after the snapshot was taken
 - **WHEN** the owner reconnects and the replay sends the update with the snapshot's `baseUpdatedAt`
@@ -152,7 +152,6 @@ The system MUST provide an admin setting `offline_edits_enabled`, default false,
 A queued update that changes a value, login or additional fields MUST be replayed as one share-save with the `baseUpdatedAt` stored in the entry (and, on a copy, the source version stored with it, or the source version of replay time when none was stored), encrypted for the copies and partner shares the server names at replay time. A 409 `stale` or `stale_source` MUST become a conflict the user resolves. Keeping their change MUST replay it on the versions of that conflict, the same before and after a reload: the row version a `stale` 409 returned and, on a copy, the source version the 409 named as `sourceUpdatedAt`, which a share-save of a copy carries with both `stale` and `stale_source`, so no read follows the 409. The entry MUST store them with the conflict as `conflictUpdatedAt` and `conflictSourceUpdatedAt`, apart from the `baseUpdatedAt` and `sourceBaseUpdatedAt` the edit was made from, and a version the conflict gave none of MUST stay the one the edit was made from. An edit that merged request-filled pending blobs MUST name them in its sealed body by their SHA-256, which the replay never sends. Keeping the change MUST send as its `mergedPending` count only the leading blobs of the pending list the `stale` 409's row returned that the edit merged, stored with the conflict, and no count when that row returned no pending list, so a blob filled after the edit is never dropped. An entry left from before this change whose owner row saved but whose recipient sync did not MUST be saved again through share-save when the row still holds the entry's ciphertext, without its `mergedPending` count, and MUST be dropped when the row changed since.
 
 #### Scenario: A shared secret edited offline reaches every copy
-@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'saves a value edit with every copy in one share save, encrypted for the recipients of replay time' and 'a failed share save writes nothing and keeps the whole entry queued' (vitest).
 
 - **GIVEN** an owner who changed the password of a shared secret offline
 - **WHEN** the owner reconnects and unlocks
@@ -164,6 +163,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change
 - **THEN** the replay MUST send the source version that 409 named, and save when the source has not moved again
 - **AND** after a reload, the replay MUST send the same version, stored with the conflict, not the source version the edit was made from
+- @e2e exclude covered by tests/store/offlineQueue.spec.js::keeps the source version it was made from and replays with it, so a source that moved meanwhile is a conflict (keep mine sends the source version the 409 named, and saves once the source holds still) and ::after a reload, "keep mine" on a stale source replays with the source version that 409 named, and saves (vitest, run green locally)
 
 #### Scenario: Keeping mine after the copy moved
 
@@ -171,6 +171,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change, before or after a reload
 - **THEN** the replay MUST send the copy version and the source version that 409 named, and save when neither has moved again
 - **AND** when the copy was written after its source, such as by a change of only its folder, the 409 names the source version the edit was made from, so keeping the change MAY first be refused with 409 `stale_source` and cost the user one more choice before it saves
+- @e2e exclude covered by tests/store/offlineQueue.spec.js::"keep mine" on a stale copy replays on the copy and source versions that 409 named (before and after a reload) and ::"keep mine" on a stale copy keeps the source version that 409 named, so a source that moved right after it is refused again, not saved over (vitest, run green locally)
 
 #### Scenario: Keeping mine keeps a request fill that came after another device merged
 
@@ -182,6 +183,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **AND** when the server still holds some of the merged blobs at the head of its list, the replay MUST send their number as the count
 
 #### Scenario: A pending sync from before the change is finished
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'an entry left at "sync" is saved with its copies while the row still holds it, without the merge count' (one share save on the unchanged row's version with the queued ciphertext, no mergedPending, queue emptied) (vitest).
 
 - **GIVEN** a queued entry whose owner row saved but whose recipient sync was still pending, and an owner row that hasn't changed since
 - **WHEN** the replay runs

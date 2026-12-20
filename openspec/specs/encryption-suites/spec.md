@@ -625,6 +625,9 @@ The admin panel MUST display the current CA status at all times.
 | Action required | Root within 90 days of expiry, or intermediate revoked |
 
 #### Scenario: Admin panel reflects current CA status
+
+
+@e2e exclude Covered by tests/components/CaHealthSection.actions.spec.js 'shows %s as a %s indicator labelled %s' (healthy, expiring_soon, action_required and not_configured from GET /api/v1/ca/status render as Healthy, Expiring soon, Action required and Not configured) and the status evaluation in tests/Unit/Service/CertificateAuthorityServiceTest.php testGetStatus* (vitest, phpunit).
 - GIVEN an administrator opens the Keepiq admin panel
 - WHEN the CA health status is evaluated
 - THEN the panel MUST display the current status (Not configured, Healthy, Expiring soon, or Action required)
@@ -667,6 +670,7 @@ The `SUITE_REVOKED` audit event's metadata MUST carry `{ reason, markCompromised
 - **AND** the response MUST surface a warning that the revoked user may still know these secrets and that rotation may be warranted, leaving the rotation decision to the administrator
 
 #### Scenario: Administrator marks the revocation as a compromise
+@e2e exclude Covered by tests/Unit/Controller/EncryptionSuiteControllerTest.php::testForceRevokeReadsEmergencyCountBeforeCascadeAndSurfacesIt (force-revoke with markCompromised), tests/Unit/Service/AdminRevokeAsCompromiseTest.php::testTheRevokedSuiteIsCollectedAndContained (the suite's sealed secrets are collected before the revoke and contained after it) and tests/Unit/Service/CompromiseContainmentServiceTest.php::testEverySealedSecretIsStampedFlaggedAndItsOwnerTold (each is stamped possibly_compromised_at, gets a suite_compromise rotation flag, and its owner gets secret_compromised) (phpunit).
 
 - **GIVEN** a suite whose private key or master password is believed to be in an attacker's hands
 - **WHEN** the administrator force-revokes the suite with `markCompromised=true`

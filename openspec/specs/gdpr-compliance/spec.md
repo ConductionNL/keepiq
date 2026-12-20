@@ -20,6 +20,9 @@ If the user cannot unlock the vault, the package MUST still be produced with the
 - **AND** the decrypted vault content MUST NOT appear in any HTTP request
 
 #### Scenario: Metadata-only package without unlock
+
+
+@e2e exclude Covered by tests/store/export.cxf.spec.js 'ships only the metadata while the vault is locked' (the downloaded package carries the server metadata and a vault section {available: false, unavailable: VAULT_UNAVAILABLE_REASON}) and tests/vitest/export-gdprPackage.spec.js 'produces a metadata-only variant with the limitation section when locked' (vitest).
 - **WHEN** a user requests their GDPR data export while the vault is locked and declines to unlock
 - **THEN** the package MUST contain the server metadata
 - **AND** the vault section MUST state that the end-to-end encrypted vault was not unlocked

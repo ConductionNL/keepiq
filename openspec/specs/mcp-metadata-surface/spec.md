@@ -22,7 +22,7 @@ No Keepiq MCP tool SHALL return, embed, reference by value, or provide a path to
 #### Scenario: No side-effecting method carries the attribute
 - **WHEN** the codebase is scanned for `#[McpTool]`
 - **THEN** it appears only on the read methods named in this capability, and on no method that decrypts, exports, shares, links, leases, rotates, imports, or deletes
-@e2e exclude static reflection assertion; covered by PHPUnit (tests/unit/Mcp/ScannableSurfaceTest.php).
+@e2e exclude static reflection assertion; covered by tests/Unit/Mcp/McpSurfaceTest.php::testScannableSurfaceIsExactlyThreeReadTools (every #[McpTool] in lib/ found by reflection: exactly listEntries, expiryReport and rotationStatus, each read-only, not destructive, scope read; phpunit, run green locally).
 
 ### Requirement: Metadata-Only Entry Listing Tool
 The system MUST expose `keepiq.listEntries` (`#[McpTool(name: 'listEntries', scope: 'read', readOnlyHint: true)]`) returning, for the invoking user's accessible entries (owned and shared copies, via the same access resolution as `SecretService::list()`), exactly: `id`, `name`, `url`, `typeId`, `folderId`, `expiresAt`, `keyUpdatedAt`, `possiblyCompromisedAt`, `tombstonedAt`. It MAY accept `folderId`, `typeId`, and a name `query` filter. It MUST be scoped to the session user; it MUST NOT accept a user parameter, and MUST return an empty list (not an error) when the user's vault is locked or has no active suite — the vault's metadata is readable server-side regardless, so no unlock is required, but nothing beyond metadata is ever computed.
@@ -46,11 +46,12 @@ The system MUST expose `keepiq.expiryReport` (`#[McpTool(name: 'expiryReport', s
 - **WHEN** an agent invokes `expiryReport` with `withinDays: 30`
 - **THEN** every certificate entry of the caller whose `notAfter` falls within 30 days is listed with subject, issuer, serial, `notAfter`, and days remaining
 - **AND** the response contains no PEM, no private key, no secret value
-@e2e exclude agent-runtime invocation; covered by PHPUnit (tests/unit/Mcp/ExpiryReportToolTest.php) with fixtures at the 90/30/7 thresholds.
+@e2e exclude agent-runtime invocation; covered by tests/Unit/Mcp/McpSurfaceTest.php::testExpiryReportThresholds (fixtures at the 90/30/7 thresholds, entry fields, no PEM or ciphertext) and tests/Unit/Mcp/ExpiryReportToolsTest.php::testDaysRemainingRoundsDown (phpunit, run green locally).
 
 #### Scenario: Window bounds are enforced
 - **WHEN** `withinDays` is above 365 or below 0
 - **THEN** the tool returns a validation error and no report
+- @e2e exclude covered by tests/Unit/Mcp/McpSurfaceTest.php::testExpiryWindowBounds (phpunit)
 
 ### Requirement: Rotation Status Tool
 The system MUST expose `keepiq.rotationStatus` (`#[McpTool(name: 'rotationStatus', scope: 'read', readOnlyHint: true)]`) returning the invoking user's open rotation flags from `RotationFlagService::openFlags()` — entry `id`/`name`, `reason`, `status`, `flaggedAt`, `keyUpdatedAtAtFlag` (the rotation proof time frozen at flag time: the password's `key_updated_at`, or for a `suite_compromise` flag the latest change of the password, TOTP seed or passkeys) — and aggregate counts (open, overdue by policy, compromised). It MUST NOT resolve, dismiss, or create flags; rotation remains a client-side re-encryption plus a human `markRotated` in the app.
@@ -59,11 +60,12 @@ The system MUST expose `keepiq.rotationStatus` (`#[McpTool(name: 'rotationStatus
 - **WHEN** an agent invokes `rotationStatus`
 - **THEN** the caller's open flags are listed with reason and timing metadata, plus counts
 - **AND** no flag's state changes
-@e2e exclude agent-runtime invocation; covered by PHPUnit (tests/unit/Mcp/RotationStatusToolTest.php).
+@e2e exclude agent-runtime invocation; covered by tests/Unit/Mcp/McpSurfaceTest.php::testRotationStatusChangesNothing (open flags with reason and timing, counts, no flag written) and tests/Unit/Mcp/RotationStatusToolsTest.php::testForeignRowsAreSkipped (phpunit, run green locally).
 
 #### Scenario: Marking rotated is not offered
 - **WHEN** an agent enumerates Keepiq's tool surface
 - **THEN** no tool marks a flag rotated, dismisses it, or flags a secret
+- @e2e exclude covered by tests/Unit/Mcp/McpSurfaceTest.php::testScannableSurfaceIsExactlyThreeReadTools (the only #[McpTool] methods are listEntries, expiryReport and rotationStatus, all read-only) and ::testRotationStatusChangesNothing (phpunit, run green locally)
 
 ### Requirement: Surface Is Exposed Only Through The Scannable-Services Opt-In
 `lib/Mcp/KeepiqScannableServices.php` MUST implement `OCA\OpenRegister\Mcp\IMcpScannableServices`, MUST be registered under the `IMcpScannableServices::keepiq` DI alias, and MUST list exactly the classes carrying the three read tools. Keepiq MUST NOT register an `IMcpToolProvider`, MUST NOT declare `x-openregister-mcp` on any register (nothing to derive; vault rows never enter OR per the `integration-boundary` capability), and MUST NOT expose any write tool. Tool visibility is governed by OpenRegister's default-deny grant whitelist; Keepiq MUST NOT implement a parallel grant system.

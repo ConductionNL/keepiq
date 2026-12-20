@@ -30,6 +30,7 @@ The Android app MUST provide an `AutofillService`. After the user chooses Keepiq
 - **GIVEN** a login linked to the app `com.example.bank`
 - **WHEN** another app with the same package name but a different signing certificate asks for autofill
 - **THEN** Keepiq offers nothing for it
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../autofill/AutofillIndexTest.kt::anAppIsMatchedByPackageAndCertificate (same package, other certificate: no candidates) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Locked dataset
 - **GIVEN** a locked vault
@@ -56,6 +57,7 @@ On Android the service MUST offer to save a login the user typed in, or to updat
 - **GIVEN** a sign-up form filled by hand
 - **WHEN** the user submits it
 - **THEN** Keepiq asks to save the login, and saving creates an item for that app or domain
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../autofill/AutofillSaverTest.kt::aNewLoginIsSavedForTheSiteEncryptedToTheSuiteKey and ::anAppLoginIsSavedUnderItsPackageAndCertificate (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Never save for this site
 - **GIVEN** a domain on the never-save list
@@ -69,3 +71,4 @@ The autofill index MUST be rebuilt after every sync and cleared on unpair, on a 
 - **GIVEN** a login deleted in the web app
 - **WHEN** the phone syncs
 - **THEN** autofill no longer offers it
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../autofill/AutofillIndexTest.kt::theHubRebuildsOnEverySyncAndClearsWhenASyncLocks (an item deleted in the web app is gone after the next sync) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)

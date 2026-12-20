@@ -29,6 +29,7 @@ When the export ban applies to a user, `POST /api/v1/export/events` MUST refuse 
 - **AND** a direct `POST /api/v1/export/events` with mode `encrypted-backup` MUST return 403 with code `export_disabled_by_policy`
 
 #### Scenario: GDPR package still downloads
+@e2e exclude Covered by tests/store/export.cxf.spec.js 'downloads the GDPR package under an export ban, reporting no export mode' (the package downloads and never reaches POST /api/v1/export/events, the one place the ban refuses) and tests/Unit/Controller/ExportControllerTest.php::testExportBanRefusesEveryMode (the ban answers 403 export_disabled_by_policy on export/events only) (vitest, phpunit).
 
 - **GIVEN** the export ban applies to vault owner `erin`
 - **WHEN** `erin` requests her GDPR data package from the user settings
@@ -45,14 +46,17 @@ When the two-factor policy applies to a user and Nextcloud reports no enabled tw
 - **THEN** the vault MUST stay locked
 - **AND** the lock screen MUST show that the organisation requires two-factor login, with a link to `/settings/user/security`
 - **AND** `GET /api/v1/suites` MUST return his suite without `privateKey`
+- @e2e exclude covered by tests/views/LockScreen.twoFactor.spec.js::shows the notice with a link when the suite came without its key, ::a refused unlock is the policy, not a wrong password, and drops the snapshot, ::unlock throws the policy code instead of trying to decrypt nothing (vitest) and tests/Unit/Controller/EncryptionSuiteControllerTest.php::testTwoFactorPolicyWithholdsThePrivateKey (phpunit)
 
 #### Scenario: Enabling two-factor login restores access
 
 - **GIVEN** the two-factor policy applies to vault owner `frank` and he enables a TOTP provider in Nextcloud
 - **WHEN** `frank` enters his master password on the lock screen
 - **THEN** the vault MUST unlock
+- @e2e exclude covered by tests/Unit/Controller/EncryptionSuiteControllerTest.php::testAnEnabledProviderRestoresThePrivateKey (phpunit; the key comes back with no unlockBlocked, so the ordinary unlock path runs)
 
 #### Scenario: The CLI gets the same answer
+@e2e exclude A CLI scenario with no browser surface; covered by cli/policy_test.go TestListExitsNamingTwoFactorRequired (go test): `keepiq list` with an app password, against a server that sends the suite with unlockBlocked two_factor_required, exits 1 with an error naming two_factor_required and asks for no secret; sdk/go/client TestActiveSuiteTwoFactorRequired covers the client.
 
 - **GIVEN** the two-factor policy applies to vault owner `frank`, who has no two-factor provider enabled
 - **WHEN** `frank` runs `keepiq list` with an app password
@@ -112,3 +116,4 @@ When the ownership policy applies to a user, the health report MUST list their s
 - **GIVEN** vault owner `gina` has an older `login` secret in folder `Private` and the ownership policy now applies to her
 - **WHEN** `gina` opens the health report
 - **THEN** the "Not in a team folder" list MUST show that secret with a "Move to a team folder" action
+- @e2e exclude covered by tests/components/OwnershipFindings.spec.js::lists the finding with owned and writable team folders (vitest)

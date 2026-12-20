@@ -17,6 +17,7 @@ The backup passphrase MUST meet a zxcvbn ≥ 3 strength floor with live feedback
 #### Scenario: Weak backup passphrase rejected
 - **WHEN** the user enters a backup passphrase below the strength floor
 - **THEN** the export MUST be blocked with live feedback explaining why
+- @e2e exclude covered by tests/dialogs/ExportDialog.controls.spec.js::scores the typed passphrase and shows whether it is strong enough and tests/dialogs/ExportDialog.spec.js::blocks backup submit below the passphrase floor and enables it above (vitest)
 
 #### Scenario: Backup is suite-independent
 @e2e exclude Cryptographic property — decryption uses only the envelope KDF params + salt with no suite key material; covered by vitest (export-backup.spec.js round-trip + parameter-bump tests), not a DOM flow.
@@ -55,6 +56,7 @@ The CSV column layout MUST be round-trippable through the secret-import generic 
 - **THEN** an explicit warning about the unencrypted nature of the file MUST be acknowledged before the password prompt
 
 #### Scenario: CSV generated locally
+@e2e exclude Covered by tests/store/export.spec.js 'builds the CSV in the browser and sends no secret value in any request' (the CSV is a local Blob download through an anchor click; no get/post/put/patch/delete, the export event included, carries the value or the login) (vitest).
 - **WHEN** the plaintext CSV export completes
 - **THEN** the file MUST be generated in the browser (local download)
 - **AND** no plaintext secret value appears in any HTTP request
@@ -65,6 +67,7 @@ Both export modes MUST support exporting either the entire vault or a selection 
 #### Scenario: Folder-scoped export
 - **WHEN** a user exports only the folder "Work"
 - **THEN** the output MUST contain exactly the secrets in "Work" and its subfolders, with their relative folder paths
+- @e2e exclude covered by tests/vitest/export-serializer.spec.js::folder-scoped export includes only the selected subtree (only the Work subtree's secret, with the paths Work and Work/Cloud) (vitest, run green locally)
 
 ### Requirement: Export Event Emission
 The system MUST emit a typed `SecretExportedEvent` (via `OCP\EventDispatcher`) for every completed export, carrying the user ID, export mode (encrypted-backup or plaintext-csv), scope, secret count, and timestamp — and NEVER secret names, values, or ciphertext. Because export runs client-side, the export flow MUST report the export to a server endpoint before offering the file download; the endpoint emits the event for the session user only.
@@ -80,4 +83,5 @@ This requirement is scoped to event emission: audit-trail storage, retention, an
 #### Scenario: Event precedes download
 - **WHEN** the export-event endpoint call fails
 - **THEN** the export flow MUST surface the failure and MUST NOT silently skip event emission
+- @e2e exclude covered by tests/store/export.spec.js::calls the export-event endpoint before offering the backup download and ::surfaces an event-endpoint failure and does NOT download (vitest, run green locally)
 

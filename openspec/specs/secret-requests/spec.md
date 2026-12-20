@@ -77,6 +77,7 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - THEN the requested fields MUST list that type's fields, with only the fields the type requires ticked (`builtin-type-fields`)
 - AND the request MUST NOT be creatable until at least one field is ticked
 - AND the chosen type MUST be sent with the request
+- @e2e exclude covered by tests/dialogs/SecretRequestCreateDialog.spec.js::lists the type fields with nothing ticked, ::asks for a login with the password ticked and locked and ::sends the picked type with the request (vitest)
 
 #### Scenario: Create request for application secret
 @e2e exclude Application-vault routing with no visual surface of its own; covered by ApplicationSecretRequestServiceTest::testCreateForApplicationVaultCreatesShellAndRequest, SecretRequestServiceTest::testCreateForApplicationResolvesSuite and ::testFillOnAnApplicationOwnedSecretUsesTheApplicationPath (phpunit).
@@ -111,6 +112,7 @@ Because `url` is plaintext by design and the rest is ciphertext, a fill submissi
 The consequence MUST be stated rather than implied: the system CANNOT verify that the requested additional members were actually filled, because it never decrypts the blob (ADR-003). It can only confirm that a blob arrived. Per-member completeness is a client-side concern.
 
 #### Scenario: A request names top-level and additional fields together
+@e2e exclude Covered by tests/views/SecretRequestFill.spec.js 'asks for key, url and an additional field together and routes each one' (all three inputs shown; key posted as ciphertext, url as plaintext metadata, api-interface-id only inside the encrypted additional-fields blob) (vitest).
 - **GIVEN** a requester creates a request for `key`, `url` and `api-interface-id`
 - **WHEN** the fill-in link is opened
 - **THEN** the recipient MUST be prompted for all three
@@ -174,6 +176,7 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - AND the SecretRequest MUST remain `pending`
 
 #### Scenario: Requester cannot read after submission
+@e2e exclude covered by tests/Unit/Service/SecretServiceTest.php::testGetActiveSuiteReturnsSecret (the secret comes back as the stored ciphertext) and tests/Unit/Service/SecretRequestServiceTest.php::testGetByTokenThrows410OnFulfilled (a fulfilled request's link answers 410) (phpunit).
 - GIVEN a SecretRequest has been fulfilled
 - WHEN the requester retrieves the linked Secret
 - THEN the system MUST return the secret in its normal encrypted form — the requester must provide their master password to decrypt it
@@ -235,6 +238,7 @@ The gate MUST also handle the terminal `expired` status explicitly. Falling thro
 - GIVEN the create surface pre-filled a suggested expiry
 - WHEN the requester clears it before submitting
 - THEN the request MUST be created with no `expires_at`
+- @e2e exclude covered by tests/dialogs/SecretRequestCreateDialog.spec.js::the suggestion can be cleared, so a perpetual request stays one action away (vitest)
 
 ### Requirement: Notification on Fulfillment
 When a SecretRequest is fulfilled, the requester MUST receive a Nextcloud notification.
@@ -350,6 +354,7 @@ The determination MUST be made when the request is created, by the requester's c
 A RE-REQUEST is exempt: overwriting existing values in place is that flow's stated purpose, so filled fields remain selectable there without being deprioritised.
 
 #### Scenario: A fresh request against a partly-filled Secret
+@e2e exclude Covered by tests/dialogs/SecretRequestCreateDialog.spec.js 'leaves a filled login unticked on a fresh request but lets the requester tick it' (login holds a value and key does not: login is marked '(already has a value)', not pre-selected and not locked; ticking it sends it with the request) (vitest).
 - **GIVEN** a Secret whose `login` already holds a value and whose `key` does not
 - **WHEN** the requester creates a fresh request against it
 - **THEN** `login` MUST NOT be pre-selected
@@ -366,6 +371,7 @@ A RE-REQUEST is exempt: overwriting existing values in place is that flow's stat
 - **GIVEN** a fully-filled Secret due for credential rotation
 - **WHEN** the requester creates a re-request
 - **THEN** the already-filled fields MUST remain selectable, since replacing them is the purpose of a re-request
+- @e2e exclude covered by tests/dialogs/SecretRequestCreateDialog.spec.js::a re-request still pre-selects the filled key, because replacing is the point (vitest)
 
 #### Scenario: A fresh request on a new Secret has nothing to exclude
 @e2e exclude Vacuous by construction once the Secret is created empty; driven by the dialog spec "submits a FRESH request with no secret prop", which submits with no target and therefore no filled fields.
@@ -419,6 +425,7 @@ Recovery MUST NOT widen who can see the token: it is offered to the requester on
 - **GIVEN** a request that is fulfilled, declined, or whose `expires_at` has passed
 - **WHEN** the requester views it in the list
 - **THEN** no fill link MUST be offered for it
+- @e2e exclude covered by tests/components/SecretRequestList.spec.js::offers no link for a fulfilled or lapsed request (vitest)
 
 #### Scenario: The full token is still never rendered
 - **WHEN** a request is listed with link recovery available

@@ -112,8 +112,14 @@ describe('engine: staleness', () => {
 		const rows = [
 			{ id: 'a', name: 'Old', value: 'Whatever-Strong-12', keyUpdatedAt: old },
 		]
-		const { summary } = await analyse(rows, { stalenessThreshold: '365', now })
+		const { findings, summary } = await analyse(rows, {
+			stalenessThreshold: '365',
+			now,
+		})
 		expect(summary.staleCount).toBe(1)
+		expect(
+			findings.filter((f) => f.flags.includes('stale')).map((f) => f.id),
+		).toEqual(['a'])
 	})
 
 	it('does NOT flag when the threshold is never', async () => {

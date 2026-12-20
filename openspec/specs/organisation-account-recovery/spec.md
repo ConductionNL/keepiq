@@ -10,6 +10,7 @@ A user who forgot their master password gets their vault back, with the same key
 The system MUST let an administrator, after Nextcloud password confirmation, name recovery officers from Nextcloud users with an active encryption suite, set an approval threshold between 1 and the number of officers, and set `account_recovery_policy` to `off` (default), `optional` or `required`. It MUST refuse a threshold above the officer count.
 
 #### Scenario: Administrator sets up two-person recovery
+@e2e exclude Admin API and notifications; covered by RecoveryPolicyServiceTest::testSettingUpTwoPersonRecoveryStoresItAndTellsBothOfficers, which stores optional with officers olga and omar and threshold 2 and notifies both (phpunit).
 
 - **GIVEN** an administrator on the account recovery section of the Keepiq admin settings who has confirmed their password
 - **WHEN** they name officers `olga` and `omar`, set the threshold to 2 and the policy to `optional`
@@ -58,6 +59,7 @@ Under the `optional` policy a user MUST be able to enrol and withdraw in their p
 An enrolled user whose vault is locked MUST be able to file a recovery request from the lock screen. The user's browser MUST generate a one-time X25519 key pair, keep the private key in that browser only, and send the public key. The request MUST expire after 72 hours. The user's screen and every officer's approval dialog MUST show the same verification phrase derived from the request public key.
 
 #### Scenario: Forgotten password starts a request
+@e2e exclude covered by tests/Unit/Service/RecoveryRequestLifecycleGapsTest.php::testANewRequestIsPendingFor72HoursAndEveryOfficerIsTold (pending, 72 hour expiry, every officer notified; phpunit) and tests/components/ForgotPasswordRecovery.spec.js::starts a request, then shows its phrase and a check-again button (vitest).
 
 - **GIVEN** an enrolled user who forgot their master password
 - **WHEN** they choose "Forgot your master password?" on the lock screen at /lock and confirm
@@ -99,6 +101,7 @@ For an `approved` request the system MUST release the user's enrolment envelope 
 - **WHEN** the user, in the browser that filed the request, opens the recovery screen and sets a new master password
 - **THEN** their suite MUST be re-wrapped under the new password and their existing secrets MUST decrypt
 - **AND** the request MUST be `fulfilled` and the sealed result MUST no longer be stored
+- @e2e exclude covered by tests/store/accountRecovery.spec.js::completes: new wrapping with a proof, request fulfilled, one-time key dropped (vitest) and tests/Unit/Service/AccountRecoveryTest.php::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion (PHPUnit: fulfilled, sealed result dropped)
 
 #### Scenario: Nobody else can fetch the handoff material
 @e2e exclude API-only refusal; covered by AccountRecoveryTest::testHandoffMaterialReachesOnlyItsOwnersAndIsDeletedOnCompletion and RecoveryOfficerControllerTest::testHandoffForSomeoneElsesRequestIsNotFound (phpunit).
@@ -116,6 +119,7 @@ After completion the web app MUST tell the user which officer handled the recove
 - **GIVEN** a user who just completed a recovery handled by officer `omar`
 - **WHEN** the vault opens
 - **THEN** the web app MUST show that `omar` handled the recovery and offer to rotate the vault key
+- @e2e exclude covered by tests/views/LockScreen.more.spec.js::recovery: names the officer in a permanent toast, then enters the vault (vitest; the toast offers the key rotation)
 
 ### Requirement: Enrolments and officer copies follow the suite
 

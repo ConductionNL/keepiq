@@ -21,17 +21,20 @@ A passkey on a login the user may not change (a use-only or read-only copy) is o
 - **WHEN** the user signs in to `example.com` on the phone and picks that passkey
 - **THEN** the site accepts the signature
 - **AND** a non-zero counter is stored on that passkey of the login, and its other passkeys are unchanged
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::signsWithAPasskeyOnALogin (the assertion verifies, counter 5 written to the login's passkeys) and mobile/shared/src/commonTest/.../vault/LoginPasskeysTest.kt::withCounterChangesOnlyThatCredential (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: A counted passkey on a read-only login
 - **GIVEN** a login shared read-only or use-only whose `passkeys` holds a passkey with a counter of 4
 - **WHEN** the user picks that passkey in the passkey sheet and unlocks
 - **THEN** the server refuses the counter write and the sign-in fails
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aReadOnlyLoginsCountedPasskeyIsRefusedAndAnUncountedOneSigns (the counter write answers 403 and the sign-in fails) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Create a passkey for an account the vault has a login for
 - **GIVEN** Keepiq as the passkey provider and one login for `example.com` with user name `alice`
 - **WHEN** `example.com` asks to create a passkey for `alice` and the user chooses Keepiq
 - **THEN** the passkey is added to that login's `passkeys`, and the web app shows it on the login after its next load
 - **AND** no Passkey item is created
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aNewPasskeyGoesOntoTheOneMatchingLogin (a share-save of passkeys on that login only, no POST of a new item) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: A login linked to an app, or with passkeys that are not an array
 - **GIVEN** one login for `example.com` with user name `alice` that is linked to an Android app, or whose `passkeys` holds something other than an array
@@ -42,16 +45,19 @@ A passkey on a login the user may not change (a use-only or read-only copy) is o
 - **GIVEN** a passkey on a login that another device deleted after this phone last synced
 - **WHEN** the user picks it in the passkey sheet with the phone online
 - **THEN** the sign-in fails and nothing is written
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aPasskeyDeletedFromTheLoginElsewhereRefusesToSign (PasskeyGoneException after the fresh read, no write) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Create a passkey without a matching login
 - **GIVEN** Keepiq as the passkey provider and no login for `example.com` with user name `alice`
 - **WHEN** `example.com` asks to create a passkey for `alice` and the user chooses Keepiq
 - **THEN** a new login for `example.com` with user name `alice`, an empty password and the passkey is saved
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aNewPasskeyWithoutAMatchMakesANewLogin (POST of a login with user name alice, an empty password and the passkey) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Android before version 14
 - **GIVEN** a phone on Android 13
 - **WHEN** the user opens the passkey settings in the app
 - **THEN** the app explains that passkeys need Android 14, while passwords and codes still fill
+- @e2e exclude covered by mobile/android/app/src/test/kotlin/nl/conduction/keepiq/android/ui/PasskeySettingsTest.kt::androidThirteenExplainsThatPasskeysNeedAndroidFourteen (Robolectric, run green by the Mobile workflow's :android:app:testFdroidDebugUnitTest on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Same signing rules as the browser extension
 New passkeys MUST be ES256 on P-256 with an all-zero AAGUID, `none` attestation and a 16-byte random credential id. An assertion MUST sign with flags UP and UV and a DER signature. A non-zero counter MUST go up by one and be written back: for a standalone Passkey item to the item's `key`, for a passkey on a login to that credential in the login's `passkeys`, counted from the login as the server holds it. A request for another algorithm MUST return the platform's "not available" result so another provider can answer.
@@ -60,8 +66,10 @@ New passkeys MUST be ES256 on P-256 with an all-zero AAGUID, `none` attestation 
 - **GIVEN** a stored passkey with counter 4
 - **WHEN** the user signs in with it
 - **THEN** the assertion carries counter 5 and the passkey stores 5, in the item's `key` for a Passkey item or on that credential of the login's `passkeys`
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::aCounterOfFourSignsAsFiveAndTheItemStoresFive (Passkey item key) and ::signsWithAPasskeyOnALogin (the credential on a login's passkeys) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Unsupported algorithm
 - **GIVEN** a site that only accepts RS256
 - **WHEN** it asks to create a passkey
 - **THEN** Keepiq declines and the system offers another provider
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../passkey/PasskeysTest.kt::onlyRs256OrAnExcludedCredentialIsDeclinedBeforeAnythingIsSent and mobile/shared/src/commonTest/.../crypto/PasskeyCreateTest.kt::aRequestForAnotherAlgorithmIsDeclined (declined before anything is sent, so the system moves on to another provider) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)

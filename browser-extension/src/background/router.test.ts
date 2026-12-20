@@ -138,6 +138,19 @@ describe('re-login', () => {
 		await vi.waitFor(async () => expect(await readPolicy(account.id)).toMatchObject({ minLength: 20 }))
 	})
 
+	it('changes nothing for a refused app password, and unlocks with an accepted one', async () => {
+		const account = await stored()
+		await markLoggedOut(account.id)
+		fetchMock.mockImplementation(async () => new Response(null, { status: 401 }))
+		expect((await send({ kind: 'accounts.reauthenticate', accountId: account.id, appPassword: 'wrong' })).ok).toBe(false)
+		expect((await getAccount(account.id))?.appPassword).toBeNull()
+
+		nextcloud()
+		expect((await state({ kind: 'accounts.reauthenticate', accountId: account.id, appPassword: 'right' })).screen).toBe('unlock')
+		expect((await getAccount(account.id))?.appPassword).toBe('right')
+		expect((await state(unlockWith(account.id))).screen).toBe('unlocked')
+	})
+
 	it('refuses an app password of another user', async () => {
 		const account = await stored()
 		await markLoggedOut(account.id)

@@ -36,6 +36,7 @@ describe('delete dialog copy', () => {
 		}).text()
 		expect(text).toContain('moves the secret to the trash')
 		expect(text).toContain('ends its shares now')
+		expect(text).toContain('until the retention period ends')
 		expect(text).not.toContain('There is no trash')
 	})
 

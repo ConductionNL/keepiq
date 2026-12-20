@@ -7,6 +7,7 @@ The apps MUST connect to a Nextcloud account through Nextcloud Login Flow v2. Th
 - **GIVEN** a reachable https server
 - **WHEN** the user enters its address and signs in on the login page, including two-factor
 - **THEN** the app receives an app password, the pair call succeeds and the account appears in the app
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::loginFlowPairsWithTheGrantedAppPassword (login flow v2 grants the app password, pair succeeds, account returned) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: The user abandons the login
 - **GIVEN** a started login flow
@@ -17,11 +18,13 @@ The apps MUST connect to a Nextcloud account through Nextcloud Login Flow v2. Th
 - **GIVEN** a server whose pair response reports an `apiVersion` the app does not support, or without keepiq installed
 - **WHEN** the user pairs
 - **THEN** the app explains what is missing and stores no account
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::anUnsupportedApiVersionStoresNothing (the refusal names the API version; no account stored) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Server without a login's code and passkeys
 - **GIVEN** a server whose pair response does not list `totp-field` or `passkeys-field` in its capabilities
 - **WHEN** the user pairs
 - **THEN** the app asks the user to have Keepiq updated and stores no account
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::pairingRefusesAServerWithoutLoginFields (message asks to update Keepiq; no account stored) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: An account paired earlier on a server without the fields
 - **GIVEN** an account paired before the capability check, on a server whose pair response does not list `passkeys-field`

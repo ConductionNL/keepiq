@@ -71,3 +71,4 @@ Keepiq SHALL serve `GET` and `PUT /api/preferences/{key}` for the signed-in user
 
 - **WHEN** alice has finished the tour and bob opens Keepiq for the first time
 - **THEN** bob's `GET /api/preferences/walkthrough_completed_version` SHALL return `{"value": null}`
+- @e2e exclude covered by tests/Unit/Controller/AppShellControllersTest.php::testPreferencesArePerUser (alice's stored 0.3.7 leaves bob's walkthrough_completed_version at {"value": null}) (phpunit, run green locally)

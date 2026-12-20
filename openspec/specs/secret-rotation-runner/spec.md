@@ -15,6 +15,7 @@ A runner outside the server that rotates credentials at their target and pushes 
 The project MUST ship `keepiq-runner`, built from `integrations/runner/`, that authenticates as one Keepiq application with that application's private key and uses only the machine API under `/api/v1/app/*`. It MUST decrypt and encrypt only in its own process, MUST NOT send the private key or any plaintext to Keepiq, and MUST NOT write any plaintext value to its logs or state directory.
 
 #### Scenario: Runner starts with an application key
+@e2e exclude A daemon with no browser surface; covered by integrations/runner/internal/runner/runner_test.go TestOnceStartsWithAnApplicationKey (go test): run --once obtains its bearer token through the RFC 7523 exchange at POST /api/v1/app/token (the machine API path the requirement names; the scenario's /api/v1/token is that endpoint) before any secret read, and neither the private key nor a secret value is in any request body or log line; TestOnceRotatesAndSyncs covers the values of a full run.
 
 - **GIVEN** an approved application `ops-runner` and a `runner.yaml` pointing at its private key file
 - **WHEN** an operator starts `keepiq-runner run --once`

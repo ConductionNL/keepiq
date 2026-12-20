@@ -460,7 +460,46 @@ class SecretServiceTest extends TestCase {
 
 		$secret = $this->service->get(id: 's-1', userId: 'alice');
 		$this->assertSame('s-1', $secret->getId());
+		// Returned in its stored, encrypted form: only the browser decrypts.
+		$this->assertSame('CIPHERTEXT', $secret->getKey());
 	}//end testGetActiveSuiteReturnsSecret()
+
+	/**
+	 * A secret whose suite was revoked reads again, every field as stored,
+	 * once that suite is reinstated: no migration or user action in between.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-secret-accessible-after-reinstatement
+	 */
+	public function testASecretReadsAgainOnceItsSuiteIsReinstated(): void {
+		$secret = $this->makeSecret();
+		$secret->setLogin('LOGIN-CIPHERTEXT');
+		$secret->setAdditionalFields('FIELDS-CIPHERTEXT');
+		$this->mapper->method('findById')->willReturn($secret);
+		$suite = $this->makeSuite(status: 'revoked');
+		$suite->setRevokedAt(new \DateTime('-1 day'));
+		$this->suiteMapper->method('findById')->willReturn($suite);
+
+		try {
+			$this->service->get(id: 's-1', userId: 'alice');
+			$blocked = false;
+		} catch (SuiteBlockedException) {
+			$blocked = true;
+		}
+		$this->assertTrue($blocked, 'a revoked suite blocks the read');
+
+		// What EncryptionSuiteService::reinstateSuite writes.
+		$suite->setStatus('active');
+		$suite->setReinstatedAt(new \DateTime());
+		$suite->setReinstatedBy('admin');
+
+		$read = $this->service->get(id: 's-1', userId: 'alice');
+		$this->assertSame('CIPHERTEXT', $read->getKey());
+		$this->assertSame('LOGIN-CIPHERTEXT', $read->getLogin());
+		$this->assertSame('FIELDS-CIPHERTEXT', $read->getAdditionalFields());
+		$this->assertSame('suite-1', $read->getEncryptionSuiteId());
+	}//end testASecretReadsAgainOnceItsSuiteIsReinstated()
 
 	/**
 	 * List includes blocked secrets with metadata only (no ciphertext).

@@ -50,6 +50,7 @@ The system MUST let an administrator or the secret owner revoke an active lease,
 - GIVEN an active lease
 - WHEN an administrator revokes it
 - THEN the lease status MUST become `revoked` with the revoker recorded, and a `lease.revoked` audit event and rotation trigger MUST be emitted
+- @e2e exclude covered by tests/Unit/Service/LeaseServiceAuditTest.php::testAnAdminRevokeIsAuditedAndRaisesARotationFlag (status revoked, revokedBy admin, lease.revoked audited, rotation flag lease_revoked raised) (phpunit, run green locally; mutation-checked)
 
 #### Scenario: Block-on-revoke refuses re-fetch when enabled
 @e2e exclude Machine API with no UI surface; covered by LeaseServiceTest::testFetchBlockedOnlyWhenPolicyOn and LeaseServiceOwnershipTest::testOnlyARevokedLatestLeaseBlocks (phpunit).
@@ -77,6 +78,7 @@ The system MUST record `lease.granted`, `lease.renewed`, `lease.revoked`, and `l
 #### Scenario: Grant and expiry audited without secret material
 - WHEN a lease is granted and later expires
 - THEN `lease.granted` and `lease.expired` events MUST be recorded with the lease id, application, secret id, and lifetime, and neither MUST contain a key, login, value, or ciphertext field
+- @e2e exclude covered by tests/Unit/Service/LeaseServiceAuditTest.php::testGrantAndExpiryAreAuditedWithoutSecretMaterial (lease.granted and lease.expired carry leaseId, secretId, expiresAt and ttl with the application as actor; no key, login, value or ciphertext) (phpunit, run green locally)
 
 ### Requirement: Lease expiry background job
 The system MUST run a background job that transitions active leases past their expiry to `expired`, emits `lease.expired`, and fires the rotation/reminder trigger, leaving unexpired leases untouched.

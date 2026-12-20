@@ -14,6 +14,7 @@ NIS2 / Cyberbeveiligingswet requires logging/monitoring integration and incident
 The system MUST let administrators configure `syslog` (RFC 5424, TCP/TLS) and `webhook` (HMAC-signed HTTPS POST) sinks, each independently enable/disable-able, restricted to administrators; a disabled sink MUST receive no forwarded event.
 
 #### Scenario: Admin creates a webhook sink
+@e2e exclude Covered by tests/Unit/Service/SiemSinkServiceConnectorTest.php::testAnEnabledWebhookSinkIsStoredAndItsHmacSecretNeverRead (the HTTPS webhook sink is inserted enabled, the HMAC secret stored encrypted, and neither the read form nor the listing carries it, only hasHmacSecret) (phpunit).
 - GIVEN an administrator on the SIEM settings panel
 - WHEN they create an enabled webhook sink with an HTTPS endpoint and an HMAC shared secret
 - THEN the sink MUST be stored and eligible for delivery, and the HMAC secret MUST NOT be returned in any read of the sink

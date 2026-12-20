@@ -247,6 +247,7 @@ The web app MUST read the copy's write-context to tell a view-only copy apart. O
 - THEN the system MUST store the new folder and the archive, and the value MUST stay as Alice saved it
 
 #### Scenario: A team-folder Viewer sees no Edit
+@e2e exclude Covered by tests/Unit/Service/ShareSync/ShareWriteContextTest.php::testReadOnlyTeamGradeWinsOverAReadCopy (a read team-folder grade is the copy's effective grade) (phpunit) and tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'with grade read shows the note and no edit, restore or new request' (no Edit, no version restore, no Ask for new values, and 'Shared with you to view only.') (vitest).
 - GIVEN user V holds a `read` grade on a team folder containing secret S
 - WHEN V opens their copy of S
 - THEN the detail view MUST NOT show Edit, Restore or "Ask for new values"
@@ -458,6 +459,7 @@ When the owner replaces the secret value, sync-on-update (see Requirement: Sync 
 - AND A's source secret MUST be stamped `possibly_compromised_at` and flagged for rotation
 
 #### Scenario: Shared copy on a force-revoked compromised suite
+@e2e exclude covered by tests/Unit/Service/CompromiseContainmentServiceTest.php::testACopyOnTheSecondSuiteWarnsItsSourceOwner (compromise force-revoke with the real revoke listener: copy and source stamped and flagged, the source owner notified about the source; phpunit).
 - GIVEN user B holds a shared copy of a secret owned by A
 - WHEN an administrator force-revokes B's EncryptionSuite with `markCompromised: true`
 - THEN both the copy and A's source secret MUST be stamped `possibly_compromised_at` and flagged for rotation
@@ -468,6 +470,7 @@ When the owner replaces the secret value, sync-on-update (see Requirement: Sync 
 - WHEN the compromise cascade runs
 - THEN the copy's holder MUST be notified about the copy
 - AND nothing is logged as an error
+- @e2e exclude Server-side cascade; covered by CompromiseContainmentServiceTest::testACopyWhoseSourceIsGoneWarnsItsHolderQuietly (phpunit).
 
 #### Scenario: Owner replaces possibly-compromised secret value
 @e2e exclude Server-side propagation and flag lifecycle; covered by ShareServiceTest::testSyncUpdateWritesEveryCopyAndClearsCompromise (every copy written, the copy's flag cleared) and SecretServiceTest::testReplacingTheValueClearsPossiblyCompromised (the original's flag cleared) (phpunit).
@@ -645,6 +648,9 @@ An admin manages quarantined rows with `occ keepiq:share-quarantine list|release
 - AND a legacy row whose copy is still held by the row's creator, or whose copy is gone, with no other reason, MUST release without `--force`
 
 #### Scenario: A same-second plant on a secret of its own is quarantined
+
+
+@e2e exclude Background scan with no visual surface; covered by ShareQuarantineScannerTest::testASameSecondPlantOnAContributedSecretIsQuarantinedOnTheFirstSignalThatHolds (phpunit, both signals: the minted copy names it REASON_COPY_SHARED_BEFORE_ROW, the secret.created entry alone REASON_COPY_CREATED_AS_SECRET) and testQuarantinesARowWhoseCopyWasCreatedAsASecret.
 - GIVEN member A contributed secret T to a team folder owned by B, and a row `{source: S_a, target: B, secret: T}` was created in the same second
 - WHEN the quarantine scan runs
 - THEN the row MUST be quarantined, on the first signal that holds: a member's copy minted from T in that second makes it the first, T's `secret.created` audit entry the second
@@ -708,6 +714,9 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - THEN the share MUST be made as the share of an original, and MUST NOT be re-rooted onto S_a
 
 #### Scenario: A secret named by a held-back row is link-shared as an original
+
+
+@e2e exclude Server-side link-share routing with no visual surface; covered by AuthorizationFollowsOnlyJudgedRowsTest::testARowQuarantinedOnTheSpotDoesNotMakeVACopy (phpunit): assertMayReshare, the one guard LinkShareService::create applies, lets B link-share V as an original while its row is quarantined on the spot.
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B link-shares V
 - THEN the link share MUST be made as the link share of an original
@@ -825,6 +834,7 @@ A share row links a copy to its source. Every runtime path that follows a share 
 The owner of a login MUST be able to mark it as privileged. A recipient of a privileged login MUST then file an access request stating a start, an end and a reason before the server serves their copy. The owner MUST be notified of the request and MUST be able to approve it, optionally narrowed to a shorter window and to one or more IP address ranges (IPv4 or IPv6 CIDR), or deny it. Outside an approved window, or from an address outside an approved range, the server MUST refuse to return the recipient's ciphertext through the web app, the browser extension, the CLI and every other client, and MUST record the refusal in the audit trail. Every request, approval, denial and use MUST be audited with the actor, the window and the address. The owner keeps full access at all times. The check limits who receives the ciphertext; it cannot take back a value a recipient already decrypted, so after a window ends the owner MUST be offered to rotate the login.
 
 #### Scenario: A colleague gets two hours on the production database
+@e2e exclude Server-side access control with no visual surface of its own; covered by tests/Unit/Service/PrivilegedAccess/PrivilegedAccessServiceTest.php::testARecipientRequestsAWindow (14:00 to 16:00 with reason 'incident 4711', audited and the owner notified) and testTheOwnerApprovesANarrowerWindowAndRange (approval for 192.0.2.0/24, audited), PrivilegedCopyGateTest::testUseInsideTheWindowAndRangeIsServedAndAudited (the copy is served from 192.0.2.10 inside the window and each use audited) and testUseFromAnotherAddressIsRefusedAndAudited, and AccessWindowTest::testAnApprovalForTheOfficeRangeAllowsOnlyThatRange (phpunit).
 
 - **GIVEN** an owner who marked the shared login "Production database" as privileged, and a colleague holding a copy
 - **WHEN** the colleague asks for access from 14:00 to 16:00 today with the reason "incident 4711" and the owner approves it for the office range `192.0.2.0/24`
@@ -948,6 +958,7 @@ A share-save MAY carry `restoredFrom`, the id of a version of `{id}`, on a one-c
 - GIVEN a secret shared with a recipient and a prior version `V`
 - WHEN the owner restores `V` and the share-save is answered 409 `incomplete`
 - THEN neither the owner's row nor the recipient's copy MUST have changed, and no restore MUST be recorded
+- @e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testARestoreAnsweredIncompleteChangesNothingAndRecordsNoRestore (a restore leaving a copy out is answered incomplete naming it; no row or copy written, no commit, no restore recorded or logged) (phpunit, run green locally; mutation-checked)
 
 ### Requirement: A share is made from the current version
 

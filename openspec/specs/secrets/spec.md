@@ -85,6 +85,7 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 - GIVEN a user has an active EncryptionSuite and their master password is in session
 - WHEN they submit a secret with name, url, folder, key, login, additional fields, a TOTP seed, and passkeys
 - THEN all fields except name, url, and folder_id MUST be stored encrypted
+- @e2e exclude covered by tests/store/secret-additional-fields.spec.js::create with all fields: only name, url and folder stay plain (vitest)
 
 #### Scenario: Create in a folder
 - GIVEN a user has a folder in their vault
@@ -174,6 +175,9 @@ Secrets associated with a revoked suite become accessible again automatically on
 - AND MUST NOT return any decrypted fields
 
 #### Scenario: Secret accessible after reinstatement
+
+
+@e2e exclude API-only; covered by tests/Unit/Service/SecretServiceTest.php::testASecretReadsAgainOnceItsSuiteIsReinstated (phpunit): blocked while the suite is revoked, then, after the reinstatement writes the suite active again, the same secret reads with key, login and additional fields exactly as stored for the browser to decrypt, with no migration in between.
 - GIVEN a secret's suite was revoked and has now been reinstated
 - WHEN the user requests the secret with their master password in session
 - THEN the system MUST decrypt and return all fields normally
@@ -213,6 +217,7 @@ Note for implementers: secret-request **fulfilment** is expected to be such a wr
 - **WHEN** the user views their vault and opens that secret
 - **THEN** a warning MUST be shown on the secret and reflected in the vault health surface, stating that the value should be considered exposed and replaced at its source
 - **AND** the warning MUST NOT be dismissible while the flag is still set
+- @e2e exclude covered by tests/components/SecretDetailSidebar.compromise.spec.js 'says the value is exposed and must be replaced at its source, with nothing to dismiss it' (error card on the secret, no dismiss control) and tests/vitest/health-engine.spec.js 'counts possibly-compromised secrets' (the health surface) (vitest).
 
 #### Scenario: Metadata edits do not clear the flag
 
@@ -424,6 +429,9 @@ The list MUST support sorting by:
 Each list response MUST include the total count of matching records to support pagination controls.
 
 #### Scenario: List own and received secrets
+
+
+@e2e exclude An API/DB scenario with no visual surface; covered by tests/Unit/Db/SecretListOwnAndReceivedTest.php::testTheListHoldsOwnAndReceivedSecrets (phpunit, database-backed): the owner query behind GET /api/v1/secrets returns Bob's own secret and the copy Alice shared with him in one list and count, never Alice's source.
 - GIVEN a user has their master password in session
 - WHEN they request their secrets list
 - THEN the system MUST return both owned secrets and received shares in the same list
@@ -476,11 +484,13 @@ Clicking a search result MUST deep-link into Keepiq:
 The lock screen MUST support a return URL parameter so the post-unlock redirect works correctly.
 
 #### Scenario: Search result clicked with active session
+@e2e exclude covered by tests/Unit/Search/SecretSearchProviderTest.php::testEntriesCarryNameSublineAndDeepLink (the result links to /apps/keepiq/secrets/<id>; phpunit) and tests/router/guards.spec.js::when the vault is unlocked allows SecretList (vitest).
 - GIVEN a user has an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be taken directly to that secret in Keepiq
 
 #### Scenario: Search result clicked without active session
+@e2e exclude covered by tests/router/guards.spec.js::preserves the attempted path as returnUrl so unlock resumes it (lock screen with the secret's path) and tests/views/LockScreen.handleUnlock.spec.js::online: unlocks the session, enrols, and goes to the return URL (vitest).
 - GIVEN a user does NOT have an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be redirected to the Keepiq lock screen

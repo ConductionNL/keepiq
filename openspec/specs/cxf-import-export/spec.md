@@ -38,6 +38,7 @@ A TOTP or passkey entity MUST go on the `totp` or `passkeys` field of the first 
 - GIVEN a CXF document with an item holding a passkey entity and no other credential
 - WHEN it is imported
 - THEN a login MUST be created with the credential in its `passkeys` field per the `passkey-item-type` canonical schema, encrypted in the browser, and its RP id in `url`
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'turns an item with only a passkey into a login carrying it' (a login row whose passkeys field holds the canonical credential and whose url is the RP id) and tests/store/import.spec.js 'imports a Bitwarden login with its code and passkeys as one encrypted item (keepiq#1327)' (the commit encrypts the passkeys field in the browser) (vitest, run green locally, mutation caught)
 
 ### Requirement: CXF TOTP and passkey entity shapes
 TOTP entities follow CXF 1.0: a base32 `secret` with `period`, `digits` and `algorithm`, stored as the bare secret when they are 30, 6 and `sha1` with no `issuer` or `username`, and as an otpauth URI otherwise; a TOTP with an algorithm or digit count Keepiq cannot generate MUST be rejected with a reason (CXF: importers MUST ignore unknown algorithms). The `url` shape of earlier Keepiq exports MUST still be read.
@@ -55,6 +56,7 @@ The system MUST surface every unrepresentable item rather than silently dropping
 - GIVEN a CXF entity Keepiq cannot represent
 - WHEN the file is imported
 - THEN the entity MUST appear in the rejected-rows list with a reason and be counted in the summary, never silently dropped
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'rejects unrepresentable and partial entries with reasons — never silently drops' (the rejected row carries the reason) and tests/dialogs/ImportWizardDialog.steps.spec.js 'lists the rejected rows and downloads them as CSV without uploading' (the summary counts and lists it) (vitest, run green locally, mutation caught)
 
 ### Requirement: Re-auth-gated client-side CXF export
 The system MUST assemble the CXF document client-side, gate export by an unencrypted-file warning AND fresh master-password re-authentication (because a raw CXF file is plaintext), report to the export-event endpoint before download, and emit a `SecretExportedEvent` with mode `cxf` carrying no secret material.

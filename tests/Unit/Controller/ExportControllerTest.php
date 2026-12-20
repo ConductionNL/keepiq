@@ -161,6 +161,49 @@ class ExportControllerTest extends TestCase {
 	}//end testSelectionScopeAcceptedAndDispatched()
 
 	/**
+	 * A completed CXP export is recorded as a SecretExportedEvent with mode
+	 * cxp, and the event carries the mode, scope and count only: no secret
+	 * name, value or ciphertext, whatever else the request carried.
+	 *
+	 * @spec openspec/specs/cxp-transfer/spec.md#scenario-event-records-the-sealed-transfer-without-secret-material
+	 *
+	 * @return void
+	 */
+	public function testACxpExportIsRecordedWithoutSecretMaterial(): void {
+		[$controller, $request, $dispatcher] = $this->build('alice');
+		$request->method('getParam')->willReturnMap(
+			[
+				['mode', '', 'cxp'],
+				['scope', '', 'vault'],
+				['secretCount', 0, 4],
+				['names', null, ['Bank', 'Wiki']],
+				['envelope', null, 'SEALED-CIPHERTEXT'],
+			]
+		);
+		$request->method('getParams')->willReturn(
+			['mode' => 'cxp', 'scope' => 'vault', 'secretCount' => 4, 'names' => ['Bank', 'Wiki'], 'envelope' => 'SEALED-CIPHERTEXT']
+		);
+		$captured = null;
+		$dispatcher->expects($this->once())->method('dispatchTyped')
+			->willReturnCallback(
+				function ($e) use (&$captured) {
+					$captured = $e;
+				}
+			);
+
+		$response = $controller->events();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertInstanceOf(SecretExportedEvent::class, $captured);
+		$this->assertSame('cxp', $captured->getMode());
+		$this->assertSame(['mode' => 'cxp', 'scope' => 'vault', 'secretCount' => 4], $captured->getMetadata());
+		$serialized = (string)json_encode([$captured->getMetadata(), $response->getData()]);
+		foreach (['Bank', 'Wiki', 'SEALED-CIPHERTEXT'] as $material) {
+			$this->assertStringNotContainsString($material, $serialized);
+		}
+	}//end testACxpExportIsRecordedWithoutSecretMaterial()
+
+	/**
 	 * An invalid mode is rejected with 400 and no event.
 	 *
 	 * @return void

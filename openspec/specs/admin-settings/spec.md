@@ -153,6 +153,9 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - AND the Audit and compliance tab MUST be open and the page MUST scroll to the SIEM section
 
 #### Scenario: A delegated admin sees only their areas
+
+
+@e2e exclude Covered by tests/views/AdminRoot.spec.js 'shows no version card to an admin who does not hold General' (Policies and Audit held: the tabs are policies and audit only and showVersionCard is false) and tests/views/AdminAreaSettings.spec.js 'holds an area only when its flag is exactly true' (vitest), with tests/Unit/Service/AdminAreaAuthorizerTest.php::testADelegatedUserHoldsOnlyTheDelegatedArea (the server flags only the delegated areas) (phpunit).
 - GIVEN a group delegated the Policies and Audit and compliance areas
 - WHEN a member opens /settings/admin/keepiq
 - THEN the tab strip MUST hold Policies and Audit and compliance only

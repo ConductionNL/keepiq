@@ -20,6 +20,7 @@ The extension MUST let a user with a known master password enrol a platform auth
 - **WHEN** they choose "Unlock with fingerprint or face" in the popup, confirm their master password and pass the Windows Hello prompt
 - **THEN** `POST /api/v1/passkeys` MUST receive a credential with `client_kind` `extension`, a PRF salt and a wrapped unlock key
 - **AND** the request MUST NOT contain the master password, the raw unlock key or the PRF output
+- @e2e exclude covered by browser-extension/src/vault/passkey-unlock.test.ts::sends the ceremonies and the wrapped key, never the master password, raw key or PRF output and browser-extension/src/vault/passkey-api.test.ts::posts only the fields the server takes, as an extension credential, and remembers it (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Unlock the extension with the enrolled passkey
 
@@ -48,6 +49,7 @@ The web app's passkey list MUST show extension credentials labelled as browser e
 - **GIVEN** a vault owner whose laptop with an enrolled extension credential is lost
 - **WHEN** they revoke that credential in the passkey list of the web app
 - **THEN** the extension on that laptop MUST no longer be able to unlock with it
+- @e2e exclude covered by tests/Unit/Service/PasskeyServiceTest.php::testRevokeByOwner (phpunit) and browser-extension/src/vault/passkey-api.test.ts::reads the extension options and forgets the passkey once none is offered (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Biometric unlock is offered only where it works
 
@@ -58,3 +60,4 @@ The extension MUST offer biometric unlock only when its page exposes WebAuthn, a
 - **GIVEN** a browser that refuses a WebAuthn ceremony from an extension page
 - **WHEN** the vault owner opens the locked popup
 - **THEN** the popup MUST show the master password form and no biometric option
+- @e2e exclude covered by browser-extension/src/vault/passkey-support.test.ts::refuses without WebAuthn, without a platform authenticator, or when PRF is reported missing and browser-extension/entrypoints/popup/views/Unlock.test.tsx::is offered only for an account with an enrolled passkey, and opens its window (extension vitest, run with npm test in browser-extension)
