@@ -185,6 +185,8 @@ test.describe('secret import', () => {
 		page,
 	}) => {
 		// @e2e secret-import::a-slash-in-a-vault-or-folder-name-stays-in-one-folder
+		// @e2e secret-import::empty-vaults-and-folders-are-created
+		// @e2e secret-import::a-password-custom-field-starts-masked
 		// Synthetic export: a vault whose name holds a slash, an empty vault, and
 		// one password with a password-type custom field and tags.
 		const run = Date.now()

@@ -24,16 +24,13 @@ The system MUST import a Passwork JSON export (Passwork's "Export data" in JSON 
 - **THEN** the wizard MUST fail at the parse step with a Passwork-specific message and create nothing
 
 #### Scenario: A password custom field starts masked
-@e2e exclude Parser mapping onto the existing hidden-field schema; covered by tests/vitest/import-passwork-json.spec.js 'masks a password-type custom field' and tests/vitest/bitwarden-json.golden.spec.js 'masks a hidden custom field (type 1)' (vitest). The masked view itself is covered by vault-custom-fields.
 - **WHEN** a Passwork password carries a custom field of type `password` (or a Bitwarden item a hidden custom field)
 - **THEN** that additional field MUST carry the `hidden` schema switch, so the detail view shows it masked with reveal and copy
 
 #### Scenario: A slash in a vault or folder name stays in one folder
-@e2e exclude Folder path assembly; covered by tests/vitest/import-passwork-json.spec.js 'keeps a slash inside a vault or folder name in one folder' and tests/store/import.spec.js 'keeps a parser's verbatim folder segments' (vitest).
 - **WHEN** a Passwork vault is named `Clients A/B`
 - **THEN** its passwords MUST land in one folder named `Clients A-B`, not in `Clients A` / `B`
 
 #### Scenario: Empty vaults and folders are created
-@e2e exclude Commit-step folder creation against the folders API; covered by tests/vitest/import-passwork-json.spec.js 'lists every vault and folder path, also the empty ones' and tests/store/import.spec.js 'creates the source folders no item lands in' (vitest).
 - **WHEN** the export holds a vault or folder without passwords
 - **THEN** the import MUST create that folder at its place in the tree
