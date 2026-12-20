@@ -39,6 +39,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
+use OCA\Keepiq\Service\ShareSave\ShareSaveTerms;
 use OCA\Keepiq\Service\ShareSave\ShareSaveWrite;
 use OCA\Keepiq\Service\ShareSave\StagedBase;
 use OCA\Keepiq\Service\ShareSave\StageKey;
@@ -175,7 +176,10 @@ class ShareSaveService implements ShareSaveServiceInterface {
 				fn: fn (): array => $this->write(
 					path: $path,
 					request: $request,
-					save: new ShareSaveWrite(patch: $patch, entries: $entries, userId: $userId, savedAt: $savedAt, version: $version, kept: $kept)
+					save: new ShareSaveWrite(
+						patch: $patch, entries: $entries,
+						terms: new ShareSaveTerms(userId: $userId, savedAt: $savedAt, version: $version, kept: $kept)
+					)
 				),
 				db: $this->db
 			)
@@ -321,13 +325,13 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		ShareSaveRequest $request,
 		ShareSaveWrite $save,
 	): array {
-		$this->lockVersions(path: $path, request: $request, savedAt: $save->savedAt);
-		$path = $this->scope->assertStillWriter(path: $path, userId: $save->userId);
-		$required = $this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->userId);
+		$this->lockVersions(path: $path, request: $request, savedAt: $save->terms->savedAt);
+		$path = $this->scope->assertStillWriter(path: $path, userId: $save->terms->userId);
+		$required = $this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->terms->userId);
 
 		// A restore writes back the version's credentials: old values, not replacements.
 		$restored = [];
-		if ($save->version !== null) {
+		if ($save->terms->version !== null) {
 			$restored = CredentialFields::CREDENTIALS;
 		}
 
@@ -335,7 +339,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			source: $path->source,
 			updates: $save->entries->copies,
 			allowedIds: array_fill_keys(array_keys($required['copies']), true),
-			write: new CopyBlobWrite(savedAt: $save->savedAt, writerId: $save->userId, restored: $restored)
+			write: new CopyBlobWrite(savedAt: $save->terms->savedAt, writerId: $save->terms->userId, restored: $restored)
 		);
 		$federatedRows = $this->writePartners(
 			path: $path,
@@ -348,18 +352,18 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$secret = $this->secrets->update(
 			id: $path->row->getId(),
 			data: $save->patch,
-			userId: $save->userId,
-			savedAt: $save->savedAt,
-			restoring: $save->version !== null
+			userId: $save->terms->userId,
+			savedAt: $save->terms->savedAt,
+			restoring: $save->terms->version !== null
 		);
 
-		if ($save->version !== null) {
-			$this->history->recordRestore(secret: $secret, version: $save->version, userId: $save->userId);
+		if ($save->terms->version !== null) {
+			$this->history->recordRestore(secret: $secret, version: $save->terms->version, userId: $save->terms->userId);
 		}
 
 		$this->history->recordTeamWrite(
 			path: $path,
-			userId: $save->userId,
+			userId: $save->terms->userId,
 			skipped: $save->entries->skipped,
 			copies: $required['copies']
 		);
@@ -376,7 +380,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			'copies' => $copies,
 			'federatedRows' => $federatedRows,
 			'ownerOnly' => $required['ownerOnly'],
-			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $save->userId),
+			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $save->terms->userId),
 		];
 	}//end write()
 
@@ -411,7 +415,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 						certFingerprint: $share['certFingerprint'],
 						// An absent new field is left out, so the partner copy keeps its value.
 						ciphertext: array_intersect_key($share, array_flip(Secret::VALUE_FIELDS)),
-						write: new PartnerWrite(savedAt: $save->savedAt, patch: $save->patch, kept: $save->kept),
+						write: new PartnerWrite(savedAt: $save->terms->savedAt, patch: $save->patch, kept: $save->terms->kept),
 					);
 				} catch (PartnerUpgradeRequiredException $tooOld) {
 					throw new ShareSaveRefusal(
@@ -424,10 +428,10 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			}
 
 			foreach ($save->entries->suspend as $suspend) {
-				$this->federatedShares->suspend(shareId: $suspend['shareId'], userId: $save->userId, reason: $suspend['reason']);
+				$this->federatedShares->suspend(shareId: $suspend['shareId'], userId: $save->terms->userId, reason: $suspend['reason']);
 			}
 		} catch (NotFoundException $gone) {
-			$this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->userId);
+			$this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->terms->userId);
 			throw $gone;
 		}
 
