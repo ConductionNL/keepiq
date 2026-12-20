@@ -333,6 +333,7 @@ The web app MUST offer the Authenticator key field and the passkey Delete action
 The web app MUST keep no release number of its own: the release that first stored the fields, named in the message for a partner that must upgrade, comes from the `loginValueFields` initial state.
 
 #### Scenario: The release named for an older partner
+@e2e exclude Covered by tests/vitest/partner-upgrade-release.spec.js 'names the release the loginValueFields initial state declares' and 'follows a server that declares another release, with no number of its own' (a 409 partner_upgrade_required is worded with the initial state's release) and tests/components/FederatedShareForm.spec.js 'says an older partner cannot store it, and sends nothing' (vitest).
 
 - **GIVEN** a server whose `loginValueFields` initial state names the release that first stored the fields
 - **WHEN** a share to an older partner is refused with 409 `partner_upgrade_required`
