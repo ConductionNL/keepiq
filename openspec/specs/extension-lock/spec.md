@@ -20,7 +20,8 @@ The extension MUST remember the unlock-key epoch of the suite it was unlocked wi
 #### Scenario: The master password changed elsewhere
 - **GIVEN** an account unlocked at epoch 1
 - **WHEN** a sync finds epoch 2
-- **THEN** the snapshot is gone, the account is locked and the sync reports `master-password-changed`
+- **THEN** the snapshot is gone, the account is locked and marked as having a changed key (notice `key_changed`)
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts::purges the snapshot and the key when the epoch moved (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Lock locks the account on screen, and disconnect asks first
 The popup's Lock button MUST lock the account on screen and leave the other accounts as they are; a system lock still locks every account. Disconnecting MUST ask first, naming the account and saying that its app password is deleted in Nextcloud and its data removed from the browser. Nothing happens when the user declines.

@@ -43,6 +43,7 @@ The Generator tab MUST offer the sub-tabs Password, Passphrase and Username, ope
 - **GIVEN** the Generator tab open on Password
 - **WHEN** the user chooses Username
 - **THEN** a capitalised list word with four digits is shown
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Generator.test.tsx::shows the username defaults and browser-extension/src/generator/username.test.ts::is a capitalised list word with four digits by default (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Password options
 The Password sub-tab MUST offer a length from 8 to 128 (default 14), toggles for uppercase, lowercase, numbers and special characters (on, on, on, off), minimum numbers and minimum special characters (0 to 9, default 1), and avoiding ambiguous characters (on; leaves out I, O, l, 0 and 1). At least one class MUST stay on, the length MUST grow to the sum of the minimums, counting one for every other chosen class (see extension-generator-policy), and the org policy MUST be applied.

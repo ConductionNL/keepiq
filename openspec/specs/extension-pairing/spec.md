@@ -27,6 +27,7 @@ Every request to the server MUST authenticate with the account's app password on
 - **GIVEN** a paired and unlocked account
 - **WHEN** the extension talks to the server
 - **THEN** every request is sent with `credentials: 'omit'`
+- @e2e exclude covered by browser-extension/src/baseline.test.ts::sends every server request without cookies and browser-extension/src/api/client.test.ts::calls the Keepiq route with auth, the OCS header and no cookies (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: A revoked app password signs the account out
 When the server answers 401 to a stored account's app password, the extension MUST sign that account out: lock it, delete the stored app password, the vault snapshot and the generator state, and keep the account with its address and user. A signed-out account MUST NOT unlock. The popup MUST say the app password was revoked or changed, show "(signed out)" in the account switcher, and offer to sign in again with a new app password, which is verified before it is stored. A 401 while pairing is a wrong password and signs nothing out.
