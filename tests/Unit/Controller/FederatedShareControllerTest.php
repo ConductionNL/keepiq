@@ -30,6 +30,7 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
+use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -113,8 +114,7 @@ class FederatedShareControllerTest extends TestCase {
 			->with(
 				's-1',
 				'alice',
-				'bob@partner.example',
-				'FP',
+				new PartnerRecipient(cloudId: 'bob@partner.example', certFingerprint: 'FP'),
 				[
 					'key' => 'K',
 					'login' => 'L',

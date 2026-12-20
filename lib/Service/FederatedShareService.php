@@ -127,8 +127,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 *
 	 * @param string $secretId The owner's secret, or the owner's own received copy of it, whose source is then shared
 	 * @param string $userId The owner
-	 * @param string $recipientCloudId The recipient, `bob@cloud.partner.example`
-	 * @param string $certFingerprint SHA-256 of the certificate the browser verified and encrypted for
+	 * @param PartnerRecipient $recipient The recipient's cloud ID and the fingerprint of the certificate the browser verified and encrypted for
 	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
 	 *
 	 * @return FederatedShare
@@ -148,8 +147,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	public function create(
 		string $secretId,
 		string $userId,
-		string $recipientCloudId,
-		string $certFingerprint,
+		PartnerRecipient $recipient,
 		array $ciphertext,
 	): FederatedShare {
 		if ($this->root->isSupported() === false) {
@@ -164,20 +162,20 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		// Nor does a full one: partner shares hang off the original, which only its owner's save writes.
 		$this->sources->assertNotReceivedCopy(source: $source);
 
-		$certFingerprint = $this->assertCiphertext(certFingerprint: $certFingerprint, ciphertext: $ciphertext);
+		$certFingerprint = $this->assertCiphertext(certFingerprint: $recipient->certFingerprint, ciphertext: $ciphertext);
 
 		try {
-			$recipient = $this->cloudIdManager->resolveCloudId($recipientCloudId);
+			$cloud = $this->cloudIdManager->resolveCloudId($recipient->cloudId);
 		} catch (InvalidArgumentException) {
 			throw new InvalidArgumentException('unknown_recipient');
 		}
 
-		$partner = $this->partners->requireOutboundPartner(remote: $recipient->getRemote());
+		$partner = $this->partners->requireOutboundPartner(remote: $cloud->getRemote());
 
 		$this->valueFields->assertPartnerStores(partner: $partner, ciphertext: $ciphertext);
 		$this->valueFields->assertMirrorsSource(partner: $partner, source: $source, ciphertext: $ciphertext);
 		// A share made from the owner's copy before D3 counts too: they revoke it first.
-		$this->assertNotSharedWith(secretIds: array_unique([$source->getId(), $secretId]), recipientCloudId: $recipient->getId());
+		$this->assertNotSharedWith(secretIds: array_unique([$source->getId(), $secretId]), recipientCloudId: $cloud->getId());
 
 		$sharedSecret = $this->random->generate(self::SHARED_SECRET_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
 		$now = new DateTime();
@@ -185,7 +183,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		$row->setId(Uuid::uuid4()->toString());
 		$row->setSourceSecretId($source->getId());
 		$row->setOwnerId($userId);
-		$row->setRecipientCloudId($recipient->getId());
+		$row->setRecipientCloudId($cloud->getId());
 		$row->setPartnerId($partner->getId());
 		$row->setRecipientCertFingerprint($certFingerprint);
 		$row->setKey($ciphertext['key']);

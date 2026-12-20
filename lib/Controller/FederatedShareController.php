@@ -33,6 +33,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -117,8 +118,7 @@ class FederatedShareController extends Controller {
 			$share = $this->shares->create(
 				secretId: $secretId,
 				userId: $user->getUID(),
-				recipientCloudId: $recipientCloudId,
-				certFingerprint: $certFingerprint,
+				recipient: new PartnerRecipient(cloudId: $recipientCloudId, certFingerprint: $certFingerprint),
 				ciphertext: [
 					'key' => $key,
 					'login' => $login,
