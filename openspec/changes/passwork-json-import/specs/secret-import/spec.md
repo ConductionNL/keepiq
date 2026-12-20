@@ -2,7 +2,7 @@
 
 ### Requirement: Passwork JSON Export Import
 
-The system MUST import a Passwork JSON export (Passwork's "Export data" in JSON format) in the browser, offered in the import wizard as "Passwork (JSON export)". The parser MUST map each Passwork password onto a Keepiq secret: name→name, login→login, password→key, url→url, note and description→notes. The Passwork vault name MUST be the first folder segment and the Passwork folder chain MUST follow it; each vault and folder name MUST be kept verbatim as one folder, also when it contains a `/`, and a vault or folder without passwords MUST still be created. A custom field of type `totp` that is an authenticator key MUST go on the login's own `totp` field; a custom field of type `password` MUST be kept as an additional field that starts masked (the `hidden` schema switch); tags MUST become the secret's Keepiq tags; every other custom or unrecognised field MUST be kept as an additional field, never dropped, except the redundant `folderName`, which the folder path already carries. A password that had attachments MUST get a note that the attachment is not included in the Passwork export. As with every format, parsing MUST stay client-side (ADR-003).
+The system MUST import a Passwork JSON export (Passwork's "Export data" in JSON format) in the browser, offered in the import wizard as "Passwork (JSON export)". The parser MUST map each Passwork password onto a Keepiq secret: name→name, login→login, password→key, url→url, note and description→notes. The Passwork vault name MUST be the first folder segment and the Passwork folder chain MUST follow it; each vault and folder name MUST stay one folder, also when it contains a `/` (which becomes `-`, since a folder name may not hold a slash, as for the root folder), and a vault or folder without passwords MUST still be created. A custom field of type `totp` that is an authenticator key MUST go on the login's own `totp` field; a custom field of type `password` MUST be kept as an additional field that starts masked (the `hidden` schema switch); tags MUST become the secret's Keepiq tags; every other custom or unrecognised field MUST be kept as an additional field, never dropped, except the redundant `folderName`, which the folder path already carries. A password that had attachments MUST get a note that the attachment is not included in the Passwork export. As with every format, parsing MUST stay client-side (ADR-003).
 
 #### Scenario: Passwork JSON export imported through the wizard
 - **GIVEN** an unlocked vault
@@ -31,7 +31,7 @@ The system MUST import a Passwork JSON export (Passwork's "Export data" in JSON 
 #### Scenario: A slash in a vault or folder name stays in one folder
 @e2e exclude Folder path assembly; covered by tests/vitest/import-passwork-json.spec.js 'keeps a slash inside a vault or folder name in one folder' and tests/store/import.spec.js 'keeps a parser's verbatim folder segments' (vitest).
 - **WHEN** a Passwork vault is named `Clients A/B`
-- **THEN** its passwords MUST land in one folder named `Clients A/B`, not in `Clients A` / `B`
+- **THEN** its passwords MUST land in one folder named `Clients A-B`, not in `Clients A` / `B`
 
 #### Scenario: Empty vaults and folders are created
 @e2e exclude Commit-step folder creation against the folders API; covered by tests/vitest/import-passwork-json.spec.js 'lists every vault and folder path, also the empty ones' and tests/store/import.spec.js 'creates the source folders no item lands in' (vitest).

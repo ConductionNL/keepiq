@@ -256,10 +256,10 @@ describe('useImportStore', () => {
 		]
 		await store.commit()
 
-		expect(body.items[0].folderPath).toEqual(['Clients A/B', 'Web'])
+		expect(body.items[0].folderPath).toEqual(['Clients A-B', 'Web'])
 		expect(body.items[1].folderPath).toEqual(['X', 'Y'])
 		expect(body.folders).toEqual([
-			['Clients A/B', 'Web'],
+			['Clients A-B', 'Web'],
 			['X', 'Y'],
 		])
 		expect(JSON.stringify(body)).not.toContain('prod')
@@ -317,7 +317,7 @@ describe('useImportStore', () => {
 		await store.commit({ rootFolder: 'root' })
 
 		expect(createFolder.mock.calls).toEqual([
-			['Old / empty', 't'],
+			['Old - empty', 't'],
 			['Empty vault', 'r'],
 		])
 		expect(store.summary.foldersCreated).toBe(4)

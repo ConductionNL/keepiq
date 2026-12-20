@@ -212,6 +212,21 @@ async function encryptOptionalFields(item, row, publicKey) {
 }
 
 /**
+ * Folder names the server accepts: a slash, which a folder name may not
+ * hold, becomes a dash, as for the root folder (keepiq#749), so the name
+ * stays one folder; empty names are left out.
+ *
+ * @param {Array<unknown>} segments The folder names.
+ * @return {Array<string>} The names.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function serverSegments(segments) {
+	return segments
+		.map((s) => String(s).replaceAll('/', '-').trim())
+		.filter((s) => s !== '')
+}
+
+/**
  * A row's folder path segments: the parser's own verbatim segments when it
  * gives them (a `/` inside a name stays in that name), else its slash-joined
  * `folder` split.
@@ -222,7 +237,7 @@ async function encryptOptionalFields(item, row, publicKey) {
  */
 function rowFolderPath(row) {
 	if (Array.isArray(row.folderPath)) {
-		return row.folderPath.map((s) => String(s).trim()).filter((s) => s !== '')
+		return serverSegments(row.folderPath)
 	}
 	return folderSegments(row.folder)
 }
@@ -324,7 +339,7 @@ function cleanRows(parsed) {
  */
 function sourceFolderPaths(rows) {
 	return Array.isArray(rows?.folderPaths)
-		? rows.folderPaths.filter(Array.isArray)
+		? rows.folderPaths.filter(Array.isArray).map(serverSegments)
 		: []
 }
 

@@ -14,7 +14,7 @@
 
 - [x] 2b.1 Password-type custom fields (Passwork `type: password`, Bitwarden `type: 1`) start masked via the `hidden` schema switch.
 - [x] 2b.2 Tags become Keepiq tags (stored per created item after its chunk).
-- [x] 2b.3 Folder names kept verbatim as path segments (`row.folderPath`), so a `/` in a name no longer splits it.
+- [x] 2b.3 Folder names kept verbatim as path segments (`row.folderPath`), so a `/` in a name no longer splits it (it becomes `-`; the server refuses a slash in a folder name).
 - [x] 2b.4 Redundant `folderName` field dropped.
 - [x] 2b.5 Empty vaults and folders created after the commit.
 - [ ] 2b.6 Option to import each Passwork vault as a shared vault with members (spec delta first).

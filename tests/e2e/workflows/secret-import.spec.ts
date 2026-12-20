@@ -62,7 +62,9 @@ test.describe('secret import', () => {
 		// Mapping preview -> folders -> duplicates -> commit. Scope the wizard
 		// buttons to the modal so the toolbar "Import" button never matches.
 		const wizard = page.locator('.modal-container')
-		await expect(page.getByText(/rows parsed/i)).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/rows? parsed/i)).toBeVisible({
+			timeout: 20_000,
+		})
 		await wizard.getByRole('button', { name: /^Next$/ }).click() // mapping -> folders
 		await wizard.getByRole('button', { name: /^Next$/ }).click() // folders -> duplicates
 		await wizard.getByRole('button', { name: /^Import$/ }).click() // duplicates -> commit
@@ -72,7 +74,7 @@ test.describe('secret import', () => {
 		})
 		// Several "Close" affordances exist (the modal X icon + footer button);
 		// the modal X reliably dismisses the wizard.
-		await wizard.locator('.modal-container__close').first().click()
+		await wizard.getByRole('button', { name: 'Close' }).last().click()
 
 		await expect(page.getByText('E2E Import Sample')).toBeVisible({
 			timeout: 20_000,
@@ -97,7 +99,9 @@ test.describe('secret import', () => {
 			buffer: Buffer.from(CSV),
 		})
 		const wizard = page.locator('.modal-container')
-		await expect(page.getByText(/rows parsed/i)).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/rows? parsed/i)).toBeVisible({
+			timeout: 20_000,
+		})
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 
@@ -162,7 +166,9 @@ test.describe('secret import', () => {
 			buffer: Buffer.from(exportJson),
 		})
 
-		await expect(page.getByText(/rows parsed/i)).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/rows? parsed/i)).toBeVisible({
+			timeout: 20_000,
+		})
 		await wizard.getByRole('button', { name: /^Next$/ }).click() // mapping -> folders
 		await wizard.getByRole('button', { name: /^Next$/ }).click() // folders -> duplicates
 		await wizard.getByRole('button', { name: /^Import$/ }).click() // duplicates -> commit
@@ -170,8 +176,97 @@ test.describe('secret import', () => {
 		await expect(page.getByText(/Imported:\s*1/)).toBeVisible({
 			timeout: 30_000,
 		})
-		await wizard.locator('.modal-container__close').first().click()
+		await wizard.getByRole('button', { name: 'Close' }).last().click()
 
 		await expect(page.getByText(name)).toBeVisible({ timeout: 20_000 })
+	})
+
+	test('keeps a Passwork vault named with a slash as one folder, creates an empty vault and masks a password field', async ({
+		page,
+	}) => {
+		// @e2e secret-import::a-slash-in-a-vault-or-folder-name-stays-in-one-folder
+		// Synthetic export: a vault whose name holds a slash, an empty vault, and
+		// one password with a password-type custom field and tags.
+		const run = Date.now()
+		const name = `E2E Passwork slash ${run}`
+		const vault = `E2E Clients A/B ${run}`
+		const emptyVault = `E2E Empty vault ${run}`
+		const exportJson = JSON.stringify({
+			vaults: [
+				{ id: 'v1', name: vault, folders: [] },
+				{ id: 'v2', name: emptyVault, folders: [] },
+			],
+			passwords: [
+				{
+					vaultId: 'v1',
+					fields: {
+						name,
+						login: 'e2e-slash',
+						password: 'e2e-slash-pass',
+						custom: [
+							{
+								name: 'Root password',
+								value: 'e2e-hidden-value',
+								type: 'password',
+							},
+						],
+					},
+					tags: ['e2e-passwork-tag'],
+				},
+			],
+		})
+
+		await gotoLockSettled(page)
+		await unlockVault(page, DEV_MASTER_PASSWORD)
+		await gotoVaultRoute(page, 'secrets')
+		await clickOverflowAction(page, 'import-secrets')
+
+		const wizard = page.locator('.modal-container')
+		await wizard.getByRole('combobox', { name: 'Source format' }).click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: 'Passwork (JSON export)' })
+			.first()
+			.click()
+		await page.getByTestId('import-file').setInputFiles({
+			name: 'passwork-export.json',
+			mimeType: 'application/json',
+			buffer: Buffer.from(exportJson),
+		})
+
+		await expect(page.getByText(/rows? parsed/i)).toBeVisible({
+			timeout: 20_000,
+		})
+		await wizard.getByRole('button', { name: /^Next$/ }).click()
+		await wizard.getByRole('button', { name: /^Next$/ }).click()
+		await wizard.getByRole('button', { name: /^Import$/ }).click()
+		await expect(page.getByText(/Imported:\s*1/)).toBeVisible({
+			timeout: 30_000,
+		})
+		await wizard.getByRole('button', { name: 'Close' }).last().click()
+
+		// The folder tree holds the slashed vault as one folder and the empty vault.
+		const folders = await page.evaluate(async () => {
+			const oc = (window as any).OC
+			const response = await fetch(
+				oc.generateUrl('/apps/keepiq/api/v1/folders'),
+				{ headers: { requesttoken: oc.requestToken } },
+			)
+			return response.json()
+		})
+		const names = (folders as Array<{ name: string }>).map((f) => f.name)
+		// A folder name may not hold a slash; it stays one folder, with a dash.
+		expect(names).toContain(vault.replace('/', '-'))
+		expect(names).toContain(emptyVault)
+		expect(names).not.toContain(`E2E Clients A`)
+
+		// The item carries the tag, and its password field is masked.
+		await expect(page.getByText(name)).toBeVisible({ timeout: 20_000 })
+		await page.getByText(name).first().click()
+		await expect(page.getByText('e2e-passwork-tag').first()).toBeVisible({
+			timeout: 20_000,
+		})
+		await expect(page.getByText('Root password').first()).toBeVisible()
+		await expect(page.getByText('e2e-hidden-value')).toHaveCount(0)
 	})
 })
