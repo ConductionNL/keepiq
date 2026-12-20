@@ -27,7 +27,6 @@ use DateTime;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
-use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Exception\StaleWriteException;
@@ -40,6 +39,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
+use OCA\Keepiq\Service\ShareSave\ShareSaveWrite;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\TTransactional;
 use OCP\AppFramework\Http;
@@ -176,12 +176,14 @@ class ShareSaveService implements ShareSaveServiceInterface {
 				fn: fn (): array => $this->write(
 					path: $path,
 					request: $request,
-					patch: $patch,
-					entries: $entries,
-					userId: $userId,
-					savedAt: $savedAt,
-					version: $version,
-					kept: $kept
+					save: new ShareSaveWrite(
+						patch: $patch,
+						entries: $entries,
+						userId: $userId,
+						savedAt: $savedAt,
+						version: $version,
+						kept: $kept
+					)
 				),
 				db: $this->db
 			)
@@ -320,78 +322,71 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	 *
 	 * @param ShareSavePath $path The path
 	 * @param ShareSaveRequest $request The request
-	 * @param array<string,mixed> $patch The patch of the row, as a restore leaves it
-	 * @param ShareSaveEntries $entries The lists, staged ones included
-	 * @param string $userId The caller
-	 * @param DateTime $savedAt The version every written row gets
-	 * @param SecretVersion|null $version The version a restore comes from
-	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
+	 * @param ShareSaveWrite $save The patch, lists, caller, version and restore data to write
 	 *
 	 * @return array{secret:Secret,copies:int,federatedRows:list<FederatedShare>,ownerOnly:bool,notReached:int}
 	 */
 	private function write(
 		ShareSavePath $path,
 		ShareSaveRequest $request,
-		array $patch,
-		ShareSaveEntries $entries,
-		string $userId,
-		DateTime $savedAt,
-		?SecretVersion $version,
-		array $kept = [],
+		ShareSaveWrite $save,
 	): array {
-		$this->lockVersions(path: $path, request: $request, savedAt: $savedAt);
-		$path = $this->scope->assertStillWriter(path: $path, userId: $userId);
-		$required = $this->scope->assertComplete(path: $path, entries: $entries, userId: $userId);
+		$this->lockVersions(path: $path, request: $request, savedAt: $save->savedAt);
+		$path = $this->scope->assertStillWriter(path: $path, userId: $save->userId);
+		$required = $this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->userId);
 
 		// A restore writes back the version's credentials: old values, not replacements.
 		$restored = [];
-		if ($version !== null) {
+		if ($save->version !== null) {
 			$restored = CredentialFields::CREDENTIALS;
 		}
 
 		$copies = $this->sync->writeCopyBlobs(
 			source: $path->source,
-			updates: $entries->copies,
+			updates: $save->entries->copies,
 			allowedIds: array_fill_keys(array_keys($required['copies']), true),
-			write: new CopyBlobWrite(savedAt: $savedAt, writerId: $userId, restored: $restored)
+			write: new CopyBlobWrite(savedAt: $save->savedAt, writerId: $save->userId, restored: $restored)
 		);
 		$federatedRows = $this->writePartners(
 			path: $path,
-			patch: $patch,
-			entries: $entries,
 			required: $required['federated'],
-			userId: $userId,
-			savedAt: $savedAt,
-			kept: $kept
+			save: $save
 		);
 
 		// The row goes last, through the same path as PUT /secrets/{id}, so its
 		// snapshot, policy checks and audit are the ones every edit gets.
 		$secret = $this->secrets->update(
 			id: $path->row->getId(),
-			data: $patch,
-			userId: $userId,
-			savedAt: $savedAt,
-			restoring: $version !== null
+			data: $save->patch,
+			userId: $save->userId,
+			savedAt: $save->savedAt,
+			restoring: $save->version !== null
 		);
 
-		if ($version !== null) {
-			$this->history->recordRestore(secret: $secret, version: $version, userId: $userId);
+		if ($save->version !== null) {
+			$this->history->recordRestore(secret: $secret, version: $save->version, userId: $save->userId);
 		}
 
-		$this->history->recordTeamWrite(path: $path, userId: $userId, skipped: $entries->skipped, copies: $required['copies']);
+		$this->history->recordTeamWrite(
+			path: $path,
+			userId: $save->userId,
+			skipped: $save->entries->skipped,
+			copies: $required['copies']
+		);
 		if ($request->stageId !== null) {
 			$this->stages->drop(stageId: $request->stageId);
 		}
 
-		$writtenCopies = array_values(array_intersect(array_column($entries->copies, 'secretId'), array_keys($required['copies'])));
+		$writtenCopies = array_values(
+			array_intersect(array_column($save->entries->copies, 'secretId'), array_keys($required['copies']))
+		);
 
 		return [
 			'secret' => $secret,
 			'copies' => $copies,
 			'federatedRows' => $federatedRows,
 			'ownerOnly' => $required['ownerOnly'],
-			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $userId),
+			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $save->userId),
 		];
 	}//end write()
 
@@ -401,12 +396,9 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	 * checked again, which now finds them incomplete.
 	 *
 	 * @param ShareSavePath $path The path
-	 * @param array<string,mixed> $patch The patch of the row, which each partner that stores its new fields mirrors
-	 * @param ShareSaveEntries $entries The lists
 	 * @param array<string,FederatedShare> $required The active partner shares, by id
-	 * @param string $userId The caller
-	 * @param DateTime $savedAt The version every written row gets
-	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
+	 * @param ShareSaveWrite $save The patch each partner that stores its new fields mirrors, the lists, caller,
+	 *   version and the head's kept values
 	 *
 	 * @return list<FederatedShare> The written shares
 	 *
@@ -417,25 +409,21 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	 */
 	private function writePartners(
 		ShareSavePath $path,
-		array $patch,
-		ShareSaveEntries $entries,
 		array $required,
-		string $userId,
-		DateTime $savedAt,
-		array $kept = [],
+		ShareSaveWrite $save,
 	): array {
 		$written = [];
 		try {
-			foreach ($entries->federated as $share) {
+			foreach ($save->entries->federated as $share) {
 				try {
 					$written[] = $this->federatedShares->writeCiphertext(
 						row: $required[$share['shareId']],
 						certFingerprint: $share['certFingerprint'],
 						// An absent new field is left out, so the partner copy keeps its value.
 						ciphertext: array_intersect_key($share, array_flip(Secret::VALUE_FIELDS)),
-						savedAt: $savedAt,
-						patch: $patch,
-						kept: $kept,
+						savedAt: $save->savedAt,
+						patch: $save->patch,
+						kept: $save->kept,
 					);
 				} catch (PartnerUpgradeRequiredException $tooOld) {
 					throw new ShareSaveRefusal(
@@ -447,11 +435,11 @@ class ShareSaveService implements ShareSaveServiceInterface {
 				}
 			}
 
-			foreach ($entries->suspend as $suspend) {
-				$this->federatedShares->suspend(shareId: $suspend['shareId'], userId: $userId, reason: $suspend['reason']);
+			foreach ($save->entries->suspend as $suspend) {
+				$this->federatedShares->suspend(shareId: $suspend['shareId'], userId: $save->userId, reason: $suspend['reason']);
 			}
 		} catch (NotFoundException $gone) {
-			$this->scope->assertComplete(path: $path, entries: $entries, userId: $userId);
+			$this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->userId);
 			throw $gone;
 		}
 
