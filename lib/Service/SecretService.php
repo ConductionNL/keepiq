@@ -1236,7 +1236,7 @@ class SecretService implements SecretServiceInterface {
 		$this->applyValueFields(run: $run);
 		$credentials = $this->stampCredentials(run: $run);
 
-		$this->store(secret: $secret, preUpdate: $run->preUpdate, userId: $run->userId, base: $run->base, savedAt: $run->savedAt);
+		$this->store(run: $run);
 		$this->notifyPartnersOfDetails(run: $run);
 		$this->auditUpdate(run: $run, credentials: $credentials);
 
@@ -1498,36 +1498,34 @@ class SecretService implements SecretServiceInterface {
 	 * as a share-save does, so a save that commits after the read refuses this
 	 * update instead of being overwritten by it.
 	 *
-	 * @param Secret $secret The row with the update applied
-	 * @param Secret $preUpdate The row as loaded
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $base The version the update was read at; null skips the lock, which a share-save holds already
-	 * @param DateTime|null $savedAt The version a share-save locked in
+	 * @param SecretUpdateRun $run The update: the row with it applied, the row as loaded, the user, the version it was
+	 *                             read at (null skips the lock, which a share-save holds already) and the version a
+	 *                             share-save locked in
 	 *
 	 * @return void
 	 *
-	 * @throws StaleWriteException When the row moved on from `$base` after it was read
+	 * @throws StaleWriteException When the row moved on from the version it was read at
 	 * @throws NotFoundException When the row was deleted after it was read
 	 *
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
-	private function store(Secret $secret, Secret $preUpdate, string $userId, ?DateTime $base, ?DateTime $savedAt): void {
-		$savedAt ??= $this->nextVersion(row: $preUpdate);
-		$snapshot = function () use ($secret, $preUpdate, $userId): void {
-			$this->versionService?->snapshotIfChanged(preUpdate: $preUpdate, after: $secret, actorType: 'user', actorId: $userId);
+	private function store(SecretUpdateRun $run): void {
+		$savedAt  = $run->savedAt ?? $this->nextVersion(row: $run->preUpdate);
+		$snapshot = function () use ($run): void {
+			$this->versionService?->snapshotIfChanged(preUpdate: $run->preUpdate, after: $run->secret, actorType: 'user', actorId: $run->userId);
 		};
 
-		if ($base === null) {
-			$this->writeHead(secret: $secret, savedAt: $savedAt, snapshot: $snapshot);
+		if ($run->base === null) {
+			$this->writeHead(secret: $run->secret, savedAt: $savedAt, snapshot: $snapshot);
 			return;
 		}
 
 		$this->writeLocked(
-			secret: $secret,
-			move: new VersionMove(base: $base, savedAt: $savedAt),
+			secret: $run->secret,
+			move: new VersionMove(base: $run->base, savedAt: $savedAt),
 			snapshot: $snapshot,
-			stale: fn (): StaleWriteException => new StaleWriteException(current: $this->loadOwned(id: $secret->getId(), userId: $userId))
+			stale: fn (): StaleWriteException => new StaleWriteException(current: $this->loadOwned(id: $run->secret->getId(), userId: $run->userId))
 		);
 	}//end store()
 
@@ -2345,9 +2343,9 @@ class SecretService implements SecretServiceInterface {
 	 */
 	public function setExpiry(string $id, ?DateTime $expiresAt, string $userId): Secret {
 		$write = function (Secret $secret) use ($expiresAt, $userId): Secret {
-			$preUpdate = clone $secret;
+			$run = new SecretUpdateRun(secret: $secret, data: [], userId: $userId, savedAt: null, restoring: false);
 			$secret->setExpiresAt($expiresAt);
-			$this->store(secret: $secret, preUpdate: $preUpdate, userId: $userId, base: $preUpdate->getUpdatedAt(), savedAt: null);
+			$this->store(run: $run);
 
 			return $secret;
 		};
