@@ -131,6 +131,7 @@ Once an application is active, users with appropriate permission MUST be able to
 - WHEN a user with permission writes a secret for the application
 - THEN the secret MUST be encrypted with the application's public certificate
 - AND the writing user MUST NOT be able to read it back (write-without-read)
+- @e2e exclude covered by tests/Unit/Service/SecretServiceCreateRowTest.php::testCreateForApplicationStoresAnApplicationRow and ::testWritingUserCannotReadBackASecretWrittenForAnApplication (phpunit)
 
 ### Requirement: Outstanding Application Requests Visible to Administrators
 
