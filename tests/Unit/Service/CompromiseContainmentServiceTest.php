@@ -436,6 +436,50 @@ class CompromiseContainmentServiceTest extends TestCase {
 	}//end testOneOwnerIsToldHowManySecretsAreAffected()
 
 	/**
+	 * encryption-suites "Administrator marks the revocation as a compromise":
+	 * every secret sealed under the suite is stamped possibly compromised, gets
+	 * a suite_compromise rotation flag, and its owner hears secret_compromised.
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 *
+	 * @return void
+	 */
+	public function testEverySealedSecretIsStampedFlaggedAndItsOwnerTold(): void {
+		$alice = $this->secret('secret-1', 'alice');
+		$bob = $this->secret('secret-2', 'bob');
+		$this->secretMapper->expects($this->once())->method('findByEncryptionSuiteId')->with('suite-a')->willReturn([$alice, $bob]);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not shared'));
+		$this->shareTargetMapper->method('findBySourceSecret')->willReturn([]);
+		$reasons = [];
+		$rotation = $this->createMock(RotationPolicyService::class);
+		$rotation->method('flag')->willReturnCallback(
+			static function (string $secretId, string $reason) use (&$reasons): RotationFlag {
+				$reasons[$secretId] = $reason;
+				return new RotationFlag();
+			}
+		);
+		$service = new CompromiseContainmentService(
+			secretMapper: $this->secretMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
+			contactMapper: $this->emergencyContactMapper,
+			notificationService: $this->notificationService,
+			migrationService: $this->migrationService,
+			tokenProvider: $this->tokenProvider,
+			logger: $this->createMock(LoggerInterface::class),
+			rotationService: $rotation,
+		);
+
+		$tally = $service->contain($service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$this->assertNotNull($alice->getPossiblyCompromisedAt());
+		$this->assertNotNull($bob->getPossiblyCompromisedAt());
+		$this->assertSame(['secret-1' => 'suite_compromise', 'secret-2' => 'suite_compromise'], $reasons);
+		$this->assertSame(['alice', 'bob'], array_keys($this->sentFor('secret_compromised')));
+		$this->assertSame(2, $tally['stamped']);
+		$this->assertSame(0, $tally['failed']);
+	}//end testEverySealedSecretIsStampedFlaggedAndItsOwnerTold()
+
+	/**
 	 * The grantor of an approved emergency grant to the compromised user is
 	 * warned: the envelope escrows the grantor's private key (keepiq#872).
 	 *
