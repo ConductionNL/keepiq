@@ -408,20 +408,10 @@ class CompromiseContainmentService {
 	 * @return void
 	 */
 	private function send(array $notice, array &$tally): void {
-		['subject' => $subject, 'recipientId' => $recipientId, 'extra' => $extra] = $notice;
-		[$first, $count] = [$notice['group']['first'], count($notice['group']['ids'])];
+		['subject' => $subject, 'recipientId' => $recipientId, 'extra' => $extra, 'group' => ['first' => $first, 'ids' => $ids]] = $notice;
 		try {
-			$sent = $this->notificationService->notify(
-				subject: $subject,
-				recipientId: $recipientId,
-				params: $extra + [
-					'secret_id' => $first->getId(),
-					'secret_name' => $first->getName(),
-					'other_count' => $count - 1,
-				],
-				objectType: 'secret',
-				objectId: $first->getId(),
-			);
+			$params = $extra + ['secret_id' => $first->getId(), 'secret_name' => $first->getName(), 'other_count' => count($ids) - 1];
+			$sent = $this->notificationService->notify(subject: $subject, recipientId: $recipientId, params: $params, objectType: 'secret', objectId: $first->getId());
 			$tally['notified'] += (int)$sent;
 		} catch (Throwable $exception) {
 			$tally['failed']++;
