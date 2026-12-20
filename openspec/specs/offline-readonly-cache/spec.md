@@ -71,6 +71,9 @@ whenever vault data is served from the local cache, and clear it after a fresh
 online refresh.
 
 #### Scenario: Banner appears when reading cached data offline
+
+
+@e2e exclude Covered by tests/components/App.offlineBanner.spec.js 'says the vault is read from the cache and names the last sync time' (served from the cache, the shell shows 'Offline, read-only. Last synced <time>.') and 'shows no banner while the vault is read live' (vitest).
 - GIVEN a user reading their vault from the offline cache
 - WHEN the vault view renders
 - THEN a banner MUST indicate offline/cached data and show the last sync time
