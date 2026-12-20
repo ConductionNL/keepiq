@@ -25,6 +25,7 @@ The system MUST distribute the CLI as a single statically-linked, cross-platform
 The system MUST authenticate human mode with a Nextcloud app-password (never the login password) and perform all master-password unlock and secret decryption inside the CLI process, transmitting no plaintext or derived key material to the server.
 
 #### Scenario: Show decrypts a secret in-process
+@e2e exclude Covered by cli/show_test.go TestShowFetchesCiphertextAndDecryptsInProcess (one GET of the secret answered with ciphertext only, decrypted with the unlocked suite key in process; no request or answer carries the value) (go test).
 - GIVEN an unlocked human-mode session
 - WHEN the user runs `show <secret>`
 - THEN the system MUST fetch ciphertext and decrypt it locally, and the server MUST never return or receive a plaintext value
