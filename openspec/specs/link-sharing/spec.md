@@ -166,6 +166,9 @@ The link share dialog MUST let the owner set an optional end date on a new link 
 The secret page MUST offer "Deel via link met een klant", opening a dialog from `src/dialogs/` (never inline). The dialog MUST take the recipient, an optional environment, which fields go along, the expiry (24 hours, 7 days or 30 days, preselected from app config, 7 days when unset) and a note. The view count MUST be one and not editable. A live preview MUST show the mail and the page without any field value.
 
 #### Scenario: Sharing with a pipelinq contact
+
+
+@e2e exclude Covered by tests/dialogs/ShareLinkDialog.spec.js 'asks for contact persons after typing and fills the recipient from the pick' (picking Fatima el Idrissi fills her name and e-mail), 'takes the served default expiry and draws a passphrase from the served words' (the configured default expiry), 'sends one view with the choices, and the passphrase is not among what is sent' (one view), and 'reads as the mail: sender, recipient, label, environment and end, never the passphrase' with 'shows what the sent link carries: the chosen field names and the note, never a value' (the preview names her and shows no field value) (vitest).
 - **GIVEN** pipelinq is installed and holds the contact "Fatima el Idrissi" with e-mail and phone
 - **WHEN** a staff member opens "Deel via link met een klant" on a secret and picks Fatima
 - **THEN** the dialog fills her name and e-mail, the expiry shows the configured default and the view count shows one
