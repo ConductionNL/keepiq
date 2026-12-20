@@ -56,6 +56,7 @@ const HealthCategoryStub = {
 			'section',
 			{
 				'data-testid': this.testid,
+				'data-description': this.description,
 				'data-change-password': String(this.changePassword),
 			},
 			(this.findings || []).map((f) =>
@@ -230,6 +231,24 @@ describe('HealthReportView rendered', () => {
 			stalenessThreshold: '365',
 			breachEnabled: true,
 		})
+	})
+
+	// @spec openspec/specs/password-health/spec.md#requirement-vault-health-report
+	it('lists a secret flagged by a compromise recovery under Possibly compromised with a rotate call', async () => {
+		healthStore.compromisedFindings = [{ id: 'c1', name: 'Mail server' }]
+
+		const wrapper = await mountView()
+		const category = wrapper.find('[data-testid="category-compromised"]')
+
+		expect(category.findAll('.finding').map((f) => f.text())).toEqual([
+			'Mail server',
+		])
+		expect(category.attributes('data-description')).toContain(
+			'Rotate these values.',
+		)
+		expect(wrapper.find('[data-testid="category-weak"]').text()).not.toContain(
+			'Mail server',
+		)
 	})
 
 	it('offers Change password on weak, reused and breached findings only', async () => {

@@ -74,6 +74,7 @@ The system MUST provide a vault health report view showing an overall health sco
 - **AND** clicking a finding MUST navigate to that secret's detail view
 
 #### Scenario: Suite-compromise findings included
+@e2e exclude Covered by tests/vitest/health-engine.spec.js 'counts possibly-compromised secrets' (possiblyCompromisedAt flags the row), tests/store/health.breach.spec.js (a 'compromised' finding lands in compromisedFindings) and tests/views/HealthReportView.rendered.spec.js 'lists a secret flagged by a compromise recovery under Possibly compromised with a rotate call' (listed under Possibly compromised, description 'Rotate these values.') (vitest).
 - **WHEN** a secret carries `possibly_compromised_at` after a compromise-recovery migration
 - **THEN** the health report MUST list it under possibly-compromised with a rotate-this-value call to action
 
