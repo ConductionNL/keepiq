@@ -185,9 +185,7 @@ function withFolderPaths(rows, paths) {
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 export function folderPaths(data) {
-	const paths = isFlat(data)
-		? flatPaths(data)
-		: nestedPaths(Array.isArray(data) ? data : topNodes(data), [])
+	const paths = isFlat(data) ? flatPaths(data) : nestedPaths(topNodes(data), [])
 	const unique = new Map(
 		paths
 			.map(verbatimSegments)
@@ -285,7 +283,7 @@ function nestedPaths(nodes, parent) {
  */
 function collectEntries(data) {
 	if (Array.isArray(data)) {
-		return walkNested(data, [])
+		return walkNested(topNodes(data), [])
 	}
 	if (!isObject(data)) {
 		return null
@@ -315,7 +313,32 @@ function hasStructure(data) {
  * @return {Array<object>} The nodes.
  */
 function topNodes(data) {
-	return listOf(firstSet([data.vaults, data.folders], []))
+	const nodes = Array.isArray(data)
+		? data
+		: listOf(firstSet([data.vaults, data.folders], []))
+	return distinctNames(nodes)
+}
+
+/**
+ * The nodes with a distinct name each, in export order: a second and later
+ * node with a name already used gets ` (2)`, ` (3)`, so two Passwork vaults
+ * with the same name stay two folders instead of merging.
+ *
+ * @param {Array<unknown>} nodes The vaults or folders at one level.
+ * @return {Array<unknown>} The nodes, renamed copies where a name repeats.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+ */
+function distinctNames(nodes) {
+	const seen = new Map()
+	return nodes.map((node) => {
+		if (!isObject(node) || !isSet(node.name)) {
+			return node
+		}
+		const name = String(node.name)
+		const count = (seen.get(name) ?? 0) + 1
+		seen.set(name, count)
+		return count === 1 ? node : { ...node, name: `${name} (${count})` }
+	})
 }
 
 /**
@@ -369,7 +392,7 @@ function nodeEntries(node, parent) {
  * @return {{vaults: Map<string, string>, folders: Map<string, object>}} The index.
  */
 function folderIndex(data) {
-	const vaults = listOf(data.vaults).filter(hasId)
+	const vaults = distinctNames(listOf(data.vaults)).filter(hasId)
 	const folders = [
 		...vaults.flatMap((vault) => listOf(vault.folders)),
 		...listOf(data.folders),
@@ -411,14 +434,15 @@ function flatSegments(password, index) {
 }
 
 /**
- * The name of a password's vault, by name or by id.
+ * The name of a password's vault: by id first, so a same-named vault keeps
+ * its distinct name, else by name.
  *
  * @param {object} password The Passwork password.
  * @param {Map<string, string>} vaults The vault names by id.
  * @return {string} The name, or '' when unknown.
  */
 function vaultName(password, vaults) {
-	return firstSet([password.vaultName, vaults.get(String(password.vaultId))], '')
+	return firstSet([vaults.get(String(password.vaultId)), password.vaultName], '')
 }
 
 /**

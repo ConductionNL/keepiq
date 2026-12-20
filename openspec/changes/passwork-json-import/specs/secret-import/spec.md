@@ -34,3 +34,29 @@ The system MUST import a Passwork JSON export (Passwork's "Export data" in JSON 
 #### Scenario: Empty vaults and folders are created
 - **WHEN** the export holds a vault or folder without passwords
 - **THEN** the import MUST create that folder at its place in the tree
+
+### Requirement: Passwork vaults stay separate and can become team folders
+
+The Passwork importer MUST key each vault by its Passwork id, not by its name: two vaults with the same name MUST land in two separate top-level folders, the second and later ones named with a ` (2)`, ` (3)` suffix in export order. The import wizard MUST offer, for a Passwork export, the option "Import each Passwork vault as a team folder", on by default. With the option on, each vault's top-level folder MUST be shared as a team folder (team-folder-sharing) with the importing user as its owner, and the wizard MUST let the user pick Nextcloud users and groups as members per vault before the commit; a vault with no members picked MUST still become a team folder with only its owner. Sharing MUST use the existing team folder fan-out (per-recipient RSA copies, ADR-003), never a shared symmetric key, and MUST happen after the items are created, so a failed share leaves the imported items in the owner's folder. The JSON export carries no vault permissions; when the Passwork sync (passwork-sync) is configured and can read a vault's members, the wizard MAY prefill that vault's members from it, and the user MUST still confirm them. With the option off, the vaults MUST be plain private folders of the importing user, still kept separate.
+
+#### Scenario: Two vaults with the same name stay separate
+@e2e exclude Pure parser mapping; covered by tests/vitest/import-passwork-json.spec.js 'keeps two same-named vaults apart' (vitest).
+- **GIVEN** a Passwork export with two vaults named `Clients` (ids `v1`, `v2`)
+- **WHEN** the export is parsed
+- **THEN** the passwords of `v1` MUST be under the folder `Clients`
+- **AND** the passwords of `v2` MUST be under the folder `Clients (2)`
+
+#### Scenario: Each vault becomes a team folder with the picked members
+- **GIVEN** a Passwork export with the vaults `Ops` and `Finance`, and the option "Import each Passwork vault as a team folder" on
+- **WHEN** the user picks the group `ops` as members of `Ops`, picks nobody for `Finance`, and commits
+- **THEN** the folder `Ops` MUST be a team folder owned by the user with the group `ops` as member
+- **AND** the folder `Finance` MUST be a team folder owned by the user with no other member
+
+#### Scenario: A failed share keeps the imported items
+- **WHEN** sharing a vault's folder as a team folder fails after its items were created
+- **THEN** the items MUST stay in the user's own folder
+- **AND** the wizard summary MUST name the vault whose sharing failed
+
+#### Scenario: The option off imports private folders
+- **WHEN** the user switches the option off and commits
+- **THEN** every vault MUST be a private folder of the importing user, and same-named vaults MUST still be separate

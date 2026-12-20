@@ -147,6 +147,58 @@ describe('Passwork JSON parser', () => {
 		expect(second.folderPath).toEqual(['Clients A/B', 'Web / API'])
 	})
 
+	it('keeps two same-named vaults apart', () => {
+		const rows = parsePassworkJson({
+			vaults: [
+				{
+					id: 'v1',
+					name: 'Clients',
+					folders: [{ id: 'f1', name: 'Web', parentId: null }],
+				},
+				{
+					id: 'v2',
+					name: 'Clients',
+					folders: [{ id: 'f2', name: 'Web', parentId: null }],
+				},
+				{ id: 'v3', name: 'Clients' },
+			],
+			passwords: [
+				{
+					vaultId: 'v1',
+					folderId: 'f1',
+					fields: { name: 'A', password: 'x' },
+				},
+				{
+					vaultId: 'v2',
+					vaultName: 'Clients',
+					folderId: 'f2',
+					fields: { name: 'B', password: 'y' },
+				},
+			],
+		})
+		expect(rows[0].folderPath).toEqual(['Clients', 'Web'])
+		expect(rows[1].folderPath).toEqual(['Clients (2)', 'Web'])
+		expect(rows.folderPaths).toEqual([
+			['Clients'],
+			['Clients (2)'],
+			['Clients (3)'],
+			['Clients', 'Web'],
+			['Clients (2)', 'Web'],
+		])
+	})
+
+	it('keeps two same-named vaults of a nested export apart', () => {
+		const rows = parsePassworkJson({
+			vaults: [
+				{ name: 'Ops', passwords: [{ name: 'A', password: 'a' }] },
+				{ name: 'Ops', passwords: [{ name: 'B', password: 'b' }] },
+			],
+		})
+		expect(rows[0].folderPath).toEqual(['Ops'])
+		expect(rows[1].folderPath).toEqual(['Ops (2)'])
+		expect(rows.folderPaths).toEqual([['Ops'], ['Ops (2)']])
+	})
+
 	it('lists every vault and folder path, also the empty ones', () => {
 		const rows = parsePassworkJson({
 			vaults: [
