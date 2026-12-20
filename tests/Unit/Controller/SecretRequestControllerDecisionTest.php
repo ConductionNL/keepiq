@@ -29,10 +29,10 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\SecretRequestController;
 use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretRequestService;
 use OCP\AppFramework\Http;
@@ -223,11 +223,13 @@ class SecretRequestControllerDecisionTest extends TestCase {
 		$this->signIn();
 		$this->service->expects($this->once())->method('create')
 			->with(
-				's-1',
-				'suite-1',
-				new RequestedFields(names: ['password']),
-				false,
-				$this->callback(callback: static fn (?DateTime $at): bool => $at?->format('c') === '2026-12-01T00:00:00+00:00'),
+				$this->callback(
+					callback: static fn (NewSecretRequest $request): bool => $request->secretId === 's-1'
+						&& $request->encryptionSuiteId === 'suite-1'
+						&& $request->requestedFields == new RequestedFields(names: ['password'])
+						&& $request->isReRequest() === false
+						&& $request->expiresAt?->format('c') === '2026-12-01T00:00:00+00:00'
+				),
 				'alice'
 			)
 			->willReturn($this->secretRequest(status: 'pending'));

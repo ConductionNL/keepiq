@@ -27,6 +27,7 @@ namespace OCA\Keepiq\Kernel\Contracts;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
 
 /**
@@ -64,11 +65,7 @@ interface SecretRequestServiceInterface {
 	/**
 	 * Create a new pending secret request.
 	 *
-	 * @param string $secretId The Secret ID (unfilled or re-request)
-	 * @param string $encryptionSuiteId The recipient's active suite ID
-	 * @param RequestedFields $requestedFields Field names to be filled in, with the schemas of the custom ones
-	 * @param bool $isReRequest Whether this is a re-request
-	 * @param DateTime|null $expiresAt Optional expiry
+	 * @param NewSecretRequest $request The Secret, suite, fields and expiry of the request
 	 * @param string $userId The Nextcloud user creating the request
 	 *
 	 * @return SecretRequest
@@ -78,14 +75,7 @@ interface SecretRequestServiceInterface {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.5
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
-	public function create(
-		string $secretId,
-		string $encryptionSuiteId,
-		RequestedFields $requestedFields,
-		bool $isReRequest,
-		?DateTime $expiresAt,
-		string $userId,
-	): SecretRequest;
+	public function create(NewSecretRequest $request, string $userId): SecretRequest;
 
 	/**
 	 * Create a new pending secret request keyed to an application.

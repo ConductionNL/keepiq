@@ -28,6 +28,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\SecretRequestServiceInterface;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -390,14 +391,13 @@ class SecretRequestController extends OCSController {
 			);
 		}
 
-		return $this->service->create(
+		$request = new NewSecretRequest(
 			secretId: $secretId,
 			encryptionSuiteId: $encryptionSuiteId,
 			requestedFields: $requestedFields,
-			isReRequest: false,
-			expiresAt: $expiry,
-			userId: $userId,
+			expiresAt: $expiry
 		);
+		return $this->service->create(request: $request, userId: $userId);
 	}//end dispatchCreate()
 
 	/**

@@ -34,6 +34,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\SecretRequestController;
 use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretRequestService;
 use OCP\AppFramework\Http;
@@ -279,7 +280,7 @@ class SecretRequestControllerTest extends TestCase {
 		$schemas = ['PIN' => ['type' => 'string', 'hidden' => true]];
 		$this->service->expects($this->once())
 			->method('create')
-			->with('sec-1', 'suite-1', new RequestedFields(names: ['PIN'], schemas: $schemas), false, null, 'alice')
+			->with(new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['PIN'], schemas: $schemas)), 'alice')
 			->willReturn($this->made());
 		$this->service->expects($this->once())
 			->method('createForApplication')
@@ -301,7 +302,7 @@ class SecretRequestControllerTest extends TestCase {
 	public function testABodySchemaThatIsNoObjectIsReadAsNone(): void {
 		$this->service->expects($this->once())
 			->method('create')
-			->with('sec-1', 'suite-1', new RequestedFields(names: ['PIN']), false, null, 'alice')
+			->with(new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['PIN'])), 'alice')
 			->willReturn($this->made());
 
 		$this->controllerWithBody(body: ['fieldSchemas' => 'PIN'])
