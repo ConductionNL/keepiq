@@ -26,13 +26,11 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	t: (_app, text) => DUTCH[text] ?? text,
 }))
 
-const { memberLabel, typeFieldsOf } = await import(
-	'../../src/utils/builtinTypeFields.js'
-)
+const { memberLabel, typeFieldsOf } =
+	await import('../../src/utils/builtinTypeFields.js')
 const { mergeTypedValues } = await import('../../src/utils/typedFields.js')
-const { default: TypedFieldsForm } = await import(
-	'../../src/components/TypedFieldsForm.vue'
-)
+const { default: TypedFieldsForm } =
+	await import('../../src/components/TypedFieldsForm.vue')
 
 const PEM = '-----BEGIN PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----'
 

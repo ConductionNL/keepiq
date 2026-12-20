@@ -153,9 +153,9 @@ describe('SecretRequestFill', () => {
 		await flush()
 
 		for (const field of ['key', 'url', 'api-interface-id']) {
-			expect(wrapper.find(`[data-testid="fill-field-${field}"]`).exists()).toBe(
-				true,
-			)
+			expect(
+				wrapper.find(`[data-testid="fill-field-${field}"]`).exists(),
+			).toBe(true)
 		}
 		await wrapper.find('[data-testid="fill-field-key"]').setValue('s3cret')
 		await wrapper
