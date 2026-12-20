@@ -40,6 +40,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\KeyProofRequiredException;
 use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\KeyProof;
 use OCA\Keepiq\Service\VaultKeyProofExemption;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -139,9 +140,11 @@ class VaultKeyProofMiddleware extends Middleware {
 		}
 
 		$this->proofService->verify(
-			nonce: $this->request->getHeader(self::HEADER_NONCE),
-			signatureB64: $this->request->getHeader(self::HEADER_PROOF),
-			certificatePem: $certificate,
+			proof: new KeyProof(
+				nonce: $this->request->getHeader(self::HEADER_NONCE),
+				signatureB64: $this->request->getHeader(self::HEADER_PROOF),
+				certificatePem: $certificate,
+			),
 			userId: $userId,
 			purpose: $attribute->getPurpose(),
 			boundValues: $boundValues,
