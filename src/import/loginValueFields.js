@@ -17,6 +17,7 @@ import {
 	authenticatorKeyError,
 	normaliseAuthenticatorKey,
 } from '../totp/authenticatorKey.js'
+import { SCHEMA_MEMBER } from '../utils/fieldSchema.js'
 
 /** Why a second seed for the same login is not imported. */
 export const SECOND_TOTP_REASON =
@@ -121,4 +122,25 @@ function addPasskey(list, credential) {
 		return true
 	}
 	return known.privateKey === credential.privateKey
+}
+
+/**
+ * Keep a source value as an additional field that starts masked: the field's
+ * `@schema` entry gets Keepiq's `hidden` switch, so the detail view shows it
+ * behind reveal and copy like a password (keepiq-passwork-import-fixes D1).
+ *
+ * @param {object} row The normalized row (mutated).
+ * @param {string} key The field name.
+ * @param {string} value The value.
+ * @return {object} The same row.
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-any-custom-field-can-be-hidden
+ */
+export function keepAsHiddenField(row, key, value) {
+	keepAsAdditionalField(row, key, value)
+	const schemas = row.additionalFields[SCHEMA_MEMBER]
+	row.additionalFields[SCHEMA_MEMBER] = {
+		...(schemas && typeof schemas === 'object' ? schemas : {}),
+		[key]: { type: 'string', hidden: true },
+	}
+	return row
 }

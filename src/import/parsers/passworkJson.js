@@ -20,9 +20,12 @@
  * Mapping: the vault name is the first folder segment and the folder chain
  * follows it; name/login/password/url → the row's fields; note or description
  * → notes; a custom field of type `totp` (or a field named like a one-time
- * code) → the login's own `totp` field; tags → a `tags` additional field;
+ * code) → the login's own `totp` field; a custom field of type `password`
+ * → an additional field that starts masked; tags → the item's Keepiq tags;
  * every other custom or unknown text field → an additional field, never
- * dropped. A password that had attachments gets a note saying they are not in
+ * dropped. The folder names are kept verbatim as path segments
+ * (`row.folderPath`), so a `/` inside a vault or folder name does not split
+ * it into nested folders. A password that had attachments gets a note saying they are not in
  * the export.
  *
  * All parsing is in-browser; plaintext never leaves the page (ADR-003).
@@ -30,7 +33,11 @@
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 
-import { attachTotp, keepAsAdditionalField } from '../loginValueFields.js'
+import {
+	attachTotp,
+	keepAsAdditionalField,
+	keepAsHiddenField,
+} from '../loginValueFields.js'
 import { joinFolderPath, makeRow, validateRow } from '../model.js'
 
 /** The note added to a password whose attachments the export left out. */
@@ -58,6 +65,7 @@ const KNOWN_KEYS = new Set([
 	'path',
 	'folderId',
 	'folder',
+	'folderName',
 	'vaultId',
 	'vaultName',
 	'vault',
@@ -142,7 +150,119 @@ export function parsePassworkJson(input) {
 			'Not a Passwork JSON export (no vaults, folders or passwords found)',
 		)
 	}
-	return entries.map((entry, index) => validateRow(passwordRow(entry, index + 1)))
+	const rows = entries.map((entry, index) =>
+		validateRow(passwordRow(entry, index + 1)),
+	)
+	return withFolderPaths(rows, folderPaths(data))
+}
+
+/**
+ * Hang the export's folder paths on the rows list as `folderPaths`, so the
+ * commit also creates a vault or folder that holds no password. Not
+ * enumerable: the list still reads as rows only.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {Array<Array<string>>} paths The folder paths.
+ * @return {Array<object>} The same rows.
+ */
+function withFolderPaths(rows, paths) {
+	Object.defineProperty(rows, 'folderPaths', { value: paths, enumerable: false })
+	return rows
+}
+
+/**
+ * Every vault and folder of the export as a path of verbatim names, also
+ * the empty ones.
+ *
+ * @param {unknown} data The parsed export.
+ * @return {Array<Array<string>>} The paths, each once.
+ */
+export function folderPaths(data) {
+	const paths = isFlat(data)
+		? flatPaths(data)
+		: nestedPaths(Array.isArray(data) ? data : topNodes(data), [])
+	const unique = new Map(
+		paths
+			.map(verbatimSegments)
+			.filter((path) => path.length > 0)
+			.map((path) => [JSON.stringify(path), path]),
+	)
+	return [...unique.values()]
+}
+
+/**
+ * Whether the export is flat: a top-level passwords list next to vaults and
+ * folders that point at their parent by id.
+ *
+ * @param {unknown} data The parsed export.
+ * @return {boolean} True for a flat export.
+ */
+function isFlat(data) {
+	return (
+		isObject(data)
+		&& !Array.isArray(data)
+		&& (Array.isArray(data.passwords) || Array.isArray(data.items))
+	)
+}
+
+/**
+ * The vault and folder paths of a flat export, from the ids.
+ *
+ * @param {object} data The export.
+ * @return {Array<Array<string>>} The paths.
+ */
+function flatPaths(data) {
+	const index = folderIndex(data)
+	const vaultPaths = [...index.vaults.values()].map((name) => [name])
+	const vaultOf = folderVaults(data)
+	const folderPathsList = [...index.folders.keys()].map((id) => [
+		firstSet([index.vaults.get(vaultOf.get(id))], ''),
+		...folderChain(id, index.folders),
+	])
+	return [...vaultPaths, ...folderPathsList]
+}
+
+/**
+ * The vault id of each folder in a flat export: the vault that lists it,
+ * else the folder's own `vaultId`.
+ *
+ * @param {object} data The export.
+ * @return {Map<string, string>} Vault ids by folder id.
+ */
+function folderVaults(data) {
+	const map = new Map()
+	listOf(data.vaults)
+		.filter(hasId)
+		.forEach((vault) =>
+			listOf(vault.folders)
+				.filter(hasId)
+				.forEach((folder) => map.set(String(folder.id), String(vault.id))),
+		)
+	listOf(data.folders)
+		.filter(hasId)
+		.filter((folder) => isSet(folder.vaultId) && !map.has(String(folder.id)))
+		.forEach((folder) => map.set(String(folder.id), String(folder.vaultId)))
+	return map
+}
+
+/**
+ * The paths of nested vaults / folders, each node's own and its children's.
+ *
+ * @param {Array<object>} nodes The vaults or folders at this level.
+ * @param {Array<string>} parent The path of the level.
+ * @return {Array<Array<string>>} The paths.
+ */
+function nestedPaths(nodes, parent) {
+	if (parent.length > MAX_DEPTH) {
+		return []
+	}
+	return nodes
+		.filter((node) => isObject(node) && node.name)
+		.flatMap((node) => {
+			const path = [...parent, String(node.name)]
+			const children = [...listOf(node.folders), ...listOf(node.children)]
+			return [path, ...nestedPaths(children, path)]
+		})
 }
 
 /**
@@ -333,6 +453,7 @@ function folderChain(id, folders) {
 function passwordRow(entry, sourceRow) {
 	const fields = passwordFields(entry.password)
 	const row = makeRow(rowFields(fields, entry.segments), sourceRow)
+	row.folderPath = verbatimSegments(entry.segments)
 	addNotes(row, fields)
 	addCustomFields(row, customList(fields))
 	addTags(row, fields.tags)
@@ -371,6 +492,17 @@ function rowFields(fields, segments) {
 		type: 'login',
 		additionalFields: null,
 	}
+}
+
+/**
+ * The folder names as path segments, trimmed and without empty ones, each
+ * kept whole even when it holds a `/`.
+ *
+ * @param {Array<string>} segments The folder segments.
+ * @return {Array<string>} The segments.
+ */
+function verbatimSegments(segments) {
+	return segments.map((s) => String(s).trim()).filter((s) => s !== '')
 }
 
 /**
@@ -457,6 +589,10 @@ function addCustomField(row, field) {
 	if (isTotp(field, name) && attachTotp(row, value) === null) {
 		return
 	}
+	if (isPasswordField(field)) {
+		keepAsHiddenField(row, freeName(row, name), value)
+		return
+	}
 	keepAsAdditionalField(row, freeName(row, name), value)
 }
 
@@ -472,6 +608,16 @@ function isTotp(field, name) {
 		String(firstSet([field.type], '')).toLowerCase() === 'totp'
 		|| TOTP_NAMES.test(name)
 	)
+}
+
+/**
+ * Whether a custom field holds a password, so it must start masked.
+ *
+ * @param {object} field The custom field.
+ * @return {boolean} True for a password field.
+ */
+function isPasswordField(field) {
+	return String(firstSet([field.type], '')).toLowerCase() === 'password'
 }
 
 /**
@@ -491,7 +637,8 @@ function freeName(row, name) {
 }
 
 /**
- * Keep the tags as one comma-separated additional field.
+ * Put the tags on the row's `tags` list; the commit stores them as the
+ * item's Keepiq tags.
  *
  * @param {object} row The row (mutated).
  * @param {unknown} tags The tags: a list of strings or of `{ name }`, or text.
@@ -502,7 +649,7 @@ function addTags(row, tags) {
 		.map(tagName)
 		.filter((tag) => tag !== '')
 	if (names.length > 0) {
-		keepAsAdditionalField(row, freeName(row, 'tags'), names.join(', '))
+		row.tags = [...new Set(names)]
 	}
 }
 

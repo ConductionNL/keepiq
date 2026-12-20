@@ -28,6 +28,7 @@ import { evaluateScore, fetchPolicy } from '../../policy/policy.js'
 import { withDerivedFingerprint } from '../../ssh/sshKey.js'
 import { fitImportedBlob } from '../../utils/fieldSchema.js'
 import { BLOB_FIELDS } from '../../utils/valueFields.js'
+import { useFolderStore } from './folder.js'
 import { useSecretStore } from './secret.js'
 import { useSecretTypeStore } from './secretType.js'
 import { useSessionStore } from './session.js'
@@ -211,6 +212,140 @@ async function encryptOptionalFields(item, row, publicKey) {
 }
 
 /**
+ * A row's folder path segments: the parser's own verbatim segments when it
+ * gives them (a `/` inside a name stays in that name), else its slash-joined
+ * `folder` split.
+ *
+ * @param {object} row The plaintext row.
+ * @return {Array<string>} The segments.
+ */
+function rowFolderPath(row) {
+	if (Array.isArray(row.folderPath)) {
+		return row.folderPath.map((s) => String(s).trim()).filter((s) => s !== '')
+	}
+	return folderSegments(row.folder)
+}
+
+/**
+ * The row's tags, trimmed and without empty ones.
+ *
+ * @param {object} row The plaintext row.
+ * @return {Array<string>} The tags.
+ */
+function rowTags(row) {
+	return Array.isArray(row.tags)
+		? row.tags.map((tag) => String(tag).trim()).filter((tag) => tag !== '')
+		: []
+}
+
+/**
+ * Store the tags of the rows a chunk created as their Keepiq tags. Best
+ * effort: a tag that fails to store does not undo the item.
+ *
+ * @param {object|null} result The chunk response.
+ * @param {Array<Array<string>>} tags The tags of each chunk item, by index.
+ * @param {function(string, Array<string>): Promise<Array<string>>} setTags The secret store's setTags(id, tags).
+ * @return {Promise<number>} How many items got their tags.
+ */
+async function tagCreated(result, tags, setTags) {
+	let tagged = 0
+	for (const r of result?.results || []) {
+		const wanted = tags[r.index] ?? []
+		if (r.status !== 'created' || !r.secretId || wanted.length === 0) {
+			continue
+		}
+		try {
+			await setTags(r.secretId, wanted)
+			tagged += 1
+		} catch {
+			// The item exists; only its tags are missing.
+		}
+	}
+	return tagged
+}
+
+/**
+ * The folder paths a parser hung on its rows list (`rows.folderPaths`).
+ *
+ * @param {Array<object>} rows The parsed rows.
+ * @return {Array<Array<string>>} The paths; none when the parser gives none.
+ */
+function sourceFolderPaths(rows) {
+	return Array.isArray(rows?.folderPaths)
+		? rows.folderPaths.filter(Array.isArray)
+		: []
+}
+
+/**
+ * The folder paths no committed item lands in or below, so the server
+ * created none of them: an empty vault or folder of the source.
+ *
+ * @param {Array<Array<string>>} paths The source folder paths.
+ * @param {Array<object>} items The commit items, with their folderPath.
+ * @param {string} rootFolder The root folder to import beneath, or ''.
+ * @return {Array<Array<string>>} The paths to create, root folder first.
+ */
+function emptyFolderPaths(paths, items, rootFolder) {
+	const prefix = rootFolder !== '' ? [rootFolder] : []
+	const filled = new Set()
+	for (const item of items) {
+		for (let n = 1; n <= item.folderPath.length; n++) {
+			filled.add(JSON.stringify(item.folderPath.slice(0, n)))
+		}
+	}
+	return paths
+		.map((path) => [...prefix, ...path])
+		.filter((path) => !filled.has(JSON.stringify(path)))
+}
+
+/**
+ * Create the given folder paths, reusing a folder of the same name under the
+ * same parent. Best effort: a folder that fails to create is left out.
+ *
+ * @param {Array<Array<string>>} paths The paths to create.
+ * @param {Set<string>} foldersCreated The created paths, added to.
+ * @return {Promise<void>}
+ */
+async function createEmptyFolders(paths, foldersCreated) {
+	if (paths.length === 0) {
+		return
+	}
+	const folderStore = useFolderStore()
+	try {
+		await folderStore.fetchFolders()
+		for (const path of paths) {
+			await ensureFolder(folderStore, path, foldersCreated)
+		}
+	} catch {
+		// The items are in; only an empty folder is missing.
+	}
+}
+
+/**
+ * Find or create every folder along one path.
+ *
+ * @param {object} folderStore The folder store.
+ * @param {Array<string>} path The folder names, root first.
+ * @param {Set<string>} foldersCreated The created paths, added to.
+ * @return {Promise<void>}
+ */
+async function ensureFolder(folderStore, path, foldersCreated) {
+	let parentId = null
+	for (const [n, name] of path.entries()) {
+		const existing = (folderStore.folders || []).find(
+			(f) => f.name === name && (f.parentId ?? null) === parentId,
+		)
+		if (existing) {
+			parentId = existing.id
+			continue
+		}
+		const created = await folderStore.createFolder(name, parentId)
+		foldersCreated.add(JSON.stringify(path.slice(0, n + 1)))
+		parentId = created.id
+	}
+}
+
+/**
  * Whether a row names a type other than the default.
  *
  * @param {object} row The row.
@@ -302,9 +437,11 @@ async function encryptRows(
 function chunkFolders(chunk) {
 	return [
 		...new Set(
-			chunk.map((it) => it.folderPath.join('/')).filter((p) => p !== ''),
+			chunk
+				.filter((it) => it.folderPath.length > 0)
+				.map((it) => JSON.stringify(it.folderPath)),
 		),
-	].map((p) => p.split('/'))
+	].map((p) => JSON.parse(p))
 }
 
 /**
@@ -538,6 +675,8 @@ export const useImportStore = defineStore('import', {
 		rejected: [],
 		/** @type {Array<string>} The fields a partial backup left out; empty for a complete file. */
 		partialFields: [],
+		/** @type {Array<Array<string>>} Every folder path the file names, also the empty ones. */
+		folderPaths: [],
 		/** @type {Array<object>} The detected/adjusted CSV column mapping. */
 		mapping: [],
 		/** @type {Array<string>} The CSV header row, for the mapping step. */
@@ -621,6 +760,7 @@ export const useImportStore = defineStore('import', {
 				this.sourceText = read.sourceText
 				this.format = format
 				this.partialFields = partialFieldsOf(read.rows)
+				this.folderPaths = sourceFolderPaths(read.rows)
 				this.rows = read.rows.filter(rowIsClean)
 				this.rejected = read.rows
 					.filter((r) => !rowIsClean(r))
@@ -710,7 +850,7 @@ export const useImportStore = defineStore('import', {
 				sourceRow: row.sourceRow,
 				name,
 				url: row.url ?? null,
-				folderPath: folderSegments(row.folder),
+				folderPath: rowFolderPath(row),
 				key: await rsaEncrypt(String(row.password ?? ''), publicKey),
 			}
 			// Stamp the resolved type id so the server files the secret under
@@ -815,13 +955,18 @@ export const useImportStore = defineStore('import', {
 			})
 
 			const chunks = inChunks(items)
+			// Tags are plain metadata, stored per created item after its chunk.
+			const tagChunks = inChunks(rows.map(rowTags))
+			const secretStore = useSecretStore()
+			const setTags = (id, tags) => secretStore.setTags(id, tags)
 			this.totalChunks = chunks.length
 			this.committedChunks = 0
 
 			let created = 0
+			let tagged = 0
 			const foldersCreated = new Set()
 
-			for (const chunk of chunks) {
+			for (const [i, chunk] of chunks.entries()) {
 				const result = await this.postChunk({
 					folders: chunkFolders(chunk),
 					items: chunk,
@@ -832,8 +977,13 @@ export const useImportStore = defineStore('import', {
 					result,
 					foldersCreated,
 				)
+				tagged += await tagCreated(result, tagChunks[i], setTags)
 				this.committedChunks += 1
 			}
+			await createEmptyFolders(
+				emptyFolderPaths(this.folderPaths, items, rootFolder),
+				foldersCreated,
+			)
 
 			this.summary = {
 				imported: created,
@@ -843,6 +993,7 @@ export const useImportStore = defineStore('import', {
 				),
 				rejected: this.rejected.length,
 				foldersCreated: foldersCreated.size,
+				tagged,
 				rejectedRows: [...this.rejected],
 				createdTypes,
 				typeFallbacks,
@@ -938,6 +1089,7 @@ export const useImportStore = defineStore('import', {
 			this.rows = []
 			this.rejected = []
 			this.partialFields = []
+			this.folderPaths = []
 			this.mapping = []
 			this.headers = []
 			this.adjustableMapping = false
