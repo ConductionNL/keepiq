@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\TeamFolderMemberController;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\GradeChange;
 use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\TeamFolderService;
@@ -251,13 +252,13 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 			->with(
 				'tf-1',
 				'mem-bob',
-				'write',
-				'olga',
 				$this->callback(
-					callback: static fn ($restriction): bool => $restriction instanceof ShareRestriction
-						&& $restriction->useOnly === true
-						&& $restriction->expiresAt === null
-				)
+					callback: static fn (GradeChange $change): bool => $change->grade === 'write'
+						&& $change->restriction instanceof ShareRestriction
+						&& $change->restriction->useOnly === true
+						&& $change->restriction->expiresAt === null
+				),
+				'olga'
 			)
 			->willReturn($this->member(memberId: 'bob', grade: 'write'));
 
@@ -277,7 +278,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	public function testSetMemberGradeWithoutUseOnlyLeavesTheRestrictionAlone(): void {
 		$this->service->expects($this->once())
 			->method('setMemberGrade')
-			->with('tf-1', 'mem-bob', 'read', 'olga', null)
+			->with('tf-1', 'mem-bob', new GradeChange(grade: 'read'), 'olga')
 			->willReturn($this->member(memberId: 'bob', grade: 'read'));
 
 		$response = $this->controller()->setMemberGrade(id: 'tf-1', memberId: 'mem-bob', grade: 'read');

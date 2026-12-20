@@ -766,9 +766,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @param string $teamFolderId The team folder UUID
 	 * @param string $memberId The membership row UUID
-	 * @param string $grade The grade (`read`|`write`)
+	 * @param GradeChange $change The grade (`read`|`write`|`manage`) and the new use-only flag and end date (null = leave them)
 	 * @param string $ownerId The calling user (the owner or a manager)
-	 * @param ShareRestriction|null $restriction New use-only flag and end date (null = leave them)
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -779,13 +778,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	public function setMemberGrade(
-		string $teamFolderId,
-		string $memberId,
-		string $grade,
-		string $ownerId,
-		?ShareRestriction $restriction = null,
-	): TeamFolderMember {
+	public function setMemberGrade(string $teamFolderId, string $memberId, GradeChange $change, string $ownerId): TeamFolderMember {
+		[$grade, $restriction] = [$change->grade, $change->restriction];
 		if (in_array($grade, TeamFolderMember::GRADES, true) === false) {
 			throw new InvalidArgumentException(message: 'grade must be read, write or manage');
 		}

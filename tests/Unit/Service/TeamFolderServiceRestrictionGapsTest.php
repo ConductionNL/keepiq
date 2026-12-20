@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
+use OCA\Keepiq\Service\GradeChange;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
@@ -113,7 +114,7 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 			restrictions: $restrictions,
 		);
 
-		$result = $service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'm-1', grade: 'write', ownerId: 'alice');
+		$result = $service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'm-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 
 		$this->assertSame(expected: 'write', actual: $result->getGrade());
 		$this->assertSame(expected: ['target-bob', 'target-carol'], actual: $resolved);
