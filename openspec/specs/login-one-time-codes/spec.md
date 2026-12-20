@@ -172,6 +172,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **AND** cancelling the confirmation instead leaves both passkeys stored
 
 #### Scenario: A partner stops the passkey delete
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
 
 - **GIVEN** the owner of a login with two passkeys, shared with Bob on `cloud.partner.example`, to which outbound sharing is turned off
 - **WHEN** the owner deletes the first passkey and confirms
