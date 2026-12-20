@@ -18,6 +18,7 @@ The system MUST mint a vault with the demo master password only for an account n
 - @e2e exclude covered by tests/Unit/Repair/SeedDemoVaultsTest.php::testANamedAccountGetsTheDemoVault (phpunit; the suite is minted with the configured demo master password)
 
 #### Scenario: An existing vault is left alone
+@e2e exclude covered by tests/Unit/Repair/SeedDemoVaultsTest.php::testAnExistingVaultIsNeverTouched (pieter already has a suite: no suite is minted, inserted, updated or deleted and no secret is seeded) (phpunit)
 
 - **GIVEN** pieter already has a vault
 - **WHEN** the repair steps run

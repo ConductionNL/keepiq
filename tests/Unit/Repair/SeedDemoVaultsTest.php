@@ -156,6 +156,9 @@ class SeedDemoVaultsTest extends TestCase {
 	 */
 	public function testAnExistingVaultIsNeverTouched(): void {
 		$this->suiteMapper->method('findByOwner')->with('user', 'pieter')->willReturn([new EncryptionSuite()]);
+		foreach (['insert', 'update', 'delete', 'insertOrUpdate'] as $write) {
+			$this->suiteMapper->expects($this->never())->method($write);
+		}
 		$this->suites->expects($this->never())->method('mintSuite');
 		$this->secrets->expects($this->never())->method('seedSecrets');
 
