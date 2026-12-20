@@ -537,6 +537,43 @@ class ShareQuarantineScannerTest extends TestCase {
 	}//end testQuarantinesARowWhoseCopyWasCreatedAsASecret()
 
 	/**
+	 * Member A contributed T to B's team folder, and a row naming T aimed at
+	 * B is planted in the same second. When a member's copy was also minted
+	 * from T in that second, both signals hold and the first one names the
+	 * quarantine: T was shared before the row. Without that copy, T's
+	 * `secret.created` entry still quarantines it, as the second signal.
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#scenario-a-same-second-plant-on-a-secret-of-its-own-is-quarantined
+	 *
+	 * @return void
+	 */
+	public function testASameSecondPlantOnAContributedSecretIsQuarantinedOnTheFirstSignalThatHolds(): void {
+		$folderOwner = $this->user('folder-owner');
+		$member      = $this->user('member');
+
+		$secretT = $this->insertSecret(ownerId: $folderOwner, createdAt: $this->at(0));
+		$this->auditEntry(eventType: AuditEventTypes::SECRET_CREATED, objectType: 'secret', objectId: $secretT->getId(), at: $this->at(0));
+		$minted   = $this->shareOf(secret: $secretT, recipient: $this->user('colleague'), at: $this->at(0));
+		$withCopy = $this->plant(copy: $secretT, attacker: $member, at: $this->at(0));
+
+		$secretU = $this->insertSecret(ownerId: $folderOwner, createdAt: $this->at(0));
+		$this->auditEntry(eventType: AuditEventTypes::SECRET_CREATED, objectType: 'secret', objectId: $secretU->getId(), at: $this->at(0));
+		$withoutCopy = $this->plant(copy: $secretU, attacker: $member, at: $this->at(0));
+
+		$this->scanner()->run();
+
+		$this->assertSame(
+			['quarantined' => true, 'reason' => ShareQuarantineScanner::REASON_COPY_SHARED_BEFORE_ROW],
+			$this->stored(row: $withCopy)
+		);
+		$this->assertSame(
+			['quarantined' => true, 'reason' => ShareQuarantineScanner::REASON_COPY_CREATED_AS_SECRET],
+			$this->stored(row: $withoutCopy)
+		);
+		$this->assertSame(['quarantined' => false, 'reason' => null], $this->stored(row: $minted));
+	}//end testASameSecondPlantOnAContributedSecretIsQuarantinedOnTheFirstSignalThatHolds()
+
+	/**
 	 * A server-minted row is kept: its source has a `secret.created` entry,
 	 * its copy has none. Neither does an entry of another type on the copy, or
 	 * a `secret.created` entry for another kind of object with the copy's id,
@@ -1068,7 +1105,7 @@ class ShareQuarantineScannerTest extends TestCase {
 
 		$owner     = $this->user('owner');
 		$recipient = $this->user('recipient');
-		$minted    = $this->shareOf(secret: $this->insertSecret(ownerId: $owner, createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
+		$minted   = $this->shareOf(secret: $this->insertSecret(ownerId: $owner, createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
 		$acrossASecond = $this->insertShareTarget(
 			sourceSecretId: $this->insertSecret(ownerId: $owner, createdAt: $this->at(-3600))->getId(),
 			targetUserId: $recipient,
@@ -1145,7 +1182,7 @@ class ShareQuarantineScannerTest extends TestCase {
 		$secretV   = $this->insertSecret(ownerId: $victim, createdAt: $this->at(0));
 		$planted   = $this->plant(copy: $secretV, attacker: $this->user('attacker'), at: $this->at(3600));
 		$recipient = $this->user('recipient');
-		$minted    = $this->shareOf(secret: $this->insertSecret(ownerId: $this->user('owner'), createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
+		$minted   = $this->shareOf(secret: $this->insertSecret(ownerId: $this->user('owner'), createdAt: $this->at(-3600)), recipient: $recipient, at: $this->at(0));
 		$secrets   = new SecretMapper(db: $this->db);
 		$scanner   = $this->scanner();
 

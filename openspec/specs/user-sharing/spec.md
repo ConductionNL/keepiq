@@ -648,6 +648,9 @@ An admin manages quarantined rows with `occ keepiq:share-quarantine list|release
 - AND a legacy row whose copy is still held by the row's creator, or whose copy is gone, with no other reason, MUST release without `--force`
 
 #### Scenario: A same-second plant on a secret of its own is quarantined
+
+
+@e2e exclude Background scan with no visual surface; covered by ShareQuarantineScannerTest::testASameSecondPlantOnAContributedSecretIsQuarantinedOnTheFirstSignalThatHolds (phpunit, both signals: the minted copy names it REASON_COPY_SHARED_BEFORE_ROW, the secret.created entry alone REASON_COPY_CREATED_AS_SECRET) and testQuarantinesARowWhoseCopyWasCreatedAsASecret.
 - GIVEN member A contributed secret T to a team folder owned by B, and a row `{source: S_a, target: B, secret: T}` was created in the same second
 - WHEN the quarantine scan runs
 - THEN the row MUST be quarantined, on the first signal that holds: a member's copy minted from T in that second makes it the first, T's `secret.created` audit entry the second
@@ -711,6 +714,9 @@ A share row links a copy to its source. Every runtime path that follows a share 
 - THEN the share MUST be made as the share of an original, and MUST NOT be re-rooted onto S_a
 
 #### Scenario: A secret named by a held-back row is link-shared as an original
+
+
+@e2e exclude Server-side link-share routing with no visual surface; covered by AuthorizationFollowsOnlyJudgedRowsTest::testARowQuarantinedOnTheSpotDoesNotMakeVACopy (phpunit): assertMayReshare, the one guard LinkShareService::create applies, lets B link-share V as an original while its row is quarantined on the spot.
 - GIVEN the quarantine scan has not completed, and a row `{source: S_a, target: B, secret: V}` where V is B's own secret, which the scan quarantines on the spot
 - WHEN B link-shares V
 - THEN the link share MUST be made as the link share of an original

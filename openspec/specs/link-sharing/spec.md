@@ -140,6 +140,7 @@ The secret owner MUST be able to revoke a link share before the usage limit is r
 The link share dialog MUST let the owner set an optional end date on a new link share, stored as its `expires_at`, and MUST refuse a date in the past. From the end date on, an access with the token MUST answer the same not found error as a revoked link, without revealing that the link existed, and the link share and its encrypted snapshot MUST be deleted. The server MUST check `expires_at` at access time, so a link is closed on its end date even if no cleanup job has run. The usage limit still applies: the link ends at whichever comes first.
 
 #### Scenario: An owner shares a login until Friday
+@e2e exclude Covered by tests/dialogs/SecretShareDialog.untilFriday.spec.js 'sends the limit of 5 and the end date, shows the link and password, and lists the end date' (the POST carries usageLimit 5 and the end of Friday, the link and the one-time password are shown, the password is not in the body, and the list row reads 'Used 0 of 5 Expires <date>') (vitest).
 
 - **GIVEN** an owner in the link share dialog for the secret "Supplier portal"
 - **WHEN** the owner creates a password-protected link with a usage limit of 5 and an end date of Friday
