@@ -30,6 +30,7 @@ The value MUST stay in the secret's `key`, so a certificate stays where `certifi
 - **AND** the pasted PEM block is saved with its line breaks as the secret's `key`
 
 #### Scenario: Editing a database connection that already has a URL
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.typedFields.spec.js 'shows a database URL with its value next to Host, Port and Database' (the edit dialog of a Database secret with a stored url renders URL (optional) with that value beside Host, Port and Database) (vitest).
 
 - **GIVEN** a Database secret whose `url` holds a value
 - **WHEN** its owner opens the edit dialog
@@ -52,6 +53,7 @@ The create dialog MUST mark the secret's value field as required, with the "(req
 The system MUST store a built-in type's extra field values in the encrypted additional fields under the field's fixed English name ("Private key", "Passphrase", "API secret", "Host", "Port", "Database"), whatever the user's language, and MUST show them with a translated label. An empty extra field MUST NOT be stored.
 
 #### Scenario: A Dutch user saves a private key
+@e2e exclude Covered by tests/components/builtinTypeFields.dutch.spec.js 'stores it under "Private key" and shows it as Privésleutel' (with the Dutch catalogue value, the merged additional fields hold the key under 'Private key', the field's displayLabel that the detail sidebar shows is 'Privésleutel', and the edit dialog's typed form labels it 'Privésleutel') (vitest).
 
 - **GIVEN** a vault user whose language is Dutch
 - **WHEN** they save a certificate with a private key
@@ -95,6 +97,7 @@ The request dialog MUST list a type's fields with the type's own labels, for a f
 The public request answer MUST name the type of the secret the request fills when it is a system type, and nothing else about it. A custom type's name is free text its owner chose and the fill page has no form for it, so the answer MUST NOT name it. The fill page MUST label each requested field as the request dialog did, render a multi-line field as a text area that keeps line breaks, and mask a masked field, in the inputs and in the summary after submitting.
 
 #### Scenario: Filling a certificate request
+@e2e exclude Covered by tests/views/SecretRequestFill.spec.js 'asks for a certificate in text areas that keep its lines' (Certificate and Private key are text areas with those labels; the pasted PEM blocks are encrypted and posted with their line breaks, the key inside the additional-fields blob under 'Private key') (vitest).
 
 - **GIVEN** a request for a certificate's Certificate and Private key fields
 - **WHEN** the recipient opens the fill link

@@ -58,6 +58,18 @@ describe('passkey unlock with the second enrolled passkey (keepiq#744)', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/passkey-vault-login/spec.md#requirement-prf-support-is-feature-detected-and-degrades-gracefully
+	it('offers no passkey unlock, and asks the server nothing, in a browser without support', async () => {
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { credentials: [{ credentialId: 'AQID' }] },
+		})
+		const store = usePasskeyStore()
+		store.supported = false
+
+		expect(await store.isUnlockOffered()).toBe(false)
+		expect(get).not.toHaveBeenCalled()
+	})
+
 	it('evaluates the PRF with the salt of the passkey that answered', async () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({
 			data: { challenge: 'AAAA', credentials: [FIRST, SECOND] },

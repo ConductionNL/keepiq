@@ -15,7 +15,7 @@ Official Go, Python and TypeScript libraries for the Keepiq machine API. A servi
 The project MUST ship client libraries for the Keepiq machine API in Go (`sdk/go/`), Python (`sdk/python/`) and TypeScript (`sdk/js/`). Each MUST discover the instance from `/api/v1/app/.well-known/keepiq`, sign the RFC 7523 assertion with the caller's application private key, cache the bearer token until it expires, and offer read by name, read by id, list with an `updatedSince` filter, create and update for the application's own vault.
 
 #### Scenario: Python service reads a secret by name
-@e2e exclude Library-side, no browser; covered by sdk/python tests/test_client.py ClientTest test_get_by_name_decrypts_the_server_envelope (value and metadata from a real server envelope) and test_writes_send_only_ciphertext (no request body carries a plaintext value or PRIVATE KEY) (pytest).
+@e2e exclude Library-side, no browser; covered by sdk/python/tests/test_client.py::test_get_by_name_decrypts_the_server_envelope (value and metadata from a real server envelope) and sdk/python/tests/test_client.py::test_writes_send_only_ciphertext (no request body carries a plaintext value or PRIVATE KEY) (pytest).
 
 - **GIVEN** an approved application `billing` with its private key in `/run/secrets/keepiq.pem` and a secret `stripe-key` in its vault
 - **WHEN** a Python service builds a `Client` for application `billing` with that key and calls `get_by_name("stripe-key")`

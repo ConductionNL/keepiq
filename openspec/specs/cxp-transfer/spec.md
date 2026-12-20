@@ -16,6 +16,9 @@ Close the encrypted-transport gap the `cxf-import-export` change deliberately le
 The system MUST perform all CXP payload seal/open with HPKE (RFC 9180) entirely in the browser; the ephemeral opening private key MUST never leave the browser and MUST be discarded after open; the server and any relay MUST see only public keys and HPKE ciphertext.
 
 #### Scenario: Sealed payload is opened only in the browser
+
+
+@e2e exclude Covered by tests/dialogs/CxpTransferDialog.spec.js 'publishes the request, shows the pairing code and starts polling' (only the request with the public key goes to the relay, the session with the opening key stays in the window), 'downloads the request as a file and keeps the key in the window' and 'opens a loaded response file and hands it to the import wizard' (the envelope is opened in the browser by openEnvelope), and tests/vitest/cxp.spec.js 'round-trips a CXF payload through request → seal → open' (vitest).
 - GIVEN an HPKE-sealed CXF envelope addressed to Keepiq's ephemeral public key
 - WHEN Keepiq receives it
 - THEN the system MUST open it in the browser and transmit no plaintext or opening private key to the server or relay
@@ -24,6 +27,9 @@ The system MUST perform all CXP payload seal/open with HPKE (RFC 9180) entirely 
 The system MUST let Keepiq generate a keypair, produce a CXP request, receive and client-side-decrypt the sealed CXF payload, and feed it into the existing CXF import pipeline, writing no plaintext file to disk.
 
 #### Scenario: Sealed CXF imports without a plaintext file
+
+
+@e2e exclude Covered by tests/dialogs/CxpTransferDialog.spec.js 'opens a loaded response file and hands it to the import wizard' (the opened CXF goes straight into the import store's parseFile, the existing pipeline, with no download or file written, and the session is dropped) and 'refuses a tampered response file and imports nothing' (vitest).
 - GIVEN a cooperating exporting provider and a Keepiq CXP import request
 - WHEN Keepiq opens the sealed CXF payload
 - THEN the decrypted CXF MUST flow through the existing import pipeline and no plaintext file MUST be written to disk
@@ -41,6 +47,9 @@ The system MUST let Keepiq receive a CXP request, gate the export with the exist
 The system MUST report a CXP export to the existing export-event endpoint so a `SecretExportedEvent` with mode `cxp` is emitted, carrying no secret names, values, or ciphertext.
 
 #### Scenario: Event records the sealed transfer without secret material
+
+
+@e2e exclude An API scenario with no visual surface; covered by tests/Unit/Controller/ExportControllerTest.php::testACxpExportIsRecordedWithoutSecretMaterial (phpunit): mode cxp dispatches one SecretExportedEvent whose metadata is mode, scope and count only, with no secret name or ciphertext the request carried.
 - GIVEN a completed CXP export
 - WHEN the export-event endpoint is called
 - THEN a `SecretExportedEvent` with mode `cxp` MUST be emitted with no secret names, values, or ciphertext

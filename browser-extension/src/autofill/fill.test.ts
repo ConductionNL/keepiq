@@ -83,6 +83,17 @@ describe('fill', () => {
 		expect(executed().map(({ message, frameId }) => [frameId, (message as { origin: string }).origin])).toEqual([[0, 'https://example.test'], [4, 'https://login.example.test']])
 	})
 
+	it('fills only the top frame and the second same-site frame of a page with an advert and a frame claiming the site', async () => {
+		await vault([await login()])
+		recordFrame(TAB, 0, 'https://example.test/')
+		recordFrame(TAB, 2, 'https://ads.other.test/')
+		recordFrame(TAB, 3, 'https://other.test/?next=https://example.test/')
+		recordFrame(TAB, 4, 'https://login.example.test/frame')
+		answers = { 0: { filled: 'none' }, 2: { filled: 'both' }, 3: { filled: 'both' }, 4: { filled: 'both' } }
+		await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })
+		expect(executed().map(({ frameId }) => frameId)).toEqual([0, 4])
+	})
+
 	it('sends a cross-origin iframe that does not match nothing', async () => {
 		await vault([await login()])
 		recordFrame(TAB, 5, 'https://ads.other.test/')
@@ -149,6 +160,15 @@ describe('fill', () => {
 	it('fills a use-only copy, which exists to be filled', async () => {
 		await vault([await login({ useOnly: true })])
 		expect(await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })).toEqual({ filled: 'both', code: false })
+	})
+
+	it('never fills a use-only copy on another site, and decrypts nothing', async () => {
+		await vault([await login({ useOnly: true, url: 'https://portal.supplier.example/' })])
+		tabUrl = 'https://attacker.example.net/login'
+		expect(await fill({ itemId: 'i1', tabId: TAB, ask: 'reply', code: true })).toEqual({ filled: 'none', code: false, noFields: true })
+		expect(sent).toEqual([])
+		expect(rsaDecrypt).not.toHaveBeenCalled()
+		expect((await matchingLogins(accountId, tabUrl)).rows).toEqual([])
 	})
 
 	it('sends a null username for an item without a login', async () => {
@@ -450,6 +470,11 @@ describe('matchingLogins and preferred', () => {
 		const { rows, lastUsed } = await matchingLogins(accountId, tabUrl)
 		expect(rows.map((row) => row.id)).toEqual(['b', 'a'])
 		expect(preferred(rows, lastUsed)?.id).toBe('b')
+		// Listing decrypts nothing (spec browser-extension-autofill, candidates
+		// for the active origin): only the chosen login is decrypted, to fill it.
+		expect(rsaDecrypt).not.toHaveBeenCalled()
+		expect(await handleFillRequest({ kind: 'fill.request', itemId: 'b', tabId: TAB })).toEqual({ filled: 'both', code: false })
+		expect(rsaDecrypt).toHaveBeenCalled()
 	})
 
 	it('prefers the only match, and none of several unused', () => {

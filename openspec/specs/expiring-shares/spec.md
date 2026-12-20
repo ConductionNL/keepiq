@@ -10,6 +10,7 @@ An owner gives a share, group share or team-folder membership an end date. From 
 The system MUST let the owner set, change or clear an end date on a user share, a group share and a team-folder membership, and MUST refuse a date in the past. The end date MUST be materialised on each recipient copy as `access_expires_at`; a copy reached through several grants MUST take the latest end date, and a grant without an end date MUST win. The recipient MUST NOT be able to change it.
 
 #### Scenario: A replacement during leave
+@e2e exclude Covered by tests/dialogs/BulkShareDialog.items.spec.js "sends the picked 'Access ends on' date with the recipient's copy" (the end date leaves the browser as expiresAt, end of that day) (vitest), DirectShareRegistrarTest::testAMixedBatchReportsEveryRowAndStoresTheShareRows (the share row stores it) and ShareRestrictionResolverTest::testASingleGrantIsMaterialised (the recipient's copy carries it as access_expires_at) (phpunit).
 
 - **GIVEN** a vault owner sharing "Payroll portal" with Carla, who covers during a colleague's leave
 - **WHEN** they set "Access ends on" to the colleague's return date
@@ -72,6 +73,7 @@ The recipient MUST be notified a day before the end date and when access ends. T
 The offline manifest MUST carry each copy's `accessExpiresAt`, and the offline client MUST refuse to decrypt a copy past it and drop it at the next sync.
 
 #### Scenario: An offline snapshot past the end date
+@e2e exclude Covered by tests/store/offlineEndedCopy.spec.js 'decrypts nothing, asks the server nothing and says the access ended' (opening the ended copy from the offline snapshot throws 'Your access to this secret has ended' with no decrypt) and 'still opens a copy whose end is ahead from the same snapshot' (vitest).
 
 - **GIVEN** Carla's offline snapshot holding a copy whose end date has passed
 - **WHEN** she unlocks offline and opens it

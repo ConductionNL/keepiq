@@ -152,6 +152,42 @@ class ArchiveTest extends TestCase {
 	}//end testWriteThenVerifyRoundTrip()
 
 	/**
+	 * vault-backups "Secret values stay ciphertext in the archive": alice's
+	 * secret row goes into the archive with its RSA ciphertext, and the value
+	 * itself occurs in no entry of the archive.
+	 *
+	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-hold-ciphertext-and-metadata-only
+	 *
+	 * @return void
+	 */
+	public function testASecretValueOccursOnlyAsCiphertextInTheArchive(): void {
+		$value = 'YOUR_TOKEN_HERE';
+		$pair = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		$public = openssl_pkey_get_details($pair)['key'];
+		openssl_public_encrypt($value, $sealed, $public, OPENSSL_PKCS1_OAEP_PADDING);
+		$ciphertext = base64_encode($sealed);
+
+		$zip = $this->dir . '/backup.zip';
+		$this->writer([
+			'keepiq_secrets' => [['id' => 's1', 'owner_id' => 'alice', 'name' => 'API', 'key' => $ciphertext]],
+		])->write(zipPath: $zip, workDir: $this->dir . '/work');
+
+		$rows = iterator_to_array((new ArchiveReader())->rows(zipPath: $zip, table: 'secrets'), false);
+		$this->assertSame('alice', $rows[0]['owner_id']);
+		$this->assertSame($ciphertext, $rows[0]['key']);
+		openssl_private_decrypt(base64_decode($rows[0]['key']), $opened, $pair, OPENSSL_PKCS1_OAEP_PADDING);
+		$this->assertSame($value, $opened, 'the stored value is the RSA ciphertext of the secret');
+
+		$this->assertStringNotContainsString($value, (string)file_get_contents($zip));
+		$archive = new \ZipArchive();
+		$this->assertTrue($archive->open($zip));
+		for ($i = 0; $i < $archive->numFiles; $i++) {
+			$this->assertStringNotContainsString($value, (string)$archive->getFromIndex($i), (string)$archive->getNameIndex($i));
+		}
+		$archive->close();
+	}//end testASecretValueOccursOnlyAsCiphertextInTheArchive()
+
+	/**
 	 * A changed file fails the checksum check.
 	 *
 	 * @return void

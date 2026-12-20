@@ -110,6 +110,53 @@ class SiemSinkServiceConnectorTest extends TestCase {
 	}//end testSplunkSinkIsAccepted()
 
 	/**
+	 * An administrator creates an enabled HTTPS webhook sink with an HMAC
+	 * secret: it is stored enabled (so the drain picks it up), the secret is
+	 * kept encrypted, and no read of the sink returns it.
+	 *
+	 * @spec openspec/specs/siem-audit-export/spec.md#requirement-admin-configured-syslog-and-webhook-sinks
+	 *
+	 * @return void
+	 */
+	public function testAnEnabledWebhookSinkIsStoredAndItsHmacSecretNeverRead(): void {
+		$inserted = [];
+		$this->sinkMapper = $this->createMock(SiemSinkMapper::class);
+		$this->sinkMapper->method('insert')->willReturnCallback(static function (SiemSink $sink) use (&$inserted): SiemSink {
+			$inserted[] = $sink;
+			return $sink;
+		});
+		$this->sinkMapper->method('findAll')->willReturnCallback(static function () use (&$inserted): array {
+			return $inserted;
+		});
+		$this->service = new SiemSinkService(
+			sinkMapper: $this->sinkMapper,
+			queueMapper: $this->createMock(SiemQueueItemMapper::class),
+			crypto: $this->crypto,
+			transport: new SiemTransport(crypto: $this->crypto, clientService: $this->createMock(IClientService::class)),
+		);
+
+		$sink = $this->service->createSink(adminUid: 'admin', params: [
+			'name' => 'SOC webhook',
+			'type' => 'webhook',
+			'endpoint' => 'https://soc.example.org/keepiq',
+			'enabled' => true,
+			'hmacSecret' => 'whsec-7f3a9c',
+		]);
+
+		$this->assertCount(1, $inserted);
+		$this->assertTrue($sink->getEnabled());
+		$this->assertSame('https://soc.example.org/keepiq', $sink->getEndpoint());
+		$this->assertSame('ENC(12)', $sink->getHmacSecretEnc());
+		$read = (string)json_encode($sink->jsonSerialize());
+		$listed = (string)json_encode(array_map(static fn (SiemSink $s): array => $s->jsonSerialize(), $this->service->listSinks()));
+		foreach ([$read, $listed] as $json) {
+			$this->assertStringContainsString('"hasHmacSecret":true', $json);
+			$this->assertStringNotContainsString('whsec-7f3a9c', $json);
+			$this->assertStringNotContainsString('ENC(12)', $json);
+		}
+	}//end testAnEnabledWebhookSinkIsStoredAndItsHmacSecretNeverRead()
+
+	/**
 	 * Sentinel: the stream and authority host get their defaults.
 	 *
 	 * @return void

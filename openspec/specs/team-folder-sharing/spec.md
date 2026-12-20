@@ -15,6 +15,9 @@ Keepiq can share individual secrets with users and groups, but a team needs to s
 The system MUST allow a folder's owner — and only the owner — to share an owned folder with Nextcloud users and groups, without creating any shared symmetric key. Access MUST be granted by fanning out per-recipient RSA-encrypted copies of the contained secrets.
 
 #### Scenario: Owner shares a folder
+
+
+@e2e exclude Covered by tests/Unit/Service/TeamFolderServiceTest.php::testShareFolderCreatesATeamFolderForAnUnsharedFolder (the team-folder record, whose fields hold no folder key) and testRegisterFanOutSharesIdempotent (each copy row carries team_folder_id) (phpunit), and tests/store/teamFolder.fanOut.golden.spec.js 'posts full chunks while encrypting and the rest at the end' (15 secrets x 2 recipients = 30 copies, each encrypted for that recipient's certificate) (vitest).
 - GIVEN a user owns a folder containing N secrets
 - WHEN the owner shares it with users and groups totalling R eligible recipients
 - THEN the system MUST create a team-folder record and up to N×R per-recipient encrypted copies, each linked via `team_folder_id`
@@ -64,6 +67,7 @@ The system MUST propagate group membership changes to team-folder-derived shares
 The team folder owner MUST be able to approve one waiting member at a time (keepiq#747). The team folder dialog MUST list every member who still lacks copies, each with an Approve button next to the bulk "Encrypt and share now". Approve MUST call `POST /api/v1/team-folders/{id}/approve-join` (the owner and coverage check) and then encrypt and share the copies for that member only, so the other waiting members stay held back.
 
 #### Scenario: The owner approves one of two waiting members
+@e2e exclude covered by tests/components/TeamFolderDialog.spec.js 'approves one waiting member and holds the other back' (vitest).
 - GIVEN members B and C both wait for their copies of team folder T
 - WHEN the owner clicks Approve next to B
 - THEN `approve-join` MUST be called for B
@@ -89,6 +93,7 @@ The system MUST provide a single admin action that, given a leaving user and a s
 - AND both links MUST keep working for their recipients
 - AND a compromise revoke of U MUST revoke the link share U created
 - AND a compromise revoke of S MUST NOT revoke it
+- @e2e exclude covered by tests/Unit/Db/LinkShareOwnerTransferTest.php::testATransferHandsThePreviousOwnersLinksToTheNewOwner, ::testTheLeaversCompromiseRevokeStillCutsTheLinksTheyMade and ::testTheSuccessorsCompromiseRevokeLeavesTheLinksHandedToThem (offboarding goes through SecretOwnerTransferService: U's link gets S as creator with U as maker, the delegate's link keeps its creator, rows and tokens stay; U's compromise revoke cuts it, S's does not), with tests/Unit/Service/LinkShareServiceTest.php::testListBySecretFiltersByOwner and ::testDeleteByNonOwnerRejected for list and revoke following the creator (phpunit against a real database, run green locally, reassignCreator mutation caught)
 
 ### Requirement: Auditable without exposing secret material
 The system MUST dispatch typed events for share, unshare, member add, member remove, and offboarding carrying only identifiers — never key material or secret plaintext.
@@ -97,6 +102,7 @@ The system MUST dispatch typed events for share, unshare, member add, member rem
 - GIVEN an owner shares a folder
 - WHEN the fan-out completes
 - THEN the dispatched event MUST carry only folder id, owner id, member ids, and timestamps
+- @e2e exclude covered by tests/Unit/Service/TeamFolderAuditorTest.php::testFolderShared and ::testMemberAdded (the event's metadata is exactly the folder id, or the member type and id; actor and team-folder id as identifiers; no key material) (phpunit, run green locally)
 
 ### Requirement: Offboarding removes the leaver's direct team folder memberships
 

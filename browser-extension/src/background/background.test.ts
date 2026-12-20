@@ -252,6 +252,12 @@ describe('background entrypoint', () => {
 			expect(toTab.map(({ frameId }) => frameId)).toEqual([0])
 		})
 
+		it('refuses a fill for an id the active account does not hold, decrypting and sending nothing', async () => {
+			const reply = await deliver({ kind: 'fill.request', itemId: 'held-by-another-account', tabId: 7 }, popupSender)
+			expect(reply).toMatchObject({ filled: 'none' })
+			expect(toTab).toEqual([])
+		})
+
 		it('ignores a forged fill.request from page context, decrypting nothing', async () => {
 			expect(await deliver({ kind: 'fill.request', itemId: 'i1', tabId: 7 }, pageSender)).toBeUndefined()
 			expect(await deliver({ kind: 'fill.request', itemId: 'i1', tabId: 7 }, listSender)).toBeUndefined()
@@ -482,6 +488,28 @@ describe('background entrypoint', () => {
 		onConnect.trigger({ name: POPUP_PORT, onDisconnect })
 		onDisconnect.trigger()
 		await vi.waitFor(async () => expect(await hasKey(account.id)).toBe(false))
+	})
+
+	it('clears the clipboard from the worker 30 seconds after a popup copy, with the popup gone', async () => {
+		const offscreen = (browser as { offscreen?: unknown }).offscreen
+		let open = false
+		Object.assign(browser, {
+			offscreen: { hasDocument: vi.fn(async () => open), createDocument: vi.fn(async () => { open = true }), closeDocument: vi.fn(async () => { open = false }) },
+		})
+		const sent = vi.spyOn(browser.runtime, 'sendMessage').mockResolvedValue(true as never)
+		try {
+			await storedAccount()
+			const before = Date.now()
+			await deliver({ kind: 'clipboard.copied' }, popupSender)
+			const alarm = (await browser.alarms.get(CLIPBOARD_ALARM))!
+			expect(alarm.scheduledTime - before).toBeGreaterThanOrEqual(30_000)
+			expect(alarm.scheduledTime - Date.now()).toBeLessThanOrEqual(30_000)
+			expect(sent).not.toHaveBeenCalledWith({ kind: 'offscreen.clearClipboard' })
+			await fakeBrowser.alarms.onAlarm.trigger(alarm)
+			await vi.waitFor(() => expect(sent).toHaveBeenCalledWith({ kind: 'offscreen.clearClipboard' }))
+		} finally {
+			Object.assign(browser, { offscreen })
+		}
 	})
 
 	it('clears a code the account copied as soon as it locks', async () => {

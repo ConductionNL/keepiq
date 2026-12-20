@@ -25,6 +25,9 @@ The system MUST seed `card` ("Payment Card") and `identity` ("Identity") as buil
 A `card` secret MUST store `{number, expiry, cvv, pin, cardholder}` and an `identity` secret MUST store `{firstName, lastName, address, phone, email, bsn}` as a JSON object encrypted into the existing `key` field. Card number/CVV/PIN and all identity fields including BSN MUST be ciphertext at rest. Card brand and last-4 MUST be derived in the browser from the decrypted number and MUST NOT be persisted. Payloads exceeding one RSA chunk (~500 bytes) MUST use the existing chunked-encryption path.
 
 #### Scenario: Sensitive fields are ciphertext, brand and last-4 are derived
+
+
+@e2e exclude Covered by tests/store/secret-card-identity.spec.js 'sends the card number, CVV and PIN only inside the encrypted key, with no brand or last-4' and 'sends the BSN only inside the encrypted key', and tests/vitest/card-identity.spec.js 'derives brand + last-4 from the number, never stores them' (vitest).
 - GIVEN a `card` secret with number `4111 1111 1111 1111` and an `identity` secret with BSN `999990019`
 - WHEN they are stored and later opened with the vault unlocked
 - THEN the number, CVV, PIN, and BSN MUST have been persisted only as ciphertext in `key`
@@ -95,6 +98,7 @@ The system MUST derive a card's brand from its decrypted number using the brand 
 The create and edit dialogs MUST hint, without blocking Save, when a card number's length is not one its derived brand issues (or is outside 12 to 19 digits when no brand is derived), when a security code's length differs from the brand's code length, and when a number fails the Luhn check, except for UnionPay. Each hint MUST be associated with its field for assistive technology. Hints MUST be computed in the browser only.
 
 #### Scenario: A three-digit code on an American Express card
+@e2e exclude Covered by tests/vitest/card-identity.spec.js 'hints at a security code of the wrong length' (378282246310005 with a 3-digit code gives American Express, CID, 4) and tests/dialogs/SecretPayloadForm.golden.spec.js 'card: fields, checksum hint, save' (the create dialog shows 'American Express cards use a 4-digit CID. Saving is not blocked.' under CVV and the save still goes through) (vitest).
 
 - **GIVEN** the create dialog for a card with number `378282246310005`
 - **WHEN** the user enters a three-digit security code

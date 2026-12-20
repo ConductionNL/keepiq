@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { patchAccountPolicy } from '@/src/accounts/policy'
-import { addAccount, folderNoticeKey, markLoggedOut, removeAccount, updateAccount } from '@/src/accounts/store'
+import { addAccount, folderNoticeKey, markLoggedOut, removeAccount, setActive, updateAccount } from '@/src/accounts/store'
 import { DEFAULT_SETTINGS, readSettings, settingsKey, writeSettings } from '@/src/accounts/settings'
 import { setIntent } from '@/src/add-intent'
 import { CLIPBOARD_ALARM, CLIPBOARD_COUNT_KEY } from '@/src/clipboard'
@@ -77,6 +77,28 @@ describe('vault.snapshot', () => {
 		for (const item of reply.items!) expect(Object.keys(item)).not.toEqual(expect.arrayContaining([expect.stringMatching(/^(key|login|additionalFields)$/)]))
 		expect(JSON.stringify(reply)).not.toContain(login)
 		expect(JSON.stringify(reply)).not.toContain('ciphertext')
+	})
+
+	it('suggests only the active account’s logins for the site, and the other account’s after a switch', async () => {
+		await snapshot([secretRow({ id: 'alice-login', url: 'https://example.com' })])
+		const bob = (await addAccount({
+			serverUrl: 'https://cloud.example.org', uid: 'bob', loginName: 'bob', displayName: 'Bob', email: null, avatarDataUrl: null, appPassword: 'pw', keepiqVersion: '0.3.12',
+		}, { ...suiteRow })).id
+		await putKey(bob, toBase64(pemToPkcs8(envelope.privateKeyPem)))
+		const now = new Date().toISOString()
+		await writeSnapshot(bob, {
+			suite: { id: suiteRow.id, unlockKeyEpoch: 1 }, secrets: [secretRow({ id: 'bob-login', url: 'https://example.com' })], folders: [], types: typeRows,
+			syncedAt: now, listsSyncedAt: now, newestUpdatedAt: null, total: 1,
+		})
+		const suggested = async () => {
+			const reply = await send({ kind: 'vault.snapshot', tabUrl: 'https://example.com/login' })
+			if (reply.state !== 'unlocked') throw new Error(reply.state)
+			return [reply.suggestionIds, reply.items?.map((item) => item.id)]
+		}
+		await setActive(accountId)
+		expect(await suggested()).toEqual([['alice-login'], ['alice-login']])
+		await setActive(bob)
+		expect(await suggested()).toEqual([['bob-login'], ['bob-login']])
 	})
 
 	it('orders the suggestions by last used, then name, under the account’s match rule', async () => {

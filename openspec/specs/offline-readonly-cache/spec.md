@@ -33,6 +33,9 @@ IndexedDB snapshot (wrapped private-key blob + KDF params + all secret ciphertex
 secret names/URLs and folder metadata encrypted at rest under the vault unlock key.
 
 #### Scenario: Unlocking online populates the cache
+
+
+@e2e exclude Covered by tests/components/App.shellOptions.spec.js 'warms the snapshot after an online unlock that was not served from cache' (an online unlock starts the write-through), tests/store/offline-store-steps.spec.js 'writes the snapshot and records when it synced' and tests/vitest/offline-snapshot.spec.js 'stores RSA ciphertext as-is and encrypts plaintext metadata at rest' and 'round-trips back to a readable vault with the right key' (the snapshot holds the wrapped private-key envelope with its KDF parameters, every secret's ciphertext, the folder tree and syncedAt, with name, url and folder names encrypted at rest) (vitest).
 - GIVEN offline caching is enabled and a user unlocks online
 - WHEN the write-through completes
 - THEN the snapshot MUST hold the wrapped private-key blob, KDF params, all secret
@@ -45,6 +48,9 @@ decrypting cached ciphertext client-side, with the master password never leaving
 the browser.
 
 #### Scenario: Offline unlock opens the vault for reading
+
+
+@e2e exclude Covered by tests/store/offlineUnlock.spec.js 'opens the cached vault for reading from the master password alone, with no server request' (the cached envelope, which carries its KDF parameters, and the master password go to the session unlock; the cached vault opens with no GET or POST), tests/store/session.more.spec.js 'unlocks from a blob with no API call' (the key is derived from the envelope and the private key unwrapped into a non-extractable CryptoKey) and tests/views/LockScreen.handleUnlock.spec.js 'offline: unlocks the snapshot only, and goes to the root' (vitest).
 - GIVEN a populated cache and no connectivity
 - WHEN the user enters their correct master password
 - THEN the browser MUST derive the key from cached KDF params, unwrap the private
@@ -68,6 +74,9 @@ whenever vault data is served from the local cache, and clear it after a fresh
 online refresh.
 
 #### Scenario: Banner appears when reading cached data offline
+
+
+@e2e exclude Covered by tests/components/App.offlineBanner.spec.js 'says the vault is read from the cache and names the last sync time' (served from the cache, the shell shows 'Offline, read-only. Last synced <time>.') and 'shows no banner while the vault is read live' (vitest).
 - GIVEN a user reading their vault from the offline cache
 - WHEN the vault view renders
 - THEN a banner MUST indicate offline/cached data and show the last sync time
@@ -91,6 +100,7 @@ rotation/compromise recovery, so cached ciphertext never outlives its key.
 - GIVEN a user with a populated offline cache
 - WHEN compromise recovery rotates their suite to a new RSA key pair
 - THEN the local snapshot MUST be evicted
+- @e2e exclude covered by tests/store/suiteRotationSteps.spec.js::runs the rotation in order and returns the outcome with the residual contacts (initiateCompromiseRecovery calls the offline store's evict right after the rotation is posted; snapshot) and tests/store/encryptionSuite.spec.js::evicts the offline cache so a revoked suite leaves no readable copy (vitest, run green locally)
 
 ## User Stories
 

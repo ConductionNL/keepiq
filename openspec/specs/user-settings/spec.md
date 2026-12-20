@@ -60,8 +60,10 @@ The user MUST be able to toggle notification categories on or off.
 - GIVEN a user sets `notify_shares` to false
 - WHEN another user shares a secret with them
 - THEN the system MUST NOT send a notification for this event
+- @e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testNotifyOptedOutReturnsFalse (phpunit)
 
 #### Scenario: Notification toggle respects categories
+@e2e exclude covered by tests/Unit/Service/NotificationServiceTest.php::testADirectShareNotifiesWhileGroupShareAdditionsAreOff (notify_shares on, notify_group_shares off: secret_shared is delivered, group_member_added is not) (phpunit)
 - GIVEN a user has `notify_shares` enabled but `notify_group_shares` disabled (V1)
 - WHEN a direct share is created → notification sent
 - AND when a group share addition occurs → notification NOT sent
@@ -73,6 +75,7 @@ The user MUST be able to set a default secret type for new secrets.
 - GIVEN a user sets `default_secret_type` to `api_key`
 - WHEN they create a new secret without specifying a type
 - THEN the type SHOULD default to `api_key` instead of `login`
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.defaultType.spec.js 'opens a new secret as an API key instead of a login when api_key is the saved default' (the create dialog preselects the saved api_key type) and tests/components/DefaultsSection.spec.js 'saves the picked default type' (vitest, run green locally, mutation caught)
 
 ### Requirement: Default View Preference [V1]
 The user MUST be able to choose between list view and folder tree view as their default vault display.

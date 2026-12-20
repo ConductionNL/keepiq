@@ -14,10 +14,12 @@ No published licence declaration across the packaged artefacts (`appinfo/info.xm
 - **WHEN** the app manifest is packaged and published to the Nextcloud app store
 - **THEN** the `appinfo/info.xml` `<licence>` element MUST read `EUPL-1.2`
 - **AND** it MUST match the EUPL-1.2 `LICENSE` file and the `composer.json` `"license"` field
+- @e2e exclude covered by tests/Unit/AppInfo/LicenceDeclarationTest.php::testTheManifestMatchesTheCanonicalLicence (info.xml licence EUPL-1.2, composer.json license EUPL-1.2, LICENSE is the EUPL v1.2 text) (phpunit, run green locally; mutation-checked)
 
 #### Scenario: No contradictory licence declaration remains
 
 - **WHEN** any packaging or licence-of-record file (`appinfo/info.xml`, `composer.json`, `LICENSE`, `README.md`) is inspected for the project licence
 - **THEN** every declaration MUST name EUPL-1.2
 - **AND** no `agpl` (or otherwise divergent) licence declaration MUST remain in the manifest
+- @e2e exclude covered by tests/Unit/AppInfo/LicenceDeclarationTest.php::testNoContradictoryLicenceDeclarationRemains (no agpl in info.xml; package.json and the README licence section name EUPL-1.2 only) (phpunit, run green locally; mutation-checked)
 

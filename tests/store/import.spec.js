@@ -25,6 +25,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { rsaDecrypt } from '../../src/crypto/rsa.js'
 import { encryptBackup } from '../../src/export/backup.js'
 import { serializeVault } from '../../src/export/serializer.js'
+import { parseBitwardenJson } from '../../src/import/parsers/bitwarden.js'
 import { resetPolicyCache } from '../../src/policy/policy.js'
 import { COMMIT_CHUNK_SIZE, useImportStore } from '../../src/store/modules/import.js'
 import { useSecretStore } from '../../src/store/modules/secret.js'
@@ -160,6 +161,44 @@ describe('useImportStore', () => {
 		expect(item.folderPath).toEqual(['Cloud'])
 		expect(await rsaDecrypt(item.key, privateKey)).toBe('aws-key-123')
 		expect(store.summary.imported).toBe(1)
+	})
+
+	it('lists the rejected seventh secret of a restored backup as row 7 with the reason the server gave', async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		vi.spyOn(axios, 'post').mockImplementation(async (_url, body) => ({
+			data: {
+				results: body.items.map((item, index) =>
+					item.name === ''
+						? { index, status: 'failed', error: 'Missing name' }
+						: { index, status: 'created', secretId: `ok-${index}` },
+				),
+			},
+		}))
+		const secrets = Array.from({ length: 7 }, (_, i) => ({
+			name: i === 6 ? '' : `Secret ${i + 1}`,
+			url: 'https://example.test',
+			login: 'l',
+			password: 'k',
+			additionalFields: null,
+			folder: '',
+			type: 'login',
+		}))
+		const envelope = await encryptBackup(
+			{ format: 'keepiq-vault', version: 1, secrets, folders: [] },
+			'restore-pass',
+		)
+
+		const store = useImportStore()
+		await store.parseFile(JSON.stringify(envelope), 'doriath-backup', {
+			passphrase: 'restore-pass',
+		})
+		await store.commit()
+
+		expect(store.summary.imported).toBe(6)
+		expect(store.summary.rejectedRows).toEqual([
+			{ sourceRow: 7, reason: 'Missing name', name: '' },
+		])
 	})
 
 	it('refuses to commit while the vault is locked', async () => {
@@ -882,6 +921,55 @@ describe('useImportStore', () => {
 				{ sourceRow: 2, type: 'Router admin' },
 			])
 		})
+	})
+
+	// @spec openspec/specs/secret-import/spec.md#requirement-folder-and-collection-mapping
+	it('places Bitwarden items of collections Work and Work/CI in folders Work and Work/CI', async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		let body = null
+		vi.spyOn(axios, 'post').mockImplementation(async (url, payload) => {
+			body = payload
+			return {
+				data: {
+					results: payload.items.map((_, i) => ({
+						index: i,
+						status: 'created',
+						secretId: 's' + i,
+					})),
+				},
+			}
+		})
+
+		const store = useImportStore()
+		store.rows = parseBitwardenJson({
+			collections: [
+				{ id: 'c-work', name: 'Work' },
+				{ id: 'c-ci', name: 'Work/CI' },
+			],
+			items: [
+				{
+					type: 1,
+					name: 'Intranet',
+					collectionIds: ['c-work'],
+					login: { username: 'u', password: 'p1' },
+				},
+				{
+					type: 1,
+					name: 'Runner',
+					collectionIds: ['c-ci'],
+					login: { username: 'ci', password: 'p2' },
+				},
+			],
+		})
+		await store.commit()
+
+		expect(body.items.map((it) => it.folderPath)).toEqual([
+			['Work'],
+			['Work', 'CI'],
+		])
+		expect(body.folders).toContainEqual(['Work'])
+		expect(body.folders).toContainEqual(['Work', 'CI'])
 	})
 
 	it('imports everything beneath one new folder when asked (keepiq#749)', async () => {

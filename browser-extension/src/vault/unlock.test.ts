@@ -269,6 +269,15 @@ describe('lock and log out', () => {
 		expect([await hasKey(a.id), await hasKey(b.id)]).toEqual([false, false])
 	})
 
+	it('lock locks only the account it names', async () => {
+		const a = await newAccount('a')
+		const b = await newAccount('b')
+		await unlock(a.id, password)
+		await unlock(b.id, password)
+		await lock(b.id)
+		expect([await hasKey(a.id), await hasKey(b.id)]).toEqual([true, false])
+	})
+
 	it('the timeout action Log out keeps the identity', async () => {
 		const account = await newAccount()
 		await unlock(account.id, password)

@@ -342,6 +342,23 @@ describe('SecretEditDialog on a built-in type with data from before', () => {
 		})
 	})
 
+	// openspec/specs/builtin-type-fields/spec.md#requirement-built-in-types-carry-their-own-fields
+	it('shows a database URL with its value next to Host, Port and Database', async () => {
+		const wrapper = await mountSecret({
+			typeId: 'type-db',
+			url: 'https://db.example',
+			additionalFields: { Host: 'db.internal', Port: '5432', Database: 'app' },
+		})
+
+		const fields = wrapper
+			.findAllComponents(stubs.NcTextField)
+			.map((f) => [f.props('label'), f.props('modelValue')])
+		expect(fields).toContainEqual(['URL (optional)', 'https://db.example'])
+		expect(fields).toContainEqual(['Host', 'db.internal'])
+		expect(fields).toContainEqual(['Port', '5432'])
+		expect(fields).toContainEqual(['Database', 'app'])
+	})
+
 	it('keeps the login of a note and the URL of a database that had one', async () => {
 		const note = await mountSecret({
 			typeId: 'type-note',

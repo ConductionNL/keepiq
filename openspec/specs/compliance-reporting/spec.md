@@ -23,6 +23,7 @@ The system MUST provide administrators an org-level compliance report aggregatin
 The system MUST NOT include any password strength, reuse, or breach statistic and MUST NOT include any per-secret verdict; ciphertext-age figures derived from `key_updated_at` MUST be labelled as ciphertext-age, and the report MUST print its metadata-only boundary statement.
 
 #### Scenario: No strength or breach statistics appear
+@e2e exclude Covered by tests/Unit/Service/ComplianceReportServiceTest.php::testAggregateIsAllowlistedAndMetadataOnly (no strength, reuse or breach key or value anywhere in the aggregate) (phpunit) and tests/dialogs/ComplianceSnapshotDialog.spec.js 'renders sections with known titles and falls back to the key' and 'prints the rendered detail and records a pdf export' (the metadata-only boundary statement is shown and printed) (vitest).
 - GIVEN a vault whose passwords a client has locally scored and breach-checked
 - WHEN a compliance report is generated
 - THEN the report MUST NOT contain any strength score, reuse figure, or breach count, and MUST print the metadata-only boundary statement
@@ -40,6 +41,7 @@ The system MUST persist each generated report as an immutable snapshot carrying 
 The system MUST let administrators export a persisted snapshot as CSV and PDF, each carrying the snapshot's generation timestamp and config snapshot and reporting identical figures.
 
 #### Scenario: Export carries provenance
+@e2e exclude Covered by tests/dialogs/ComplianceSnapshotDialog.spec.js 'exports a quoted CSV named after the report and fires the beacon' (CSV meta rows generatedAt/generatedBy/appVersion, config rows, the aggregate figures) and 'prints the rendered detail and records a pdf export' (the printed copy carries the same generation stamp, configuration snapshot and the same figures) (vitest).
 - GIVEN a persisted snapshot
 - WHEN an administrator exports it as CSV or PDF
 - THEN each export MUST carry the generation timestamp and config snapshot and MUST report identical figures

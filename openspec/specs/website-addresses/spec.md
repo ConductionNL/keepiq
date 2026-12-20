@@ -14,12 +14,14 @@ The system MUST let a vault user add up to 20 extra website addresses to a login
 - **GIVEN** a vault user whose login has main address `https://example.com` and extra address `https://login.example.net`
 - **WHEN** the user opens the sign-in page on `login.example.net` and opens the extension popup
 - **THEN** the login is listed as a candidate
+- @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::candidatesFor matches a login on its second address, under the same rule as the first (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: A colleague's copy follows the owner's list
 
 - **GIVEN** a login shared with a colleague
 - **WHEN** the owner adds an extra address and saves
 - **THEN** the colleague's copy lists the new address
+- @e2e exclude covered by tests/Unit/Service/SecretUrlServiceTest.php::testTheOwnersNewListReachesEveryRecipientCopy (phpunit)
 
 ### Requirement: Site icons and previews are opt-in per instance
 
@@ -30,12 +32,14 @@ The system MUST show site icons only when an administrator has set a favicon ser
 - **GIVEN** a fresh instance where no preview service is set
 - **WHEN** a vault user opens a login in the secret detail sidebar
 - **THEN** no preview image is shown and no request goes to an external preview service
+- @e2e exclude covered by tests/components/SecretDetailSidebar.preview.spec.js::has no image source while no administrator set a preview service (vitest)
 
 #### Scenario: An administrator switches on previews
 
 - **GIVEN** an administrator in the site images section of the Keepiq admin settings
 - **WHEN** the administrator sets a preview service URL template and saves
 - **THEN** the detail sidebar of a login with an address shows the site's preview image
+- @e2e exclude covered by tests/components/SiteImagesSection.spec.js::saves both templates trimmed, and refuses a bad one without a request and tests/components/SecretDetailSidebar.preview.spec.js::points at the administrator's preview service for the login's address (vitest)
 
 ### Requirement: Open the site's change-password page
 
@@ -46,3 +50,4 @@ The system MUST offer a Change password action on each login with an address, in
 - **GIVEN** a vault user whose login for `example.com` is listed as breached in the password health report
 - **WHEN** the user chooses Change password on that finding
 - **THEN** a new tab opens `https://example.com/.well-known/change-password`
+- @e2e exclude covered by tests/views/HealthReportView.rendered.spec.js::offers Change password on weak, reused and breached findings only and tests/components/SiteImagesSection.spec.js::links each finding with a web address to its change-password page, in a new tab (vitest)

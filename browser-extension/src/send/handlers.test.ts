@@ -11,6 +11,7 @@ import { syncStatus } from '@/src/vault/sync'
 import { lock } from '@/src/vault/unlock'
 import { argon2idHash, isArgon2Available } from './argon2'
 import { wrapContentKey } from './crypto'
+import { presetToTtlSeconds } from './expiry'
 import { createSendFor, deleteSendFor, listSendsFor } from './handlers'
 
 vi.mock('./argon2', async (importOriginal) => {
@@ -115,12 +116,25 @@ describe('send.create', () => {
 		expect(await open(key, body.encryptedPayload as string)).toBe('Pincode kluis: 0472')
 	})
 
+	it('sends a login picked for 3 days as a credential of 259200 seconds, only as ciphertext, with the key in the fragment', async () => {
+		server()
+		const reply = await createSendFor(input({ payloadType: 'credential', content: CREDENTIAL, ttlSeconds: presetToTtlSeconds('3d')! }), accountId)
+		if (!reply.ok) throw new Error(reply.error.code)
+		const body = bodyOf('POST /api/v1/sends')
+		expect(body).toMatchObject({ payloadType: 'credential', ttlSeconds: 259200, hasPassword: false })
+		expect(JSON.stringify(body)).not.toMatch(/alice|hunter2/)
+		const [, fragment] = reply.value.link.split('#k=')
+		const key = await crypto.subtle.importKey('raw', fromBase64Url(fragment!), 'AES-GCM', false, ['decrypt'])
+		expect(await open(key, body.encryptedPayload as string)).toBe(CREDENTIAL)
+	})
+
 	it('wraps the key under the send password and hands back a link without one', async () => {
 		server()
 		const reply = await createSendFor(input({ payloadType: 'credential', content: CREDENTIAL, password: 'één wachtwoord' }), accountId)
 		if (!reply.ok) throw new Error(reply.error.code)
 		const body = bodyOf('POST /api/v1/sends')
 		expect(body).toMatchObject({ payloadType: 'credential', hasPassword: true, wrappedKey: expect.any(String), argon2idSalt: expect.any(String) })
+		expect(JSON.stringify(body)).not.toContain('één wachtwoord')
 		expect(reply.value.link).toBe(`${SERVER}/index.php/apps/keepiq/public/send/${TOKEN}`)
 		expect(reply.value.row.link).toBe(reply.value.link)
 		expect(await open(await unwrap('één wachtwoord', body), body.encryptedPayload as string)).toBe(CREDENTIAL)

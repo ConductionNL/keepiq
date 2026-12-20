@@ -12,13 +12,16 @@ While an account is unlocked, Settings MUST offer to set a PIN of at least six c
 - **GIVEN** an unlocked account
 - **WHEN** the user sets a PIN with the right master password, locks, and enters the PIN
 - **THEN** the vault unlocks; a wrong master password sets no PIN, and the wrapped key is only in session storage
+- @e2e exclude covered by browser-extension/src/vault/unlock.test.ts::needs the master password, keeps the wrapped key in session only and seals the PIN to the private key and ::refuses a wrong master password (in the PIN setting block) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Five wrong PINs
 - **GIVEN** a PIN
 - **WHEN** a wrong PIN is entered five times
 - **THEN** each try says how many are left, and the fifth forgets the PIN
+- @e2e exclude covered by browser-extension/src/vault/unlock.test.ts::says how many attempts are left after a wrong PIN and ::forgets the PIN on the fifth wrong one in a row (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: The master password changed
 - **GIVEN** a PIN set before the master password changed
 - **WHEN** the user enters the PIN
 - **THEN** the PIN is forgotten and the user is told to unlock with the master password; logging out forgets a PIN too
+- @e2e exclude covered by browser-extension/src/vault/unlock.test.ts::forgets a PIN made for another vault key (code pin_key_changed) and browser-extension/src/accounts/store.test.ts::loses both copies on %s (401, timeout Log out, Log out, Log out all) (extension vitest, run with npm test in browser-extension)

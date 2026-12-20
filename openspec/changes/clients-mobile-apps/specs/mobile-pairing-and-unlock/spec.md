@@ -7,6 +7,7 @@ The apps MUST connect to a Nextcloud account through Nextcloud Login Flow v2. Th
 - **GIVEN** a reachable https server
 - **WHEN** the user enters its address and signs in on the login page, including two-factor
 - **THEN** the app receives an app password, the pair call succeeds and the account appears in the app
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::loginFlowPairsWithTheGrantedAppPassword (login flow v2 grants the app password, pair succeeds, account returned) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: The user abandons the login
 - **GIVEN** a started login flow
@@ -17,6 +18,7 @@ The apps MUST connect to a Nextcloud account through Nextcloud Login Flow v2. Th
 - **GIVEN** a server whose pair response reports an `apiVersion` the app does not support, or without keepiq installed
 - **WHEN** the user pairs
 - **THEN** the app explains what is missing and stores no account
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::anUnsupportedApiVersionStoresNothing (the refusal names the API version; no account stored) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Unpair removes the account everywhere
 Unpairing MUST call `/api/v1/extension/unpair`, revoke the app password with `DELETE /ocs/v2.php/core/apppassword`, and delete the account's store, biometric and PIN wraps and autofill index on the device.
@@ -25,6 +27,7 @@ Unpairing MUST call `/api/v1/extension/unpair`, revoke the app password with `DE
 - **GIVEN** a paired account
 - **WHEN** the user unpairs it
 - **THEN** the app password stops working on the server, and the system autofill no longer offers that account's logins
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::unpairRevokesTheAppPasswordAndWipesTheDevice (app password revoked, extension/unpair called, onWipe clears the account, nothing left in storage) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Unlock with the master password
 The app MUST unlock by deriving the unlock key from the master password and opening the private-key envelope on the device. The decrypted private key MUST live in memory only. When the server reports `unlockBlocked`, the app MUST explain the reason, for example that two-factor authentication must be set up first, and MUST NOT offer unlock.
@@ -33,11 +36,13 @@ The app MUST unlock by deriving the unlock key from the master password and open
 - **GIVEN** the unlock screen
 - **WHEN** the user enters a wrong master password
 - **THEN** the envelope does not open, the app says so, and nothing is unlocked
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::aWrongMasterPasswordUnlocksNothing (WrongMasterPasswordException, no vault returned) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: Two-factor required
 - **GIVEN** an account whose organisation requires two-factor and the user has none
 - **WHEN** the user opens the app
 - **THEN** the app says two-factor must be set up in Nextcloud first, and shows no unlock field
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::theTwoFactorBlockOffersNoUnlock (UnlockGate.Blocked two_factor_required with a two-factor message, no Ready gate) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Biometric and PIN unlock
 After a master-password unlock, the user MAY turn on biometric unlock or a PIN. Biometric unlock MUST wrap the unlock key with a hardware-backed key that requires the user's biometric and is invalidated when a new biometric is enrolled. A PIN MUST be 6 to 64 characters, wrap the unlock key with Argon2id, and be wiped after 5 wrong tries. Both wraps MUST be deleted when the suite's `unlockKeyEpoch` changes.
@@ -56,6 +61,7 @@ After a master-password unlock, the user MAY turn on biometric unlock or a PIN. 
 - **GIVEN** PIN unlock turned on
 - **WHEN** the user enters a wrong PIN five times
 - **THEN** the PIN is wiped and the app asks for the master password
+- @e2e exclude covered by mobile/shared/src/commonTest/.../KeepiqClientTest.kt::thePinOpensTheVaultAndFiveWrongOnesWipeIt (fifth wrong PIN: triesLeft 0 and the PIN is gone, so only the master password opens) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 ### Requirement: Automatic locking
 The app MUST lock after an idle time the user picks from 1, 5, 15, 30, 60 or 240 minutes (default 15), capped by the organisation's `maxIdleMinutes`. It MUST also lock when the device locks. The AutoFill extension on iOS and the autofill services on Android MUST honour the same lock state.
@@ -64,6 +70,7 @@ The app MUST lock after an idle time the user picks from 1, 5, 15, 30, 60 or 240
 - **GIVEN** an organisation `maxIdleMinutes` of 5 and a user choice of 60
 - **WHEN** the app is idle for 5 minutes
 - **THEN** it locks
+- @e2e exclude covered by mobile/shared/src/commonTest/.../account/IdlePolicyTest.kt::theOrganisationCapsTheUsersChoice and ::theTimerExpiresAfterTheDelayAndATouchRestartsIt (choice 60, cap 5: expires after 5 minutes) (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)
 
 #### Scenario: The phone is locked
 - **GIVEN** an unlocked vault

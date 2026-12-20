@@ -219,6 +219,43 @@ class SiemConnectorTransportTest extends TestCase {
 	}//end testSplunkFailureEntersRetry()
 
 	/**
+	 * Splunk answers 200 with code 0: the drain marks the queue item
+	 * delivered and the sink's last delivery status ok.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/siem-vendor-connectors/spec.md
+	 */
+	public function testAnAcceptedSplunkEventIsMarkedDelivered(): void {
+		$sink = self::sink('splunk_hec', 'https://splunk.example.org:8088/services/collector/event');
+		$sink->setCredentialEnc('ENC:hec-token-1');
+		$sink->setLastDeliveryStatus('failing');
+		$sink->setConsecutiveFailures(2);
+		$item = new SiemQueueItem();
+		$item->setPayload(self::payload());
+		$item->setStatus('pending');
+		$item->setAttempts(0);
+		$sinkMapper = $this->createMock(SiemSinkMapper::class);
+		$queueMapper = $this->createMock(SiemQueueItemMapper::class);
+		$service = new SiemService(
+			sinkMapper: $sinkMapper,
+			queueMapper: $queueMapper,
+			transport: $this->transport,
+			sinkService: new SiemSinkService(sinkMapper: $sinkMapper, queueMapper: $queueMapper, crypto: $this->crypto, transport: $this->transport),
+			groupManager: $this->createMock(IGroupManager::class),
+			notificationService: null,
+			logger: new NullLogger(),
+		);
+		$this->answers = [[200, '{"text":"Success","code":0}']];
+
+		$this->assertTrue($service->deliverOne($sink, $item));
+		$this->assertCount(1, $this->posts);
+		$this->assertSame('delivered', $item->getStatus());
+		$this->assertSame('ok', $sink->getLastDeliveryStatus());
+		$this->assertSame(0, $sink->getConsecutiveFailures());
+	}//end testAnAcceptedSplunkEventIsMarkedDelivered()
+
+	/**
 	 * A Sentinel sink.
 	 *
 	 * @return SiemSink

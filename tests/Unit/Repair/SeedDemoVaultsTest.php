@@ -156,6 +156,9 @@ class SeedDemoVaultsTest extends TestCase {
 	 */
 	public function testAnExistingVaultIsNeverTouched(): void {
 		$this->suiteMapper->method('findByOwner')->with('user', 'pieter')->willReturn([new EncryptionSuite()]);
+		foreach (['insert', 'update', 'delete', 'insertOrUpdate'] as $write) {
+			$this->suiteMapper->expects($this->never())->method($write);
+		}
 		$this->suites->expects($this->never())->method('mintSuite');
 		$this->secrets->expects($this->never())->method('seedSecrets');
 
@@ -185,6 +188,8 @@ class SeedDemoVaultsTest extends TestCase {
 	/**
 	 * The demo vault holds only values marked as demo data, in its own folders.
 	 *
+	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-vault-lists-the-demo-secrets
+	 *
 	 * @return void
 	 */
 	public function testTheDemoVaultHoldsOnlyDemoValues(): void {
@@ -195,6 +200,12 @@ class SeedDemoVaultsTest extends TestCase {
 			$this->assertStringContainsString(needle: 'demo', haystack: strtolower((string)$secret['key']), message: $secret['name']);
 			$this->assertTrue(condition: $secret['folder'] === null || in_array($secret['folder'], $demo['folders'], true), message: $secret['name']);
 		}
+
+		// demo-vault: the minted vault lists its secrets in these three folders.
+		$this->assertSame(expected: ['Gemeentebreed', 'Koppelingen', 'Webbeheer'], actual: $demo['folders']);
+		$used = array_values(array_unique(array_column($demo['secrets'], 'folder')));
+		sort($used);
+		$this->assertSame(expected: ['Gemeentebreed', 'Koppelingen', 'Webbeheer'], actual: $used);
 	}//end testTheDemoVaultHoldsOnlyDemoValues()
 
 	/**

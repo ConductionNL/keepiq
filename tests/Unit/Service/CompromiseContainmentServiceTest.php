@@ -362,7 +362,57 @@ class CompromiseContainmentServiceTest extends TestCase {
 		$this->assertSame('src-1', $owners['carol']['secret_id']);
 		$this->assertNotNull($source->getPossiblyCompromisedAt(), 'the source must be stamped');
 		$this->assertContains('src-1', $this->flagged);
+		// The copy itself is stamped and flagged as well.
+		$this->assertNotNull($copy->getPossiblyCompromisedAt(), 'the copy must be stamped');
+		$this->assertContains('copy-1', $this->flagged);
 	}//end testACopyOnTheSecondSuiteWarnsItsSourceOwner()
+
+	/**
+	 * A compromised shared copy whose source secret was deleted: the copy's
+	 * holder is told about the copy itself, and the gone source is expected,
+	 * so nothing is logged as an error and no failure is counted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md
+	 */
+	public function testACopyWhoseSourceIsGoneWarnsItsHolderQuietly(): void {
+		$copy = $this->secret('copy-1', 'alice', 'suite-a');
+
+		$row = new ShareTarget();
+		$row->setSourceSecretId('src-gone');
+		$row->setTargetUserId('alice');
+		$row->setSecretId('copy-1');
+
+		$this->secretMapper->method('findByEncryptionSuiteId')->willReturn([$copy]);
+		$this->secretMapper->method('findById')->willReturnCallback(
+			static fn (string $id): Secret => $id === 'copy-1' ? $copy : throw new DoesNotExistException('deleted')
+		);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willReturn($row);
+		$this->shareTargetMapper->method('findBySourceSecret')->willReturn([]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$logger->expects($this->never())->method('warning');
+		$service = new CompromiseContainmentService(
+			secretMapper: $this->secretMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
+			contactMapper: $this->emergencyContactMapper,
+			notificationService: $this->notificationService,
+			migrationService: $this->migrationService,
+			tokenProvider: $this->tokenProvider,
+			logger: $logger,
+			rotationService: $this->rotationService,
+		);
+
+		$tally = $service->contain($service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$owners = $this->sentFor('secret_compromised');
+		$this->assertArrayHasKey('alice', $owners, 'the holder of the copy must be told');
+		$this->assertSame('copy-1', $owners['alice']['secret_id'], 'the warning names the copy, the source is gone');
+		$this->assertNotNull($copy->getPossiblyCompromisedAt(), 'the copy is stamped');
+		$this->assertSame(0, $tally['failed'], 'a gone source is no failure');
+	}//end testACopyWhoseSourceIsGoneWarnsItsHolderQuietly()
 
 	/**
 	 * An owner with several affected secrets gets one notification that names
@@ -384,6 +434,50 @@ class CompromiseContainmentServiceTest extends TestCase {
 		$this->assertSame('secret-1-name', $params['secret_name']);
 		$this->assertSame(2, $params['other_count']);
 	}//end testOneOwnerIsToldHowManySecretsAreAffected()
+
+	/**
+	 * encryption-suites "Administrator marks the revocation as a compromise":
+	 * every secret sealed under the suite is stamped possibly compromised, gets
+	 * a suite_compromise rotation flag, and its owner hears secret_compromised.
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 *
+	 * @return void
+	 */
+	public function testEverySealedSecretIsStampedFlaggedAndItsOwnerTold(): void {
+		$alice = $this->secret('secret-1', 'alice');
+		$bob = $this->secret('secret-2', 'bob');
+		$this->secretMapper->expects($this->once())->method('findByEncryptionSuiteId')->with('suite-a')->willReturn([$alice, $bob]);
+		$this->shareTargetMapper->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('not shared'));
+		$this->shareTargetMapper->method('findBySourceSecret')->willReturn([]);
+		$reasons = [];
+		$rotation = $this->createMock(RotationPolicyService::class);
+		$rotation->method('flag')->willReturnCallback(
+			static function (string $secretId, string $reason) use (&$reasons): RotationFlag {
+				$reasons[$secretId] = $reason;
+				return new RotationFlag();
+			}
+		);
+		$service = new CompromiseContainmentService(
+			secretMapper: $this->secretMapper,
+			rowJudge: $this->shareRowJudge(targets: $this->shareTargetMapper, secrets: $this->secretMapper),
+			contactMapper: $this->emergencyContactMapper,
+			notificationService: $this->notificationService,
+			migrationService: $this->migrationService,
+			tokenProvider: $this->tokenProvider,
+			logger: $this->createMock(LoggerInterface::class),
+			rotationService: $rotation,
+		);
+
+		$tally = $service->contain($service->collect(['suite-a']), $this->suite(), 'admin');
+
+		$this->assertNotNull($alice->getPossiblyCompromisedAt());
+		$this->assertNotNull($bob->getPossiblyCompromisedAt());
+		$this->assertSame(['secret-1' => 'suite_compromise', 'secret-2' => 'suite_compromise'], $reasons);
+		$this->assertSame(['alice', 'bob'], array_keys($this->sentFor('secret_compromised')));
+		$this->assertSame(2, $tally['stamped']);
+		$this->assertSame(0, $tally['failed']);
+	}//end testEverySealedSecretIsStampedFlaggedAndItsOwnerTold()
 
 	/**
 	 * The grantor of an approved emergency grant to the compromised user is

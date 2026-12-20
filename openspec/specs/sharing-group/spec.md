@@ -35,6 +35,7 @@ The system MUST let the owner of a secret share it with a Nextcloud group from t
 - **WHEN** the owner revokes the Finance share in the sidebar
 - **THEN** the group share is gone and members of Finance lose their copies
 - **AND** while the share quarantine scan (user-sharing) is pending and one of the share's rows cannot be judged, the revoke MUST answer `409` with `error: share_scan_pending` and change nothing
+- @e2e exclude covered by tests/components/GroupShareList.spec.js::revokes a group share (vitest), tests/Unit/Service/GroupShareServiceTest.php::testRevokeGroupShareCascades (members' copies go), tests/Unit/Service/GroupShareServiceEdgesTest.php::testRevokeRollsBackWhenAMemberShareWaitsForTheScan (nothing changes) and tests/Unit/Controller/GroupShareControllerTest.php::testDestroyThatWaitsForTheQuarantineScanIs409 (409 share_scan_pending) (phpunit and vitest, run green locally)
 
 ### Requirement: A group member saves for everyone it is shared with
 

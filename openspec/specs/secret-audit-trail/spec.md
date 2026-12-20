@@ -142,6 +142,7 @@ When one of the following events is recorded, the system MUST send a Nextcloud n
 - **WHEN** the colleague requests emergency access
 - **THEN** the owner receives a Nextcloud notification at once that names the colleague and the wait period
 - **AND** the audit trail records the request
+- @e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRequestStartsTimerAndNotifiesGrantor (emergency_access_requested to the grantor at request time, emergency_access.requested audited) and tests/Unit/Notification/KeepiqNotifierTest.php::testEmergencyAccessRequestedPrefersDisplayName (names the colleague and the wait period) (phpunit, run green locally)
 
 #### Scenario: Administrators are told a decoy was touched
 
@@ -149,3 +150,4 @@ When one of the following events is recorded, the system MUST send a Nextcloud n
 - **WHEN** an application fetches it through the machine API
 - **THEN** the owner and every administrator receive a notification naming the application
 - **AND** the notification contains no value of the secret
+- @e2e exclude covered by tests/Unit/Listener/HoneyTripwireListenerTest.php::testApplicationRetrievalTripsMachineChannel (a machine fetch trips with the application as accessor), tests/Unit/Service/HoneyTripwireAlertTest.php::testANewAccessRaisesPagesAndAudits (the owner and each administrator are paged with only channel and accessor) and tests/Unit/Notification/KeepiqNotifierTest.php::testHoneyAccessRendersAccessorAndChannel (the notification names the accessor, no value) (phpunit, run green locally)

@@ -12,3 +12,4 @@ The core MUST keep a secret's `totp` and `passkeys` fields in the offline store 
 - **GIVEN** a phone whose offline store was synced before the store kept `totp` and `passkeys`
 - **WHEN** the updated app syncs for the first time
 - **THEN** it reads the whole vault again and stores both fields for every login that has them
+- @e2e exclude covered by mobile/shared/src/jvmTest/.../store/VaultStoreTest.kt::aStoreFromBeforeTheFieldsMigratesAndSyncsInFull (Kotlin, run green by the Mobile workflow's :shared:allTests on main, run 50329479646; mobile/ unchanged since)

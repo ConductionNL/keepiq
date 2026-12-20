@@ -261,10 +261,17 @@ class SecretTrashServiceTest extends TestCase {
 	public function testRestoreClearsTheTrashMark(): void {
 		$secret = $this->secret(trashedAt: new DateTime('-2 days'));
 		$this->mapper->expects($this->once())->method('update')->with($secret);
+		// Restore keeps value, attachments and versions, and brings no shares back.
+		$this->secretService->expects($this->never())->method('delete');
+		$this->mapper->expects($this->never())->method('advanceVersion');
+		$this->shares->expects($this->never())->method('revokeAllForSecret');
+		$this->linkShares->expects($this->never())->method('deleteBySecretId');
+		$name = $secret->getName();
 
 		$this->service->restore('s-1', 'alice');
 
 		$this->assertNull($secret->getTrashedAt());
+		$this->assertSame($name, $secret->getName());
 		$this->assertSame(AuditEventTypes::SECRET_RESTORED, $this->recorded[0]->getEventType());
 	}//end testRestoreClearsTheTrashMark()
 

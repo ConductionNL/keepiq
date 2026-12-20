@@ -121,7 +121,6 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **AND** the seed text is shown nowhere on the page
 
 #### Scenario: A malformed seed
-@e2e exclude Row-level state of the TOTP display component; covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (vitest).
 
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login
@@ -172,6 +171,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **AND** cancelling the confirmation instead leaves both passkeys stored
 
 #### Scenario: A partner stops the passkey delete
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
 
 - **GIVEN** the owner of a login with two passkeys, shared with Bob on `cloud.partner.example`, to which outbound sharing is turned off
 - **WHEN** the owner deletes the first passkey and confirms
@@ -232,6 +232,7 @@ The share-save of an edit, direct user shares, group shares, team-folder shares,
 - **THEN** his copy shows the same live code
 
 #### Scenario: An edit made offline reaches the copies
+@e2e exclude covered by tests/store/offlineQueue.spec.js::a login seed changed offline (keepiq#1326) replays a removal as a literal '' for the row and every copy (vitest).
 
 - **GIVEN** an owner offline who removes the seed of a shared login
 - **WHEN** the queued edit replays after reconnecting
@@ -269,6 +270,7 @@ A public link share MUST NOT carry `totp` or `passkeys`. A link recipient decryp
 - **GIVEN** a login that holds a seed and a passkey
 - **WHEN** the owner creates a public link share of it
 - **THEN** the encrypted link payload holds neither the seed nor the passkeys
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js 'carries neither the one-time code seed nor the passkeys of a login' (linkSnapshot, the payload the dialog encrypts, has no totp, passkeys, seed or key material) (vitest, run green locally, mutation caught)
 
 ### Requirement: New items are not created as Authenticator or Passkey items
 
@@ -331,6 +333,7 @@ The web app MUST offer the Authenticator key field and the passkey Delete action
 The web app MUST keep no release number of its own: the release that first stored the fields, named in the message for a partner that must upgrade, comes from the `loginValueFields` initial state.
 
 #### Scenario: The release named for an older partner
+@e2e exclude Covered by tests/vitest/partner-upgrade-release.spec.js 'names the release the loginValueFields initial state declares' and 'follows a server that declares another release, with no number of its own' (a 409 partner_upgrade_required is worded with the initial state's release) and tests/components/FederatedShareForm.spec.js 'says an older partner cannot store it, and sends nothing' (vitest).
 
 - **GIVEN** a server whose `loginValueFields` initial state names the release that first stored the fields
 - **WHEN** a share to an older partner is refused with 409 `partner_upgrade_required`
@@ -437,6 +440,7 @@ The import preview and the duplicates list MUST mark a row that brings a code or
 - **GIVEN** a Bitwarden JSON export with a login that has a `totp`
 - **WHEN** the import wizard shows its preview
 - **THEN** the login's row carries the one-time code marker
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'maps login items incl. TOTP + folder, rejects non-login items' (the Bitwarden login's seed lands on the row's totp field) and tests/dialogs/ImportWizardDialog.spec.js 'marks a preview row that brings a code or passkeys along (keepiq#1327)' (a row with a totp carries the one-time code marker) (vitest, run green locally, mutation caught)
 
 ### Requirement: A CXF export keeps a login's code and passkeys in its item
 

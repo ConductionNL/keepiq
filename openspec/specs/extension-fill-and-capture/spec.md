@@ -12,6 +12,7 @@ Each content script MUST tell the worker when its frame loads. The worker MUST r
 - **GIVEN** a tab on example.com with an advert frame, a frame of another site that claims example.com, and a second example.com frame
 - **WHEN** the user fills a login for example.com
 - **THEN** only the top frame and the second example.com frame receive it
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts 'fills only the top frame and the second same-site frame of a page with an advert and a frame claiming the site' (only frames 0 and 4 receive fill.execute) (vitest, run green locally, mutation caught)
 
 ### Requirement: Blocked items are never offered
 The worker MUST leave out a row the server marks blocked (its key cannot be used here) from the logins it offers for a site, online as well as offline. The server already sends such a row without ciphertext.
@@ -20,6 +21,7 @@ The worker MUST leave out a row the server marks blocked (its key cannot be used
 - **GIVEN** a site match that includes a blocked row
 - **WHEN** the popup asks for logins for the site
 - **THEN** the blocked row is not among them
+- @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::candidatesFor leaves out blocked rows (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Ask before filling an https login into an http page
 When a login was saved for an https address and the page is plain http, the worker MUST NOT fill until the user confirms in the popup. The popup MUST say the page is not secure and that anyone on the network could read what is filled in. Nothing fills when the user declines.
@@ -28,6 +30,7 @@ When a login was saved for an https address and the page is plain http, the work
 - **GIVEN** a login saved for https://example.com and a tab on http://example.com
 - **WHEN** the user picks it
 - **THEN** the popup asks first, and fills only on yes
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/VaultList.test.tsx::on an insecure page: asks first, with focus on Cancel, and declining sends nothing more, and ::asks with the plain insecure text for a login saved with http, and fills once confirmed (extension vitest, run green with npx vitest run in browser-extension)
 
 ### Requirement: The save prompt trusts the browser, not the page
 A submitted login MUST be held for the tab it was submitted in, with its site taken from the browser's sender record, never from the page's message. It MUST expire after five minutes and be dropped when its tab closes or its account locks. The popup's prompt and the in-page decision MUST act only on the capture of their own tab. The popup MUST NOT receive the captured password, and saving MUST store what the browser saw submitted, whatever the popup sends.
@@ -41,6 +44,7 @@ A submitted login MUST be held for the tab it was submitted in, with its site ta
 - **GIVEN** a login submitted in one tab
 - **WHEN** the popup opens over another tab, five minutes pass, or the tab closes
 - **THEN** no capture is offered
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts 'answers nothing for the key of another tab' (another tab), 'expires after five minutes, hiding the bar and forgetting the credential' (five minutes) and 'drops the capture when the tab closes' (tab close) (vitest, run green locally, mutation caught)
 
 #### Scenario: Saving
 - **GIVEN** a held capture, or none

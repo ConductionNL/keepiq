@@ -71,6 +71,19 @@ describe('the possibly-compromised warning', () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({ data: [] })
 	})
 
+	it('says the value is exposed and must be replaced at its source, with nothing to dismiss it', async () => {
+		const wrapper = await mountFlagged({})
+		const card = wrapper.find(
+			'[data-testid="secret-detail-possibly-compromised"]',
+		)
+
+		expect(card.exists()).toBe(true)
+		expect(card.attributes('type')).toBe('error')
+		expect(card.text()).toContain('must be assumed exposed')
+		expect(card.text()).toContain('Change it at its source')
+		expect(card.find('button').exists()).toBe(false)
+	})
+
 	it('says a new value clears it for a login with a password only', async () => {
 		const wrapper = await mountFlagged({})
 		const card = wrapper.find(
