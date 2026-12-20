@@ -27,6 +27,7 @@ import { encryptBackup } from '../../src/export/backup.js'
 import { serializeVault } from '../../src/export/serializer.js'
 import { parseBitwardenJson } from '../../src/import/parsers/bitwarden.js'
 import { resetPolicyCache } from '../../src/policy/policy.js'
+import { useFolderStore } from '../../src/store/modules/folder.js'
 import { COMMIT_CHUNK_SIZE, useImportStore } from '../../src/store/modules/import.js'
 import { useSecretStore } from '../../src/store/modules/secret.js'
 import { useSessionStore } from '../../src/store/modules/session.js'
@@ -249,13 +250,146 @@ describe('useImportStore', () => {
 			skippedDuplicates: 0,
 			rejected: 1,
 			foldersCreated: 2,
+			tagged: 0,
 			rejectedRows: [
 				{ sourceRow: 999, reason: 'rejected by server', name: '' },
 			],
 			createdTypes: [],
 			typeFallbacks: [],
+			teamFolders: 0,
+			teamFolderFailures: [],
 			omittedFields: [],
 		})
+	})
+
+	it("keeps a parser's verbatim folder segments and stores row tags on the created items", async () => {
+		await unlockSession()
+		const secretStore = useSecretStore()
+		vi.spyOn(secretStore, 'fetchSecrets').mockResolvedValue()
+		const setTags = vi.spyOn(secretStore, 'setTags').mockResolvedValue([])
+		let body = null
+		vi.spyOn(axios, 'post').mockImplementation(async (url, payload) => {
+			body = payload
+			return {
+				data: {
+					results: payload.items.map((_, i) => ({
+						index: i,
+						status: i === 2 ? 'failed' : 'created',
+						secretId: 'id-' + i,
+					})),
+				},
+			}
+		})
+
+		const store = useImportStore()
+		store.rows = [
+			{
+				sourceRow: 1,
+				name: 'A',
+				password: 'p',
+				folder: 'Clients A/B/Web',
+				folderPath: ['Clients A/B', 'Web'],
+				tags: ['prod', ' ssh '],
+				errors: [],
+			},
+			{ sourceRow: 2, name: 'B', password: 'p', folder: 'X/Y', errors: [] },
+			{ sourceRow: 3, name: 'C', password: 'p', tags: ['lost'], errors: [] },
+		]
+		await store.commit()
+
+		expect(body.items[0].folderPath).toEqual(['Clients A-B', 'Web'])
+		expect(body.items[1].folderPath).toEqual(['X', 'Y'])
+		expect(body.folders).toEqual([
+			['Clients A-B', 'Web'],
+			['X', 'Y'],
+		])
+		expect(JSON.stringify(body)).not.toContain('prod')
+		expect(setTags).toHaveBeenCalledTimes(1)
+		expect(setTags).toHaveBeenCalledWith('id-0', ['prod', 'ssh'])
+		expect(store.summary.tagged).toBe(1)
+	})
+
+	it('creates the source folders no item lands in, reusing existing ones', async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		const folderStore = useFolderStore()
+		vi.spyOn(folderStore, 'fetchFolders').mockImplementation(async () => {
+			folderStore.folders = [
+				{ id: 'r', name: 'root', parentId: null },
+				{ id: 't', name: 'Team', parentId: 'r' },
+			]
+		})
+		let next = 0
+		const createFolder = vi
+			.spyOn(folderStore, 'createFolder')
+			.mockImplementation(async (name, parentId) => {
+				const folder = { id: 'n' + next++, name, parentId }
+				folderStore.folders.push(folder)
+				return folder
+			})
+		vi.spyOn(axios, 'post').mockResolvedValue({
+			data: {
+				results: [{ index: 0, status: 'created', secretId: 'a' }],
+				foldersCreated: ['root/Team', 'root/Team/Infra'],
+			},
+		})
+
+		const store = useImportStore()
+		const rows = [
+			{
+				sourceRow: 1,
+				name: 'A',
+				password: 'p',
+				folderPath: ['Team', 'Infra'],
+				errors: [],
+			},
+		]
+		Object.defineProperty(rows, 'folderPaths', {
+			configurable: true,
+			writable: true,
+			value: [
+				['Team'],
+				['Team', 'Infra'],
+				['Team', 'Old / empty'],
+				['Empty vault'],
+			],
+		})
+		store.rows = rows
+		await store.commit({ rootFolder: 'root' })
+
+		expect(createFolder.mock.calls).toEqual([
+			['Old - empty', 't'],
+			['Empty vault', 'r'],
+		])
+		expect(store.summary.foldersCreated).toBe(4)
+	})
+
+	it("carries a Passwork export's empty vault from parse to commit", async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		const folderStore = useFolderStore()
+		vi.spyOn(folderStore, 'fetchFolders').mockResolvedValue()
+		const createFolder = vi
+			.spyOn(folderStore, 'createFolder')
+			.mockResolvedValue({ id: 'e' })
+		vi.spyOn(axios, 'post').mockResolvedValue({
+			data: { results: [{ index: 0, status: 'created', secretId: 'a' }] },
+		})
+
+		const store = useImportStore()
+		await store.parseFile(
+			JSON.stringify({
+				vaults: [
+					{ id: 'v1', name: 'Team' },
+					{ id: 'v2', name: 'Empty vault' },
+				],
+				passwords: [{ vaultId: 'v1', fields: { name: 'A', password: 'p' } }],
+			}),
+			'passwork-json',
+		)
+		await store.commit()
+
+		expect(createFolder.mock.calls).toEqual([['Empty vault', null]])
 	})
 
 	it('chunks at 50 and reports progress', async () => {

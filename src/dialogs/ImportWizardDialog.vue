@@ -37,7 +37,17 @@
 					:inputLabel="t('keepiq', 'Source format')"
 					:options="formatOptions"
 					:reduce="(opt) => opt.value"
-					:clearable="false" />
+					:clearable="false">
+					<!-- A plain label: the default option splits a name of ten or
+					     more characters in two for ellipsising, which renders
+					     "Generic CSV" as "Generi c CSV". -->
+					<template #option="option">
+						<span class="import-wizard__format">{{ option.label }}</span>
+					</template>
+					<template #selected-option="option">
+						<span class="import-wizard__format">{{ option.label }}</span>
+					</template>
+				</NcSelect>
 
 				<NcPasswordField
 					v-if="requiresPassphrase"
@@ -173,6 +183,7 @@
 						)
 					}}
 				</p>
+				<VaultTeamFolders v-if="store.teamFolderVaults.length > 0" />
 			</div>
 
 			<!-- Step: duplicates -->
@@ -293,6 +304,28 @@
 							})
 						}}
 					</li>
+					<li v-if="store.summary.teamFolders">
+						{{
+							t('keepiq', 'Team folders shared: {n}', {
+								n: store.summary.teamFolders,
+							})
+						}}
+					</li>
+					<li
+						v-if="store.summary.teamFolderFailures?.length"
+						data-testid="import-team-folder-failures">
+						{{
+							t(
+								'keepiq',
+								'Sharing as a team folder failed for: {names}',
+								{
+									names: store.summary.teamFolderFailures.join(
+										', ',
+									),
+								},
+							)
+						}}
+					</li>
 				</ul>
 				<template v-if="store.summary.rejectedRows.length">
 					<h4>{{ t('keepiq', 'Rejected rows') }}</h4>
@@ -361,9 +394,11 @@ import {
 	NcSelect,
 } from '@nextcloud/vue'
 import ColumnMapping from '../components/import/ColumnMapping.vue'
+import VaultTeamFolders from '../components/import/VaultTeamFolders.vue'
 import LoginExtrasMarkers from '../components/LoginExtrasMarkers.vue'
 import { isKdbx } from '../import/model.js'
 import { listParsers } from '../import/parserRegistry.js'
+import { useVaultSharingStore } from '../import/vaultTeamFolders.js'
 import { useImportStore } from '../store/modules/import.js'
 import { useSessionStore } from '../store/modules/session.js'
 
@@ -386,6 +421,7 @@ export default {
 		NcNoteCard,
 		NcPasswordField,
 		NcSelect,
+		VaultTeamFolders,
 	},
 
 	props: {
@@ -665,6 +701,7 @@ export default {
 		onUpdateOpen(value) {
 			if (!value) {
 				this.store.reset()
+				useVaultSharingStore().$reset()
 				this.kdbxDetected = false
 				this.passphrase = ''
 				this.underOneFolder = false
@@ -686,6 +723,12 @@ export default {
 
 	@media (min-width: 600px) {
 		min-width: 480px;
+	}
+
+	&__format {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	&__file input {

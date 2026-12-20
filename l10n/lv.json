@@ -2565,7 +2565,11 @@
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork sesija beidzās, un to neizdevās atjaunot. Atjaunojiet API pilnvaru Integriq un palaidiet sinhronizāciju vēlreiz: tā turpinās no vietas, kur apstājās.",
         "Unchanged": "Nemainīti",
         "From Passwork": "No Passwork",
-        "Synced from Passwork on {date}": "Sinhronizēts no Passwork {date}"
+        "Synced from Passwork on {date}": "Sinhronizēts no Passwork {date}",
+        "Import each Passwork vault as a team folder": "Importēt katru Passwork glabātuvi kā komandas mapi",
+        "Members of {vault}": "Dalībnieki: {vault}",
+        "Team folders shared: {n}": "Kopīgotās komandas mapes: {n}",
+        "Sharing as a team folder failed for: {names}": "Kopīgošana kā komandas mape neizdevās: {names}"
     },
     "plurals": {}
 }

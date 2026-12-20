@@ -29,6 +29,7 @@ import {
 	registerIcons,
 	registerTranslations,
 } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import {
 	loadTranslations,
 	translatePlural as n,
@@ -48,7 +49,11 @@ import bundledManifest from './manifest.json'
 import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
-import { createVaultGuard, manifestForLockState } from './router/guards.js'
+import {
+	createVaultGuard,
+	manifestForLockState,
+	manifestForRole,
+} from './router/guards.js'
 import { useSessionStore } from './store/modules/session.js'
 
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
@@ -114,7 +119,12 @@ const fragments = fragmentCtx
 	.keys()
 	.sort()
 	.map((key) => fragmentCtx(key))
-const mergedManifest = buildManifest(bundledManifest, fragments, menuLayout)
+// First-time setup is admin-only on the server; a non-admin's shell does not
+// ask for its status (see manifestForRole).
+const mergedManifest = manifestForRole(
+	buildManifest(bundledManifest, fragments, menuLayout),
+	getCurrentUser()?.isAdmin === true,
+)
 
 /**
  * Build the vue-router config from the manifest. Each manifest page

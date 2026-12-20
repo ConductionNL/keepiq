@@ -591,6 +591,22 @@ describe('hard exclusions', () => {
 		expect(isQualifying($('#u'))).toBeNull()
 	})
 
+	it.each([
+		['aria-hidden', 'aria-hidden="true"'],
+		['inert', 'inert'],
+	])('passes over a username decoy inside an ancestor with %s and takes the labelled field', (_name, attribute) => {
+		mount(`<form>
+			<label>E-mailadres <input id="u" name="email" type="text"></label>
+			<div ${attribute}><input id="decoy" name="username" type="text"></div>
+			<label>Password <input id="p" name="password" type="password"></label>
+			<button type="submit">Sign in</button>
+		</form>`)
+		const group = groupOf($('#p'))
+		expect(group?.username).toBe($('#u'))
+		expect(group?.fields).toEqual([$('#u'), $('#p')])
+		expect(isQualifying($('#decoy'))).toBeNull()
+	})
+
 	it('skips fields inside a disabled fieldset', () => {
 		mount(`<form><fieldset disabled>
 			<label>Username <input id="u" name="username"></label>

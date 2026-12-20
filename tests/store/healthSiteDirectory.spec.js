@@ -17,6 +17,15 @@ import { useHealthStore } from '../../src/store/modules/health.js'
 import { useSecretTypeStore } from '../../src/store/modules/secretType.js'
 import { useSessionStore } from '../../src/store/modules/session.js'
 
+// The page's `siteDirectoryEnabled` state; undefined = not provided.
+let siteDirectoryState
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (_app, key, fallback) =>
+		key === 'siteDirectoryEnabled' && siteDirectoryState !== undefined
+			? siteDirectoryState
+			: fallback,
+}))
+
 vi.mock('../../src/crypto/index.js', () => ({
 	rsaDecrypt: vi.fn(async (cipher) => cipher.replace('enc:', '')),
 	importPublicKey: vi.fn(),
@@ -102,6 +111,35 @@ describe('health store and the site directory', () => {
 		expect(store.siteDirectoryStatus).toBe('ready')
 		expect(get).toHaveBeenCalledWith('/apps/keepiq/api/v1/site-directory')
 		expect(get.mock.calls[0]).toHaveLength(1)
+	})
+
+	it('does not ask while the page says the directory is off', async () => {
+		const get = vi.spyOn(axios, 'get')
+		siteDirectoryState = false
+		const store = useHealthStore()
+
+		try {
+			expect(await store.loadSiteDirectory()).toBeNull()
+		} finally {
+			siteDirectoryState = undefined
+		}
+		expect(store.siteDirectoryStatus).toBe('off')
+		expect(get).not.toHaveBeenCalled()
+	})
+
+	it('asks while the page says the directory is on', async () => {
+		const get = vi
+			.spyOn(axios, 'get')
+			.mockRejectedValue({ response: { status: 404 } })
+		siteDirectoryState = true
+		const store = useHealthStore()
+
+		try {
+			await store.loadSiteDirectory()
+		} finally {
+			siteDirectoryState = undefined
+		}
+		expect(get).toHaveBeenCalledTimes(1)
 	})
 
 	it('reads 404 as switched off', async () => {

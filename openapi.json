@@ -21062,7 +21062,7 @@
             "get": {
                 "operationId": "secret-index",
                 "summary": "List or search the current user's secrets",
-                "description": "List or search the current user's secrets.",
+                "description": "List or search the current user's secrets. The list is paged by `page` (1-based) and `limit`. `limit` is at most 100: a larger value answers 100 items, and 0 or less answers the default of 50. The answer's `limit` field is the page size actually used. There is no `offset` parameter: read the next page with `page`.",
                 "tags": [
                     "secret"
                 ],

@@ -107,6 +107,7 @@ The worker MUST NOT send a passkey's private key to the popup. The popup receive
 - @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemDetail.test.tsx::shows who, where and when, the note that a login’s passkeys sign in, and never the private key and ::cannot clone a passkey, browser-extension/entrypoints/popup/components/ItemCard.test.tsx::offers Send for logins only, browser-extension/entrypoints/popup/views/ItemForm.test.tsx::edits only name, folder and URL of %s, and browser-extension/src/vault/write.test.ts::withholds a passkey credential (the worker hands the edit form an empty key) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Creating or re-keying a passkey
+@e2e exclude Worker write path and form options, no page surface. Covered by browser-extension/src/vault/write.test.ts ("refuses to create a passkey item, which only a passkey ceremony makes", "refuses to change a passkey's credential, and writes nothing") and browser-extension/entrypoints/popup/views/ItemForm.test.tsx ("preselects the user's default type and leaves passkeys out").
 - **GIVEN** an unlocked vault
 - **WHEN** a save would create a passkey or change a passkey's key
 - **THEN** the worker refuses it, and the new-item form offers no passkey type
