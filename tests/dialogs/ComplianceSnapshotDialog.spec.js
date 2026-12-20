@@ -240,6 +240,9 @@ describe('ComplianceSnapshotDialog', () => {
 		printed.innerHTML = html
 		const text = printed.textContent.replace(/\s+/g, ' ')
 		expect(text).toContain(
+			'Zero-knowledge boundary: this report aggregates server-visible metadata only.',
+		)
+		expect(text).toContain(
 			`Generated ${localDateTime('2026-03-04T05:06:07Z')} by admin on Keepiq 1.2.3`,
 		)
 		const pairs = [...printed.querySelectorAll('dt')].map((dt) => [
