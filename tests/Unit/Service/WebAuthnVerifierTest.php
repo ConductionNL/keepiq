@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
@@ -305,8 +306,7 @@ class WebAuthnVerifierTest extends TestCase {
 
 		$this->expectException(PasskeyCounterException::class);
 		$this->verifier->verifyUnlock(
-			uid: self::UID,
-			rpId: WebAuthnFixture::RP_ID,
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
 			challenge: $challenge,
 			assertion: $this->passkey->assertion($challenge, self::UID, ['counter' => 2]),
 			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: $verified->publicKey, counter: 2),

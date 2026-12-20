@@ -35,6 +35,7 @@ use OCA\Keepiq\Service\ExtensionAppPassword;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
 use OCA\Keepiq\Service\ExtensionPasskeyCeremony;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCA\Keepiq\Service\VerifiedPasskey;
@@ -336,7 +337,7 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 	 */
 	public function testVerifiesAnUnlock(): void {
 		$this->verifier->expects($this->once())->method('verifyUnlock')
-			->with('handle', 'cloud.example', 'U1', ['x' => 1], new EnrolledCredential(credentialId: 'cred-1', publicKey: 'pk', counter: 4), true)
+			->with(new PasskeyCeremony(uid: 'handle', rpId: 'cloud.example', extension: true), 'U1', ['x' => 1], new EnrolledCredential(credentialId: 'cred-1', publicKey: 'pk', counter: 4))
 			->willReturn(5);
 
 		$counter = $this->ceremony->verifyUnlock(

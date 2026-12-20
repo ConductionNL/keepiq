@@ -132,8 +132,7 @@ class PasskeyUnlockCeremony {
 
 		try {
 			return $this->verifier->verifyUnlock(
-				uid: $uid,
-				rpId: $rpId,
+				ceremony: new PasskeyCeremony(uid: $uid, rpId: $rpId, extension: false),
 				challenge: $challenge,
 				assertion: $assertion,
 				enrolled: $credential->enrolled(),

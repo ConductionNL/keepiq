@@ -23,6 +23,7 @@ use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyUnlockCeremony;
@@ -146,7 +147,7 @@ class PasskeyUnlockCeremonyTest extends TestCase {
 	 */
 	public function testVerifiesAgainstTheCredentialsRelyingParty(): void {
 		$this->verifier->expects($this->exactly(2))->method('verifyUnlock')
-			->willReturnCallback(static fn (string $uid, string $rpId, string $challenge, array $assertion, EnrolledCredential $enrolled): int => match ($rpId) {
+			->willReturnCallback(static fn (PasskeyCeremony $ceremony, string $challenge, array $assertion, EnrolledCredential $enrolled): int => match ($ceremony->rpId) {
 				'cloud.example' => 10 + $enrolled->counter,
 				'ext.example' => 20 + $enrolled->counter,
 			});

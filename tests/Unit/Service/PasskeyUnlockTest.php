@@ -32,6 +32,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyService;
@@ -392,8 +393,7 @@ class PasskeyUnlockTest extends TestCase {
 		$this->expectException(PasskeyVerificationException::class);
 		$this->expectExceptionMessage('The passkey has no verified public key');
 		$this->verifier->verifyUnlock(
-			uid: self::UID,
-			rpId: WebAuthnFixture::RP_ID,
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
 			challenge: random_bytes(32),
 			assertion: $this->passkey->assertion(random_bytes(32), self::UID),
 			enrolled: new EnrolledCredential(credentialId: $this->passkey->credentialIdB64(), publicKey: '', counter: 0),

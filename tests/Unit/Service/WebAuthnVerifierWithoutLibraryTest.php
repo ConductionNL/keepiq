@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -107,12 +108,10 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 		$this->requireNoLibrary();
 		try {
 			$this->verifier->verifyUnlock(
-				uid: 'alice',
-				rpId: 'cloud.example.com',
+				ceremony: new PasskeyCeremony(uid: 'alice', rpId: 'cloud.example.com', extension: true),
 				challenge: 'c',
 				assertion: [],
 				enrolled: new EnrolledCredential(credentialId: 'Y3JlZA', publicKey: 'UEs', counter: 1),
-				extension: true,
 			);
 			$this->fail('An unlock without the WebAuthn library must be refused');
 		} catch (PasskeyVerificationException $exception) {

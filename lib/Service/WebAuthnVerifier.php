@@ -141,29 +141,23 @@ class WebAuthnVerifier {
 	 * Verify an unlock: the get() assertion of an enrolled credential
 	 * against the issued challenge, its stored public key and counter.
 	 *
-	 * @param string $uid The unlocking user (the WebAuthn user handle)
-	 * @param string $rpId The relying party id the ceremony must be bound to
+	 * @param PasskeyCeremony $ceremony The unlocking user, the relying party id and whether an extension runs it
 	 * @param string $challenge The raw get() challenge the server issued
 	 * @param array<string,mixed> $assertion The get() PublicKeyCredential as JSON
 	 * @param EnrolledCredential $enrolled The enrolled base64url credential id, base64url COSE public key and signature counter
-	 * @param bool $extension Whether a browser extension runs the ceremony
 	 *
 	 * @return int The signature counter the assertion carried
 	 *
 	 * @throws PasskeyCounterException When the counter did not increase
 	 * @throws PasskeyVerificationException When any other check fails
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Selects the extension step list; every other check is shared.
-	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passwordless-unlock-derives-the-unlock-key-client-side
 	 */
 	public function verifyUnlock(
-		string $uid,
-		string $rpId,
+		PasskeyCeremony $ceremony,
 		string $challenge,
 		array $assertion,
 		EnrolledCredential $enrolled,
-		bool $extension = false,
 	): int {
 		if (class_exists(AuthenticatorAssertionResponseValidator::class) === false) {
 			throw new PasskeyVerificationException(message: 'The server WebAuthn library is not available');
@@ -182,13 +176,13 @@ class WebAuthnVerifier {
 			trustPath: new EmptyTrustPath(),
 			aaguid: new NilUuid(),
 			credentialPublicKey: $rawKey,
-			userHandle: $uid,
+			userHandle: $ceremony->uid,
 			counter: $enrolled->counter,
 		);
 
 		try {
 			$source = $this->verifyAssertion(
-				ceremony: new PasskeyCeremony(uid: $uid, rpId: $rpId, extension: $extension),
+				ceremony: $ceremony,
 				challenge: $challenge,
 				assertion: $assertion,
 				source: $source,

@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\ExtensionAppPassword;
@@ -707,7 +708,7 @@ class PasskeyServiceTest extends TestCase {
 		$this->challenges->expects($this->once())->method('takeUnlock')->with('alice')->willReturn('U-raw');
 		$assertion = ['rawId' => 'cred-p1'];
 		$this->verifier->expects($this->once())->method('verifyUnlock')
-			->with('alice', 'cloud.example.com', 'U-raw', $assertion, new EnrolledCredential(credentialId: 'cred-p1', publicKey: 'PK', counter: 4))
+			->with(new PasskeyCeremony(uid: 'alice', rpId: 'cloud.example.com', extension: false), 'U-raw', $assertion, new EnrolledCredential(credentialId: 'cred-p1', publicKey: 'PK', counter: 4))
 			->willReturn(9);
 		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($credential));
 
@@ -768,7 +769,7 @@ class PasskeyServiceTest extends TestCase {
 		$assertion = ['rawId' => 'cred-e1'];
 		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyUnlock')
-			->with('handle', 'cloud.example.com', 'X1', $assertion, new EnrolledCredential(credentialId: 'cred-e1', publicKey: 'PK', counter: 5), true)
+			->with(new PasskeyCeremony(uid: 'handle', rpId: 'cloud.example.com', extension: true), 'X1', $assertion, new EnrolledCredential(credentialId: 'cred-e1', publicKey: 'PK', counter: 5))
 			->willReturn(6);
 		$this->mapper->expects($this->once())->method('update')->with($this->identicalTo($credential));
 

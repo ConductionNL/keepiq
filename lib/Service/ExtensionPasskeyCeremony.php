@@ -269,12 +269,10 @@ class ExtensionPasskeyCeremony {
 
 		try {
 			$counter = $this->verifier->verifyUnlock(
-				uid: (string)$credential->getUserHandle(),
-				rpId: $this->rpId(),
+				ceremony: new PasskeyCeremony(uid: (string)$credential->getUserHandle(), rpId: $this->rpId(), extension: true),
 				challenge: $pending['challenge'],
 				assertion: $assertion,
 				enrolled: $credential->enrolled(),
-				extension: true,
 			);
 		} catch (PasskeyCounterException $exception) {
 			$credential->setStatus('suspended');
