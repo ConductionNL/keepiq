@@ -130,26 +130,24 @@ class TeamFolderAuditor {
 	/**
 	 * Record a membership added to a team folder.
 	 *
-	 * @param string $actorId The acting user
-	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param string           $actorId    The acting user
+	 * @param TeamFolderMember $membership The saved membership: its team folder, member type and member id
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
 	 */
-	public function memberAdded(string $actorId, string $teamFolderId, string $memberType, string $memberId): void {
+	public function memberAdded(string $actorId, TeamFolderMember $membership): void {
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
 				actorId: $actorId,
 				eventType: AuditEventTypes::TEAM_FOLDER_MEMBER_ADDED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $teamFolderId,
+				objectId: (string)$membership->getTeamFolderId(),
 				objectName: '',
 				metadata: [
-					'memberType' => $memberType,
-					'memberId' => $memberId,
+					'memberType' => $membership->getMemberType(),
+					'memberId' => $membership->getMemberId(),
 				],
 			)
 		);

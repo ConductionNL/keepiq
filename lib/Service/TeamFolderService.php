@@ -351,12 +351,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$membership->setCreatedAt(new DateTime());
 		$membership = $this->memberMapper->insert($membership);
 
-		$this->audit->memberAdded(
-			actorId: $userId,
-			teamFolderId: $teamFolderId,
-			memberType: $memberType,
-			memberId: $memberId,
-		);
+		$this->audit->memberAdded(actorId: $userId, membership: $membership);
 
 		return $membership;
 	}//end createMembership()

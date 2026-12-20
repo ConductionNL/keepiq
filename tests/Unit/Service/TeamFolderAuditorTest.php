@@ -113,7 +113,11 @@ class TeamFolderAuditorTest extends TestCase {
 	 * @return void
 	 */
 	public function testMemberAdded(): void {
-		$this->auditor->memberAdded(actorId: 'alice', teamFolderId: 'tf-1', memberType: 'group', memberId: 'ops');
+		$membership = new TeamFolderMember();
+		$membership->setTeamFolderId('tf-1');
+		$membership->setMemberType('group');
+		$membership->setMemberId('ops');
+		$this->auditor->memberAdded(actorId: 'alice', membership: $membership);
 
 		$event = $this->onlyEvent(eventType: AuditEventTypes::TEAM_FOLDER_MEMBER_ADDED, actorId: 'alice', objectId: 'tf-1');
 		$this->assertSame(['memberType' => 'group', 'memberId' => 'ops'], $event->getMetadata());
