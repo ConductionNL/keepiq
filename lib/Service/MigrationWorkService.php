@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\MigrationFailureKey;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\AttachmentGrant;
@@ -774,9 +775,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 		// acknowledgement threshold stays equal to the number of records
 		// actually lost.
 		$this->failureMapper->record(
-			migrationId: $migration->getId(),
-			store: $store,
-			recordId: $recordId,
+			key: new MigrationFailureKey(migrationId: $migration->getId(), store: $store, recordId: $recordId),
 			secretId: $secretId,
 			// Bound the stored text: it is echoed back to the user and the
 			// column is not a log sink.

@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\MigrationFailureKey;
 use DateTime;
 use OCA\Keepiq\Db\AttachmentGrant;
 use OCA\Keepiq\Db\AttachmentGrantMapper;
@@ -417,9 +418,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->failureMapper->expects($this->once())
 			->method('record')
 			->with(
-				'migration-1',
-				'versions',
-				'version-1',
+				new MigrationFailureKey(migrationId: 'migration-1', store: 'versions', recordId: 'version-1'),
 				'secret-1',
 				'round-trip mismatch'
 			)
@@ -655,7 +654,7 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->grantMapper->method('findById')->willReturn($grant);
 		$this->failureMapper->expects($this->once())
 			->method('record')
-			->with('migration-1', 'attachmentGrants', 'grant-1', 'secret-1', 'unwrap failed')
+			->with(new MigrationFailureKey(migrationId: 'migration-1', store: 'attachmentGrants', recordId: 'grant-1'), 'secret-1', 'unwrap failed')
 			->willReturn(new MigrationFailure());
 
 		$secretId = $this->service->recordFailure(
