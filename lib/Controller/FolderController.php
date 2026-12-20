@@ -41,6 +41,10 @@ use OCP\IUserSession;
 
 /**
  * Authenticated API controller for Folder CRUD.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create and update
+ *   inputs travel as NewFolder and FolderUpdate value objects, which add
+ *   couplings but no dependency.
  */
 class FolderController extends OCSController {
 	/**

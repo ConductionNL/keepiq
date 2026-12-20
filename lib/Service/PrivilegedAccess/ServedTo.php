@@ -50,6 +50,8 @@ final class ServedTo {
 	 * The same address, served as an audited value fetch.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function audited(): self {
 		$copy          = clone $this;
@@ -61,6 +63,8 @@ final class ServedTo {
 	 * Whether a use or refusal is audited.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function isAudited(): bool {
 		return $this->audited;

@@ -70,6 +70,8 @@ final class NewSecretRequest {
 	 * @param string $encryptionSuiteId The suite the request is encrypted to
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-3.3
 	 */
 	public function withSuite(string $encryptionSuiteId): self {
 		$copy            = new self(
