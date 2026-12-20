@@ -167,12 +167,7 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 	public function clearForGrantorRevocation(string $grantorSuiteId): int {
 		$count = 0;
 		foreach ($this->mapper->findByGrantorSuite(grantorSuiteId: $grantorSuiteId) as $contact) {
-			$this->auditTrail->recordInvalidated(
-				grantorUserId: $contact->getGrantorUserId(),
-				granteeUserId: $contact->getGranteeUserId(),
-				id: $contact->getId(),
-				reason: 'grantor_revocation',
-			);
+			$this->auditTrail->recordInvalidated(contact: $contact, reason: 'grantor_revocation');
 			$this->mapper->delete($contact);
 			$count++;
 		}
@@ -398,11 +393,6 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 		$contact->setUpdatedAt(new DateTime());
 		$this->mapper->update($contact);
 
-		$this->auditTrail->recordInvalidated(
-			grantorUserId: $contact->getGrantorUserId(),
-			granteeUserId: $contact->getGranteeUserId(),
-			id: $contact->getId(),
-			reason: $reason,
-		);
+		$this->auditTrail->recordInvalidated(contact: $contact, reason: $reason);
 	}//end invalidate()
 }//end class
