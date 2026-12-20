@@ -87,6 +87,7 @@ For known formats (Bitwarden, KeePass XML, Nextcloud Passwords) the mapping is f
 The system MUST map source hierarchies (CSV folder column, Bitwarden folders/collections, KeePass groups, Passwords folders) onto Keepiq folders. For each source root folder, the user MUST be able to choose an existing Keepiq folder as the target or have it created (default), and MUST be able to place the entire import under a single new folder. Nested hierarchy MUST be preserved beneath the chosen target. Folders MUST be created idempotently at commit time, and folders whose rows were all rejected or skipped MUST NOT be created.
 
 #### Scenario: Bitwarden collections become folders
+@e2e exclude Covered by tests/store/import.spec.js 'places Bitwarden items of collections Work and Work/CI in folders Work and Work/CI' (a parsed Bitwarden export with both collections commits its items under folderPath ['Work'] and ['Work','CI'] and creates both folders) (vitest).
 - **WHEN** a user imports a Bitwarden export with collections "Work" and "Work/CI"
 - **THEN** committed secrets MUST be placed in Keepiq folders "Work" and "Work/CI" with the same nesting
 

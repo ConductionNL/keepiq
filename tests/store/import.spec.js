@@ -24,6 +24,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { rsaDecrypt } from '../../src/crypto/rsa.js'
 import { encryptBackup } from '../../src/export/backup.js'
+import { parseBitwardenJson } from '../../src/import/parsers/bitwarden.js'
 import { serializeVault } from '../../src/export/serializer.js'
 import { resetPolicyCache } from '../../src/policy/policy.js'
 import { COMMIT_CHUNK_SIZE, useImportStore } from '../../src/store/modules/import.js'
@@ -920,6 +921,55 @@ describe('useImportStore', () => {
 				{ sourceRow: 2, type: 'Router admin' },
 			])
 		})
+	})
+
+	// @spec openspec/specs/secret-import/spec.md#requirement-folder-and-collection-mapping
+	it('places Bitwarden items of collections Work and Work/CI in folders Work and Work/CI', async () => {
+		await unlockSession()
+		vi.spyOn(useSecretStore(), 'fetchSecrets').mockResolvedValue()
+		let body = null
+		vi.spyOn(axios, 'post').mockImplementation(async (url, payload) => {
+			body = payload
+			return {
+				data: {
+					results: payload.items.map((_, i) => ({
+						index: i,
+						status: 'created',
+						secretId: 's' + i,
+					})),
+				},
+			}
+		})
+
+		const store = useImportStore()
+		store.rows = parseBitwardenJson({
+			collections: [
+				{ id: 'c-work', name: 'Work' },
+				{ id: 'c-ci', name: 'Work/CI' },
+			],
+			items: [
+				{
+					type: 1,
+					name: 'Intranet',
+					collectionIds: ['c-work'],
+					login: { username: 'u', password: 'p1' },
+				},
+				{
+					type: 1,
+					name: 'Runner',
+					collectionIds: ['c-ci'],
+					login: { username: 'ci', password: 'p2' },
+				},
+			],
+		})
+		await store.commit()
+
+		expect(body.items.map((it) => it.folderPath)).toEqual([
+			['Work'],
+			['Work', 'CI'],
+		])
+		expect(body.folders).toContainEqual(['Work'])
+		expect(body.folders).toContainEqual(['Work', 'CI'])
 	})
 
 	it('imports everything beneath one new folder when asked (keepiq#749)', async () => {
