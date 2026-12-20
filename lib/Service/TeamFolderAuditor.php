@@ -192,56 +192,10 @@ class TeamFolderAuditor {
 	}//end memberRemoved()
 
 	/**
-	 * Record a membership change: its grade, and its use-only flag and end
-	 * date when the change set them (identifiers and dates only).
+	 * Record a membership's grade, use-only flag and end date after a change
+	 * (identifiers and dates only).
 	 *
-	 * @param string      $actorId      The acting user (the owner or a manager)
-	 * @param string      $teamFolderId The TeamFolder UUID
-	 * @param string      $memberType   The member type (`user`|`group`)
-	 * @param string      $memberId     The Nextcloud user or group ID
-	 * @param string      $grade        The grade (`read`|`write`|`manage`)
-	 * @param bool|null   $useOnly      The use-only flag after the change, null when not known
-	 * @param string|null $expiresAt    The end date after the change (ISO 8601), null for none
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
-	 */
-	public function gradeChanged(
-		string $actorId,
-		string $teamFolderId,
-		string $memberType,
-		string $memberId,
-		string $grade,
-		?bool $useOnly = null,
-		?string $expiresAt = null,
-	): void {
-		$metadata = [
-			'memberType' => $memberType,
-			'memberId' => $memberId,
-			'grade' => $grade,
-		];
-		if ($useOnly !== null) {
-			$metadata['useOnly'] = $useOnly;
-			$metadata['expiresAt'] = $expiresAt;
-		}
-
-		$this->dispatch(
-			event: $this->auditEvents->forUser(
-				actorId: $actorId,
-				eventType: AuditEventTypes::TEAM_FOLDER_GRADE_CHANGED,
-				objectType: self::OBJECT_TYPE,
-				objectId: $teamFolderId,
-				objectName: '',
-				metadata: $metadata,
-			)
-		);
-	}//end gradeChanged()
-
-	/**
-	 * Record a membership's grade, use-only flag and end date after a change.
-	 *
-	 * @param string           $actorId    The user who made the change
+	 * @param string           $actorId    The user who made the change (the owner or a manager)
 	 * @param TeamFolderMember $membership The membership row as stored
 	 *
 	 * @return void
@@ -249,60 +203,49 @@ class TeamFolderAuditor {
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
 	 */
 	public function membershipChanged(string $actorId, TeamFolderMember $membership): void {
-		$this->gradeChanged(
-			actorId: $actorId,
-			teamFolderId: $membership->getTeamFolderId(),
-			memberType: $membership->getMemberType(),
-			memberId: $membership->getMemberId(),
-			grade: $membership->effectiveGrade(),
-			useOnly: (bool)$membership->getUseOnly(),
-			expiresAt: $membership->getExpiresAt()?->format('c'),
+		$this->dispatch(
+			event: $this->auditEvents->forUser(
+				actorId: $actorId,
+				eventType: AuditEventTypes::TEAM_FOLDER_GRADE_CHANGED,
+				objectType: self::OBJECT_TYPE,
+				objectId: $membership->getTeamFolderId(),
+				objectName: '',
+				metadata: [
+					'memberType' => $membership->getMemberType(),
+					'memberId' => $membership->getMemberId(),
+					'grade' => $membership->effectiveGrade(),
+					'useOnly' => (bool)$membership->getUseOnly(),
+					'expiresAt' => $membership->getExpiresAt()?->format('c'),
+				],
+			)
 		);
 	}//end membershipChanged()
 
 	/**
-	 * Record a completed offboarding run.
+	 * Record a completed offboarding run against the leaving user.
+	 *
+	 * The outcome holds the leaving and successor user, the number of derived
+	 * shares revoked, secrets transferred, link shares handed to the successor
+	 * with them, direct team-folder memberships removed, and the groups whose
+	 * membership rows still cover the leaver.
 	 *
 	 * @param string $adminId The admin who ran the offboarding
-	 * @param string $leavingUserId The offboarded user
-	 * @param string $successorUserId The successor taking ownership
-	 * @param int $revoked The number of derived shares revoked
-	 * @param int $transferred The number of secrets transferred
-	 * @param int $linksTransferred The number of the leaver's link shares handed to the successor with them
-	 * @param int $membershipsRemoved The number of direct team-folder memberships removed
-	 * @param string[] $coveringGroupIds The groups whose membership rows still cover the leaver
+	 * @param array{leavingUserId: string, successorUserId: string, revokedCount: int, transferredCount: int, linkSharesTransferredCount: int, membershipsRemovedCount: int, coveringGroupIds: list<string>} $outcome The run's outcome
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.5
 	 * @spec openspec/specs/team-folder-sharing/spec.md#requirement-offboarding-removes-the-leavers-direct-team-folder-memberships
 	 */
-	public function offboarded(
-		string $adminId,
-		string $leavingUserId,
-		string $successorUserId,
-		int $revoked,
-		int $transferred,
-		int $linksTransferred=0,
-		int $membershipsRemoved=0,
-		array $coveringGroupIds=[],
-	): void {
+	public function offboarded(string $adminId, array $outcome): void {
 		$this->dispatch(
 			event: $this->auditEvents->forUser(
 				actorId: $adminId,
 				eventType: AuditEventTypes::TEAM_FOLDER_OFFBOARDED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $leavingUserId,
+				objectId: $outcome['leavingUserId'],
 				objectName: '',
-				metadata: [
-					'leavingUserId' => $leavingUserId,
-					'successorUserId' => $successorUserId,
-					'revokedCount' => $revoked,
-					'transferredCount' => $transferred,
-					'linkSharesTransferredCount' => $linksTransferred,
-					'membershipsRemovedCount' => $membershipsRemoved,
-					'coveringGroupIds' => $coveringGroupIds,
-				],
+				metadata: $outcome,
 			)
 		);
 	}//end offboarded()
