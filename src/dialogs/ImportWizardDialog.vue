@@ -37,7 +37,17 @@
 					:inputLabel="t('keepiq', 'Source format')"
 					:options="formatOptions"
 					:reduce="(opt) => opt.value"
-					:clearable="false" />
+					:clearable="false">
+					<!-- A plain label: the default option splits a name of ten or
+					     more characters in two for ellipsising, which renders
+					     "Generic CSV" as "Generi c CSV". -->
+					<template #option="option">
+						<span class="import-wizard__format">{{ option.label }}</span>
+					</template>
+					<template #selected-option="option">
+						<span class="import-wizard__format">{{ option.label }}</span>
+					</template>
+				</NcSelect>
 
 				<NcPasswordField
 					v-if="requiresPassphrase"
@@ -686,6 +696,12 @@ export default {
 
 	@media (min-width: 600px) {
 		min-width: 480px;
+	}
+
+	&__format {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	&__file input {

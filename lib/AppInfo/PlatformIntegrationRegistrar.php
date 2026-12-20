@@ -26,6 +26,7 @@ use OCA\Keepiq\Event\CredentialExpiryRequestedEvent;
 use OCA\Keepiq\Listener\CredentialExpiryRequestedListener;
 use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Listener\PassworkSyncStateListener;
+use OCA\Keepiq\Listener\SiteDirectoryStateListener;
 use OCA\Keepiq\Middleware\MiddlewareRegistrar;
 use OCA\Keepiq\Notification\NotificationRegistrar;
 use OCA\Keepiq\Search\SearchRegistrar;
@@ -76,14 +77,28 @@ final class PlatformIntegrationRegistrar {
 			listener: CredentialExpiryRequestedListener::class
 		);
 
-		// The keepiq page learns whether the viewer may run the Passwork
-		// sync (passwork-sync REQ-PWS-002).
-		$context->registerEventListener(
-			event: BeforeTemplateRenderedEvent::class,
-			listener: PassworkSyncStateListener::class
-		);
+		$this->registerPageStateListeners(context: $context);
 
 	}//end register()
+
+	/**
+	 * The listeners that put initial state on the keepiq page: whether the
+	 * viewer may run the Passwork sync (passwork-sync REQ-PWS-002), and
+	 * whether the site directory is on, so the health report asks for it
+	 * only then (health-site-checks).
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude composition-root wiring — the listeners carry the
+	 *   behaviour and their own spec references; this method only binds them.
+	 */
+	private function registerPageStateListeners(IRegistrationContext $context): void {
+		foreach ([PassworkSyncStateListener::class, SiteDirectoryStateListener::class] as $listener) {
+			$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: $listener);
+		}
+	}//end registerPageStateListeners()
 
 	/**
 	 * Boot-time wiring of the platform extension points: the Open Cloud

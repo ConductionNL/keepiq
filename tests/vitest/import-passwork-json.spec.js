@@ -90,8 +90,170 @@ describe('Passwork JSON parser', () => {
 		expect(row.additionalFields).toEqual({
 			notes: 'Rotate monthly',
 			Port: '2222',
-			tags: 'prod, ssh',
 		})
+		expect(row.tags).toEqual(['prod', 'ssh'])
+		expect(row.folderPath).toEqual(['Team', 'Infra', 'Servers'])
+	})
+
+	it('masks a password-type custom field', () => {
+		const [row] = parsePassworkJson({
+			passwords: [
+				{
+					fields: {
+						name: 'Db',
+						password: 'x',
+						custom: [
+							{
+								name: 'Root password',
+								value: 's3cret',
+								type: 'password',
+							},
+							{ name: 'Host', value: 'db.test', type: 'text' },
+						],
+					},
+				},
+			],
+		})
+		expect(row.additionalFields).toEqual({
+			'Root password': 's3cret',
+			Host: 'db.test',
+			'@schema': { 'Root password': { type: 'string', hidden: true } },
+		})
+	})
+
+	it('keeps a slash inside a vault or folder name in one folder', () => {
+		const [row, second] = parsePassworkJson({
+			vaults: [
+				{
+					id: 'v1',
+					name: 'Clients A/B',
+					folders: [{ id: 'f1', name: 'Web / API', parentId: null }],
+				},
+			],
+			passwords: [
+				{
+					vaultId: 'v1',
+					folderId: 'f1',
+					fields: { name: 'One', password: 'x' },
+				},
+				{
+					vaultId: 'v1',
+					path: [{ id: 'f1', name: 'Web / API' }],
+					fields: { name: 'Two', password: 'y' },
+				},
+			],
+		})
+		expect(row.folderPath).toEqual(['Clients A/B', 'Web / API'])
+		expect(second.folderPath).toEqual(['Clients A/B', 'Web / API'])
+	})
+
+	it('keeps two same-named vaults apart', () => {
+		const rows = parsePassworkJson({
+			vaults: [
+				{
+					id: 'v1',
+					name: 'Clients',
+					folders: [{ id: 'f1', name: 'Web', parentId: null }],
+				},
+				{
+					id: 'v2',
+					name: 'Clients',
+					folders: [{ id: 'f2', name: 'Web', parentId: null }],
+				},
+				{ id: 'v3', name: 'Clients' },
+			],
+			passwords: [
+				{
+					vaultId: 'v1',
+					folderId: 'f1',
+					fields: { name: 'A', password: 'x' },
+				},
+				{
+					vaultId: 'v2',
+					vaultName: 'Clients',
+					folderId: 'f2',
+					fields: { name: 'B', password: 'y' },
+				},
+			],
+		})
+		expect(rows[0].folderPath).toEqual(['Clients', 'Web'])
+		expect(rows[1].folderPath).toEqual(['Clients (2)', 'Web'])
+		expect(rows.folderPaths).toEqual([
+			['Clients'],
+			['Clients (2)'],
+			['Clients (3)'],
+			['Clients', 'Web'],
+			['Clients (2)', 'Web'],
+		])
+	})
+
+	it('keeps two same-named vaults of a nested export apart', () => {
+		const rows = parsePassworkJson({
+			vaults: [
+				{ name: 'Ops', passwords: [{ name: 'A', password: 'a' }] },
+				{ name: 'Ops', passwords: [{ name: 'B', password: 'b' }] },
+			],
+		})
+		expect(rows[0].folderPath).toEqual(['Ops'])
+		expect(rows[1].folderPath).toEqual(['Ops (2)'])
+		expect(rows.folderPaths).toEqual([['Ops'], ['Ops (2)']])
+	})
+
+	it('lists every vault and folder path, also the empty ones', () => {
+		const rows = parsePassworkJson({
+			vaults: [
+				{
+					id: 'v1',
+					name: 'Team',
+					folders: [
+						{ id: 'f1', name: 'Infra', parentId: null },
+						{ id: 'f2', name: 'Servers', parentId: 'f1' },
+						{ id: 'f3', name: 'Empty / old', parentId: 'f1' },
+					],
+				},
+				{ id: 'v2', name: 'Empty vault' },
+			],
+			passwords: [
+				{
+					vaultId: 'v1',
+					folderId: 'f2',
+					fields: { name: 'A', password: 'x' },
+				},
+			],
+		})
+		expect(Object.keys(rows)).toEqual(['0'])
+		expect(rows.folderPaths).toEqual([
+			['Team'],
+			['Empty vault'],
+			['Team', 'Infra'],
+			['Team', 'Infra', 'Servers'],
+			['Team', 'Infra', 'Empty / old'],
+		])
+	})
+
+	it('lists the paths of a nested export, also an empty folder', () => {
+		const rows = parsePassworkJson({
+			vaults: [
+				{
+					name: 'Personal',
+					passwords: [{ name: 'Mail', password: 'a' }],
+					folders: [{ name: 'Empty', children: [] }],
+				},
+			],
+		})
+		expect(rows.folderPaths).toEqual([['Personal'], ['Personal', 'Empty']])
+	})
+
+	it('drops the redundant folderName field', () => {
+		const [row] = parsePassworkJson({
+			passwords: [
+				{
+					folderName: 'Infra',
+					fields: { name: 'Box', password: 'x' },
+				},
+			],
+		})
+		expect(row.additionalFields).toBeNull()
 	})
 
 	it('resolves the folder from folderId + parentId when there is no path', () => {

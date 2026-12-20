@@ -28,6 +28,7 @@ import { evaluateScore, fetchPolicy } from '../../policy/policy.js'
 import { withDerivedFingerprint } from '../../ssh/sshKey.js'
 import { fitImportedBlob } from '../../utils/fieldSchema.js'
 import { BLOB_FIELDS } from '../../utils/valueFields.js'
+import { useFolderStore } from './folder.js'
 import { useSecretStore } from './secret.js'
 import { useSecretTypeStore } from './secretType.js'
 import { useSessionStore } from './session.js'
@@ -211,6 +212,211 @@ async function encryptOptionalFields(item, row, publicKey) {
 }
 
 /**
+ * Folder names the server accepts: a slash, which a folder name may not
+ * hold, becomes a dash, as for the root folder (keepiq#749), so the name
+ * stays one folder; empty names are left out.
+ *
+ * @param {Array<unknown>} segments The folder names.
+ * @return {Array<string>} The names.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function serverSegments(segments) {
+	return segments
+		.map((s) => String(s).replaceAll('/', '-').trim())
+		.filter((s) => s !== '')
+}
+
+/**
+ * A row's folder path segments: the parser's own verbatim segments when it
+ * gives them (a `/` inside a name stays in that name), else its slash-joined
+ * `folder` split.
+ *
+ * @param {object} row The plaintext row.
+ * @return {Array<string>} The segments.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function rowFolderPath(row) {
+	if (Array.isArray(row.folderPath)) {
+		return serverSegments(row.folderPath)
+	}
+	return folderSegments(row.folder)
+}
+
+/**
+ * The row's tags, trimmed and without empty ones.
+ *
+ * @param {object} row The plaintext row.
+ * @return {Array<string>} The tags.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function rowTags(row) {
+	return Array.isArray(row.tags)
+		? row.tags.map((tag) => String(tag).trim()).filter((tag) => tag !== '')
+		: []
+}
+
+/**
+ * The created items of a chunk that have tags to store, with those tags.
+ *
+ * @param {object|null} result The chunk response.
+ * @param {Array<Array<string>>} tags The tags of each chunk item, by index.
+ * @return {Array<{id: string, tags: Array<string>}>} The items to tag.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function taggable(result, tags) {
+	return (result?.results || [])
+		.filter((r) => r.status === 'created' && r.secretId)
+		.map((r) => ({ id: r.secretId, tags: tags[r.index] ?? [] }))
+		.filter((entry) => entry.tags.length > 0)
+}
+
+/**
+ * Store tags as the items' Keepiq tags. Best effort: a tag that fails to
+ * store does not undo the item.
+ *
+ * @param {Array<{id: string, tags: Array<string>}>} entries The items to tag.
+ * @return {Promise<number>} How many items got their tags.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+async function storeTags(entries) {
+	const secretStore = useSecretStore()
+	let tagged = 0
+	for (const { id, tags } of entries) {
+		try {
+			await secretStore.setTags(id, tags)
+			tagged += 1
+		} catch {
+			// The item exists; only its tags are missing.
+		}
+	}
+	return tagged
+}
+
+/**
+ * The store state a parser read sets: mapping, rows and rejections. The
+ * accepted rows keep the parser's folder paths (`rows.folderPaths`).
+ *
+ * @param {object} read The read ({ rows, mapping, headers, adjustableMapping, sourceText }).
+ * @param {string} format The parser/format id.
+ * @return {object} The state to assign.
+ * @spec openspec/specs/secret-import/spec.md#requirement-supported-import-formats
+ */
+function readState(read, format) {
+	return {
+		mapping: read.mapping,
+		headers: read.headers,
+		adjustableMapping: read.adjustableMapping,
+		sourceText: read.sourceText,
+		format,
+		partialFields: partialFieldsOf(read.rows),
+		rows: cleanRows(read.rows),
+		rejected: read.rows.filter((r) => !rowIsClean(r)).map(parseRejection),
+	}
+}
+
+/**
+ * The clean rows of a read, keeping the parser's folder paths on the list.
+ *
+ * @param {Array<object>} parsed The parsed rows.
+ * @return {Array<object>} The clean rows.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function cleanRows(parsed) {
+	return Object.defineProperty(parsed.filter(rowIsClean), 'folderPaths', {
+		value: sourceFolderPaths(parsed),
+		configurable: true,
+		writable: true,
+		enumerable: false,
+	})
+}
+
+/**
+ * The folder paths a parser hung on its rows list (`rows.folderPaths`).
+ *
+ * @param {Array<object>} rows The parsed rows.
+ * @return {Array<Array<string>>} The paths; none when the parser gives none.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function sourceFolderPaths(rows) {
+	return Array.isArray(rows?.folderPaths)
+		? rows.folderPaths.filter(Array.isArray).map(serverSegments)
+		: []
+}
+
+/**
+ * The folder paths no committed item lands in or below, so the server
+ * created none of them: an empty vault or folder of the source.
+ *
+ * @param {object} source The source.
+ * @param {Array<Array<string>>} source.paths The source folder paths.
+ * @param {Array<object>} source.items The commit items, with their folderPath.
+ * @param {string} source.rootFolder The root folder to import beneath, or ''.
+ * @return {Array<Array<string>>} The paths to create, root folder first.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+function emptyFolderPaths({ paths, items, rootFolder }) {
+	const prefix = rootFolder !== '' ? [rootFolder] : []
+	const filled = new Set(
+		items.flatMap((item) =>
+			item.folderPath.map((_, n) =>
+				JSON.stringify(item.folderPath.slice(0, n + 1)),
+			),
+		),
+	)
+	return paths
+		.map((path) => [...prefix, ...path])
+		.filter((path) => !filled.has(JSON.stringify(path)))
+}
+
+/**
+ * Create the given folder paths, reusing a folder of the same name under the
+ * same parent. Best effort: a folder that fails to create is left out.
+ *
+ * @param {Array<Array<string>>} paths The paths to create.
+ * @return {Promise<Array<string>>} The created paths, each as JSON.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+async function createEmptyFolders(paths) {
+	if (paths.length === 0) {
+		return []
+	}
+	const created = []
+	try {
+		await useFolderStore().fetchFolders()
+		for (const path of paths) {
+			created.push(...(await ensureFolder(path)))
+		}
+	} catch {
+		// The items are in; only an empty folder is missing.
+	}
+	return created
+}
+
+/**
+ * Find or create every folder along one path.
+ *
+ * @param {Array<string>} path The folder names, root first.
+ * @return {Promise<Array<string>>} The paths it created, each as JSON.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
+ */
+async function ensureFolder(path) {
+	const folderStore = useFolderStore()
+	const created = []
+	let parentId = null
+	for (const [n, name] of path.entries()) {
+		let folder = (folderStore.folders || []).find(
+			(f) => f.name === name && (f.parentId ?? null) === parentId,
+		)
+		if (!folder) {
+			folder = await folderStore.createFolder(name, parentId)
+			created.push(JSON.stringify(path.slice(0, n + 1)))
+		}
+		parentId = folder.id
+	}
+	return created
+}
+
+/**
  * Whether a row names a type other than the default.
  *
  * @param {object} row The row.
@@ -302,9 +508,11 @@ async function encryptRows(
 function chunkFolders(chunk) {
 	return [
 		...new Set(
-			chunk.map((it) => it.folderPath.join('/')).filter((p) => p !== ''),
+			chunk
+				.filter((it) => it.folderPath.length > 0)
+				.map((it) => JSON.stringify(it.folderPath)),
 		),
-	].map((p) => p.split('/'))
+	].map((p) => JSON.parse(p))
 }
 
 /**
@@ -615,16 +823,7 @@ export const useImportStore = defineStore('import', {
 					throw new Error(`Unknown import format: ${format}`)
 				}
 				const read = await readWithParser(parser, text, options)
-				this.mapping = read.mapping
-				this.headers = read.headers
-				this.adjustableMapping = read.adjustableMapping
-				this.sourceText = read.sourceText
-				this.format = format
-				this.partialFields = partialFieldsOf(read.rows)
-				this.rows = read.rows.filter(rowIsClean)
-				this.rejected = read.rows
-					.filter((r) => !rowIsClean(r))
-					.map(parseRejection)
+				Object.assign(this, readState(read, format))
 			} catch (e) {
 				this.error = e.message || 'Could not parse the file'
 				throw e
@@ -710,7 +909,7 @@ export const useImportStore = defineStore('import', {
 				sourceRow: row.sourceRow,
 				name,
 				url: row.url ?? null,
-				folderPath: folderSegments(row.folder),
+				folderPath: rowFolderPath(row),
 				key: await rsaEncrypt(String(row.password ?? ''), publicKey),
 			}
 			// Stamp the resolved type id so the server files the secret under
@@ -815,13 +1014,16 @@ export const useImportStore = defineStore('import', {
 			})
 
 			const chunks = inChunks(items)
+			// Tags are plain metadata, stored per created item after its chunk.
+			const tagChunks = inChunks(rows.map(rowTags))
 			this.totalChunks = chunks.length
 			this.committedChunks = 0
 
 			let created = 0
+			let tagged = 0
 			const foldersCreated = new Set()
 
-			for (const chunk of chunks) {
+			for (const [i, chunk] of chunks.entries()) {
 				const result = await this.postChunk({
 					folders: chunkFolders(chunk),
 					items: chunk,
@@ -832,7 +1034,16 @@ export const useImportStore = defineStore('import', {
 					result,
 					foldersCreated,
 				)
+				tagged += await storeTags(taggable(result, tagChunks[i]))
 				this.committedChunks += 1
+			}
+			const empty = emptyFolderPaths({
+				paths: sourceFolderPaths(this.rows),
+				items,
+				rootFolder,
+			})
+			for (const path of await createEmptyFolders(empty)) {
+				foldersCreated.add(path)
 			}
 
 			this.summary = {
@@ -843,6 +1054,7 @@ export const useImportStore = defineStore('import', {
 				),
 				rejected: this.rejected.length,
 				foldersCreated: foldersCreated.size,
+				tagged,
 				rejectedRows: [...this.rejected],
 				createdTypes,
 				typeFallbacks,
