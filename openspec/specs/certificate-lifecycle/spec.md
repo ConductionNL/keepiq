@@ -32,6 +32,7 @@ The system MUST parse stored certificate-secret metadata client-side (the server
 The system MUST set a stored certificate secret's `expires_at` to its `notAfter` (no ciphertext change) so the existing reminder job covers it, and MUST additionally remind owners of approaching CA-issued suite/application certificate expiry on the same cadence.
 
 #### Scenario: Suite certificate approaching expiry reminds its owner
+@e2e exclude Background job with no UI surface; covered by ScanCertificateExpiryJobTest::testOneReminderPerThresholdOverDailyRuns (daily runs from 32 days to 0 send the owner certificate_expiring once at 30, 7 and 1 days, no duplicate) and ::testNotifiesAtThreshold; the subject follows the owner's notify_security toggle (NotificationServiceInterface::SUBJECT_SETTING_MAP, NotificationServiceTest::testNotifyOptedOutReturnsFalse for the opt-out path) (phpunit).
 - GIVEN a CA-issued suite certificate within an approaching-expiry threshold and its owner's security notifications enabled
 - WHEN the certificate-expiry scan job runs
 - THEN the owner MUST receive a `certificate_expiring` notification with no duplicate per certificate and threshold

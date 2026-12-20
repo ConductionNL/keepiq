@@ -119,6 +119,59 @@ class ScanCertificateExpiryJobTest extends TestCase {
 	}//end testNotifiesAtThreshold()
 
 	/**
+	 * Run daily from 32 to 0 days before notAfter, one certificate gets one
+	 * certificate_expiring reminder per threshold (30, 7, 1) and no
+	 * duplicate, always for the suite and its owner.
+	 *
+	 * @spec openspec/specs/certificate-lifecycle/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOneReminderPerThresholdOverDailyRuns(): void {
+		$notAfter = new DateTime('2027-03-01T12:00:00+00:00');
+		$suite = new EncryptionSuite();
+		$suite->setId('suite-alice');
+		$suite->setOwnerType('user');
+		$suite->setOwnerId('alice');
+		$suite->setCertificate('PEM-PLACEHOLDER');
+		$this->lifecycleService->method('parseCaCertificate')->willReturn(['notAfter' => $notAfter->format('c')]);
+		$this->suiteMapper->method('findAllActiveWithLimit')->willReturnCallback(
+			static fn (int $limit, int $offset): array => ($offset === 0) ? [$suite] : []
+		);
+		$sent = [];
+		$this->notificationService->method('notify')->willReturnCallback(
+			static function (string $subject, string $recipientId, array $params = [], ?string $objectType = null, ?string $objectId = null) use (&$sent): bool {
+				$sent[] = [$subject, $recipientId, $params['days_left'], $objectId];
+				return true;
+			}
+		);
+
+		for ($daysBefore = 32; $daysBefore >= 0; $daysBefore--) {
+			$now = (clone $notAfter)->modify('-' . $daysBefore . ' days -1 hour');
+			$time = $this->createMock(ITimeFactory::class);
+			$time->method('getDateTime')->willReturn($now);
+			$time->method('getTime')->willReturn($now->getTimestamp());
+			$job = new ScanCertificateExpiryJob(
+				time: $time,
+				suiteMapper: $this->suiteMapper,
+				lifecycleService: $this->lifecycleService,
+				notificationService: $this->notificationService,
+				logger: new NullLogger(),
+			);
+			(new ReflectionMethod($job, 'run'))->invoke($job, null);
+		}
+
+		$this->assertSame(
+			[
+				['certificate_expiring', 'alice', 30, 'suite-alice'],
+				['certificate_expiring', 'alice', 7, 'suite-alice'],
+				['certificate_expiring', 'alice', 1, 'suite-alice'],
+			],
+			$sent
+		);
+	}//end testOneReminderPerThresholdOverDailyRuns()
+
+	/**
 	 * Off-threshold days produce no reminder (§6.3).
 	 *
 	 * @return void
