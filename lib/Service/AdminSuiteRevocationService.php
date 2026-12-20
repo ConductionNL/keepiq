@@ -141,7 +141,10 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// everything runs again, the revoke included, because a revoke can
 		// also stop between its status update and its cascade.
 		$named = $this->alreadyContained(suiteId: $suiteId, migration: $migration);
-		$end = ($migration !== null && $otherId !== null) ? new CompromiseMigrationEnd(migration: $migration, otherId: $otherId, reason: $reason, adminUid: $adminUid) : null;
+		$end = null;
+		if ($migration !== null && $otherId !== null) {
+			$end = new CompromiseMigrationEnd(migration: $migration, otherId: $otherId, reason: $reason, adminUid: $adminUid);
+		}
 		if ($named !== null && $end !== null) {
 			return $this->finishMigrationForCompromise(suite: $named, end: $end);
 		}

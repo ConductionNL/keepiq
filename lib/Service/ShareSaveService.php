@@ -118,7 +118,14 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$entries->assertNoDuplicates();
 		$this->scope->assertWithinReach(path: $path, entries: $entries, chunks: $chunks + 1, userId: $userId);
 
-		$added = $this->stages->add(key: new StageKey(stageId: $request->stageId, userId: $userId, secretId: $path->row->getId(), base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt), entries: $request->entries, expiresAt: $expiresAt);
+		$key = new StageKey(
+			stageId: $request->stageId,
+			userId: $userId,
+			secretId: $path->row->getId(),
+			base: $request->baseUpdatedAt,
+			sourceBase: $request->sourceBaseUpdatedAt
+		);
+		$added = $this->stages->add(key: $key, entries: $request->entries, expiresAt: $expiresAt);
 
 		return [
 			'stageId' => $added['stageId'],
@@ -223,7 +230,10 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$expiresAt = null;
 		$chunks = 0;
 		if ($request->stageId !== null) {
-			$staged = $this->stages->load(key: new StageKey(stageId: $request->stageId, userId: $userId, secretId: $path->row->getId(), base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt));
+			$staged = $this->stages->load(key: new StageKey(
+				stageId: $request->stageId, userId: $userId, secretId: $path->row->getId(),
+				base: $request->baseUpdatedAt, sourceBase: $request->sourceBaseUpdatedAt
+			));
 			$entries = $staged['entries']->merge($request->entries);
 			$expiresAt = $staged['expiresAt'];
 			$chunks = $staged['chunks'];

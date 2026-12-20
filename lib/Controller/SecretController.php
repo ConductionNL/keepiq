@@ -139,7 +139,7 @@ class SecretController extends OCSController {
 		}
 
 		try {
-			$query = SecretListQuery::fromRoute(route: compact('folderId', 'sort', 'direction', 'page', 'limit', 'typeId', 'state', 'favourite', 'tag'));
+			$query = (new SecretListQuery())->ofRoute(route: compact('folderId', 'sort', 'direction', 'page', 'limit', 'typeId', 'state', 'favourite', 'tag'));
 			$result = $this->secretService->list(userId: $userId, query: $query);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);

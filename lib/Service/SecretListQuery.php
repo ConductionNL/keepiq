@@ -61,27 +61,28 @@ final class SecretListQuery {
 	}//end __construct()
 
 	/**
-	 * The query of the list route's query string. `favourite` arrives as a
-	 * string; only '1' and 'true' ask for starred secrets.
+	 * The query of the list route's query string, built on an empty query
+	 * (an instance method, so callers need no static access). `favourite`
+	 * arrives as a string; only '1' and 'true' ask for starred secrets.
 	 *
 	 * @param array<string,mixed> $route The route parameters: folderId, sort, direction, page, limit, typeId,
 	 *                                   state, favourite, tag
 	 *
 	 * @return self
 	 */
-	public static function fromRoute(array $route): self {
+	public function ofRoute(array $route): self {
 		return new self(
-			folderId: self::optional(value: $route['folderId'] ?? null),
-			sort: self::optional(value: $route['sort'] ?? null),
+			folderId: $this->optional(value: $route['folderId'] ?? null),
+			sort: $this->optional(value: $route['sort'] ?? null),
 			direction: (string)($route['direction'] ?? 'asc'),
 			page: (int)($route['page'] ?? 1),
 			limit: (int)($route['limit'] ?? SecretServiceInterface::DEFAULT_LIMIT),
-			typeId: self::optional(value: $route['typeId'] ?? null),
+			typeId: $this->optional(value: $route['typeId'] ?? null),
 			state: (string)($route['state'] ?? SecretMapper::STATE_LIVE),
 			favourite: in_array(strtolower((string)($route['favourite'] ?? '')), ['1', 'true'], true),
-			tag: self::optional(value: $route['tag'] ?? null)
+			tag: $this->optional(value: $route['tag'] ?? null)
 		);
-	}//end fromRoute()
+	}//end ofRoute()
 
 	/**
 	 * A route value as an optional string.
@@ -90,7 +91,7 @@ final class SecretListQuery {
 	 *
 	 * @return string|null
 	 */
-	private static function optional(mixed $value): ?string {
+	private function optional(mixed $value): ?string {
 		if ($value === null) {
 			return null;
 		}

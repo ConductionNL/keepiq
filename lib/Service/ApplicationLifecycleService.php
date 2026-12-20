@@ -273,14 +273,21 @@ class ApplicationLifecycleService {
 	 * Build the unpersisted Application row. An admin registration is active
 	 * and self-approved on the spot; every other registration is pending.
 	 *
-	 * @param array{name:string,description:?string,type:string,csr:?string,registeredBy:?string} $fields  The name, description, type, CSR and the registering user (null when anonymous)
-	 * @param bool                                                                                 $isAdmin Whether the registrant is an admin
+	 * @param array{name:string,description:?string,type:string,csr:?string,registeredBy:?string} $fields  The name,
+	 *        description, type, CSR and the registering user (null when anonymous)
+	 * @param bool                                                                                 $isAdmin Whether the
+	 *        registrant is an admin
 	 *
 	 * @return Application
 	 */
 	private function buildApplicationRow(array $fields, bool $isAdmin): Application {
-		$entity = Application::fromParams($fields);
+		$entity = new Application();
 		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setName($fields['name']);
+		$entity->setDescription($fields['description']);
+		$entity->setType($fields['type']);
+		$entity->setCsr($fields['csr']);
+		$entity->setRegisteredBy($fields['registeredBy']);
 		$entity->setCreatedAt(new DateTime());
 
 		$entity->setStatus(Application::STATUS_PENDING);

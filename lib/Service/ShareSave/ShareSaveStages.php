@@ -137,7 +137,8 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	 * Store one chunk. Without a stage id it opens a new stage, which
 	 * replaces the user's earlier stage for the same row.
 	 *
-	 * @param StageKey         $key       The stage to add to (null for a new one), the caller, the row `{id}`, its base version and the source's base version on the copy-editor path
+	 * @param StageKey         $key       The stage to add to (null for a new one), the caller, the row `{id}`,
+	 *                                    its base version and the source's base version on the copy-editor path
 	 * @param ShareSaveEntries $entries   The chunk's lists
 	 * @param DateTime|null    $expiresAt The stage's end, for a stage that exists
 	 *

@@ -220,7 +220,7 @@ class ShareSyncService {
 				$this->lockSource(source: $source, base: $sync->base, savedAt: $savedAt);
 				// A row already judged keeps its verdict.
 				$judged = $this->guards->judgedRowsOf(source: $source, before: $judged);
-				if ($sync->judgeNewRowsHere === false && $judged->appearedSince() === true) {
+				if ($sync->judgesNewRowsHere() === false && $judged->appearedSince() === true) {
 					throw new ShareRowsAppearedException(rows: $judged);
 				}
 

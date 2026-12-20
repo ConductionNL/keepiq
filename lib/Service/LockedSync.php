@@ -36,6 +36,13 @@ use OCA\Keepiq\Db\Secret;
 final class LockedSync {
 
 	/**
+	 * Whether a row that appeared is judged inside the transaction (the last attempt only).
+	 *
+	 * @var bool
+	 */
+	private bool $judgeNewRowsHere = false;
+
+	/**
 	 * Capture the sync.
 	 *
 	 * @param Secret                               $source           The source secret
@@ -44,7 +51,6 @@ final class LockedSync {
 	 * @param DateTime                             $savedAt          The version every written row gets
 	 * @param string|null                          $writesOn         How the caller writes
 	 * @param string                               $userId           The caller
-	 * @param bool                                 $judgeNewRowsHere Whether a row that appeared is judged inside the transaction
 	 *
 	 * @return void
 	 */
@@ -55,7 +61,6 @@ final class LockedSync {
 		public readonly DateTime $savedAt,
 		public readonly string|null $writesOn,
 		public readonly string $userId,
-		public readonly bool $judgeNewRowsHere = false,
 	) {
 	}//end __construct()
 
@@ -63,8 +68,23 @@ final class LockedSync {
 	 * The same sync, judging a row that appeared inside the transaction (the last attempt).
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
 	public function judgingNewRowsHere(): self {
-		return new self(source: $this->source, updates: $this->updates, base: $this->base, savedAt: $this->savedAt, writesOn: $this->writesOn, userId: $this->userId, judgeNewRowsHere: true);
+		$sync = clone $this;
+		$sync->judgeNewRowsHere = true;
+		return $sync;
 	}//end judgingNewRowsHere()
+
+	/**
+	 * Whether a row that appeared is judged inside the transaction.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
+	 */
+	public function judgesNewRowsHere(): bool {
+		return $this->judgeNewRowsHere;
+	}//end judgesNewRowsHere()
 }//end class

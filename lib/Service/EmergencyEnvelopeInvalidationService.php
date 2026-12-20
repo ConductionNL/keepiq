@@ -222,7 +222,10 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 	 * migration belongs to $ownerId, and this insists the contact does too and is
 	 * still on $oldSuiteId before touching it.
 	 *
-	 * @param EnvelopeCarry $carry The migration owner (the contact's grantor), the migration's old suite (the contact must be on it) and new suite (the contact is re-pointed to it), the contact, the fresh envelope escrowing the new private key, and the grantee suite the client sealed to
+	 * @param EnvelopeCarry $carry The migration owner (the contact's grantor), the migration's old suite
+	 *                             (the contact must be on it) and new suite (the contact is re-pointed to it),
+	 *                             the contact, the fresh envelope escrowing the new private key, and the
+	 *                             grantee suite the client sealed to
 	 *
 	 * @return EmergencyContact The re-pointed contact
 	 *
