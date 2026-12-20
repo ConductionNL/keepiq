@@ -308,8 +308,7 @@ class ShareSyncService {
 
 		$this->auditTrail->recordTeamWriteSync(
 			userId: $userId,
-			secretId: $source->getId(),
-			secretName: $source->getName(),
+			source: $source,
 			changedFields: $changedFields,
 		);
 	}//end recordNonOwnerSync()

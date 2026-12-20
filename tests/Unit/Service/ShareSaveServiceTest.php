@@ -864,7 +864,7 @@ class ShareSaveServiceTest extends TestCase {
 
 	public function testACopyEditorWritesTheSourceAndTheOtherCopiesAndIsAudited(): void {
 		$this->bobWritesOnAGrade();
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']));
 		$this->federated->expects($this->never())->method('writeCiphertext');
 
 		$result = $this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
@@ -946,7 +946,7 @@ class ShareSaveServiceTest extends TestCase {
 		// still writes, and is audited as he writes now.
 		$this->auth->method('isOwnerOrDelegate')->willReturnOnConsecutiveCalls(true, false);
 		$this->auth->method('resolveGrade')->willReturn('write');
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'team-write sync');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'team-write sync');
 
 		$this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
 
@@ -957,7 +957,7 @@ class ShareSaveServiceTest extends TestCase {
 		$this->auth->method('isOwnerOrDelegate')->willReturnCallback(
 			static fn (Secret $secret, string $userId): bool => $userId === 'bob'
 		);
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'delegate sync');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'delegate sync');
 
 		$this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
 
@@ -970,7 +970,7 @@ class ShareSaveServiceTest extends TestCase {
 			static fn (string $ownerType, string $ownerId): int => ($ownerId === 'carol') ? 0 : 1
 		);
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('bob', 'src', 'Router', 'team-write sync', ['carol']);
+			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'team-write sync', ['carol']);
 
 		$result = $this->service()->save(
 			id: 'c-bob',
@@ -990,7 +990,7 @@ class ShareSaveServiceTest extends TestCase {
 			static fn (string $ownerType, string $ownerId): int => ($ownerId === 'alice') ? 0 : 1
 		);
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('bob', 'src', 'Router', 'team-write sync', ['alice']);
+			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'team-write sync', ['alice']);
 
 		$result = $this->service()->save(
 			id: 'c-bob',
@@ -1021,7 +1021,7 @@ class ShareSaveServiceTest extends TestCase {
 	public function testAGroupMemberWritesTheSourceAndTheOtherCopiesAndIsAuditedAsAGroupWrite(): void {
 		$auth = $this->groupAuth(members: ['bob']);
 		$this->logSnapshots();
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'group-write sync');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'group-write sync');
 		$this->federated->expects($this->never())->method('writeCiphertext');
 
 		$result = $this->service($auth)->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');

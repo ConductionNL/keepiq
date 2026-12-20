@@ -966,7 +966,7 @@ class ShareServiceTest extends TestCase {
 			->willReturn(new SecretDelegation());
 		$audit = $this->createMock(originalClassName: ShareAuditTrail::class);
 		$audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('carol', 'src-1', 'demo-secret', 'delegate sync')
+			->with('carol', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src-1', 'demo-secret']), 'delegate sync')
 			->willReturnCallback(
 				static function () use (&$log): void {
 					$log[] = 'audit';
@@ -1052,7 +1052,7 @@ class ShareServiceTest extends TestCase {
 			->willThrowException(new DoesNotExistException('none'));
 		$audit = $this->createMock(originalClassName: ShareAuditTrail::class);
 		$audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('bob', 'src-1', 'demo-secret', 'team-write sync');
+			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src-1', 'demo-secret']), 'team-write sync');
 
 		$this->gradedService(grade: 'write', auditTrail: $audit)->syncUpdate(
 			secretId: 'src-1',
