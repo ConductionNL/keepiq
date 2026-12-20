@@ -118,7 +118,7 @@ async function shareVault(folder, members) {
  * Whether one vault became a team folder: its folder found and shared.
  *
  * @param {object|undefined} folder The vault's folder, if it exists.
- * @param {Array<{type: string, id: string}>} members The picked members.
+ * @param {Array<{type: string, id: string}>|undefined} members The picked members, if any.
  * @return {Promise<boolean>} Whether it was shared.
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
@@ -127,7 +127,7 @@ async function sharedVault(folder, members) {
 		return false
 	}
 	try {
-		await shareVault(folder, members)
+		await shareVault(folder, members ?? [])
 		return true
 	} catch {
 		return false
@@ -177,7 +177,7 @@ export async function shareVaultTeamFolders(vaults, rootFolder) {
 	const result = { shared: 0, failed: [] }
 	for (const vault of wanted) {
 		const folder = folderAt(folders, vaultPath(rootFolder, vault))
-		if (await sharedVault(folder, sharing.members[vault] ?? [])) {
+		if (await sharedVault(folder, sharing.members[vault])) {
 			result.shared += 1
 		} else {
 			result.failed.push(vault)
