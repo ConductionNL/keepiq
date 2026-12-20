@@ -175,6 +175,9 @@ Secrets associated with a revoked suite become accessible again automatically on
 - AND MUST NOT return any decrypted fields
 
 #### Scenario: Secret accessible after reinstatement
+
+
+@e2e exclude API-only; covered by tests/Unit/Service/SecretServiceTest.php::testASecretReadsAgainOnceItsSuiteIsReinstated (phpunit): blocked while the suite is revoked, then, after the reinstatement writes the suite active again, the same secret reads with key, login and additional fields exactly as stored for the browser to decrypt, with no migration in between.
 - GIVEN a secret's suite was revoked and has now been reinstated
 - WHEN the user requests the secret with their master password in session
 - THEN the system MUST decrypt and return all fields normally
