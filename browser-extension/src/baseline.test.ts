@@ -76,6 +76,24 @@ describe('extension baseline', () => {
 		expect(networkCalls(readFileSync(join(ROOT, 'src/api/client.ts'), 'utf8')).length).toBeGreaterThan(0)
 	})
 
+	it('sends every server request without cookies', () => {
+		const calls = [...sources('src'), ...sources('entrypoints')].flatMap((file) => {
+			const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+			return [...code.matchAll(/\bfetch\s*\((?!\s*browser\.runtime\.getURL\()/g)].map((match) => {
+				// The call's arguments, up to the parenthesis that closes it.
+				let depth = 0
+				let end = match.index + match[0].length - 1
+				for (; end < code.length; end++) {
+					if (code[end] === '(') depth++
+					else if (code[end] === ')' && --depth === 0) break
+				}
+				return { file: relative(ROOT, file), call: code.slice(match.index, end + 1) }
+			})
+		})
+		expect(calls.map((call) => call.file).sort()).toEqual(['src/accounts/login-flow.ts', 'src/accounts/login-flow.ts', 'src/api/client.ts'])
+		expect(calls.filter((call) => !/credentials:\s*'omit'/.test(call.call))).toEqual([])
+	})
+
 	it('fetches no site icons', () => {
 		const files = [...sources('src'), ...sources('entrypoints')]
 		const iconLoads = files.filter((file) => /favicon|s2\/favicons|icons\.duckduckgo|icon\.horse|besticon|logo\.clearbit/i.test(readFileSync(file, 'utf8')))
