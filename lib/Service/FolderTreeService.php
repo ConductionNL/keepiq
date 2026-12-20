@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -95,9 +96,7 @@ class FolderTreeService {
 		}
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: 'user',
-			ownerId: $userId,
-			parentId: $parentId,
+			place: new FolderPlace(ownerType: 'user', ownerId: $userId, parentId: $parentId),
 			name: $name
 		);
 
@@ -148,9 +147,7 @@ class FolderTreeService {
 		$folder = $this->ownership->requireOwned(id: $id, userId: $userId);
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $folder->getOwnerType(),
-			ownerId: $folder->getOwnerId(),
-			parentId: $folder->getParentId(),
+			place: new FolderPlace(ownerType: $folder->getOwnerType(), ownerId: $folder->getOwnerId(), parentId: $folder->getParentId()),
 			name: $name,
 			excludeId: $id
 		);
@@ -194,9 +191,7 @@ class FolderTreeService {
 		}
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $folder->getOwnerType(),
-			ownerId: $folder->getOwnerId(),
-			parentId: $newParentId,
+			place: new FolderPlace(ownerType: $folder->getOwnerType(), ownerId: $folder->getOwnerId(), parentId: $newParentId),
 			name: $folder->getName(),
 			excludeId: $id
 		);

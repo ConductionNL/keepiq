@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\SecretMapper;
@@ -214,8 +215,8 @@ final class FolderDeletionGoldenTest extends TestCase {
 			$this->calls[] = ['update', $folder->getId(), $folder->getParentId()];
 			return $folder;
 		});
-		$mapper->method('existsInParent')->willReturnCallback(function (mixed ...$args): bool {
-			$this->calls[] = array_merge(['existsInParent'], $args);
+		$mapper->method('existsInParent')->willReturnCallback(function (FolderPlace $place, mixed ...$args): bool {
+			$this->calls[] = array_merge(['existsInParent', $place->ownerType, $place->ownerId, $place->parentId], $args);
 			return false;
 		});
 		$mapper->method('getSubtreeIds')->willReturnCallback(function (string $id): array {

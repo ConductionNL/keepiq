@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -165,7 +166,7 @@ class FolderTreeServiceTest extends TestCase {
 	 */
 	public function testAnEmptyParentCreatesARootFolder(): void {
 		$this->ownership->expects($this->never())->method('requireOwned');
-		$this->names->expects($this->once())->method('assertNameUnique')->with('user', 'alice', null, 'Bank');
+		$this->names->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: null), 'Bank');
 		$this->mapper->expects($this->once())->method('insert');
 
 		$folder = $this->service->create(folder: new NewFolder(name: ' Bank ', parentId: ''), userId: 'alice');
@@ -180,7 +181,7 @@ class FolderTreeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyNewParentMovesToTheRoot(): void {
-		$this->names->expects($this->once())->method('assertNameUnique')->with('user', 'alice', null, 'Work-clients', 'work-clients');
+		$this->names->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: null), 'Work-clients', 'work-clients');
 		$this->mapper->expects($this->once())->method('update')->with($this->folders['work-clients']);
 
 		$moved = $this->service->move(id: 'work-clients', newParentId: '', userId: 'alice');

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -378,7 +379,7 @@ class FolderServiceTest extends TestCase {
 
 		$this->mapper->method('findById')->willReturn($folder);
 		$this->mapper->method('existsInParent')
-			->with('user', 'alice', 'parent-1', 'New Name', 'f-1')
+			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'), 'New Name', 'f-1')
 			->willReturn(true);
 		$this->mapper->expects($this->never())->method('update');
 
@@ -404,7 +405,7 @@ class FolderServiceTest extends TestCase {
 		);
 		$this->mapper->method('getSubtreeIds')->willReturn(['f-1']);
 		$this->mapper->method('existsInParent')
-			->with('user', 'alice', 'parent-folder-id', 'Folder f-1', 'f-1')
+			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-folder-id'), 'Folder f-1', 'f-1')
 			->willReturn(true);
 		$this->mapper->expects($this->never())->method('update');
 
@@ -559,7 +560,7 @@ class FolderServiceTest extends TestCase {
 		$this->mapper->method('findChildren')->willReturn([$sub]);
 		$this->secretMapper->method('countByFolder')->willReturn(0);
 		$this->mapper->method('existsInParent')
-			->with('user', 'alice', 'grandparent-1', 'Folder sub', 'sub')
+			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'grandparent-1'), 'Folder sub', 'sub')
 			->willReturn(true);
 
 		$this->expectException(DuplicateFolderNameException::class);

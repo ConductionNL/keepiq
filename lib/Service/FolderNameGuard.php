@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Exception\DuplicateFolderNameException;
 
@@ -53,9 +54,7 @@ class FolderNameGuard {
 	 * ignore the folder being renamed, moved, or re-parented so it does not
 	 * conflict with itself.
 	 *
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
-	 * @param string|null $parentId The parent folder ID, or null for root level
+	 * @param FolderPlace $place The owner type, the owner and the parent folder (null for root level)
 	 * @param string $name The folder name to check
 	 * @param string|null $excludeId A folder ID to exclude from the check, or null
 	 *
@@ -75,20 +74,8 @@ class FolderNameGuard {
 	 *       Writing a requirement here to close the gap would reverse-engineer a spec from shipped
 	 *       code; the gap is real and belongs to a spec author, not to this annotation.
 	 */
-	public function assertNameUnique(
-		string $ownerType,
-		string $ownerId,
-		?string $parentId,
-		string $name,
-		?string $excludeId = null,
-	): void {
-		$exists = $this->mapper->existsInParent(
-			ownerType: $ownerType,
-			ownerId: $ownerId,
-			parentId: $parentId,
-			name: $name,
-			excludeId: $excludeId
-		);
+	public function assertNameUnique(FolderPlace $place, string $name, ?string $excludeId = null): void {
+		$exists = $this->mapper->existsInParent(place: $place, name: $name, excludeId: $excludeId);
 
 		if ($exists === true) {
 			throw new DuplicateFolderNameException(
