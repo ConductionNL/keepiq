@@ -313,7 +313,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 		$this->plant(quarantined: $quarantined);
 		$friend  = $this->user('friend');
 		$factory = $this->createMock(RecipientSecretCopyFactory::class);
-		$factory->method('create')->willReturnCallback(
+		$factory->method('createCopy')->willReturnCallback(
 			fn (): Secret => $this->insertSecret(ownerId: $friend, createdAt: new DateTime())
 		);
 		$registrar = new DirectShareRegistrar(

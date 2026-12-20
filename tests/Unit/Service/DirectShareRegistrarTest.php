@@ -35,6 +35,7 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\DirectShareRegistrar;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\RecipientCiphertext;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\ShareAuditTrail;
 use OCA\Keepiq\Service\ShareAuthorizationService;
@@ -265,7 +266,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($this->ownerSecret('src-1', 'alice'));
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->expects($this->once())->method('create')
+		$this->copyFactory->expects($this->once())->method('createCopy')
 			->willReturn($this->recipientCopy('copy-1', 'bob'));
 
 		$violation = $this->createMock(DbException::class);
@@ -294,7 +295,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($this->ownerSecret('src-1', 'alice'));
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 
 		$failure = $this->createMock(DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_CONNECTION_LOST);
@@ -319,7 +320,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($this->ownerSecret('src-1', 'alice'));
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$this->connection->expects($this->once())->method('beginTransaction');
@@ -347,7 +348,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->answerVersionLocks(connection: $this->connection, versions: ['src-1' => '2026-10-01 10:00:00']);
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->expects($this->once())->method('create')->willReturn($this->recipientCopy(id: 'copy-1', ownerId: 'bob'));
+		$this->copyFactory->expects($this->once())->method('createCopy')->willReturn($this->recipientCopy(id: 'copy-1', ownerId: 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$this->connection->expects($this->once())->method('commit');
 
@@ -387,7 +388,7 @@ class DirectShareRegistrarTest extends TestCase {
 		);
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->expects($this->once())->method('create')->willReturn($this->recipientCopy(id: 'copy-2', ownerId: 'carol'));
+		$this->copyFactory->expects($this->once())->method('createCopy')->willReturn($this->recipientCopy(id: 'copy-2', ownerId: 'carol'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$this->connection->expects($this->exactly(count: 2))->method('beginTransaction');
 		$this->connection->expects($this->once())->method('rollBack');
@@ -427,7 +428,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->connection->expects($this->never())->method('getQueryBuilder');
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->expects($this->once())->method('create')->willReturn($this->recipientCopy(id: 'copy-1', ownerId: 'bob'));
+		$this->copyFactory->expects($this->once())->method('createCopy')->willReturn($this->recipientCopy(id: 'copy-1', ownerId: 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$report = $this->registrar()->registerDirectShares(
@@ -452,7 +453,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->answerVersionLocks(connection: $this->connection, versions: []);
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->expects($this->never())->method('create');
+		$this->copyFactory->expects($this->never())->method('createCopy');
 
 		$report = $this->registrar()->registerDirectShares(
 			userId: 'alice',
@@ -480,10 +481,10 @@ class DirectShareRegistrarTest extends TestCase {
 			->willThrowException(new DoesNotExistException('none'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$calls = [];
-		$this->copyFactory->method('create')->willReturnCallback(
-			function (Secret $source, string $targetUserId, string $key, ?string $login, ?string $extras, ?string $totp = null, ?string $passkeys = null) use (&$calls): Secret {
-				$calls[] = [$targetUserId, $totp, $passkeys];
-				return $this->recipientCopy('copy-'.count($calls), $targetUserId);
+		$this->copyFactory->method('createCopy')->willReturnCallback(
+			function (Secret $source, RecipientCiphertext $ciphertext) use (&$calls): Secret {
+				$calls[] = [$ciphertext->recipientId, $ciphertext->totp, $ciphertext->passkeys];
+				return $this->recipientCopy('copy-'.count($calls), $ciphertext->recipientId);
 			}
 		);
 
@@ -513,7 +514,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $this->copyRow('src-1', 'dave', 'dave-copy')
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$report = $this->registrar(authorization: $this->realAuthorization(['src-1/dave']))->registerDirectShares(
@@ -538,7 +539,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $this->copyRow('src-1', 'dave', 'dave-copy')
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$minted = [];
 		$this->mapper->method('insert')->willReturnCallback(
 			static function (ShareTarget $row) use (&$minted): ShareTarget {
@@ -587,7 +588,7 @@ class DirectShareRegistrarTest extends TestCase {
 			connection: $this->connection,
 			versions: ['src-1' => '2026-10-01 10:00:09', 'dave-copy' => '2026-10-01 10:00:00']
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy(id: 'copy-1', ownerId: 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy(id: 'copy-1', ownerId: 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$report = $this->registrar(authorization: $this->realAuthorization(delegates: ['src-1/dave']))->registerDirectShares(
@@ -613,7 +614,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $this->copyRow('src-1', 'dave', 'dave-copy')
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$events = [];
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -651,7 +652,7 @@ class DirectShareRegistrarTest extends TestCase {
 				default => throw new DoesNotExistException('none'),
 			}
 		);
-		$this->copyFactory->expects($this->never())->method('create');
+		$this->copyFactory->expects($this->never())->method('createCopy');
 		$this->mapper->expects($this->never())->method('insert');
 
 		$report = $this->registrar(authorization: $this->realAuthorization(['src-1/dave']))->registerDirectShares(
@@ -672,7 +673,7 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->secrets(['src-1' => $this->ownerSecret('src-1', 'alice'), 'alice-copy' => $this->recipientCopy('alice-copy', 'alice')]);
 		$this->copyRows['alice-copy'] = $this->copyRow('src-1', 'alice', 'alice-copy');
 		$this->mapper->method('findBySourceSecretAndTargetUser')->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->expects($this->never())->method('insert');
 
 		$report = $this->registrar(authorization: $this->realAuthorization([]))->registerDirectShares(
@@ -698,7 +699,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $this->copyRow('src-1', 'dave', 'dave-copy')
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$groupShare = new GroupShare();
@@ -739,7 +740,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $this->copyRow('src-1', 'dave', 'dave-copy')
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$report = $this->registrar(authorization: $this->realAuthorization(['src-1/dave']))->registerDirectShares(
@@ -769,7 +770,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $this->copyRow('src-1', 'dave', 'dave-copy')
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$report = $this->registrar(authorization: $this->realAuthorization(['src-1/dave']))->registerDirectShares(
@@ -962,7 +963,7 @@ class DirectShareRegistrarTest extends TestCase {
 				? $daveRow
 				: throw new DoesNotExistException('none'))
 		);
-		$this->copyFactory->method('create')->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$this->copyFactory->method('createCopy')->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$this->mapper->method('insert')->willReturnArgument(0);
 
 		$groupShare = new GroupShare();
@@ -1030,7 +1031,7 @@ class DirectShareRegistrarTest extends TestCase {
 				throw new DoesNotExistException('none');
 			}
 		);
-		$this->copyFactory->method('create')->willReturnCallback(
+		$this->copyFactory->method('createCopy')->willReturnCallback(
 			fn (Secret $source, string $targetUserId): ?Secret => $targetUserId === 'frank' ? null : $this->recipientCopy('copy-' . $source->getId() . '-' . $targetUserId, $targetUserId)
 		);
 		$stored = [];
@@ -1101,7 +1102,7 @@ class DirectShareRegistrarTest extends TestCase {
 	public function testTwoSecretsForOneRecipientGiveOneUnnamedNotification(): void {
 		$this->secrets(['src-1' => $this->ownerSecret('src-1', 'alice'), 'src-2' => $this->ownerSecret('src-2', 'alice')]);
 		$this->mapper->method('findBySourceSecretAndTargetUser')->willThrowException(new DoesNotExistException('none'));
-		$this->copyFactory->method('create')->willReturnCallback(
+		$this->copyFactory->method('createCopy')->willReturnCallback(
 			fn (Secret $source, string $targetUserId): ?Secret => $this->recipientCopy('copy-' . $source->getId() . '-' . $targetUserId, $targetUserId)
 		);
 		$this->mapper->method('insert')->willReturnArgument(0);
@@ -1143,7 +1144,7 @@ class DirectShareRegistrarTest extends TestCase {
 	 */
 	public function testARowWithAnUnreadableEndDateIsInvalid(): void {
 		$this->secretMapper->method('findById')->willReturn($this->ownerSecret('src-1', 'alice'));
-		$this->copyFactory->expects($this->never())->method('create');
+		$this->copyFactory->expects($this->never())->method('createCopy');
 		$this->mapper->expects($this->never())->method('insert');
 
 		$report = $this->registrar()->registerDirectShares(
