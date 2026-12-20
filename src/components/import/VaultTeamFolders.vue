@@ -10,24 +10,24 @@
 <template>
 	<div class="vault-team-folders" data-testid="import-vault-team-folders">
 		<NcCheckboxRadioSwitch
-			:modelValue="store.vaultTeamFolders"
+			:modelValue="sharing.enabled"
 			data-testid="import-vault-team-folders-toggle"
-			@update:modelValue="store.vaultTeamFolders = $event">
+			@update:modelValue="sharing.enabled = $event">
 			{{ t('keepiq', 'Import each Passwork vault as a team folder') }}
 		</NcCheckboxRadioSwitch>
-		<template v-if="store.vaultTeamFolders">
+		<template v-if="sharing.enabled">
 			<NcSelect
 				v-for="vault in store.teamFolderVaults"
 				:key="vault"
 				class="vault-team-folders__members"
-				:modelValue="store.vaultMembers[vault] ?? []"
+				:modelValue="sharing.members[vault] ?? []"
 				:options="candidates"
 				:multiple="true"
 				label="label"
 				:inputLabel="t('keepiq', 'Members of {vault}', { vault })"
 				:loading="loading"
 				:data-testid="'import-vault-members-' + vault"
-				@update:modelValue="store.setVaultMembers(vault, $event ?? [])"
+				@update:modelValue="sharing.setMembers(vault, $event ?? [])"
 				@search="onSearch" />
 		</template>
 	</div>
@@ -35,6 +35,7 @@
 
 <script>
 import { NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
+import { useVaultSharingStore } from '../../import/vaultTeamFolders.js'
 import { useGroupStore } from '../../store/modules/group.js'
 import { useImportStore } from '../../store/modules/import.js'
 import { useShareStore } from '../../store/modules/share.js'
@@ -44,19 +45,19 @@ const SEARCH_DEBOUNCE_MS = 300
 
 /**
  * Picker options for a kind of member, keyed so a user and a group with the
- * same id stay two options.
+ * same id stay two options, the label naming the kind.
  *
  * @param {string} type `user` or `group`.
  * @param {Array<{id: string, label: string}>} list The directory answer.
- * @param {string} suffix What follows the label, naming the kind.
  * @return {Array<{key: string, type: string, id: string, label: string}>}
  */
-function asMembers(type, list, suffix) {
+function asMembers(type, list) {
+	const kind = type === 'group' ? t('keepiq', 'Group') : t('keepiq', 'User')
 	return list.map((entry) => ({
 		key: `${type}:${entry.id}`,
 		type,
 		id: entry.id,
-		label: `${entry.label} (${suffix})`,
+		label: `${entry.label} (${kind})`,
 	}))
 }
 
@@ -68,6 +69,7 @@ export default {
 	data() {
 		return {
 			store: useImportStore(),
+			sharing: useVaultSharingStore(),
 			searchTimer: null,
 		}
 	},
@@ -82,16 +84,8 @@ export default {
 		 */
 		candidates() {
 			return [
-				...asMembers(
-					'user',
-					useShareStore().shareableRecipients,
-					this.t('keepiq', 'User'),
-				),
-				...asMembers(
-					'group',
-					useGroupStore().groups,
-					this.t('keepiq', 'Group'),
-				),
+				...asMembers('user', useShareStore().shareableRecipients),
+				...asMembers('group', useGroupStore().groups),
 			]
 		},
 

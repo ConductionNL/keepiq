@@ -772,10 +772,6 @@ export const useImportStore = defineStore('import', {
 		loading: false,
 		/** @type {string|null} The last surfaced error. */
 		error: null,
-		/** @type {boolean} Whether each Passwork vault becomes a team folder (on by default). */
-		vaultTeamFolders: true,
-		/** @type {Object<string, Array<{type: string, id: string, label: string}>>} Picked members per vault name. */
-		vaultMembers: {},
 	}),
 
 	getters: {
@@ -1142,34 +1138,15 @@ export const useImportStore = defineStore('import', {
 		},
 
 		/**
-		 * Set the members picked for one vault.
-		 *
-		 * @param {string} vault The vault name.
-		 * @param {Array<{type: string, id: string, label: string}>} members The members.
-		 * @return {void}
-		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
-		 */
-		setVaultMembers(vault, members) {
-			this.vaultMembers = { ...this.vaultMembers, [vault]: [...members] }
-		},
-
-		/**
 		 * After the commit: share each Passwork vault as a team folder when
-		 * the option is on; nothing otherwise.
+		 * the wizard's option is on (useVaultSharingStore); nothing otherwise.
 		 *
 		 * @param {string} rootFolder The folder the import went beneath, or ''.
 		 * @return {Promise<{shared: number, failed: Array<string>}>}
 		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		async shareVaults(rootFolder) {
-			if (!this.vaultTeamFolders) {
-				return { shared: 0, failed: [] }
-			}
-			return shareVaultTeamFolders({
-				vaults: this.teamFolderVaults,
-				members: this.vaultMembers,
-				rootFolder,
-			})
+			return shareVaultTeamFolders(this.teamFolderVaults, rootFolder)
 		},
 
 		/**
@@ -1207,8 +1184,6 @@ export const useImportStore = defineStore('import', {
 			this.sourceText = null
 			this.duplicateResolutions = {}
 			this.duplicates = []
-			this.vaultTeamFolders = true
-			this.vaultMembers = {}
 			this.committedChunks = 0
 			this.totalChunks = 0
 			this.summary = null

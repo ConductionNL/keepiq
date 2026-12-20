@@ -12,6 +12,7 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useVaultSharingStore } from '../../../src/import/vaultTeamFolders.js'
 import { useGroupStore } from '../../../src/store/modules/group.js'
 import { useImportStore } from '../../../src/store/modules/import.js'
 import { useShareStore } from '../../../src/store/modules/share.js'
@@ -91,16 +92,16 @@ describe('VaultTeamFolders', () => {
 	})
 
 	it('stores the members picked for a vault', async () => {
-		const { wrapper, store } = mountStep()
+		const { wrapper } = mountStep()
 		const member = { key: 'group:ops', type: 'group', id: 'ops', label: 'ops' }
 		await wrapper
 			.findAllComponents({ name: 'NcSelect' })[1]
 			.vm.$emit('update:modelValue', [member])
-		expect(store.vaultMembers).toEqual({ Finance: [member] })
+		expect(useVaultSharingStore().members).toEqual({ Finance: [member] })
 		await wrapper
 			.findAllComponents({ name: 'NcSelect' })[1]
 			.vm.$emit('update:modelValue', null)
-		expect(store.vaultMembers).toEqual({ Finance: [] })
+		expect(useVaultSharingStore().members).toEqual({ Finance: [] })
 	})
 
 	it('searches users and groups after typing stops, not for an empty term', async () => {
@@ -119,11 +120,11 @@ describe('VaultTeamFolders', () => {
 	})
 
 	it('hides the pickers with the option off', async () => {
-		const { wrapper, store } = mountStep()
+		const { wrapper } = mountStep()
 		await wrapper
 			.findComponent({ name: 'NcCheckboxRadioSwitch' })
 			.vm.$emit('update:modelValue', false)
-		expect(store.vaultTeamFolders).toBe(false)
+		expect(useVaultSharingStore().enabled).toBe(false)
 		expect(wrapper.findAllComponents({ name: 'NcSelect' })).toHaveLength(0)
 	})
 })

@@ -398,6 +398,7 @@ import VaultTeamFolders from '../components/import/VaultTeamFolders.vue'
 import LoginExtrasMarkers from '../components/LoginExtrasMarkers.vue'
 import { isKdbx } from '../import/model.js'
 import { listParsers } from '../import/parserRegistry.js'
+import { useVaultSharingStore } from '../import/vaultTeamFolders.js'
 import { useImportStore } from '../store/modules/import.js'
 import { useSessionStore } from '../store/modules/session.js'
 
@@ -700,6 +701,7 @@ export default {
 		onUpdateOpen(value) {
 			if (!value) {
 				this.store.reset()
+				useVaultSharingStore().$reset()
 				this.kdbxDetected = false
 				this.passphrase = ''
 				this.underOneFolder = false

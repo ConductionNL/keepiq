@@ -12,6 +12,7 @@
  * stay in the importer's own folder and the summary names the vault.
  */
 
+import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
 
@@ -67,15 +68,43 @@ export function folderAt(folders, path) {
 }
 
 /**
+ * The wizard's choice: whether the vaults become team folders (on by
+ * default) and the members picked per vault name. Plain metadata, no
+ * secrets.
+ */
+export const useVaultSharingStore = defineStore('importVaultSharing', {
+	state: () => ({
+		/** @type {boolean} Whether each Passwork vault becomes a team folder. */
+		enabled: true,
+		/** @type {Object<string, Array<{type: string, id: string, label: string}>>} */
+		members: {},
+	}),
+
+	actions: {
+		/**
+		 * Set the members picked for one vault.
+		 *
+		 * @param {string} vault The vault name.
+		 * @param {Array<{type: string, id: string, label: string}>} members The members.
+		 * @return {void}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		setMembers(vault, members) {
+			this.members = { ...this.members, [vault]: [...members] }
+		},
+	},
+})
+
+/**
  * Share one vault folder as a team folder, add its members and fan out.
  *
- * @param {object} teamFolders The team folder store.
  * @param {object} folder The vault's folder.
  * @param {Array<{type: string, id: string}>} members The picked members.
  * @return {Promise<void>}
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
-async function shareVault(teamFolders, folder, members) {
+async function shareVault(folder, members) {
+	const teamFolders = useTeamFolderStore()
 	const teamFolder = await teamFolders.shareFolder(folder.id)
 	for (const member of members) {
 		await teamFolders.addMember(teamFolder.id, member.type, member.id)
@@ -86,39 +115,63 @@ async function shareVault(teamFolders, folder, members) {
 }
 
 /**
+ * Whether one vault became a team folder: its folder found and shared.
+ *
+ * @param {object|undefined} folder The vault's folder, if it exists.
+ * @param {Array<{type: string, id: string}>} members The picked members.
+ * @return {Promise<boolean>} Whether it was shared.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+ */
+async function sharedVault(folder, members) {
+	if (!folder) {
+		return false
+	}
+	try {
+		await shareVault(folder, members)
+		return true
+	} catch {
+		return false
+	}
+}
+
+/**
+ * The user's folders, freshly read; none when they cannot be read.
+ *
+ * @return {Promise<Array<object>>} The folders.
+ */
+async function currentFolders() {
+	const folderStore = useFolderStore()
+	try {
+		await folderStore.fetchFolders()
+		return folderStore.folders || []
+	} catch {
+		return []
+	}
+}
+
+/**
  * Share each vault's top-level folder as a team folder with its picked
  * members. Runs after the items are created; a vault that fails is listed
  * and the others go on.
  *
- * @param {object} source The vaults to share.
- * @param {Array<string>} source.vaults The vault names.
- * @param {Object<string, Array<{type: string, id: string}>>} source.members The members per vault name.
- * @param {string} source.rootFolder The folder the import went beneath, or ''.
+ * @param {Array<string>} vaults The vault names.
+ * @param {string} rootFolder The folder the import went beneath, or ''.
  * @return {Promise<{shared: number, failed: Array<string>}>} The result.
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
-export async function shareVaultTeamFolders({ vaults, members, rootFolder }) {
-	if (vaults.length === 0) {
-		return { shared: 0, failed: [] }
-	}
-	const folderStore = useFolderStore()
-	const teamFolders = useTeamFolderStore()
-	const prefix = rootFolder !== '' ? [rootFolder] : []
+export async function shareVaultTeamFolders(vaults, rootFolder) {
+	const sharing = useVaultSharingStore()
 	const result = { shared: 0, failed: [] }
-	try {
-		await folderStore.fetchFolders()
-	} catch {
-		return { shared: 0, failed: [...vaults] }
+	if (!sharing.enabled || vaults.length === 0) {
+		return result
 	}
+	const folders = await currentFolders()
+	const prefix = rootFolder !== '' ? [rootFolder] : []
 	for (const vault of vaults) {
-		const folder = folderAt(folderStore.folders || [], [...prefix, vault])
-		try {
-			if (!folder) {
-				throw new Error('vault folder not found')
-			}
-			await shareVault(teamFolders, folder, members[vault] ?? [])
+		const folder = folderAt(folders, [...prefix, vault])
+		if (await sharedVault(folder, sharing.members[vault] ?? [])) {
 			result.shared += 1
-		} catch {
+		} else {
 			result.failed.push(vault)
 		}
 	}
