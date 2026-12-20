@@ -210,16 +210,28 @@ class TeamFolderAuditor {
 				objectType: self::OBJECT_TYPE,
 				objectId: $membership->getTeamFolderId(),
 				objectName: '',
-				metadata: [
-					'memberType' => $membership->getMemberType(),
-					'memberId' => $membership->getMemberId(),
-					'grade' => $membership->effectiveGrade(),
-					'useOnly' => (bool)$membership->getUseOnly(),
-					'expiresAt' => $membership->getExpiresAt()?->format('c'),
-				],
+				metadata: $this->membershipFacts(membership: $membership),
 			)
 		);
 	}//end membershipChanged()
+
+	/**
+	 * The audited facts of a membership: who, the effective grade, the
+	 * use-only flag and the end date.
+	 *
+	 * @param TeamFolderMember $membership The membership row as stored
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function membershipFacts(TeamFolderMember $membership): array {
+		return [
+			'memberType' => $membership->getMemberType(),
+			'memberId' => $membership->getMemberId(),
+			'grade' => $membership->effectiveGrade(),
+			'useOnly' => (bool)$membership->getUseOnly(),
+			'expiresAt' => $membership->getExpiresAt()?->format('c'),
+		];
+	}//end membershipFacts()
 
 	/**
 	 * Record a completed offboarding run against the leaving user.

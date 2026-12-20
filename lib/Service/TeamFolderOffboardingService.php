@@ -130,9 +130,7 @@ class TeamFolderOffboardingService {
 				'transferredCount' => $transferred,
 				'linkSharesTransferredCount' => $transfer['linksTransferred'],
 				'membershipsRemovedCount' => $membershipsRemoved,
-				'coveringGroupIds' => array_values(
-					array_unique(array_column($stillCoveredByGroups, 'groupId'))
-				),
+				'coveringGroupIds' => array_values(array_unique(array_column($stillCoveredByGroups, 'groupId'))),
 			],
 		);
 

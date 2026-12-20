@@ -176,14 +176,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 				fn: fn (): array => $this->write(
 					path: $path,
 					request: $request,
-					save: new ShareSaveWrite(
-						patch: $patch,
-						entries: $entries,
-						userId: $userId,
-						savedAt: $savedAt,
-						version: $version,
-						kept: $kept
-					)
+					save: new ShareSaveWrite(patch: $patch, entries: $entries, userId: $userId, savedAt: $savedAt, version: $version, kept: $kept)
 				),
 				db: $this->db
 			)
