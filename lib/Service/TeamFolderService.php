@@ -228,8 +228,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * membership's use-only flag and end date, which is audited.
 	 *
 	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param MemberRef $member The Nextcloud user or group to add
 	 * @param string $userId The caller (the owner or a manager)
 	 * @param ShareRestriction|null $restriction Use-only (read grade only) and end date of the membership
 	 *
@@ -245,27 +244,26 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 */
 	public function addMember(
 		string $teamFolderId,
-		string $memberType,
-		string $memberId,
+		MemberRef $member,
 		string $userId,
 		?ShareRestriction $restriction = null,
 	): array {
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $userId);
 		$this->memberships->assertMemberAddable(
 			teamFolder: $teamFolder,
-			memberType: $memberType,
-			memberId: $memberId
+			memberType: $member->type,
+			memberId: $member->id
 		);
 
 		$this->queries->assertCoversNoManager(
 			teamFolder: $teamFolder,
-			memberType: $memberType,
-			memberId: $memberId,
+			memberType: $member->type,
+			memberId: $member->id,
 			userId: $userId
 		);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
-		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $memberType, memberId: $memberId);
+		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
 		if ($membership !== null && $restriction !== null) {
 			$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $userId, leaving: false);
 		}
@@ -273,8 +271,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$isNew = ($membership === null);
 		$membership ??= $this->createMembership(
 			teamFolderId: $teamFolderId,
-			memberType: $memberType,
-			memberId: $memberId,
+			memberType: $member->type,
+			memberId: $member->id,
 			userId: $userId
 		);
 		if ($restriction !== null) {
@@ -286,7 +284,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 		$newUsers = array_values(
 			array_diff(
-				$this->memberships->expandMember(memberType: $memberType, memberId: $memberId),
+				$this->memberships->expandMember(memberType: $member->type, memberId: $member->id),
 				$coveredBefore,
 				[$teamFolder->getOwnerId()]
 			)

@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Exception\OwnerOnlyException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
 
 /**
@@ -55,8 +56,7 @@ interface TeamFolderServiceInterface {
 	 * membership's use-only flag and end date, which is audited.
 	 *
 	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param MemberRef $member The Nextcloud user or group to add
 	 * @param string $userId The caller (the owner or a manager)
 	 * @param ShareRestriction|null $restriction Use-only (read grade only) and end date of the membership
 	 *
@@ -72,8 +72,7 @@ interface TeamFolderServiceInterface {
 	 */
 	public function addMember(
 		string $teamFolderId,
-		string $memberType,
-		string $memberId,
+		MemberRef $member,
 		string $userId,
 		?ShareRestriction $restriction = null,
 	): array;

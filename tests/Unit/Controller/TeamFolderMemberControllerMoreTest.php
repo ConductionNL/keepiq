@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\TeamFolderMemberController;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCP\AppFramework\Http;
@@ -153,8 +154,8 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 		$this->service->expects($this->once())
 			->method('addMember')
 			->willReturnCallback(
-				function (string $teamFolderId, string $memberType, string $memberId, string $userId, ShareRestriction $restriction) use (&$captured): array {
-					$captured = [$teamFolderId, $memberType, $memberId, $userId, $restriction];
+				function (string $teamFolderId, MemberRef $member, string $userId, ShareRestriction $restriction) use (&$captured): array {
+					$captured = [$teamFolderId, $member->type, $member->id, $userId, $restriction];
 					return [
 						'member' => $this->member(memberId: 'bob', grade: 'read'),
 						'recipients' => [['userId' => 'bob', 'certificate' => 'CERT']],
