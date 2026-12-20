@@ -47,6 +47,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
+use OCA\Keepiq\Service\SyncTerms;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IDBConnection;
@@ -759,7 +760,7 @@ class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 	 * @return LockedSync
 	 */
 	private function locked(array $updates): LockedSync {
-		return new LockedSync(source: $this->secrets['S_a'], updates: $updates, base: null, savedAt: new DateTime(), writesOn: null, userId: 'recipient');
+		return new LockedSync(source: $this->secrets['S_a'], updates: $updates, terms: new SyncTerms(base: null, savedAt: new DateTime(), writesOn: null, userId: 'recipient'));
 	}//end locked()
 
 	/**

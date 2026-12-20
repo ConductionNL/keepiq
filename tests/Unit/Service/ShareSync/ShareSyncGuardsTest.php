@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
+use OCA\Keepiq\Service\SyncTerms;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -296,7 +297,7 @@ class ShareSyncGuardsTest extends TestCase {
 		$sync = $this->createMock(ShareSyncService::class);
 		$sync->method('resolveSyncWriter')->willReturn(ShareSyncService::GROUP_WRITE);
 
-		return $this->guards->assertGroupWrite($sync, new LockedSync(source: $source, updates: $updates, base: null, savedAt: new DateTime(), writesOn: null, userId: 'bob'), $judged);
+		return $this->guards->assertGroupWrite($sync, new LockedSync(source: $source, updates: $updates, terms: new SyncTerms(base: null, savedAt: new DateTime(), writesOn: null, userId: 'bob')), $judged);
 	}
 
 	public function testAssertGroupWriteReturnsTheWriterAndEveryRowToWrite(): void {

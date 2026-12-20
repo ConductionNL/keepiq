@@ -143,7 +143,7 @@ class ShareSyncGuards {
 		$current = $this->auth->loadSecret(secretId: $source->getId());
 		$this->assertWritable(source: $current);
 
-		$writesOn = $sync->resolveSyncWriter(source: $current, userId: $locked->userId);
+		$writesOn = $sync->resolveSyncWriter(source: $current, userId: $locked->terms->userId);
 		$this->assertBody(updates: $locked->updates);
 
 		$live = $this->liveCopies(source: $source, leaveOut: null, judged: $judged);

@@ -177,7 +177,8 @@ class ShareSyncService {
 		// cannot judge refuses the sync, and the writes read the same
 		// verdicts, so a copy is never skipped on a second, different answer.
 		$judged = $this->guards->judgedRowsOf(source: $source)->judgeAll();
-		$sync = new LockedSync(source: $source, updates: $updates, base: $base, savedAt: $savedAt, writesOn: $writesOn, userId: $userId);
+		$terms = new SyncTerms(base: $base, savedAt: $savedAt, writesOn: $writesOn, userId: $userId);
+		$sync  = new LockedSync(source: $source, updates: $updates, terms: $terms);
 		for ($attempt = 1; $attempt < self::REREAD_ATTEMPTS; $attempt++) {
 			try {
 				return $this->writeUnderLock(sync: $sync, judged: $judged);
@@ -213,11 +214,12 @@ class ShareSyncService {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
 	private function writeUnderLock(LockedSync $sync, JudgedShareRows $judged): int {
-		[$source, $updates, $savedAt, $writesOn, $userId] = [$sync->source, $sync->updates, $sync->savedAt, $sync->writesOn, $sync->userId];
+		[$source, $updates, $terms] = [$sync->source, $sync->updates, $sync->terms];
+		[$savedAt, $writesOn, $userId] = [$terms->savedAt, $terms->writesOn, $terms->userId];
 		$this->guards->assertCopiesJudged(source: $source, updates: $updates, writesOn: $writesOn, judged: $judged);
 		return $this->atomic(
 			fn: function () use ($sync, $source, $updates, $savedAt, $writesOn, $userId, $judged): int {
-				$this->lockSource(source: $source, base: $sync->base, savedAt: $savedAt);
+				$this->lockSource(source: $source, base: $sync->terms->base, savedAt: $savedAt);
 				// A row already judged keeps its verdict.
 				$judged = $this->guards->judgedRowsOf(source: $source, before: $judged);
 				if ($sync->judgesNewRowsHere() === false && $judged->appearedSince() === true) {
