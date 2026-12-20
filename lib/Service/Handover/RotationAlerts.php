@@ -68,20 +68,15 @@ class RotationAlerts {
 			'contact' => $request->getRequestedByName(),
 			'reason' => $request->getReason(),
 		];
-		$subject = 'rotation_requested';
-		$people  = [$handover->getCreatedBy()];
+		[$subject, $people] = ['rotation_requested', [$handover->getCreatedBy()]];
 		if ($request->getIncident() === true) {
 			$subject  = 'rotation_incident';
 			$people[] = $this->owner(secretId: $item->getSecretId());
 		}
 
+		$object = new NoticeObject(id: $request->getId(), type: HandoverNotices::OBJECT_REQUEST);
 		foreach (array_unique(array_filter($people)) as $uid) {
-			$this->notices->staff(
-				uid: $uid,
-				subject: $subject,
-				params: $params,
-				object: new NoticeObject(id: $request->getId(), type: HandoverNotices::OBJECT_REQUEST)
-			);
+			$this->notices->staff(uid: $uid, subject: $subject, params: $params, object: $object);
 		}
 
 		$this->progress(request: $request, handover: $handover, kind: PortalHandoverNoticeEvent::KIND_ROTATION_PROGRESS);

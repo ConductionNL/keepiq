@@ -1833,12 +1833,7 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
 	 */
-	private function keepListFilters(
-		array $secrets,
-		string $userId,
-		SecretListQuery $query,
-		string $tag,
-	): array {
+	private function keepListFilters(array $secrets, string $userId, SecretListQuery $query, string $tag): array {
 		if ($secrets === []) {
 			return [];
 		}

@@ -61,12 +61,7 @@ final class SecretListQuery {
 	 */
 	public function ofRoute(array $route): self {
 		return new self(
-			filters: new SecretListFilters(
-				folderId: $this->optional(value: $route['folderId'] ?? null),
-				typeId: $this->optional(value: $route['typeId'] ?? null),
-				favourite: in_array(strtolower((string)($route['favourite'] ?? '')), ['1', 'true'], true),
-				tag: $this->optional(value: $route['tag'] ?? null)
-			),
+			filters: $this->filtersOf(route: $route),
 			window: new SecretListWindow(
 				sort: $this->optional(value: $route['sort'] ?? null),
 				direction: (string)($route['direction'] ?? 'asc'),
@@ -76,6 +71,22 @@ final class SecretListQuery {
 			state: (string)($route['state'] ?? SecretMapper::STATE_LIVE)
 		);
 	}//end ofRoute()
+
+	/**
+	 * The filter fields of the route parameters.
+	 *
+	 * @param array<string,mixed> $route The route parameters
+	 *
+	 * @return SecretListFilters
+	 */
+	private function filtersOf(array $route): SecretListFilters {
+		return new SecretListFilters(
+			folderId: $this->optional(value: $route['folderId'] ?? null),
+			typeId: $this->optional(value: $route['typeId'] ?? null),
+			favourite: in_array(strtolower((string)($route['favourite'] ?? '')), ['1', 'true'], true),
+			tag: $this->optional(value: $route['tag'] ?? null)
+		);
+	}//end filtersOf()
 
 	/**
 	 * This query as one user's filter.
