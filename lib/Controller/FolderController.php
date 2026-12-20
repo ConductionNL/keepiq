@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\FolderUpdate;
 use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -110,12 +111,7 @@ class FolderController extends OCSController {
 	 * nothing mutated, the owned folder is loaded so the response still
 	 * carries its current state.
 	 *
-	 * @param string $id The folder ID
-	 * @param string|null $name The new name (null = no rename)
-	 * @param string|null $parentId The new parent (when moving)
-	 * @param bool $move Whether parentId is a move instruction
-	 * @param array<string,string|null> $attributeChanges The presentation attributes to apply
-	 * @param string $userId The requesting Nextcloud user ID
+	 * @param FolderUpdate $update The folder, the user and the requested changes
 	 *
 	 * @return Folder
 	 *
@@ -125,33 +121,23 @@ class FolderController extends OCSController {
 	 * @throws InvalidArgumentException When a name or attribute key is invalid
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The move flag carries the
-	 *   same re-parent-to-root distinction the endpoint itself makes.
 	 */
-	private function applyUpdates(
-		string $id,
-		?string $name,
-		?string $parentId,
-		bool $move,
-		array $attributeChanges,
-		string $userId,
-	): Folder {
+	private function applyUpdates(FolderUpdate $update): Folder {
 		$folder = null;
-		if ($name !== null) {
-			$folder = $this->folderService->rename($id, $name, $userId);
+		if ($update->name !== null) {
+			$folder = $this->folderService->rename($update->folderId, $update->name, $update->userId);
 		}
 
-		if ($move === true) {
-			$folder = $this->folderService->move($id, $parentId, $userId);
+		if ($update->move === true) {
+			$folder = $this->folderService->move($update->folderId, $update->parentId, $update->userId);
 		}
 
-		if ($attributeChanges !== []) {
-			$folder = $this->folderService->updateAttributes($id, $attributeChanges, $userId);
+		if ($update->attributeChanges !== []) {
+			$folder = $this->folderService->updateAttributes($update->folderId, $update->attributeChanges, $update->userId);
 		}
 
 		if ($folder === null) {
-			return $this->folderService->getOwned($id, $userId);
+			return $this->folderService->getOwned($update->folderId, $update->userId);
 		}
 
 		return $folder;
@@ -260,15 +246,14 @@ class FolderController extends OCSController {
 
 		try {
 			$folder = $this->applyUpdates(
-				id: $id,
-				name: $name,
-				parentId: $parentId,
-				move: $move,
-				attributeChanges: $this->attributeChanges(
-					customIcon: $customIcon,
-					customColor: $customColor
-				),
-				userId: $userId
+				update: new FolderUpdate(
+					folderId: $id,
+					userId: $userId,
+					name: $name,
+					parentId: $parentId,
+					move: $move,
+					attributeChanges: $this->attributeChanges(customIcon: $customIcon, customColor: $customColor)
+				)
 			);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
