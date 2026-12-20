@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\ApplicationServiceInterface;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -44,6 +45,8 @@ use OCP\IUserSession;
 
 /**
  * Authenticated API controller for application management.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The request, session, areas and service collaborators plus the NewApplication it hands the service.
  */
 class ApplicationController extends OCSController {
 	/**
@@ -232,12 +235,9 @@ class ApplicationController extends OCSController {
 
 		try {
 			$entity = $this->service->register(
-				name: $name,
-				description: $description,
-				type: $type,
-				csr: $csr,
+				application: new NewApplication(name: $name, description: $description, type: $type, csr: $csr),
 				userId: $uid,
-				isAdmin: $isAdmin
+				isAdmin: $isAdmin,
 			);
 		} catch (InvalidArgumentException $e) {
 			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);

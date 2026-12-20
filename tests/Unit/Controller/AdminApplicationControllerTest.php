@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\LeaseService;
+use OCA\Keepiq\Service\NewApplication;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
@@ -115,7 +116,7 @@ class AdminApplicationControllerTest extends TestCase {
 	 */
 	public function testCreateRegistersAsAnAdministrator(): void {
 		$this->applications->expects($this->once())->method('register')
-			->with('ci-runner', null, 'external', 'CSR', 'svc-apps', true)
+			->with(new NewApplication('ci-runner', null, 'external', 'CSR'), 'svc-apps', true)
 			->willReturn($this->application(id: 'app-2'));
 
 		$this->assertSame(201, $this->controller()->create(name: 'ci-runner', csr: 'CSR')->getStatus());

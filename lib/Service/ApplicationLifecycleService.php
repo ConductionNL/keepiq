@@ -44,6 +44,8 @@ use Throwable;
  * (auto-approval), approve and reject are gated behind the caller-supplied
  * `$isAdmin` flag, which the controller resolves from the IUserSession +
  * IGroupManager and forwards.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Registering joins the mapper, hooks, audit, notifications and the NewApplication it is given.
  */
 class ApplicationLifecycleService {
 	use SuppressesDiagnostics;
@@ -96,10 +98,7 @@ class ApplicationLifecycleService {
 	 * is stored verbatim on pending rows and validated/processed when the
 	 * full build cycle ships EncryptionSuite provisioning.
 	 *
-	 * @param string $name The human-readable name
-	 * @param string|null $description Optional free-form description
-	 * @param string $type Application type (internal|external)
-	 * @param string|null $csr Optional PKCS#10 CSR (stored on pending rows)
+	 * @param NewApplication $application The name, description, type and CSR asked for
 	 * @param string|null $userId The Nextcloud user creating the row
 	 * @param bool $isAdmin Whether the caller is an admin
 	 *
@@ -109,19 +108,19 @@ class ApplicationLifecycleService {
 	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-3.2
 	 */
-	public function register(
-		string $name,
-		?string $description,
-		string $type,
-		?string $csr,
-		?string $userId,
-		bool $isAdmin,
-	): Application {
-		$this->assertRegistrable(name: $name, type: $type, csr: $csr, isAdmin: $isAdmin);
+	public function register(NewApplication $application, ?string $userId, bool $isAdmin): Application {
+		$csr = $application->csr;
+		$this->assertRegistrable(name: $application->name, type: $application->type, csr: $csr, isAdmin: $isAdmin);
 
 		$persisted = $this->mapper->insert(
 			$this->buildApplicationRow(
-				fields: ['name' => $name, 'description' => $description, 'type' => $type, 'csr' => $csr, 'registeredBy' => $userId],
+				fields: [
+					'name' => $application->name,
+					'description' => $application->description,
+					'type' => $application->type,
+					'csr' => $csr,
+					'registeredBy' => $userId,
+				],
 				isAdmin: $isAdmin
 			)
 		);

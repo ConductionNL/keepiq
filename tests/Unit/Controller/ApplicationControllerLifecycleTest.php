@@ -33,6 +33,7 @@ use OCA\Keepiq\Controller\ApplicationController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Service\AdminAreaAuthorizer;
 use OCA\Keepiq\Service\ApplicationService;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -282,7 +283,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('1');
 		$this->areas->expects($this->never())->method('holds');
 		$this->service->expects($this->once())->method('register')
-			->with('Bot', null, Application::TYPE_EXTERNAL, 'CSR', null, false)
+			->with(new NewApplication('Bot', null, Application::TYPE_EXTERNAL, 'CSR'), null, false)
 			->willReturn($this->application(name: 'Bot'));
 
 		$response = $this->controller->create(name: 'Bot', csr: 'CSR');
@@ -298,12 +299,12 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	public function testASignedInRegistrationCarriesTheUserAndAreaAnswer(): void {
 		$this->signIn(isAdmin: true);
 		$this->service->method('register')->willReturnCallback(
-			function (string $name, ?string $description, string $type, ?string $csr, ?string $userId, bool $isAdmin): Application {
-				if ($userId !== 'alice' || $isAdmin === false || $type !== Application::TYPE_INTERNAL) {
+			function (NewApplication $application, ?string $userId, bool $isAdmin): Application {
+				if ($userId !== 'alice' || $isAdmin === false || $application->type !== Application::TYPE_INTERNAL) {
 					throw new InvalidArgumentException(message: 'Invalid CSR');
 				}
 
-				return $this->application(name: $name);
+				return $this->application(name: $application->name);
 			}
 		);
 

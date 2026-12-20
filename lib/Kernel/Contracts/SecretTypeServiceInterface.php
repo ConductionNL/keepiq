@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\NewSecretType;
 
 /**
  * Contract of SecretTypeService.
@@ -46,12 +47,9 @@ interface SecretTypeServiceInterface {
 	/**
 	 * Create a custom SecretType.
 	 *
-	 * @param string $name The unique type name
-	 * @param string $label The human-readable label
-	 * @param string $scope The scope (user or global)
+	 * @param NewSecretType $definition The name, label, scope and fields asked for
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The fields an item of this type carries (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -62,14 +60,7 @@ interface SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function createType(
-		string $name,
-		string $label,
-		string $scope,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType;
+	public function createType(NewSecretType $definition, string $userId, bool $isAdmin): SecretType;
 
 	/**
 	 * Delete a custom SecretType, reassigning its secrets to the login type.

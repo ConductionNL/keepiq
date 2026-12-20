@@ -24,6 +24,7 @@ use OCA\Keepiq\Controller\AdminApplicationController;
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\LeaseService;
+use OCA\Keepiq\Service\NewApplication;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -77,7 +78,7 @@ class AdminApplicationControllerRefusalTest extends TestCase {
 	public function testCreateReturnsBadRequestWhenRegisterRefuses(): void {
 		$this->applications->expects($this->once())
 			->method('register')
-			->with('ci-runner', 'builds', 'bogus', null, 'admin', true)
+			->with(new NewApplication('ci-runner', 'builds', 'bogus', null), 'admin', true)
 			->willThrowException(new InvalidArgumentException('Unknown application type'));
 
 		$response = $this->controller()->create(name: 'ci-runner', description: 'builds', type: 'bogus');
