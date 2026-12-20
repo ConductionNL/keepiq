@@ -110,6 +110,7 @@ const HIDDEN_FIELD_TYPE = 1
  * @param {object} additional The additional fields to add to.
  * @param {object} field The custom field.
  * @return {void}
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-any-custom-field-can-be-hidden
  */
 function addCustomField(additional, field) {
 	const name = String(field.name)

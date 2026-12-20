@@ -130,17 +130,16 @@ function addPasskey(list, credential) {
  * behind reveal and copy like a password (keepiq-passwork-import-fixes D1).
  *
  * @param {object} row The normalized row (mutated).
- * @param {string} key The field name.
- * @param {string} value The value.
+ * @param {{name: string, value: string}} field The field name and value.
  * @return {object} The same row.
  * @spec openspec/specs/vault-custom-fields/spec.md#requirement-any-custom-field-can-be-hidden
  */
-export function keepAsHiddenField(row, key, value) {
-	keepAsAdditionalField(row, key, value)
+export function keepAsHiddenField(row, { name, value }) {
+	keepAsAdditionalField(row, name, value)
 	const schemas = row.additionalFields[SCHEMA_MEMBER]
 	row.additionalFields[SCHEMA_MEMBER] = {
 		...(schemas && typeof schemas === 'object' ? schemas : {}),
-		[key]: { type: 'string', hidden: true },
+		[name]: { type: 'string', hidden: true },
 	}
 	return row
 }

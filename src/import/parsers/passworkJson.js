@@ -164,6 +164,7 @@ export function parsePassworkJson(input) {
  * @param {Array<object>} rows The rows.
  * @param {Array<Array<string>>} paths The folder paths.
  * @return {Array<object>} The same rows.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function withFolderPaths(rows, paths) {
 	Object.defineProperty(rows, 'folderPaths', { value: paths, enumerable: false })
@@ -176,6 +177,7 @@ function withFolderPaths(rows, paths) {
  *
  * @param {unknown} data The parsed export.
  * @return {Array<Array<string>>} The paths, each once.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 export function folderPaths(data) {
 	const paths = isFlat(data)
@@ -196,6 +198,7 @@ export function folderPaths(data) {
  *
  * @param {unknown} data The parsed export.
  * @return {boolean} True for a flat export.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function isFlat(data) {
 	return (
@@ -210,6 +213,7 @@ function isFlat(data) {
  *
  * @param {object} data The export.
  * @return {Array<Array<string>>} The paths.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function flatPaths(data) {
 	const index = folderIndex(data)
@@ -228,6 +232,7 @@ function flatPaths(data) {
  *
  * @param {object} data The export.
  * @return {Map<string, string>} Vault ids by folder id.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function folderVaults(data) {
 	const map = new Map()
@@ -251,6 +256,7 @@ function folderVaults(data) {
  * @param {Array<object>} nodes The vaults or folders at this level.
  * @param {Array<string>} parent The path of the level.
  * @return {Array<Array<string>>} The paths.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function nestedPaths(nodes, parent) {
 	if (parent.length > MAX_DEPTH) {
@@ -500,6 +506,7 @@ function rowFields(fields, segments) {
  *
  * @param {Array<string>} segments The folder segments.
  * @return {Array<string>} The segments.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function verbatimSegments(segments) {
 	return segments.map((s) => String(s).trim()).filter((s) => s !== '')
@@ -590,7 +597,7 @@ function addCustomField(row, field) {
 		return
 	}
 	if (isPasswordField(field)) {
-		keepAsHiddenField(row, freeName(row, name), value)
+		keepAsHiddenField(row, { name: freeName(row, name), value })
 		return
 	}
 	keepAsAdditionalField(row, freeName(row, name), value)
@@ -615,6 +622,7 @@ function isTotp(field, name) {
  *
  * @param {object} field The custom field.
  * @return {boolean} True for a password field.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-json-export-import
  */
 function isPasswordField(field) {
 	return String(firstSet([field.type], '')).toLowerCase() === 'password'

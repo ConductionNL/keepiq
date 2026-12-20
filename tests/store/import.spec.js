@@ -294,7 +294,7 @@ describe('useImportStore', () => {
 		})
 
 		const store = useImportStore()
-		store.rows = [
+		const rows = [
 			{
 				sourceRow: 1,
 				name: 'A',
@@ -303,12 +303,15 @@ describe('useImportStore', () => {
 				errors: [],
 			},
 		]
-		store.folderPaths = [
-			['Team'],
-			['Team', 'Infra'],
-			['Team', 'Old / empty'],
-			['Empty vault'],
-		]
+		Object.defineProperty(rows, 'folderPaths', {
+			value: [
+				['Team'],
+				['Team', 'Infra'],
+				['Team', 'Old / empty'],
+				['Empty vault'],
+			],
+		})
+		store.rows = rows
 		await store.commit({ rootFolder: 'root' })
 
 		expect(createFolder.mock.calls).toEqual([
