@@ -50,6 +50,7 @@ The system MUST offer administrators a Flows section in the Keepiq audit adminis
 When OpenRegister is enabled, the system MUST contribute every Keepiq trigger id to OpenRegister's flow trigger catalog with a plain-sentence label and the group `Vault`, so the trigger palette of the flow builder shows them.
 
 #### Scenario: An administrator picks a vault trigger
+@e2e exclude The trigger palette is OpenRegister's flow builder; Keepiq's part, the catalog contribution, is covered by tests/Unit/Listener/FlowTriggerCatalogListenerTest.php::testEveryVaultTriggerIsAddedUnderVault (every Keepiq trigger is added under the group Vault, keepiq.share.granted labelled 'A share is granted') (phpunit).
 
 - **GIVEN** OpenRegister is enabled and offers the trigger catalog extension
 - **WHEN** an administrator opens a new flow on the Flows page and opens the trigger palette
@@ -60,6 +61,7 @@ When OpenRegister is enabled, the system MUST contribute every Keepiq trigger id
 When OpenRegister is not installed or not enabled, the system MUST NOT register the flow trigger listener or the catalog contribution, MUST NOT load any `OCA\OpenRegister\…` class, and MUST NOT show the Flows section in the admin settings.
 
 #### Scenario: A vault on a plain Nextcloud
+@e2e exclude Covered by tests/Unit/Listener/FlowTriggerForwardListenerTest.php::testWithoutOpenRegisterNothingHappens (a granted share without OpenRegister starts no flow and logs nothing) (phpunit) and tests/components/AdminFlowTriggersSection.spec.js 'is hidden and asks nothing without OpenRegister' (no Flows section in the admin settings) (vitest).
 
 - **GIVEN** a Nextcloud instance without OpenRegister
 - **WHEN** a vault user shares a login
