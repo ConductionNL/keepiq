@@ -169,12 +169,24 @@ describe('SecretRequestFill', () => {
 
 		const pem = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----'
 		await certificate.setValue(pem)
-		await wrapper.find('[data-testid="fill-field-Private key"]').setValue('KEY')
+		const privateKey = wrapper.find('[data-testid="fill-field-Private key"]')
+		expect(privateKey.element.closest('label').textContent).toContain(
+			'Private key',
+		)
+		const keyPem = '-----BEGIN PRIVATE KEY-----\nKEY\n-----END PRIVATE KEY-----'
+		await privateKey.setValue(keyPem)
 		await wrapper.find('[data-testid="fill-field-Passphrase"]').setValue('pw')
 		await wrapper.find('[data-testid="fill-form"]').trigger('submit.prevent')
 		await flush()
 		await vi.waitFor(() => expect(post).toHaveBeenCalled())
 		await flush()
+		// Both PEM blocks reach the requester with their line breaks.
+		const body = post.mock.calls[0][1]
+		expect(body.encryptedFields.key).toBe(`ENC(${pem})`)
+		const blob = JSON.parse(
+			body.encryptedFields.additionalFields.replace(/^ENC\((.*)\)$/s, '$1'),
+		)
+		expect(blob['Private key']).toBe(keyPem)
 
 		// The certificate is public and shown with its lines; the key is not.
 		expect(wrapper.find('[data-testid="fill-summary-key"]').text()).toBe(pem)

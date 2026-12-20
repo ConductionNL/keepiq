@@ -97,6 +97,7 @@ The request dialog MUST list a type's fields with the type's own labels, for a f
 The public request answer MUST name the type of the secret the request fills when it is a system type, and nothing else about it. A custom type's name is free text its owner chose and the fill page has no form for it, so the answer MUST NOT name it. The fill page MUST label each requested field as the request dialog did, render a multi-line field as a text area that keeps line breaks, and mask a masked field, in the inputs and in the summary after submitting.
 
 #### Scenario: Filling a certificate request
+@e2e exclude Covered by tests/views/SecretRequestFill.spec.js 'asks for a certificate in text areas that keep its lines' (Certificate and Private key are text areas with those labels; the pasted PEM blocks are encrypted and posted with their line breaks, the key inside the additional-fields blob under 'Private key') (vitest).
 
 - **GIVEN** a request for a certificate's Certificate and Private key fields
 - **WHEN** the recipient opens the fill link
