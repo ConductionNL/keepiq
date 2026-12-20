@@ -246,6 +246,33 @@ class ApplicationLifecycleService {
 	 * store the CSR verbatim; validation runs again when the admin approves
 	 * the row, so a malformed CSR is caught there too.
 	 *
+	 * @param string $name The application name
+	 * @param string $type The application type
+	 * @param string|null $csr The PKCS#10 CSR, when supplied
+	 * @param bool $isAdmin Whether the registrant is an admin
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an invalid name, type or CSR.
+	 */
+	private function assertRegistrable(string $name, string $type, ?string $csr, bool $isAdmin): void {
+		if ($name === '') {
+			throw new InvalidArgumentException(message: 'name is required');
+		}
+
+		if (in_array($type, [Application::TYPE_INTERNAL, Application::TYPE_EXTERNAL], true) === false) {
+			throw new InvalidArgumentException(message: 'type must be internal or external');
+		}
+
+		if ($isAdmin === true && $csr !== null && $csr !== '') {
+			$this->validateCsr(csr: $csr);
+		}
+	}//end assertRegistrable()
+
+	/**
+	 * Build the unpersisted Application row. An admin registration is active
+	 * and self-approved on the spot; every other registration is pending.
+	 *
 	 * @param array{name:string,description:?string,type:string,csr:?string,registeredBy:?string} $fields  The name, description, type, CSR and the registering user (null when anonymous)
 	 * @param bool                                                                                 $isAdmin Whether the registrant is an admin
 	 *
