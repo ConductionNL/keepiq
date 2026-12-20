@@ -217,6 +217,8 @@ describe('useImportStore', () => {
 			],
 			createdTypes: [],
 			typeFallbacks: [],
+			teamFolders: 0,
+			teamFolderFailures: [],
 			omittedFields: [],
 		})
 	})

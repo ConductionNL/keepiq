@@ -19,8 +19,8 @@
 - [x] 2b.5 Empty vaults and folders created after the commit.
 - [ ] 2b.6 Each Passwork vault as a team folder with members (spec delta: requirement "Passwork vaults stay separate and can become team folders").
   - [x] 2b.6a Parser keys vaults by id; a same-named vault gets a ` (2)`, ` (3)` suffix. Verify: vitest 'keeps two same-named vaults apart'.
-  - [ ] 2b.6b Wizard: option "Import each Passwork vault as a team folder" (default on) and a per-vault member picker (users and groups) before the commit. Verify: component test of the step.
-  - [ ] 2b.6c Commit: after the items, share each vault's top-level folder as a team folder through the existing team-folder API and fan-out; a failed share is listed in the summary and keeps the items. Verify: store test with the API mocked; Playwright on a synthetic export with two vaults.
+  - [x] 2b.6b Wizard: option "Import each Passwork vault as a team folder" (default on) and a per-vault member picker (users and groups) before the commit. Verify: component test of the step.
+  - [x] 2b.6c Commit: after the items, share each vault's top-level folder as a team folder through the existing team-folder API and fan-out; a failed share is listed in the summary and keeps the items. Verify: store test with the API mocked; Playwright on a synthetic export with two vaults.
   - [ ] 2b.6d Optional: prefill members from the Passwork sync when it can read vault members.
 
 ## 3. Ground truth

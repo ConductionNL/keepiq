@@ -53,6 +53,7 @@ The Passwork importer MUST key each vault by its Passwork id, not by its name: t
 - **AND** the folder `Finance` MUST be a team folder owned by the user with no other member
 
 #### Scenario: A failed share keeps the imported items
+@e2e exclude A refused share cannot be provoked on a live instance without breaking it; covered by tests/store/importVaultTeamFolders.spec.js 'keeps the items and names the vault when its share fails' and 'lists a vault whose sharing fails and goes on with the others' (vitest).
 - **WHEN** sharing a vault's folder as a team folder fails after its items were created
 - **THEN** the items MUST stay in the user's own folder
 - **AND** the wizard summary MUST name the vault whose sharing failed
