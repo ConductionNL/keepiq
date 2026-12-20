@@ -193,7 +193,6 @@ Another app's register that lists a removed schema SHALL lose only that entry; e
 - **WHEN** the run ends and the step runs again later
 - **THEN** the first run MUST have changed nothing, and the second MUST remove the leftovers
 - @e2e exclude repair step with no UI surface — covered by RemoveLegacyRegisterRowsTest (unit, in-memory OpenRegister tables)
-- @e2e exclude repair step with no UI surface — covered by RemoveLegacyRegisterRowsTest (unit, in-memory OpenRegister tables)
 
 #### Scenario: Nothing happens without OpenRegister's tables
 
