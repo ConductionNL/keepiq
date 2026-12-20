@@ -104,6 +104,7 @@ The worker MUST NOT send a passkey's private key to the popup. The popup receive
 - **GIVEN** a passkey item in the vault
 - **WHEN** the user opens it and then edits it
 - **THEN** the popup shows its site and account, no clone or Send, no key field, and the private key appears nowhere in the popup
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemDetail.test.tsx::shows who, where and when, the note that a login’s passkeys sign in, and never the private key and ::cannot clone a passkey, browser-extension/entrypoints/popup/components/ItemCard.test.tsx::offers Send for logins only, browser-extension/entrypoints/popup/views/ItemForm.test.tsx::edits only name, folder and URL of %s, and browser-extension/src/vault/write.test.ts::withholds a passkey credential (the worker hands the edit form an empty key) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Creating or re-keying a passkey
 - **GIVEN** an unlocked vault
