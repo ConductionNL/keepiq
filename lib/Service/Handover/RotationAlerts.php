@@ -76,7 +76,7 @@ class RotationAlerts {
 		}
 
 		foreach (array_unique(array_filter($people)) as $uid) {
-			$this->notices->staff(uid: $uid, subject: $subject, params: $params, objectId: $request->getId(), object: HandoverNotices::OBJECT_REQUEST);
+			$this->notices->staff(uid: $uid, subject: $subject, params: $params, object: new NoticeObject(id: $request->getId(), type: HandoverNotices::OBJECT_REQUEST));
 		}
 
 		$this->progress(request: $request, handover: $handover, kind: PortalHandoverNoticeEvent::KIND_ROTATION_PROGRESS);

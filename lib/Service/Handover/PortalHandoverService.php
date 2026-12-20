@@ -131,7 +131,7 @@ class PortalHandoverService {
 				'contact' => $subject->name,
 				'at' => $now->format(DATE_ATOM)
 			],
-			objectId: $item->getId()
+			object: new NoticeObject(id: $item->getId())
 		);
 
 		return ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
@@ -196,7 +196,7 @@ class PortalHandoverService {
 				'contact' => $subject->name,
 				'at' => $now->format(DATE_ATOM)
 			],
-			objectId: $item->getId()
+			object: new NoticeObject(id: $item->getId())
 		);
 		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
 		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
@@ -286,7 +286,7 @@ class PortalHandoverService {
 				uid: $handover->getCreatedBy(),
 				subject: 'handover_reveal_throttled',
 				params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
-				objectId: $item->getId()
+				object: new NoticeObject(id: $item->getId())
 			);
 		}
 	}//end recordThrottledReveal()

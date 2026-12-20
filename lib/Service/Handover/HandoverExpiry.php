@@ -128,7 +128,7 @@ class HandoverExpiry {
 				uid: $handover->getCreatedBy(),
 				subject: 'handover_key_unavailable',
 				params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
-				objectId: $item->getId()
+				object: new NoticeObject(id: $item->getId())
 			);
 		}
 

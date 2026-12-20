@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCA\Keepiq\Service\Handover\HandoverExpiry;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\HandoverStatus;
+use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -140,7 +141,7 @@ class HandoverExpiryTest extends TestCase {
 		$service = $this->service();
 		$this->items->method('updateWhereStatus')->willReturn(1);
 		$this->notices->expects($this->once())->method('staff')
-			->with('alice', 'handover_key_unavailable', ['label' => 'API key', 'client' => 'Acme'], 'i-1');
+			->with('alice', 'handover_key_unavailable', ['label' => 'API key', 'client' => 'Acme'], new NoticeObject(id: 'i-1'));
 
 		$this->assertTrue($service->expire($this->item(), $this->handover(), HandoverExpiry::REASON_KEY_UNAVAILABLE, new DateTime()));
 	}//end testKeyUnavailableNotifiesTheCreator()
