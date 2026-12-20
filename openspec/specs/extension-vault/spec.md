@@ -30,6 +30,7 @@ The user MUST be able to add an item and edit an item (name, address, username, 
 - **GIVEN** an open item
 - **WHEN** the user edits its password and saves
 - **THEN** the server receives only ciphertext for the username and password
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts::carries only the encrypted password when only the password changed (an unchanged username is not sent at all) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Delete an item
 - **GIVEN** an open item

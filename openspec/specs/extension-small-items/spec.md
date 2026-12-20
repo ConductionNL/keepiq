@@ -46,3 +46,4 @@ Going back from an item MUST return to the same place in the list. The popup MUS
 - **GIVEN** no server, or a blocked item
 - **WHEN** the user opens the folder manager, or the item
 - **THEN** every folder change is off with the offline note; the blocked item cannot be edited but can be deleted
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/settings/Settings.test.tsx::disables every change while offline but still shows the tree and browser-extension/entrypoints/popup/views/ItemDetail.test.tsx::offers no edit and says why, while Delete stays (extension vitest, run with npm test in browser-extension)

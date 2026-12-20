@@ -18,6 +18,7 @@ When the server cannot be reached, the extension MUST unlock with the suite in t
 - **GIVEN** a wrong master password, or a pairing the server refuses
 - **WHEN** the user tries
 - **THEN** the message says what went wrong in plain words
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Unlock.test.tsx::clears and refocuses the field on a wrong password and browser-extension/entrypoints/popup/views/AddAccount.test.tsx::clears only the app password after a 401 (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: The unlock screen
 - **GIVEN** a locked account

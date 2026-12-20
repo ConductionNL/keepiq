@@ -12,6 +12,7 @@ The unlocked popup MUST show its tabs in a bar fixed to the bottom: This site, V
 - **GIVEN** an unlocked popup
 - **WHEN** the user picks Settings in the tab bar
 - **THEN** the settings view opens
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/settings/Settings.test.tsx::lists the sections in order and opens each with a way back (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Reopen on the last tab
 The popup MUST reopen on the tab it was last on, for the rest of the browser session only. The remembered tab MUST be forgotten when the account locks, so an unlock starts on This site.
@@ -35,6 +36,7 @@ The popup MUST offer to open itself in its own window, which stays open while th
 - **GIVEN** a popped-out window pinned to a tab on example.com, while another tab is active
 - **WHEN** the user fills a login
 - **THEN** the pinned tab is filled, and a pinned tab that moved to another site is refused
+- @e2e exclude covered by browser-extension/entrypoints/popup/hooks/hooks.test.tsx::fills the tab it came from and keeps the window open and browser-extension/src/autofill/fill.test.ts::without a record checks the tab itself and sends nothing to a tab that no longer matches (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Say when there is no website
 When the tab is not an http or https page, This site MUST say "Open a website to see its logins." and offer nothing to fill.

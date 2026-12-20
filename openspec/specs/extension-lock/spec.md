@@ -30,6 +30,7 @@ The popup's Lock button MUST lock the account on screen and leave the other acco
 - **GIVEN** two unlocked accounts, the second on screen
 - **WHEN** the user presses Lock
 - **THEN** only the second account locks
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/settings/AccountSecurity.test.tsx::locks now (Lock sends vault.lock for the account on screen) and browser-extension/src/vault/unlock.test.ts::lock locks only the account it names (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Decline a disconnect
 - **GIVEN** a paired account
