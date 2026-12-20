@@ -230,7 +230,8 @@ class TeamFolderAuditor {
 	 * membership rows still cover the leaver.
 	 *
 	 * @param string $adminId The admin who ran the offboarding
-	 * @param array{leavingUserId: string, successorUserId: string, revokedCount: int, transferredCount: int, linkSharesTransferredCount: int, membershipsRemovedCount: int, coveringGroupIds: list<string>} $outcome The run's outcome
+	 * @param array<string,mixed> $outcome The run's outcome: leavingUserId, successorUserId, revokedCount,
+	 *   transferredCount, linkSharesTransferredCount, membershipsRemovedCount, coveringGroupIds
 	 *
 	 * @return void
 	 *
@@ -243,7 +244,7 @@ class TeamFolderAuditor {
 				actorId: $adminId,
 				eventType: AuditEventTypes::TEAM_FOLDER_OFFBOARDED,
 				objectType: self::OBJECT_TYPE,
-				objectId: $outcome['leavingUserId'],
+				objectId: (string)$outcome['leavingUserId'],
 				objectName: '',
 				metadata: $outcome,
 			)

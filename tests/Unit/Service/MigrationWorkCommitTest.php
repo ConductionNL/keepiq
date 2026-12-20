@@ -196,14 +196,14 @@ class MigrationWorkCommitTest extends TestCase {
 	/**
 	 * Commit a re-encrypted secret through the parameter-object API.
 	 *
-	 * @param SuiteMigration $migration        The migration
-	 * @param string         $ownerId          The acting user
-	 * @param string         $secretId         The secret to re-point
-	 * @param string         $key              The new key ciphertext
-	 * @param string|null    $login            The new login ciphertext
-	 * @param string|null    $additionalFields The new additional-fields ciphertext
-	 * @param string|null    $totp             The new TOTP ciphertext
-	 * @param string|null    $passkeys         The new passkeys ciphertext
+	 * @param SuiteMigration $migration The migration
+	 * @param string $ownerId The acting user
+	 * @param string $secretId The secret to re-point
+	 * @param string $key The new key ciphertext
+	 * @param string|null $login The new login ciphertext
+	 * @param string|null $additionalFields The new additional-fields ciphertext
+	 * @param string|null $totp The new TOTP ciphertext
+	 * @param string|null $passkeys The new passkeys ciphertext
 	 *
 	 * @return Secret
 	 */
@@ -226,14 +226,14 @@ class MigrationWorkCommitTest extends TestCase {
 	/**
 	 * Commit a re-encrypted version through the parameter-object API.
 	 *
-	 * @param SuiteMigration $migration        The migration
-	 * @param string         $ownerId          The acting user
-	 * @param string         $versionId        The version to re-point
-	 * @param string         $key              The new key ciphertext
-	 * @param string|null    $login            The new login ciphertext
-	 * @param string|null    $additionalFields The new additional-fields ciphertext
-	 * @param string|null    $totp             The new TOTP ciphertext
-	 * @param string|null    $passkeys         The new passkeys ciphertext
+	 * @param SuiteMigration $migration The migration
+	 * @param string $ownerId The acting user
+	 * @param string $versionId The version to re-point
+	 * @param string $key The new key ciphertext
+	 * @param string|null $login The new login ciphertext
+	 * @param string|null $additionalFields The new additional-fields ciphertext
+	 * @param string|null $totp The new TOTP ciphertext
+	 * @param string|null $passkeys The new passkeys ciphertext
 	 *
 	 * @return SecretVersion
 	 */

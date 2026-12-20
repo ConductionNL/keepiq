@@ -36,12 +36,12 @@ final class ShareSaveWrite {
 	/**
 	 * Capture the write.
 	 *
-	 * @param array<string,mixed>   $patch   The patch of the row, as a restore leaves it
-	 * @param ShareSaveEntries      $entries The lists, staged ones included
-	 * @param string                $userId  The caller
-	 * @param DateTime              $savedAt The version every written row gets
-	 * @param SecretVersion|null    $version The version a restore comes from
-	 * @param array<string,?string> $kept    The head's value of each field a restore leaves out of the patch
+	 * @param array<string,mixed> $patch The patch of the row, as a restore leaves it
+	 * @param ShareSaveEntries $entries The lists, staged ones included
+	 * @param string $userId The caller
+	 * @param DateTime $savedAt The version every written row gets
+	 * @param SecretVersion|null $version The version a restore comes from
+	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
 	 *
 	 * @return void
 	 */

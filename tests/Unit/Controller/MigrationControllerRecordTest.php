@@ -334,13 +334,13 @@ class MigrationControllerRecordTest extends TestCase {
 	 * Matchers for a commitResealed* call: the record (migration, owner, id)
 	 * and the re-encrypted fields.
 	 *
-	 * @param string      $ownerId          The acting user
-	 * @param string      $recordId         The secret or version id
-	 * @param string      $key              The key ciphertext
-	 * @param string|null $login            The login ciphertext
+	 * @param string $ownerId The acting user
+	 * @param string $recordId The secret or version id
+	 * @param string $key The key ciphertext
+	 * @param string|null $login The login ciphertext
 	 * @param string|null $additionalFields The additional-fields ciphertext
-	 * @param string|null $totp             The TOTP ciphertext
-	 * @param string|null $passkeys         The passkeys ciphertext
+	 * @param string|null $totp The TOTP ciphertext
+	 * @param string|null $passkeys The passkeys ciphertext
 	 *
 	 * @return array{0: \PHPUnit\Framework\Constraint\Callback, 1: \PHPUnit\Framework\Constraint\Callback}
 	 */

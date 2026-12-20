@@ -74,7 +74,7 @@ interface MigrationWorkServiceInterface {
 	 * Commit a re-encrypted secret.
 	 *
 	 * @param MigrationRecordRef $record The secret to re-point, with its migration and acting user
-	 * @param ResealedFields     $fields The re-encrypted fields
+	 * @param ResealedFields $fields The re-encrypted fields
 	 *
 	 * @return Secret
 	 *
@@ -91,7 +91,7 @@ interface MigrationWorkServiceInterface {
 	 * Commit a re-encrypted secret version.
 	 *
 	 * @param MigrationRecordRef $record The secret version to re-point, with its migration and acting user
-	 * @param ResealedFields     $fields The re-encrypted fields
+	 * @param ResealedFields $fields The re-encrypted fields
 	 *
 	 * @return SecretVersion
 	 *

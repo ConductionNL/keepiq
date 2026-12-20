@@ -35,10 +35,10 @@ final class CopyBlobWrite {
 	/**
 	 * Capture the write.
 	 *
-	 * @param DateTime             $savedAt  The version every written row gets
-	 * @param string               $writerId The caller
-	 * @param string[]             $restored The fields a restore writes back from a version, which replace no exposed value
-	 * @param JudgedShareRows|null $judged   The source's rows already judged for this request, or null to read them
+	 * @param DateTime $savedAt The version every written row gets
+	 * @param string $writerId The caller
+	 * @param string[] $restored The fields a restore writes back from a version, which replace no exposed value
+	 * @param JudgedShareRows|null $judged The source's rows already judged for this request, or null to read them
 	 *
 	 * @return void
 	 */
