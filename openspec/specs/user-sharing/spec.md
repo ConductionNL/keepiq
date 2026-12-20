@@ -247,6 +247,7 @@ The web app MUST read the copy's write-context to tell a view-only copy apart. O
 - THEN the system MUST store the new folder and the archive, and the value MUST stay as Alice saved it
 
 #### Scenario: A team-folder Viewer sees no Edit
+@e2e exclude Covered by tests/Unit/Service/ShareSync/ShareWriteContextTest.php::testReadOnlyTeamGradeWinsOverAReadCopy (a read team-folder grade is the copy's effective grade) (phpunit) and tests/components/SecretDetailSidebar.viewOnlyCopy.spec.js 'with grade read shows the note and no edit, restore or new request' (no Edit, no version restore, no Ask for new values, and 'Shared with you to view only.') (vitest).
 - GIVEN user V holds a `read` grade on a team folder containing secret S
 - WHEN V opens their copy of S
 - THEN the detail view MUST NOT show Edit, Restore or "Ask for new values"
