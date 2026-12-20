@@ -141,14 +141,9 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// everything runs again, the revoke included, because a revoke can
 		// also stop between its status update and its cascade.
 		$named = $this->alreadyContained(suiteId: $suiteId, migration: $migration);
-		if ($named !== null && $migration !== null && $otherId !== null) {
-			return $this->finishMigrationForCompromise(
-				suite: $named,
-				migration: $migration,
-				otherId: $otherId,
-				reason: $reason,
-				adminUid: $adminUid
-			);
+		$end = ($migration !== null && $otherId !== null) ? new CompromiseMigrationEnd(migration: $migration, otherId: $otherId, reason: $reason, adminUid: $adminUid) : null;
+		if ($named !== null && $end !== null) {
+			return $this->finishMigrationForCompromise(suite: $named, end: $end);
 		}
 
 		$radius = $this->containment->collect(suiteIds: array_values(array_filter([$suiteId, $otherId])));
@@ -171,13 +166,8 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// revoke and would no longer find what this radius holds (keepiq#864).
 		$cleared = $emergencyCount;
 		$migrationEndFailed = false;
-		if ($migration !== null && $otherId !== null) {
-			$ended = $this->tryEndMigrationForCompromise(
-				migration: $migration,
-				otherId: $otherId,
-				reason: $reason,
-				adminUid: $adminUid
-			);
+		if ($end !== null) {
+			$ended = $this->tryEndMigrationForCompromise(end: $end);
 			$migrationEndFailed = $ended === null;
 			if ($ended !== null) {
 				$cleared += $ended['alsoRevokedEmergencyContactsDestroyed'];
@@ -277,40 +267,26 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 	 * The named suite was revoked and its containment ran on the earlier
 	 * attempt, so only the other end and the migration are left.
 	 *
-	 * @param EncryptionSuite $suite     The named suite, already revoked
-	 * @param SuiteMigration  $migration The migration still in progress
-	 * @param string          $otherId   Its end the administrator did not name
-	 * @param string          $reason    The administrator's reason
-	 * @param string          $adminUid  The acting administrator
+	 * @param EncryptionSuite        $suite The named suite, already revoked
+	 * @param CompromiseMigrationEnd $end   The migration still in progress, its other end, the reason and the administrator
 	 *
 	 * @return array<string,mixed> The response body
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-compromise-force-revoke-contains-the-account
 	 */
-	private function finishMigrationForCompromise(
-		EncryptionSuite $suite,
-		SuiteMigration $migration,
-		string $otherId,
-		string $reason,
-		string $adminUid,
-	): array {
+	private function finishMigrationForCompromise(EncryptionSuite $suite, CompromiseMigrationEnd $end): array {
 		$data = $suite->jsonSerialize();
 		$data['emergencyContactsDestroyed'] = 0;
 		$data['containmentAlreadyRan'] = true;
 
-		$ended = $this->tryEndMigrationForCompromise(
-			migration: $migration,
-			otherId: $otherId,
-			reason: $reason,
-			adminUid: $adminUid
-		);
+		$ended = $this->tryEndMigrationForCompromise(end: $end);
 		if ($ended === null) {
 			// No containment ran, so no containment event: record the failed
 			// attempt itself, or the trail shows nothing while the other end
 			// stays live.
 			$this->suiteService->recordRevokeRefused(
 				suiteId: (string)$suite->getId(),
-				actorId: $adminUid,
+				actorId: $end->adminUid,
 				reasonCode: self::MIGRATION_END_FAILED,
 				markCompromised: true
 			);
@@ -328,29 +304,16 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 	/**
 	 * End the migration, or log why it could not be ended.
 	 *
-	 * @param SuiteMigration $migration The in-progress migration
-	 * @param string         $otherId   Its end the administrator did not name
-	 * @param string         $reason    The administrator's reason
-	 * @param string         $adminUid  The acting administrator
+	 * @param CompromiseMigrationEnd $end The in-progress migration, its other end, the reason and the administrator
 	 *
 	 * @return array{terminatedMigration: string, alsoRevokedSuite: string, alsoRevokedEmergencyContactsDestroyed: int}|null Null when it failed
 	 */
-	private function tryEndMigrationForCompromise(
-		SuiteMigration $migration,
-		string $otherId,
-		string $reason,
-		string $adminUid,
-	): ?array {
+	private function tryEndMigrationForCompromise(CompromiseMigrationEnd $end): ?array {
 		try {
-			return $this->endMigrationForCompromise(
-				migration: $migration,
-				otherId: $otherId,
-				reason: $reason,
-				adminUid: $adminUid
-			);
+			return $this->endMigrationForCompromise(end: $end);
 		} catch (Throwable $exception) {
 			$this->logger->error(
-				'Keepiq: could not end migration ' . $migration->getId() . ' of a compromise force-revoke: ' . $exception->getMessage(),
+				'Keepiq: could not end migration ' . $end->migration->getId() . ' of a compromise force-revoke: ' . $exception->getMessage(),
 				['app' => 'keepiq', 'exception' => $exception]
 			);
 			return null;
@@ -385,21 +348,14 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 	 * so if revoking the other end fails, a retry of the force-revoke still
 	 * finds the open migration and finishes the job.
 	 *
-	 * @param SuiteMigration $migration The in-progress migration
-	 * @param string         $otherId   Its end the administrator did not name
-	 * @param string         $reason    The admin's reason, reused for the other end
-	 * @param string         $adminUid  The acting administrator
+	 * @param CompromiseMigrationEnd $end The in-progress migration, its other end, the admin's reason (reused for the other end) and the administrator
 	 *
 	 * @return array{terminatedMigration: string, alsoRevokedSuite: string, alsoRevokedEmergencyContactsDestroyed: int}
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-a-suite-in-an-in-progress-migration-cannot-be-revoked
 	 */
-	private function endMigrationForCompromise(
-		SuiteMigration $migration,
-		string $otherId,
-		string $reason,
-		string $adminUid,
-	): array {
+	private function endMigrationForCompromise(CompromiseMigrationEnd $end): array {
+		[$migration, $otherId, $reason, $adminUid] = [$end->migration, $end->otherId, $end->reason, $end->adminUid];
 		$otherCount = $this->emergencyService->countUsableForGrantorSuite($otherId);
 		$this->suiteService->revokeSuite(
 			id: $otherId,
