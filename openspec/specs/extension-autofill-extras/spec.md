@@ -12,6 +12,7 @@ The content script MUST look for login fields in the page and in its open shadow
 - **GIVEN** a login form inside an open shadow root, or one with a decoy field under aria-hidden and a username field known only by its label "E-mailadres"
 - **WHEN** the fields are looked for
 - **THEN** the real username and password fields are found
+- @e2e exclude covered by browser-extension/src/autofill/fields.test.ts::finds a login form inside an open shadow root and ::finds a username known only by its label, past an aria-hidden decoy (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Fill from the context menu and a shortcut
 The right-click menu of a form field MUST offer "Fill a login with Keepiq", and a keyboard shortcut (Ctrl+Shift+L, Command+Shift+L on a Mac, changeable in the browser) MUST do the same. When the site has exactly one login and the vault is unlocked, it fills at once, with the same frame and site checks as a fill from the popup. A locked vault, several logins or an https login on an http page MUST open the popup instead. Settings MUST show the current shortcut. When a fill from the popup finds no form, the popup MUST say so and stay open.

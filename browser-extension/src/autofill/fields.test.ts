@@ -618,6 +618,19 @@ describe('shadow roots', () => {
 		expect(isQualifying($('#p', root))).toBe('login')
 	})
 
+	it('finds a username known only by its label, past an aria-hidden decoy', () => {
+		mount(`<form>
+			<label for="f1">E-mailadres</label><input id="f1" type="text">
+			<input id="decoy" type="text" aria-hidden="true">
+			<label for="f2">Wachtwoord</label><input id="f2" type="password">
+			<button type="submit">Inloggen</button>
+		</form>`)
+		const group = groupOf($('#f2'))
+		expect(group?.username).toBe($('#f1'))
+		expect(group?.currentPassword).toBe($('#f2'))
+		expect(isQualifying($('#decoy'))).toBeNull()
+	})
+
 	it('anchors a formless login on the shadow root holding its keyword button', () => {
 		const root = shadow(`<input id="u" name="username"><input id="p" type="password"><button>Sign in</button>`)
 		expect(groupOf($('#p', root))?.anchor).toBe(root)
