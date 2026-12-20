@@ -39,6 +39,10 @@ use Ramsey\Uuid\Uuid;
 
 /**
  * Creates, renames and moves folders in the per-owner tree.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create input and the
+ *   sibling-name check travel as NewFolder and FolderPlace value objects,
+ *   which add couplings but no dependency.
  */
 class FolderTreeService {
 	/**
