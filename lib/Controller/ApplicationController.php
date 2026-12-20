@@ -272,12 +272,7 @@ class ApplicationController extends OCSController {
 		try {
 			$entity = $this->service->approve(applicationId: $id, adminUserId: $uid, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($isAdmin === false) {
-				$status = Http::STATUS_FORBIDDEN;
-			}
-
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: $status);
+			return $this->adminRefusal(error: $e, isAdmin: $isAdmin);
 		}
 
 		return new JSONResponse(data: $entity->jsonSerialize());
@@ -309,12 +304,7 @@ class ApplicationController extends OCSController {
 		try {
 			$this->service->reject(applicationId: $id, adminUserId: $uid, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($isAdmin === false) {
-				$status = Http::STATUS_FORBIDDEN;
-			}
-
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: $status);
+			return $this->adminRefusal(error: $e, isAdmin: $isAdmin);
 		}
 
 		return new JSONResponse(data: ['status' => 'rejected', 'id' => $id]);
@@ -345,12 +335,7 @@ class ApplicationController extends OCSController {
 		try {
 			$this->service->delete(applicationId: $id, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($isAdmin === false) {
-				$status = Http::STATUS_FORBIDDEN;
-			}
-
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: $status);
+			return $this->adminRefusal(error: $e, isAdmin: $isAdmin);
 		}
 
 		return new JSONResponse(data: ['status' => 'deleted', 'id' => $id]);
@@ -401,4 +386,24 @@ class ApplicationController extends OCSController {
 
 		return new JSONResponse(data: ['id' => $id, 'certificate' => $certificate]);
 	}//end certificate()
+
+	/**
+	 * The answer to a refused admin action: 403 for a caller without the
+	 * Applications admin area, 400 (the service's message) for one with it.
+	 *
+	 * @param InvalidArgumentException $error   The service's refusal
+	 * @param bool                     $isAdmin Whether the caller holds the area
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
+	 */
+	private function adminRefusal(InvalidArgumentException $error, bool $isAdmin): JSONResponse {
+		$status = Http::STATUS_FORBIDDEN;
+		if ($isAdmin === true) {
+			$status = Http::STATUS_BAD_REQUEST;
+		}
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
+	}//end adminRefusal()
 }//end class
