@@ -470,6 +470,11 @@ describe('matchingLogins and preferred', () => {
 		const { rows, lastUsed } = await matchingLogins(accountId, tabUrl)
 		expect(rows.map((row) => row.id)).toEqual(['b', 'a'])
 		expect(preferred(rows, lastUsed)?.id).toBe('b')
+		// Listing decrypts nothing (spec browser-extension-autofill, candidates
+		// for the active origin): only the chosen login is decrypted, to fill it.
+		expect(rsaDecrypt).not.toHaveBeenCalled()
+		expect(await handleFillRequest({ kind: 'fill.request', itemId: 'b', tabId: TAB })).toEqual({ filled: 'both', code: false })
+		expect(rsaDecrypt).toHaveBeenCalled()
 	})
 
 	it('prefers the only match, and none of several unused', () => {

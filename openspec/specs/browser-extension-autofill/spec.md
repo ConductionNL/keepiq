@@ -37,6 +37,9 @@ The system MUST require the master password to be entered in the extension and u
 The system MUST offer credentials matching the active tab's origin using the unencrypted `url`/`name` fields, decrypting a value client-side only when selected.
 
 #### Scenario: Candidates for the active origin
+
+
+@e2e exclude Covered by browser-extension/src/autofill/fill.test.ts 'lists matching logins last used first' (the logins matching the active origin are listed with no decrypt; only the one chosen to fill is decrypted) (vitest).
 - GIVEN an unlocked extension and secrets whose `url`/`name` match the active origin
 - WHEN the extension evaluates candidates
 - THEN it MUST list them without decrypting values until one is chosen
