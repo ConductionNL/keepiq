@@ -227,13 +227,7 @@ class ShareSyncService {
 				$this->guards->assertCopiesJudged(source: $source, updates: $updates, writesOn: $writesOn, judged: $judged);
 				$allowedIds = $this->collectSyncTargets(source: $source, judged: $judged);
 				if ($writesOn === self::GROUP_WRITE) {
-					[$writesOn, $allowedIds] = $this->guards->assertGroupWrite(
-						sync: $this,
-						source: $source,
-						updates: $updates,
-						userId: $userId,
-						judged: $judged
-					);
+					[$writesOn, $allowedIds] = $this->guards->assertGroupWrite(sync: $this, locked: $sync, judged: $judged);
 				}
 
 				$updated = $this->writeCopyBlobs(
