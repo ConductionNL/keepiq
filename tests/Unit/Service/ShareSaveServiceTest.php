@@ -40,6 +40,7 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
+use OCA\Keepiq\Service\PartnerWrite;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuditTrail;
@@ -328,7 +329,7 @@ class ShareSaveServiceTest extends TestCase {
 			}
 		);
 		$this->federated->method('writeCiphertext')->willReturnCallback(
-			function (FederatedShare $row, string $certFingerprint, array $ciphertext, DateTime $savedAt): FederatedShare {
+			function (FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write): FederatedShare {
 				$this->log[] = 'partner '.$row->getId();
 				return $row;
 			}
@@ -1378,10 +1379,10 @@ class ShareSaveServiceTest extends TestCase {
 		$sent = [];
 		$this->federated = $this->createMock(FederatedShareService::class);
 		$this->federated->method('writeCiphertext')->willReturnCallback(
-			function (FederatedShare $row, string $certFingerprint, array $ciphertext, DateTime $savedAt, ?array $patch = null, array $kept = []) use (&$sent): FederatedShare {
+			function (FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write) use (&$sent): FederatedShare {
 				$sent[] = $ciphertext;
-				$this->partnerPatches[] = $patch;
-				$this->partnerKept[] = $kept;
+				$this->partnerPatches[] = $write->patch;
+				$this->partnerKept[] = $write->kept;
 				return $row;
 			}
 		);

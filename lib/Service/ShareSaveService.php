@@ -411,9 +411,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 						certFingerprint: $share['certFingerprint'],
 						// An absent new field is left out, so the partner copy keeps its value.
 						ciphertext: array_intersect_key($share, array_flip(Secret::VALUE_FIELDS)),
-						savedAt: $save->savedAt,
-						patch: $save->patch,
-						kept: $save->kept,
+						write: new PartnerWrite(savedAt: $save->savedAt, patch: $save->patch, kept: $save->kept),
 					);
 				} catch (PartnerUpgradeRequiredException $tooOld) {
 					throw new ShareSaveRefusal(

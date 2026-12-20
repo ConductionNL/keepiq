@@ -220,9 +220,8 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 * @param FederatedShare $row The live share, already checked to be the caller's
 	 * @param string $certFingerprint SHA-256 of the certificate the browser verified now
 	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
-	 * @param DateTime $savedAt The save's version, which the share gets unless it already had it
-	 * @param array<string,mixed>|null $patch The share-save's patch of the owner's row, null outside a share-save
-	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
+	 * @param PartnerWrite $write The save's version, which the share gets unless it already had it, and for a
+	 *                            share-save the owner's patch and the head's kept fields it must mirror
 	 *
 	 * @return FederatedShare
 	 *
@@ -235,16 +234,9 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-password-change-reaches-bob
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
 	 */
-	public function writeCiphertext(
-		FederatedShare $row,
-		string $certFingerprint,
-		array $ciphertext,
-		DateTime $savedAt,
-		?array $patch = null,
-		array $kept = [],
-	): FederatedShare {
+	public function writeCiphertext(FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write): FederatedShare {
 		$certFingerprint = $this->assertCiphertext(certFingerprint: $certFingerprint, ciphertext: $ciphertext);
-		$this->valueFields->assertShareStores(row: $row, ciphertext: $ciphertext, partners: $this->partners, patch: $patch, kept: $kept);
+		$this->valueFields->assertShareStores(row: $row, ciphertext: $ciphertext, partners: $this->partners, write: $write);
 
 		$same = $certFingerprint === $row->getRecipientCertFingerprint();
 		$row->setRecipientCertFingerprint($certFingerprint);
@@ -257,10 +249,10 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		$row->setPasskeys(
 			$this->valueFields->next(ciphertext: $ciphertext, field: 'passkeys', stored: $row->getPasskeys(), sameCertificate: $same)
 		);
-		$row->stamp(now: $savedAt);
+		$row->stamp(now: $write->savedAt);
 		$row->setPendingNotification(FederatedNotificationDelivery::SHARE_UPDATED);
 		$row->setNotifyAttempts(0);
-		$row->setNextNotifyAt($this->delivery->leaseFrom(queuedAt: $savedAt));
+		$row->setNextNotifyAt($this->delivery->leaseFrom(queuedAt: $write->savedAt));
 		// A revoke whose SHARE_UNSHARED is still pending must keep it.
 		if ($this->shareMapper->updateIfActive(share: $row) === 0) {
 			throw new NotFoundException(message: 'Share not found');
@@ -305,7 +297,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			throw new NotFoundException(message: 'Share not found');
 		}
 
-		$row = $this->writeCiphertext(row: $row, certFingerprint: $certFingerprint, ciphertext: $ciphertext, savedAt: $savedAt);
+		$row = $this->writeCiphertext(row: $row, certFingerprint: $certFingerprint, ciphertext: $ciphertext, write: new PartnerWrite(savedAt: $savedAt));
 		$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RESUMED, row: $row, actorId: $row->getOwnerId());
 
 		return $row;
