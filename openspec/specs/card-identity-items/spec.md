@@ -95,6 +95,7 @@ The system MUST derive a card's brand from its decrypted number using the brand 
 The create and edit dialogs MUST hint, without blocking Save, when a card number's length is not one its derived brand issues (or is outside 12 to 19 digits when no brand is derived), when a security code's length differs from the brand's code length, and when a number fails the Luhn check, except for UnionPay. Each hint MUST be associated with its field for assistive technology. Hints MUST be computed in the browser only.
 
 #### Scenario: A three-digit code on an American Express card
+@e2e exclude Covered by tests/vitest/card-identity.spec.js 'hints at a security code of the wrong length' (378282246310005 with a 3-digit code gives American Express, CID, 4) and tests/dialogs/SecretPayloadForm.golden.spec.js 'card: fields, checksum hint, save' (the create dialog shows 'American Express cards use a 4-digit CID. Saving is not blocked.' under CVV and the save still goes through) (vitest).
 
 - **GIVEN** the create dialog for a card with number `378282246310005`
 - **WHEN** the user enters a three-digit security code
