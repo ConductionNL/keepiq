@@ -22,7 +22,6 @@ When the administrator setting `offline_edits_enabled` is true and the vault is 
 - **AND** the IndexedDB queue MUST hold one entry whose stored form contains neither the new password nor the name "Pump station router" in plain
 
 #### Scenario: Offline edits disabled keeps the cache read-only
-@e2e exclude Store-level refusal; covered by tests/store/offlineQueue.spec.js 'refuses with an explanation when offline edits are off, and queues nothing' (read-only offline message) (vitest).
 
 - **GIVEN** offline edits are disabled by the administrator
 - **WHEN** a vault owner reading offline tries to edit a secret
@@ -153,7 +152,6 @@ The system MUST provide an admin setting `offline_edits_enabled`, default false,
 A queued update that changes a value, login or additional fields MUST be replayed as one share-save with the `baseUpdatedAt` stored in the entry (and, on a copy, the source version stored with it, or the source version of replay time when none was stored), encrypted for the copies and partner shares the server names at replay time. A 409 `stale` or `stale_source` MUST become a conflict the user resolves. Keeping their change MUST replay it on the versions of that conflict, the same before and after a reload: the row version a `stale` 409 returned and, on a copy, the source version the 409 named as `sourceUpdatedAt`, which a share-save of a copy carries with both `stale` and `stale_source`, so no read follows the 409. The entry MUST store them with the conflict as `conflictUpdatedAt` and `conflictSourceUpdatedAt`, apart from the `baseUpdatedAt` and `sourceBaseUpdatedAt` the edit was made from, and a version the conflict gave none of MUST stay the one the edit was made from. An edit that merged request-filled pending blobs MUST name them in its sealed body by their SHA-256, which the replay never sends. Keeping the change MUST send as its `mergedPending` count only the leading blobs of the pending list the `stale` 409's row returned that the edit merged, stored with the conflict, and no count when that row returned no pending list, so a blob filled after the edit is never dropped. An entry left from before this change whose owner row saved but whose recipient sync did not MUST be saved again through share-save when the row still holds the entry's ciphertext, without its `mergedPending` count, and MUST be dropped when the row changed since.
 
 #### Scenario: A shared secret edited offline reaches every copy
-@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'saves a value edit with every copy in one share save, encrypted for the recipients of replay time' and 'a failed share save writes nothing and keeps the whole entry queued' (vitest).
 
 - **GIVEN** an owner who changed the password of a shared secret offline
 - **WHEN** the owner reconnects and unlocks
