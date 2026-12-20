@@ -10,6 +10,7 @@ A user who forgot their master password gets their vault back, with the same key
 The system MUST let an administrator, after Nextcloud password confirmation, name recovery officers from Nextcloud users with an active encryption suite, set an approval threshold between 1 and the number of officers, and set `account_recovery_policy` to `off` (default), `optional` or `required`. It MUST refuse a threshold above the officer count.
 
 #### Scenario: Administrator sets up two-person recovery
+@e2e exclude Admin API and notifications; covered by RecoveryPolicyServiceTest::testSettingUpTwoPersonRecoveryStoresItAndTellsBothOfficers, which stores optional with officers olga and omar and threshold 2 and notifies both (phpunit).
 
 - **GIVEN** an administrator on the account recovery section of the Keepiq admin settings who has confirmed their password
 - **WHEN** they name officers `olga` and `omar`, set the threshold to 2 and the policy to `optional`
