@@ -121,11 +121,7 @@ class ApplicationLifecycleService {
 
 		$persisted = $this->mapper->insert(
 			$this->buildApplicationRow(
-				name: $name,
-				description: $description,
-				type: $type,
-				csr: $csr,
-				userId: $userId,
+				fields: ['name' => $name, 'description' => $description, 'type' => $type, 'csr' => $csr, 'registeredBy' => $userId],
 				isAdmin: $isAdmin
 			)
 		);
@@ -250,63 +246,20 @@ class ApplicationLifecycleService {
 	 * store the CSR verbatim; validation runs again when the admin approves
 	 * the row, so a malformed CSR is caught there too.
 	 *
-	 * @param string $name The application name
-	 * @param string $type The application type
-	 * @param string|null $csr The PKCS#10 CSR, when supplied
-	 * @param bool $isAdmin Whether the registrant is an admin
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException On an invalid name, type or CSR.
-	 */
-	private function assertRegistrable(string $name, string $type, ?string $csr, bool $isAdmin): void {
-		if ($name === '') {
-			throw new InvalidArgumentException(message: 'name is required');
-		}
-
-		if (in_array($type, [Application::TYPE_INTERNAL, Application::TYPE_EXTERNAL], true) === false) {
-			throw new InvalidArgumentException(message: 'type must be internal or external');
-		}
-
-		if ($isAdmin === true && $csr !== null && $csr !== '') {
-			$this->validateCsr(csr: $csr);
-		}
-	}//end assertRegistrable()
-
-	/**
-	 * Build the unpersisted Application row. An admin registration is active
-	 * and self-approved on the spot; every other registration is pending.
-	 *
-	 * @param string $name The application name
-	 * @param string|null $description The application description
-	 * @param string $type The application type
-	 * @param string|null $csr The PKCS#10 CSR, when supplied
-	 * @param string|null $userId The registering user, or null when anonymous
-	 * @param bool $isAdmin Whether the registrant is an admin
+	 * @param array{name:string,description:?string,type:string,csr:?string,registeredBy:?string} $fields  The name, description, type, CSR and the registering user (null when anonymous)
+	 * @param bool                                                                                 $isAdmin Whether the registrant is an admin
 	 *
 	 * @return Application
 	 */
-	private function buildApplicationRow(
-		string $name,
-		?string $description,
-		string $type,
-		?string $csr,
-		?string $userId,
-		bool $isAdmin,
-	): Application {
-		$entity = new Application();
+	private function buildApplicationRow(array $fields, bool $isAdmin): Application {
+		$entity = Application::fromParams($fields);
 		$entity->setId(Uuid::uuid4()->toString());
-		$entity->setName($name);
-		$entity->setDescription($description);
-		$entity->setType($type);
-		$entity->setCsr($csr);
-		$entity->setRegisteredBy($userId);
 		$entity->setCreatedAt(new DateTime());
 
 		$entity->setStatus(Application::STATUS_PENDING);
 		if ($isAdmin === true) {
 			$entity->setStatus(Application::STATUS_ACTIVE);
-			$entity->setApprovedBy($userId);
+			$entity->setApprovedBy($fields['registeredBy']);
 			$entity->setApprovedAt(new DateTime());
 		}
 
