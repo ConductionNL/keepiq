@@ -31,23 +31,14 @@ final class FolderUpdate {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                    $folderId         The folder ID
-	 * @param string                    $userId           The requesting Nextcloud user ID
-	 * @param string|null               $name             The new name (null = no rename)
-	 * @param string|null               $parentId         The new parent (when moving; null = root)
-	 * @param bool                      $move             Whether parentId is a move instruction
-	 * @param array<string,string|null> $attributeChanges The presentation attributes to apply
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The move flag carries the
-	 *   same re-parent-to-root distinction the endpoint itself makes.
+	 * @param string     $folderId The folder ID
+	 * @param string     $userId   The requesting Nextcloud user ID
+	 * @param FolderEdit $edit     The rename, move and presentation attributes to apply
 	 */
 	public function __construct(
 		public readonly string $folderId,
 		public readonly string $userId,
-		public readonly string|null $name,
-		public readonly string|null $parentId,
-		public readonly bool $move,
-		public readonly array $attributeChanges,
+		public readonly FolderEdit $edit,
 	) {
 	}//end __construct()
 }//end class

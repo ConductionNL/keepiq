@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\FolderEdit;
 use OCA\Keepiq\Service\FolderUpdate;
 use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
@@ -128,16 +129,16 @@ class FolderController extends OCSController {
 	 */
 	private function applyUpdates(FolderUpdate $update): Folder {
 		$folder = null;
-		if ($update->name !== null) {
-			$folder = $this->folderService->rename($update->folderId, $update->name, $update->userId);
+		if ($update->edit->name !== null) {
+			$folder = $this->folderService->rename($update->folderId, $update->edit->name, $update->userId);
 		}
 
-		if ($update->move === true) {
-			$folder = $this->folderService->move($update->folderId, $update->parentId, $update->userId);
+		if ($update->edit->move === true) {
+			$folder = $this->folderService->move($update->folderId, $update->edit->parentId, $update->userId);
 		}
 
-		if ($update->attributeChanges !== []) {
-			$folder = $this->folderService->updateAttributes($update->folderId, $update->attributeChanges, $update->userId);
+		if ($update->edit->attributeChanges !== []) {
+			$folder = $this->folderService->updateAttributes($update->folderId, $update->edit->attributeChanges, $update->userId);
 		}
 
 		if ($folder === null) {
@@ -253,10 +254,10 @@ class FolderController extends OCSController {
 				update: new FolderUpdate(
 					folderId: $id,
 					userId: $userId,
-					name: $name,
-					parentId: $parentId,
-					move: $move,
-					attributeChanges: $this->attributeChanges(customIcon: $customIcon, customColor: $customColor)
+					edit: new FolderEdit(
+						name: $name, parentId: $parentId, move: $move,
+						attributeChanges: $this->attributeChanges(customIcon: $customIcon, customColor: $customColor)
+					)
 				)
 			);
 		} catch (NotFoundException $e) {
