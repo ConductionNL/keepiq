@@ -140,16 +140,27 @@ class VaultKeyProofMiddleware extends Middleware {
 		}
 
 		$this->proofService->verify(
-			proof: new KeyProof(
-				nonce: $this->request->getHeader(self::HEADER_NONCE),
-				signatureB64: $this->request->getHeader(self::HEADER_PROOF),
-				certificatePem: $certificate,
-			),
+			proof: $this->presentedProof(certificate: $certificate),
 			userId: $userId,
 			purpose: $attribute->getPurpose(),
 			boundValues: $boundValues,
 		);
 	}//end beforeController()
+
+	/**
+	 * The proof the request carries in its headers, for the given certificate.
+	 *
+	 * @param string $certificate The PEM certificate of the suite that must have signed
+	 *
+	 * @return KeyProof
+	 */
+	private function presentedProof(string $certificate): KeyProof {
+		return new KeyProof(
+			nonce: $this->request->getHeader(self::HEADER_NONCE),
+			signatureB64: $this->request->getHeader(self::HEADER_PROOF),
+			certificatePem: $certificate,
+		);
+	}//end presentedProof()
 
 	/**
 	 * Translate a failed guard into a 428 the client can act on.
