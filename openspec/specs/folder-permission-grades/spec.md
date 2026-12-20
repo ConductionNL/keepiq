@@ -98,6 +98,7 @@ The system MUST dispatch a typed event when a grade changes, and when a membersh
 A member with an effective `manage` grade MUST be able to add users and groups as Viewers or Editors (other than a membership that covers a manager, see Only the owner governs managers and the folder itself), remove Viewers and Editors, change a member between `read` and `write`, approve a group join, and run reconcile, on the team folder and its subtree. When a manager adds a member, the manager's browser MUST encrypt each folder secret for the new users from the manager's own recipient copies and post only ciphertext; the system MUST accept those rows under the existing subtree and not-the-owner checks. Secrets the manager holds no copy of MUST be skipped and reported, and MUST appear as missing in the owner's reconcile.
 
 #### Scenario: A manager adds a colleague while the owner is away
+@e2e exclude Covered by tests/Unit/Service/TeamFolderServiceTest.php::testAManagersActionsCarryTheManagerAsActor (Olga adds Bob, and the member addition is audited with Olga as actor) (phpunit) and tests/store/teamFolder.fanOut.golden.spec.js "reads a manager's own copy once per source and names an unknown refused source by its id" and 'fans out to one member only when asked' (the new member gets a copy of every secret, decrypted from the manager's own copies and encrypted in her browser) (vitest).
 
 - **GIVEN** a team folder owned by Anna, with Olga as Manager and three secrets that Olga holds copies of
 - **WHEN** Olga adds Bob as a Viewer in the team folder dialog
