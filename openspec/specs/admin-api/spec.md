@@ -39,6 +39,7 @@ Every admin API endpoint MUST accept a Nextcloud session or a Nextcloud app pass
 The v1 admin API MUST offer: the member overview, offboarding, suite listing, reading and updating policies, registering, listing, reading, approving, rejecting and deleting applications and setting their lease policy, reading audit events, generating and reading compliance reports, and managing SIEM sinks. Each endpoint MUST call the same service the admin screen calls.
 
 #### Scenario: Script approves a pending application
+@e2e exclude Covered by tests/Unit/Controller/AdminApplicationControllerTest.php::testApproveRecordsTheCallerAsApprover (the admin API approves as the calling service account) and tests/Unit/Service/ApplicationApproveByScriptTest.php::testTheServiceAccountIsTheRecordedAndAuditedApprover (ci-runner becomes active with svc-apps as approver, and the audit trail records the approval by svc-apps) (phpunit).
 
 - **GIVEN** a service account whose group holds the "Applications and machine access" area and a pending application `ci-runner`
 - **WHEN** a script calls `POST /api/v1/admin/applications/{id}/approve` for `ci-runner`
