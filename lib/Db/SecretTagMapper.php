@@ -34,6 +34,7 @@ use Throwable;
  * @extends QBMapper<SecretTag>
  */
 class SecretTagMapper extends QBMapper {
+	use ChildRowWrites;
 	/**
 	 * Constructor for SecretTagMapper.
 	 *
@@ -92,22 +93,18 @@ class SecretTagMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function replaceForSecret(string $secretId, string $ownerId, array $tags): void {
-		$this->db->beginTransaction();
-		try {
-			$this->deleteBySecret(secretId: $secretId);
-			foreach ($tags as $tag) {
-				$row = new SecretTag();
-				$row->setSecretId($secretId);
-				$row->setOwnerId($ownerId);
-				$row->setTag($tag);
-				$this->insert(entity: $row);
+		$this->replaceSecretRows(
+			secretId: $secretId,
+			insertNew: function () use ($secretId, $ownerId, $tags): void {
+				foreach ($tags as $tag) {
+					$row = new SecretTag();
+					$row->setSecretId($secretId);
+					$row->setOwnerId($ownerId);
+					$row->setTag($tag);
+					$this->insert(entity: $row);
+				}
 			}
-
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
+		);
 	}//end replaceForSecret()
 
 	/**
@@ -155,11 +152,7 @@ class SecretTagMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function deleteBySecret(string $secretId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'secret_id', value: $secretId);
 	}//end deleteBySecret()
 
 	/**
@@ -172,10 +165,6 @@ class SecretTagMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function deleteByOwner(string $ownerId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'owner_id', value: $ownerId);
 	}//end deleteByOwner()
 }//end class

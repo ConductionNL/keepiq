@@ -33,6 +33,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<EphemeralSend>
  */
 class EphemeralSendMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -70,12 +71,7 @@ class EphemeralSendMapper extends QBMapper {
 	 * @throws DoesNotExistException When no row matches
 	 */
 	public function findByToken(string $token): EphemeralSend {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'token', value: $token));
 	}//end findByToken()
 
 	/**

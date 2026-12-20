@@ -38,6 +38,7 @@ use OCP\IDBConnection;
  *   each is a single query on the link shares table.
  */
 class LinkShareMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -86,12 +87,7 @@ class LinkShareMapper extends QBMapper {
 	 * @throws MultipleObjectsReturnedException
 	 */
 	public function findByToken(string $token): LinkShare {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'token', value: $token));
 	}//end findByToken()
 
 	/**
@@ -102,12 +98,7 @@ class LinkShareMapper extends QBMapper {
 	 * @return LinkShare[]
 	 */
 	public function findBySecretId(string $secretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecretId()
 
 	/**
@@ -147,12 +138,7 @@ class LinkShareMapper extends QBMapper {
 	 * @return LinkShare[]
 	 */
 	public function findByCreatedBy(string $userId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('created_by', $qb->createNamedParameter($userId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'created_by', value: $userId));
 	}//end findByCreatedBy()
 
 	/**

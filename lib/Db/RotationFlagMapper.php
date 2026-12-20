@@ -31,6 +31,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<RotationFlag>
  */
 class RotationFlagMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -68,12 +69,7 @@ class RotationFlagMapper extends QBMapper {
 	 * @throws DoesNotExistException When the secret carries no flag
 	 */
 	public function findBySecret(string $secretId): RotationFlag {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecret()
 
 	/**

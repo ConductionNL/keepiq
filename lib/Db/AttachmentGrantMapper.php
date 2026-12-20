@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<AttachmentGrant>
  */
 class AttachmentGrantMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -58,12 +59,7 @@ class AttachmentGrantMapper extends QBMapper {
 	 * @return AttachmentGrant[]
 	 */
 	public function findByAttachment(string $attachmentId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('attachment_id', $qb->createNamedParameter($attachmentId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'attachment_id', value: $attachmentId));
 	}//end findByAttachment()
 
 	/**
@@ -95,12 +91,7 @@ class AttachmentGrantMapper extends QBMapper {
 	 * @return AttachmentGrant[]
 	 */
 	public function findBySecret(string $secretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecret()
 
 	/**
