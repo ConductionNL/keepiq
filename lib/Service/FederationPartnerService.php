@@ -44,6 +44,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) 14 against a threshold of 10.
  *   Each is one allowlist operation or lookup; find() lets a share write read its own partner
  *   instead of loading every partner, and announcedRenewal() reads the document preview() reads.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The add input travels as a NewPartner value
+ *   object, which adds a coupling but no dependency.
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
  */
