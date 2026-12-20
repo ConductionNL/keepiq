@@ -353,6 +353,7 @@ The determination MUST be made when the request is created, by the requester's c
 A RE-REQUEST is exempt: overwriting existing values in place is that flow's stated purpose, so filled fields remain selectable there without being deprioritised.
 
 #### Scenario: A fresh request against a partly-filled Secret
+@e2e exclude Covered by tests/dialogs/SecretRequestCreateDialog.spec.js 'leaves a filled login unticked on a fresh request but lets the requester tick it' (login holds a value and key does not: login is marked '(already has a value)', not pre-selected and not locked; ticking it sends it with the request) (vitest).
 - **GIVEN** a Secret whose `login` already holds a value and whose `key` does not
 - **WHEN** the requester creates a fresh request against it
 - **THEN** `login` MUST NOT be pre-selected
