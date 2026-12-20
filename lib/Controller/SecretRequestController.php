@@ -41,6 +41,10 @@ use OCP\IUserSession;
 /**
  * Authenticated API controller for SecretRequest CRUD.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create input travels as
+ *   RequestedFields and NewSecretRequest value objects, which add couplings but
+ *   no dependency.
+ *
  * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
  * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
  */

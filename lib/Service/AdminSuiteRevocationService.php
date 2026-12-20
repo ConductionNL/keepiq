@@ -35,6 +35,10 @@ use Throwable;
 /**
  * Force-revoke a suite as an administrator.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Revocation, migration end
+ *   and containment are one admin action; the revoke terms travel as
+ *   SuiteRevocation and CompromiseMigrationEnd value objects.
+ *
  * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
  */
 class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterface {

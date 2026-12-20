@@ -45,6 +45,10 @@ use RuntimeException;
 /**
  * Owner-side federated share routes.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The routes map each share
+ *   refusal to its own status, and the create input travels as a
+ *   PartnerRecipient value object, which adds a coupling but no dependency.
+ *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
 class FederatedShareController extends Controller {
