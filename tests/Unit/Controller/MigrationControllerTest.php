@@ -522,10 +522,8 @@ class MigrationControllerTest extends TestCase {
 		$this->workService->expects($this->once())
 			->method('recordFailure')
 			->with(
-				$this->anything(),
-				'testuser',
+				$this->callback(static fn (MigrationRecordRef $record): bool => $record->ownerId === 'testuser' && $record->recordId === 'version-1'),
 				'versions',
-				'version-1',
 				'Re-encrypted key did not decrypt back to the original value'
 			)
 			->willReturn('secret-1');

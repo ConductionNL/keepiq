@@ -382,10 +382,8 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->failureMapper->method('record')->willReturn(new MigrationFailure());
 
 		$this->service->recordFailure(
-			migration: $this->makeMigration(),
-			ownerId: 'alice',
+			record: new MigrationRecordRef(migration: $this->makeMigration(), ownerId: 'alice', recordId: 'secret-1'),
 			store: 'secrets',
-			recordId: 'secret-1',
 			message: 'Re-encrypted key did not decrypt back to the original value'
 		);
 
@@ -428,10 +426,8 @@ class MigrationWorkServiceTest extends TestCase {
 			->willReturn(new MigrationFailure());
 
 		$secretId = $this->service->recordFailure(
-			migration: $this->makeMigration(),
-			ownerId: 'alice',
+			record: new MigrationRecordRef(migration: $this->makeMigration(), ownerId: 'alice', recordId: 'version-1'),
 			store: 'versions',
-			recordId: 'version-1',
 			message: 'round-trip mismatch'
 		);
 
@@ -663,10 +659,8 @@ class MigrationWorkServiceTest extends TestCase {
 			->willReturn(new MigrationFailure());
 
 		$secretId = $this->service->recordFailure(
-			migration: $this->makeMigration(),
-			ownerId: 'alice',
+			record: new MigrationRecordRef(migration: $this->makeMigration(), ownerId: 'alice', recordId: 'grant-1'),
 			store: 'attachmentGrants',
-			recordId: 'grant-1',
 			message: 'unwrap failed'
 		);
 
@@ -682,10 +676,8 @@ class MigrationWorkServiceTest extends TestCase {
 		$this->expectException(ForbiddenException::class);
 
 		$this->service->recordFailure(
-			migration: $this->makeMigration(),
-			ownerId: 'alice',
+			record: new MigrationRecordRef(migration: $this->makeMigration(), ownerId: 'alice', recordId: 'share-1'),
 			store: 'linkShares',
-			recordId: 'share-1',
 			message: 'nope'
 		);
 	}//end testRecordFailureRefusesUnknownStore()

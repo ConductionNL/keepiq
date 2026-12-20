@@ -746,11 +746,9 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 *
 	 * A failure never aborts the run — the caller records and moves on.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $store The store the failure came from
-	 * @param string $recordId The failing record's ID
-	 * @param string $message The failure message
+	 * @param MigrationRecordRef $record  The migration, the acting user and the failing record's ID
+	 * @param string             $store   The store the failure came from
+	 * @param string             $message The failure message
 	 *
 	 * @return string The secret ID the failure was recorded against
 	 *
@@ -759,17 +757,9 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-re-encrypted-ciphertext-is-verified-before-the-original-is-discarded
 	 */
-	public function recordFailure(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $store,
-		string $recordId,
-		string $message,
-	): string {
-		$secretId = $this->resolveOwningSecretId(
-			record: new MigrationRecordRef(migration: $migration, ownerId: $ownerId, recordId: $recordId),
-			store: $store
-		);
+	public function recordFailure(MigrationRecordRef $record, string $store, string $message): string {
+		[$migration, $recordId] = [$record->migration, $record->recordId];
+		$secretId = $this->resolveOwningSecretId(record: $record, store: $store);
 
 		// Recorded against the RECORD, not against its owning secret. One
 		// secret owns its head plus N versions plus M attachment grants, so a

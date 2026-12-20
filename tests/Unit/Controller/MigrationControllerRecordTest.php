@@ -252,7 +252,7 @@ class MigrationControllerRecordTest extends TestCase {
 		$this->workService->expects($this->exactly(2))
 			->method('recordFailure')
 			->willReturnCallback(
-				static fn (SuiteMigration $migration, string $ownerId, string $store, string $recordId, string $message): string => "{$store}:{$recordId}:{$ownerId}:{$message}"
+				static fn (MigrationRecordRef $record, string $store, string $message): string => "{$store}:{$record->recordId}:{$record->ownerId}:{$message}"
 			);
 
 		$controller = $this->controller();

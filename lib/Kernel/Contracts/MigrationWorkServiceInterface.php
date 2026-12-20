@@ -143,11 +143,9 @@ interface MigrationWorkServiceInterface {
 	 *
 	 * A failure never aborts the run — the caller records and moves on.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $store The store the failure came from
-	 * @param string $recordId The failing record's ID
-	 * @param string $message The failure message
+	 * @param MigrationRecordRef $record  The migration, the acting user and the failing record's ID
+	 * @param string             $store   The store the failure came from
+	 * @param string             $message The failure message
 	 *
 	 * @return string The secret ID the failure was recorded against
 	 *
@@ -156,11 +154,5 @@ interface MigrationWorkServiceInterface {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-re-encrypted-ciphertext-is-verified-before-the-original-is-discarded
 	 */
-	public function recordFailure(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $store,
-		string $recordId,
-		string $message,
-	): string;
+	public function recordFailure(MigrationRecordRef $record, string $store, string $message): string;
 }//end interface

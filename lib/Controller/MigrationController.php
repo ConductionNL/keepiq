@@ -785,13 +785,8 @@ class MigrationController extends OCSController {
 	 * @return JSONResponse
 	 */
 	private function recordedFailure(RecordOutcome $outcome): JSONResponse {
-		$secretId = $this->workService->recordFailure(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			store: $outcome->store,
-			recordId: $outcome->recordId,
-			message: (string) $outcome->error
-		);
+		$record = new MigrationRecordRef(migration: $outcome->owned->migration, ownerId: $outcome->owned->userId, recordId: $outcome->recordId);
+		$secretId = $this->workService->recordFailure(record: $record, store: $outcome->store, message: (string) $outcome->error);
 
 		return new JSONResponse(
 			data: [
