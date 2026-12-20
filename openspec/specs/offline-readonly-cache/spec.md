@@ -48,6 +48,9 @@ decrypting cached ciphertext client-side, with the master password never leaving
 the browser.
 
 #### Scenario: Offline unlock opens the vault for reading
+
+
+@e2e exclude Covered by tests/store/offlineUnlock.spec.js 'opens the cached vault for reading from the master password alone, with no server request' (the cached envelope, which carries its KDF parameters, and the master password go to the session unlock; the cached vault opens with no GET or POST), tests/store/session.more.spec.js 'unlocks from a blob with no API call' (the key is derived from the envelope and the private key unwrapped into a non-extractable CryptoKey) and tests/views/LockScreen.handleUnlock.spec.js 'offline: unlocks the snapshot only, and goes to the root' (vitest).
 - GIVEN a populated cache and no connectivity
 - WHEN the user enters their correct master password
 - THEN the browser MUST derive the key from cached KDF params, unwrap the private
