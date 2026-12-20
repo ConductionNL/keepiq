@@ -23,7 +23,7 @@ Your master password never leaves the browser. Neither do your decrypted secrets
 
 Filling in logins and the save bar send nothing new: matching happens in your browser, and a login you save or update from the bar goes to your server like any item you add or change. **Scan QR code on page** sends nothing either: the picture it takes of the page is read in your browser and dropped. Signing in with a passkey Keepiq made sends your server nothing; the signed answer goes only to the website you sign in to.
 
-The extension sends nothing to Conduction. It has no analytics, no crash reports and no advertising. It does not load website icons, so no site and no icon service learns which accounts you have. The Firefox version declares to Mozilla that it collects no data.
+The extension sends nothing to Conduction. It has no analytics, no crash reports and no advertising. It does not load website icons, so no site and no icon service learns which accounts you have. On its consent screen, the Firefox version declares to Mozilla that authentication information (your app password and encrypted logins) and browsing activity (the site you are on, to find its logins) leave the browser: Mozilla counts data sent to a server you chose too.
 
 ## What the extension stores in your browser
 
