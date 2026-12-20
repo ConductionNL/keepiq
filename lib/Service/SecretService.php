@@ -1407,19 +1407,15 @@ class SecretService implements SecretServiceInterface {
 	private function stampCredentials(SecretUpdateRun $run): CredentialFields {
 		$credentials = new CredentialFields();
 		$restored = [];
-		$compromiseFlagOpen = false;
 		if ($run->restoring === true) {
 			$restored = CredentialFields::CREDENTIALS;
-			$compromiseFlagOpen = ($this->versionService?->compromiseFlagOpen(secretId: $run->secret->getId()) === true);
+			$flagOpen = ($this->versionService?->compromiseFlagOpen(secretId: $run->secret->getId()) === true);
+			$credentials->stampRestore(after: $run->secret, before: $run->preUpdate, now: new DateTime(), compromiseFlagOpen: $flagOpen);
 		}
 
-		$credentials->stamp(
-			after: $run->secret,
-			before: $run->preUpdate,
-			now: new DateTime(),
-			restored: $restored,
-			compromiseFlagOpen: $compromiseFlagOpen
-		);
+		if ($run->restoring === false) {
+			$credentials->stampChanges(after: $run->secret, before: $run->preUpdate, now: new DateTime());
+		}
 
 		if ($credentials->answersCompromiseWarning(after: $run->secret, before: $run->preUpdate, restored: $restored) === true) {
 			$run->secret->setPossiblyCompromisedAt(null);

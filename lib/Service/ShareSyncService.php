@@ -574,13 +574,14 @@ class ShareSyncService {
 		$this->writeValueFields(copy: $copy, update: $update);
 
 		$credentials = new CredentialFields();
-		$credentials->stamp(
-			after: $copy,
-			before: $before,
-			now: $savedAt,
-			restored: $restored,
-			compromiseFlagOpen: $restored !== [] && $this->versionService->compromiseFlagOpen(secretId: $copy->getId())
-		);
+		if ($restored !== []) {
+			$flagOpen = $this->versionService->compromiseFlagOpen(secretId: $copy->getId());
+			$credentials->stampRestore(after: $copy, before: $before, now: $savedAt, compromiseFlagOpen: $flagOpen);
+		}
+
+		if ($restored === []) {
+			$credentials->stampChanges(after: $copy, before: $before, now: $savedAt);
+		}
 		$copy->setUpdatedAt(clone $savedAt);
 
 		// A copy flagged as possibly compromised (e.g. an EncryptionSuite

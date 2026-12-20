@@ -121,32 +121,6 @@ class CredentialFields {
 	}//end lastChangedAt()
 
 	/**
-	 * Stamp the change times of a write: those of a restore when it writes back `$restored` credentials, else those of
-	 * a change.
-	 *
-	 * @param Secret $after The row as it will be written
-	 * @param Secret $before The row as loaded
-	 * @param DateTime $now The time of the write
-	 * @param string[] $restored The credentials written back from a version, none for an ordinary write
-	 * @param bool $compromiseFlagOpen Whether the row has an open `suite_compromise` rotation flag
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $compromiseFlagOpen is state of the row read from its rotation
-	 *   flag, passed through to stampRestore(); it selects no second behaviour of this method.
-	 *
-	 * @spec openspec/specs/secrets/spec.md#requirement-possibly-compromised-flag-lifecycle
-	 */
-	public function stamp(Secret $after, Secret $before, DateTime $now, array $restored = [], bool $compromiseFlagOpen = false): void {
-		if ($restored !== []) {
-			$this->stampRestore(after: $after, before: $before, now: $now, compromiseFlagOpen: $compromiseFlagOpen);
-			return;
-		}
-
-		$this->stampChanges(after: $after, before: $before, now: $now);
-	}//end stamp()
-
-	/**
 	 * Stamp `totpUpdatedAt` or `passkeysUpdatedAt` for each of the two fields whose ciphertext differs from `$before`.
 	 *
 	 * @param Secret $after The row as it will be written
