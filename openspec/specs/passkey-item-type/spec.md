@@ -69,6 +69,7 @@ A login MUST be able to hold its passkeys in its own encrypted `passkeys` field,
 - @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::leaves out Authenticator and Passkey (vitest)
 
 #### Scenario: A login's passkey uses the canonical schema
+@e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js ("shows each passkey's site, user name and created date, read like a standalone passkey": site, account and date shown, no private key) (vitest).
 
 - **GIVEN** a login whose `passkeys` field holds one credential for `example.com`
 - **WHEN** the web app decrypts and lists it

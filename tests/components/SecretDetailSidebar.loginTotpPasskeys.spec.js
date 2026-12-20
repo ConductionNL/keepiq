@@ -155,6 +155,18 @@ describe("a login's code and passkeys", () => {
 		)
 	})
 
+	it("shows each passkey's site, user name and created date, read like a standalone passkey", async () => {
+		const wrapper = await mountSecret()
+		const items = wrapper.findAll('[data-testid="passkey-list-item"]')
+
+		expect(items).toHaveLength(2)
+		expect(items[0].text()).toContain('bank.example')
+		expect(items[0].text()).toContain('alice')
+		expect(items[1].text()).toContain('alice-app')
+		expect(items[0].text()).toMatch(/2026/)
+		expect(wrapper.html()).not.toContain('PRIVATE-KEY')
+	})
+
 	it('shows neither row for a login without them', async () => {
 		const wrapper = await mountSecret({ totp: '', passkeys: '' })
 		expect(has(wrapper, 'secret-detail-login-totp')).toBe(false)
