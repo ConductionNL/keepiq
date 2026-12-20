@@ -8,6 +8,8 @@
  *   - import a small generic CSV: unlock -> open wizard -> upload -> mapping
  *     preview -> folders -> duplicates (none) -> commit -> summary counts ->
  *     the imported secret is visible in the vault list.
+ *   - import a synthetic Passwork JSON export picked as "Passwork (JSON
+ *     export)": the secret lands under its vault folder.
  *   - re-import the same file: the duplicates step lists every row, skip-all is
  *     the default, the summary reports them skipped, and the vault count is
  *     unchanged.
@@ -109,5 +111,67 @@ test.describe('secret import', () => {
 			timeout: 30_000,
 		})
 		await expect(page.getByText(/Imported:\s*0/)).toBeVisible()
+	})
+
+	test('imports a Passwork JSON export and the secret appears in its vault folder', async ({
+		page,
+	}) => {
+		// @e2e secret-import::passwork-json-export-imported-through-the-wizard
+		// A synthetic export in Passwork's flat shape; the name is unique per run
+		// so a rerun against the same vault never lands on the duplicates step.
+		const name = `E2E Passwork ${Date.now()}`
+		const exportJson = JSON.stringify({
+			vaults: [
+				{
+					id: 'v1',
+					name: 'E2E Passwork vault',
+					folders: [{ id: 'f1', name: 'Servers', parentId: null }],
+				},
+			],
+			passwords: [
+				{
+					vaultName: 'E2E Passwork vault',
+					path: [{ id: 'f1', name: 'Servers' }],
+					folderId: 'f1',
+					fields: {
+						name,
+						login: 'e2e-passwork',
+						password: 'e2e-passwork-pass',
+						url: 'https://e2e-passwork.test',
+						note: 'Synthetic test data',
+					},
+				},
+			],
+		})
+
+		await gotoLockSettled(page)
+		await unlockVault(page, DEV_MASTER_PASSWORD)
+		await gotoVaultRoute(page, 'secrets')
+		await clickOverflowAction(page, 'import-secrets')
+
+		const wizard = page.locator('.modal-container')
+		await wizard.getByRole('combobox', { name: 'Source format' }).click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: 'Passwork (JSON export)' })
+			.first()
+			.click()
+		await page.getByTestId('import-file').setInputFiles({
+			name: 'passwork-export.json',
+			mimeType: 'application/json',
+			buffer: Buffer.from(exportJson),
+		})
+
+		await expect(page.getByText(/rows parsed/i)).toBeVisible({ timeout: 20_000 })
+		await wizard.getByRole('button', { name: /^Next$/ }).click() // mapping -> folders
+		await wizard.getByRole('button', { name: /^Next$/ }).click() // folders -> duplicates
+		await wizard.getByRole('button', { name: /^Import$/ }).click() // duplicates -> commit
+
+		await expect(page.getByText(/Imported:\s*1/)).toBeVisible({
+			timeout: 30_000,
+		})
+		await wizard.locator('.modal-container__close').first().click()
+
+		await expect(page.getByText(name)).toBeVisible({ timeout: 20_000 })
 	})
 })
