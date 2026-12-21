@@ -206,7 +206,7 @@ class PrivilegedAccessService {
 		$request->setCreatedAt($this->now());
 		$request = $this->requests->insert($request);
 
-		$this->announceRequest(request: $request, source: $source, window: $window);
+		$this->announceRequest(request: $request, source: $source);
 
 		return $request;
 	}//end request()
@@ -238,34 +238,58 @@ class PrivilegedAccessService {
 	 *
 	 * @param AccessRequest $request The stored request
 	 * @param Secret        $source  The login asked for
-	 * @param AccessWindow  $window  The window asked for
 	 *
 	 * @return void
 	 */
-	private function announceRequest(AccessRequest $request, Secret $source, AccessWindow $window): void {
-		$startsAt = $window->startsAt->format(DATE_ATOM);
-		$endsAt   = $window->endsAt->format(DATE_ATOM);
+	private function announceRequest(AccessRequest $request, Secret $source): void {
 		$this->record(
 			actorId: $request->getRequesterId(),
 			eventType: AuditEventTypes::PRIVILEGED_ACCESS_REQUESTED,
 			secret: $source,
-			metadata: ['requestId' => $request->getId(), 'startsAt' => $startsAt, 'endsAt' => $endsAt]
+			metadata: self::requestMetadata(request: $request)
 		);
 		$this->notifications->notify(
 			subject: 'privileged_access_requested',
 			recipientId: $source->getOwnerId(),
-			params: [
-				'secret_id' => $source->getId(),
-				'secret_name' => $source->getName(),
-				'requester' => $request->getRequesterId(),
-				'starts_at' => $startsAt,
-				'ends_at' => $endsAt,
-				'reason' => $request->getReason(),
-			],
+			params: $this->requestParams(request: $request, source: $source),
 			objectType: 'secret',
 			objectId: $source->getId(),
 		);
 	}//end announceRequest()
+
+	/**
+	 * The audit metadata of a new access request: which request, and the window asked for.
+	 *
+	 * @param AccessRequest $request The stored request
+	 *
+	 * @return array<string, string|null> The metadata
+	 */
+	private static function requestMetadata(AccessRequest $request): array {
+		return [
+			'requestId' => $request->getId(),
+			'startsAt' => $request->getRequestedStart()?->format(DATE_ATOM),
+			'endsAt' => $request->getRequestedEnd()?->format(DATE_ATOM),
+		];
+	}//end requestMetadata()
+
+	/**
+	 * The parameters of the owner's notification about a new access request.
+	 *
+	 * @param AccessRequest $request The stored request
+	 * @param Secret        $source  The login asked for
+	 *
+	 * @return array<string, string|null> The notification parameters
+	 */
+	private function requestParams(AccessRequest $request, Secret $source): array {
+		return [
+			'secret_id' => $source->getId(),
+			'secret_name' => $source->getName(),
+			'requester' => $request->getRequesterId(),
+			'starts_at' => $request->getRequestedStart()?->format(DATE_ATOM),
+			'ends_at' => $request->getRequestedEnd()?->format(DATE_ATOM),
+			'reason' => $request->getReason(),
+		];
+	}//end requestParams()
 
 	/**
 	 * The owner approves a pending request, optionally narrowed.

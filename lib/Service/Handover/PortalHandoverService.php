@@ -104,52 +104,72 @@ class PortalHandoverService {
 		$actor  = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
 		$fields = $this->open(item: $item, handover: $handover, actor: $actor, now: $now);
 
-		$this->claimShown(item: $item, subject: $subject, now: $now);
-		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, handed: new HandedItem(item: $item, handover: $handover), actor: $actor);
-		$this->notices->staff(
-			uid: $handover->getCreatedBy(),
-			subject: 'handover_shown',
-			params: [
-				'label' => $item->getLabel(),
-				'client' => $handover->getClientOrganisationName(),
-				'contact' => $subject->name,
-				'at' => $now->format(DATE_ATOM)
-			],
-			object: new NoticeObject(id: $item->getId())
-		);
+		$this->updateOnce(item: $item, change: ['from' => HandoverStatus::SENT, 'set' => $this->shownFields(subject: $subject, now: $now)]);
+		$handed = new HandedItem(item: $item, handover: $handover);
+		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, handed: $handed, actor: $actor);
+		$this->noticeStaff(handed: $handed, notice: ['subject' => 'handover_shown', 'contact' => $subject->name, 'at' => $now]);
 
 		return ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
 	}//end reveal()
 
 	/**
-	 * Claim a sent item for the subject and wipe its sealed material, once.
+	 * The columns a reveal sets: shown, the sealed material wiped, and who revealed it when.
 	 *
-	 * @param HandoverItem  $item    The item
 	 * @param PortalSubject $subject The revealing subject
 	 * @param DateTime      $now     The current time
 	 *
+	 * @return array<string, mixed> Column => value
+	 */
+	private function shownFields(PortalSubject $subject, DateTime $now): array {
+		return [
+			'status' => HandoverStatus::SHOWN,
+			'ciphertext' => null,
+			'wrapped_key' => null,
+			'nonce' => null,
+			'revealed_by' => $subject->subjectRef,
+			'revealed_by_name' => $subject->name,
+			'revealed_at' => $now,
+		];
+	}//end shownFields()
+
+	/**
+	 * Move an item from one status to the next, once: a concurrent change wins and this call reads as not found.
+	 *
+	 * @param HandoverItem         $item   The item
+	 * @param array<string, mixed> $change ['from' => the status it must still have, 'set' => column => value]
+	 *
 	 * @return void
 	 *
-	 * @throws HandoverException 404 when the item left SENT first
+	 * @throws HandoverException 404 when the item left the status first
 	 */
-	private function claimShown(HandoverItem $item, PortalSubject $subject, DateTime $now): void {
-		$claimed = $this->items->updateWhereStatus(
-			id: $item->getId(),
-			from: [HandoverStatus::SENT],
-			set: [
-				'status' => HandoverStatus::SHOWN,
-				'ciphertext' => null,
-				'wrapped_key' => null,
-				'nonce' => null,
-				'revealed_by' => $subject->subjectRef,
-				'revealed_by_name' => $subject->name,
-				'revealed_at' => $now,
-			]
-		);
-		if ($claimed !== 1) {
+	private function updateOnce(HandoverItem $item, array $change): void {
+		$changed = $this->items->updateWhereStatus(id: $item->getId(), from: [$change['from']], set: $change['set']);
+		if ($changed !== 1) {
 			throw new HandoverException(message: 'Not found', check: 'race');
 		}
-	}//end claimShown()
+	}//end updateOnce()
+
+	/**
+	 * Tell the staff member who created the handover what the contact did with an item.
+	 *
+	 * @param HandedItem           $handed The item with its handover
+	 * @param array<string, mixed> $notice ['subject' => notice subject, 'contact' => contact name, 'at' => DateTime]
+	 *
+	 * @return void
+	 */
+	private function noticeStaff(HandedItem $handed, array $notice): void {
+		$this->notices->staff(
+			uid: $handed->handover->getCreatedBy(),
+			subject: $notice['subject'],
+			params: [
+				'label' => $handed->item->getLabel(),
+				'client' => $handed->handover->getClientOrganisationName(),
+				'contact' => $notice['contact'],
+				'at' => $notice['at']->format(DATE_ATOM)
+			],
+			object: new NoticeObject(id: $handed->item->getId())
+		);
+	}//end noticeStaff()
 
 	/**
 	 * Confirm receipt: only the recipient who revealed it, statement ticked,
@@ -179,8 +199,26 @@ class PortalHandoverService {
 		}
 
 		$now = new DateTime();
-		$this->storeConfirmed(item: $item, subject: $subject, now: $now);
-		$this->announceConfirmed(handed: new HandedItem(item: $item, handover: $handover), subject: $subject, now: $now);
+		$this->updateOnce(
+			item: $item,
+			change: [
+				'from' => HandoverStatus::SHOWN,
+				'set' => [
+					'status' => HandoverStatus::CONFIRMED,
+					'confirmed_by' => $subject->subjectRef,
+					'confirmed_by_name' => $subject->name,
+					'confirmed_at' => $now
+				],
+			]
+		);
+		$handed = new HandedItem(item: $item, handover: $handover);
+		$this->audit->item(
+			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
+			handed: $handed,
+			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name],
+			extra: ['statement' => true]
+		);
+		$this->noticeStaff(handed: $handed, notice: ['subject' => 'handover_confirmed', 'contact' => $subject->name, 'at' => $now]);
 		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
 		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
 
@@ -191,62 +229,6 @@ class PortalHandoverService {
 			'confirmedAt' => $now->format(DATE_ATOM)
 		];
 	}//end confirm()
-
-	/**
-	 * Move a shown item to confirmed, once.
-	 *
-	 * @param HandoverItem  $item    The item
-	 * @param PortalSubject $subject The confirming subject
-	 * @param DateTime      $now     The current time
-	 *
-	 * @return void
-	 *
-	 * @throws HandoverException 404 when the item left SHOWN first
-	 */
-	private function storeConfirmed(HandoverItem $item, PortalSubject $subject, DateTime $now): void {
-		$changed = $this->items->updateWhereStatus(
-			id: $item->getId(),
-			from: [HandoverStatus::SHOWN],
-			set: [
-				'status' => HandoverStatus::CONFIRMED,
-				'confirmed_by' => $subject->subjectRef,
-				'confirmed_by_name' => $subject->name,
-				'confirmed_at' => $now
-			]
-		);
-		if ($changed !== 1) {
-			throw new HandoverException(message: 'Not found', check: 'race');
-		}
-	}//end storeConfirmed()
-
-	/**
-	 * Audit a confirmation and tell the staff member who created the handover.
-	 *
-	 * @param HandedItem    $handed  The item with its handover
-	 * @param PortalSubject $subject The confirming subject
-	 * @param DateTime      $now     The current time
-	 *
-	 * @return void
-	 */
-	private function announceConfirmed(HandedItem $handed, PortalSubject $subject, DateTime $now): void {
-		$this->audit->item(
-			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
-			handed: $handed,
-			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name],
-			extra: ['statement' => true]
-		);
-		$this->notices->staff(
-			uid: $handed->handover->getCreatedBy(),
-			subject: 'handover_confirmed',
-			params: [
-				'label' => $handed->item->getLabel(),
-				'client' => $handed->handover->getClientOrganisationName(),
-				'contact' => $subject->name,
-				'at' => $now->format(DATE_ATOM)
-			],
-			object: new NoticeObject(id: $handed->item->getId())
-		);
-	}//end announceConfirmed()
 
 	/**
 	 * Audit a reveal refused by the portal gate (trust, role, replay) on an

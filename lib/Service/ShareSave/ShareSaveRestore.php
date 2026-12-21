@@ -92,7 +92,8 @@ final class ShareSaveRestore {
 		$kept = [];
 		$cleared = [];
 		foreach ($held as $field => $value) {
-			$outcome = $this->outcome(field: $field, value: $value, head: $headValues[$field], patch: $patch);
+			$patchHolds = in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
+			$outcome    = $this->outcome(field: $field, state: ['value' => $value, 'head' => $headValues[$field], 'patchHolds' => $patchHolds]);
 			if ($outcome === self::KEEP_HEAD) {
 				$kept[$field] = $headValues[$field];
 			} else if ($outcome === self::KEEP_EMPTY) {
@@ -120,40 +121,60 @@ final class ShareSaveRestore {
 	/**
 	 * What a restore does with one field.
 	 *
-	 * @param string              $field The field, `totp` or `passkeys`
-	 * @param string|null         $value The version's value
-	 * @param string|null         $head  The head's value
-	 * @param array<string,mixed> $patch The patch as sent
+	 * @param string                                                  $field The field, `totp` or `passkeys`
+	 * @param array{value: ?string, head: ?string, patchHolds: bool} $state The version's value, the head's value, and whether the patch carries one
 	 *
 	 * @return string One of the KEEP_HEAD, KEEP_EMPTY, CLEAR and RESTORE outcomes
 	 *
 	 * @throws ShareSaveRefusal `invalid_body` when the patch carries a value for an empty field, or none for a held one
 	 */
-	private function outcome(string $field, ?string $value, ?string $head, array $patch): string {
-		// A version that predates the field, or holds the head's own
-		// ciphertext that the client did not resend, changes nothing.
-		$patchHolds = in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
-		if ($value === null || ($value === $head && $patchHolds === false)) {
+	private function outcome(string $field, array $state): string {
+		if (self::changesNothing(state: $state) === true) {
 			return self::KEEP_HEAD;
 		}
 
-		$clears = $value === '';
-		if ($patchHolds === $clears) {
+		$clears = $state['value'] === '';
+		self::assertCarried(field: $field, mismatch: $state['patchHolds'] === $clears);
+		if ($clears === false) {
+			return self::RESTORE;
+		}
+
+		if (in_array($state['head'], self::NO_BLOB, true) === true) {
+			return self::KEEP_EMPTY;
+		}
+
+		return self::CLEAR;
+	}//end outcome()
+
+	/**
+	 * Whether a restore leaves a field as it is: the version predates the field, or holds the
+	 * head's own ciphertext that the client did not resend.
+	 *
+	 * @param array{value: ?string, head: ?string, patchHolds: bool} $state See outcome()
+	 *
+	 * @return boolean
+	 */
+	private static function changesNothing(array $state): bool {
+		return $state['value'] === null || ($state['value'] === $state['head'] && $state['patchHolds'] === false);
+	}//end changesNothing()
+
+	/**
+	 * Refuse a patch that does not carry a field the way the version holds it.
+	 *
+	 * @param string  $field    The field
+	 * @param boolean $mismatch Whether the patch carries a value for an empty field, or none for a held one
+	 *
+	 * @return void
+	 *
+	 * @throws ShareSaveRefusal `invalid_body` on a mismatch
+	 */
+	private static function assertCarried(string $field, bool $mismatch): void {
+		if ($mismatch === true) {
 			throw new ShareSaveRefusal(
 				error: 'invalid_body',
 				message: 'Invalid patch: a restore of this version must carry '.$field.' as the version holds it',
 				details: ['field' => $field]
 			);
 		}
-
-		if ($clears === false) {
-			return self::RESTORE;
-		}
-
-		if (in_array($head, self::NO_BLOB, true) === true) {
-			return self::KEEP_EMPTY;
-		}
-
-		return self::CLEAR;
-	}//end outcome()
+	}//end assertCarried()
 }//end class

@@ -811,7 +811,10 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 			}
 
 			$deletedThisPass = array_sum(array_map(
-				fn (string $secretId): int => $this->dropSecretVersionsBeyond(secretId: $secretId, suiteId: $oldSuiteId, window: $window),
+				fn (string $secretId): int => $this->dropBeyondWindow(
+					versions: $this->versionMapper->findBySecretAndSuite(secretId: $secretId, encryptionSuiteId: $oldSuiteId),
+					window: $window
+				),
 				$secretIds
 			));
 
@@ -824,7 +827,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 			$dropped += $deletedThisPass;
 		}//end while
 
-		$this->logDroppedVersions(migration: $migration, dropped: $dropped, window: $window);
+		$this->logDroppedVersions(context: ['migrationId' => $migration->getId(), 'dropped' => $dropped, 'window' => $window]);
 
 		return $dropped;
 	}//end dropVersionsBeyondWindow()
@@ -832,39 +835,28 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 	/**
 	 * State the version history lost to the window, when any was.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param int $dropped Rows dropped
-	 * @param int $window Rows kept per secret
+	 * @param array{migrationId: mixed, dropped: int, window: int} $context The migration, the rows dropped and the rows kept per secret
 	 *
 	 * @return void
 	 */
-	private function logDroppedVersions(SuiteMigration $migration, int $dropped, int $window): void {
-		if ($dropped === 0) {
+	private function logDroppedVersions(array $context): void {
+		if ($context['dropped'] === 0) {
 			return;
 		}
 
-		$this->logger->info(
-			'Keepiq: dropped version history beyond the migration window',
-			[
-				'migrationId' => $migration->getId(),
-				'dropped' => $dropped,
-				'window' => $window,
-			]
-		);
+		$this->logger->info('Keepiq: dropped version history beyond the migration window', $context);
 	}//end logDroppedVersions()
 
 	/**
 	 * Delete one secret's version rows past the window under the old suite.
 	 *
-	 * @param string $secretId The secret whose history is trimmed
-	 * @param string $suiteId The old encryption suite
-	 * @param int $window Rows kept, newest first
+	 * @param array<int, mixed> $versions The secret's version rows under the old suite, newest first
+	 * @param int               $window   Rows kept
 	 *
 	 * @return int The number of rows deleted
 	 */
-	private function dropSecretVersionsBeyond(string $secretId, string $suiteId, int $window): int {
+	private function dropBeyondWindow(array $versions, int $window): int {
 		$deleted = 0;
-		$versions = $this->versionMapper->findBySecretAndSuite(secretId: $secretId, encryptionSuiteId: $suiteId);
 		foreach ($versions as $index => $version) {
 			if ($index < $window) {
 				continue;
@@ -875,7 +867,7 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 		}
 
 		return $deleted;
-	}//end dropSecretVersionsBeyond()
+	}//end dropBeyondWindow()
 
 	/**
 	 * Raise `possibly_compromised_at`, idempotently.

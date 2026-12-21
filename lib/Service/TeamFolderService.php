@@ -249,7 +249,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		?ShareRestriction $restriction = null,
 	): array {
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $userId);
-		$this->assertMayAdd(teamFolder: $teamFolder, member: $member, userId: $userId);
+		$this->memberships->assertMemberAddable(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id);
+		$this->queries->assertCoversNoManager(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id, userId: $userId);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
 		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
@@ -271,67 +272,16 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			}
 		}
 
-		return $this->addPayload(teamFolder: $teamFolder, membership: $membership, member: $member, coveredBefore: $coveredBefore, userId: $userId);
-	}//end addMember()
-
-	/**
-	 * Refuse a member that cannot be added, or whose addition would cover a manager.
-	 *
-	 * @param TeamFolder $teamFolder The folder
-	 * @param MemberRef  $member     The user or group to add
-	 * @param string     $userId     The caller
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
-	 */
-	private function assertMayAdd(TeamFolder $teamFolder, MemberRef $member, string $userId): void {
-		$this->memberships->assertMemberAddable(
-			teamFolder: $teamFolder,
-			memberType: $member->type,
-			memberId: $member->id
-		);
-
-		$this->queries->assertCoversNoManager(
-			teamFolder: $teamFolder,
-			memberType: $member->type,
-			memberId: $member->id,
-			userId: $userId
-		);
-	}//end assertMayAdd()
-
-	/**
-	 * The addMember answer: the membership, who newly gets a key, and the secrets to share.
-	 *
-	 * @param TeamFolder       $teamFolder    The folder
-	 * @param TeamFolderMember $membership    The membership, new or existing
-	 * @param MemberRef        $member        The user or group added
-	 * @param array<int,string> $coveredBefore Users the folder covered before
-	 * @param string           $userId        The caller
-	 *
-	 * @return array{member:TeamFolderMember,recipients:array<int,array{userId:string,certificate:string}>,secrets:array<int,array{id:string,name:string}>}
-	 *
-	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
-	 */
-	private function addPayload(TeamFolder $teamFolder, TeamFolderMember $membership, MemberRef $member, array $coveredBefore, string $userId): array {
-		$newUsers = array_values(
-			array_diff(
-				$this->memberships->expandMember(memberType: $member->type, memberId: $member->id),
-				$coveredBefore,
-				[$teamFolder->getOwnerId()]
-			)
-		);
+		$expanded = $this->memberships->expandMember(memberType: $member->type, memberId: $member->id);
+		$newUsers = array_values(array_diff($expanded, $coveredBefore, [$teamFolder->getOwnerId()]));
+		$refs     = $this->memberships->subtreeSecretRefs(teamFolder: $teamFolder);
 
 		return [
 			'member' => $membership,
 			'recipients' => $this->memberships->eligibleRecipients(userIds: $newUsers),
-			'secrets' => $this->withCallerCopies(
-				refs: $this->memberships->subtreeSecretRefs(teamFolder: $teamFolder),
-				teamFolder: $teamFolder,
-				userId: $userId
-			),
+			'secrets' => $this->withCallerCopies(refs: $refs, teamFolder: $teamFolder, userId: $userId),
 		];
-	}//end addPayload()
+	}//end addMember()
 
 	/**
 	 * The membership row of a member, or null when there is none.
