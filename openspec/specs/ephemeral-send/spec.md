@@ -33,6 +33,7 @@ The system MUST allow anyone with the link to retrieve the ciphertext and decryp
 - GIVEN a send with no password and remaining views
 - WHEN an anonymous recipient opens the link and reads the fragment key
 - THEN the system MUST return the ciphertext and the client MUST decrypt it locally, with the server never decrypting the payload
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceTest.php::testAccessBurnsAOneViewSendWithoutAConfirm (the server serves the stored ciphertext as is) (phpunit), tests/views/EphemeralSendAccess.fragmentKey.spec.js::reads the key from the #k= fragment (the shipped link shape) and tests/store/ephemeralSendAccess.spec.js::opens a fragment-mode send with the key in the link and confirms the view (the fragment key is imported for AES-GCM decrypt in the browser) (vitest); all run green locally
 
 ### Requirement: Burn-after-read and optional expiry
 The system MUST delete a send once its view count reaches its maximum (default 1) and MUST reject access after an optional TTL. The maximum view count MUST be at least 1 and capped; unlimited is not allowed. After 5 consecutive failed password attempts the send MUST be permanently deleted.
@@ -41,11 +42,13 @@ The system MUST delete a send once its view count reaches its maximum (default 1
 - GIVEN a send whose `max_views` is reached
 - WHEN the token is accessed again
 - THEN the system MUST return an error, return no ciphertext, and have deleted the send
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceTest.php::testAccessBurnsAOneViewSendWithoutAConfirm and ::testAccessServesNothingWhenTheCountAffectsNoRow (phpunit)
 
 #### Scenario: Brute-force attempts burn the send
 - GIVEN a password-protected send
 - WHEN 5 consecutive incorrect passwords are submitted
 - THEN the system MUST permanently delete the send
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceTest.php::testFiveFailedPasswordsBurn (four failures count down, the fifth burns and deletes the send) (phpunit, run green locally)
 
 ### Requirement: Manage and revoke sends
 The system MUST let a creator list their own active sends and revoke any before it burns or expires. Only the creator MUST see or revoke their sends.
@@ -54,6 +57,7 @@ The system MUST let a creator list their own active sends and revoke any before 
 - GIVEN an active send owned by the creator
 - WHEN they revoke it
 - THEN the send MUST be deleted and subsequent access to its token MUST return not-found
+- @e2e exclude covered by tests/Unit/Service/EphemeralSendServiceEdgesTest.php::testAnOwnerListsAndRevokesTheirOwnSend and tests/Unit/Controller/EphemeralSendAccessControllerOutcomesTest.php::testEveryActionAnswersTheSame404ForAnUnknownSend (phpunit)
 
 ## User Stories
 

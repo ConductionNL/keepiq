@@ -236,4 +236,40 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 		$this->assertSame($flag, $this->service->flag(secretId: 'secret-1', reason: 'suite_compromise'));
 		$this->assertSame('user_flagged', $flag->getReason());
 	}//end testAnOpenFlagIsNotRaisedAgain()
+
+	/**
+	 * Marking a proven rotation audits `secret.rotated` naming only the secret and the reason, no credential material.
+	 *
+	 * @return void
+	 */
+	public function testMarkRotatedAuditsWithoutSecretMaterial(): void {
+		$flag = $this->openFlag();
+		$flag->setKeyUpdatedAtAtFlag(new DateTime('2026-10-01T09:00:00+00:00'));
+		$head = $this->secretOf(ownerType: 'user', ownerId: 'alice');
+		$head->setKey('KEY-CIPHERTEXT-after-rotation');
+		$head->setLogin('LOGIN-CIPHERTEXT');
+		$head->setKeyUpdatedAt(new DateTime('2026-10-02T09:00:00+00:00'));
+		$this->flagMapper->method('findById')->with('flag-1')->willReturn($flag);
+		$this->secretMapper->method('findById')->with('secret-1')->willReturn($head);
+		$this->flagMapper->expects($this->once())->method('update')->with($flag)->willReturnArgument(0);
+		$audited = [];
+		$this->dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			static function (AuditEvent $event) use (&$audited): void {
+				$audited[] = $event;
+			}
+		);
+
+		$result = $this->service->markRotated(flagId: 'flag-1', userId: 'alice');
+
+		$this->assertSame(['resolved' => true, 'requiresRotation' => false], $result);
+		$this->assertSame('rotated', $flag->getStatus());
+		$event = $audited[0];
+		$this->assertSame(AuditEventTypes::SECRET_ROTATED, $event->getEventType());
+		$this->assertSame('secret-1', $event->getObjectId());
+		$this->assertSame(['reason' => 'user_flagged'], $event->getMetadata());
+		$written = json_encode(value: [$event->getObjectName(), $event->getMetadata(), $event->getActorId(), $event->getObjectId()]);
+		foreach (['KEY-CIPHERTEXT', 'LOGIN-CIPHERTEXT', 'key', 'login', 'value', 'ciphertext'] as $material) {
+			$this->assertStringNotContainsString($material, (string) $written);
+		}
+	}//end testMarkRotatedAuditsWithoutSecretMaterial()
 }//end class

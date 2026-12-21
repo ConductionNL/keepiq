@@ -197,6 +197,34 @@ describe('ExportDialog.onExport', () => {
 		expect(wrapper.emitted('update:open')).toEqual([[false]])
 	})
 
+	it('asks a CXF export for the unencrypted-file warning and a fresh master password before writing', async () => {
+		const wrapper = mountExport()
+		const verify = vi
+			.spyOn(reauth, 'verifyMasterPassword')
+			.mockResolvedValue(false)
+		const cxf = vi.spyOn(useExportStore(), 'exportCxf').mockResolvedValue({
+			unmapped: [],
+		})
+		wrapper.vm.mode = 'cxf'
+		await wrapper.vm.$nextTick()
+
+		expect(
+			wrapper.find('[data-testid="export-plaintext-warning"]').exists(),
+		).toBe(true)
+		expect(wrapper.vm.canSubmit).toBe(false)
+		// A password alone is not enough: the warning must be acknowledged.
+		wrapper.vm.masterPassword = 'wrong'
+		expect(wrapper.vm.canSubmit).toBe(false)
+		wrapper.vm.warningAcknowledged = true
+		expect(wrapper.vm.canSubmit).toBe(true)
+
+		await wrapper.vm.onExport()
+
+		expect(verify).toHaveBeenCalledWith('WRAPPED', 'wrong')
+		expect(cxf).not.toHaveBeenCalled()
+		expect(wrapper.vm.error).toBe('Incorrect master password')
+	})
+
 	it('exports a clean CXF report at once', async () => {
 		const wrapper = mountExport()
 		vi.spyOn(reauth, 'verifyMasterPassword').mockResolvedValue(true)

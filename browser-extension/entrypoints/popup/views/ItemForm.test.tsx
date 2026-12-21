@@ -62,7 +62,7 @@ describe('adding one fixed type', () => {
 		const { sent, onSaved, user } = renderForm({ fixedType, tabUrl: 'https://example.test/login', snapshot: snapshotReply({ folders, defaultSecretType: 'note' }) })
 		expect(screen.queryByLabelText('Type')).toBeNull()
 		for (const label of labels) expect(screen.getByLabelText(label)).toBeTruthy()
-		expect(field('Website URL').value).toBe('https://example.test/login')
+		expect(field('Website URL').value).toBe('https://example.test')
 		await user.type(field('Name'), 'Mine')
 		await user.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new', undefined))
@@ -77,9 +77,9 @@ describe('adding one fixed type', () => {
 })
 
 describe('adding', () => {
-	it('opens on a tab with its URL, No folder and the login type', () => {
+	it('opens on a tab with its origin, No folder and the login type', () => {
 		renderForm({ tabUrl: 'https://example.com/login' })
-		expect(field('Website URL').value).toBe('https://example.com/login')
+		expect(field('Website URL').value).toBe('https://example.com')
 		expect(screen.getByRole('button', { name: 'Choose a folder, now No folder' })).toBeTruthy()
 		expect((screen.getByLabelText('Type') as HTMLSelectElement).value).toBe('t-login')
 		for (const label of ['Name', 'Username', 'Password', 'Notes']) expect(field(label).value).toBe('')
@@ -131,7 +131,7 @@ describe('adding', () => {
 		await user.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalledWith('new', undefined))
 		expect(created(sent)).toEqual([{
-			typeId: 't-login', name: 'GitHub', url: 'https://github.com/login', folderId: null, key: 'hunter2', login: 'alice',
+			typeId: 't-login', name: 'GitHub', url: 'https://github.com', folderId: null, key: 'hunter2', login: 'alice',
 			additionalFields: { pin: '1234', notes: 'Recovery codes in the safe' },
 		}])
 	})
@@ -283,6 +283,17 @@ describe('generate buttons', () => {
 		act(() => shell.generate.mock.calls[1]![1]('brave-otter'))
 		expect(field('Username').value).toBe('brave-otter')
 		expect(field('Password').value).toBe('Gen3rated!')
+	})
+
+	it('puts a picked password in its field and leaves the typed name and username as they were', async () => {
+		const { shell, user } = renderForm()
+		await user.type(field('Name'), 'GitHub')
+		await user.type(field('Username'), 'alice')
+		await user.click(screen.getByRole('button', { name: 'Generate password' }))
+		act(() => shell.generate.mock.calls[0]![1]('Gen3rated!'))
+		expect(field('Password').value).toBe('Gen3rated!')
+		expect(field('Name').value).toBe('GitHub')
+		expect(field('Username').value).toBe('alice')
 	})
 
 	it.each(['database', 'api_key', 'custom_thing'])('offers the password button on the credential type %s', async (name) => {

@@ -202,6 +202,8 @@ class HoneyCredentialServiceTest extends TestCase {
 		);
 
 		$this->assertTrue($hit);
+		$this->assertSame('application', $inserted->getAccessorType());
+		$this->assertSame('app-9', $inserted->getAccessorId());
 		$this->assertSame('machine_api', $inserted->getChannel());
 		$this->assertSame('10.0.0.9', $inserted->getIp());
 		// The alert shape carries access metadata ONLY — never secret fields.

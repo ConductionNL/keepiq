@@ -2630,12 +2630,17 @@ class SecretRequestServiceTest extends TestCase {
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
 	 */
 	public function testListByUserStillQueriesTheRawUid(): void {
+		$mine = new SecretRequest();
+		$mine->setId('req-mine');
+		$mine->setCreatedBy('alice');
+
 		$this->mapper->expects($this->once())
 			->method('findByCreatedBy')
 			->with('alice')
-			->willReturn([]);
+			->willReturn([$mine]);
 
-		$this->service->listByUser('alice');
+		// Exactly the user's own rows, as the mapper returned them.
+		$this->assertSame([$mine], $this->service->listByUser('alice'));
 	}//end testListByUserStillQueriesTheRawUid()
 
 	/**

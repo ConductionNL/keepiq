@@ -141,6 +141,27 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 	}//end testAnAdministratorSeesTheApplicationsRequests()
 
 	/**
+	 * The admin listing carries request metadata only, never a submitted value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
+	 */
+	public function testTheListingCarriesNoSubmittedValue(): void {
+		$this->service->method('listForApplication')->willReturn([$this->row()]);
+
+		$rows = $this->controllerFor('admin', true)->index(id: 'app-1')->getData();
+
+		$this->assertSame(
+			[
+				'id', 'secretId', 'encryptionSuiteId', 'token', 'requestedFields', 'fieldSchemas',
+				'status', 'isReRequest', 'expiresAt', 'createdBy', 'createdAt', 'fulfilledAt',
+			],
+			array_keys($rows[0])
+		);
+	}//end testTheListingCarriesNoSubmittedValue()
+
+	/**
 	 * A non-administrator is refused, and the service is never consulted.
 	 *
 	 * Refused regardless of who registered the application — there is no registrar

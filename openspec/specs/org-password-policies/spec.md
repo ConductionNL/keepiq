@@ -29,6 +29,7 @@ The system MUST let an admin configure an instance-wide policy (`policy_enabled`
 MUST validate it server-side before persisting.
 
 #### Scenario: Admin saves and validation applies
+@e2e exclude Server-side validation; covered by SettingsServicePolicyTest::testRejectsBelowFloorGeneratorLength and AdminSettingsValidationTest::testAnAcceptedValueIsStored (phpunit).
 - GIVEN an admin opens the Keepiq admin settings
 - WHEN they save a policy with a below-floor `generator_min_length`
 - THEN the system MUST reject it, and MUST persist a valid policy otherwise
@@ -37,6 +38,7 @@ MUST validate it server-side before persisting.
 The system MUST clamp the key generator to the policy so it can never emit a value below the length floor or missing a required character class, rejecting a non-compliant `regex` override. The app's own generator runs in the browser, so the clamp is applied there, under the same honest-client model as the save checks: the server never sees a value the app generates. A required class MUST count as a chosen class, so the length grows to hold it as well as the minimums (see extension-generator-policy). The server's generator behind the deprecated `POST /api/v1/generate-key` (`lib/Service/KeyGeneratorService.php`) MUST follow the same rules as the client generators (`src/generator/generator.js` and the mobile apps' port) for a request without a `regex`. For a `regex` override it MUST make sure the value holds a character of every required class from the `regex`'s set, putting a missing one in at a random position, and MUST return only a value the `regex` matches. Every generator MUST apply a floor above 128 as 128, the longest value a request without a `regex` can ask for, rather than make every request fail. The policy MUST also carry `generator_allow_passphrase` (default true), with which an administrator switches passphrase generation off.
 
 #### Scenario: Generated value is always compliant
+@e2e exclude Generator logic; covered by tests/vitest/generator.spec.js 'raises the length to the floor and forces the required classes' (floor 20 with a required symbol, repeated) (vitest).
 - GIVEN a policy floor of length 20 with a required symbol
 - WHEN a user generates a password
 - THEN the value MUST be at least 20 characters and contain a symbol
@@ -59,6 +61,7 @@ below `min_zxcvbn_score` or (when `block_on_hibp_hit`) found in HIBP, before enc
 skipping exempt types — while the server never inspects or gates on the value.
 
 #### Scenario: Weak manual value blocked, exempt type skipped
+@e2e exclude Covered by tests/vitest/org-policy.spec.js 'blocks a weak login value and lets the same value through on an exempt ssh_key' (the real policy rules) and tests/dialogs/SecretDialogSaveGuards.spec.js 'create: shows the policy reason only while the value breaks it' (a non-compliant verdict disables Save) (vitest).
 - GIVEN a policy requiring score ≥ 3, exempting `ssh_key`
 - WHEN a user saves a weak `login` value
 - THEN submission MUST be blocked; the same weak value on an `ssh_key` secret MUST save
@@ -68,6 +71,7 @@ The system MUST emit a `password_policy.updated` audit event, containing the act
 before/after values and no secret data, on every policy change.
 
 #### Scenario: Change is audited
+@e2e exclude Server-side audit; covered by SettingsServicePolicyTest::testPolicyWriteDispatchesAuditEvent and SettingsServicePolicyTest::testNonPolicyWriteDispatchesNothing (phpunit).
 - WHEN an admin changes a policy field
 - THEN a `password_policy.updated` audit event MUST be dispatched
 

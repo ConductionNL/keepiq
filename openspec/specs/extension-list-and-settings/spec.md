@@ -17,6 +17,7 @@ The Vault tab MUST say what the list shows: "Loading your vault…" until the fi
 - **GIVEN** an empty vault, or a search that matches nothing
 - **WHEN** the Vault tab shows
 - **THEN** it says so, and Clear filters brings the items back
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/VaultList.test.tsx 'links to the web app from an empty vault' (the empty vault says so) and 'says nothing matches a search, and Clear filters brings the items back' (vitest, run green locally, mutation caught)
 
 ### Requirement: Settings for autofill, new items and appearance
 Settings MUST be grouped: this account, autofill, new items, appearance, Keepiq on the web, and about. The browser-wide settings MUST cover: offer to save new logins, offer to update a changed password, suggest a strong password in sign-up fields, the type of a new item, and the theme (the system's, light or dark). A switched-off offer MUST not be shown, and a page MUST get no password suggestion when that is off. The theme MUST apply as the popup opens. Keepiq on the web MUST say that import and export, notifications and the master password are managed in Keepiq on Nextcloud, with a way to open it. About MUST name the extension's version and the server's, and open the third-party notices. Two quick changes MUST both be kept.

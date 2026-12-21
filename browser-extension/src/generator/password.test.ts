@@ -72,6 +72,23 @@ describe('generatePassword', () => {
 		expect(result.ok && /^[01]{8}$/.test(result.value)).toBe(true)
 	})
 
+	it('puts every chosen kind of character in, even with no minimum', () => {
+		const all = { length: 8, includeUppercase: true, includeLowercase: true, includeDigits: true, includeSpecialCharacters: true, minDigits: 0, minSpecial: 0 }
+		for (let i = 0; i < 300; i++) {
+			const value = generated(all)
+			expect(value).toHaveLength(8)
+			for (const set of [UPPER, LOWER, DIGITS, SPECIAL]) expect(count(value, set)).toBeGreaterThan(0)
+		}
+	})
+
+	it('leaves out a kind that is not chosen', () => {
+		const kinds = [['includeUppercase', UPPER], ['includeLowercase', LOWER], ['includeDigits', DIGITS], ['includeSpecialCharacters', SPECIAL]] as const
+		for (const [off, set] of kinds) {
+			const options = { length: 8, includeUppercase: true, includeLowercase: true, includeDigits: true, includeSpecialCharacters: true, minDigits: 0, minSpecial: 0, [off]: false }
+			for (let i = 0; i < 300; i++) expect(count(generated(options), set)).toBe(0)
+		}
+	})
+
 	it('grows the length to hold every minimum', () => {
 		expect(generated({ length: 8, includeSpecialCharacters: true, minDigits: 6, minSpecial: 6 })).toHaveLength(14)
 	})

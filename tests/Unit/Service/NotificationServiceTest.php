@@ -137,6 +137,37 @@ class NotificationServiceTest extends TestCase {
 	}//end testNotifyAppPendingBypassesOptOut()
 
 	/**
+	 * notify(): a honey tripwire still pages a user who muted security notifications.
+	 *
+	 * @spec openspec/specs/honey-credentials/spec.md#scenario-alert-delivery-ignores-the-security-notification-opt-out
+	 *
+	 * @return void
+	 */
+	public function testNotifyHoneyAccessIgnoresTheSecurityOptOut(): void {
+		$this->config->method('getUserValue')->willReturn('0');
+
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+
+		$this->manager->method('createNotification')->willReturn($notification);
+		$this->manager->expects($this->once())->method('notify')->with($notification);
+
+		$this->assertTrue(
+			condition: $this->service->notify(
+				subject: 'honey_access',
+				recipientId: 'alice',
+				params: ['channel' => 'ui', 'accessor' => 'bob'],
+				objectType: 'secret',
+				objectId: 'secret-1',
+			)
+		);
+	}//end testNotifyHoneyAccessIgnoresTheSecurityOptOut()
+
+	/**
 	 * notify(): default opt-in (no stored value) delivers.
 	 *
 	 * @return void
@@ -254,6 +285,39 @@ class NotificationServiceTest extends TestCase {
 			condition: $this->service->notify(subject: 'group_member_gained_write', recipientId: 'alice', objectType: 'secret', objectId: 'src')
 		);
 	}//end testGroupMemberGainedWriteFollowsTheSecurityToggle()
+
+	/**
+	 * notify(): with notify_shares on and notify_group_shares off, a direct
+	 * share is delivered and a group share addition is not.
+	 *
+	 * @spec openspec/specs/user-settings/spec.md#requirement-notification-toggles-mvp
+	 *
+	 * @return void
+	 */
+	public function testADirectShareNotifiesWhileGroupShareAdditionsAreOff(): void {
+		$prefs = ['notify_shares' => '1', 'notify_group_shares' => '0'];
+		$this->config
+			->method('getUserValue')
+			->willReturnCallback(
+				static fn (string $uid, string $app, string $key, string $default): string => $prefs[$key] ?? $default
+			);
+
+		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setObject')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+		$this->manager->method('createNotification')->willReturn($notification);
+		$this->manager->expects($this->once())->method('notify')->with($notification);
+
+		$this->assertTrue(
+			condition: $this->service->notify(subject: 'secret_shared', recipientId: 'alice', objectType: 'secret', objectId: 's-1')
+		);
+		$this->assertFalse(
+			condition: $this->service->notify(subject: 'group_member_added', recipientId: 'alice', objectType: 'secret', objectId: 's-2')
+		);
+	}//end testADirectShareNotifiesWhileGroupShareAdditionsAreOff()
 
 	/**
 	 * SUBJECT_SETTING_MAP covers every spec'd subject.

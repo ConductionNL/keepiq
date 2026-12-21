@@ -2386,7 +2386,11 @@ OC.L10N.register(
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Сеанс Passwork истёк, и его не удалось продлить. Обновите API-токен в Integriq и запустите синхронизацию снова: она продолжится с места остановки.",
         "Unchanged": "Без изменений",
         "From Passwork": "Из Passwork",
-        "Synced from Passwork on {date}": "Синхронизировано из Passwork {date}"
+        "Synced from Passwork on {date}": "Синхронизировано из Passwork {date}",
+        "Import each Passwork vault as a team folder": "Импортировать каждое хранилище Passwork как командную папку",
+        "Members of {vault}": "Участники: {vault}",
+        "Team folders shared: {n}": "Общие командные папки: {n}",
+        "Sharing as a team folder failed for: {names}": "Не удалось открыть доступ как к командной папке: {names}"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

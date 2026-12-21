@@ -37,6 +37,9 @@ The system MUST require the master password to be entered in the extension and u
 The system MUST offer credentials matching the active tab's origin using the unencrypted `url`/`name` fields, decrypting a value client-side only when selected.
 
 #### Scenario: Candidates for the active origin
+
+
+@e2e exclude Covered by browser-extension/src/autofill/fill.test.ts 'lists matching logins last used first' (the logins matching the active origin are listed with no decrypt; only the one chosen to fill is decrypted) (vitest).
 - GIVEN an unlocked extension and secrets whose `url`/`name` match the active origin
 - WHEN the extension evaluates candidates
 - THEN it MUST list them without decrypting values until one is chosen
@@ -48,6 +51,7 @@ The system MUST fill detected username/password fields on the page and inside sc
 - GIVEN a login form in a scriptable iframe and a chosen matching credential
 - WHEN the user fills it
 - THEN the username and password fields inside the iframe MUST be populated
+- @e2e exclude covered by browser-extension/src/autofill/fill.test.ts 'fills a login form in a same-site iframe' (the fill reaches the iframe's frame and its origin) and browser-extension/src/autofill/execute.test.ts 'fills username and password with input and change events' (the fields are populated) (vitest, run green locally, mutation caught)
 
 ### Requirement: Save/update capture on submit
 The system MUST detect credentials on login-form submit and offer to save (new) or update (changed), encrypting client-side and sending only a blob.
@@ -56,6 +60,7 @@ The system MUST detect credentials on login-form submit and offer to save (new) 
 - GIVEN a submitted login form with credentials not stored for the origin
 - WHEN the user confirms save
 - THEN the extension MUST encrypt client-side and POST only the encrypted blob
+- @e2e exclude covered by browser-extension/src/vault/write.test.ts 'encrypts key, login and additional fields and sends the rest as plaintext' (the POST body holds only ciphertext for key, login and fields; the password appears nowhere in it) and browser-extension/src/autofill/capture-queue.test.ts 'saves from it' (Save from the bar posts that body) (vitest, run green locally, mutation caught)
 
 ### Requirement: Auto-lock
 The system MUST clear the in-memory key on a configurable idle timeout, on browser/OS lock or service-worker termination, and on manual lock, requiring re-unlock before further decryption.
@@ -64,6 +69,7 @@ The system MUST clear the in-memory key on a configurable idle timeout, on brows
 - GIVEN an unlocked extension left idle beyond its timeout
 - WHEN the timeout elapses
 - THEN the in-memory key MUST be cleared and the next decrypt attempt MUST require the master password
+- @e2e exclude covered by browser-extension/src/background/background.test.ts::locks on the timeout alarm and browser-extension/src/vault/unlock.test.ts::survives Lock now, lock all and the timeout (a locked extension holds no key, so the next decrypt needs the master password) (extension vitest, run with npm test in browser-extension)
 
 ## User Stories
 
@@ -103,6 +109,7 @@ The extension MUST let the user choose the idle lock period per paired account f
 - **GIVEN** a vault owner with an unlocked extension and an administrator maximum of 240 minutes
 - **WHEN** they choose 5 minutes in the popup settings view and leave the browser idle for 5 minutes
 - **THEN** the extension MUST lock and the next fill MUST ask for an unlock
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts 'locks once the timeout has passed since the last interaction' (a 5 minute timeout holds at 4 idle minutes and locks at 6), browser-extension/src/autofill/fill.test.ts 'refuses while locked, without decrypting' and browser-extension/entrypoints/popup/views/VaultList.test.tsx 're-reads the state when the fill gets no answer, so a vault locked meanwhile shows Unlock' (vitest, run green locally, mutation caught)
 
 #### Scenario: The administrator maximum wins
 
@@ -110,3 +117,4 @@ The extension MUST let the user choose the idle lock period per paired account f
 - **WHEN** an administrator sets the extension maximum to 30 minutes in the Keepiq admin settings and the owner next unlocks the extension
 - **THEN** the extension MUST lock after 30 idle minutes
 - **AND** the popup settings view MUST show that 60 and 240 minutes exceed the organisation's maximum
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts::locks a stored 4 hours after 30 idle minutes under a maximum of 30 and browser-extension/entrypoints/popup/views/settings/AccountSecurity.test.tsx::clamps to the organisation maximum and says so (extension vitest, run with npm test in browser-extension)

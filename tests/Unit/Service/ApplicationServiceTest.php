@@ -606,6 +606,46 @@ class ApplicationServiceTest extends TestCase {
 	}//end testApproveWithStoredCsrProvisionsSuite()
 
 	/**
+	 * Approving an application without a CSR makes it active with no suite.
+	 *
+	 * No suite is provisioned, so no key pair is generated or kept for it,
+	 * and nothing the approval answers carries a private key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-register-without-csr
+	 */
+	public function testApproveWithoutCsrActivatesWithoutASuiteOrKey(): void {
+		$suiteService = $this->createMock(EncryptionSuiteService::class);
+		$mapper = $this->createMock(ApplicationMapper::class);
+
+		$entity = new Application();
+		$entity->setId('app-1');
+		$entity->setStatus(Application::STATUS_PENDING);
+
+		$mapper->method('findById')->with('app-1')->willReturn($entity);
+		$mapper->method('update')->willReturnArgument(0);
+
+		$suiteService->expects($this->never())->method($this->anything());
+
+		$service = $this->buildService(
+			mapper: $mapper,
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class),
+			notificationService: null,
+			suiteService: $suiteService,
+		);
+
+		$result = $service->approve(applicationId: 'app-1', adminUserId: 'admin', isAdmin: true);
+
+		$this->assertSame(Application::STATUS_ACTIVE, $result->getStatus());
+		$this->assertNull($result->getCsr());
+		foreach (array_keys($result->jsonSerialize()) as $key) {
+			$this->assertStringNotContainsStringIgnoringCase('private', $key);
+		}
+	}//end testApproveWithoutCsrActivatesWithoutASuiteOrKey()
+
+	/**
 	 * Suite-provisioning failures are swallowed and never roll back approval.
 	 *
 	 * @return void

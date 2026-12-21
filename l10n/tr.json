@@ -2475,7 +2475,11 @@
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork oturumunun süresi doldu ve yenilenemedi. Integriq'te API belirtecini yenileyin ve eşitlemeyi yeniden çalıştırın: kaldığı yerden devam eder.",
         "Unchanged": "Değişmedi",
         "From Passwork": "Passwork'ten",
-        "Synced from Passwork on {date}": "Passwork'ten eşitlendi: {date}"
+        "Synced from Passwork on {date}": "Passwork'ten eşitlendi: {date}",
+        "Import each Passwork vault as a team folder": "Her Passwork kasasını ekip klasörü olarak içe aktar",
+        "Members of {vault}": "Üyeler: {vault}",
+        "Team folders shared: {n}": "Paylaşılan ekip klasörleri: {n}",
+        "Sharing as a team folder failed for: {names}": "Ekip klasörü olarak paylaşma başarısız oldu: {names}"
     },
     "plurals": {}
 }

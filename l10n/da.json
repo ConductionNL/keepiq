@@ -2520,7 +2520,11 @@
         "The Passwork session expired and could not be renewed. Renew the API token in Integriq, then run the sync again: it resumes where it stopped.": "Passwork-sessionen er udløbet og kunne ikke fornys. Forny API-tokenet i Integriq, og kør synkroniseringen igen: den fortsætter, hvor den stoppede.",
         "Unchanged": "Uændret",
         "From Passwork": "Fra Passwork",
-        "Synced from Passwork on {date}": "Synkroniseret fra Passwork den {date}"
+        "Synced from Passwork on {date}": "Synkroniseret fra Passwork den {date}",
+        "Import each Passwork vault as a team folder": "Importér hver Passwork-boks som en teammappe",
+        "Members of {vault}": "Medlemmer af {vault}",
+        "Team folders shared: {n}": "Delte teammapper: {n}",
+        "Sharing as a team folder failed for: {names}": "Deling som teammappe mislykkedes for: {names}"
     },
     "plurals": {}
 }

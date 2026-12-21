@@ -21,6 +21,7 @@ The system MUST detect duplicate secrets among the secrets the user owns, in the
 The system MUST let the user merge a duplicate group by choosing the secret to keep. The kept secret MUST be saved with the other secrets' additional fields folded in, the kept secret's value winning on a clash and a clashing value being kept under a suffixed key, encrypted in the browser for the owner's active suite. The other secrets MUST then be deleted through the existing delete path. Before confirming, the system MUST say how many people lose access through shares of the secrets being removed. Likely duplicates MUST never be pre-selected for merging.
 
 #### Scenario: A vault user merges an exact duplicate group
+@e2e exclude Covered by tests/modals/DuplicateMergeModal.spec.js 'merges into the kept item and reports what was removed' (the kept login is merged, the other removed), tests/vitest/health-merge.spec.js 'saves the kept secret with the folded fields, then deletes the others' (the kept login is saved carrying 'recovery email', the other goes through the delete path) and tests/store/secretDelete.spec.js 'deletes on the server and drops only that row from the vault list' (vitest).
 
 - **GIVEN** an exact duplicate group of two logins, one with an additional field `recovery email`
 - **WHEN** the user keeps the other login and confirms the merge
@@ -28,6 +29,7 @@ The system MUST let the user merge a duplicate group by choosing the secret to k
 - **AND** the removed login no longer appears in the vault list
 
 #### Scenario: Merging away a shared item is announced
+@e2e exclude Covered by tests/vitest/health-merge.spec.js "counts the distinct people who lose access through the removed items' shares" (two colleagues counted as 2) and tests/modals/DuplicateMergeModal.spec.js 'picks the first item of an exact group and says who loses access' (the confirmation shows 'People who lose access' with that count) (vitest).
 
 - **GIVEN** a duplicate group where the item not kept is shared with two colleagues
 - **WHEN** the user opens the merge confirmation

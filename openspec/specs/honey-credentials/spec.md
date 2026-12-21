@@ -15,6 +15,7 @@ A vault is the highest-value target an intruder touches first, and zero-knowledg
 The system MUST let a secret's owner or a vault admin flag it honey, MUST never serialize that flag into the secret's normal response, and MUST keep the flag and its alerts visible only to the owner and admins.
 
 #### Scenario: Recipient cannot distinguish a honey secret
+@e2e exclude Server-side response shape; covered by HoneyCredentialServiceTest::testFlagByOwnerAndSecretShapeUnchanged (the flag lives in its own table and the secret's serialization carries no honey marker) (phpunit).
 - GIVEN an owner flags a secret honey and shares it
 - WHEN the recipient fetches the shared secret
 - THEN the response MUST be identical in shape to an ordinary secret, with no honey flag present
@@ -23,16 +24,19 @@ The system MUST let a secret's owner or a vault admin flag it honey, MUST never 
 The system MUST raise an alert on any server-observable access to a honey secret across all channels, including accessor identity, channel, and IP/user-agent where available, notifying the owner and all admins and recording a distinguished `honey.accessed` audit event with no secret material.
 
 #### Scenario: Machine-API fetch of a honey secret alerts
+@e2e exclude Server-side tripwire; covered by HoneyCredentialServiceTest::testRaiseAlertPagesAndAudits (application accessor, channel machine_api, owner paged, honey.accessed audit carrying only the channel) and HoneyTripwireAlertTest::testANewAccessRaisesPagesAndAudits (owner and every admin paged) (phpunit).
 - GIVEN a honey secret and an application authorized to fetch it
 - WHEN the application retrieves it via the machine API
 - THEN an alert MUST name the application and channel `machine_api`, notify owner + admins, and record a `honey.accessed` event with no key/value/ciphertext
 
 #### Scenario: Alert delivery ignores the security-notification opt-out
+@e2e exclude Server-side notification routing; covered by NotificationServiceTest::testNotifyHoneyAccessIgnoresTheSecurityOptOut (phpunit).
 - GIVEN a honey secret whose owner disabled security notifications
 - WHEN the secret is accessed
 - THEN the owner MUST still receive the alert
 
 #### Scenario: Tripwire never blocks the access it observes
+@e2e exclude Server-side fail-soft path; covered by HoneyTripwireAlertTest::testAFailedAlertWriteIsLoggedAndTheAccessStillSucceeds and HoneyCredentialServiceTest::testRaiseAlertIsFailSoft (phpunit).
 - GIVEN raising a honey alert fails
 - WHEN a honey secret is accessed
 - THEN the access MUST still succeed and the failure MUST be logged
@@ -41,6 +45,7 @@ The system MUST raise an alert on any server-observable access to a honey secret
 The system MUST collapse repeated accesses by the same accessor within a configurable window (default 1h) into one alert, and MUST let an owner/admin acknowledge and snooze per accessor — a snoozed accessor stops paging but is still audited.
 
 #### Scenario: Snoozed accessor stops paging but is still audited
+@e2e exclude Server-side tripwire; covered by HoneyCredentialServiceTest::testSnoozedAccessorIsAuditedButNotPaged (phpunit).
 - GIVEN an owner has snoozed alerts for a specific accessor
 - WHEN that accessor accesses the honey secret again
 - THEN no notification MUST be sent, and a `honey.accessed` audit event MUST still be recorded
@@ -49,6 +54,7 @@ The system MUST collapse repeated accesses by the same accessor within a configu
 The system MUST never record a secret value, login, additional field, plaintext, or ciphertext in a honey alert or the `honey.accessed` event — only non-secret accessor, channel, and request metadata.
 
 #### Scenario: Alert and audit event contain no secret material
+@e2e exclude Server-side payload shape; covered by HoneyCredentialServiceTest::testRaiseAlertPagesAndAudits (alert keys exclude key/login/value/additionalFields/ciphertext, audit metadata is the channel only) (phpunit).
 - WHEN a honey alert and its `honey.accessed` event are recorded
 - THEN neither MUST contain any secret value, login, additional field, or ciphertext
 

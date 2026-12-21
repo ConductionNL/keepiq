@@ -19,11 +19,13 @@ The system MUST distribute the CLI as a single statically-linked, cross-platform
 - GIVEN a clean CI base image with no PHP or Node
 - WHEN the `keepiq` binary is invoked
 - THEN the system MUST run without any external runtime or Nextcloud app install
+- @e2e exclude covered by cli/static_test.go::TestBinaryRunsWithNoRuntimeDependency (builds the CLI with CGO_ENABLED=0 as the release does, asserts no dynamic loader and no shared libraries in the ELF, and runs `help` with an empty environment and no PATH) (go test, run green locally; the ELF check flags /bin/ls as dynamic)
 
 ### Requirement: Human mode preserves zero-knowledge decryption
 The system MUST authenticate human mode with a Nextcloud app-password (never the login password) and perform all master-password unlock and secret decryption inside the CLI process, transmitting no plaintext or derived key material to the server.
 
 #### Scenario: Show decrypts a secret in-process
+@e2e exclude Covered by cli/show_test.go TestShowFetchesCiphertextAndDecryptsInProcess (one GET of the secret answered with ciphertext only, decrypted with the unlocked suite key in process; no request or answer carries the value) (go test).
 - GIVEN an unlocked human-mode session
 - WHEN the user runs `show <secret>`
 - THEN the system MUST fetch ciphertext and decrypt it locally, and the server MUST never return or receive a plaintext value
@@ -40,6 +42,7 @@ The system MUST cache the unlocked key in an OS-keyring-backed or memory-only se
 The system MUST authenticate CI mode via the RFC 7523 JWT-bearer flow, decrypt the machine envelope locally with the operator-supplied application private key, and never store that key or embed it in shareable config.
 
 #### Scenario: Fetch and decrypt an application secret
+@e2e exclude CLI-side, no browser; covered by cli TestCIFetchPrintsValueAndLease (assertion exchange, by-name fetch, local decryption against a stub serving a real server envelope) and TestFetchDecryptRealServerEnvelope (go test).
 - GIVEN a CI environment holding a valid application private key
 - WHEN the CLI exchanges an assertion for a bearer token and fetches by name
 - THEN the system MUST return an encrypted envelope the CLI decrypts locally, with no server-side plaintext
@@ -51,6 +54,7 @@ The system MUST offer env-export, `--output json`, and `keepiq run -- <cmd>` out
 - GIVEN a resolvable set of application secrets
 - WHEN the user runs `keepiq run -- <cmd>`
 - THEN `<cmd>` MUST see the secrets in its environment and no decrypted value MUST be written to disk
+- @e2e exclude covered by cli/readonly_test.go::TestCIRunPutsTheSecretInTheChildEnvironmentOnly (the child sees KEEPIQ_<NAME>, no file under the working directory, HOME or TMPDIR holds the value) (go test, run green locally with go test ./... in cli; mutation-checked)
 
 ### Requirement: CI mode honours leases when advertised
 The system MUST read lease headers and renew leases before expiry when the discovery document advertises lease support, and MUST remain fully functional against a lease-unaware instance.
@@ -59,6 +63,7 @@ The system MUST read lease headers and renew leases before expiry when the disco
 - GIVEN an instance not advertising lease support
 - WHEN the CLI performs a CI-mode fetch
 - THEN the system MUST succeed without any lease read or renewal
+- @e2e exclude covered by cli/readonly_test.go::TestFetchDecryptWorksAgainstALeaseUnawareInstance (discovery without lease support, no lease headers: the fetch decrypts and no lease path is requested) (go test, run green locally with go test ./... in cli; mutation-checked)
 
 ### Requirement: Read-only vault access in v1
 The system MUST expose read-only vault access in v1 with no create/edit/delete command, documenting that writes require client-side re-wrapping under every recipient's public key.
@@ -67,6 +72,7 @@ The system MUST expose read-only vault access in v1 with no create/edit/delete c
 - GIVEN the v1 binary
 - WHEN the user inspects available commands
 - THEN no create/edit/update/delete command MUST be present
+- @e2e exclude covered by cli/readonly_test.go::TestNoWriteCommandExistsInV1 (main.go and the ci subcommands dispatch no create/edit/update/delete command) (go test, run green locally with go test ./... in cli; mutation-checked)
 
 ## User Stories
 

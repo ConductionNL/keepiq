@@ -12,6 +12,7 @@ The extension MUST keep a snapshot of each account's vault in persistent extensi
 - **GIVEN** an unlocked account
 - **WHEN** a sync completes
 - **THEN** the snapshot is stored with one write, with its time and change check
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts::stores the snapshot with one write, with its time and change check (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Sync when it matters and cheaply
 The extension MUST sync an account when it unlocks, when the popup opens with a snapshot older than 15 minutes, every 15 minutes while unlocked, after every change made in the extension and on "Sync now", and never while locked. A sync that is not forced MUST first ask only for the most recently updated secret and the total, and stop there when nothing changed. At most one sync per account MUST run at a time.
@@ -25,6 +26,7 @@ The extension MUST sync an account when it unlocks, when the popup opens with a 
 - **GIVEN** a paired account
 - **WHEN** it unlocks and then locks
 - **THEN** a sync runs and a 15-minute alarm is set, and the alarm is cleared on lock
+- @e2e exclude covered by browser-extension/src/background/background.test.ts::creates the sync alarm on unlock and syncs the active account when it fires (a sync runs, a 15-minute alarm is set, and the lock clears it) (extension vitest, run green with npx vitest run in browser-extension)
 
 ### Requirement: Work offline from the snapshot
 When the server cannot be reached the extension MUST keep serving the snapshot: the Vault tab lists and opens items from it, autofill offers logins from it, and the tab shows "Last synced <time>" with an offline note. Changes MUST NOT be queued: while offline the controls that change the vault are disabled with "You are offline. Changes need a connection to Keepiq."
@@ -41,3 +43,4 @@ When the synced active suite differs from the one the vault is unlocked with, th
 - **GIVEN** a snapshot made with one suite
 - **WHEN** a sync finds another active suite
 - **THEN** the snapshot is gone and the account is locked
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts::purges the snapshot and the key when the epoch moved and ::fetches everything when the suite changed though the vault did not (extension vitest, run with npm test in browser-extension)

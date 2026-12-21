@@ -383,6 +383,35 @@ class ShareSyncServiceTest extends TestCase {
 	}
 
 	/**
+	 * A recipient's own organisation of their copy (the star) is theirs:
+	 * an owner's password change re-encrypts the copy's key and leaves it.
+	 *
+	 * @spec openspec/specs/vault-list-organisation/spec.md#scenario-a-recipients-star-survives-the-owners-edit
+	 *
+	 * @return void
+	 */
+	public function testARecipientsStarSurvivesTheOwnersPasswordChange(): void {
+		$source = $this->secret('src-1', 'alice');
+		$copy = $this->secret('copy-1', 'bob');
+		$copy->setKey('OLD-K');
+		$copy->setIsFavourite(true);
+		$this->secretMapper->method('findById')->willReturnMap([['src-1', $source], ['copy-1', $copy]]);
+		$this->mapper->method('findBySourceSecret')->willReturn([$this->row('copy-1', 'bob')]);
+		$this->secretMapper->method('update')->willReturnArgument(0);
+
+		$this->sync->writeCopyBlobs(
+			source: $source,
+			updates: [['secretId' => 'copy-1', 'key' => 'NEW-K']],
+			allowedIds: ['copy-1' => true],
+			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
+			writerId: 'alice'
+		);
+
+		$this->assertSame('NEW-K', $copy->getKey());
+		$this->assertTrue($copy->getIsFavourite());
+	}//end testARecipientsStarSurvivesTheOwnersPasswordChange()
+
+	/**
 	 * The TOTP seed and passkeys are written like the other value fields:
 	 * a sent value is set, a null one cleared, an absent one left as it is.
 	 *

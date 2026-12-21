@@ -31,6 +31,7 @@ The system MUST lock the web vault after the configured period without user acti
 - **THEN** the lock screen is shown and the master key is cleared
 
 #### Scenario: Manual lock still works
+@e2e exclude Covered by tests/components/App.shellOptions.spec.js 'locks an unlocked session that lands on a bare Lock route' and tests/vitest/navEntries.spec.js 'keeps every existing entry exactly as it rendered before' (the Lock vault menu entry routes to the Lock route, which locks the unlocked session at once) (vitest).
 
 - **GIVEN** an unlocked user
 - **WHEN** the user chooses Lock vault from the menu
@@ -46,6 +47,7 @@ The system MUST let a user choose a timeout in personal settings, MUST persist i
 - **GIVEN** a user who picked 30 minutes in personal settings
 - **WHEN** the user reloads the page and unlocks
 - **THEN** the vault uses a 30 minute timeout and the select shows 30 minutes
+- @e2e exclude covered by tests/store/session.timeout.spec.js 'loads the saved choice from the user settings' (the stored 30min becomes a 30 minute timeout and the timeoutChoice the select shows) and tests/components/appSessionWiring.spec.js (the app loads the preference on start) (vitest, run green locally, mutation caught)
 
 #### Scenario: Nextcloud session means no idle timer
 

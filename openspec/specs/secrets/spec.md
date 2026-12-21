@@ -85,6 +85,7 @@ The system MUST allow an authenticated user to create a secret with at minimum a
 - GIVEN a user has an active EncryptionSuite and their master password is in session
 - WHEN they submit a secret with name, url, folder, key, login, additional fields, a TOTP seed, and passkeys
 - THEN all fields except name, url, and folder_id MUST be stored encrypted
+- @e2e exclude covered by tests/store/secret-additional-fields.spec.js::create with all fields: only name, url and folder stay plain (vitest)
 
 #### Scenario: Create in a folder
 - GIVEN a user has a folder in their vault
@@ -167,12 +168,16 @@ Secrets associated with a revoked suite MUST still appear in list and search res
 Secrets associated with a revoked suite become accessible again automatically once the suite is reinstated — no user action or migration is required.
 
 #### Scenario: Read secret with revoked suite
+@e2e exclude API-only refusal; covered by SecretServiceTest::testGetRevokedSuiteBlocked and SecretControllerTest::testShowRevokedSuiteForbidden (phpunit).
 - GIVEN a secret's encryption_suite_id points to a suite with status `revoked`
 - WHEN the user requests the secret
 - THEN the system MUST return a 403 response indicating the suite is revoked
 - AND MUST NOT return any decrypted fields
 
 #### Scenario: Secret accessible after reinstatement
+
+
+@e2e exclude API-only; covered by tests/Unit/Service/SecretServiceTest.php::testASecretReadsAgainOnceItsSuiteIsReinstated (phpunit): blocked while the suite is revoked, then, after the reinstatement writes the suite active again, the same secret reads with key, login and additional fields exactly as stored for the browser to decrypt, with no migration in between.
 - GIVEN a secret's suite was revoked and has now been reinstated
 - WHEN the user requests the secret with their master password in session
 - THEN the system MUST decrypt and return all fields normally
@@ -212,6 +217,7 @@ Note for implementers: secret-request **fulfilment** is expected to be such a wr
 - **WHEN** the user views their vault and opens that secret
 - **THEN** a warning MUST be shown on the secret and reflected in the vault health surface, stating that the value should be considered exposed and replaced at its source
 - **AND** the warning MUST NOT be dismissible while the flag is still set
+- @e2e exclude covered by tests/components/SecretDetailSidebar.compromise.spec.js 'says the value is exposed and must be replaced at its source, with nothing to dismiss it' (error card on the secret, no dismiss control) and tests/vitest/health-engine.spec.js 'counts possibly-compromised secrets' (the health surface) (vitest).
 
 #### Scenario: Metadata edits do not clear the flag
 
@@ -310,6 +316,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder name MUST be updated and all contained secrets are unaffected
 
 #### Scenario: Move folder
+@e2e exclude Server-side parent update; covered by FolderTreeServiceTest::testAFolderMovesUnderAnotherOwnedFolder and ::testAnEmptyNewParentMovesToTheRoot (phpunit).
 - GIVEN a user owns a folder
 - WHEN they move it to a different parent (or to root)
 - THEN the folder's `parent_id` MUST be updated
@@ -321,6 +328,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder MUST be removed
 
 #### Scenario: Delete non-empty folder — default
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteNonEmptyWithoutCascadeConflict (phpunit).
 - GIVEN a folder contains secrets or subfolders
 - WHEN the user deletes it without a cascade parameter
 - THEN the system MUST return a 409 Conflict error: "Folder is not empty"
@@ -382,6 +390,7 @@ The three subfolder actions have recursive semantics:
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted
 
 #### Scenario: Delete folder with subfolders — no body provided
+@e2e exclude API-only conflict; covered by FolderServiceTest::testDeleteWithSubfoldersRequiresResolution (phpunit).
 - GIVEN a folder has subfolders
 - WHEN the user sends `DELETE /folders/{id}` with only `?cascade=delete` or `?cascade=move` (no body)
 - THEN the system MUST return a 409 Conflict error: "Folder contains subfolders — resolution required"
@@ -420,6 +429,9 @@ The list MUST support sorting by:
 Each list response MUST include the total count of matching records to support pagination controls.
 
 #### Scenario: List own and received secrets
+
+
+@e2e exclude An API/DB scenario with no visual surface; covered by tests/Unit/Db/SecretListOwnAndReceivedTest.php::testTheListHoldsOwnAndReceivedSecrets (phpunit, database-backed): the owner query behind GET /api/v1/secrets returns Bob's own secret and the copy Alice shared with him in one list and count, never Alice's source.
 - GIVEN a user has their master password in session
 - WHEN they request their secrets list
 - THEN the system MUST return both owned secrets and received shares in the same list
@@ -454,6 +466,7 @@ The fuzzy-match scan (SQL substring pre-filter plus in-memory Levenshtein post-f
 - THEN the system MUST return an empty result set
 
 #### Scenario: Search scan is bounded regardless of vault size
+@e2e exclude A query-size guarantee with no visual surface; covered by SecretServiceTest::testFuzzyScanIsBoundedByCandidateCeiling (phpunit).
 - GIVEN a user's vault contains more secrets than the documented candidate ceiling
 - WHEN they perform a search
 - THEN the system MUST NOT issue a mapper query whose limit equals the user's total secret count
@@ -471,11 +484,13 @@ Clicking a search result MUST deep-link into Keepiq:
 The lock screen MUST support a return URL parameter so the post-unlock redirect works correctly.
 
 #### Scenario: Search result clicked with active session
+@e2e exclude covered by tests/Unit/Search/SecretSearchProviderTest.php::testEntriesCarryNameSublineAndDeepLink (the result links to /apps/keepiq/secrets/<id>; phpunit) and tests/router/guards.spec.js::when the vault is unlocked allows SecretList (vitest).
 - GIVEN a user has an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be taken directly to that secret in Keepiq
 
 #### Scenario: Search result clicked without active session
+@e2e exclude covered by tests/router/guards.spec.js::preserves the attempted path as returnUrl so unlock resumes it (lock screen with the secret's path) and tests/views/LockScreen.handleUnlock.spec.js::online: unlocks the session, enrols, and goes to the return URL (vitest).
 - GIVEN a user does NOT have an active Keepiq session
 - WHEN they click a secret in the Nextcloud unified search results
 - THEN they MUST be redirected to the Keepiq lock screen
@@ -527,6 +542,7 @@ Cleanup is the other half of the invariant and is already required by the secret
 Known limitation, stated rather than implied: an EXPIRED request remains `pending` — expiry stops submissions but does not revoke — so its placeholder persists as a permanently empty Secret until the request is revoked. Whether expiry should auto-revoke is a change to the Optional Expiry requirement and is out of scope here.
 
 #### Scenario: An ordinary secret still requires a value
+@e2e exclude Server-side refusal; covered by SecretServiceCreateRowTest::testCreateRefusalsInOrder (no key refused) and SecretServiceMachineWriteTest::testCreateByApplicationStillRefusesAnEmptyKeyByDefault (phpunit).
 - **WHEN** a Secret is created without a `key` and without asserting the placeholder exception
 - **THEN** the system MUST refuse it
 
@@ -537,6 +553,7 @@ Known limitation, stated rather than implied: an EXPIRED request remains `pendin
 - **AND** it MUST be owned by the requester and linked to their active EncryptionSuite
 
 #### Scenario: A name is still required for a placeholder
+@e2e exclude Server-side refusal; covered by SecretServiceTest::testUnfilledPlaceholderStillRequiresAName (phpunit).
 - **WHEN** a placeholder is created with an empty `key` and no name
 - **THEN** the system MUST refuse it, because a nameless empty Secret cannot be identified in a vault
 

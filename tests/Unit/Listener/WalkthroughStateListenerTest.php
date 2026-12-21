@@ -38,6 +38,9 @@ final class WalkthroughStateListenerTest extends TestCase {
 		$config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, mixed $default=''): string => ($app === 'keepiq' && $uid === 'redacteur') ? ($stored[$key] ?? '') : ''
 		);
+		$config->method('getUserKeys')->willReturnCallback(
+			static fn (string $uid, string $app): array => ($app === 'keepiq' && $uid === 'redacteur') ? array_keys($stored) : []
+		);
 		return $config;
 	}//end config()
 
@@ -95,8 +98,11 @@ final class WalkthroughStateListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSpaPageCarriesThePreferences(): void {
-		$this->assertSame(
-			['walkthrough_preferences' => ['seen' => '2', 'progress' => null]],
+		$this->assertEquals(
+			[
+				'walkthrough_preferences' => ['seen' => '2', 'progress' => null],
+				'user_preferences'        => ['values' => (object) ['walkthroughcompletedversion' => '2']],
+			],
 			$this->provided(app: 'keepiq', loggedIn: true, stored: ['pref_walkthroughcompletedversion' => '2'])
 		);
 	}//end testTheSpaPageCarriesThePreferences()
@@ -159,6 +165,24 @@ final class WalkthroughStateListenerTest extends TestCase {
 		$event->method('getResponse')->willReturn($response);
 		(new WalkthroughStateListener($initialState, $this->config([]), $this->session(signedIn: true)))->handle($event);
 	}//end testAnotherTemplateGetsNothing()
+
+	/**
+	 * Every stored preference travels as user_preferences, an empty one carries an object, nobody signed in carries null.
+	 *
+	 * @return void
+	 */
+	public function testEveryStoredPreferenceTravelsAsUserPreferences(): void {
+		$stored   = ['pref_cnsavedviewmenu' => '{"views":[]}', 'pref_columnscontacts' => '["name"]', 'pref_emptyone' => '', 'unrelated' => 'x'];
+		$listener = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config($stored), $this->session(signedIn: true));
+		$this->assertEquals(
+			['values' => (object) ['cnsavedviewmenu' => '{"views":[]}', 'columnscontacts' => '["name"]']],
+			$listener->userPreferences()
+		);
+		$empty = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config([]), $this->session(signedIn: true));
+		$this->assertSame('{}', json_encode($empty->userPreferences()['values']));
+		$anonymous = new WalkthroughStateListener($this->createMock(IInitialState::class), $this->config([]), $this->session(signedIn: false));
+		$this->assertNull($anonymous->userPreferences());
+	}//end testEveryStoredPreferenceTravelsAsUserPreferences()
 
 	/**
 	 * The key is the manifest's walkthrough completion key.

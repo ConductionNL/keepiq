@@ -1530,6 +1530,33 @@ class ShareSaveServiceTest extends TestCase {
 		$this->assertTrue($this->rowSaves[0]['restoring']);
 	}
 
+	/**
+	 * A restore the server answers incomplete (a copy left out) writes no row or copy and records no restore.
+	 *
+	 * @return void
+	 */
+	public function testARestoreAnsweredIncompleteChangesNothingAndRecordsNoRestore(): void {
+		$this->delivery->method('deliver')->willReturn(true);
+		$this->versionHistory->method('getVersion')->willReturn($this->version());
+		$this->versionHistory->expects($this->never())->method('recordRestored');
+		$this->versionHistory->expects($this->never())->method('logRestored');
+
+		$refusal = $this->refusal(
+			fn () => $this->service()->save(id: 'src', request: $this->ownerRequest([
+				'restoredFrom' => 'v-1',
+				'patch' => ['key' => 'K-OLD', 'login' => null, 'additionalFields' => null, 'name' => 'Old router'],
+				'copies' => [
+					['secretId' => 'c-bob', 'key' => 'K-BOB', 'login' => null, 'additionalFields' => null],
+				],
+			]), userId: 'alice')
+		);
+
+		$this->assertInstanceOf(IncompleteShareSaveException::class, $refusal);
+		$this->assertSame(['c-carol'], $refusal->getBody()['copies']['missing']);
+		$this->assertNotContains('commit', $this->log);
+		$this->assertSame([], array_values(array_filter($this->log, static fn (string $entry): bool => str_starts_with($entry, 'copy ') || str_starts_with($entry, 'row '))));
+	}
+
 	public function testARestoreThatFailsAfterItsAuditIsNotLogged(): void {
 		$this->bobWritesOnAGrade();
 		$this->versionHistory->method('getVersion')->willReturn($this->version(secretId: 'c-bob'));

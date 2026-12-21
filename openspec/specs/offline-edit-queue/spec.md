@@ -28,6 +28,7 @@ When the administrator setting `offline_edits_enabled` is true and the vault is 
 - **THEN** the action MUST be prevented with an explanation that Keepiq is read-only offline
 
 #### Scenario: An offline edit of a copy records the source version it was made from
+@e2e exclude Queue logic; covered by tests/vitest/offline-queue.spec.js 'keeps the first source version recorded in an update chain' and tests/store/offlineQueue.spec.js 'keeps the source version it was made from and replays with it, so a source that moved meanwhile is a conflict' (vitest).
 
 - **GIVEN** a team-folder member reading offline, from the snapshot of their last online unlock, a copy whose manifest row carried the source's `sourceUpdatedAt`
 - **WHEN** they change its password and later its login, both before reconnecting
@@ -48,6 +49,7 @@ The web app MUST keep sharing, unsharing, link shares, sends, team-folder member
 When the browser is online and the vault is unlocked, the web app MUST replay queued entries oldest first through the same create, update and delete actions an online edit uses. For a secret with recipients it MUST fetch the write context at replay time and encrypt the new value for each recipient certificate returned at that moment. The queue MUST NOT contain, and replay MUST NOT send, recipient ciphertext made before the replay.
 
 #### Scenario: A recipient added while offline receives the change
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'saves a value edit with every copy in one share save, encrypted for the recipients of replay time' (vitest).
 
 - **GIVEN** a vault owner who edited a shared secret offline, and a second recipient added to that secret by a co-owner in the meantime
 - **WHEN** the owner reconnects and unlocks
@@ -59,6 +61,7 @@ When the browser is online and the vault is unlocked, the web app MUST replay qu
 `PUT /api/v1/secrets/{id}` and `DELETE /api/v1/secrets/{id}` MUST accept an optional `baseUpdatedAt`; when it is present and differs from the stored `updatedAt`, the server MUST change nothing and answer `409 Conflict` with the current row. A `PUT` without `baseUpdatedAt` is not compared with a client base, but a change that lands between the server's read of the secret and its write MUST NOT be overwritten: the server MUST apply the update once more to the secret as it is now, which keeps that change as a version, and when the secret changes again during that second attempt, change nothing and answer `409 Conflict` with the current row. On a 409 the web app MUST stop that entry and let the user keep their offline version or the server version.
 
 #### Scenario: The secret changed online meanwhile
+@e2e exclude Covered by SecretServiceTest::testUpdateWithAStaleBaseChangesNothing and SecretUpdateControllerTest::testAStaleBaseAnswers409WithTheCurrentRow (a stale baseUpdatedAt answers 409 with the current row and changes nothing) (phpunit), tests/store/offlineQueue.spec.js 'a 409 keeps the entry for the user, and "keep mine" replays on the server version' (vitest) and tests/components/OfflineEdits.spec.js 'the conflict dialog' '%s applies the choice' (both versions shown, keep mine / keep server applied) (vitest).
 
 - **GIVEN** a vault owner who edited a secret offline, and the same secret changed from another browser after the snapshot was taken
 - **WHEN** the owner reconnects and the replay sends the update with the snapshot's `baseUpdatedAt`
@@ -66,12 +69,14 @@ When the browser is online and the vault is unlocked, the web app MUST replay qu
 - **AND** the web app MUST show both versions and apply the owner's choice
 
 #### Scenario: Clients without the precondition are unaffected
+@e2e exclude Server-side update path; covered by SecretServiceTest::testUpdateWithAMatchingOrAbsentBaseUpdates (phpunit).
 
 - **GIVEN** an online client that sends `PUT /api/v1/secrets/{id}` without `baseUpdatedAt`
 - **WHEN** the request is processed and no other save changes the secret while it is processed
 - **THEN** the server MUST update the secret as it did before this change
 
 #### Scenario: A save that lands during an update without a base is kept
+@e2e exclude Server-side update path; covered by SecretUpdateControllerTest::testAnUpdateWithoutABaseRunsOnceMoreOnTheCurrentRow (version snapshot kept, update applied to the current row) and SecretUpdateControllerTest::testAnUpdateWithoutABaseThatMovesTwiceAnswers409 (409 with the current row) (phpunit).
 
 - **GIVEN** an owner's share-save of a shared secret that is still writing its copies
 - **WHEN** the browser extension sends `PUT /api/v1/secrets/{id}` for that secret without `baseUpdatedAt`, read before the share-save committed
@@ -83,6 +88,7 @@ When the browser is online and the vault is unlocked, the web app MUST replay qu
 A replay answered with 403 or 404, a share-save refused with 400, a share-save stopped by a partner (one that can't be reached, whose certificate no longer matches the root pinned here, or to which outbound sharing is turned off), by the partner lookup limit or by a partner certificate this device's clock rejects, or a share-save of a copy the user may only view (user-sharing, "View-Only Copies") MUST move the entry to a failed list where the user can copy their values (decrypted in the browser) or discard the entry, with the reason shown next to it, also after a reload. For a share-save stopped by partners, the entry MUST keep each partner's cloud id with its own reason and name each partner with that reason. Offline the web app doesn't know a copy's grade, so it lets the user edit any copy; the replay MUST refuse a value change of a view-only copy in the browser, before anything is sent. An entry stopped by a partner, the lookup limit or this device's clock MUST also offer to try again; one refused as view-only MUST NOT, as no retry can save it. A 423 or a network error MUST keep the entry queued. A failed entry MUST NOT stop the replay of the entries after it.
 
 #### Scenario: Write grade removed while offline
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'an edit of a copy without a write grade fails with its reason, sends nothing, is not retried, and the queue goes on' (vitest).
 
 - **GIVEN** a team-folder member who edited a folder secret offline, and whose grade was lowered to read meanwhile
 - **WHEN** the replay runs
@@ -90,12 +96,14 @@ A replay answered with 403 or 404, a share-save refused with 400, a share-save s
 - **AND** the entry MUST move to the failed list with the reason that the secret is shared with the member to view only, with copy and discard actions and without one to try again
 
 #### Scenario: A refused share-save is kept
+@e2e exclude Replay logic and the sync panel; covered by tests/store/offlineQueue.spec.js 'a share save the server refuses with 403 fails the entry and keeps it, and the queue goes on' and 'a share save the server refuses as malformed fails the entry with its reason' (403 and 400), and tests/components/OfflineSyncPanel.spec.js 'lists a refused share save under the changes that could not sync, with copy and discard' (vitest).
 
 - **GIVEN** a queued edit of a shared secret
 - **WHEN** the replay's share-save is refused with 403 or 400
 - **THEN** the entry MUST appear under "Changes that could not sync" with copy and discard actions
 
 #### Scenario: An unreachable partner doesn't hold up the queue
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'an unreachable partner fails the entry with its reason, and the queue goes on' (vitest).
 
 - **GIVEN** two queued edits, the first of a secret shared with a partner instance that doesn't answer
 - **WHEN** the replay runs
@@ -103,6 +111,7 @@ A replay answered with 403 or 404, a share-save refused with 400, a share-save s
 - **AND** the second entry MUST be replayed
 
 #### Scenario: A partner certificate the clock rejects doesn't hold up the queue
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js "a partner certificate this device's clock rejects fails the entry with the clock text, and later entries are not held" (vitest).
 
 - **GIVEN** two queued edits, the first of a secret shared with a partner whose certificate this device's clock places outside its validity
 - **WHEN** the replay runs
@@ -110,6 +119,7 @@ A replay answered with 403 or 404, a share-save refused with 400, a share-save s
 - **AND** the second entry MUST be replayed
 
 #### Scenario: Each partner keeps its own reason
+@e2e exclude A partner organisation needs a second instance; covered by tests/store/offlineQueue.spec.js 'names each partner with its own reason, also after a reload' (Bob with the certificate reason, Carol with outbound sharing off, before and after the queue is read again) (vitest).
 
 - **GIVEN** a queued edit of a secret shared with Bob on `cloud.partner.example`, whose certificate no longer matches the root pinned here, and with Carol on `cloud.other.example`, to which outbound sharing is turned off
 - **WHEN** the replay runs
@@ -121,6 +131,7 @@ A replay answered with 403 or 404, a share-save refused with 400, a share-save s
 The web app MUST warn before logout while entries are pending, MUST refuse to start a suite rotation while entries are pending, and after a rotation made on another device MUST ask once for the previous master password to reopen the entries with the cached old suite envelope, or let the user discard them.
 
 #### Scenario: Rotation waits for the queue
+@e2e exclude Store-level refusal; covered by tests/store/offlineQueue.spec.js 'refuses a compromise recovery rotation while changes are pending' (vitest).
 
 - **GIVEN** a vault owner with two pending offline changes
 - **WHEN** they start a compromise recovery rotation
@@ -152,6 +163,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change
 - **THEN** the replay MUST send the source version that 409 named, and save when the source has not moved again
 - **AND** after a reload, the replay MUST send the same version, stored with the conflict, not the source version the edit was made from
+- @e2e exclude covered by tests/store/offlineQueue.spec.js::keeps the source version it was made from and replays with it, so a source that moved meanwhile is a conflict (keep mine sends the source version the 409 named, and saves once the source holds still) and ::after a reload, "keep mine" on a stale source replays with the source version that 409 named, and saves (vitest, run green locally)
 
 #### Scenario: Keeping mine after the copy moved
 
@@ -159,6 +171,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **WHEN** the user keeps their change, before or after a reload
 - **THEN** the replay MUST send the copy version and the source version that 409 named, and save when neither has moved again
 - **AND** when the copy was written after its source, such as by a change of only its folder, the 409 names the source version the edit was made from, so keeping the change MAY first be refused with 409 `stale_source` and cost the user one more choice before it saves
+- @e2e exclude covered by tests/store/offlineQueue.spec.js::"keep mine" on a stale copy replays on the copy and source versions that 409 named (before and after a reload) and ::"keep mine" on a stale copy keeps the source version that 409 named, so a source that moved right after it is refused again, not saved over (vitest, run green locally)
 
 #### Scenario: Keeping mine keeps a request fill that came after another device merged
 
@@ -170,6 +183,7 @@ A queued update that changes a value, login or additional fields MUST be replaye
 - **AND** when the server still holds some of the merged blobs at the head of its list, the replay MUST send their number as the count
 
 #### Scenario: A pending sync from before the change is finished
+@e2e exclude Replay logic; covered by tests/store/offlineQueue.spec.js 'an entry left at "sync" is saved with its copies while the row still holds it, without the merge count' (one share save on the unchanged row's version with the queued ciphertext, no mergedPending, queue emptied) (vitest).
 
 - **GIVEN** a queued entry whose owner row saved but whose recipient sync was still pending, and an owner row that hasn't changed since
 - **WHEN** the replay runs

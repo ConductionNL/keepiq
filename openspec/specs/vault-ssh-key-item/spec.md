@@ -16,12 +16,14 @@ The system MUST show private key, public key and fingerprint fields when the ite
 - **THEN** the item stores the private key encrypted, the public key and a SHA256 fingerprint, and the detail sidebar shows the public key with a Copy action
 
 #### Scenario: A user imports an existing private key
+@e2e exclude Covered by tests/components/SshKeyFields.spec.js 'imports a private key file and fills in all three fields before saving' (importing a key file fills private key, derived public key and fingerprint) (vitest).
 
 - **GIVEN** a vault user with an OpenSSH private key file
 - **WHEN** the user chooses Import from file in the SSH Key form
 - **THEN** the private key and the derived public key and fingerprint are filled in before saving
 
 #### Scenario: A malformed key is refused
+@e2e exclude Covered by tests/dialogs/SecretDialogs.sshKey.spec.js 'refuses a malformed private key on its field and saves nothing' (non-key text shows an error on the private key field and createSecret is never called) (vitest).
 
 - **GIVEN** a vault user in the SSH Key form
 - **WHEN** the user pastes text that is not a key into the private key field and saves

@@ -43,6 +43,7 @@ The Generator tab MUST offer the sub-tabs Password, Passphrase and Username, ope
 - **GIVEN** the Generator tab open on Password
 - **WHEN** the user chooses Username
 - **THEN** a capitalised list word with four digits is shown
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Generator.test.tsx::shows the username defaults and browser-extension/src/generator/username.test.ts::is a capitalised list word with four digits by default (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Password options
 The Password sub-tab MUST offer a length from 8 to 128 (default 14), toggles for uppercase, lowercase, numbers and special characters (on, on, on, off), minimum numbers and minimum special characters (0 to 9, default 1), and avoiding ambiguous characters (on; leaves out I, O, l, 0 and 1). At least one class MUST stay on, the length MUST grow to the sum of the minimums, counting one for every other chosen class (see extension-generator-policy), and the org policy MUST be applied.
@@ -69,6 +70,7 @@ The extension MUST keep the last 50 generated values per account with their kind
 - **GIVEN** a generated value in the history
 - **WHEN** the vault locks
 - **THEN** the history is empty
+- @e2e exclude covered by browser-extension/src/generator/history.test.ts::clears, and goes with the key on lock and logout and browser-extension/src/vault/key-store.test.ts::clears the key, what edit forms opened with it and the generator history (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: Options remembered per account
 The extension MUST store the generator options and the last sub-tab per account, sanitise them against the ranges and the policy when loading, and forget them when the account is removed.
@@ -77,6 +79,7 @@ The extension MUST store the generator options and the last sub-tab per account,
 - **GIVEN** the user set the length to 24 and chose Passphrase
 - **WHEN** the popup opens again
 - **THEN** Passphrase is selected and the length shows 24
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/Generator.test.tsx 'brings back the saved length and Passphrase choice when the popup opens again' (stored options reopen on Passphrase and the Password slider shows 24) (vitest, run green locally, mutation caught)
 
 ### Requirement: Pick mode from the item form
 From the item form the user MUST be able to open the Generator to pick a password or a username; "Use this value" MUST return it to the field that asked and show the form again with the rest of its input intact.
@@ -85,6 +88,7 @@ From the item form the user MUST be able to open the Generator to pick a passwor
 - **GIVEN** a new item with a name and username typed
 - **WHEN** the user generates a password and chooses Use this value
 - **THEN** the password field holds it and the name and username are unchanged
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/ItemForm.test.tsx 'puts a picked password in its field and leaves the typed name and username as they were' (vitest, run green locally, mutation caught)
 
 ### Requirement: Works while locked and offline
 The Generator MUST be reachable from the lock screen and MUST generate, copy and keep history while locked and while the server is unreachable, using the last policy it saw. No generation path may need the vault key or the network.
@@ -93,3 +97,4 @@ The Generator MUST be reachable from the lock screen and MUST generate, copy and
 - **GIVEN** a locked extension
 - **WHEN** the user chooses Generate a password on the lock screen
 - **THEN** a value is generated
+- @e2e exclude covered by browser-extension/entrypoints/popup/App.test.tsx 'generates and copies from the lock screen without unlocking, then goes back' (the Generate a password link opens the Generator on the locked popup, a value is generated and copied, no vault.unlock is sent) (vitest, run green locally, mutation caught)

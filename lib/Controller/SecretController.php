@@ -97,12 +97,17 @@ class SecretController extends OCSController {
 	/**
 	 * List or search the current user's secrets.
 	 *
+	 * The list is paged by `page` (1-based) and `limit`. `limit` is at most
+	 * 100: a larger value answers 100 items, and 0 or less answers the
+	 * default of 50. The answer's `limit` field is the page size actually
+	 * used. There is no `offset` parameter: read the next page with `page`.
+	 *
 	 * @param string|null $folderId Filter by folder (omit = all)
 	 * @param string|null $search Fuzzy search term
 	 * @param string|null $sort Sort column
 	 * @param string $direction Sort direction (asc/desc)
 	 * @param int $page Page number (1-based)
-	 * @param int $limit Items per page
+	 * @param int $limit Items per page, 1 to 100 (capped at 100)
 	 * @param string|null $typeId Filter by secret-type ID (omit = all types)
 	 * @param string $state live (default), trashed, archived or kept (live and archived)
 	 * @param string|null $favourite '1' or 'true' for only the user's starred secrets

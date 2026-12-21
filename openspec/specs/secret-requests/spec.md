@@ -45,6 +45,7 @@ A FRESH request MUST NOT require the requester to name an existing Secret. The r
 A RE-REQUEST is the only creation path that targets an existing Secret, per the Re-request requirement. `secret_id` is therefore mandatory for a re-request and optional for a fresh request.
 
 #### Scenario: Create request for own secret
+@e2e exclude Service-level creation with no visual surface of its own; covered by SecretRequestServiceTest::testFreshRequestCreatesItsOwnPlaceholder and ::testCreateGeneratesTokenAndPersists (phpunit): an unfilled Secret plus a pending SecretRequest with a 32-character token, which the response carries for the client's fill-in link.
 - GIVEN a user has an active EncryptionSuite
 - WHEN they create a SecretRequest specifying which fields to request
 - THEN the system MUST create an unfilled Secret and a SecretRequest with a unique token
@@ -76,14 +77,17 @@ A RE-REQUEST is the only creation path that targets an existing Secret, per the 
 - THEN the requested fields MUST list that type's fields, with only the fields the type requires ticked (`builtin-type-fields`)
 - AND the request MUST NOT be creatable until at least one field is ticked
 - AND the chosen type MUST be sent with the request
+- @e2e exclude covered by tests/dialogs/SecretRequestCreateDialog.spec.js::lists the type fields with nothing ticked, ::asks for a login with the password ticked and locked and ::sends the picked type with the request (vitest)
 
 #### Scenario: Create request for application secret
+@e2e exclude Application-vault routing with no visual surface of its own; covered by ApplicationSecretRequestServiceTest::testCreateForApplicationVaultCreatesShellAndRequest, SecretRequestServiceTest::testCreateForApplicationResolvesSuite and ::testFillOnAnApplicationOwnedSecretUsesTheApplicationPath (phpunit).
 - GIVEN a user has an active EncryptionSuite and an application exists with an active EncryptionSuite
 - WHEN the user creates a SecretRequest targeting the application's vault
 - THEN the system MUST create an unfilled Secret owned by the application and a SecretRequest
 - AND the submitted values MUST be encrypted with the application's public certificate
 
 #### Scenario: Attempt to create request for another user's secret
+@e2e exclude Server-side refusal; covered by SecretRequestServiceTest::testCreateReRequestRejectsNonOwner and SecretRequestControllerTest::testAServiceRefusalMapsToItsStatus (phpunit).
 - GIVEN user A attempts to create a SecretRequest targeting user B's secret
 - WHEN the request is submitted
 - THEN the system MUST return an authorization error
@@ -108,23 +112,27 @@ Because `url` is plaintext by design and the rest is ciphertext, a fill submissi
 The consequence MUST be stated rather than implied: the system CANNOT verify that the requested additional members were actually filled, because it never decrypts the blob (ADR-003). It can only confirm that a blob arrived. Per-member completeness is a client-side concern.
 
 #### Scenario: A request names top-level and additional fields together
+@e2e exclude Covered by tests/views/SecretRequestFill.spec.js 'asks for key, url and an additional field together and routes each one' (all three inputs shown; key posted as ciphertext, url as plaintext metadata, api-interface-id only inside the encrypted additional-fields blob) (vitest).
 - **GIVEN** a requester creates a request for `key`, `url` and `api-interface-id`
 - **WHEN** the fill-in link is opened
 - **THEN** the recipient MUST be prompted for all three
 - **AND** `key` MUST be submitted as ciphertext, `url` as plaintext metadata, and `api-interface-id` as a member of the encrypted `additional_fields` blob
 
 #### Scenario: A plaintext metadata field is submitted as ciphertext
+@e2e exclude Server-side refusal of a submission shape; covered by SecretRequestServiceTest::testFillRefusesPlaintextMetadataSentAsCiphertext (phpunit).
 - **GIVEN** a request asking for `url`
 - **WHEN** the submission carries `url` under `encryptedFields` instead of `plainFields`
 - **THEN** the system MUST refuse it rather than storing ciphertext in a searchable column
 
 #### Scenario: Additional members cannot be verified server-side
+@e2e exclude Server-side acceptance rule; covered by SecretRequestServiceTest::testAdditionalMembersAreSatisfiedByTheBlobAlone (phpunit).
 - **GIVEN** a request asking for the additional members `api-key` and `api-interface-id`
 - **WHEN** an encrypted `additional_fields` blob is submitted
 - **THEN** the system MUST accept the blob as satisfying both
 - **AND** MUST NOT claim to have verified their presence, which would require decrypting it
 
 #### Scenario: A fill keeps the owner's other additional fields
+@e2e exclude A two-party flow (an external filler, then the owner's next open) the CI e2e run cannot stage; covered by tests/Unit/Service/SecretRequestServiceTest.php::testFillKeepsTheOwnersExtraFieldsAndHoldsTheFilledBlobPending (phpunit) and tests/store/secret-pending-fields.spec.js 'shows the owner fields and the filled field together' and 'writes the merged blob back after opening and says how many it merged' (vitest)
 - **GIVEN** a user-owned secret whose `additional_fields` blob already holds members A and B
 - **AND** a request asking only for the additional member C
 - **WHEN** the request is filled
@@ -143,6 +151,7 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - AND set the SecretRequest status to `fulfilled`
 
 #### Scenario: Requested field names are limited to the Secret's value fields
+@e2e exclude Server-side refusal; covered by SecretRequestServiceTest::testFillRefusesAFieldThatCannotBeStored (phpunit).
 
 - GIVEN `requested_fields` is free-form JSON and can therefore name anything
 - WHEN a submitted field name is not one of `key`, `login` or `additionalFields`
@@ -150,6 +159,7 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - AND the SecretRequest MUST remain `pending`
 
 #### Scenario: A failed write leaves the request fillable
+@e2e exclude Failure path with no visual surface; covered by SecretRequestServiceTest::testFillLeavesTheRequestPendingWhenTheWriteFails (phpunit).
 
 - GIVEN values have been submitted for a pending request
 - WHEN storing them on the linked Secret fails
@@ -166,6 +176,7 @@ Anyone with the fill-in link MUST be able to submit values for the requested fie
 - AND the SecretRequest MUST remain `pending`
 
 #### Scenario: Requester cannot read after submission
+@e2e exclude covered by tests/Unit/Service/SecretServiceTest.php::testGetActiveSuiteReturnsSecret (the secret comes back as the stored ciphertext) and tests/Unit/Service/SecretRequestServiceTest.php::testGetByTokenThrows410OnFulfilled (a fulfilled request's link answers 410) (phpunit).
 - GIVEN a SecretRequest has been fulfilled
 - WHEN the requester retrieves the linked Secret
 - THEN the system MUST return the secret in its normal encrypted form — the requester must provide their master password to decrypt it
@@ -227,6 +238,7 @@ The gate MUST also handle the terminal `expired` status explicitly. Falling thro
 - GIVEN the create surface pre-filled a suggested expiry
 - WHEN the requester clears it before submitting
 - THEN the request MUST be created with no `expires_at`
+- @e2e exclude covered by tests/dialogs/SecretRequestCreateDialog.spec.js::the suggestion can be cleared, so a perpetual request stays one action away (vitest)
 
 ### Requirement: Notification on Fulfillment
 When a SecretRequest is fulfilled, the requester MUST receive a Nextcloud notification.
@@ -236,6 +248,7 @@ Notification content:
 - Action link: opens the linked Secret in the requester's vault
 
 #### Scenario: Request fulfilled
+@e2e exclude Notification dispatch with no screen of its own; covered by SecretRequestServiceTest::testFillMarksFulfilledAndNotifies (phpunit), which asserts exactly one notify call to the requester.
 - GIVEN a SecretRequest with status `pending`
 - WHEN an external party successfully submits values
 - THEN the requester MUST receive a Nextcloud notification
@@ -303,6 +316,7 @@ Revocation MAY also be performed by the system when a request expires, per the O
 The system MUST provide a session-less way for a registered application to create a `SecretRequest` in its OWN vault, keyed to the application identity and NOT to a Nextcloud user. The operation MUST authenticate the application by a **signed cryptographic proof verified against the application's registered EncryptionSuite certificate** (a JWT assertion or challenge signature, reusing the `JwtAuthService` verification path via `ApplicationSecretRequestService::createForApplicationBySignedProof`) — it MUST NOT accept a `userId`, and MUST NOT accept an `applicationId` alone as sufficient authority. On a valid proof, the operation MUST create the application-owned Secret shell as needed, mint the fill-link `token`, store the `requestedFields`, and return the request together with its token and the derived public fill-link URL. The submitted values MUST later be encrypted under the application's own certificate (write-without-read preserved).
 
 #### Scenario: DI seam creates a request given a valid signed proof
+@e2e exclude In-process service seam with no UI surface; covered by ApplicationSecretRequestServiceTest::testSignedProofCreatesInTheIssuersVault (phpunit).
 - **GIVEN** an approved application with an active EncryptionSuite and a valid signed proof over that suite's certificate
 - **WHEN** a same-instance caller invokes the DI seam with the proof and a non-empty `requestedFields`
 - **THEN** the system MUST create an application-owned Secret shell and a pending `SecretRequest` with a unique token
@@ -340,12 +354,14 @@ The determination MUST be made when the request is created, by the requester's c
 A RE-REQUEST is exempt: overwriting existing values in place is that flow's stated purpose, so filled fields remain selectable there without being deprioritised.
 
 #### Scenario: A fresh request against a partly-filled Secret
+@e2e exclude Covered by tests/dialogs/SecretRequestCreateDialog.spec.js 'leaves a filled login unticked on a fresh request but lets the requester tick it' (login holds a value and key does not: login is marked '(already has a value)', not pre-selected and not locked; ticking it sends it with the request) (vitest).
 - **GIVEN** a Secret whose `login` already holds a value and whose `key` does not
 - **WHEN** the requester creates a fresh request against it
 - **THEN** `login` MUST NOT be pre-selected
 - **AND** the requester MUST be able to select it anyway if they intend to replace it
 
 #### Scenario: Filled-ness is never disclosed to the recipient
+@e2e exclude A property of the fill-in response body; covered by SecretRequestFillControllerTest::testShowNeverDisclosesWhichFieldsAreAlreadyFilled (phpunit).
 - **GIVEN** a fresh request was created against a Secret with existing values
 - **WHEN** the recipient opens the fill-in link
 - **THEN** the response MUST NOT indicate which fields of the Secret already hold values
@@ -355,6 +371,7 @@ A RE-REQUEST is exempt: overwriting existing values in place is that flow's stat
 - **GIVEN** a fully-filled Secret due for credential rotation
 - **WHEN** the requester creates a re-request
 - **THEN** the already-filled fields MUST remain selectable, since replacing them is the purpose of a re-request
+- @e2e exclude covered by tests/dialogs/SecretRequestCreateDialog.spec.js::a re-request still pre-selects the filled key, because replacing is the point (vitest)
 
 #### Scenario: A fresh request on a new Secret has nothing to exclude
 @e2e exclude Vacuous by construction once the Secret is created empty; driven by the dialog spec "submits a FRESH request with no secret prop", which submits with no target and therefore no filled fields.
@@ -408,6 +425,7 @@ Recovery MUST NOT widen who can see the token: it is offered to the requester on
 - **GIVEN** a request that is fulfilled, declined, or whose `expires_at` has passed
 - **WHEN** the requester views it in the list
 - **THEN** no fill link MUST be offered for it
+- @e2e exclude covered by tests/components/SecretRequestList.spec.js::offers no link for a fulfilled or lapsed request (vitest)
 
 #### Scenario: The full token is still never rendered
 - **WHEN** a request is listed with link recovery available

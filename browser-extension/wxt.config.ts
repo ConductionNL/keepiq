@@ -110,21 +110,25 @@ export default defineConfig({
 				extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
 			},
 			// 26 is the first Safari to honour `wasm-unsafe-eval` and to let users change extension shortcuts.
-			browser_specific_settings: safari ? { safari: { strict_min_version: '26.0' } } : {
-				gecko: {
-					id: 'keepiq@conduction.nl',
-					// 109 is the first Firefox with the MV3 APIs backported to MV2;
-					// raise it if you adopt something newer (e.g. storage.session needs 115).
-					strict_min_version: '109.0',
-					// Mandatory for extensions new to AMO since 2025-11-03. `['none']`
-					// is a claim Mozilla holds you to — if the extension starts
-					// collecting anything, declare it here instead of leaving this.
-					// https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/
-					data_collection_permissions: {
-						required: ['none'],
-					},
-				},
-			},
+			...(chromium
+				? {}
+				: {
+						browser_specific_settings: safari
+							? { safari: { strict_min_version: '26.0' } }
+							: {
+									gecko: {
+										id: 'keepiq@conduction.nl',
+										// 109 is the first Firefox with the MV3 APIs backported to MV2;
+										// raise it if you adopt something newer (e.g. storage.session needs 115).
+										strict_min_version: '109.0',
+										// A claim Mozilla holds you to: data sent to the user's own server counts too.
+										// Keep docs/browser-extension/privacy.md saying the same.
+										data_collection_permissions: {
+											required: ['authenticationInfo', 'browsingActivity'],
+										},
+									},
+								},
+					}),
 		}
 	},
 })

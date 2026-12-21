@@ -15,6 +15,7 @@ A Kubernetes operator and an injection recipe that deliver Keepiq application se
 The Keepiq Kubernetes operator MUST, for each `KeepiqSecret` resource, authenticate as the Keepiq application named by its `KeepiqConnection` through the RFC 7523 token exchange, fetch each listed secret by name through `GET /api/v1/app/secrets/by-name/{name}`, decrypt the envelope inside the operator process with the application private key, and write the chosen fields into the target Kubernetes Secret. The Keepiq server MUST receive no plaintext and MUST NOT be changed for this.
 
 #### Scenario: Platform engineer syncs a database password
+@e2e exclude Operator-side, no browser; covered by integrations/kubernetes (envtest 1.30.0 via KUBEBUILDER_ASSETS) TestSyncWritesTheDecryptedValues (target Secret holds the decrypted keys, Ready=True/Synced) (go test).
 
 - **GIVEN** a `KeepiqConnection` for application `shop-prod` with its private key in Kubernetes Secret `keepiq-app-key`, and a Keepiq secret `db-password` in the `shop-prod` vault
 - **WHEN** a platform engineer applies a `KeepiqSecret` that maps field `key` of `db-password` to key `DB_PASSWORD` of target Secret `shop-db`
@@ -26,6 +27,7 @@ The Keepiq Kubernetes operator MUST, for each `KeepiqSecret` resource, authentic
 The operator MUST read the application private key only from the Kubernetes Secret named in `KeepiqConnection.privateKeySecretRef`, MUST NOT send it to any endpoint, and MUST check each envelope's certificate fingerprint against that key before decrypting. The operator MUST NOT write any decrypted value to its logs, resource status or events.
 
 #### Scenario: Wrong key is reported, not used
+@e2e exclude Operator-side, no browser; covered by integrations/kubernetes (envtest 1.30.0 via KUBEBUILDER_ASSETS) TestWrongKeyIsFingerprintMismatch (Ready=False/FingerprintMismatch, target unchanged) (go test).
 
 - **GIVEN** a `KeepiqConnection` whose key Secret holds a key that does not match the application's certificate
 - **WHEN** the operator reconciles a `KeepiqSecret` on that connection
@@ -37,6 +39,7 @@ The operator MUST read the application private key only from the Kubernetes Secr
 The operator MUST poll each item with `If-None-Match` at the resource's `refreshInterval` (default 60 seconds, minimum 10 seconds). When a value changed, it MUST update the target Secret and MUST patch a checksum annotation on each listed restart target so the workload restarts. When nothing changed, it MUST NOT write the target Secret.
 
 #### Scenario: Rotation restarts the workload
+@e2e exclude Operator-side, no browser; covered by integrations/kubernetes (envtest 1.30.0 via KUBEBUILDER_ASSETS) TestRotationRestartsTheWorkloadOnce (new value synced, restart annotation bumped once per rotation) (go test).
 
 - **GIVEN** a `KeepiqSecret` for `db-password` with restart target Deployment `shop-api`
 - **WHEN** a machine client writes a new value for `db-password` through `PUT /api/v1/app/secrets/{id}`
@@ -48,6 +51,7 @@ The operator MUST poll each item with `If-None-Match` at the resource's `refresh
 The operator MUST report `Ready=False` with a reason and an event for an unknown name (404), an ambiguous name (409, listing the candidates' ids and folder paths), a refused token and a fingerprint mismatch, and MUST leave the target Secret unchanged in each case.
 
 #### Scenario: Ambiguous name
+@e2e exclude Operator-side, no browser; covered by integrations/kubernetes (envtest 1.30.0 via KUBEBUILDER_ASSETS) TestAmbiguousNameListsCandidates (Ready=False/AmbiguousName, event names both candidates and their folders) (go test).
 
 - **GIVEN** two secrets named `api-token` in the application vault
 - **WHEN** a `KeepiqSecret` asks for `api-token` without a folder
@@ -59,6 +63,7 @@ The operator MUST report `Ready=False` with a reason and an event for an unknown
 When the discovery document advertises lease support, the operator MUST record the `Doriath-Lease-Id` and `Doriath-Lease-Expires` headers in the resource status, MUST come back just after the lease lapses when that is before the next loop, and MUST then read the whole envelope again for a fresh lease. There is no renew route (keepiq#753): a read while the lease is live reuses it. Against an instance without lease support it MUST work unchanged.
 
 #### Scenario: A lapsed lease is read again
+@e2e exclude Operator-side, no browser; covered by integrations/kubernetes (envtest 1.30.0 via KUBEBUILDER_ASSETS) TestALapsedLeaseIsReadAgain (go test).
 
 - **GIVEN** an instance that advertises leases and a lease that lapses before the next refresh
 - **WHEN** the operator's loop runs

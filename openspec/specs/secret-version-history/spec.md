@@ -16,6 +16,7 @@ The system MUST snapshot a secret's pre-update state as an immutable version whe
 A read-only copy from another organisation (federated-sharing, "Remote copies are read-only") is the exception: an update of it MUST NOT keep a version, because its versions can never be restored and the next value the sharing organisation sends overwrites it without one.
 
 #### Scenario: Update snapshots the pre-update state
+@e2e exclude Server-side versioning; covered by SecretServiceTest::testUpdatingAFilledSecretStillSnapshots (an update snapshots, then the head holds the new blob) and SecretVersionServiceTest::testSnapshotCopiesCiphertextVerbatim (the version row keeps the prior ciphertext, suite and actor) (phpunit).
 - GIVEN a secret whose current key blob is `C0`
 - WHEN the owner updates it so the key blob becomes `C1`
 - THEN a version row MUST retain `C0` with the actor and prior encryption_suite_id, and the head MUST hold `C1`
@@ -32,6 +33,7 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 - GIVEN a secret shared with a recipient and a prior version `V`
 - WHEN the owner restores `V`
 - THEN the current head MUST first be snapshotted, the head MUST become `V`'s values, and the recipient's copy MUST hold `V`'s values in the same transaction
+- @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testRestoreSnapshotsHeadThenSetsFields (the head is snapshotted first, then takes the version's values) and tests/Unit/Service/ShareSaveServiceTest.php::testARestoreReachesEveryCopyAndIsAuditedInTheTransaction (every copy is written inside the same transaction as the row) (phpunit, run green locally)
 
 #### Scenario: A view-only holder cannot restore
 - GIVEN a secret shared directly with Bob, whose copy has a prior version `V`
@@ -39,6 +41,7 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 - THEN the system MUST answer 428 with `error` `view_only`, and Bob's copy and its version list MUST stay as they were
 
 #### Scenario: A read-only copy's version cannot be restored
+@e2e exclude API-only refusal; covered by SecretVersionServiceTest::testARestoreOfAReadOnlyCopyIsRefusedUntouched and SecretVersionControllerOutcomesTest::testARestoreOfAReadOnlyCopyAnswers428Forbidden (phpunit).
 - GIVEN a read-only copy from another organisation in Bob's vault with a prior version `V`
 - WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`, or a share-save of the copy with `restoredFrom` set to `V`
 - THEN the system MUST answer 428 with `error` `forbidden` on both routes, and Bob's copy and its version list MUST stay as they were
@@ -56,6 +59,7 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 The system MUST bound retention by count and/or age (defaults 20 versions / 365 days, 0 = unlimited), administrator-configurable, pruned in bounded batches by a background job that never touches the head.
 
 #### Scenario: Versions beyond the count window are pruned
+@e2e exclude Background job with no UI surface; covered by PruneSecretVersionsJobTest::testPrunesByCountPerSecretThenByAge (phpunit).
 - GIVEN a retention count of 20 and a secret with 25 versions
 - WHEN the prune job runs
 - THEN only the 20 most recent versions MUST remain and the head MUST be untouched
@@ -64,6 +68,7 @@ The system MUST bound retention by count and/or age (defaults 20 versions / 365 
 During compromise-recovery migration the system MUST re-encrypt the head plus the N most recent versions (default 5) under the new suite and drop older versions, stating the limitation to the user.
 
 #### Scenario: Recent versions migrate, older versions drop
+@e2e exclude Server-side migration work list and cleanup; covered by MigrationWorkServiceTest::testListWorkAppliesTheVersionWindow (12 versions, window 5: 5 newest listed, 7 drop candidates) and ::testDropVersionsBeyondWindowKeepsTheNewestAndCountsTheRest (phpunit).
 - GIVEN a secret with a head and 12 prior versions migrating with a window of 5
 - WHEN migration completes
 - THEN the head and 5 most recent versions MUST be re-encrypted under the new suite and the 7 older versions MUST be deleted
@@ -75,6 +80,7 @@ The system MUST delete a secret's versions when the secret, a containing folder,
 - GIVEN a secret with prior versions
 - WHEN the owner creates a link share
 - THEN the snapshot MUST contain only the current value and no prior version
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js ('carries the current value and no prior version of the secret': linkSnapshot returns only name, url, login, key and additionalFields, never a version) (vitest, run green locally, mutation caught)
 
 ### Requirement: Restores are auditable
 The system MUST dispatch a typed `SecretVersionRestoredEvent` on restore carrying only the secret id, restored version number, actor, and timestamp — never ciphertext or values.
@@ -102,6 +108,7 @@ The system MUST let the owner of a secret pick two entries in the version histor
 - **THEN** the comparison says that no field changed
 
 #### Scenario: A read-only copy offers no comparison
+@e2e exclude Covered by tests/components/SecretDetailSidebar.federatedCopy.spec.js 'lists its versions without offering a compare or restore', tests/components/VersionHistoryPanel.compare.spec.js 'offers no comparison to a viewer who does not own the secret' and tests/components/VersionHistoryPanel.more.spec.js 'offers restore to the owner only', 'opens the decrypted version read-only and closes it again' (a read-only copy gets a non-managing panel that lists and views each version but has no Compare) (vitest).
 
 - **GIVEN** a read-only copy from another organisation in Bob's vault with two earlier versions
 - **WHEN** Bob opens the version history panel in the secret detail sidebar
@@ -112,6 +119,7 @@ The system MUST let the owner of a secret pick two entries in the version histor
 The web app MUST restore a version by decrypting it in the browser and sending it as one share-save with `restoredFrom` and the version's whole value, based on the head's `updatedAt`. A refused or failed share-save MUST leave the head, every copy and the version history unchanged and MUST show an error. The version restore route, `POST /api/v1/versions/{id}/restore`, changes one row only and records the restore too; the web app doesn't use it. That route MUST accept an optional `baseUpdatedAt` and, when it differs from the row's `updatedAt`, change nothing and answer 409 as a stale update does. With or without a base, a save that changes the row between the route's read and its write MUST make the route change nothing and answer 409 too.
 
 #### Scenario: A failed restore changes nothing
+@e2e exclude Server-side refusal; covered by SecretVersionServiceTest::testARestoreOverAMovedHeadIsRefusedUntouched (no version row, no head write) and SecretVersionControllerOutcomesTest::testAStaleRestoreAnswers409WithTheCurrentSecret (409 with the current row) (phpunit).
 - GIVEN a shared secret whose head changed in another browser after this one opened it
 - WHEN the owner restores a prior version here
 - THEN the server MUST answer 409 `stale`, and the head, the copies and the version list MUST stay as they were

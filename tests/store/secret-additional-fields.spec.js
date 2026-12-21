@@ -54,6 +54,33 @@ describe('secret store — additional fields', () => {
 		)
 	})
 
+	it('create with all fields: only name, url and folder stay plain', async () => {
+		const post = vi
+			.spyOn(axios, 'post')
+			.mockResolvedValue({ data: { id: 's1' } })
+
+		await useSecretStore().createSecret({
+			name: 'Supplier portal',
+			url: 'https://portal.supplier.example',
+			folderId: 'f-7',
+			key: 'hunter2',
+			login: 'bob',
+			additionalFields: { tenant: 'acme' },
+			totp: 'JBSWY3DPEHPK3PXP',
+			passkeys: '[{"credentialId":"c1"}]',
+		})
+
+		const body = post.mock.calls[0][1]
+		expect(body.name).toBe('Supplier portal')
+		expect(body.url).toBe('https://portal.supplier.example')
+		expect(body.folderId).toBe('f-7')
+		expect(body.key).toBe('ENC(hunter2)')
+		expect(body.login).toBe('ENC(bob)')
+		expect(body.additionalFields).toBe('ENC({"tenant":"acme"})')
+		expect(body.totp).toBe('ENC(JBSWY3DPEHPK3PXP)')
+		expect(body.passkeys).toBe('ENC([{"credentialId":"c1"}])')
+	})
+
 	it('puts the members ONLY inside the blob, nowhere else in the body', async () => {
 		const post = vi
 			.spyOn(axios, 'post')

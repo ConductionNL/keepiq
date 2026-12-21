@@ -13,6 +13,7 @@ describe('per-browser manifest', () => {
 		expect(manifest.permissions).not.toContain('nativeMessaging')
 		expect(manifest.optional_permissions).toEqual(['privacy'])
 		expect(manifest.optional_host_permissions).toEqual(['https://*/*', 'http://*/*'])
+		expect(manifest).not.toHaveProperty('browser_specific_settings')
 	})
 
 	it('gives Firefox idle, and neither offscreen nor privacy', async () => {
@@ -22,6 +23,13 @@ describe('per-browser manifest', () => {
 		expect(manifest.permissions).not.toContain('nativeMessaging')
 		expect(manifest.optional_permissions).toEqual(['https://*/*', 'http://*/*'])
 		expect(manifest.browser_specific_settings).toHaveProperty('gecko.strict_min_version', '109.0')
+	})
+
+	it('tells Firefox that logins and the current site leave the browser, and nothing else', async () => {
+		const manifest = await manifestOf('firefox', 2)
+		expect(manifest.browser_specific_settings).toHaveProperty('gecko.data_collection_permissions', {
+			required: ['authenticationInfo', 'browsingActivity'],
+		})
 	})
 
 	it('gives Safari native messaging and Safari 26, and none of idle, offscreen, privacy or gecko', async () => {

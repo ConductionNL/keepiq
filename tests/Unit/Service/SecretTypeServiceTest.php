@@ -174,6 +174,23 @@ class SecretTypeServiceTest extends TestCase {
 	}//end testSystemTypeImmutable()
 
 	/**
+	 * A system type cannot be deleted either, not even by an admin.
+	 *
+	 * @spec openspec/specs/card-identity-items/spec.md#requirement-payment-card-and-identity-system-types
+	 * @spec openspec/specs/passkey-item-type/spec.md#requirement-passkey-system-secret-type
+	 *
+	 * @return void
+	 */
+	public function testSystemTypeCannotBeDeleted(): void {
+		$this->mapper->method('findById')->willReturn($this->makeType(scope: 'system', ownerId: null));
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(ForbiddenException::class);
+
+		$this->service->deleteType(id: 'type-1', userId: 'alice', isAdmin: true);
+	}//end testSystemTypeCannotBeDeleted()
+
+	/**
 	 * A user cannot modify another user's type.
 	 *
 	 * @return void

@@ -171,6 +171,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **AND** cancelling the confirmation instead leaves both passkeys stored
 
 #### Scenario: A partner stops the passkey delete
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
 
 - **GIVEN** the owner of a login with two passkeys, shared with Bob on `cloud.partner.example`, to which outbound sharing is turned off
 - **WHEN** the owner deletes the first passkey and confirms
@@ -211,6 +212,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **GIVEN** a version saved before a secret could hold a seed or passkeys, which records neither as empty
 - **WHEN** the owner restores it
 - **THEN** the login keeps the seed and passkeys it holds
+- @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreOfAVersionWithoutTotpOrPasskeysKeepsTheHeads (phpunit)
 
 #### Scenario: The version details hide the seed
 
@@ -230,6 +232,7 @@ The share-save of an edit, direct user shares, group shares, team-folder shares,
 - **THEN** his copy shows the same live code
 
 #### Scenario: An edit made offline reaches the copies
+@e2e exclude covered by tests/store/offlineQueue.spec.js::a login seed changed offline (keepiq#1326) replays a removal as a literal '' for the row and every copy (vitest).
 
 - **GIVEN** an owner offline who removes the seed of a shared login
 - **WHEN** the queued edit replays after reconnecting
@@ -244,6 +247,7 @@ The web app MUST send `totp` and `passkeys` to a federated partner only when the
 - **GIVEN** a login without a seed or passkeys, shared with a user on a federated partner on an older Keepiq release
 - **WHEN** the owner renames the login
 - **THEN** the patch reaches the partner with `totp` and `passkeys` both null
+- @e2e exclude covered by tests/store/shareSave.valueFields.spec.js::saves to an older partner a login that holds neither, with both fields null (vitest)
 
 ### Requirement: A value for an older partner is refused
 
@@ -255,6 +259,7 @@ Setting a value, or newly sharing a login that already holds a value, to a partn
 - **WHEN** the owner shares the login with a user on that partner
 - **THEN** nothing is shared
 - **AND** the owner reads that the partner needs a newer Keepiq release before a login with a code or passkeys can be shared with it
+- @e2e exclude covered by tests/store/shareSave.valueFields.spec.js::refuses a login with a seed for an older partner, before anything is sent (vitest)
 
 ### Requirement: Link shares leave the code and passkeys out
 
@@ -265,6 +270,7 @@ A public link share MUST NOT carry `totp` or `passkeys`. A link recipient decryp
 - **GIVEN** a login that holds a seed and a passkey
 - **WHEN** the owner creates a public link share of it
 - **THEN** the encrypted link payload holds neither the seed nor the passkeys
+- @e2e exclude covered by tests/dialogs/ShareLinkDialog.spec.js 'carries neither the one-time code seed nor the passkeys of a login' (linkSnapshot, the payload the dialog encrypts, has no totp, passkeys, seed or key material) (vitest, run green locally, mutation caught)
 
 ### Requirement: New items are not created as Authenticator or Passkey items
 
@@ -275,6 +281,7 @@ The create dialog and the default item type setting MUST NOT offer the Authentic
 - **GIVEN** a user whose saved default item type is Authenticator
 - **WHEN** the user opens the create dialog
 - **THEN** Login is preselected and Authenticator is not in the type list
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::opens on Login when the saved default is Authenticator (vitest)
 
 #### Scenario: An existing Authenticator item
 
@@ -308,6 +315,7 @@ The password health analysis MUST NOT decrypt, score, reuse-match or breach-chec
 - **GIVEN** a login with a password and a seed
 - **WHEN** password health runs
 - **THEN** only the password is analysed
+- @e2e exclude covered by tests/store/health.spec.js::never decrypts a login's totp seed or passkeys, only its key (keepiq#1326) (vitest)
 
 ### Requirement: The login fields wait for a server that stores them
 
@@ -318,12 +326,14 @@ The web app MUST offer the Authenticator key field and the passkey Delete action
 - **GIVEN** a web app served by a server that does not declare `loginValueFields`
 - **WHEN** the user opens the create dialog for a login
 - **THEN** no Authenticator key field is shown
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js::shows on a login only, and only when the server stores it (vitest)
 
 ### Requirement: The partner release comes from the server
 
 The web app MUST keep no release number of its own: the release that first stored the fields, named in the message for a partner that must upgrade, comes from the `loginValueFields` initial state.
 
 #### Scenario: The release named for an older partner
+@e2e exclude Covered by tests/vitest/partner-upgrade-release.spec.js 'names the release the loginValueFields initial state declares' and 'follows a server that declares another release, with no number of its own' (a 409 partner_upgrade_required is worded with the initial state's release) and tests/components/FederatedShareForm.spec.js 'says an older partner cannot store it, and sends nothing' (vitest).
 
 - **GIVEN** a server whose `loginValueFields` initial state names the release that first stored the fields
 - **WHEN** a share to an older partner is refused with 409 `partner_upgrade_required`
@@ -334,6 +344,7 @@ The web app MUST keep no release number of its own: the release that first store
 An import MUST put a one-time code and passkeys found with a login on that login's own `totp` and `passkeys` fields, encrypted in the browser like the other value fields, and MUST NOT create separate `(TOTP)` or `(passkey)` items. Passkeys MUST be stored as a JSON array in the canonical credential schema. A row without a code or passkeys MUST send neither field.
 
 #### Scenario: A Bitwarden login with a code and a passkey
+@e2e exclude Covered by tests/store/import.spec.js 'imports a Bitwarden login with its code and passkeys as one encrypted item (keepiq#1327)' (one login row, no extra rows, totp and passkeys posted only as ciphertext that decrypts to the seed and credential) (vitest).
 
 - **GIVEN** a Bitwarden JSON export with a login that has a `totp` and one complete `fido2Credentials` entry
 - **WHEN** the user imports it
@@ -429,6 +440,7 @@ The import preview and the duplicates list MUST mark a row that brings a code or
 - **GIVEN** a Bitwarden JSON export with a login that has a `totp`
 - **WHEN** the import wizard shows its preview
 - **THEN** the login's row carries the one-time code marker
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'maps login items incl. TOTP + folder, rejects non-login items' (the Bitwarden login's seed lands on the row's totp field) and tests/dialogs/ImportWizardDialog.spec.js 'marks a preview row that brings a code or passkeys along (keepiq#1327)' (a row with a totp carries the one-time code marker) (vitest, run green locally, mutation caught)
 
 ### Requirement: A CXF export keeps a login's code and passkeys in its item
 
@@ -439,6 +451,7 @@ A CXF export MUST write a login's code and passkeys as credentials of that login
 - **GIVEN** a login with a password, a seed and two passkeys
 - **WHEN** the user exports it as CXF and imports the file again
 - **THEN** one login comes back with the same password, seed and passkeys
+- @e2e exclude covered by tests/vitest/cxf-passkey-roundtrip.spec.js::re-imports a login with a code and passkeys as that one login (vitest)
 
 ### Requirement: A CXF export reports what it cannot carry
 
@@ -450,6 +463,7 @@ A CXF export MUST report a stored code or passkey it cannot export in the unmapp
 - **WHEN** the user exports the vault as CXF
 - **THEN** the item is exported as a CXF item of its own
 - **AND** importing the file again gives a login that holds its seed
+- @e2e exclude covered by tests/vitest/cxf.spec.js::exports a standalone TOTP item as an item of its own, in the CXF 1.0 shape and ::turns an item with only a TOTP into a login carrying it (vitest)
 
 ### Requirement: Backups, the GDPR package and CSV carry the code
 
@@ -460,18 +474,21 @@ The encrypted backup and the GDPR package MUST carry both fields when they are s
 - **GIVEN** an encrypted backup of a login with a seed and passkeys
 - **WHEN** the user restores it
 - **THEN** the restored login holds the same seed and passkeys
+- @e2e exclude covered by tests/vitest/import-backupParser.spec.js::reads a login's code and passkeys back from the backup (keepiq#1327) (vitest), and tests/vitest/export-serializer.spec.js (the backup payload carries the login's own totp) (vitest)
 
 #### Scenario: A CSV round trip of a code
 
 - **GIVEN** a login with a seed
 - **WHEN** the user exports a plaintext CSV and imports it as a generic CSV
 - **THEN** the `totp` column is mapped to the Authenticator key and the login holds the same seed
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js::round-trips the totp column through the generic CSV import (vitest)
 
 ### Requirement: A clone of a login carries neither the code nor the passkeys
 
 Cloning a login MUST NOT copy its `totp` seed or its `passkeys` into the new secret. The create dialog opened by Clone MUST start with an empty authenticator key and MUST say that passkeys and the one-time code are not copied. A user who wants the same code on the copy enters the key on it themselves. Print never shows the seed or a passkey private key (D4 of `vault-item-clone-preview-and-print`).
 
 #### Scenario: A login with a seed and passkeys is cloned
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.clone.spec.js 'a clone of a login with a seed and passkeys saves neither' and 'starts from the source and says what is not copied' (create body has no totp or passkeys; clone note says passkeys and the one-time code are not copied) (vitest).
 - **GIVEN** a login that holds a seed and one passkey
 - **WHEN** the user clones it and saves the copy
 - **THEN** the create request carries no `totp` and no `passkeys`

@@ -96,6 +96,8 @@ class LinkShareAuditTrailRecordsTest extends TestCase {
 		$this->assertSame(AuditEventTypes::LINK_SHARE_AUTO_DELETED, $this->events[1]->getEventType());
 		$this->assertSame(['reason' => 'too_many_failed_attempts'], $this->events[1]->getMetadata());
 		$this->assertNotSame(AuditEvent::ACTOR_USER, $this->events[0]->getActorType());
+		$this->assertSame(AuditEvent::ACTOR_LINK_VISITOR, $this->events[0]->getActorType());
+		$this->assertNull($this->events[0]->getActorId());
 	}//end testVisitorFailuresCarryTheirReason()
 
 	/**

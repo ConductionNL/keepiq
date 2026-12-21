@@ -5,6 +5,7 @@ import { parseTotpSeed, type TotpAlgorithm } from '@/src/totp/totp'
 import { cardNumberHint, securityCodeHint } from '@/src/vault/cards'
 import { CARD_FIELDS, emptyValues, formKind, formSections, fromItem, hasLineBreak, IDENTITY_FIELDS, isMultiline, isNewItemType, keepLineBreaks, type CardField, type FormKind, type FormSections, type FormValues, type IdentityField } from '@/src/vault/fields'
 import { folderPath } from '@/src/vault/list'
+import { webUrl } from '@/src/vault/url'
 import { AdditionalFieldsEditor } from '../components/AdditionalFieldsEditor'
 import { AuthenticatorKeyField } from '../components/AuthenticatorKeyField'
 import { Button } from '../components/Button'
@@ -90,7 +91,8 @@ function defaultTypeId(snapshot: Unlocked): string {
 export function ItemForm(props: Props) {
 	if (props.mode === 'add') {
 		const typeId = props.fixedType ? props.snapshot.types.find((type) => type.name === props.fixedType)?.id ?? '' : defaultTypeId(props.snapshot)
-		return <Form {...props} initial={emptyValues(typeId, props.tabUrl ?? '')} />
+		// The site's origin only: the path can carry a token, and the URL is stored unencrypted.
+		return <Form {...props} initial={emptyValues(typeId, webUrl(props.tabUrl)?.origin ?? '')} />
 	}
 	return <Fetched {...props} id={props.id!} />
 }

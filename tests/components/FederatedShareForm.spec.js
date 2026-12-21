@@ -219,6 +219,88 @@ describe('FederatedShareForm', () => {
 		expect(shareCalls(post)).toHaveLength(0)
 	})
 
+	it('refuses a recipient certificate marked as a CA, though it chains and names the account', async () => {
+		const { wrapper, post, fetchSecret } = await mountWith(
+			{
+				certificate: F.leafMarkedCa,
+				chain: [F.intermediateA, F.rootA],
+				partnerRootFingerprint: F.rootAFingerprint,
+			},
+			'mallory@cloud.partner.example',
+		)
+
+		expect(
+			wrapper.find('[data-testid="federated-share-error"]').text(),
+		).toContain('could not be verified')
+		expect(wrapper.find('[data-testid="federated-share-submit"]').exists()).toBe(
+			false,
+		)
+		expect(fetchSecret).not.toHaveBeenCalled()
+		expect(shareCalls(post)).toHaveLength(0)
+	})
+
+	it('refuses a cloud id whose remote holds an @', async () => {
+		const { wrapper, post, fetchSecret } = await mountWith(
+			{
+				certificate: F.bobAtRemote,
+				chain: [F.intermediateA, F.rootA],
+				partnerRootFingerprint: F.rootAFingerprint,
+			},
+			'bob@hostB:443@cloud.partner.example',
+		)
+
+		expect(
+			wrapper.find('[data-testid="federated-share-error"]').text(),
+		).toContain('could not be verified')
+		expect(fetchSecret).not.toHaveBeenCalled()
+		expect(shareCalls(post)).toHaveLength(0)
+	})
+
+	it('keeps the case of a cloud id path', async () => {
+		const { wrapper, post, fetchSecret } = await mountWith(
+			{
+				cloudId: 'bob@cloud.partner.example/NC',
+				certificate: F.bobPath,
+				chain: [F.intermediateA, F.rootA],
+				partnerRootFingerprint: F.rootAFingerprint,
+			},
+			'bob@cloud.partner.example/nc',
+		)
+
+		expect(
+			wrapper.find('[data-testid="federated-share-error"]').text(),
+		).toContain('could not be verified')
+		expect(fetchSecret).not.toHaveBeenCalled()
+		expect(shareCalls(post)).toHaveLength(0)
+	})
+
+	it('accepts a cloud id whose user holds an @, as Nextcloud reads it', async () => {
+		const { wrapper, post } = await mountWith(
+			{
+				certificate: F.aliceEmail,
+				chain: [F.intermediateA, F.rootA],
+				partnerRootFingerprint: F.rootAFingerprint,
+			},
+			'alice@example.com@Cloud.Partner.example',
+		)
+
+		expect(
+			wrapper.find('[data-testid="federated-share-fingerprint"]').text(),
+		).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
+		expect(wrapper.find('[data-testid="federated-share-error"]').exists()).toBe(
+			false,
+		)
+
+		await wrapper.find('[data-testid="federated-share-submit"]').trigger('click')
+		await settled(wrapper, ['federated-share-done', 'federated-share-error'])
+
+		const calls = shareCalls(post)
+		expect(calls).toHaveLength(1)
+		expect(calls[0][1].recipientCloudId).toBe(
+			'alice@example.com@Cloud.Partner.example',
+		)
+	})
+
 	it('shares with the account the server resolved from the typed one', async () => {
 		const { wrapper, post } = await mountWith(
 			{

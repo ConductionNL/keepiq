@@ -171,6 +171,7 @@ Another app's register that lists a removed schema SHALL lose only that entry; e
 - **GIVEN** a Keepiq-keyed schema with at least one row in `openregister_objects` or in its per-schema data table
 - **WHEN** the repair step runs
 - **THEN** that schema, its data table and its register MUST be kept, and a warning naming the schema slug and row count MUST be logged
+- @e2e exclude repair step with no UI surface — covered by RemoveLegacyRegisterRowsTest::testKeepsASchemaThatHoldsObjects (rows in the data table or the legacy shared table keep the schema, its data table and register, and a warning names the schema slug and row count) (unit, in-memory OpenRegister tables)
 
 #### Scenario: Tables are found by name, not from the register's list
 
@@ -191,7 +192,6 @@ Another app's register that lists a removed schema SHALL lose only that entry; e
 - **GIVEN** a run that fails after its first row change
 - **WHEN** the run ends and the step runs again later
 - **THEN** the first run MUST have changed nothing, and the second MUST remove the leftovers
-- @e2e exclude repair step with no UI surface — covered by RemoveLegacyRegisterRowsTest (unit, in-memory OpenRegister tables)
 - @e2e exclude repair step with no UI surface — covered by RemoveLegacyRegisterRowsTest (unit, in-memory OpenRegister tables)
 
 #### Scenario: Nothing happens without OpenRegister's tables

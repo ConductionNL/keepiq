@@ -29,6 +29,7 @@ When the export ban applies to a user, `POST /api/v1/export/events` MUST refuse 
 - **AND** a direct `POST /api/v1/export/events` with mode `encrypted-backup` MUST return 403 with code `export_disabled_by_policy`
 
 #### Scenario: GDPR package still downloads
+@e2e exclude Covered by tests/store/export.cxf.spec.js 'downloads the GDPR package under an export ban, reporting no export mode' (the package downloads and never reaches POST /api/v1/export/events, the one place the ban refuses) and tests/Unit/Controller/ExportControllerTest.php::testExportBanRefusesEveryMode (the ban answers 403 export_disabled_by_policy on export/events only) (vitest, phpunit).
 
 - **GIVEN** the export ban applies to vault owner `erin`
 - **WHEN** `erin` requests her GDPR data package from the user settings
@@ -45,14 +46,17 @@ When the two-factor policy applies to a user and Nextcloud reports no enabled tw
 - **THEN** the vault MUST stay locked
 - **AND** the lock screen MUST show that the organisation requires two-factor login, with a link to `/settings/user/security`
 - **AND** `GET /api/v1/suites` MUST return his suite without `privateKey`
+- @e2e exclude covered by tests/views/LockScreen.twoFactor.spec.js::shows the notice with a link when the suite came without its key, ::a refused unlock is the policy, not a wrong password, and drops the snapshot, ::unlock throws the policy code instead of trying to decrypt nothing (vitest) and tests/Unit/Controller/EncryptionSuiteControllerTest.php::testTwoFactorPolicyWithholdsThePrivateKey (phpunit)
 
 #### Scenario: Enabling two-factor login restores access
 
 - **GIVEN** the two-factor policy applies to vault owner `frank` and he enables a TOTP provider in Nextcloud
 - **WHEN** `frank` enters his master password on the lock screen
 - **THEN** the vault MUST unlock
+- @e2e exclude covered by tests/Unit/Controller/EncryptionSuiteControllerTest.php::testAnEnabledProviderRestoresThePrivateKey (phpunit; the key comes back with no unlockBlocked, so the ordinary unlock path runs)
 
 #### Scenario: The CLI gets the same answer
+@e2e exclude A CLI scenario with no browser surface; covered by cli/policy_test.go TestListExitsNamingTwoFactorRequired (go test): `keepiq list` with an app password, against a server that sends the suite with unlockBlocked two_factor_required, exits 1 with an error naming two_factor_required and asks for no secret; sdk/go/client TestActiveSuiteTwoFactorRequired covers the client.
 
 - **GIVEN** the two-factor policy applies to vault owner `frank`, who has no two-factor provider enabled
 - **WHEN** `frank` runs `keepiq list` with an app password
@@ -70,6 +74,7 @@ When the ownership policy applies to a user, the system MUST refuse to create, i
 - **AND** no secret MUST be stored
 
 #### Scenario: Exempt type stays personal
+@e2e exclude Server-side policy; covered by SecretServiceOrgOwnershipTest::testExemptTypeStaysPersonal (phpunit).
 
 - **GIVEN** the ownership policy applies to vault owner `gina` with the default types
 - **WHEN** `gina` saves a `card` secret in her personal folder `Private`
@@ -80,6 +85,7 @@ When the ownership policy applies to a user, the system MUST refuse to create, i
 The system MUST let a member whose effective grade on a team folder is `write` create a new secret in that folder through `POST /api/v1/team-folders/{id}/secrets`. The request MUST carry the value encrypted in the member's browser under the folder owner's certificate and under every effective member's certificate. The server MUST store the owner row as owned by the folder owner, MUST register a derived copy per member, MUST audit the creation with the member as actor, and MUST NOT decrypt any blob. A member with a `read` grade and a non-member MUST be refused.
 
 #### Scenario: Member saves a work login into the team folder
+@e2e exclude Server-side storage; covered by TeamFolderContributionServiceTest::testWriteMemberContributes (iris owns the row, hank and jack each get a copy encrypted for them) (phpunit).
 
 - **GIVEN** `hank` holds a `write` grade on team folder `Ops`, owned by `iris`, with members `hank` and `jack`
 - **WHEN** `hank` saves a new `login` secret into `Ops` from the secret form
@@ -88,6 +94,7 @@ The system MUST let a member whose effective grade on a team folder is `write` c
 - **AND** the audit trail MUST show `hank` as the actor of the creation
 
 #### Scenario: Read-grade member is refused
+@e2e exclude Server-side refusal; covered by TeamFolderContributionControllerTest::testContributeContract (403 for the read member) and TeamFolderContributionServiceTest::testReadMemberAndNonMemberAreRefused (nothing stored) (phpunit).
 
 - **GIVEN** `jack` holds a `read` grade on team folder `Ops`
 - **WHEN** `jack` calls `POST /api/v1/team-folders/{id}/secrets` for `Ops`
@@ -109,3 +116,4 @@ When the ownership policy applies to a user, the health report MUST list their s
 - **GIVEN** vault owner `gina` has an older `login` secret in folder `Private` and the ownership policy now applies to her
 - **WHEN** `gina` opens the health report
 - **THEN** the "Not in a team folder" list MUST show that secret with a "Move to a team folder" action
+- @e2e exclude covered by tests/components/OwnershipFindings.spec.js::lists the finding with owned and writable team folders (vitest)

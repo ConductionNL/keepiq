@@ -18,11 +18,13 @@ The system MUST let a secret owner set or clear an `expires_at` on a secret with
 - GIVEN an owner viewing their own secret
 - WHEN they set an `expires_at`
 - THEN the system MUST store it and MUST leave `key_updated_at` unchanged
+- @e2e exclude covered by tests/Unit/Service/SecretServiceSetExpiryTest.php::testTheOwnerSetsAnExpiryWithoutTouchingTheKey (expires_at stored; key and key_updated_at as they were) (phpunit, run green locally; mutation-checked)
 
 #### Scenario: Cross-owner expiry rejected
 - GIVEN user A and a secret owned by user B
 - WHEN A attempts to set expiry on B's secret
 - THEN the system MUST return an authorization error and store nothing
+- @e2e exclude covered by tests/Unit/Service/SecretServiceSetExpiryTest.php::testAnotherUserCannotSetAnExpiry (ForbiddenException, no update or insert) (phpunit, run green locally)
 
 ### Requirement: Expiry policies with admin default and user override
 The system MUST support max-age expiry policies scoped to a secret type or folder subtree, an instance-wide admin default (shipped disabled) and reminder cadence, and a per-user override. The effective rotate-by instant MUST be the earliest of the per-secret `expires_at` and each applicable policy's `key_updated_at + max_age_days`, computed from server-visible fields only.
@@ -45,6 +47,7 @@ Earliest wins everywhere (keepiq#746, decided 2 October 2026). No value takes pr
 - AND the admin settings payload MUST NOT carry it
 
 #### Scenario: No policy means no expiry
+@e2e exclude Background scan with no UI surface; covered by ScanExpiringSecretsJobTest::testNeverExpiringIsSilent (phpunit).
 - GIVEN a secret with no `expires_at` and no applicable policy
 - WHEN expiry is evaluated
 - THEN the system MUST NOT treat the secret as expiring or overdue
@@ -53,11 +56,13 @@ Earliest wins everywhere (keepiq#746, decided 2 October 2026). No value takes pr
 The system MUST run a background job that dispatches a Nextcloud notification to the owner for each secret crossing an approaching-expiry threshold or overdue, gated by the owner's security-notification preference, without duplicating a notification for the same secret and threshold, and MUST raise an idempotent `policy_expiry` rotation flag for overdue secrets.
 
 #### Scenario: Approaching expiry notifies owner
+@e2e exclude Notification from a background scan; covered by ScanExpiringSecretsJobTest::testNotifiesOnlyAtExactThreshold and ::testAPolicysOwnReminderDaysAreUsed (phpunit).
 - GIVEN a secret within a reminder threshold and the owner's security notifications enabled
 - WHEN the reminder job runs
 - THEN the owner MUST receive a Nextcloud notification identifying the secret and due date
 
 #### Scenario: Overdue raises a rotation flag once
+@e2e exclude Background scan with no UI surface; covered by ScanExpiringSecretsJobTest::testOverdueFlagsOnceAndDeduplicates (phpunit).
 - GIVEN a secret past its effective rotate-by instant with no open flag
 - WHEN the reminder job runs
 - THEN exactly one `policy_expiry` rotation flag MUST be raised for that secret
@@ -85,11 +90,13 @@ Known limitations: `possibly_compromised_at` is a single timestamp and is not mo
 - **THEN** the flag MUST stay open
 
 #### Scenario: Rotation confirmed by key change
+@e2e exclude Server-side state transition; covered by RotationPolicyServiceTest::testMarkRotatedClosesOnKeyAdvance (phpunit).
 - GIVEN an open rotation flag snapshotting the secret's `key_updated_at`
 - WHEN the owner rewrites the value and marks it rotated
 - THEN the flag MUST transition to `rotated`
 
 #### Scenario: Mark-rotated without a change does not close
+@e2e exclude Server-side state transition; covered by RotationPolicyServiceTest::testMarkRotatedRequiresProvenKeyAdvance (flag stays open, requiresRotation offered) (phpunit).
 - GIVEN an open flag and an unchanged secret
 - WHEN the owner marks it rotated
 - THEN the flag MUST remain open and the response MUST offer the re-request rotation path
@@ -98,11 +105,13 @@ Known limitations: `possibly_compromised_at` is a single timestamp and is not mo
 The system MUST let a client batch-flag secret IDs for rotation with a neutral `user_flagged` reason, MUST auto-flag every `possibly_compromised_at` secret after suite-compromise recovery with reason `suite_compromise`, and MUST NOT persist any breach verdict, strength score, or value digest server-side.
 
 #### Scenario: Client batch-flags without a verdict
+@e2e exclude Server-side flagging; covered by RotationPolicyServiceTest::testFlagBatchOwnerScopedIdsOnly (ids only, reason user_flagged) (phpunit).
 - GIVEN a client that locally found secrets needing rotation
 - WHEN it submits the batch-flag request
 - THEN the body MUST contain only secret IDs and the stored flags MUST carry reason `user_flagged` with no verdict persisted
 
 #### Scenario: Compromise auto-flags
+@e2e exclude Server-side flagging; covered by RotationPolicyServiceTest::testFlagCompromisedSecretsRaisesOnlyMarked (phpunit).
 - GIVEN a suite-compromise recovery marks secrets `possibly_compromised_at`
 - WHEN handling completes
 - THEN each affected secret MUST carry an open `suite_compromise` flag
@@ -121,6 +130,7 @@ The system MUST emit audit events for setting expiry, flagging, rotating, dismis
 #### Scenario: Rotation completion audited without secret material
 - WHEN a flag transitions to `rotated`
 - THEN a `secret.rotated` audit event MUST be recorded with no key, login, value, or ciphertext field
+- @e2e exclude covered by tests/Unit/Service/RotationFlagServiceOwnershipTest.php::testMarkRotatedAuditsWithoutSecretMaterial (secret.rotated with metadata {reason} only; no key, login, value or ciphertext in the event) (phpunit, run green locally; mutation-checked)
 
 ## User Stories
 

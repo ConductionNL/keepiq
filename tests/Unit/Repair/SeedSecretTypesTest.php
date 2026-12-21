@@ -67,6 +67,37 @@ class SeedSecretTypesTest extends TestCase {
 	}//end testCreatesEightTypesOnFirstRun()
 
 	/**
+	 * Every seeded type, card, identity and passkey among them, is a system
+	 * type with no owner, which SecretTypeService refuses to modify or delete.
+	 *
+	 * @spec openspec/specs/card-identity-items/spec.md#requirement-payment-card-and-identity-system-types
+	 * @spec openspec/specs/passkey-item-type/spec.md#requirement-passkey-system-secret-type
+	 *
+	 * @return void
+	 */
+	public function testEverySeededTypeIsAnOwnerlessSystemType(): void {
+		$this->mapper->method('findByName')->willThrowException(new DoesNotExistException('none'));
+		$inserted = [];
+		$this->mapper->method('insert')->willReturnCallback(
+			static function (SecretType $type) use (&$inserted): SecretType {
+				$inserted[$type->getName()] = $type;
+				return $type;
+			}
+		);
+
+		$this->step->run($this->createMock(IOutput::class));
+
+		foreach (['card', 'identity', 'passkey'] as $name) {
+			$this->assertArrayHasKey($name, $inserted);
+		}
+
+		foreach ($inserted as $name => $type) {
+			$this->assertSame('system', $type->getScope(), $name);
+			$this->assertNull($type->getOwnerId(), $name);
+		}
+	}//end testEverySeededTypeIsAnOwnerlessSystemType()
+
+	/**
 	 * A re-run with all types present inserts nothing (idempotent).
 	 *
 	 * @return void

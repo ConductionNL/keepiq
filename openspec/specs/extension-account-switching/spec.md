@@ -20,6 +20,7 @@ The extension MUST let a user pair up to five Nextcloud accounts, on the same or
 - **WHEN** they choose "Add account" in the popup and pair `alice@cloud.home.example`
 - **THEN** the popup header MUST list both accounts
 - **AND** the first account MUST keep its lock state
+- @e2e exclude covered by browser-extension/src/background/router.test.ts::switching keeps the other account unlocked and browser-extension/entrypoints/popup/views/AccountSwitcher.test.tsx::labels each account and offers Lock only when unlocked (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: An existing pairing survives the update
 
@@ -36,12 +37,14 @@ The extension MUST show the active account in the popup header and switch to ano
 - **GIVEN** two unlocked accounts with different logins for `example.com`
 - **WHEN** the user switches the active account in the popup header while on `example.com`
 - **THEN** the candidate list MUST show only the newly active account's logins
+- @e2e exclude covered by browser-extension/src/background/requests.test.ts::suggests only the active account’s logins for the site, and the other account’s after a switch (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: A cross-account fill is refused
 
 - **GIVEN** a match result from account A
 - **WHEN** a fill message arrives for one of those secret ids while account B is active
 - **THEN** the worker MUST refuse the fill and decrypt nothing
+- @e2e exclude covered by browser-extension/src/background/background.test.ts 'refuses a fill for an id the active account does not hold, decrypting and sending nothing' (fill looks the id up only in the active account's snapshot; an id of another account answers none and nothing reaches the tab) (vitest, run green locally, mutation caught)
 
 #### Scenario: Each account locks on its own timer
 
