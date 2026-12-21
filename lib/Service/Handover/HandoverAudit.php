@@ -135,7 +135,7 @@ class HandoverAudit {
 	 * The audit event of an entry about one item, attributed to the portal subject or the staff user, else to the system.
 	 *
 	 * @param array<string, mixed> $actor  The actor
-	 * @param array<string, mixed> $fields The secret, the event type and the metadata, as named arguments
+	 * @param array{objectType: string, objectId: string, objectName: string, eventType: string, metadata: array<string, mixed>} $fields The secret, the event type and the metadata
 	 *
 	 * @return AuditEvent The event to dispatch
 	 */
@@ -144,13 +144,33 @@ class HandoverAudit {
 		$kind    = (string)($actor['kind'] ?? self::ACTOR_SYSTEM);
 
 		if ($kind === self::ACTOR_PORTAL && $actorId !== '') {
-			return $this->events->forPortalSubject(...$fields, subjectRef: $actorId);
+			return $this->events->forPortalSubject(
+				subjectRef: $actorId,
+				eventType: $fields['eventType'],
+				objectType: $fields['objectType'],
+				objectId: $fields['objectId'],
+				objectName: $fields['objectName'],
+				metadata: $fields['metadata'],
+			);
 		}
 
 		if ($kind === self::ACTOR_STAFF && $actorId !== '') {
-			return $this->events->forUser(...$fields, actorId: $actorId);
+			return $this->events->forUser(
+				actorId: $actorId,
+				eventType: $fields['eventType'],
+				objectType: $fields['objectType'],
+				objectId: $fields['objectId'],
+				objectName: $fields['objectName'],
+				metadata: $fields['metadata'],
+			);
 		}
 
-		return $this->events->forSystem(...$fields);
+		return $this->events->forSystem(
+			eventType: $fields['eventType'],
+			objectType: $fields['objectType'],
+			objectId: $fields['objectId'],
+			objectName: $fields['objectName'],
+			metadata: $fields['metadata'],
+		);
 	}//end itemEvent()
 }//end class
