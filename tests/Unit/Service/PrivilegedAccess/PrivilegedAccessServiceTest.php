@@ -399,6 +399,22 @@ class PrivilegedAccessServiceTest extends TestCase {
 	}//end testTheOwnerApprovesANarrowerWindowAndRange()
 
 	/**
+	 * Without a narrowing the owner approves the window and no range as asked.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerApprovesTheRequestAsAskedWithoutNarrowing(): void {
+		$request = $this->pending();
+
+		$approved = $this->service()->approve(requestId: 'r1', ownerId: 'alice');
+
+		$this->assertSame(AccessRequest::STATUS_APPROVED, $approved->getStatus());
+		$this->assertSame($request->getRequestedStart()->format(DATE_ATOM), $approved->getApprovedStart()->format(DATE_ATOM));
+		$this->assertSame($request->getRequestedEnd()->format(DATE_ATOM), $approved->getApprovedEnd()->format(DATE_ATOM));
+		$this->assertSame([], $approved->rangeList());
+	}//end testTheOwnerApprovesTheRequestAsAskedWithoutNarrowing()
+
+	/**
 	 * An approval may not widen the request, and an answered request stays answered.
 	 *
 	 * @return void

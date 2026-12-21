@@ -243,6 +243,19 @@ class HoneyTripwireListenerTest extends TestCase {
 	}//end testNonReadEventsAreIgnored()
 
 	/**
+	 * A watched event type on an object of another type trips nothing.
+	 *
+	 * @return void
+	 */
+	public function testAWatchedEventOnAnotherObjectTypeIsIgnored(): void {
+		$this->honeyService->expects($this->never())->method('raiseAlert');
+
+		$this->listener->handle(
+			AuditEvent::forUser(actorId: 'bob', eventType: AuditEventTypes::SECRET_READ, objectType: 'folder', objectId: 'secret-1')
+		);
+	}//end testAWatchedEventOnAnotherObjectTypeIsIgnored()
+
+	/**
 	 * The listener is fail-soft: a resolver failure is swallowed (§6.2).
 	 *
 	 * @return void
