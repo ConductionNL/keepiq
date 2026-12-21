@@ -157,8 +157,8 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$this->requests->method('insert')->willReturnArgument(0);
 		$this->requests->method('update')->willReturnArgument(0);
 		$this->notifications = $this->createMock(NotificationService::class);
-		$this->notifications->method('notify')->willReturnCallback(function (string $subject, string $recipientId, array $params = []): bool {
-			$this->sent[] = [$subject, $recipientId, $params];
+		$this->notifications->method('notify')->willReturnCallback(function (string $subject, string $recipientId, array $params = [], ?string $objectType = null, ?string $objectId = null): bool {
+			$this->sent[] = [$subject, $recipientId, $params, $objectType, $objectId];
 			return true;
 		});
 	}//end setUp()
@@ -336,6 +336,10 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$this->assertSame('bob', $this->sent[0][2]['requester']);
 		$this->assertSame('incident 4711', $this->sent[0][2]['reason']);
 		$this->assertSame('s1', $this->sent[0][2]['secret_id']);
+		$this->assertSame('2026-11-16T14:00:00+00:00', $this->sent[0][2]['starts_at']);
+		$this->assertSame('2026-11-16T16:00:00+00:00', $this->sent[0][2]['ends_at']);
+		$this->assertSame('secret', $this->sent[0][3]);
+		$this->assertSame('s1', $this->sent[0][4]);
 	}//end testARecipientRequestsAWindow()
 
 	/**

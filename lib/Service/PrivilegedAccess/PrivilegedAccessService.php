@@ -180,14 +180,7 @@ class PrivilegedAccessService {
 	 */
 	public function request(string $copyId, string $requesterId, AccessAsk $ask): AccessRequest {
 		$copy     = $this->loadHeld(secretId: $copyId, userId: $requesterId);
-		$sourceId = $this->sourceOfCopy(copy: $copy);
-		if ($sourceId === null) {
-			throw new InvalidArgumentException(message: 'The owner of a login does not need to ask for access');
-		}
-
-		if ($this->isPrivileged(secretId: $sourceId) === false) {
-			throw new InvalidArgumentException(message: 'This login does not need approval');
-		}
+		$sourceId = $this->askableSourceId(copy: $copy);
 
 		$window = new AccessWindow(startsAt: $ask->startsAt, endsAt: $ask->endsAt);
 		if ($window->endsAt <= $this->nowImmutable()) {
@@ -213,33 +206,66 @@ class PrivilegedAccessService {
 		$request->setCreatedAt($this->now());
 		$request = $this->requests->insert($request);
 
+		$this->announceRequest(request: $request, source: $source, window: $window);
+
+		return $request;
+	}//end request()
+
+	/**
+	 * The source login a copy may ask access to.
+	 *
+	 * @param Secret $copy The recipient's copy
+	 *
+	 * @return string The source secret's id
+	 *
+	 * @throws InvalidArgumentException When the holder owns the login, or it needs no approval
+	 */
+	private function askableSourceId(Secret $copy): string {
+		$sourceId = $this->sourceOfCopy(copy: $copy);
+		if ($sourceId === null) {
+			throw new InvalidArgumentException(message: 'The owner of a login does not need to ask for access');
+		}
+
+		if ($this->isPrivileged(secretId: $sourceId) === false) {
+			throw new InvalidArgumentException(message: 'This login does not need approval');
+		}
+
+		return $sourceId;
+	}//end askableSourceId()
+
+	/**
+	 * Audit a new access request and tell the owner.
+	 *
+	 * @param AccessRequest $request The stored request
+	 * @param Secret        $source  The login asked for
+	 * @param AccessWindow  $window  The window asked for
+	 *
+	 * @return void
+	 */
+	private function announceRequest(AccessRequest $request, Secret $source, AccessWindow $window): void {
+		$startsAt = $window->startsAt->format(DATE_ATOM);
+		$endsAt   = $window->endsAt->format(DATE_ATOM);
 		$this->record(
-			actorId: $requesterId,
+			actorId: $request->getRequesterId(),
 			eventType: AuditEventTypes::PRIVILEGED_ACCESS_REQUESTED,
 			secret: $source,
-			metadata: [
-				'requestId' => $request->getId(),
-				'startsAt' => $window->startsAt->format(DATE_ATOM),
-				'endsAt' => $window->endsAt->format(DATE_ATOM),
-			]
+			metadata: ['requestId' => $request->getId(), 'startsAt' => $startsAt, 'endsAt' => $endsAt]
 		);
 		$this->notifications->notify(
 			subject: 'privileged_access_requested',
 			recipientId: $source->getOwnerId(),
 			params: [
-				'secret_id' => $sourceId,
+				'secret_id' => $source->getId(),
 				'secret_name' => $source->getName(),
-				'requester' => $requesterId,
-				'starts_at' => $window->startsAt->format(DATE_ATOM),
-				'ends_at' => $window->endsAt->format(DATE_ATOM),
-				'reason' => $reason,
+				'requester' => $request->getRequesterId(),
+				'starts_at' => $startsAt,
+				'ends_at' => $endsAt,
+				'reason' => $request->getReason(),
 			],
 			objectType: 'secret',
-			objectId: $sourceId,
+			objectId: $source->getId(),
 		);
-
-		return $request;
-	}//end request()
+	}//end announceRequest()
 
 	/**
 	 * The owner approves a pending request, optionally narrowed.
