@@ -135,7 +135,13 @@ class HandoverAudit {
 	 * The audit event of an entry about one item, attributed to the portal subject or the staff user, else to the system.
 	 *
 	 * @param array<string, mixed> $actor  The actor
-	 * @param array{objectType: string, objectId: string, objectName: string, eventType: string, metadata: array<string, mixed>} $fields The secret, the event type and the metadata
+	 * @param array{
+	 *     objectType: string,
+	 *     objectId: string,
+	 *     objectName: string,
+	 *     eventType: string,
+	 *     metadata: array<string, mixed>
+	 * } $fields The secret, the event type and the metadata
 	 *
 	 * @return AuditEvent The event to dispatch
 	 */
