@@ -189,8 +189,6 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			$this->history->logRestore(secret: $written['secret'], version: $version, userId: $userId);
 		}
 
-		$notified = $this->notify(rows: $written['federatedRows']);
-
 		return [
 			// A privileged copy outside its window comes back without its
 			// ciphertext (capability-requirements-from-the-matrix 3.1).
@@ -198,16 +196,30 @@ class ShareSaveService implements ShareSaveServiceInterface {
 				?? $written['secret']->jsonSerialize(),
 			'sourceUpdatedAt' => $savedAt->format(DATE_ATOM),
 			'copies' => ['written' => $written['copies'], 'skipped' => count($entries->skipped)],
-			'federated' => [
-				'written' => count($written['federatedRows']),
-				'suspended' => count($entries->suspend),
-				'notified' => $notified,
-				'queued' => count($written['federatedRows']) - $notified,
-				'ownerOnly' => $written['ownerOnly'],
-				'notReached' => $written['notReached'],
-			],
+			'federated' => $this->federatedSummary(written: $written, entries: $entries),
 		];
 	}//end save()
+
+	/**
+	 * Notify the partners of the written federated rows and summarise the outcome.
+	 *
+	 * @param array<string,mixed> $written The write's result
+	 * @param ShareSaveEntries $entries The staged entries followed by the request's
+	 *
+	 * @return array<string,int|mixed> The `federated` part of the 200 body
+	 */
+	private function federatedSummary(array $written, ShareSaveEntries $entries): array {
+		$notified = $this->notify(rows: $written['federatedRows']);
+
+		return [
+			'written' => count($written['federatedRows']),
+			'suspended' => count($entries->suspend),
+			'notified' => $notified,
+			'queued' => count($written['federatedRows']) - $notified,
+			'ownerOnly' => $written['ownerOnly'],
+			'notReached' => $written['notReached'],
+		];
+	}//end federatedSummary()
 
 	/**
 	 * Load and check the caller's row, its path, the stage and the base
@@ -329,17 +341,11 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$path = $this->scope->assertStillWriter(path: $path, userId: $save->terms->userId);
 		$required = $this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->terms->userId);
 
-		// A restore writes back the version's credentials: old values, not replacements.
-		$restored = [];
-		if ($save->terms->version !== null) {
-			$restored = CredentialFields::CREDENTIALS;
-		}
-
 		$copies = $this->sync->writeCopyBlobs(
 			source: $path->source,
 			updates: $save->entries->copies,
 			allowedIds: array_fill_keys(array_keys($required['copies']), true),
-			write: new CopyBlobWrite(savedAt: $save->terms->savedAt, writerId: $save->terms->userId, restored: $restored)
+			write: new CopyBlobWrite(savedAt: $save->terms->savedAt, writerId: $save->terms->userId, restored: $this->restoredFields(save: $save))
 		);
 		$federatedRows = $this->writePartners(
 			path: $path,
@@ -369,13 +375,9 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			skipped: $save->entries->skipped,
 			copies: $required['copies']
 		);
-		if ($request->stageId !== null) {
-			$this->stages->drop(stageId: $request->stageId);
-		}
+		$this->dropStage(request: $request);
 
-		$writtenCopies = array_values(
-			array_intersect(array_column($save->entries->copies, 'secretId'), array_keys($required['copies']))
-		);
+		$writtenCopies = $this->writtenCopyIds(save: $save, required: $required['copies']);
 
 		return [
 			'secret' => $secret,
@@ -385,6 +387,46 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $save->terms->userId),
 		];
 	}//end write()
+
+	/**
+	 * The fields a restore writes back: the version's credentials, old values, not replacements.
+	 *
+	 * @param ShareSaveWrite $save The write
+	 *
+	 * @return string[]
+	 */
+	private function restoredFields(ShareSaveWrite $save): array {
+		if ($save->terms->version === null) {
+			return [];
+		}
+
+		return CredentialFields::CREDENTIALS;
+	}//end restoredFields()
+
+	/**
+	 * Drop the stage a final call finished.
+	 *
+	 * @param ShareSaveRequest $request The request
+	 *
+	 * @return void
+	 */
+	private function dropStage(ShareSaveRequest $request): void {
+		if ($request->stageId !== null) {
+			$this->stages->drop(stageId: $request->stageId);
+		}
+	}//end dropStage()
+
+	/**
+	 * The ids of the copies this write was required to cover and has entries for.
+	 *
+	 * @param ShareSaveWrite $save The write
+	 * @param array<string,mixed> $required The required copies, by id
+	 *
+	 * @return string[]
+	 */
+	private function writtenCopyIds(ShareSaveWrite $save, array $required): array {
+		return array_values(array_intersect(array_column($save->entries->copies, 'secretId'), array_keys($required)));
+	}//end writtenCopyIds()
 
 	/**
 	 * Write and suspend the partner shares. A share revoked between the
