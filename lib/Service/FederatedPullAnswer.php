@@ -53,39 +53,57 @@ class FederatedPullAnswer
 	}//end __construct()
 
 	/**
-	 * The share's own fields, then the source secret's, as the recipient server's pull receives them.
+	 * The answer to a pull, or null when the pulling partner may not have this share: it must be the recipient's own
+	 * partner, hold the shared secret, and the share must be live. The share's own fields come first, then the
+	 * source secret's.
 	 *
-	 * @param FederatedShare $row    The share
-	 * @param Secret         $source The secret it is of
+	 * @param FederatedShare $row  The share
+	 * @param array{source: Secret, partner: FederationPartner|null, payload: array<array-key,mixed>} $pull The secret, partner, request
 	 *
-	 * @return array<string,mixed>
+	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 */
-	public function body(FederatedShare $row, Secret $source): array
+	public function answer(FederatedShare $row, array $pull): ?array
 	{
-		return ($this->shareFields(row: $row) + $this->sourceFields(source: $source));
-	}//end body()
+		$partner = $pull['partner'];
+		if ($partner === null || $partner->getId() !== $row->getPartnerId() || $this->holdsSecret(row: $row, payload: $pull['payload']) === false
+			|| $this->servable(row: $row, pull: ['source' => $pull['source'], 'partner' => $partner, 'payload' => $pull['payload']]) === false
+		) {
+			return null;
+		}
+
+		return ($this->shareFields(row: $row) + $this->sourceFields(source: $pull['source']));
+	}//end answer()
+
+	/**
+	 * Whether the pull carries the secret this share was made with.
+	 *
+	 * @param FederatedShare         $row     The share
+	 * @param array<array-key,mixed> $payload The pull request, `{sharedSecret}`
+	 *
+	 * @return bool
+	 */
+	private function holdsSecret(FederatedShare $row, array $payload): bool
+	{
+		return hash_equals($row->getSharedSecretHash(), hash('sha256', (string) ($payload['sharedSecret'] ?? ''))) === true;
+	}//end holdsSecret()
 
 	/**
 	 * Whether a share may be served to this pull: it is active and belongs to its secret's owner, as one that an
 	 * ownership transfer left with the previous owner is not served, and the pull declared every value field it holds.
-	 * An older Keepiq declares none and would build a copy without them; that refusal alone is logged, as answerPull()
+	 * An older Keepiq declares none and would build a copy without them; that refusal alone is logged, as answer()
 	 * checks it last.
 	 *
-	 * @param FederatedShare    $row     The share
-	 * @param Secret            $source  The secret it is of
-	 * @param FederationPartner $partner The pulling partner
-	 * @param array<array-key,mixed> $payload The pull request
+	 * @param FederatedShare $row  The share
+	 * @param array{source: Secret, partner: FederationPartner, payload: array<array-key,mixed>} $pull The secret, partner, request
 	 *
 	 * @return bool
-	 *
-	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 */
-	public function servable(FederatedShare $row, Secret $source, FederationPartner $partner, array $payload): bool
+	private function servable(FederatedShare $row, array $pull): bool
 	{
-		return $row->getStatus() === FederatedShare::STATUS_ACTIVE && $row->getOwnerId() === $source->getOwnerId()
-			&& $this->valueFields->servable(row: $row, payload: $payload, logger: $this->logger, partner: $partner->getBaseUrl()) === true;
+		return $row->getStatus() === FederatedShare::STATUS_ACTIVE && $row->getOwnerId() === $pull['source']->getOwnerId()
+			&& $this->valueFields->servable(row: $row, payload: $pull['payload'], logger: $this->logger, partner: $pull['partner']->getBaseUrl()) === true;
 	}//end servable()
 
 	/**

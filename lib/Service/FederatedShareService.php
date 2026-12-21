@@ -80,13 +80,6 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	private readonly FederatedValueFields $valueFields;
 
 	/**
-	 * What a pull answer serves and when.
-	 *
-	 * @var FederatedPullAnswer
-	 */
-	private readonly FederatedPullAnswer $pullAnswer;
-
-	/**
 	 * Ends partner shares: one its owner revokes, or all of a secret deleted for good.
 	 *
 	 * @var PartnerShareRevoker
@@ -123,10 +116,9 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		private ISecureRandom $random,
 		private FederatedNotificationDelivery $delivery,
 		private FederatedShareAuditTrail $audit,
-		?LoggerInterface $logger = null,
+		private ?LoggerInterface $logger = null,
 	) {
 		$this->valueFields = new FederatedValueFields();
-		$this->pullAnswer = new FederatedPullAnswer(cloudIdManager: $cloudIdManager, valueFields: $this->valueFields, logger: $logger);
 		$this->revoker = new PartnerShareRevoker(shareMapper: $shareMapper, delivery: $delivery, audit: $audit, partners: $partners);
 	}//end __construct()
 
@@ -629,15 +621,18 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		// The signer must be the recipient's own partner, still allowed to
 		// receive from here, and the share must be live.
 		$partner = $this->partners->outboundPartnerForRemote(remote: $signer);
-		if ($partner === null || $partner->getId() !== $row->getPartnerId()
-			|| hash_equals($row->getSharedSecretHash(), hash('sha256', $sharedSecret)) === false
-			|| $this->pullAnswer->servable(row: $row, source: $source, partner: $partner, payload: $payload) === false
-		) {
-			return null;
-		}
 
-		return $this->pullAnswer->body(row: $row, source: $source);
+		return $this->pullAnswer()->answer(row: $row, pull: ['source' => $source, 'partner' => $partner, 'payload' => $payload]);
 	}//end answerPull()
+
+	/**
+	 * What a pull answer serves, and when.
+	 *
+	 * @return FederatedPullAnswer
+	 */
+	private function pullAnswer(): FederatedPullAnswer {
+		return new FederatedPullAnswer(cloudIdManager: $this->cloudIdManager, valueFields: $this->valueFields, logger: $this->logger);
+	}//end pullAnswer()
 
 	/**
 	 * The user's own secret, or not found.
