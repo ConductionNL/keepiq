@@ -249,18 +249,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		?ShareRestriction $restriction = null,
 	): array {
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $userId);
-		$this->memberships->assertMemberAddable(
-			teamFolder: $teamFolder,
-			memberType: $member->type,
-			memberId: $member->id
-		);
-
-		$this->queries->assertCoversNoManager(
-			teamFolder: $teamFolder,
-			memberType: $member->type,
-			memberId: $member->id,
-			userId: $userId
-		);
+		$this->memberships->assertMemberAddable(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id);
+		$this->queries->assertCoversNoManager(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id, userId: $userId);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
 		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
@@ -282,22 +272,14 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			}
 		}
 
-		$newUsers = array_values(
-			array_diff(
-				$this->memberships->expandMember(memberType: $member->type, memberId: $member->id),
-				$coveredBefore,
-				[$teamFolder->getOwnerId()]
-			)
-		);
+		$expanded = $this->memberships->expandMember(memberType: $member->type, memberId: $member->id);
+		$newUsers = array_values(array_diff($expanded, $coveredBefore, [$teamFolder->getOwnerId()]));
+		$refs     = $this->memberships->subtreeSecretRefs(teamFolder: $teamFolder);
 
 		return [
 			'member' => $membership,
 			'recipients' => $this->memberships->eligibleRecipients(userIds: $newUsers),
-			'secrets' => $this->withCallerCopies(
-				refs: $this->memberships->subtreeSecretRefs(teamFolder: $teamFolder),
-				teamFolder: $teamFolder,
-				userId: $userId
-			),
+			'secrets' => $this->withCallerCopies(refs: $refs, teamFolder: $teamFolder, userId: $userId),
 		];
 	}//end addMember()
 

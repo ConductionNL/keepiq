@@ -396,6 +396,64 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testAddMemberSkipsSuitelessGroupMembers()
 
 	/**
+	 * addMember answers with the users the folder did not cover before as
+	 * recipients: a group member who is already covered, and the owner, get no new key.
+	 *
+	 * @return void
+	 */
+	public function testAddMemberSendsKeysOnlyToNewlyCoveredUsers(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->groupManager->method('get')->willReturn($this->buildGroup(userIds: ['alice', 'bob', 'carol']));
+		$covered = new TeamFolderMember();
+		$covered->setId('mem-bob');
+		$covered->setTeamFolderId('tf-1');
+		$covered->setMemberType('user');
+		$covered->setMemberId('bob');
+		$this->memberMapper->method('findByTeamFolder')->willReturn([$covered]);
+		$this->memberMapper->method('findMembership')->willThrowException(new DoesNotExistException(''));
+		$this->memberMapper->method('insert')->willReturnArgument(0);
+		$this->folderMapper->method('getSubtreeIds')->willReturn(['folder-1']);
+		$this->secretMapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findActiveByOwner')->willReturnCallback(
+			static function (string $ownerType, string $ownerId): EncryptionSuite {
+				$suite = new EncryptionSuite();
+				$suite->setId('suite-' . $ownerId);
+				$suite->setCertificate('-----BEGIN CERTIFICATE-----' . $ownerId);
+				return $suite;
+			}
+		);
+
+		$payload = $this->service->addMember(
+			teamFolderId: 'tf-1',
+			member: new MemberRef(type: 'group', id: 'devops'),
+			userId: 'alice'
+		);
+
+		$this->assertSame(['carol'], array_column($payload['recipients'], 'userId'));
+	}//end testAddMemberSendsKeysOnlyToNewlyCoveredUsers()
+
+	/**
+	 * addMember refuses the folder owner and a group that does not exist,
+	 * and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testAddMemberRefusesTheOwnerAndAnUnknownGroup(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->groupManager->method('get')->willReturn(null);
+		$this->memberMapper->expects($this->never())->method('insert');
+
+		foreach ([new MemberRef(type: 'user', id: 'alice'), new MemberRef(type: 'group', id: 'ghosts')] as $member) {
+			try {
+				$this->service->addMember(teamFolderId: 'tf-1', member: $member, userId: 'alice');
+				$this->fail('Adding ' . $member->id . ' was not refused');
+			} catch (InvalidArgumentException $refused) {
+				$this->assertNotSame('', $refused->getMessage());
+			}
+		}
+	}//end testAddMemberRefusesTheOwnerAndAnUnknownGroup()
+
+	/**
 	 * resolveRecipients unions memberships along the folder ancestor
 	 * chain (nested subfolders inherit, union-only).
 	 *

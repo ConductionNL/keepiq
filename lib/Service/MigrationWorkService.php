@@ -810,45 +810,64 @@ class MigrationWorkService implements MigrationWorkServiceInterface {
 				break;
 			}
 
-			$deletedThisPass = 0;
-
-			foreach ($secretIds as $secretId) {
-				$versions = $this->versionMapper->findBySecretAndSuite(
-					secretId: $secretId,
-					encryptionSuiteId: $oldSuiteId
-				);
-
-				foreach ($versions as $index => $version) {
-					if ($index < $window) {
-						continue;
-					}
-
-					$this->versionMapper->delete($version);
-					++$dropped;
-					++$deletedThisPass;
-				}
-			}
+			$deletedThisPass = array_sum(array_map(
+				fn (string $secretId): int => $this->dropBeyondWindow(
+					versions: $this->versionMapper->findBySecretAndSuite(secretId: $secretId, encryptionSuiteId: $oldSuiteId),
+					window: $window
+				),
+				$secretIds
+			));
 
 			// Every remaining row in this page is inside the window, so no
 			// later page can contain a droppable row either.
 			if ($deletedThisPass === 0) {
 				break;
 			}
+
+			$dropped += $deletedThisPass;
 		}//end while
 
-		if ($dropped > 0) {
-			$this->logger->info(
-				'Keepiq: dropped version history beyond the migration window',
-				[
-					'migrationId' => $migration->getId(),
-					'dropped' => $dropped,
-					'window' => $window,
-				]
-			);
-		}
+		$this->logDroppedVersions(context: ['migrationId' => $migration->getId(), 'dropped' => $dropped, 'window' => $window]);
 
 		return $dropped;
 	}//end dropVersionsBeyondWindow()
+
+	/**
+	 * State the version history lost to the window, when any was.
+	 *
+	 * @param array{migrationId: mixed, dropped: int, window: int} $context The migration, the rows dropped and the rows kept per secret
+	 *
+	 * @return void
+	 */
+	private function logDroppedVersions(array $context): void {
+		if ($context['dropped'] === 0) {
+			return;
+		}
+
+		$this->logger->info('Keepiq: dropped version history beyond the migration window', $context);
+	}//end logDroppedVersions()
+
+	/**
+	 * Delete one secret's version rows past the window under the old suite.
+	 *
+	 * @param array<int, mixed> $versions The secret's version rows under the old suite, newest first
+	 * @param int               $window   Rows kept
+	 *
+	 * @return int The number of rows deleted
+	 */
+	private function dropBeyondWindow(array $versions, int $window): int {
+		$deleted = 0;
+		foreach ($versions as $index => $version) {
+			if ($index < $window) {
+				continue;
+			}
+
+			$this->versionMapper->delete($version);
+			++$deleted;
+		}
+
+		return $deleted;
+	}//end dropBeyondWindow()
 
 	/**
 	 * Raise `possibly_compromised_at`, idempotently.
