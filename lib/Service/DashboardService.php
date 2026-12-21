@@ -191,17 +191,29 @@ class DashboardService implements DashboardServiceInterface {
 
 			return $this->mapper->update($entity);
 		} catch (DoesNotExistException) {
-			$entity = new DashboardSetting();
-			$entity->setId(Uuid::uuid4()->toString());
-			$entity->setUserId($owner['userId']);
-			$entity->setSettingKey($owner['settingKey']);
-			$entity->setSettingValue($encoded);
-			$entity->setCreatedAt(new DateTime());
-			$entity->setUpdatedAt(new DateTime());
-
-			return $this->mapper->insert($entity);
+			return $this->mapper->insert($this->newSetting(owner: $owner, encoded: $encoded));
 		}
 	}//end persist()
+
+	/**
+	 * A fresh setting row for a user and key.
+	 *
+	 * @param array{userId: string, settingKey: string} $owner The user and setting key
+	 * @param string $encoded The JSON text to store
+	 *
+	 * @return DashboardSetting
+	 */
+	private function newSetting(array $owner, string $encoded): DashboardSetting {
+		$entity = new DashboardSetting();
+		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setUserId($owner['userId']);
+		$entity->setSettingKey($owner['settingKey']);
+		$entity->setSettingValue($encoded);
+		$entity->setCreatedAt(new DateTime());
+		$entity->setUpdatedAt(new DateTime());
+
+		return $entity;
+	}//end newSetting()
 
 	/**
 	 * Bulk-set a map of settings for a user. Unknown keys raise.
