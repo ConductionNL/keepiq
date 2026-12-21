@@ -566,6 +566,18 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			return null;
 		}
 
+		return $this->pullBody(row: $row, source: $source);
+	}//end answerPull()
+
+	/**
+	 * The share as the recipient server's pull receives it.
+	 *
+	 * @param FederatedShare $row    The share
+	 * @param Secret         $source The secret it is of
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function pullBody(FederatedShare $row, Secret $source): array {
 		return [
 			'shareId' => $row->getId(),
 			'ownerCloudId' => $this->cloudIdManager->getCloudId($row->getOwnerId(), null)->getId(),
@@ -581,7 +593,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			'passkeys' => $row->getPasskeys(),
 			'updatedAt' => $row->getUpdatedAt()?->format(DATE_ATOM),
 		];
-	}//end answerPull()
+	}//end pullBody()
 
 	/**
 	 * Whether a share may be served to this pull: it is active and belongs to its secret's owner, as one that an

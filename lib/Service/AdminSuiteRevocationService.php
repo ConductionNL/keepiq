@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\AuditEntryMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\SuiteMigration;
@@ -226,15 +227,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 				return null;
 			}
 
-			$entries = $this->auditEntries->findFiltered(
-				filters: [
-					'eventType' => AuditEventTypes::SUITE_COMPROMISE_CONTAINED,
-					'objectType' => 'suite',
-					'objectId' => $suiteId,
-					'from' => $migration->getStartedAt(),
-				],
-				limit: 1
-			);
+			$entries = $this->containmentEntries(suiteId: $suiteId, since: $migration->getStartedAt());
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: could not tell whether suite ' . $suiteId . ' was contained; containing it again: ' . $exception->getMessage(),
@@ -243,24 +236,55 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 			return null;
 		}
 
-		if ($entries === []) {
-			return null;
-		}
-
-		// A record without a failure count proves nothing. `failed` also
-		// counts the failed migration end, which the retry redoes.
-		$metadata = $entries[0]->getMetadataArray();
-		if (is_int($metadata['failed'] ?? null) === false) {
-			return null;
-		}
-
-		$containmentFailures = $metadata['failed'] - (int)(($metadata['migrationEndFailed'] ?? false) === true);
-		if ($containmentFailures !== 0) {
+		if ($this->containmentCompleted(entries: $entries) === false) {
 			return null;
 		}
 
 		return $named;
 	}//end alreadyContained()
+
+	/**
+	 * The newest containment audit entry of the suite since the given moment.
+	 *
+	 * @param string $suiteId The named suite
+	 * @param mixed  $since   When the migration started
+	 *
+	 * @return array<int,AuditEntry>
+	 */
+	private function containmentEntries(string $suiteId, mixed $since): array {
+		return $this->auditEntries->findFiltered(
+			filters: [
+				'eventType' => AuditEventTypes::SUITE_COMPROMISE_CONTAINED,
+				'objectType' => 'suite',
+				'objectId' => $suiteId,
+				'from' => $since,
+			],
+			limit: 1
+		);
+	}//end containmentEntries()
+
+	/**
+	 * Whether the newest containment entry records a containment without failed steps.
+	 *
+	 * A record without a failure count proves nothing. `failed` also counts the
+	 * failed migration end, which the retry redoes.
+	 *
+	 * @param array<int,AuditEntry> $entries The lookup result
+	 *
+	 * @return bool
+	 */
+	private function containmentCompleted(array $entries): bool {
+		if ($entries === []) {
+			return false;
+		}
+
+		$metadata = $entries[0]->getMetadataArray();
+		if (is_int($metadata['failed'] ?? null) === false) {
+			return false;
+		}
+
+		return ($metadata['failed'] - (int)(($metadata['migrationEndFailed'] ?? false) === true)) === 0;
+	}//end containmentCompleted()
 
 	/**
 	 * Finish the migration a compromise force-revoke left open.
