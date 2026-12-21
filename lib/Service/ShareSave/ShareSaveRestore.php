@@ -38,6 +38,34 @@ final class ShareSaveRestore {
 	private const NO_BLOB = [null, ''];
 
 	/**
+	 * The head's value stays: the version predates the field, or holds the head's own ciphertext unsent.
+	 *
+	 * @var string
+	 */
+	private const KEEP_HEAD = 'keep-head';
+
+	/**
+	 * The version held it empty and the head does too: nothing to clear, partners must match in null-ness.
+	 *
+	 * @var string
+	 */
+	private const KEEP_EMPTY = 'keep-empty';
+
+	/**
+	 * The version held it empty and the head holds a value: cleared everywhere.
+	 *
+	 * @var string
+	 */
+	private const CLEAR = 'clear';
+
+	/**
+	 * The version holds a value the patch must carry, and does.
+	 *
+	 * @var string
+	 */
+	private const RESTORE = 'restore';
+
+	/**
 	 * The patch and entries a restore of `$version` writes.
 	 * A field the version predates, one it held empty that the head does not hold either, or one whose
 	 * ciphertext is the head's own that the patch does not resend, changes nothing: it is left out of the
@@ -64,26 +92,12 @@ final class ShareSaveRestore {
 		$kept = [];
 		$cleared = [];
 		foreach ($held as $field => $value) {
-			// A version that predates the field, or holds the head's own
-			// ciphertext that the client did not resend, changes nothing.
-			$patchHolds = in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
-			if ($value === null || ($value === $headValues[$field] && $patchHolds === false)) {
+			$outcome = $this->outcome(field: $field, value: $value, head: $headValues[$field], patch: $patch);
+			if ($outcome === self::KEEP_HEAD) {
 				$kept[$field] = $headValues[$field];
-				continue;
-			}
-
-			$clears = $value === '';
-			if ($patchHolds === $clears) {
-				throw new ShareSaveRefusal(
-					error: 'invalid_body',
-					message: 'Invalid patch: a restore of this version must carry '.$field.' as the version holds it',
-					details: ['field' => $field]
-				);
-			}
-
-			if ($clears === true && in_array($headValues[$field], self::NO_BLOB, true) === true) {
+			} else if ($outcome === self::KEEP_EMPTY) {
 				$kept[$field] = null;
-			} else if ($clears === true) {
+			} else if ($outcome === self::CLEAR) {
 				$cleared[$field] = '';
 			}
 		}//end foreach
@@ -102,4 +116,44 @@ final class ShareSaveRestore {
 			$kept,
 		];
 	}//end split()
+
+	/**
+	 * What a restore does with one field.
+	 *
+	 * @param string              $field The field, `totp` or `passkeys`
+	 * @param string|null         $value The version's value
+	 * @param string|null         $head  The head's value
+	 * @param array<string,mixed> $patch The patch as sent
+	 *
+	 * @return string One of the KEEP_HEAD, KEEP_EMPTY, CLEAR and RESTORE outcomes
+	 *
+	 * @throws ShareSaveRefusal `invalid_body` when the patch carries a value for an empty field, or none for a held one
+	 */
+	private function outcome(string $field, ?string $value, ?string $head, array $patch): string {
+		// A version that predates the field, or holds the head's own
+		// ciphertext that the client did not resend, changes nothing.
+		$patchHolds = in_array($patch[$field] ?? null, self::NO_BLOB, true) === false;
+		if ($value === null || ($value === $head && $patchHolds === false)) {
+			return self::KEEP_HEAD;
+		}
+
+		$clears = $value === '';
+		if ($patchHolds === $clears) {
+			throw new ShareSaveRefusal(
+				error: 'invalid_body',
+				message: 'Invalid patch: a restore of this version must carry '.$field.' as the version holds it',
+				details: ['field' => $field]
+			);
+		}
+
+		if ($clears === false) {
+			return self::RESTORE;
+		}
+
+		if (in_array($head, self::NO_BLOB, true) === true) {
+			return self::KEEP_EMPTY;
+		}
+
+		return self::CLEAR;
+	}//end outcome()
 }//end class
