@@ -100,58 +100,57 @@ class HandoverAudit {
 	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
 	 */
 	public function item(string $eventType, HandedItem $handed, array $actor, array $extra = []): void {
-		$metadata = $this->itemMetadata(handed: $handed, actor: $actor, extra: $extra);
-		$event    = $this->itemEvent(eventType: $eventType, handed: $handed, actor: $actor, metadata: $metadata);
-		$this->dispatcher->dispatchTyped($event);
+		$metadata = array_merge($this->itemMetadata(handed: $handed, actorName: (string)($actor['name'] ?? '')), $extra);
+		$fields   = [
+			'objectType' => 'secret',
+			'objectId' => $handed->item->getSecretId(),
+			'objectName' => $handed->item->getLabel(),
+			'eventType' => $eventType,
+			'metadata' => $metadata,
+		];
+		$this->dispatcher->dispatchTyped($this->itemEvent(actor: $actor, fields: $fields));
 	}//end item()
 
 	/**
 	 * The metadata of an entry about one item.
 	 *
-	 * @param HandedItem           $handed The item and its handover
-	 * @param array<string, mixed> $actor  The actor
-	 * @param array<string, mixed> $extra  Extra whitelisted metadata
+	 * @param HandedItem $handed    The item and its handover
+	 * @param string     $actorName The actor's display name
 	 *
-	 * @return array<string, mixed> The metadata
+	 * @return array<string, mixed> The metadata, before the extra whitelisted metadata
 	 */
-	private function itemMetadata(HandedItem $handed, array $actor, array $extra): array {
-		return array_merge(
-			[
-				'itemId' => $handed->item->getId(),
-				'handoverId' => $handed->handover->getId(),
-				'clientOrganisationId' => $handed->handover->getClientOrganisationId(),
-				'clientOrganisationName' => $handed->handover->getClientOrganisationName(),
-				'environmentLabel' => $handed->handover->getEnvironmentLabel(),
-				'actorName' => (string)($actor['name'] ?? ''),
-				'label' => $handed->item->getLabel(),
-			],
-			$extra
-		);
+	private function itemMetadata(HandedItem $handed, string $actorName): array {
+		return [
+			'itemId' => $handed->item->getId(),
+			'handoverId' => $handed->handover->getId(),
+			'clientOrganisationId' => $handed->handover->getClientOrganisationId(),
+			'clientOrganisationName' => $handed->handover->getClientOrganisationName(),
+			'environmentLabel' => $handed->handover->getEnvironmentLabel(),
+			'actorName' => $actorName,
+			'label' => $handed->item->getLabel(),
+		];
 	}//end itemMetadata()
 
 	/**
 	 * The audit event of an entry about one item, attributed to the portal subject or the staff user, else to the system.
 	 *
-	 * @param string               $eventType The event type
-	 * @param HandedItem           $handed    The item and its handover
-	 * @param array<string, mixed> $actor     The actor
-	 * @param array<string, mixed> $metadata  The entry's metadata
+	 * @param array<string, mixed> $actor  The actor
+	 * @param array<string, mixed> $fields The secret, the event type and the metadata, as named arguments
 	 *
 	 * @return AuditEvent The event to dispatch
 	 */
-	private function itemEvent(string $eventType, HandedItem $handed, array $actor, array $metadata): AuditEvent {
+	private function itemEvent(array $actor, array $fields): AuditEvent {
 		$actorId = (string)($actor['id'] ?? '');
 		$kind    = (string)($actor['kind'] ?? self::ACTOR_SYSTEM);
-		$secret  = ['objectType' => 'secret', 'objectId' => $handed->item->getSecretId(), 'objectName' => $handed->item->getLabel()];
 
 		if ($kind === self::ACTOR_PORTAL && $actorId !== '') {
-			return $this->events->forPortalSubject(...$secret, subjectRef: $actorId, eventType: $eventType, metadata: $metadata);
+			return $this->events->forPortalSubject(...$fields, subjectRef: $actorId);
 		}
 
 		if ($kind === self::ACTOR_STAFF && $actorId !== '') {
-			return $this->events->forUser(...$secret, actorId: $actorId, eventType: $eventType, metadata: $metadata);
+			return $this->events->forUser(...$fields, actorId: $actorId);
 		}
 
-		return $this->events->forSystem(...$secret, eventType: $eventType, metadata: $metadata);
+		return $this->events->forSystem(...$fields);
 	}//end itemEvent()
 }//end class

@@ -91,6 +91,24 @@ class HandoverListService {
 		'confirmed_at',
 		'expires_at',
 	];
+	/**
+	 * The row key behind each CSV column, in the order of CSV_COLUMNS, and whether its text is escaped against formula injection.
+	 */
+	private const CSV_FIELDS = [
+		'label' => true,
+		'type' => false,
+		'clientOrganisationName' => true,
+		'environmentLabel' => true,
+		'recipients' => true,
+		'sentAt' => false,
+		'sentByName' => true,
+		'status' => false,
+		'revealedByName' => true,
+		'revealedAt' => false,
+		'confirmedByName' => true,
+		'confirmedAt' => false,
+		'expiresAt' => false,
+	];
 	private const FIGURE_DAYS = 90;
 
 	/**
@@ -209,21 +227,21 @@ class HandoverListService {
 	 * @return array<int, mixed> The fields.
 	 */
 	private function csvRow(array $row): array {
-		return [
-			$this->safe(value: $row['label']),
-			$row['type'],
-			$this->safe(value: $row['clientOrganisationName']),
-			$this->safe(value: $row['environmentLabel']),
-			$this->safe(value: implode(', ', $row['recipients'])),
-			$row['sentAt'],
-			$this->safe(value: $row['sentByName']),
-			$row['status'],
-			$this->safe(value: (string)$row['revealedByName']),
-			$row['revealedAt'],
-			$this->safe(value: (string)$row['confirmedByName']),
-			$row['confirmedAt'],
-			$row['expiresAt'],
-		];
+		$fields = [];
+		foreach (self::CSV_FIELDS as $key => $escape) {
+			$value = $row[$key];
+			if (is_array($value) === true) {
+				$value = implode(', ', $value);
+			}
+
+			if ($escape === true) {
+				$value = $this->safe(value: (string)$value);
+			}
+
+			$fields[] = $value;
+		}
+
+		return $fields;
 	}//end csvRow()
 
 	/**
