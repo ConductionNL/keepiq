@@ -311,17 +311,7 @@ class PrivilegedAccessService {
 	 */
 	public function approve(string $requestId, string $ownerId, ?AccessNarrowing $narrowing = null): AccessRequest {
 		[$request, $source] = $this->loadPending(requestId: $requestId, ownerId: $ownerId);
-		$narrowing ??= new AccessNarrowing();
-
-		$window = AccessWindow::approve(
-			requested: new AccessWindow(
-				startsAt: DateTimeImmutable::createFromMutable($request->getRequestedStart()),
-				endsAt: DateTimeImmutable::createFromMutable($request->getRequestedEnd())
-			),
-			startsAt: $narrowing->startsAt,
-			endsAt: $narrowing->endsAt,
-			ranges: array_values(array_map('strval', $narrowing->ranges))
-		);
+		$window = $this->narrowedWindow(request: $request, narrowing: ($narrowing ?? new AccessNarrowing()));
 		$cidrs = array_map(static fn (AddressRange $range): string => $range->toString(), $window->ranges);
 
 		$request->setStatus(AccessRequest::STATUS_APPROVED);
@@ -347,6 +337,31 @@ class PrivilegedAccessService {
 
 		return $request;
 	}//end approve()
+
+	/**
+	 * The requested window, narrowed as the owner asked.
+	 *
+	 * @param AccessRequest   $request   The pending request
+	 * @param AccessNarrowing $narrowing A later start, an earlier end and address ranges
+	 *
+	 * @return AccessWindow
+	 *
+	 * @throws InvalidArgumentException When the approval widens the request or a range does not parse
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AccessWindow::approve() and
+	 *   DateTimeImmutable::createFromMutable() are named constructors of value objects.
+	 */
+	private function narrowedWindow(AccessRequest $request, AccessNarrowing $narrowing): AccessWindow {
+		return AccessWindow::approve(
+			requested: new AccessWindow(
+				startsAt: DateTimeImmutable::createFromMutable($request->getRequestedStart()),
+				endsAt: DateTimeImmutable::createFromMutable($request->getRequestedEnd())
+			),
+			startsAt: $narrowing->startsAt,
+			endsAt: $narrowing->endsAt,
+			ranges: array_values(array_map('strval', $narrowing->ranges))
+		);
+	}//end narrowedWindow()
 
 	/**
 	 * The owner denies a pending request.
