@@ -46,6 +46,18 @@ class AuditEntryMapper extends QBMapper {
 	public const DELETED_ACCOUNT_MARKER = 'deleted-account';
 
 	/**
+	 * Admin filter keys that match a column exactly.
+	 *
+	 * @var array<string,string>
+	 */
+	private const EQUALITY_FILTERS = [
+		'eventType' => 'event_type',
+		'actor' => 'actor_id',
+		'objectType' => 'object_type',
+		'objectId' => 'object_id',
+	];
+
+	/**
 	 * Constructor for AuditEntryMapper.
 	 *
 	 * @param IDBConnection $db The database connection
@@ -179,20 +191,10 @@ class AuditEntryMapper extends QBMapper {
 	 * @return void
 	 */
 	private function applyFilters(IQueryBuilder $qb, array $filters): void {
-		if (empty($filters['eventType']) === false) {
-			$qb->andWhere($qb->expr()->eq('event_type', $qb->createNamedParameter((string)$filters['eventType'])));
-		}
-
-		if (empty($filters['actor']) === false) {
-			$qb->andWhere($qb->expr()->eq('actor_id', $qb->createNamedParameter((string)$filters['actor'])));
-		}
-
-		if (empty($filters['objectType']) === false) {
-			$qb->andWhere($qb->expr()->eq('object_type', $qb->createNamedParameter((string)$filters['objectType'])));
-		}
-
-		if (empty($filters['objectId']) === false) {
-			$qb->andWhere($qb->expr()->eq('object_id', $qb->createNamedParameter((string)$filters['objectId'])));
+		foreach (self::EQUALITY_FILTERS as $key => $column) {
+			if (empty($filters[$key]) === false) {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter((string)$filters[$key])));
+			}
 		}
 
 		if (empty($filters['metadataContains']) === false) {
@@ -200,24 +202,27 @@ class AuditEntryMapper extends QBMapper {
 			$qb->andWhere($qb->expr()->like('metadata', $qb->createNamedParameter($needle)));
 		}
 
-		if (empty($filters['from']) === false) {
-			$qb->andWhere(
-				$qb->expr()->gte(
-					'occurred_at',
-					$qb->createNamedParameter($this->normaliseDate(value: $filters['from']), IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
-		}
-
-		if (empty($filters['to']) === false) {
-			$qb->andWhere(
-				$qb->expr()->lte(
-					'occurred_at',
-					$qb->createNamedParameter($this->normaliseDate(value: $filters['to']), IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
-		}
+		$this->applyDateRange(qb: $qb, filters: $filters);
 	}//end applyFilters()
+
+	/**
+	 * Apply the optional from/to bounds on the occurrence time.
+	 *
+	 * @param IQueryBuilder $qb The query builder
+	 * @param array<string,mixed> $filters The filters
+	 *
+	 * @return void
+	 */
+	private function applyDateRange(IQueryBuilder $qb, array $filters): void {
+		foreach (['from' => 'gte', 'to' => 'lte'] as $key => $operator) {
+			if (empty($filters[$key]) === true) {
+				continue;
+			}
+
+			$bound = $qb->createNamedParameter($this->normaliseDate(value: $filters[$key]), IQueryBuilder::PARAM_DATETIME_MUTABLE);
+			$qb->andWhere($qb->expr()->$operator('occurred_at', $bound));
+		}
+	}//end applyDateRange()
 
 	/**
 	 * Normalise a filter date value to a DateTime.
