@@ -104,6 +104,35 @@ class PortalHandoverService {
 		$actor  = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
 		$fields = $this->open(item: $item, handover: $handover, actor: $actor, now: $now);
 
+		$this->claimShown(item: $item, subject: $subject, now: $now);
+		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, handed: new HandedItem(item: $item, handover: $handover), actor: $actor);
+		$this->notices->staff(
+			uid: $handover->getCreatedBy(),
+			subject: 'handover_shown',
+			params: [
+				'label' => $item->getLabel(),
+				'client' => $handover->getClientOrganisationName(),
+				'contact' => $subject->name,
+				'at' => $now->format(DATE_ATOM)
+			],
+			object: new NoticeObject(id: $item->getId())
+		);
+
+		return ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
+	}//end reveal()
+
+	/**
+	 * Claim a sent item for the subject and wipe its sealed material, once.
+	 *
+	 * @param HandoverItem  $item    The item
+	 * @param PortalSubject $subject The revealing subject
+	 * @param DateTime      $now     The current time
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 404 when the item left SENT first
+	 */
+	private function claimShown(HandoverItem $item, PortalSubject $subject, DateTime $now): void {
 		$claimed = $this->items->updateWhereStatus(
 			id: $item->getId(),
 			from: [HandoverStatus::SENT],
@@ -120,22 +149,7 @@ class PortalHandoverService {
 		if ($claimed !== 1) {
 			throw new HandoverException(message: 'Not found', check: 'race');
 		}
-
-		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, handed: new HandedItem(item: $item, handover: $handover), actor: $actor);
-		$this->notices->staff(
-			uid: $handover->getCreatedBy(),
-			subject: 'handover_shown',
-			params: [
-				'label' => $item->getLabel(),
-				'client' => $handover->getClientOrganisationName(),
-				'contact' => $subject->name,
-				'at' => $now->format(DATE_ATOM)
-			],
-			object: new NoticeObject(id: $item->getId())
-		);
-
-		return ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
-	}//end reveal()
+	}//end claimShown()
 
 	/**
 	 * Confirm receipt: only the recipient who revealed it, statement ticked,

@@ -77,6 +77,20 @@ class PortalHandoverServiceTest extends TestCase {
 	private HandoverExpiry $expiry;
 
 	/**
+	 * Every updateWhereStatus call: id, from, set.
+	 *
+	 * @var array<int, array{0: string, 1: array<int, string>, 2: array<string, mixed>}>
+	 */
+	private array $updates = [];
+
+	/**
+	 * Every staff notice: uid, subject, params, object id.
+	 *
+	 * @var array<int, array{0: string, 1: string, 2: array<string, string>, 3: string}>
+	 */
+	private array $staffed = [];
+
+	/**
 	 * The item.
 	 *
 	 * @var HandoverItem
@@ -144,10 +158,18 @@ class PortalHandoverServiceTest extends TestCase {
 		$scope->method('find')->willReturnCallback(fn (): array => [$this->item, $this->handover]);
 		$items = $this->createMock(HandoverItemMapper::class);
 		$items->method('updateWhereStatus')->willReturnCallback(
-			function (): int {
+			function (string $id, array $from, array $set): int {
+				$this->updates[] = [$id, $from, $set];
 				$claimed         = $this->claimable;
 				$this->claimable = 0;
 				return $claimed;
+			}
+		);
+
+		$notices = $this->createMock(HandoverNotices::class);
+		$notices->method('staff')->willReturnCallback(
+			function (string $uid, string $subject, array $params, $object): void {
+				$this->staffed[] = [$uid, $subject, $params, $object->id];
 			}
 		);
 
@@ -157,7 +179,7 @@ class PortalHandoverServiceTest extends TestCase {
 			sealer: new HandoverSealer(crypto: $crypto),
 			expiry: $this->expiry,
 			audit: $this->audit,
-			notices: $this->createMock(HandoverNotices::class),
+			notices: $notices,
 			rotation: $this->createMock(RotationRequestService::class),
 		);
 	}//end service()
@@ -184,6 +206,33 @@ class PortalHandoverServiceTest extends TestCase {
 		$this->assertSame([['label' => 'API-sleutel', 'value' => 'sk-live-1']], $answer['fields']);
 		$this->assertSame(60, $answer['hideAfterSeconds']);
 	}//end testTheFirstRevealGetsTheFields()
+
+	/**
+	 * A reveal claims the sent item for the subject, wipes the sealed material and tells the creator.
+	 *
+	 * @return void
+	 */
+	public function testARevealClaimsTheItemAndTellsTheCreator(): void {
+		$answer = $this->service()->reveal(subject: $this->subject(), itemId: self::ITEM);
+
+		$this->assertCount(1, $this->updates);
+		[$id, $from, $set] = $this->updates[0];
+		$this->assertSame(self::ITEM, $id);
+		$this->assertSame(['sent'], $from);
+		$this->assertSame('shown', $set['status']);
+		$this->assertNull($set['ciphertext']);
+		$this->assertNull($set['wrapped_key']);
+		$this->assertNull($set['nonce']);
+		$this->assertSame('portal:fatima', $set['revealed_by']);
+		$this->assertSame('Fatima el Idrissi', $set['revealed_by_name']);
+		$this->assertInstanceOf(DateTime::class, $set['revealed_at']);
+		$this->assertSame($set['revealed_at']->format(DATE_ATOM), $answer['shownAt']);
+
+		$this->assertSame(
+			[['noor', 'handover_shown', ['label' => 'API-sleutel OpenRegister', 'client' => 'Gemeente Zuiddrecht', 'contact' => 'Fatima el Idrissi', 'at' => $answer['shownAt']], self::ITEM]],
+			$this->staffed
+		);
+	}//end testARevealClaimsTheItemAndTellsTheCreator()
 
 	/**
 	 * Two reveals at the same moment: exactly one gets the fields.
