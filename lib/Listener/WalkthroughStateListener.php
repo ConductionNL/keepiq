@@ -107,26 +107,51 @@ class WalkthroughStateListener implements IEventListener {
 			return null;
 		}
 
+		return ['values' => (object) $this->storedPreferences(userId: $user->getUID())];
+	}//end userPreferences()
+
+	/**
+	 * The stored `pref_` values of one user, keyed by the preference key.
+	 *
+	 * @param string $userId The user whose preferences are read.
+	 *
+	 * @return array<string, string> The non-empty values by preference key.
+	 *
+	 * @spec openspec/specs/getting-started-walkthrough/spec.md
+	 */
+	private function storedPreferences(string $userId): array {
 		$values = [];
-		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
-			if (str_starts_with($stored, 'pref_') === false) {
+		foreach ($this->config->getUserKeys(userId: $userId, appName: AppIdentity::APP_ID) as $stored) {
+			$key = $this->preferenceKey(stored: $stored);
+			if ($key === '') {
 				continue;
 			}
 
-			$key   = substr($stored, offset: 5);
-			$value = $this->config->getUserValue(
-				userId: $user->getUID(),
-				appName: AppIdentity::APP_ID,
-				key: $stored,
-				default: ''
-			);
-			if ($key !== '' && $value !== '') {
+			$value = $this->config->getUserValue(userId: $userId, appName: AppIdentity::APP_ID, key: $stored, default: '');
+			if ($value !== '') {
 				$values[$key] = $value;
 			}
 		}
 
-		return ['values' => (object) $values];
-	}//end userPreferences()
+		return $values;
+	}//end storedPreferences()
+
+	/**
+	 * The preference key inside a stored `pref_` key, or an empty string for any other key.
+	 *
+	 * @param string $stored The stored user key.
+	 *
+	 * @return string The preference key, or ''.
+	 *
+	 * @spec openspec/specs/getting-started-walkthrough/spec.md
+	 */
+	private function preferenceKey(string $stored): string {
+		if (str_starts_with($stored, 'pref_') === false) {
+			return '';
+		}
+
+		return substr($stored, offset: 5);
+	}//end preferenceKey()
 
 	/**
 	 * The two stored walkthrough preferences, `{seen, progress}`, or an empty list with no user.
