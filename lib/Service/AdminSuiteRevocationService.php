@@ -143,10 +143,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// everything runs again, the revoke included, because a revoke can
 		// also stop between its status update and its cascade.
 		$named = $this->alreadyContained(suiteId: $suiteId, migration: $migration);
-		$end = null;
-		if ($migration !== null && $otherId !== null) {
-			$end = new CompromiseMigrationEnd(migration: $migration, otherId: $otherId, reason: $reason, adminUid: $adminUid);
-		}
+		$end = $this->compromiseEnd(migration: $migration, request: [$otherId, $reason, $adminUid]);
 		if ($named !== null && $end !== null) {
 			return $this->finishMigrationForCompromise(suite: $named, end: $end);
 		}
@@ -166,16 +163,14 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// The named suite is revoked from here on, so a failure to end the
 		// migration must not stop its containment. A retry collects after the
 		// revoke and would no longer find what this radius holds (keepiq#864).
-		$cleared = $emergencyCount;
-		$migrationEndFailed = false;
+		$ended = null;
 		if ($end !== null) {
 			$ended = $this->tryEndMigrationForCompromise(end: $end);
-			$migrationEndFailed = $ended === null;
-			if ($ended !== null) {
-				$cleared += $ended['alsoRevokedEmergencyContactsDestroyed'];
-				$data += $ended;
-			}
 		}
+
+		$migrationEndFailed = $end !== null && $ended === null;
+		$cleared = $emergencyCount + ($ended['alsoRevokedEmergencyContactsDestroyed'] ?? 0);
+		$data += $ended ?? [];
 
 		$this->containment->notifyEmergencyAccessCleared(suite: $suite, count: $cleared);
 
@@ -191,14 +186,41 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 			migrationEndFailed: $migrationEndFailed
 		);
 
-		$data['cascade'] = $tally;
-		$data['cascadeIncomplete'] = $tally['failed'] > 0;
-		if ($migrationEndFailed === true) {
-			$data += self::migrationEndFailedBody(containmentFailures: $tally['failed'] - 1);
+		return $data + $this->cascadeBody(tally: $tally, migrationEndFailed: $migrationEndFailed);
+	}//end revokeAsCompromise()
+
+	/**
+	 * The migration end of a compromise revoke, when there is one to end.
+	 *
+	 * @param SuiteMigration|null $migration The in-progress migration
+	 * @param array{0: string|null, 1: string, 2: string} $request Its other end, the reason and the administrator
+	 *
+	 * @return CompromiseMigrationEnd|null Null without a migration or another end
+	 */
+	private function compromiseEnd(?SuiteMigration $migration, array $request): ?CompromiseMigrationEnd {
+		if ($migration === null || $request[0] === null) {
+			return null;
 		}
 
-		return $data;
-	}//end revokeAsCompromise()
+		return new CompromiseMigrationEnd(migration: $migration, otherId: $request[0], reason: $request[1], adminUid: $request[2]);
+	}//end compromiseEnd()
+
+	/**
+	 * The containment tally as response fields, with the migration-end warning.
+	 *
+	 * @param array{failed: int} $tally              The containment tally
+	 * @param bool               $migrationEndFailed Whether ending the migration failed
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function cascadeBody(array $tally, bool $migrationEndFailed): array {
+		$body = ['cascade' => $tally, 'cascadeIncomplete' => $tally['failed'] > 0];
+		if ($migrationEndFailed === true) {
+			$body += self::migrationEndFailedBody(containmentFailures: $tally['failed'] - 1);
+		}
+
+		return $body;
+	}//end cascadeBody()
 
 	/**
 	 * The named suite, when it is revoked mid-migration and the audit trail
@@ -223,11 +245,10 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 
 		try {
 			$named = $this->suiteService->getSuite($suiteId);
-			if ($named->getStatus() !== 'revoked') {
-				return null;
+			$entry = null;
+			if ($named->getStatus() === 'revoked') {
+				$entry = $this->containmentEntry(suiteId: $suiteId, migration: $migration);
 			}
-
-			$entries = $this->containmentEntries(suiteId: $suiteId, since: $migration->getStartedAt());
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: could not tell whether suite ' . $suiteId . ' was contained; containing it again: ' . $exception->getMessage(),
@@ -236,7 +257,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 			return null;
 		}
 
-		if ($this->containmentCompleted(entries: $entries) === false) {
+		if ($entry === null || $this->containmentComplete(entry: $entry) === false) {
 			return null;
 		}
 
@@ -244,47 +265,44 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 	}//end alreadyContained()
 
 	/**
-	 * The newest containment audit entry of the suite since the given moment.
+	 * The latest containment record of a suite since its migration started.
 	 *
-	 * @param string $suiteId The named suite
-	 * @param mixed  $since   When the migration started
+	 * @param string         $suiteId   The named suite
+	 * @param SuiteMigration $migration Its in-progress migration, with a start
 	 *
-	 * @return array<int,AuditEntry>
+	 * @return AuditEntry|null
 	 */
-	private function containmentEntries(string $suiteId, mixed $since): array {
-		return $this->auditEntries->findFiltered(
+	private function containmentEntry(string $suiteId, SuiteMigration $migration): ?AuditEntry {
+		$entries = $this->auditEntries->findFiltered(
 			filters: [
 				'eventType' => AuditEventTypes::SUITE_COMPROMISE_CONTAINED,
 				'objectType' => 'suite',
 				'objectId' => $suiteId,
-				'from' => $since,
+				'from' => $migration->getStartedAt(),
 			],
 			limit: 1
 		);
-	}//end containmentEntries()
+		return $entries[0] ?? null;
+	}//end containmentEntry()
 
 	/**
-	 * Whether the newest containment entry records a containment without failed steps.
+	 * Whether a containment record shows every containment step done.
 	 *
-	 * A record without a failure count proves nothing. `failed` also counts the
-	 * failed migration end, which the retry redoes.
+	 * A record without a failure count proves nothing. `failed` also counts
+	 * the failed migration end, which the retry redoes.
 	 *
-	 * @param array<int,AuditEntry> $entries The lookup result
+	 * @param AuditEntry $entry The containment record
 	 *
 	 * @return bool
 	 */
-	private function containmentCompleted(array $entries): bool {
-		if ($entries === []) {
-			return false;
-		}
-
-		$metadata = $entries[0]->getMetadataArray();
+	private function containmentComplete(AuditEntry $entry): bool {
+		$metadata = $entry->getMetadataArray();
 		if (is_int($metadata['failed'] ?? null) === false) {
 			return false;
 		}
 
-		return ($metadata['failed'] - (int)(($metadata['migrationEndFailed'] ?? false) === true)) === 0;
-	}//end containmentCompleted()
+		return $metadata['failed'] - (int)(($metadata['migrationEndFailed'] ?? false) === true) === 0;
+	}//end containmentComplete()
 
 	/**
 	 * Finish the migration a compromise force-revoke left open.

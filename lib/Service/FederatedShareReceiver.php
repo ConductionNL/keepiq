@@ -106,38 +106,17 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 	 */
 	public function receive(ICloudFederationShare $share): string {
 		$partner = $this->senderPartner(owner: (string)$share->getOwner());
-		$userId = (string)$share->getShareWith();
-		$providerId = (string)$share->getProviderId();
-		$sharedSecret = (string)$share->getShareSecret();
-
-		if ($partner === null
-			|| $share->getResourceType() !== FederatedShareService::RESOURCE_TYPE
-			|| $share->getShareType() !== 'user'
-			|| $providerId === '' || $sharedSecret === ''
-			|| $this->mayReceive(userId: $userId) === false
-			|| $this->known(partner: $partner, remoteShareId: $providerId) === true
-		) {
+		if ($partner === null || $this->refused(share: $share, partner: $partner) === true) {
 			throw new ProviderCouldNotAddShareException(self::REFUSAL, '', 403);
 		}
 
-		$now = new DateTime();
-		$row = new FederatedInbound();
-		$row->setId(Uuid::uuid4()->toString());
-		$row->setRecipientUid($userId);
-		$row->setSenderCloudId((string)$share->getOwner());
-		$row->setPartnerId($partner->getId());
-		$row->setRemoteShareId($providerId);
-		$row->setName(mb_substr((string)$share->getResourceName(), 0, 255));
-		$row->setSharedSecretEnc($this->crypto->encrypt($sharedSecret));
-		$row->setStatus(FederatedInbound::STATUS_PENDING);
-		$row->setReceivedAt($now);
-		$row->setUpdatedAt($now);
+		$row = $this->pendingRow(share: $share, partner: $partner);
 		$this->inboundMapper->insert(entity: $row);
 		$this->audit->recordInbound(eventType: AuditEventTypes::FEDERATED_SHARE_RECEIVED, row: $row, actorId: null);
 
 		$this->notifications->notify(
 			subject: 'federated_share_received',
-			recipientId: $userId,
+			recipientId: $row->getRecipientUid(),
 			params: ['shared_by' => $row->getSenderCloudId(), 'secret_name' => $row->getName()],
 			objectType: 'federated_inbound',
 			objectId: $row->getId(),
@@ -145,6 +124,57 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 
 		return $row->getId();
 	}//end receive()
+
+	/**
+	 * Whether an announced share from a known partner must be refused.
+	 *
+	 * @param ICloudFederationShare $share   The OCM share
+	 * @param FederationPartner     $partner The verified sending partner
+	 *
+	 * @return bool
+	 */
+	private function refused(ICloudFederationShare $share, FederationPartner $partner): bool {
+		return $this->malformed(share: $share) === true
+			|| $this->mayReceive(userId: (string)$share->getShareWith()) === false
+			|| $this->known(partner: $partner, remoteShareId: (string)$share->getProviderId()) === true;
+	}//end refused()
+
+	/**
+	 * Whether the share is not a user share of this app's resource, or lacks an id or secret.
+	 *
+	 * @param ICloudFederationShare $share The OCM share
+	 *
+	 * @return bool
+	 */
+	private function malformed(ICloudFederationShare $share): bool {
+		return $share->getResourceType() !== FederatedShareService::RESOURCE_TYPE
+			|| $share->getShareType() !== 'user'
+			|| (string)$share->getProviderId() === '' || (string)$share->getShareSecret() === '';
+	}//end malformed()
+
+	/**
+	 * The pending inbound row for an accepted share.
+	 *
+	 * @param ICloudFederationShare $share   The OCM share
+	 * @param FederationPartner     $partner The verified sending partner
+	 *
+	 * @return FederatedInbound
+	 */
+	private function pendingRow(ICloudFederationShare $share, FederationPartner $partner): FederatedInbound {
+		$now = new DateTime();
+		$row = new FederatedInbound();
+		$row->setId(Uuid::uuid4()->toString());
+		$row->setRecipientUid((string)$share->getShareWith());
+		$row->setSenderCloudId((string)$share->getOwner());
+		$row->setPartnerId($partner->getId());
+		$row->setRemoteShareId((string)$share->getProviderId());
+		$row->setName(mb_substr((string)$share->getResourceName(), 0, 255));
+		$row->setSharedSecretEnc($this->crypto->encrypt((string)$share->getShareSecret()));
+		$row->setStatus(FederatedInbound::STATUS_PENDING);
+		$row->setReceivedAt($now);
+		$row->setUpdatedAt($now);
+		return $row;
+	}//end pendingRow()
 
 	/**
 	 * The partner a share comes from: the verified signer of this request

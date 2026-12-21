@@ -1154,4 +1154,35 @@ class DirectShareRegistrarTest extends TestCase {
 
 		$this->assertSame([['sourceSecretId' => 'src-1', 'targetUserId' => 'bob', 'status' => 'invalid']], $report);
 	}//end testARowWithAnUnreadableEndDateIsInvalid()
+
+	/**
+	 * A source that cannot be read when the notification is built leaves it
+	 * naming no secret, and a missing recipient copy id is an empty string.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSourceGivesAnUnnamedNotification(): void {
+		$this->secretMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
+		$method = new \ReflectionMethod(DirectShareRegistrar::class, 'sharedNotificationParams');
+
+		$this->assertSame(
+			['shared_by' => 'alice'],
+			$method->invoke($this->registrar(), 'alice', [['sourceSecretId' => 'src-1', 'recipientSecretId' => 'copy-1']])
+		);
+	}//end testAnUnreadableSourceGivesAnUnnamedNotification()
+
+	/**
+	 * A named notification of a share with no copy id carries an empty id.
+	 *
+	 * @return void
+	 */
+	public function testANamedNotificationWithoutACopyIdCarriesAnEmptyId(): void {
+		$this->secretMapper->method('findById')->willReturn($this->ownerSecret('src-1', 'alice'));
+		$method = new \ReflectionMethod(DirectShareRegistrar::class, 'sharedNotificationParams');
+
+		$params = $method->invoke($this->registrar(), 'alice', [['sourceSecretId' => 'src-1']]);
+
+		$this->assertSame('', $params['secret_id']);
+		$this->assertSame('alice', $params['shared_by']);
+	}//end testANamedNotificationWithoutACopyIdCarriesAnEmptyId()
 }//end class

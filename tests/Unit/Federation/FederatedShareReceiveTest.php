@@ -229,6 +229,16 @@ class FederatedShareReceiveTest extends TestCase {
 		$this->assertSame([], $this->rows);
 	}
 
+	public function testALongResourceNameIsCutAtTheColumnWidth(): void {
+		$provider = $this->provider([$this->partner('cloud.city.example', false, true)], 'cloud.city.example');
+		$share = $this->share();
+		$share->setResourceName(str_repeat('é', 300));
+
+		$id = $provider->shareReceived($share);
+
+		$this->assertSame(str_repeat('é', 255), $this->rows[$id]->getName());
+	}
+
 	public function testTheSameShareIsNotStoredTwice(): void {
 		$provider = $this->provider([$this->partner('cloud.city.example', false, true)], 'cloud.city.example');
 		$provider->shareReceived($this->share());

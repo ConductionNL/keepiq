@@ -99,7 +99,7 @@ final class HandoverSubjects {
 			'handover_key_unavailable' => $this->keyUnavailable(r: $r),
 			'rotation_requested' => $this->rotationRequested(r: $r),
 			'rotation_incident' => $this->rotationIncident(r: $r),
-			'handover_audit_gap' => $this->auditGap(r: $r),
+			default => $this->auditGap(r: $r),
 		};
 	}//end texts()
 
