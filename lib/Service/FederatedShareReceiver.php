@@ -134,13 +134,23 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 	 * @return bool
 	 */
 	private function refused(ICloudFederationShare $share, FederationPartner $partner): bool {
-		$providerId = (string)$share->getProviderId();
+		return $this->malformed(share: $share) === true
+			|| $this->mayReceive(userId: (string)$share->getShareWith()) === false
+			|| $this->known(partner: $partner, remoteShareId: (string)$share->getProviderId()) === true;
+	}//end refused()
+
+	/**
+	 * Whether the share is not a user share of this app's resource, or lacks an id or secret.
+	 *
+	 * @param ICloudFederationShare $share The OCM share
+	 *
+	 * @return bool
+	 */
+	private function malformed(ICloudFederationShare $share): bool {
 		return $share->getResourceType() !== FederatedShareService::RESOURCE_TYPE
 			|| $share->getShareType() !== 'user'
-			|| $providerId === '' || (string)$share->getShareSecret() === ''
-			|| $this->mayReceive(userId: (string)$share->getShareWith()) === false
-			|| $this->known(partner: $partner, remoteShareId: $providerId) === true;
-	}//end refused()
+			|| (string)$share->getProviderId() === '' || (string)$share->getShareSecret() === '';
+	}//end malformed()
 
 	/**
 	 * The pending inbound row for an accepted share.
