@@ -602,8 +602,8 @@ describe('TeamFolderDialog automatic confirmation (admin-auto-confirm-members §
 			wrapper.find('[data-testid="team-folder-approve-carol"]').exists(),
 		).toBe(true)
 		expect(approve[1]).not.toEqual({ newMemberId: 'carol' })
-		expect(
-			posts.filter(([url]) => url.endsWith('/approve-join')),
-		).toHaveLength(1)
+		expect(posts.filter(([url]) => url.endsWith('/approve-join'))).toHaveLength(
+			1,
+		)
 	})
 })
