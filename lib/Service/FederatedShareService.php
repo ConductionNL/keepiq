@@ -238,7 +238,6 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 * @return FederatedShare
 	 */
 	private function newRow(array $ids, array $ciphertext): FederatedShare {
-		$now = new DateTime();
 		$row = new FederatedShare();
 		$row->setId(Uuid::uuid4()->toString());
 		$row->setSourceSecretId($ids['source']);
@@ -249,8 +248,8 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		$row->setSharedSecretHash($ids['secretHash']);
 		$row->setStatus(FederatedShare::STATUS_ACTIVE);
 		$row->setNotifyAttempts(0);
-		$row->setCreatedAt($now);
-		$row->setUpdatedAt($now);
+		$row->setCreatedAt(new DateTime());
+		$row->setUpdatedAt($row->getCreatedAt());
 		return $this->withCiphertext(row: $row, ciphertext: $ciphertext);
 	}//end newRow()
 
