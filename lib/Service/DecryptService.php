@@ -23,6 +23,7 @@ namespace OCA\Keepiq\Service;
 
 use OCA\Keepiq\Exception\DecryptionException;
 use OCA\Keepiq\Kernel\Contracts\DecryptServiceInterface;
+use OpenSSLAsymmetricKey;
 
 /**
  * Stateless decryption service. No database access, no entity awareness.
@@ -63,6 +64,32 @@ class DecryptService implements DecryptServiceInterface {
 			throw new DecryptionException(message:'Invalid private key PEM');
 		}
 
+		$plaintext = '';
+		foreach ($this->rsaBlocks(raw: $raw) as $i => $block) {
+			$decrypted = $this->rawPrivateDecrypt(block: $block, privateKey: $privateKey);
+
+			// @codeCoverageIgnoreStart
+			if ($decrypted === null) {
+				throw new DecryptionException(message:'RSA decryption failed for chunk ' . $i . ': ' . openssl_error_string());
+			}
+
+			// @codeCoverageIgnoreEnd
+			$plaintext .= $this->oaepSha256Unpad(encoded: $decrypted, blockSize: self::RSA_BLOCK_SIZE);
+		}
+
+		return $plaintext;
+	}//end rsaDecrypt()
+
+	/**
+	 * Split a decoded chunked ciphertext into its RSA blocks.
+	 *
+	 * @param string $raw Decoded ciphertext: 4-byte chunk count, then the blocks
+	 *
+	 * @return array<int,string> The blocks in order
+	 *
+	 * @throws DecryptionException When the length does not match the chunk count
+	 */
+	private function rsaBlocks(string $raw): array {
 		$chunkCount = unpack('N', substr($raw, 0, 4))[1];
 		$expectedLength = 4 + ($chunkCount * self::RSA_BLOCK_SIZE);
 		if (strlen($raw) !== $expectedLength) {
@@ -71,32 +98,40 @@ class DecryptService implements DecryptServiceInterface {
 			);
 		}
 
-		$plaintext = '';
+		$blocks = [];
 		for ($i = 0; $i < $chunkCount; $i++) {
-			$block = substr($raw, 4 + ($i * self::RSA_BLOCK_SIZE), self::RSA_BLOCK_SIZE);
-			$decrypted = '';
-			// Raw RSA, then EME-OAEP-SHA256 unpad. PHP's
-			// openssl_private_decrypt(OPENSSL_PKCS1_OAEP_PADDING) hard-codes the
-			// OAEP/MGF1 hash to SHA-1; the ciphertext is SHA-256 OAEP (matching
-			// WebCrypto), so we strip the padding ourselves.
-			$success = openssl_private_decrypt(
-				data: $block,
-				decrypted_data: $decrypted,
-				private_key: $privateKey,
-				padding: OPENSSL_NO_PADDING
-			);
+			$blocks[] = substr($raw, 4 + ($i * self::RSA_BLOCK_SIZE), self::RSA_BLOCK_SIZE);
+		}
 
-			// @codeCoverageIgnoreStart
-			if ($success === false) {
-				throw new DecryptionException(message:'RSA decryption failed for chunk ' . $i . ': ' . openssl_error_string());
-			}
+		return $blocks;
+	}//end rsaBlocks()
 
-			// @codeCoverageIgnoreEnd
-			$plaintext .= $this->oaepSha256Unpad(encoded: $decrypted, blockSize: self::RSA_BLOCK_SIZE);
-		}//end for
+	/**
+	 * Raw RSA private-key operation on one block, without padding removal.
+	 *
+	 * PHP's openssl_private_decrypt(OPENSSL_PKCS1_OAEP_PADDING) hard-codes the
+	 * OAEP/MGF1 hash to SHA-1; the ciphertext is SHA-256 OAEP (matching
+	 * WebCrypto), so the caller strips the padding itself.
+	 *
+	 * @param string $block One RSA block
+	 * @param OpenSSLAsymmetricKey $privateKey The private key
+	 *
+	 * @return string|null The decrypted encoded message, or null when OpenSSL refused
+	 */
+	private function rawPrivateDecrypt(string $block, OpenSSLAsymmetricKey $privateKey): ?string {
+		$decrypted = '';
+		$success = openssl_private_decrypt(
+			data: $block,
+			decrypted_data: $decrypted,
+			private_key: $privateKey,
+			padding: OPENSSL_NO_PADDING
+		);
+		if ($success === false) {
+			return null;
+		}
 
-		return $plaintext;
-	}//end rsaDecrypt()
+		return $decrypted;
+	}//end rawPrivateDecrypt()
 
 	/**
 	 * Remove EME-OAEP padding (RFC 8017 §7.1.2) with SHA-256 as both the label
