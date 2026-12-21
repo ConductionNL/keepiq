@@ -22,9 +22,17 @@ namespace OCA\Keepiq\Tests\Unit\AppInfo;
 
 use OCA\Keepiq\Listener\SuiteLifecycleEventRegistrar;
 use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
+use OCA\Keepiq\Event\SuiteMigrationAbortedEvent;
+use OCA\Keepiq\Event\SuiteMigrationCompletedEvent;
+use OCA\Keepiq\Event\SuiteMigrationStartedEvent;
 use OCA\Keepiq\Listener\EmergencyAccessSuiteRevocationListener;
 use OCA\Keepiq\Listener\EncryptionSuiteRevokedListener;
+use OCA\Keepiq\Listener\EmergencyAccessSuiteRotationListener;
 use OCA\Keepiq\Listener\RecoverySuiteListener;
+use OCA\Keepiq\Listener\SuiteCompromiseListener;
+use OCA\Keepiq\Listener\SuiteMigrationAbortedListener;
+use OCA\Keepiq\Listener\SuiteMigrationCompletedListener;
+use OCA\Keepiq\Listener\SuiteMigrationStartedListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
@@ -80,5 +88,38 @@ class SuiteLifecycleEventRegistrarTest extends TestCase {
 		);
 
 	}//end testTheRevokeEventHasOnlyTheCleanupListeners()
+
+	/**
+	 * Every event reaches exactly the listeners the graph names, in registration order; an abort reaches only its
+	 * own listener, because nothing migrated and the old suite stays active.
+	 *
+	 * @return void
+	 */
+	public function testEveryEventReachesItsListenersInOrder(): void {
+		$registrations = [];
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener, int $priority = 0) use (&$registrations): void {
+				$registrations[] = [$event, $listener];
+			}
+		);
+
+		(new SuiteLifecycleEventRegistrar())->register(context: $context);
+
+		$this->assertSame(
+			expected: [
+				[SuiteMigrationStartedEvent::class, SuiteMigrationStartedListener::class],
+				[SuiteMigrationCompletedEvent::class, SuiteMigrationCompletedListener::class],
+				[SuiteMigrationAbortedEvent::class, SuiteMigrationAbortedListener::class],
+				[EncryptionSuiteRevokedEvent::class, EncryptionSuiteRevokedListener::class],
+				[SuiteMigrationCompletedEvent::class, SuiteCompromiseListener::class],
+				[SuiteMigrationCompletedEvent::class, EmergencyAccessSuiteRotationListener::class],
+				[EncryptionSuiteRevokedEvent::class, EmergencyAccessSuiteRevocationListener::class],
+				[SuiteMigrationCompletedEvent::class, RecoverySuiteListener::class],
+				[EncryptionSuiteRevokedEvent::class, RecoverySuiteListener::class],
+			],
+			actual: $registrations
+		);
+	}//end testEveryEventReachesItsListenersInOrder()
 
 }//end class
