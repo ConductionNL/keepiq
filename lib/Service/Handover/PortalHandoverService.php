@@ -164,7 +164,32 @@ class PortalHandoverService {
 			throw new HandoverException(message: 'Tick the statement first', status: 422, check: 'statement');
 		}
 
-		$now     = new DateTime();
+		$now = new DateTime();
+		$this->storeConfirmed(item: $item, subject: $subject, now: $now);
+		$this->announceConfirmed(handed: new HandedItem(item: $item, handover: $handover), subject: $subject, now: $now);
+		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
+		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
+
+		return [
+			'itemId' => $item->getId(),
+			'status' => HandoverStatus::CONFIRMED,
+			'confirmedByName' => $subject->name,
+			'confirmedAt' => $now->format(DATE_ATOM)
+		];
+	}//end confirm()
+
+	/**
+	 * Move a shown item to confirmed, once.
+	 *
+	 * @param HandoverItem  $item    The item
+	 * @param PortalSubject $subject The confirming subject
+	 * @param DateTime      $now     The current time
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 404 when the item left SHOWN first
+	 */
+	private function storeConfirmed(HandoverItem $item, PortalSubject $subject, DateTime $now): void {
 		$changed = $this->items->updateWhereStatus(
 			id: $item->getId(),
 			from: [HandoverStatus::SHOWN],
@@ -178,35 +203,36 @@ class PortalHandoverService {
 		if ($changed !== 1) {
 			throw new HandoverException(message: 'Not found', check: 'race');
 		}
+	}//end storeConfirmed()
 
-		$actor = ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name];
+	/**
+	 * Audit a confirmation and tell the staff member who created the handover.
+	 *
+	 * @param HandedItem    $handed  The item with its handover
+	 * @param PortalSubject $subject The confirming subject
+	 * @param DateTime      $now     The current time
+	 *
+	 * @return void
+	 */
+	private function announceConfirmed(HandedItem $handed, PortalSubject $subject, DateTime $now): void {
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
-			handed: new HandedItem(item: $item, handover: $handover),
-			actor: $actor,
+			handed: $handed,
+			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name],
 			extra: ['statement' => true]
 		);
 		$this->notices->staff(
-			uid: $handover->getCreatedBy(),
+			uid: $handed->handover->getCreatedBy(),
 			subject: 'handover_confirmed',
 			params: [
-				'label' => $item->getLabel(),
-				'client' => $handover->getClientOrganisationName(),
+				'label' => $handed->item->getLabel(),
+				'client' => $handed->handover->getClientOrganisationName(),
 				'contact' => $subject->name,
 				'at' => $now->format(DATE_ATOM)
 			],
-			object: new NoticeObject(id: $item->getId())
+			object: new NoticeObject(id: $handed->item->getId())
 		);
-		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
-		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
-
-		return [
-			'itemId' => $item->getId(),
-			'status' => HandoverStatus::CONFIRMED,
-			'confirmedByName' => $subject->name,
-			'confirmedAt' => $now->format(DATE_ATOM)
-		];
-	}//end confirm()
+	}//end announceConfirmed()
 
 	/**
 	 * Audit a reveal refused by the portal gate (trust, role, replay) on an
