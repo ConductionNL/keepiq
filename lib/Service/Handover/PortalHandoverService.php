@@ -187,12 +187,8 @@ class PortalHandoverService {
 	 */
 	public function confirm(PortalSubject $subject, string $itemId, mixed $statement): array {
 		[$item, $handover] = $this->scope->find(subject: $subject, itemId: $itemId);
-		if ($item->getStatus() !== HandoverStatus::SHOWN
-			|| $item->getRevealedBy() !== $subject->subjectRef
-			|| $handover->getConfirmationRequired() !== true
-		) {
-			throw new HandoverException(message: 'Not found', check: 'confirm');
-		}
+		$handed = new HandedItem(item: $item, handover: $handover);
+		$this->assertConfirmable(handed: $handed, subject: $subject);
 
 		if ($statement !== true) {
 			throw new HandoverException(message: 'Tick the statement first', status: 422, check: 'statement');
@@ -211,16 +207,7 @@ class PortalHandoverService {
 				],
 			]
 		);
-		$handed = new HandedItem(item: $item, handover: $handover);
-		$this->audit->item(
-			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
-			handed: $handed,
-			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name],
-			extra: ['statement' => true]
-		);
-		$this->noticeStaff(handed: $handed, notice: ['subject' => 'handover_confirmed', 'contact' => $subject->name, 'at' => $now]);
-		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handover, waiting: 0);
-		$this->rotation->closeOnFollowUpConfirmed(followUp: $handover, now: $now);
+		$this->announceConfirmed(handed: $handed, receipt: ['subject' => $subject, 'at' => $now]);
 
 		return [
 			'itemId' => $item->getId(),
@@ -229,6 +216,46 @@ class PortalHandoverService {
 			'confirmedAt' => $now->format(DATE_ATOM)
 		];
 	}//end confirm()
+
+	/**
+	 * Refuse a confirmation unless this subject revealed the item and the handover asked for one.
+	 *
+	 * @param HandedItem $handed The item and its handover
+	 * @param PortalSubject $subject The verified subject
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 404 on any refusal
+	 */
+	private function assertConfirmable(HandedItem $handed, PortalSubject $subject): void {
+		if ($handed->item->getStatus() !== HandoverStatus::SHOWN
+			|| $handed->item->getRevealedBy() !== $subject->subjectRef
+			|| $handed->handover->getConfirmationRequired() !== true
+		) {
+			throw new HandoverException(message: 'Not found', check: 'confirm');
+		}
+	}//end assertConfirmable()
+
+	/**
+	 * Audit a confirmation, tell the staff and the portal, and close a rotation follow-up.
+	 *
+	 * @param HandedItem $handed The confirmed item and its handover
+	 * @param array{subject: PortalSubject, at: DateTime} $receipt Who confirmed, and when
+	 *
+	 * @return void
+	 */
+	private function announceConfirmed(HandedItem $handed, array $receipt): void {
+		$subject = $receipt['subject'];
+		$this->audit->item(
+			eventType: AuditEventTypes::HANDOVER_ITEM_CONFIRMED,
+			handed: $handed,
+			actor: ['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => $subject->subjectRef, 'name' => $subject->name],
+			extra: ['statement' => true]
+		);
+		$this->noticeStaff(handed: $handed, notice: ['subject' => 'handover_confirmed', 'contact' => $subject->name, 'at' => $receipt['at']]);
+		$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_CONFIRMED, handover: $handed->handover, waiting: 0);
+		$this->rotation->closeOnFollowUpConfirmed(followUp: $handed->handover, now: $receipt['at']);
+	}//end announceConfirmed()
 
 	/**
 	 * Audit a reveal refused by the portal gate (trust, role, replay) on an
