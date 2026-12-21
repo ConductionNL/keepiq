@@ -231,7 +231,7 @@ class HandoverServiceTest extends TestCase {
 		$item = $this->item();
 		$this->scope->method('load')->willReturn([$item, new Handover()]);
 		$this->scope->expects($this->once())->method('updateWhereStatus')
-			->with('i-1', [HandoverStatus::SENT], $this->callback(fn (array $set): bool => $set['status'] === HandoverStatus::REVOKED && $set['revoke_reason'] === 'lost' && $set['revoked_by'] === 'alice'))
+			->with('i-1', [HandoverStatus::SENT], $this->callback(fn (array $set): bool => $set['status'] === HandoverStatus::REVOKED && $set['revoke_reason'] === 'lost' && $set['revoked_by'] === 'alice' && $set['revoked_at'] instanceof \DateTime && [$set['ciphertext'], $set['wrapped_key'], $set['nonce']] === [null, null, null]))
 			->willReturn(1);
 		$this->audit->expects($this->once())->method('item')->with(AuditEventTypes::HANDOVER_ITEM_REVOKED);
 

@@ -197,6 +197,24 @@ class HandoverListServiceTest extends TestCase {
 		$this->assertStringContainsString("'=cmd()", $csv);
 		$this->assertStringContainsString("'=Evil", $csv);
 		$this->assertSame(4, count(array_filter(explode("\n", $csv))));
+
+		// The header names thirteen columns, and every row carries one field for each, the confirmed item's times under theirs.
+		$lines  = array_values(array_filter(explode("\n", $csv)));
+		$header = str_getcsv($lines[0], ',', '"', '\\');
+		$this->assertSame(
+			['item', 'type', 'client', 'environment', 'recipients', 'sent_at', 'sent_by', 'status', 'shown_by', 'shown_at', 'confirmed_by', 'confirmed_at', 'expires_at'],
+			$header
+		);
+		$rows = array_map(static fn (string $line): array => array_combine($header, str_getcsv($line, ',', '"', '\\')), array_slice($lines, 1));
+		$byItem = array_column($rows, null, 'item');
+
+		$password = $byItem['Password'];
+		$this->assertSame(['api_key', 'Acme', 'Production', 'Anna', 'Alice', 'confirmed'], [$password['type'], $password['client'], $password['environment'], $password['recipients'], $password['sent_by'], $password['status']]);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $password['sent_at']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $password['confirmed_at']);
+		$this->assertNotSame($password['sent_at'], $password['confirmed_at']);
+		$this->assertSame('shown', $byItem['API key']['status']);
+		$this->assertSame('', $byItem['API key']['confirmed_at']);
 	}//end testCsvDefusesFormulaCells()
 
 	/**

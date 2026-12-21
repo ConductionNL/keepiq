@@ -70,6 +70,27 @@ class HandoverListService {
 	];
 
 	private const WINDOW_DAYS = 365;
+
+	/**
+	 * The header of the handover log CSV.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CSV_COLUMNS = [
+		'item',
+		'type',
+		'client',
+		'environment',
+		'recipients',
+		'sent_at',
+		'sent_by',
+		'status',
+		'shown_by',
+		'shown_at',
+		'confirmed_by',
+		'confirmed_at',
+		'expires_at',
+	];
 	private const FIGURE_DAYS = 90;
 
 	/**
@@ -168,46 +189,9 @@ class HandoverListService {
 	 */
 	public function csv(): string {
 		$out = fopen('php://temp', 'r+');
-		fputcsv(
-			$out,
-			[
-				'item',
-				'type',
-				'client',
-				'environment',
-				'recipients',
-				'sent_at',
-				'sent_by',
-				'status',
-				'shown_by',
-				'shown_at',
-				'confirmed_by',
-				'confirmed_at',
-				'expires_at'
-			],
-			',',
-			'"',
-			'\\'
-		);
+		fputcsv($out, self::CSV_COLUMNS, ',', '"', '\\');
 		foreach ($this->rows(now: new DateTime()) as $row) {
-			fputcsv(
-				$out,
-				[
-					$this->safe(value: $row['label']),
-					$row['type'],
-					$this->safe(value: $row['clientOrganisationName']),
-					$this->safe(value: $row['environmentLabel']),
-					$this->safe(value: implode(', ', $row['recipients'])), $row['sentAt'], $this->safe(value: $row['sentByName']), $row['status'],
-					$this->safe(value: (string)$row['revealedByName']),
-					$row['revealedAt'],
-					$this->safe(value: (string)$row['confirmedByName']),
-					$row['confirmedAt'],
-					$row['expiresAt'],
-				],
-				',',
-				'"',
-				'\\'
-			);
+			fputcsv($out, $this->csvRow(row: $row), ',', '"', '\\');
 		}
 
 		rewind($out);
@@ -216,6 +200,31 @@ class HandoverListService {
 
 		return $csv;
 	}//end csv()
+
+	/**
+	 * One handover item as the fields of a CSV row, in the order of CSV_COLUMNS.
+	 *
+	 * @param array<string, mixed> $row The item row.
+	 *
+	 * @return array<int, mixed> The fields.
+	 */
+	private function csvRow(array $row): array {
+		return [
+			$this->safe(value: $row['label']),
+			$row['type'],
+			$this->safe(value: $row['clientOrganisationName']),
+			$this->safe(value: $row['environmentLabel']),
+			$this->safe(value: implode(', ', $row['recipients'])),
+			$row['sentAt'],
+			$this->safe(value: $row['sentByName']),
+			$row['status'],
+			$this->safe(value: (string)$row['revealedByName']),
+			$row['revealedAt'],
+			$this->safe(value: (string)$row['confirmedByName']),
+			$row['confirmedAt'],
+			$row['expiresAt'],
+		];
+	}//end csvRow()
 
 	/**
 	 * Every item row in the window, newest first.

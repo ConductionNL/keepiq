@@ -116,7 +116,9 @@ class HandoverExpiryTest extends TestCase {
 		$this->assertTrue($service->expire($item, $this->handover(), HandoverExpiry::REASON_UNSEEN, $now));
 		$this->assertSame(HandoverStatus::EXPIRED, $item->getStatus());
 		$this->assertNull($item->getCiphertext());
+		$this->assertNull($item->getWrappedKey());
 		$this->assertSame($now, $item->getExpiredAt());
+		$this->assertSame(HandoverExpiry::REASON_UNSEEN, $item->getExpireReason());
 	}//end testExpireWipesPayloadAndAudits()
 
 	/**

@@ -111,11 +111,7 @@ class HandoverExpiry {
 			return false;
 		}
 
-		$item->setStatus(HandoverStatus::EXPIRED);
-		$item->setCiphertext(null);
-		$item->setWrappedKey(null);
-		$item->setExpiredAt($now);
-		$item->setExpireReason($reason);
+		$this->mirrorExpiry(item: $item, reason: $reason, now: $now);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_EXPIRED,
 			handed: new HandedItem(item: $item, handover: $handover),
@@ -123,14 +119,43 @@ class HandoverExpiry {
 			extra: ['reason' => $reason]
 		);
 		if ($reason === self::REASON_KEY_UNAVAILABLE) {
-			$this->notices->staff(
-				uid: $handover->getCreatedBy(),
-				subject: 'handover_key_unavailable',
-				params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
-				object: new NoticeObject(id: $item->getId())
-			);
+			$this->noticeKeyUnavailable(item: $item, handover: $handover);
 		}
 
 		return true;
 	}//end expire()
+
+	/**
+	 * Show the in-memory item as the statement left it: expired, the sealed material gone.
+	 *
+	 * @param HandoverItem $item   The item
+	 * @param string       $reason Why it expired
+	 * @param DateTime     $now    The current time
+	 *
+	 * @return void
+	 */
+	private function mirrorExpiry(HandoverItem $item, string $reason, DateTime $now): void {
+		$item->setStatus(HandoverStatus::EXPIRED);
+		$item->setCiphertext(null);
+		$item->setWrappedKey(null);
+		$item->setExpiredAt($now);
+		$item->setExpireReason($reason);
+	}//end mirrorExpiry()
+
+	/**
+	 * Tell the staff member who sent the handover that its key was unavailable.
+	 *
+	 * @param HandoverItem $item     The expired item
+	 * @param Handover     $handover Its handover
+	 *
+	 * @return void
+	 */
+	private function noticeKeyUnavailable(HandoverItem $item, Handover $handover): void {
+		$this->notices->staff(
+			uid: $handover->getCreatedBy(),
+			subject: 'handover_key_unavailable',
+			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
+			object: new NoticeObject(id: $item->getId())
+		);
+	}//end noticeKeyUnavailable()
 }//end class
