@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -48,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  * @uses   \OCA\Keepiq\Service\PartnerShareRevoker
  */
+#[UsesClass(PartnerRecipient::class)]
 class FederatedShareServiceGapsTest extends TestCase {
 	private const FINGERPRINT = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
 

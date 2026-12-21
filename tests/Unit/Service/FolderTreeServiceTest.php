@@ -20,14 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Db\FolderPlace;
-use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\FolderTreeService;
+use OCA\Keepiq\Service\NewFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(FolderTreeService::class)]
 #[UsesClass(Folder::class)]
+#[UsesClass(FolderPlace::class)]
+#[UsesClass(NewFolder::class)]
 class FolderTreeServiceTest extends TestCase {
 
 	/**

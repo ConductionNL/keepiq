@@ -24,6 +24,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Mcp\ExpiryReportTools;
 use OCA\Keepiq\Mcp\McpToolContext;
@@ -32,6 +33,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,6 +46,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  * @uses   \OCA\Keepiq\Db\Secret
  */
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
 class ExpiryReportToolsTest extends TestCase {
 
 	private const NOW = '2026-10-02T12:00:00+00:00';

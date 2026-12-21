@@ -58,6 +58,8 @@ final class SecretListQuery {
 	 *                                   state, favourite, tag
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/vault-list-organisation/spec.md
 	 */
 	public function ofRoute(array $route): self {
 		return new self(
@@ -94,6 +96,8 @@ final class SecretListQuery {
 	 * @param string $userId The vault owner
 	 *
 	 * @return SecretListFilter
+	 *
+	 * @spec openspec/specs/vault-list-organisation/spec.md
 	 */
 	public function filterFor(string $userId): SecretListFilter {
 		return new SecretListFilter(

@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,6 +43,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Controller\SecretController
  */
+#[UsesClass(SecretListFilters::class)]
+#[UsesClass(SecretListQuery::class)]
+#[UsesClass(SecretListWindow::class)]
 class SecretControllerMoreTest extends TestCase {
 
 	/**

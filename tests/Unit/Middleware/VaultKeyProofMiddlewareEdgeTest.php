@@ -70,6 +70,7 @@ class ProofEdgeFixtureController extends Controller {
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(KeyProofRequiredException::class)]
 #[UsesClass(AuditEventFactory::class)]
+#[UsesClass(KeyProof::class)]
 class VaultKeyProofMiddlewareEdgeTest extends TestCase {
 	private IRequest&MockObject $request;
 	private IUserSession&MockObject $userSession;

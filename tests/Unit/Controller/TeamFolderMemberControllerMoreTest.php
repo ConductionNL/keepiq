@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -48,6 +49,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Service\ShareRestriction
  * @uses   \OCA\Keepiq\Service\ShareRestrictionRules
  */
+#[UsesClass(GradeChange::class)]
+#[UsesClass(MemberRef::class)]
 class TeamFolderMemberControllerMoreTest extends TestCase {
 
 	/**

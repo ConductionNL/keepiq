@@ -24,7 +24,9 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
@@ -37,6 +39,7 @@ use OCA\Keepiq\Service\OfflineEditGuard;
 use OCA\Keepiq\Service\OfflineManifestService;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
 use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
+use OCA\Keepiq\Service\SecretListFilters;
 use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
@@ -68,6 +71,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(PrivilegedAccessRequiredException::class)]
 #[UsesClass(\OCA\Keepiq\Db\PendingAdditionalFields::class)]
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesClass(ServedTo::class)]
+#[UsesClass(SecretListFilters::class)]
+#[UsesClass(SecretListQuery::class)]
+#[UsesClass(SecretListWindow::class)]
 class PrivilegedCopyReadPathsTest extends TestCase {
 
 	/**

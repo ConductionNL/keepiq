@@ -57,6 +57,8 @@ final class NewSecretRequest {
 	 * The same request, marked as a re-request.
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/secret-requests/spec.md
 	 */
 	public function asReRequest(): self {
 		$copy            = clone $this;

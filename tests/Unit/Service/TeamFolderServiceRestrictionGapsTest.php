@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Service\JudgedShareRows
  * @uses   \OCA\Keepiq\Service\ShareRestriction
  */
+#[UsesClass(GradeChange::class)]
 class TeamFolderServiceRestrictionGapsTest extends TestCase {
 
 	/**

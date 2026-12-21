@@ -21,9 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Service\EnrolmentProof;
-use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
@@ -31,6 +30,7 @@ use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Service\ExtensionAppPassword;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
@@ -58,6 +58,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(PasskeyCredential::class)]
 #[UsesClass(VerifiedPasskey::class)]
+#[UsesClass(EnrolledCredential::class)]
+#[UsesClass(EnrolmentProof::class)]
+#[UsesClass(PasskeyCeremony::class)]
 class ExtensionPasskeyCeremonyTest extends TestCase {
 	private const UID = 'alice';
 

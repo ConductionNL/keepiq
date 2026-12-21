@@ -46,6 +46,7 @@ use RuntimeException;
  */
 #[CoversClass(ApplicationLifecycleService::class)]
 #[UsesClass(Application::class)]
+#[UsesClass(NewApplication::class)]
 class ApplicationLifecycleRefusalsTest extends TestCase {
 
 	/**

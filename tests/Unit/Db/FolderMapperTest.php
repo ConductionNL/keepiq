@@ -19,10 +19,11 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
-use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\Folder
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[UsesClass(FolderPlace::class)]
 class FolderMapperTest extends TestCase {
 	use RecordingDatabase;
 

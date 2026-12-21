@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
+#[UsesClass(SecretListFilters::class)]
+#[UsesClass(SecretListQuery::class)]
+#[UsesClass(SecretListWindow::class)]
 class EntryMetadataToolsTest extends TestCase {
 
 	/** @var SecretService&MockObject */

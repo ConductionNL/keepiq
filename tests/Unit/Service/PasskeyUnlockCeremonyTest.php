@@ -19,8 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCA\Keepiq\Service\PasskeyCeremony;
@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(PasskeyUnlockCeremony::class)]
 #[UsesClass(PasskeyCredential::class)]
+#[UsesClass(EnrolledCredential::class)]
+#[UsesClass(PasskeyCeremony::class)]
 class PasskeyUnlockCeremonyTest extends TestCase {
 	private PasskeyChallengeStore&MockObject $challenges;
 

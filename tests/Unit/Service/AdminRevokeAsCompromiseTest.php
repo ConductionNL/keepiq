@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\CompromiseContainmentService;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\MigrationService;
+use OCA\Keepiq\Service\SuiteRevocation;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -52,7 +53,15 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 
 		$suites = $this->createMock(EncryptionSuiteService::class);
 		$suites->expects($this->once())->method('revokeSuite')
-			->with('suite-a', 'key leaked', 'admin', true, 0)
+			->with(
+				'suite-a',
+				$this->callback(
+					static fn (SuiteRevocation $revocation): bool => $revocation->reason === 'key leaked'
+						&& $revocation->revokedBy === 'admin'
+						&& $revocation->contactsDestroyed === 0
+						&& $revocation->isCompromise()
+				)
+			)
 			->willReturnCallback(static function () use (&$order, $suite): EncryptionSuite {
 				$order[] = 'revoke';
 				return $suite;

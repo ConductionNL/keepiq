@@ -19,9 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Service\FolderCascadeService;
@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -54,6 +55,7 @@ use Throwable;
  * @uses   \OCA\Keepiq\Service\FolderTreeService
  * @uses   \OCA\Keepiq\Service\SecretChildDataCleaner
  */
+#[UsesClass(FolderPlace::class)]
 final class FolderDeletionGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

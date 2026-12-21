@@ -19,11 +19,12 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
-use OCA\Keepiq\Db\MigrationFailureKey;
 use DateTime;
 use OCA\Keepiq\Db\MigrationFailure;
+use OCA\Keepiq\Db\MigrationFailureKey;
 use OCA\Keepiq\Db\MigrationFailureMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Keepiq\Db\MigrationFailureMapper
  * @uses   \OCA\Keepiq\Db\MigrationFailure
  */
+#[UsesClass(MigrationFailureKey::class)]
 class MigrationFailureMapperTest extends TestCase {
 	use RecordingDatabase;
 

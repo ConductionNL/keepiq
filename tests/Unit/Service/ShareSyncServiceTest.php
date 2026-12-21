@@ -403,8 +403,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-1', 'key' => 'NEW-K']],
 			allowedIds: ['copy-1' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame('NEW-K', $copy->getKey());

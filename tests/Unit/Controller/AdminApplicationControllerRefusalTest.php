@@ -30,6 +30,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * A service refusal on create and reject becomes a 400 carrying the service's message.
  */
 #[CoversClass(AdminApplicationController::class)]
+#[UsesClass(NewApplication::class)]
 class AdminApplicationControllerRefusalTest extends TestCase {
 	/** @var ApplicationService&MockObject */
 	private ApplicationService $applications;

@@ -20,10 +20,12 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\EmergencyContact;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[UsesClass(EmergencyContact::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class EmergencyAccessAuditTrailTest extends TestCase {
 	/**
 	 * The relationship every test records: alice granted bob.

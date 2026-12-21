@@ -53,6 +53,8 @@ final class SuiteRevocation {
 	 * The same revocation, as the administrator's explicit compromise decision (ADR-005).
 	 *
 	 * @return self
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md
 	 */
 	public function asCompromise(): self {
 		$copy             = clone $this;

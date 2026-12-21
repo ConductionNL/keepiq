@@ -19,8 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\DuplicateFolderNameException;
 use OCA\Keepiq\Service\FolderNameGuard;
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FolderNameGuard::class)]
 #[UsesClass(DuplicateFolderNameException::class)]
 #[UsesClass(ConflictException::class)]
+#[UsesClass(FolderPlace::class)]
 class FolderNameGuardTest extends TestCase {
 	/**
 	 * A free name passes and the mapper is asked with every argument.

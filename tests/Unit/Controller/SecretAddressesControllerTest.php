@@ -31,14 +31,18 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
-use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
+use OCA\Keepiq\Service\SecretListFilters;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
+use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretUrlService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +58,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Exception\PrivilegedAccessRequiredException
  * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
+#[UsesClass(SecretListFilters::class)]
+#[UsesClass(SecretListQuery::class)]
+#[UsesClass(SecretListWindow::class)]
 class SecretAddressesControllerTest extends TestCase {
 	private SecretUrlMapper&MockObject $urlMapper;
 

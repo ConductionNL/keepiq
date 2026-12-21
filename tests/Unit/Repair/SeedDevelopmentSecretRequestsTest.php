@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Repair\SeedDevelopmentSecretRequests;
 use OCA\Keepiq\Repair\SeedVersionGate;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
@@ -34,6 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,6 +53,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\SecretRequest
  */
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
 class SeedDevelopmentSecretRequestsTest extends TestCase {
 
 	private SecretRequestMapper&MockObject $requests;

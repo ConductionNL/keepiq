@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -29,6 +28,7 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\TypeEdit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(SecretTypeService::class)]
 #[UsesClass(SecretType::class)]
+#[UsesClass(NewSecretType::class)]
+#[UsesClass(TypeEdit::class)]
 class SecretTypeServiceEdgesTest extends TestCase {
 
 	/**

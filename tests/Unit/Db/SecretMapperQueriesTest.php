@@ -33,6 +33,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  * @uses   \OCA\Keepiq\Db\SuiteOwnerRef
  */
+#[UsesClass(SecretRowWindow::class)]
 class SecretMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
