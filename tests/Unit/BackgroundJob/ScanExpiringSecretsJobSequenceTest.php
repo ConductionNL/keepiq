@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Keepiq\BackgroundJob\ScanExpiringSecretsJob
  * @uses   \OCA\Keepiq\BackgroundJob\ExpiryScan
  * @uses   \OCA\Keepiq\Db\RotationFlag
+ * @uses   \OCA\Keepiq\Db\SecretRowWindow
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
