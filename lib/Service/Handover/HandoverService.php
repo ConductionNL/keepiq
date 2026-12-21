@@ -46,6 +46,16 @@ class HandoverService {
 	public const CREATE_LIMIT = 60;
 
 	/**
+	 * The columns every revoke sets: the status, and the sealed material wiped.
+	 */
+	private const REVOKE_WIPE = [
+		'status' => HandoverStatus::REVOKED,
+		'ciphertext' => null,
+		'wrapped_key' => null,
+		'nonce' => null,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param HandoverCheck            $check    Checks a draft against the owning apps
@@ -131,7 +141,10 @@ class HandoverService {
 		$this->expiry->expireDue(now: $now);
 		[$item, $handover] = $this->scope->load(itemId: $itemId);
 		$reason  = mb_substr(trim($reason), 0, 500);
-		$changed = $this->writerUpdate(item: $item, set: $this->revokedFields(staff: $staff, now: $now, reason: $reason));
+		$changed = $this->writerUpdate(
+			item: $item,
+			set: self::REVOKE_WIPE + ['revoked_by' => $staff->getUID(), 'revoked_at' => $now, 'revoke_reason' => $reason]
+		);
 		if ($changed === false) {
 			throw new HandoverException(
 				message: 'Revoking is possible until the item is shown. Only rotation helps now.',
@@ -152,27 +165,6 @@ class HandoverService {
 
 		return $item;
 	}//end revoke()
-
-	/**
-	 * The columns a revoke sets: the status, the sealed material wiped, and who revoked it, when and why.
-	 *
-	 * @param IUser    $staff  The staff member
-	 * @param DateTime $now    The time of the revoke
-	 * @param string   $reason Why
-	 *
-	 * @return array<string, mixed> The columns
-	 */
-	private function revokedFields(IUser $staff, DateTime $now, string $reason): array {
-		return [
-			'status' => HandoverStatus::REVOKED,
-			'ciphertext' => null,
-			'wrapped_key' => null,
-			'nonce' => null,
-			'revoked_by' => $staff->getUID(),
-			'revoked_at' => $now,
-			'revoke_reason' => $reason
-		];
-	}//end revokedFields()
 
 	/**
 	 * Remind the recipients of a sent or shown item, at most once per 24 hours.
