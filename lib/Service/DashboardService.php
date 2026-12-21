@@ -143,6 +143,26 @@ class DashboardService implements DashboardServiceInterface {
 		$this->validateUserId(userId: $userId);
 		$this->validateKey(settingKey: $settingKey);
 
+		$persisted = $this->persist(owner: ['userId' => $userId, 'settingKey' => $settingKey], encoded: $this->encodeValue(value: $value));
+
+		$this->logger->debug(
+			'Saved dashboard setting ' . $settingKey . ' for user ' . $userId,
+			['app' => 'keepiq']
+		);
+
+		return $persisted;
+	}//end set()
+
+	/**
+	 * JSON-encode a setting value, refusing one that cannot be stored.
+	 *
+	 * @param mixed $value The value to encode
+	 *
+	 * @return string The JSON text
+	 *
+	 * @throws InvalidArgumentException When the value is not encodable or too long
+	 */
+	private function encodeValue(mixed $value): string {
 		$encoded = json_encode($value);
 		if ($encoded === false) {
 			throw new InvalidArgumentException(message: 'Setting value is not JSON-encodable');
@@ -152,29 +172,36 @@ class DashboardService implements DashboardServiceInterface {
 			throw new InvalidArgumentException(message: 'Setting value exceeds maximum length');
 		}
 
+		return $encoded;
+	}//end encodeValue()
+
+	/**
+	 * Update the user's row for a setting key, or insert it when there is none.
+	 *
+	 * @param array{userId: string, settingKey: string} $owner The user and setting key
+	 * @param string $encoded The JSON text to store
+	 *
+	 * @return DashboardSetting The persisted row
+	 */
+	private function persist(array $owner, string $encoded): DashboardSetting {
 		try {
-			$entity = $this->mapper->findByUserAndKey($userId, $settingKey);
+			$entity = $this->mapper->findByUserAndKey($owner['userId'], $owner['settingKey']);
 			$entity->setSettingValue($encoded);
 			$entity->setUpdatedAt(new DateTime());
-			$persisted = $this->mapper->update($entity);
+
+			return $this->mapper->update($entity);
 		} catch (DoesNotExistException) {
 			$entity = new DashboardSetting();
 			$entity->setId(Uuid::uuid4()->toString());
-			$entity->setUserId($userId);
-			$entity->setSettingKey($settingKey);
+			$entity->setUserId($owner['userId']);
+			$entity->setSettingKey($owner['settingKey']);
 			$entity->setSettingValue($encoded);
 			$entity->setCreatedAt(new DateTime());
 			$entity->setUpdatedAt(new DateTime());
-			$persisted = $this->mapper->insert($entity);
+
+			return $this->mapper->insert($entity);
 		}
-
-		$this->logger->debug(
-			'Saved dashboard setting ' . $settingKey . ' for user ' . $userId,
-			['app' => 'keepiq']
-		);
-
-		return $persisted;
-	}//end set()
+	}//end persist()
 
 	/**
 	 * Bulk-set a map of settings for a user. Unknown keys raise.
