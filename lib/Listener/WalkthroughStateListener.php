@@ -122,8 +122,12 @@ class WalkthroughStateListener implements IEventListener {
 	private function storedPreferences(string $userId): array {
 		$values = [];
 		foreach ($this->config->getUserKeys(userId: $userId, appName: AppIdentity::APP_ID) as $stored) {
-			$key   = str_starts_with($stored, 'pref_') === true ? substr($stored, offset: 5) : '';
-			$value = $key === '' ? '' : $this->config->getUserValue(userId: $userId, appName: AppIdentity::APP_ID, key: $stored, default: '');
+			$key = $this->preferenceKey(stored: $stored);
+			if ($key === '') {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $userId, appName: AppIdentity::APP_ID, key: $stored, default: '');
 			if ($value !== '') {
 				$values[$key] = $value;
 			}
@@ -131,6 +135,23 @@ class WalkthroughStateListener implements IEventListener {
 
 		return $values;
 	}//end storedPreferences()
+
+	/**
+	 * The preference key inside a stored `pref_` key, or an empty string for any other key.
+	 *
+	 * @param string $stored The stored user key.
+	 *
+	 * @return string The preference key, or ''.
+	 *
+	 * @spec openspec/specs/getting-started-walkthrough/spec.md
+	 */
+	private function preferenceKey(string $stored): string {
+		if (str_starts_with($stored, 'pref_') === false) {
+			return '';
+		}
+
+		return substr($stored, offset: 5);
+	}//end preferenceKey()
 
 	/**
 	 * The two stored walkthrough preferences, `{seen, progress}`, or an empty list with no user.
