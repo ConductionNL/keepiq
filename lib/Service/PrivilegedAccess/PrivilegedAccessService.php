@@ -303,17 +303,38 @@ class PrivilegedAccessService {
 	 * @throws NotFoundException When the caller has no such request
 	 * @throws InvalidArgumentException When it was already answered, or the approval widens it or a range does not parse
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AccessWindow::approve() and
-	 *   DateTimeImmutable::createFromMutable() are named constructors of value
-	 *   objects; there is no instance to inject.
-	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function approve(string $requestId, string $ownerId, ?AccessNarrowing $narrowing = null): AccessRequest {
 		[$request, $source] = $this->loadPending(requestId: $requestId, ownerId: $ownerId);
-		$narrowing ??= new AccessNarrowing();
+		$window = $this->approvedWindow(request: $request, narrowing: $narrowing ?? new AccessNarrowing());
+		$request = $this->storeApproval(request: $request, window: $window);
 
-		$window = AccessWindow::approve(
+		$this->record(
+			actorId: $ownerId,
+			eventType: AuditEventTypes::PRIVILEGED_ACCESS_APPROVED,
+			secret: $source,
+			metadata: $this->approvalMetadata(request: $request, window: $window)
+		);
+		$this->notifyRequester(request: $request, source: $source, result: 'approved');
+
+		return $request;
+	}//end approve()
+
+	/**
+	 * The window an owner approves: the requested one, narrowed and never widened.
+	 *
+	 * @param AccessRequest $request The pending request
+	 * @param AccessNarrowing $narrowing The owner's narrowing
+	 *
+	 * @return AccessWindow
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AccessWindow::approve() and
+	 *   DateTimeImmutable::createFromMutable() are named constructors of value
+	 *   objects; there is no instance to inject.
+	 */
+	private function approvedWindow(AccessRequest $request, AccessNarrowing $narrowing): AccessWindow {
+		return AccessWindow::approve(
 			requested: new AccessWindow(
 				startsAt: DateTimeImmutable::createFromMutable($request->getRequestedStart()),
 				endsAt: DateTimeImmutable::createFromMutable($request->getRequestedEnd())
@@ -322,31 +343,43 @@ class PrivilegedAccessService {
 			endsAt: $narrowing->endsAt,
 			ranges: array_values(array_map('strval', $narrowing->ranges))
 		);
-		$cidrs = array_map(static fn (AddressRange $range): string => $range->toString(), $window->ranges);
+	}//end approvedWindow()
 
+	/**
+	 * Persist an approval on the request.
+	 *
+	 * @param AccessRequest $request The pending request
+	 * @param AccessWindow $window The approved window
+	 *
+	 * @return AccessRequest
+	 */
+	private function storeApproval(AccessRequest $request, AccessWindow $window): AccessRequest {
 		$request->setStatus(AccessRequest::STATUS_APPROVED);
 		$request->setApprovedStart(self::mutable(moment: $window->startsAt));
 		$request->setApprovedEnd(self::mutable(moment: $window->endsAt));
-		$request->setRanges((string)json_encode($cidrs));
+		$request->setRanges((string)json_encode($window->rangeStrings()));
 		$request->setDecidedAt($this->now());
-		$request = $this->requests->update($request);
 
-		$this->record(
-			actorId: $ownerId,
-			eventType: AuditEventTypes::PRIVILEGED_ACCESS_APPROVED,
-			secret: $source,
-			metadata: [
-				'requestId' => $request->getId(),
-				'requesterId' => $request->getRequesterId(),
-				'startsAt' => $window->startsAt->format(DATE_ATOM),
-				'endsAt' => $window->endsAt->format(DATE_ATOM),
-				'ranges' => $cidrs,
-			]
-		);
-		$this->notifyRequester(request: $request, source: $source, result: 'approved');
+		return $this->requests->update($request);
+	}//end storeApproval()
 
-		return $request;
-	}//end approve()
+	/**
+	 * Audit metadata of an approval.
+	 *
+	 * @param AccessRequest $request The approved request
+	 * @param AccessWindow $window The approved window
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function approvalMetadata(AccessRequest $request, AccessWindow $window): array {
+		return [
+			'requestId' => $request->getId(),
+			'requesterId' => $request->getRequesterId(),
+			'startsAt' => $window->startsAt->format(DATE_ATOM),
+			'endsAt' => $window->endsAt->format(DATE_ATOM),
+			'ranges' => $window->rangeStrings(),
+		];
+	}//end approvalMetadata()
 
 	/**
 	 * The owner denies a pending request.
