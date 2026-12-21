@@ -566,11 +566,11 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			return null;
 		}
 
-		return $this->pullBody(row: $row, source: $source);
+		return $this->pullBody(row: $row, source: $source) + $this->sourceFields(source: $source);
 	}//end answerPull()
 
 	/**
-	 * The share as the recipient server's pull receives it.
+	 * The share's own fields as the recipient server's pull receives them.
 	 *
 	 * @param FederatedShare $row    The share
 	 * @param Secret         $source The secret it is of
@@ -583,9 +583,6 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			'ownerCloudId' => $this->cloudIdManager->getCloudId($row->getOwnerId(), null)->getId(),
 			'recipientCloudId' => $row->getRecipientCloudId(),
 			'recipientCertFingerprint' => $row->getRecipientCertFingerprint(),
-			'name' => $source->getName(),
-			'url' => $source->getUrl(),
-			'typeId' => $source->getTypeId(),
 			'key' => $row->getKey(),
 			'login' => $row->getLogin(),
 			'additionalFields' => $row->getAdditionalFields(),
@@ -594,6 +591,21 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			'updatedAt' => $row->getUpdatedAt()?->format(DATE_ATOM),
 		];
 	}//end pullBody()
+
+	/**
+	 * The source secret's own fields in a pull answer.
+	 *
+	 * @param Secret $source The secret the share is of
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function sourceFields(Secret $source): array {
+		return [
+			'name' => $source->getName(),
+			'url' => $source->getUrl(),
+			'typeId' => $source->getTypeId(),
+		];
+	}//end sourceFields()
 
 	/**
 	 * Whether a share may be served to this pull: it is active and belongs to its secret's owner, as one that an
