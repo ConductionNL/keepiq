@@ -84,7 +84,11 @@ class HoneyTripwireListener implements IEventListener {
 		}
 
 		try {
-			$this->trip(event: $event);
+			$this->trip(
+				event: $event,
+				remoteIp: $this->resolveRemoteIp(),
+				userAgent: $this->resolveUserAgent()
+			);
 		} catch (Throwable $exception) {
 			// Fail-soft: the tripwire never breaks the observed access.
 			$this->logger->error(
@@ -126,70 +130,87 @@ class HoneyTripwireListener implements IEventListener {
 	 * Route one audit event onto the honey channel it belongs to.
 	 *
 	 * @param AuditEvent $event The dispatched audit event
+	 * @param string|null $remoteIp Remote address of the access
+	 * @param string|null $userAgent User agent of the access
 	 *
 	 * @return void
 	 */
-	private function trip(AuditEvent $event): void {
-		$route = $event->getEventType() . '|' . $event->getObjectType();
-
-		match ($route) {
-			AuditEventTypes::SECRET_READ . '|secret' => $this->tripSecretRead(event: $event),
-			AuditEventTypes::APPLICATION_SECRET_RETRIEVED . '|secret' => $this->raise(
-				event: $event,
-				target: ['machine_api', (string)$event->getObjectId()]
+	private function trip(AuditEvent $event, ?string $remoteIp, ?string $userAgent): void {
+		$origin = ['remoteIp' => $remoteIp, 'userAgent' => $userAgent];
+		match ($this->channelOf(event: $event)) {
+			'ui' => $this->tripRead(event: $event, origin: $origin),
+			'machine_api' => $this->honeyService->raiseAlert(
+				access: $this->accessFrom(event: $event, facts: ['secretId' => (string)$event->getObjectId(), 'channel' => 'machine_api'] + $origin)
 			),
-			AuditEventTypes::LINK_SHARE_ACCESSED . '|link_share' => $this->tripLinkAccess(event: $event),
+			'link' => $this->honeyService->raiseAlert(
+				access: $this->accessFrom(
+					event: $event,
+					facts: ['secretId' => $this->linkShareMapper->findById((string)$event->getObjectId())->getSecretId(), 'channel' => 'link'] + $origin
+				)
+			),
 			default => null,
 		};
 	}//end trip()
 
 	/**
-	 * A link-share access trips the wire of the secret the link resolves to.
+	 * The honey channel an event belongs to, or null when it is none.
 	 *
-	 * @param AuditEvent $event The access event
+	 * @param AuditEvent $event The dispatched audit event
 	 *
-	 * @return void
+	 * @return string|null
 	 */
-	private function tripLinkAccess(AuditEvent $event): void {
-		$linkShare = $this->linkShareMapper->findById((string)$event->getObjectId());
-		$this->raise(event: $event, target: ['link', $linkShare->getSecretId()]);
-	}//end tripLinkAccess()
-
-	/**
-	 * A UI secret read; an unflagged one may still be a share-recipient copy.
-	 *
-	 * @param AuditEvent $event The read event
-	 *
-	 * @return void
-	 */
-	private function tripSecretRead(AuditEvent $event): void {
-		$secretId = (string)$event->getObjectId();
-		if ($this->raise(event: $event, target: ['ui', $secretId]) === false) {
-			// Not flagged directly: a copy read trips its flagged SOURCE.
-			$this->tripSourceOfCopy(event: $event, copySecretId: $secretId);
+	private function channelOf(AuditEvent $event): ?string {
+		$channels = [
+			AuditEventTypes::SECRET_READ => ['secret', 'ui'],
+			AuditEventTypes::APPLICATION_SECRET_RETRIEVED => ['secret', 'machine_api'],
+			AuditEventTypes::LINK_SHARE_ACCESSED => ['link_share', 'link'],
+		];
+		[$objectType, $channel] = ($channels[$event->getEventType()] ?? [null, null]);
+		if ($objectType !== $event->getObjectType()) {
+			return null;
 		}
-	}//end tripSecretRead()
+
+		return $channel;
+	}//end channelOf()
 
 	/**
-	 * Raise the honey alert for one access.
+	 * A direct secret read; a share-copy read trips its flagged source.
 	 *
-	 * @param AuditEvent $event The audit event the access came from
-	 * @param array{0: string, 1: string} $target Channel and the secret id to check
+	 * @param AuditEvent $event  The read event
+	 * @param array      $origin Remote address and user agent
 	 *
-	 * @return bool Whether the secret was flagged
+	 * @return void
 	 */
-	private function raise(AuditEvent $event, array $target): bool {
-		return $this->honeyService->raiseAlert(
-			access: new HoneyAccess(
-				secretId: $target[1],
-				accessorType: $event->getActorType(),
-				accessorId: $event->getActorId(),
-				channel: $target[0],
-				remoteIp: $this->resolveRemoteIp(),
-				userAgent: $this->resolveUserAgent(),
-			)
+	private function tripRead(AuditEvent $event, array $origin): void {
+		$secretId = (string)$event->getObjectId();
+		$hit = $this->honeyService->raiseAlert(
+			access: $this->accessFrom(event: $event, facts: ['secretId' => $secretId, 'channel' => 'ui'] + $origin)
 		);
-	}//end raise()
+		if ($hit === false) {
+			// Not flagged directly: a share-recipient copy read
+			// trips the wire of its flagged SOURCE secret.
+			$this->tripSourceOfCopy(event: $event, copySecretId: $secretId, remoteIp: $origin['remoteIp'], userAgent: $origin['userAgent']);
+		}
+	}//end tripRead()
+
+	/**
+	 * The observed access of an event, for the secret and channel in facts.
+	 *
+	 * @param AuditEvent $event The audit event naming the accessor
+	 * @param array      $facts secretId, channel, remoteIp and userAgent
+	 *
+	 * @return HoneyAccess
+	 */
+	private function accessFrom(AuditEvent $event, array $facts): HoneyAccess {
+		return new HoneyAccess(
+			secretId: $facts['secretId'],
+			accessorType: $event->getActorType(),
+			accessorId: $event->getActorId(),
+			channel: $facts['channel'],
+			remoteIp: $facts['remoteIp'],
+			userAgent: $facts['userAgent'],
+		);
+	}//end accessFrom()
 
 	/**
 	 * A read of a share-recipient COPY trips the wire of its flagged
@@ -199,15 +220,26 @@ class HoneyTripwireListener implements IEventListener {
 	 *
 	 * @param AuditEvent $event The read event
 	 * @param string $copySecretId The read (possibly copy) secret id
+	 * @param string|null $remoteIp Remote address
+	 * @param string|null $userAgent User agent
 	 *
 	 * @return void
 	 */
-	private function tripSourceOfCopy(AuditEvent $event, string $copySecretId): void {
+	private function tripSourceOfCopy(AuditEvent $event, string $copySecretId, ?string $remoteIp, ?string $userAgent): void {
 		$shareTarget = $this->rowJudge->forCopyId(copyId: $copySecretId)->trustedRow();
 		if ($shareTarget === null) {
 			return;
 		}
 
-		$this->raise(event: $event, target: ['share', $shareTarget->getSourceSecretId()]);
+		$this->honeyService->raiseAlert(
+			access: new HoneyAccess(
+				secretId: $shareTarget->getSourceSecretId(),
+				accessorType: $event->getActorType(),
+				accessorId: $event->getActorId(),
+				channel: 'share',
+				remoteIp: $remoteIp,
+				userAgent: $userAgent,
+			)
+		);
 	}//end tripSourceOfCopy()
 }//end class
