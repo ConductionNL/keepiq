@@ -328,22 +328,10 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		$appId = AppIdentity::APP_ID;
 		return [
 			// Machine leases (machine-secret-leases §2.4).
-			'lease_default_ttl_seconds' => $this->appConfig->getValueInt(
-				$appId,
-				'lease_default_ttl_seconds',
-				900
-			),
-			'lease_max_ttl_seconds' => $this->appConfig->getValueInt(
-				$appId,
-				'lease_max_ttl_seconds',
-				86400
-			),
+			'lease_default_ttl_seconds' => $this->appConfig->getValueInt($appId, 'lease_default_ttl_seconds', 900),
+			'lease_max_ttl_seconds' => $this->appConfig->getValueInt($appId, 'lease_max_ttl_seconds', 86400),
 			'lease_renewable' => $this->appConfig->getValueBool($appId, 'lease_renewable', true),
-			'lease_revocation_blocks_refetch' => $this->appConfig->getValueBool(
-				$appId,
-				'lease_revocation_blocks_refetch',
-				false
-			),
+			'lease_revocation_blocks_refetch' => $this->appConfig->getValueBool($appId, 'lease_revocation_blocks_refetch', false),
 		];
 	}//end leaseSettings()
 
