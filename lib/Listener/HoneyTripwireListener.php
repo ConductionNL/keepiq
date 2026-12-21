@@ -130,24 +130,30 @@ class HoneyTripwireListener implements IEventListener {
 	 * @return void
 	 */
 	private function trip(AuditEvent $event): void {
-		$eventType = $event->getEventType();
-		$objectType = $event->getObjectType();
+		$route = $event->getEventType() . '|' . $event->getObjectType();
 
-		if ($eventType === AuditEventTypes::SECRET_READ && $objectType === 'secret') {
-			$this->tripSecretRead(event: $event);
-			return;
-		}
-
-		if ($eventType === AuditEventTypes::APPLICATION_SECRET_RETRIEVED && $objectType === 'secret') {
-			$this->raise(event: $event, target: ['machine_api', (string)$event->getObjectId()]);
-			return;
-		}
-
-		if ($eventType === AuditEventTypes::LINK_SHARE_ACCESSED && $objectType === 'link_share') {
-			$linkShare = $this->linkShareMapper->findById((string)$event->getObjectId());
-			$this->raise(event: $event, target: ['link', $linkShare->getSecretId()]);
-		}
+		match ($route) {
+			AuditEventTypes::SECRET_READ . '|secret' => $this->tripSecretRead(event: $event),
+			AuditEventTypes::APPLICATION_SECRET_RETRIEVED . '|secret' => $this->raise(
+				event: $event,
+				target: ['machine_api', (string)$event->getObjectId()]
+			),
+			AuditEventTypes::LINK_SHARE_ACCESSED . '|link_share' => $this->tripLinkAccess(event: $event),
+			default => null,
+		};
 	}//end trip()
+
+	/**
+	 * A link-share access trips the wire of the secret the link resolves to.
+	 *
+	 * @param AuditEvent $event The access event
+	 *
+	 * @return void
+	 */
+	private function tripLinkAccess(AuditEvent $event): void {
+		$linkShare = $this->linkShareMapper->findById((string)$event->getObjectId());
+		$this->raise(event: $event, target: ['link', $linkShare->getSecretId()]);
+	}//end tripLinkAccess()
 
 	/**
 	 * A UI secret read; an unflagged one may still be a share-recipient copy.
