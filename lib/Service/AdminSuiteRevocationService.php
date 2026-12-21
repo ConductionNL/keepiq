@@ -143,7 +143,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		// everything runs again, the revoke included, because a revoke can
 		// also stop between its status update and its cascade.
 		$named = $this->alreadyContained(suiteId: $suiteId, migration: $migration);
-		$end = $this->compromiseEnd(migration: $migration, otherId: $otherId, request: [$reason, $adminUid]);
+		$end = $this->compromiseEnd(migration: $migration, request: [$otherId, $reason, $adminUid]);
 		if ($named !== null && $end !== null) {
 			return $this->finishMigrationForCompromise(suite: $named, end: $end);
 		}
@@ -193,17 +193,16 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 	 * The migration end of a compromise revoke, when there is one to end.
 	 *
 	 * @param SuiteMigration|null $migration The in-progress migration
-	 * @param string|null         $otherId   Its other end
-	 * @param array{0: string, 1: string} $request The reason and the administrator
+	 * @param array{0: string|null, 1: string, 2: string} $request Its other end, the reason and the administrator
 	 *
 	 * @return CompromiseMigrationEnd|null Null without a migration or another end
 	 */
-	private function compromiseEnd(?SuiteMigration $migration, ?string $otherId, array $request): ?CompromiseMigrationEnd {
-		if ($migration === null || $otherId === null) {
+	private function compromiseEnd(?SuiteMigration $migration, array $request): ?CompromiseMigrationEnd {
+		if ($migration === null || $request[0] === null) {
 			return null;
 		}
 
-		return new CompromiseMigrationEnd(migration: $migration, otherId: $otherId, reason: $request[0], adminUid: $request[1]);
+		return new CompromiseMigrationEnd(migration: $migration, otherId: $request[0], reason: $request[1], adminUid: $request[2]);
 	}//end compromiseEnd()
 
 	/**
