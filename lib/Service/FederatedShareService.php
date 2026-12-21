@@ -80,6 +80,13 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	private readonly FederatedValueFields $valueFields;
 
 	/**
+	 * What a pull answer serves and when.
+	 *
+	 * @var FederatedPullAnswer
+	 */
+	private readonly FederatedPullAnswer $pullAnswer;
+
+	/**
 	 * Ends partner shares: one its owner revokes, or all of a secret deleted for good.
 	 *
 	 * @var PartnerShareRevoker
@@ -116,9 +123,10 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		private ISecureRandom $random,
 		private FederatedNotificationDelivery $delivery,
 		private FederatedShareAuditTrail $audit,
-		private ?LoggerInterface $logger = null,
+		?LoggerInterface $logger = null,
 	) {
 		$this->valueFields = new FederatedValueFields();
+		$this->pullAnswer = new FederatedPullAnswer(cloudIdManager: $cloudIdManager, valueFields: $this->valueFields, logger: $logger);
 		$this->revoker = new PartnerShareRevoker(shareMapper: $shareMapper, delivery: $delivery, audit: $audit, partners: $partners);
 	}//end __construct()
 
@@ -623,69 +631,13 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		$partner = $this->partners->outboundPartnerForRemote(remote: $signer);
 		if ($partner === null || $partner->getId() !== $row->getPartnerId()
 			|| hash_equals($row->getSharedSecretHash(), hash('sha256', $sharedSecret)) === false
-			|| $this->isServable(row: $row, source: $source, partner: $partner, payload: $payload) === false
+			|| $this->pullAnswer->servable(row: $row, source: $source, partner: $partner, payload: $payload) === false
 		) {
 			return null;
 		}
 
-		return $this->pullBody(row: $row, source: $source) + $this->sourceFields(source: $source);
+		return $this->pullAnswer->body(row: $row, source: $source);
 	}//end answerPull()
-
-	/**
-	 * The share's own fields as the recipient server's pull receives them.
-	 *
-	 * @param FederatedShare $row    The share
-	 * @param Secret         $source The secret it is of
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function pullBody(FederatedShare $row, Secret $source): array {
-		return [
-			'shareId' => $row->getId(),
-			'ownerCloudId' => $this->cloudIdManager->getCloudId($row->getOwnerId(), null)->getId(),
-			'recipientCloudId' => $row->getRecipientCloudId(),
-			'recipientCertFingerprint' => $row->getRecipientCertFingerprint(),
-			'key' => $row->getKey(),
-			'login' => $row->getLogin(),
-			'additionalFields' => $row->getAdditionalFields(),
-			'totp' => $row->getTotp(),
-			'passkeys' => $row->getPasskeys(),
-			'updatedAt' => $row->getUpdatedAt()?->format(DATE_ATOM),
-		];
-	}//end pullBody()
-
-	/**
-	 * The source secret's own fields in a pull answer.
-	 *
-	 * @param Secret $source The secret the share is of
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function sourceFields(Secret $source): array {
-		return [
-			'name' => $source->getName(),
-			'url' => $source->getUrl(),
-			'typeId' => $source->getTypeId(),
-		];
-	}//end sourceFields()
-
-	/**
-	 * Whether a share may be served to this pull: it is active and belongs to its secret's owner, as one that an
-	 * ownership transfer left with the previous owner is not served, and the pull declared every value field it holds.
-	 * An older Keepiq declares none and would build a copy without them; that refusal alone is logged, as answerPull()
-	 * checks it last.
-	 *
-	 * @param FederatedShare $row The share
-	 * @param Secret $source The secret it is of
-	 * @param FederationPartner $partner The pulling partner
-	 * @param array<array-key,mixed> $payload The pull request
-	 *
-	 * @return bool
-	 */
-	private function isServable(FederatedShare $row, Secret $source, FederationPartner $partner, array $payload): bool {
-		return $row->getStatus() === FederatedShare::STATUS_ACTIVE && $row->getOwnerId() === $source->getOwnerId()
-			&& $this->valueFields->servable(row: $row, payload: $payload, logger: $this->logger, partner: $partner->getBaseUrl()) === true;
-	}//end isServable()
 
 	/**
 	 * The user's own secret, or not found.
