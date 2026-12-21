@@ -97,40 +97,68 @@ class DashboardController extends Controller {
 	 * @spec exclude SPA-shell render — returns the index TemplateResponse with no domain logic; framework plumbing.
 	 */
 	public function page(): TemplateResponse {
+		$this->provideInitialState();
+
+		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');
+		$response->setContentSecurityPolicy($this->contentSecurityPolicy());
+
+		return $response;
+	}//end page()
+
+	/**
+	 * Hand the web app its instance settings and facts.
+	 *
+	 * @return void
+	 */
+	private function provideInitialState(): void {
+		$this->provideInstanceSettings();
+		$this->provideAppFacts();
+	}//end provideInitialState()
+
+	/**
+	 * The admin's choices: the favicon and preview services and the breach-check gate.
+	 *
+	 * @return void
+	 */
+	private function provideInstanceSettings(): void {
 		// Privacy-respecting default: favicons disabled unless an admin opts in.
 		$faviconServiceUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'favicon_service_url', '');
 		$this->initialState->provideInitialState(key: 'faviconServiceUrl', data: $faviconServiceUrl);
 		// Site previews (vault-website-addresses D4): off unless an admin sets a template with {url}.
-		$this->initialState->provideInitialState(
-			key: 'sitePreviewServiceUrl',
-			data: $this->appConfig->getValueString(AppIdentity::APP_ID, 'site_preview_service_url', ''),
-		);
+		$previewServiceUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'site_preview_service_url', '');
+		$this->initialState->provideInitialState(key: 'sitePreviewServiceUrl', data: $previewServiceUrl);
 
 		// Password-health breach-check admin gate (password-health §1.4). The
 		// per-user opt-in lives in user prefs; the breach UI shows only when
 		// BOTH gates are on. This is the boolean instance-wide gate only.
-		$this->initialState->provideInitialState(
-			key: 'breachCheckEnabled',
-			data: $this->appConfig->getValueBool(AppIdentity::APP_ID, 'breach_check_enabled', false),
-		);
+		$breachCheck = $this->appConfig->getValueBool(AppIdentity::APP_ID, 'breach_check_enabled', false);
+		$this->initialState->provideInitialState(key: 'breachCheckEnabled', data: $breachCheck);
+	}//end provideInstanceSettings()
 
+	/**
+	 * What the app knows about itself: its version and the release that first stored a login's `totp` and `passkeys`.
+	 *
+	 * @return void
+	 */
+	private function provideAppFacts(): void {
 		// The user-settings dialog renders this as its version footer.
 		// IAppManager reads appinfo/info.xml — the version truth; the
 		// package.json version is stale and must not be used.
-		$this->initialState->provideInitialState(
-			key: 'appVersion',
-			data: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-		);
+		$version = $this->appManager->getAppVersion(AppIdentity::APP_ID);
+		$this->initialState->provideInitialState(key: 'appVersion', data: $version);
 
 		// A login's `totp` and `passkeys` are stored by this server; the web app reads the release
 		// that first stored them from here, so it keeps no version number of its own (keepiq#1326).
-		$this->initialState->provideInitialState(
-			key: 'loginValueFields',
-			data: ['since' => AppIdentity::TOTP_PASSKEYS_FIELDS_SINCE],
-		);
+		$since = ['since' => AppIdentity::TOTP_PASSKEYS_FIELDS_SINCE];
+		$this->initialState->provideInitialState(key: 'loginValueFields', data: $since);
+	}//end provideAppFacts()
 
-		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');
-
+	/**
+	 * The page's content security policy: WebAssembly for the link-share key derivation and same-origin workers.
+	 *
+	 * @return ContentSecurityPolicy
+	 */
+	private function contentSecurityPolicy(): ContentSecurityPolicy {
 		// Link-share encryption derives its AES key client-side via the Argon2id
 		// WASM module (argon2-browser). Nextcloud's default CSP forbids
 		// WebAssembly compilation, so opt in to `'wasm-unsafe-eval'` for this SPA
@@ -143,10 +171,8 @@ class DashboardController extends Controller {
 		// CSP has no `worker-src`, so it falls back to the nonce-only `script-src`
 		// and blocks the dynamically-created worker. Allow workers from 'self'.
 		$csp->addAllowedWorkerSrcDomain("'self'");
-		$response->setContentSecurityPolicy($csp);
-
-		return $response;
-	}//end page()
+		return $csp;
+	}//end contentSecurityPolicy()
 
 	/**
 	 * Serve the SPA for deep links (Vue history mode). Delegates to {@see page()}.

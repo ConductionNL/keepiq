@@ -83,9 +83,13 @@ class GdprServiceTest extends TestCase {
 		$this->assertSame('keepiq-gdpr-metadata', $doc['format']);
 		$this->assertSame(1, $doc['version']);
 		$this->assertSame('alice', $doc['subject']);
-		foreach (['suites', 'sharesGiven', 'sharesReceived', 'delegations', 'linkShares', 'requests', 'settings'] as $section) {
+		foreach (['suites', 'sharesGiven', 'sharesReceived', 'delegations', 'linkShares', 'requests', 'settings', 'attachments', 'organisation'] as $section) {
 			$this->assertArrayHasKey($section, $doc);
 		}
+		// The two notes say what the document leaves out, and why.
+		$this->assertSame(['privateKeyExcluded', 'vaultHalf'], array_keys($doc['notes']));
+		$this->assertStringContainsString('private-key blobs are excluded', $doc['notes']['privateKeyExcluded']);
+		$this->assertStringContainsString('never produced server-side (ADR-003)', $doc['notes']['vaultHalf']);
 
 		$this->assertSame(['default_view' => 'list'], $doc['settings']);
 	}//end testCollectMetadataHasAllSections()
