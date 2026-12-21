@@ -316,6 +316,15 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function leaseAndDeviceSettings(): array {
+		return [...$this->leaseSettings(), ...$this->deviceSettings()];
+	}//end leaseAndDeviceSettings()
+
+	/**
+	 * The machine lease settings.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function leaseSettings(): array {
 		$appId = AppIdentity::APP_ID;
 		return [
 			// Machine leases (machine-secret-leases §2.4).
@@ -335,6 +344,16 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 				'lease_revocation_blocks_refetch',
 				false
 			),
+		];
+	}//end leaseSettings()
+
+	/**
+	 * The extension idle, extension passkey and new device approval settings.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function deviceSettings(): array {
+		return [
 			// The longest idle lock delay a user may pick in the browser extension.
 			'extension_max_idle_minutes' => $this->extensionMaxIdleMinutes(),
 			// Extension passkeys: the switch, the admin-added origins and the pinned store origins.
@@ -342,9 +361,9 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			'extension_passkey_origins' => $this->extensionOrigins->adminOrigins(),
 			'extension_passkey_pinned_origins' => TrustedExtensionOrigins::PINNED_STORE_ORIGINS,
 			// New device approval (crypto-new-device-approval D5), default on.
-			'device_approval_enabled' => $this->appConfig->getValueBool($appId, 'device_approval_enabled', true),
+			'device_approval_enabled' => $this->appConfig->getValueBool(AppIdentity::APP_ID, 'device_approval_enabled', true),
 		];
-	}//end leaseAndDeviceSettings()
+	}//end deviceSettings()
 
 	/**
 	 * The settings with the CA status added: best effort, it never blocks

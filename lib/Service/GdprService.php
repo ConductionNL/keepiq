@@ -65,6 +65,21 @@ class GdprService implements GdprServiceInterface {
 	private const VERSION = 1;
 
 	/**
+	 * What the metadata document leaves out, and why.
+	 *
+	 * @var array<string,string>
+	 */
+	private const NOTES = [
+		'privateKeyExcluded' => 'Encryption-suite private-key blobs are '
+			. 'excluded: they are end-to-end encrypted and unreadable to '
+			. 'the data subject without the master password they already '
+			. 'hold; including them would only widen the attack surface.',
+		'vaultHalf' => 'Decrypted secret values and folder contents form '
+			. 'the client-assembled vault half of the full export package '
+			. 'and are never produced server-side (ADR-003).',
+	];
+
+	/**
 	 * Constructor for GdprService.
 	 *
 	 * @param SecretMapper $secretMapper The secret mapper
@@ -114,22 +129,29 @@ class GdprService implements GdprServiceInterface {
 	 * @spec openspec/specs/gdpr-compliance/spec.md
 	 */
 	public function collectMetadata(string $userId): array {
-		$ownedSecrets = $this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId);
-
 		return [
 			'format' => self::FORMAT,
 			'version' => self::VERSION,
 			'subject' => $userId,
 			'generated' => (new DateTime())->format('c'),
-			'notes' => [
-				'privateKeyExcluded' => 'Encryption-suite private-key blobs are '
-					. 'excluded: they are end-to-end encrypted and unreadable to '
-					. 'the data subject without the master password they already '
-					. 'hold; including them would only widen the attack surface.',
-				'vaultHalf' => 'Decrypted secret values and folder contents form '
-					. 'the client-assembled vault half of the full export package '
-					. 'and are never produced server-side (ADR-003).',
-			],
+			'notes' => self::NOTES,
+			...$this->sections(
+				userId: $userId,
+				ownedSecrets: $this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId)
+			),
+		];
+	}//end collectMetadata()
+
+	/**
+	 * The data sections of the metadata document.
+	 *
+	 * @param string $userId The session user
+	 * @param array<int,\OCA\Keepiq\Db\Secret> $ownedSecrets The subject's secrets
+	 *
+	 * @return array<string,mixed> The sections, by name
+	 */
+	private function sections(string $userId, array $ownedSecrets): array {
+		return [
 			'suites' => $this->collectSuites(userId: $userId),
 			'sharesGiven' => $this->collectSharesGiven(ownedSecrets: $ownedSecrets),
 			'sharesReceived' => $this->collectSharesReceived(userId: $userId),
@@ -140,7 +162,7 @@ class GdprService implements GdprServiceInterface {
 			'attachments' => $this->collectAttachments(ownedSecrets: $ownedSecrets, userId: $userId),
 			'organisation' => $this->collectOrganisation(ownedSecrets: $ownedSecrets, userId: $userId),
 		];
-	}//end collectMetadata()
+	}//end sections()
 
 	/**
 	 * The subject's stars, tags and last-used times on their own rows
