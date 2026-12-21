@@ -98,24 +98,13 @@ class HandoverExpiry {
 		$changed = $this->items->updateWhereStatus(
 			id: $item->getId(),
 			from: [HandoverStatus::SENT],
-			set: [
-				'status' => HandoverStatus::EXPIRED,
-				'ciphertext' => null,
-				'wrapped_key' => null,
-				'nonce' => null,
-				'expired_at' => $now,
-				'expire_reason' => $reason,
-			]
+			set: $this->expiredFields(reason: $reason, now: $now)
 		);
 		if ($changed !== 1) {
 			return false;
 		}
 
-		$item->setStatus(HandoverStatus::EXPIRED);
-		$item->setCiphertext(null);
-		$item->setWrappedKey(null);
-		$item->setExpiredAt($now);
-		$item->setExpireReason($reason);
+		$this->markExpired(item: $item, reason: $reason, now: $now);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_EXPIRED,
 			handed: new HandedItem(item: $item, handover: $handover),
@@ -133,4 +122,40 @@ class HandoverExpiry {
 
 		return true;
 	}//end expire()
+
+	/**
+	 * The columns an expiry writes: the status, the sealed material wiped, and why.
+	 *
+	 * @param string   $reason Why the item expired
+	 * @param DateTime $now    The current time
+	 *
+	 * @return array<string, mixed> Column => value
+	 */
+	private function expiredFields(string $reason, DateTime $now): array {
+		return [
+			'status' => HandoverStatus::EXPIRED,
+			'ciphertext' => null,
+			'wrapped_key' => null,
+			'nonce' => null,
+			'expired_at' => $now,
+			'expire_reason' => $reason,
+		];
+	}//end expiredFields()
+
+	/**
+	 * Mirror the stored expiry on the in-memory item.
+	 *
+	 * @param HandoverItem $item   The item
+	 * @param string       $reason Why the item expired
+	 * @param DateTime     $now    The current time
+	 *
+	 * @return void
+	 */
+	private function markExpired(HandoverItem $item, string $reason, DateTime $now): void {
+		$item->setStatus(HandoverStatus::EXPIRED);
+		$item->setCiphertext(null);
+		$item->setWrappedKey(null);
+		$item->setExpiredAt($now);
+		$item->setExpireReason($reason);
+	}//end markExpired()
 }//end class
