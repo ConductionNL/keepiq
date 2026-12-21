@@ -100,6 +100,7 @@ class HandoverAuditTest extends TestCase {
 			[['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'], AuditEvent::ACTOR_PORTAL_SUBJECT],
 			[['kind' => HandoverAudit::ACTOR_STAFF, 'id' => 'alice', 'name' => 'Alice'], AuditEvent::ACTOR_USER],
 			[['kind' => HandoverAudit::ACTOR_STAFF, 'id' => '', 'name' => ''], null],
+			[['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => '', 'name' => ''], null],
 			[['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''], null],
 		];
 		foreach ($cases as [$actor, $type]) {
@@ -108,6 +109,7 @@ class HandoverAuditTest extends TestCase {
 			$this->assertSame('s-1', $event->getObjectId());
 			$this->assertSame('x', $event->getMetadata()['reason']);
 			$this->assertSame('i-1', $event->getMetadata()['itemId']);
+			$this->assertSame((string)($actor['name'] ?? ''), $event->getMetadata()['actorName']);
 			if ($type !== null) {
 				$this->assertSame($type, $event->getActorType());
 			} else {

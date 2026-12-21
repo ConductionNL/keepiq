@@ -98,13 +98,20 @@ class HandoverExpiry {
 		$changed = $this->items->updateWhereStatus(
 			id: $item->getId(),
 			from: [HandoverStatus::SENT],
-			set: $this->expiredFields(reason: $reason, now: $now)
+			set: [
+				'status' => HandoverStatus::EXPIRED,
+				'ciphertext' => null,
+				'wrapped_key' => null,
+				'nonce' => null,
+				'expired_at' => $now,
+				'expire_reason' => $reason,
+			]
 		);
 		if ($changed !== 1) {
 			return false;
 		}
 
-		$this->markExpired(item: $item, reason: $reason, now: $now);
+		$this->mirrorExpiry(item: $item, reason: $reason, now: $now);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_EXPIRED,
 			handed: new HandedItem(item: $item, handover: $handover),
@@ -112,50 +119,43 @@ class HandoverExpiry {
 			extra: ['reason' => $reason]
 		);
 		if ($reason === self::REASON_KEY_UNAVAILABLE) {
-			$this->notices->staff(
-				uid: $handover->getCreatedBy(),
-				subject: 'handover_key_unavailable',
-				params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
-				object: new NoticeObject(id: $item->getId())
-			);
+			$this->noticeKeyUnavailable(item: $item, handover: $handover);
 		}
 
 		return true;
 	}//end expire()
 
 	/**
-	 * The columns an expiry writes: the status, the sealed material wiped, and why.
-	 *
-	 * @param string   $reason Why the item expired
-	 * @param DateTime $now    The current time
-	 *
-	 * @return array<string, mixed> Column => value
-	 */
-	private function expiredFields(string $reason, DateTime $now): array {
-		return [
-			'status' => HandoverStatus::EXPIRED,
-			'ciphertext' => null,
-			'wrapped_key' => null,
-			'nonce' => null,
-			'expired_at' => $now,
-			'expire_reason' => $reason,
-		];
-	}//end expiredFields()
-
-	/**
-	 * Mirror the stored expiry on the in-memory item.
+	 * Show the in-memory item as the statement left it: expired, the sealed material gone.
 	 *
 	 * @param HandoverItem $item   The item
-	 * @param string       $reason Why the item expired
+	 * @param string       $reason Why it expired
 	 * @param DateTime     $now    The current time
 	 *
 	 * @return void
 	 */
-	private function markExpired(HandoverItem $item, string $reason, DateTime $now): void {
+	private function mirrorExpiry(HandoverItem $item, string $reason, DateTime $now): void {
 		$item->setStatus(HandoverStatus::EXPIRED);
 		$item->setCiphertext(null);
 		$item->setWrappedKey(null);
 		$item->setExpiredAt($now);
 		$item->setExpireReason($reason);
-	}//end markExpired()
+	}//end mirrorExpiry()
+
+	/**
+	 * Tell the staff member who sent the handover that its key was unavailable.
+	 *
+	 * @param HandoverItem $item     The expired item
+	 * @param Handover     $handover Its handover
+	 *
+	 * @return void
+	 */
+	private function noticeKeyUnavailable(HandoverItem $item, Handover $handover): void {
+		$this->notices->staff(
+			uid: $handover->getCreatedBy(),
+			subject: 'handover_key_unavailable',
+			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
+			object: new NoticeObject(id: $item->getId())
+		);
+	}//end noticeKeyUnavailable()
 }//end class
