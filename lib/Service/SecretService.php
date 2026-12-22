@@ -1915,6 +1915,30 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		// Stage 2: paged Levenshtein scan, bounded by the candidate ceiling.
+		$matched = $this->fuzzyPagedScan(
+			userId: $userId,
+			matched: $matched,
+			termLower: $termLower,
+			tolerance: $tolerance,
+			targetCount: $targetCount
+		);
+
+		return array_values($matched);
+	}//end fuzzyMatch()
+
+	/**
+	 * Page through the owner's live secrets and union every Levenshtein hit into
+	 * the already matched set, bounded by the candidate ceiling.
+	 *
+	 * @param string $userId The owner whose vault is scanned
+	 * @param array<string,Secret> $matched The rows already matched
+	 * @param string $termLower The lower-cased search term
+	 * @param int $tolerance The Levenshtein tolerance
+	 * @param int $targetCount The requested window size, 0 for no early stop
+	 *
+	 * @return array<string,Secret>
+	 */
+	private function fuzzyPagedScan(string $userId, array $matched, string $termLower, int $tolerance, int $targetCount): array {
 		$scanned = 0;
 		$offset = 0;
 		while ($scanned < self::FUZZY_SCAN_MAX_CANDIDATES) {
@@ -1949,8 +1973,8 @@ class SecretService implements SecretServiceInterface {
 			}
 		}//end while
 
-		return array_values($matched);
-	}//end fuzzyMatch()
+		return $matched;
+	}//end fuzzyPagedScan()
 
 	/**
 	 * The rows on one scan page that fuzzy-match the term and are not already
