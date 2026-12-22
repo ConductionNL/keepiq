@@ -112,17 +112,7 @@ class SecretUpdateController extends OCSController {
 		}
 
 		try {
-			// The extra addresses are checked before anything is written (vault-website-addresses).
-			$extraUrls = $this->extraUrls(id: $id, userId: $user->getUID());
-			$secret = $this->updateOnCurrent(id: $id, changes: $this->requestedChanges(), userId: $user->getUID());
-			// A privileged copy outside its window is returned without its
-			// ciphertext (capability-requirements-from-the-matrix 3.1).
-			$data = $this->withExtraUrls(
-				data: $this->serialised(secret: $secret, userId: $user->getUID()),
-				secret: $secret,
-				userId: $user->getUID(),
-				extraUrls: $extraUrls
-			);
+			$data = $this->updatedData(id: $id, userId: $user->getUID());
 		} catch (StaleWriteException $e) {
 			return new JSONResponse(
 				data: ['message' => $e->getMessage(), 'current' => $this->serialised(secret: $e->getCurrent(), userId: $user->getUID())],
@@ -143,6 +133,30 @@ class SecretUpdateController extends OCSController {
 
 		return new JSONResponse(data: $data);
 	}//end update()
+
+	/**
+	 * Apply the requested changes and return the serialised secret.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The requesting user
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function updatedData(string $id, string $userId): array {
+		// The extra addresses are checked before anything is written (vault-website-addresses).
+		$extraUrls = $this->extraUrls(id: $id, userId: $userId);
+		$secret = $this->updateOnCurrent(id: $id, changes: $this->requestedChanges(), userId: $userId);
+		// A privileged copy outside its window is returned without its
+		// ciphertext (capability-requirements-from-the-matrix 3.1).
+		return $this->withExtraUrls(
+			data: $this->serialised(secret: $secret, userId: $userId),
+			secret: $secret,
+			userId: $userId,
+			extraUrls: $extraUrls
+		);
+	}//end updatedData()
 
 	/**
 	 * The 403 of a refused update. A vault policy refusal carries its code
