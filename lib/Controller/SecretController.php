@@ -275,36 +275,24 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		$body = compact(
+			'name',
+			'key',
+			'url',
+			'typeId',
+			'folderId',
+			'login',
+			'additionalFields',
+			'ownerType',
+			'ownerId',
+			'totp',
+			'passkeys',
+			'reprompt',
+			'additionalUrls'
+		);
+
 		try {
-			$this->assertCreatable(name: $name, key: $key, ownerType: $ownerType, ownerId: $ownerId);
-			$extraUrls = $this->extraUrls(urls: $additionalUrls, ownerType: $ownerType);
-
-			$input = [
-				'name' => $name,
-				'key' => $key,
-				'url' => $url,
-				'typeId' => $typeId,
-				'folderId' => $folderId,
-				'login' => $login,
-				'additionalFields' => $additionalFields,
-				'totp' => $totp,
-				'passkeys' => $passkeys,
-			];
-			// Only a flagged create carries it (crypto-item-reprompt D1).
-			if ($reprompt === true) {
-				$input['reprompt'] = true;
-			}
-
-			$secret = $this->createOwnedSecret(
-				ownerType: $ownerType,
-				ownerId: (string)$ownerId,
-				data: $input,
-				userId: $userId
-			);
-			$data = $secret->jsonSerialize();
-			if ($extraUrls !== null && $this->urls !== null) {
-				$data['additionalUrls'] = $this->urls->replace(secret: $secret, userId: $userId, urls: $extraUrls);
-			}
+			$data = $this->createdData(body: $body, userId: $userId);
 		} catch (NotFoundException $e) {
 			// The folder named in the request does not exist (keepiq#795).
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
@@ -320,6 +308,60 @@ class SecretController extends OCSController {
 
 		return new JSONResponse(data: $data, statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Create the secret a request body describes and return its response data.
+	 *
+	 * @param array<string,mixed> $body   The create request body, keyed by parameter name
+	 * @param string              $userId The writing user
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws InvalidArgumentException When a required parameter is absent or the payload is refused
+	 * @throws NotFoundException When the named folder does not exist
+	 * @throws ForbiddenException When the folder belongs to another user or a vault policy refuses the write
+	 * @throws SuiteBlockedException When the owner has no active suite
+	 * @throws WriteLockedException When a compromise-recovery migration is in progress
+	 */
+	private function createdData(array $body, string $userId): array {
+		$this->assertCreatable(
+			name: $body['name'],
+			key: $body['key'],
+			ownerType: $body['ownerType'],
+			ownerId: $body['ownerId']
+		);
+		$extraUrls = $this->extraUrls(urls: $body['additionalUrls'], ownerType: $body['ownerType']);
+
+		$secret = $this->createOwnedSecret(
+			ownerType: $body['ownerType'],
+			ownerId: (string)$body['ownerId'],
+			data: $this->encryptedPayload(body: $body),
+			userId: $userId
+		);
+		$data   = $secret->jsonSerialize();
+		if ($extraUrls !== null && $this->urls !== null) {
+			$data['additionalUrls'] = $this->urls->replace(secret: $secret, userId: $userId, urls: $extraUrls);
+		}
+
+		return $data;
+	}//end createdData()
+
+	/**
+	 * The ciphertext fields of a create body; only a flagged create carries reprompt (crypto-item-reprompt D1).
+	 *
+	 * @param array<string,mixed> $body The create request body
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function encryptedPayload(array $body): array {
+		$keys  = ['name', 'key', 'url', 'typeId', 'folderId', 'login', 'additionalFields', 'totp', 'passkeys'];
+		$input = array_intersect_key($body, array_flip($keys));
+		if ($body['reprompt'] === true) {
+			$input['reprompt'] = true;
+		}
+
+		return $input;
+	}//end encryptedPayload()
 
 	/**
 	 * The extra addresses a create carries, normalised, or null when it carries none.
