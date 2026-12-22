@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
@@ -212,6 +213,18 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		return new JSONResponse(data: $this->shownData(secret: $secret, userId: $userId));
+	}//end show()
+
+	/**
+	 * The secret as the edit dialog reads it: its holder's tags and website addresses ride along.
+	 *
+	 * @param Secret $secret The secret
+	 * @param string $userId The viewing user
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shownData(Secret $secret, string $userId): array {
 		// The holder's tags ride along for the edit dialog (vault-favourites-tags-and-last-used).
 		$data   = $secret->jsonSerialize();
 		$tagged = $this->secretService->withTags([$data], $userId);
@@ -220,8 +233,8 @@ class SecretController extends OCSController {
 			$data = $this->urls->withUrls([$data])[0];
 		}
 
-		return new JSONResponse(data: $data);
-	}//end show()
+		return $data;
+	}//end shownData()
 
 	/**
 	 * Create a secret. The key, login, additionalFields, totp and passkeys arrive as ciphertext.
