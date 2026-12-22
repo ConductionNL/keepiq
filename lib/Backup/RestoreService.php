@@ -290,17 +290,7 @@ class RestoreService {
 			$this->quarantineScan->run();
 		}
 
-		$folder = $this->store->blobs();
-		foreach ($folder->getDirectoryListing() as $file) {
-			$file->delete();
-		}
-
-		$blobs = 0;
-		foreach ($this->reader->blobs(zipPath: $zip) as $name => $content) {
-			$folder->newFile((string)$name)->putContent($content);
-			$blobs++;
-		}
-
+		$blobs = $this->replaceBlobs(zip: $zip);
 		$rows = array_sum($written);
 		$this->audit->record(
 			(new AuditEventFactory())->forSystem(
@@ -320,6 +310,28 @@ class RestoreService {
 
 		return ['rows' => $rows, 'blobs' => $blobs];
 	}//end replace()
+
+	/**
+	 * Replace the stored blobs with the ones in the archive.
+	 *
+	 * @param string $zip The archive
+	 *
+	 * @return int The number of blobs restored
+	 */
+	private function replaceBlobs(string $zip): int {
+		$folder = $this->store->blobs();
+		foreach ($folder->getDirectoryListing() as $file) {
+			$file->delete();
+		}
+
+		$blobs = 0;
+		foreach ($this->reader->blobs(zipPath: $zip) as $name => $content) {
+			$folder->newFile((string)$name)->putContent($content);
+			$blobs++;
+		}
+
+		return $blobs;
+	}//end replaceBlobs()
 
 	/**
 	 * Whether this instance's secret opens the first CA key in the archive.
