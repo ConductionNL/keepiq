@@ -259,22 +259,9 @@ class ArchiveCipher {
 		$sawFinal = false;
 		try {
 			while (($lengthBytes = (string)fread($source, 4)) !== '') {
-				$length = (int)(unpack('N', $lengthBytes)[1] ?? 0);
-				$nonce = (string)fread($source, 12);
-				$cipher = '';
-				if ($length > 0) {
-					$cipher = (string)fread($source, $length);
-				}
-
-				$tag = (string)fread($source, 16);
-				$final = $this->atEnd(handle: $source);
-				$plain = openssl_decrypt($cipher, 'aes-256-gcm', $contentKey, OPENSSL_RAW_DATA, $nonce, $tag, $this->aad(index: $index, final: $final));
-				if ($plain === false) {
-					throw new InvalidArgumentException('The backup was changed or cut off');
-				}
-
-				fwrite($sink, $plain);
-				$sawFinal = $final;
+				$segment = $this->decryptSegment(source: $source, lengthBytes: $lengthBytes, contentKey: $contentKey, index: $index);
+				fwrite($sink, $segment['plain']);
+				$sawFinal = $segment['final'];
 				$index++;
 			}
 		} finally {
@@ -285,6 +272,36 @@ class ArchiveCipher {
 			throw new InvalidArgumentException('The backup was changed or cut off');
 		}
 	}//end decryptSegments()
+
+	/**
+	 * Read and authenticate one segment.
+	 *
+	 * @param resource $source The archive, positioned after the segment length
+	 * @param string $lengthBytes The four length bytes already read
+	 * @param string $contentKey The content key
+	 * @param int $index The segment index
+	 *
+	 * @return array{plain: string, final: bool} The plaintext and whether it was the last segment
+	 *
+	 * @throws InvalidArgumentException When the segment does not authenticate
+	 */
+	private function decryptSegment($source, string $lengthBytes, string $contentKey, int $index): array {
+		$length = (int)(unpack('N', $lengthBytes)[1] ?? 0);
+		$nonce = (string)fread($source, 12);
+		$cipher = '';
+		if ($length > 0) {
+			$cipher = (string)fread($source, $length);
+		}
+
+		$tag = (string)fread($source, 16);
+		$final = $this->atEnd(handle: $source);
+		$plain = openssl_decrypt($cipher, 'aes-256-gcm', $contentKey, OPENSSL_RAW_DATA, $nonce, $tag, $this->aad(index: $index, final: $final));
+		if ($plain === false) {
+			throw new InvalidArgumentException('The backup was changed or cut off');
+		}
+
+		return ['plain' => $plain, 'final' => $final];
+	}//end decryptSegment()
 
 	/**
 	 * The additional data that binds a segment to its place.
