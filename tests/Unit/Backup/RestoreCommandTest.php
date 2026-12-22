@@ -448,7 +448,11 @@ class RestoreCommandTest extends TestCase {
 		}
 		$this->assertSame(['blob-1' => 'ATTACHMENT-CIPHERTEXT'], $this->blobs);
 		$this->assertSame(AuditEventTypes::BACKUP_RESTORED, end($this->events)->getEventType());
-		$this->assertSame(1, end($this->events)->getMetadata()['blobs']);
+		$metadata = end($this->events)->getMetadata();
+		$this->assertSame(1, $metadata['blobs']);
+		$this->assertSame(basename($this->archive), $metadata['archive']);
+		$this->assertNotSame('', $metadata['createdAt']);
+		$this->assertSame(count(BackupTableRegistry::TABLES), $metadata['tables']);
 	}//end testRestoreWarnsConfirmsAndReplacesEveryTable()
 
 	/**
