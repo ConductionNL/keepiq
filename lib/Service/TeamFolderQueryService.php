@@ -304,32 +304,58 @@ class TeamFolderQueryService {
 		$hops = 0;
 		while ($folderId !== null && $folderId !== '' && $hops < 50) {
 			++$hops;
-			try {
-				$teamFolder = $this->mapper->findByFolder($folderId);
-				foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
-					if ($this->membershipCovers(membership: $membership, userId: $userId) === false) {
-						continue;
-					}
-
-					$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
-					if ($best === 'manage') {
-						// Nothing ranks higher.
-						return $best;
-					}
-				}
-			} catch (DoesNotExistException) {
-				// Not a team folder — keep climbing.
+			$best = $this->gradeAtFolder(folderId: $folderId, userId: $userId, best: $best);
+			if ($best === 'manage') {
+				// Nothing ranks higher.
+				return $best;
 			}
 
-			try {
-				$folderId = $this->folderMapper->findById($folderId)->getParentId();
-			} catch (DoesNotExistException) {
-				break;
-			}
-		}//end while
+			$folderId = $this->parentFolderId(folderId: $folderId);
+		}
 
 		return $best;
 	}//end resolveGrade()
+
+	/**
+	 * Raise the running best grade by the memberships of one folder.
+	 *
+	 * @param string      $folderId The folder to inspect
+	 * @param string      $userId   The candidate user
+	 * @param string|null $best     The best grade found so far
+	 *
+	 * @return string|null The best grade after this folder
+	 */
+	private function gradeAtFolder(string $folderId, string $userId, ?string $best): ?string {
+		try {
+			$teamFolder = $this->mapper->findByFolder($folderId);
+			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
+				if ($this->membershipCovers(membership: $membership, userId: $userId) === false) {
+					continue;
+				}
+
+				$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
+			}
+		} catch (DoesNotExistException) {
+			// Not a team folder — keep climbing.
+		}
+
+		return $best;
+	}//end gradeAtFolder()
+
+	/**
+	 * The parent folder id, or null when the folder is gone or has no parent.
+	 *
+	 * @param string $folderId The folder whose parent is wanted
+	 *
+	 * @return string|null The parent folder id
+	 */
+	private function parentFolderId(string $folderId): ?string {
+		try {
+			return $this->folderMapper->findById($folderId)->getParentId();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end parentFolderId()
 
 	/**
 	 * The higher of two grades (`read` < `write` < `manage`).
