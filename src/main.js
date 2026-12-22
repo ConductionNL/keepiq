@@ -55,6 +55,7 @@ import {
 	manifestForRole,
 } from './router/guards.js'
 import { useSessionStore } from './store/modules/session.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 // Library CSS: templates/index.php links css/nextcloud-vue.css (LibraryStylesheetCopy in
 // webpack.config.js), so the sheet stays parsed between page loads instead of being
@@ -72,8 +73,12 @@ registerIcons(appIcons)
 // that identified the bug on larpingapp.
 registerBuiltinDashboardWidgets()
 
+// With the app id, a library that reads its strings from keepiq's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+let libraryTranslationsReady = null
 try {
-	registerTranslations()
+	libraryTranslationsReady = registerTranslations({ appId: 'keepiq' })
 } catch (e) {
 	// Non-fatal — lib translations fall back to English source.
 	// eslint-disable-next-line no-console
@@ -270,4 +275,4 @@ app.use(router)
 // loading spinner. See src/bootstrap/skip-actions.js for the full trace.
 ensureSkipActionsTarget()
 
-app.mount('#keepiq-app')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#keepiq-app'))
