@@ -474,6 +474,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/migrate-emergency-access-on-rotation/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
@@ -503,41 +505,58 @@ class MigrationController extends OCSController {
 		}
 
 		try {
-			$migration = $this->requireOwnMigration(migrationId: $id, userId: $userId);
-
-			// Re-pointing to the new suite only makes sense while the migration
-			// owns the write lock; once terminated the sweep has already run.
-			if ($migration->getStatus() !== 'in_progress') {
-				return new JSONResponse(
-					data: ['message' => 'Migration is no longer in progress'],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
-
-			$contact = $this->envelopeService->reEnvelopeForRotation(carry: new EnvelopeCarry(
-				ownerId: $userId,
-				oldSuiteId: $migration->getOldSuiteId(),
-				newSuiteId: $migration->getNewSuiteId(),
-				contactId: $contactId,
-				recoveryEnvelope: $recoveryEnvelope,
-				sealedSuiteId: $granteeSuiteId
-			));
-
-			return new JSONResponse(
-				data: [
-					'id' => $contact->getId(),
-					'grantorSuiteId' => $contact->getGrantorSuiteId(),
-					'state' => $contact->getState(),
-				]
+			return $this->reEnvelopedContact(
+				userId: $userId,
+				input: ['id' => $id, 'contactId' => $contactId, 'envelope' => $recoveryEnvelope, 'suite' => $granteeSuiteId]
 			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		} catch (NotFoundException | ForbiddenException $e) {
+			return $this->refusal(exception: $e);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
 	}//end reEnvelopeEmergencyContact()
+
+	/**
+	 * Re-point one emergency contact at the new suite and answer with it.
+	 *
+	 * Re-pointing only makes sense while the migration owns the write lock;
+	 * once terminated the sweep has already run, so that answers 409.
+	 *
+	 * @param string $userId The acting user
+	 * @param array<string,string> $input The migration id, contact id, envelope and grantee suite
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws NotFoundException When the migration or contact is missing
+	 * @throws ForbiddenException When the migration is not the user's
+	 * @throws InvalidArgumentException When the envelope is refused
+	 */
+	private function reEnvelopedContact(string $userId, array $input): JSONResponse {
+		$migration = $this->requireOwnMigration(migrationId: $input['id'], userId: $userId);
+		if ($migration->getStatus() !== 'in_progress') {
+			return new JSONResponse(
+				data: ['message' => 'Migration is no longer in progress'],
+				statusCode: Http::STATUS_CONFLICT
+			);
+		}
+
+		$contact = $this->envelopeService->reEnvelopeForRotation(carry: new EnvelopeCarry(
+			ownerId: $userId,
+			oldSuiteId: $migration->getOldSuiteId(),
+			newSuiteId: $migration->getNewSuiteId(),
+			contactId: $input['contactId'],
+			recoveryEnvelope: $input['envelope'],
+			sealedSuiteId: $input['suite']
+		));
+
+		return new JSONResponse(
+			data: [
+				'id' => $contact->getId(),
+				'grantorSuiteId' => $contact->getGrantorSuiteId(),
+				'state' => $contact->getState(),
+			]
+		);
+	}//end reEnvelopedContact()
 
 	/**
 	 * The acting user's id, or null when unauthenticated.
