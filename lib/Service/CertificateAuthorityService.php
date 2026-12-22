@@ -336,16 +336,7 @@ class CertificateAuthorityService implements CertificateAuthorityServiceInterfac
 		}
 
 		$store = function () use ($oldRoot, $pems, $signature, $rootKey, $rootCert): void {
-			$newRoot = $this->insertCa(type: 'root', pems: $pems, predecessorSignature: $signature);
-			$oldRoot->setSuccessorId($newRoot->getId());
-			$this->caCertificateMapper->update($oldRoot);
-
-			$oldIntermediate = $this->deactivateIntermediate();
-			$newIntermediate = $this->generateIntermediate(rootKey: $rootKey, rootCert: $rootCert);
-			if ($oldIntermediate !== null) {
-				$oldIntermediate->setSuccessorId($newIntermediate->getId());
-				$this->caCertificateMapper->update($oldIntermediate);
-			}
+			$this->storeRenewedChain(oldRoot: $oldRoot, pems: $pems, signature: $signature, rootKey: $rootKey, rootCert: $rootCert);
 		};
 		match ($signature) {
 			null => $this->renewals->recordUnannounced(store: $store),
@@ -362,6 +353,30 @@ class CertificateAuthorityService implements CertificateAuthorityServiceInterfac
 			'rootFingerprint' => (new CertificatePem(pem: $pems['certificate']))->fingerprint(),
 		];
 	}//end renewRoot()
+
+	/**
+	 * Store the renewed root, point the old root at it, and replace the intermediate beneath it.
+	 *
+	 * @param CACertificate $oldRoot The root being replaced
+	 * @param array<string,string> $pems The new root's PEM-encoded certificate and key
+	 * @param string|null $signature The old root's signature over the new one, null when unannounced
+	 * @param \OpenSSLAsymmetricKey $rootKey The new root's private key
+	 * @param \OpenSSLCertificate|string $rootCert The new root's certificate
+	 *
+	 * @return void
+	 */
+	private function storeRenewedChain(CACertificate $oldRoot, array $pems, ?string $signature, $rootKey, $rootCert): void {
+		$newRoot = $this->insertCa(type: 'root', pems: $pems, predecessorSignature: $signature);
+		$oldRoot->setSuccessorId($newRoot->getId());
+		$this->caCertificateMapper->update($oldRoot);
+
+		$oldIntermediate = $this->deactivateIntermediate();
+		$newIntermediate = $this->generateIntermediate(rootKey: $rootKey, rootCert: $rootCert);
+		if ($oldIntermediate !== null) {
+			$oldIntermediate->setSuccessorId($newIntermediate->getId());
+			$this->caCertificateMapper->update($oldIntermediate);
+		}
+	}//end storeRenewedChain()
 
 	/**
 	 * Deactivate the active intermediate, if there is one.
