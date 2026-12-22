@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -183,6 +184,8 @@ class ApplicationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 201 400 401
+	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.2
 	 */
@@ -208,30 +211,14 @@ class ApplicationController extends OCSController {
 
 		$user = $this->session->getUser();
 
-		if ($user === null) {
-			// Anonymous branch: only honoured when the admin opts in via
-			// app-config. The flag is read on every call (cheap key
-			// lookup) so toggling it takes effect immediately.
-			$anonEnabled = $this->appConfig->getValueString(
-				AppIdentity::APP_ID,
-				'anonymous_application_registration_enabled',
-				'0'
-			);
-			if ($anonEnabled !== '1') {
-				return new JSONResponse(
-					data: ['message' => 'Unauthorized'],
-					statusCode: Http::STATUS_UNAUTHORIZED
-				);
-			}
+		$refusal = $this->anonymousRefusal(user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// Anonymous registrations carry no uid and are never admin.
-		$uid = null;
-		$isAdmin = false;
-		if ($user !== null) {
-			$uid = $user->getUID();
-			$isAdmin = $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
-		}
+		$uid = $user?->getUID();
+		$isAdmin = $uid !== null && $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
 
 		try {
 			$entity = $this->service->register(
@@ -245,6 +232,37 @@ class ApplicationController extends OCSController {
 
 		return new JSONResponse(data: $entity->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Refuse an anonymous caller unless the admin opted in via app-config.
+	 *
+	 * The flag is read on every call (cheap key lookup) so toggling it takes
+	 * effect immediately.
+	 *
+	 * @param IUser|null $user The signed-in user, null when anonymous
+	 *
+	 * @return JSONResponse|null The 401 response, or null when the caller may register
+	 */
+	private function anonymousRefusal(?IUser $user): ?JSONResponse
+	{
+		if ($user !== null) {
+			return null;
+		}
+
+		$anonEnabled = $this->appConfig->getValueString(
+			AppIdentity::APP_ID,
+			'anonymous_application_registration_enabled',
+			'0'
+		);
+		if ($anonEnabled === '1') {
+			return null;
+		}
+
+		return new JSONResponse(
+			data: ['message' => 'Unauthorized'],
+			statusCode: Http::STATUS_UNAUTHORIZED
+		);
+	}//end anonymousRefusal()
 
 	/**
 	 * Approve a pending application (admin-only).

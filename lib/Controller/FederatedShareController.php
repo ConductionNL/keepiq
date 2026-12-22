@@ -95,7 +95,7 @@ class FederatedShareController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 400 403 404 409 502
+	 * @openapi-status 201 400 403 404 409 502
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-sharing-with-a-new-party-requires-a-verified-key-proof
