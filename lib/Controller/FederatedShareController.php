@@ -118,18 +118,38 @@ class FederatedShareController extends Controller {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		return $this->createShare(
+			secretId: $secretId,
+			userId: $user->getUID(),
+			recipient: new PartnerRecipient(cloudId: $recipientCloudId, certFingerprint: $certFingerprint),
+			ciphertext: [
+				'key' => $key,
+				'login' => $login,
+				'additionalFields' => $additionalFields,
+				'totp' => $totp,
+				'passkeys' => $passkeys,
+			],
+		);
+	}//end create()
+
+	/**
+	 * Create the share and answer with it, or with the status its refusal maps to.
+	 *
+	 * @param string           $secretId   The owner's secret
+	 * @param string           $userId     The sharing user
+	 * @param PartnerRecipient $recipient  The recipient partner
+	 * @param array            $ciphertext The value fields, encrypted for the recipient
+	 *
+	 * @return JSONResponse
+	 */
+	private function createShare(string $secretId, string $userId, PartnerRecipient $recipient, array $ciphertext): JSONResponse
+	{
 		try {
 			$share = $this->shares->create(
 				secretId: $secretId,
-				userId: $user->getUID(),
-				recipient: new PartnerRecipient(cloudId: $recipientCloudId, certFingerprint: $certFingerprint),
-				ciphertext: [
-					'key' => $key,
-					'login' => $login,
-					'additionalFields' => $additionalFields,
-					'totp' => $totp,
-					'passkeys' => $passkeys,
-				],
+				userId: $userId,
+				recipient: $recipient,
+				ciphertext: $ciphertext,
 			);
 		} catch (InvalidArgumentException $exception) {
 			// A partner with outbound off answers 403, as the lookups do; any other refusal, `not_a_partner` too, 400.
@@ -148,7 +168,7 @@ class FederatedShareController extends Controller {
 		}
 
 		return new JSONResponse(data: $share->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-	}//end create()
+	}//end createShare()
 
 	/**
 	 * The federated shares of one of the user's own secrets.
