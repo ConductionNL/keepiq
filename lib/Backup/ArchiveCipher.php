@@ -109,16 +109,7 @@ class ArchiveCipher {
 	 */
 	public function encryptFile(string $plainPath, string $outPath, string $publicPem): void {
 		$contentKey = random_bytes(32);
-		$wrapped = $this->publicKey(pem: $publicPem)->encrypt($contentKey);
-		$header = (string)json_encode(
-			[
-				'format' => 'keepiq-vault-backup-enc-v1',
-				'cipher' => 'AES-256-GCM',
-				'keyWrap' => 'RSA-OAEP-SHA256',
-				'segmentSize' => self::SEGMENT,
-				'wrappedKey' => base64_encode((string)$wrapped),
-			]
-		);
+		$header = $this->encryptionHeader(contentKey: $contentKey, publicPem: $publicPem);
 
 		$source = $this->open(path: $plainPath, mode: 'rb');
 		$sink = $this->open(path: $outPath, mode: 'wb');
@@ -129,22 +120,7 @@ class ArchiveCipher {
 		do {
 			$next = (string)fread($source, self::SEGMENT);
 			$final = ($next === '');
-			$nonce = random_bytes(12);
-			$tag = '';
-			$cipher = openssl_encrypt(
-				$chunk,
-				'aes-256-gcm',
-				$contentKey,
-				OPENSSL_RAW_DATA,
-				$nonce,
-				$tag,
-				$this->aad(index: $index, final: $final)
-			);
-			if ($cipher === false) {
-				throw new RuntimeException('Archive encryption failed');
-			}
-
-			fwrite($sink, pack('N', strlen($cipher)) . $nonce . $cipher . $tag);
+			fwrite($sink, $this->encryptSegment(chunk: $chunk, contentKey: $contentKey, index: $index, final: $final));
 			$chunk = $next;
 			$index++;
 		} while ($final === false);
@@ -152,6 +128,60 @@ class ArchiveCipher {
 		fclose($source);
 		fclose($sink);
 	}//end encryptFile()
+
+	/**
+	 * Build the archive header that carries the wrapped content key.
+	 *
+	 * @param string $contentKey The 32-byte content key
+	 * @param string $publicPem The recipient public key or certificate
+	 *
+	 * @return string The JSON header
+	 *
+	 * @throws InvalidArgumentException When the key is unusable
+	 */
+	private function encryptionHeader(string $contentKey, string $publicPem): string {
+		$wrapped = $this->publicKey(pem: $publicPem)->encrypt($contentKey);
+		return (string)json_encode(
+			[
+				'format' => 'keepiq-vault-backup-enc-v1',
+				'cipher' => 'AES-256-GCM',
+				'keyWrap' => 'RSA-OAEP-SHA256',
+				'segmentSize' => self::SEGMENT,
+				'wrappedKey' => base64_encode((string)$wrapped),
+			]
+		);
+	}//end encryptionHeader()
+
+	/**
+	 * Encrypt one segment into its length, nonce, cipher text and tag.
+	 *
+	 * @param string $chunk The plaintext segment
+	 * @param string $contentKey The 32-byte content key
+	 * @param int $index The segment position
+	 * @param bool $final Whether this is the last segment
+	 *
+	 * @return string The framed encrypted segment
+	 *
+	 * @throws RuntimeException When encryption fails
+	 */
+	private function encryptSegment(string $chunk, string $contentKey, int $index, bool $final): string {
+		$nonce = random_bytes(12);
+		$tag = '';
+		$cipher = openssl_encrypt(
+			$chunk,
+			'aes-256-gcm',
+			$contentKey,
+			OPENSSL_RAW_DATA,
+			$nonce,
+			$tag,
+			$this->aad(index: $index, final: $final)
+		);
+		if ($cipher === false) {
+			throw new RuntimeException('Archive encryption failed');
+		}
+
+		return pack('N', strlen($cipher)) . $nonce . $cipher . $tag;
+	}//end encryptSegment()
 
 	/**
 	 * Decrypt an encrypted archive with the private key.
