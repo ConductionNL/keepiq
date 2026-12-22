@@ -323,6 +323,26 @@ final class ShareSaveRequest {
 			required: [],
 			optional: [...SecretService::UPDATABLE_FIELDS, 'mergedPending']
 		);
+		$this->assertPatchValues(patch: $patch);
+
+		if (array_intersect(Secret::VALUE_FIELDS, array_keys($patch)) === []) {
+			throw new ShareSaveRefusal(error: 'no_value_change', message: 'The patch changes no encrypted field');
+		}
+
+		$this->parser->assertKeyNotEmpty(entry: $patch);
+		return $patch;
+	}//end parsePatch()
+
+	/**
+	 * Every patch value must have the type its field takes.
+	 *
+	 * @param array<string,mixed> $patch The patch fields
+	 *
+	 * @return void
+	 *
+	 * @throws ShareSaveRefusal `invalid_body` naming the first field with a wrong type
+	 */
+	private function assertPatchValues(array $patch): void {
 		foreach ($patch as $field => $value) {
 			$valid = match ($field) {
 				'key' => is_string($value),
@@ -333,14 +353,7 @@ final class ShareSaveRequest {
 				throw $this->parser->invalidBody(what: 'patch.'.$field);
 			}
 		}
-
-		if (array_intersect(Secret::VALUE_FIELDS, array_keys($patch)) === []) {
-			throw new ShareSaveRefusal(error: 'no_value_change', message: 'The patch changes no encrypted field');
-		}
-
-		$this->parser->assertKeyNotEmpty(entry: $patch);
-		return $patch;
-	}//end parsePatch()
+	}//end assertPatchValues()
 
 	/**
 	 * A date parameter, or null when absent.
