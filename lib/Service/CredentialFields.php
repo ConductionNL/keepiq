@@ -86,6 +86,18 @@ class CredentialFields {
 			return $keyAt !== null && ($frozen === null || $keyAt > $frozen);
 		}
 
+		return $this->allCredentialsChangedSince(secret: $secret, frozen: $frozen);
+	}//end provesRotation()
+
+	/**
+	 * Whether every credential the secret still holds changed after `$frozen`.
+	 *
+	 * @param Secret $secret The row
+	 * @param DateTime|null $frozen The snapshot taken when the flag was raised
+	 *
+	 * @return bool
+	 */
+	private function allCredentialsChangedSince(Secret $secret, ?DateTime $frozen): bool {
 		$credentials = [
 			[$secret->getKey(), $secret->getKeyUpdatedAt()],
 			[$secret->getTotp(), $secret->getTotpUpdatedAt()],
@@ -98,7 +110,7 @@ class CredentialFields {
 		}
 
 		return true;
-	}//end provesRotation()
+	}//end allCredentialsChangedSince()
 
 	/**
 	 * When a credential of the row last changed: the latest of `keyUpdatedAt`, `totpUpdatedAt` and `passkeysUpdatedAt`.
