@@ -40,6 +40,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
 use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
 use OCA\Keepiq\Service\ShareSave\ShareSaveTerms;
+use OCA\Keepiq\Service\ShareSave\ShareSaveVersions;
 use OCA\Keepiq\Service\ShareSave\ShareSaveWrite;
 use OCA\Keepiq\Service\ShareSave\StagedBase;
 use OCA\Keepiq\Service\ShareSave\StageKey;
@@ -67,6 +68,13 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	 * @var string[]
 	 */
 	private const CHUNK_FIELDS = ['key'];
+
+	/**
+	 * The version checks and stale refusals of a save.
+	 *
+	 * @var ShareSaveVersions
+	 */
+	private readonly ShareSaveVersions $versions;
 
 	/**
 	 * Constructor.
@@ -101,6 +109,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		private IDBConnection $db,
 		private ?PrivilegedCopyGate $privilegedGate = null,
 	) {
+		$this->versions = new ShareSaveVersions();
 	}//end __construct()
 
 	/**
@@ -258,7 +267,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$this->dropStageWhenStale(
 			request: $request,
 			step: function () use ($path, $request): void {
-				$this->assertBasesCurrent(path: $path, request: $request);
+				$this->versions->assertBasesCurrent(path: $path, request: $request);
 			}
 		);
 
@@ -291,35 +300,6 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			);
 		}
 	}//end assertCopyEditorRequest()
-
-	/**
-	 * Refuse the save when the row, or for a copy editor the source, is no
-	 * longer at the version the edit was made from.
-	 *
-	 * @param ShareSavePath $path The path
-	 * @param ShareSaveRequest $request The request
-	 *
-	 * @throws StaleWriteException|ShareSaveRefusal When a base moved on
-	 *
-	 * @return void
-	 */
-	private function assertBasesCurrent(ShareSavePath $path, ShareSaveRequest $request): void {
-		if ($this->movedOn(row: $path->row, base: $request->baseUpdatedAt) === true) {
-			// Name the source only as this copy was written with it: a source that moved alone was not in the conflict.
-			$sourceVersion = $request->sourceBaseUpdatedAt;
-			if ($this->movedOn(row: $path->source, base: $path->row->getUpdatedAt()) === false) {
-				$sourceVersion = $path->source->getUpdatedAt();
-			}
-
-			throw $this->staleRow(path: $path, current: $path->row, sourceVersion: $sourceVersion);
-		}
-
-		if ($path->isCopyEditor() === true
-			&& $this->movedOn(row: $path->source, base: $request->sourceBaseUpdatedAt) === true
-		) {
-			throw $this->staleSource(current: $path->source);
-		}
-	}//end assertBasesCurrent()
 
 	/**
 	 * The transaction body: lock both versions, check the write grade and the
@@ -500,66 +480,16 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		if ($path->isCopyEditor() === true && $sourceBase !== null) {
 			$sourceId = $path->source->getId();
 			if ($this->secretMapper->advanceVersion(id: $sourceId, base: $sourceBase, savedAt: $savedAt) === 0) {
-				throw $this->staleSource(current: $this->reload(id: $sourceId));
+				throw $this->versions->staleSource(current: $this->reload(id: $sourceId));
 			}
 		}
 
 		$rowId = $path->row->getId();
 		if ($this->secretMapper->advanceVersion(id: $rowId, base: $request->baseUpdatedAt, savedAt: $savedAt) === 0) {
 			// The source stays at its base: moving it is rolled back with this refusal.
-			throw $this->staleRow(path: $path, current: $this->reload(id: $rowId), sourceVersion: $sourceBase);
+			throw $this->versions->staleRow(path: $path, current: $this->reload(id: $rowId), sourceVersion: $sourceBase);
 		}
 	}//end lockVersions()
-
-	/**
-	 * The `stale` refusal of the caller's row. On the copy-editor path it
-	 * names a source version too, so the client can keep it with the
-	 * conflict without reading it again: the source's current version only
-	 * when it equals the copy's version, otherwise the edit's source base.
-	 *
-	 * @param ShareSavePath $path The path
-	 * @param Secret $current The caller's row as it is now
-	 * @param DateTime|null $sourceVersion The source version the conflict stands on
-	 *
-	 * @return StaleWriteException
-	 *
-	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
-	 */
-	private function staleRow(ShareSavePath $path, Secret $current, ?DateTime $sourceVersion): StaleWriteException {
-		if ($path->isCopyEditor() === false) {
-			return new StaleWriteException(current: $current);
-		}
-
-		return new StaleWriteException(current: $current, sourceUpdatedAt: $sourceVersion);
-	}//end staleRow()
-
-	/**
-	 * Whether a row is no longer at the version an edit was made from.
-	 *
-	 * @param Secret $row The row as loaded
-	 * @param DateTime|null $base The base version
-	 *
-	 * @return bool
-	 */
-	private function movedOn(Secret $row, ?DateTime $base): bool {
-		return $row->getUpdatedAt()?->getTimestamp() !== $base?->getTimestamp();
-	}//end movedOn()
-
-	/**
-	 * The `stale_source` refusal, with the source's current version.
-	 *
-	 * @param Secret $current The source as it is now
-	 *
-	 * @return ShareSaveRefusal
-	 */
-	private function staleSource(Secret $current): ShareSaveRefusal {
-		return new ShareSaveRefusal(
-			error: 'stale_source',
-			message: 'The source changed since the edit was made',
-			status: Http::STATUS_CONFLICT,
-			details: ['sourceUpdatedAt' => $current->getUpdatedAt()?->format(DATE_ATOM)],
-		);
-	}//end staleSource()
 
 	/**
 	 * Run a step; when it finds a version moved on, drop the stage before
