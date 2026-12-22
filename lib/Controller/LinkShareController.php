@@ -127,7 +127,7 @@ class LinkShareController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 403 404 409
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.1
 	 *
@@ -156,53 +156,37 @@ class LinkShareController extends OCSController {
 
 		$encryptionSuiteId = $this->activeSuiteId(userId: $userId);
 		if ($encryptionSuiteId === null) {
-			return new JSONResponse(
-				data: ['message' => 'No active encryption suite for the current user'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->badRequest(message: 'No active encryption suite for the current user');
 		}
 
 		if ($expiresAt === null && $expiry !== null && array_key_exists($expiry, LinkShareSenderSettings::EXPIRY_HOURS) === false) {
-			return new JSONResponse(
-				data: ['message' => 'Unknown expiry choice'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		// An empty value is the dialog saying nothing; a stored value is never empty.
-		$delivery = $passphraseDelivery;
-		if ($delivery === '') {
-			$delivery = null;
+			return $this->badRequest(message: 'Unknown expiry choice');
 		}
 
 		try {
 			$expiresOn = $this->expiryOf(expiresAt: $expiresAt, choice: $expiry);
 		} catch (Exception) {
-			return new JSONResponse(
-				data: ['message' => 'Invalid expiry timestamp'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->badRequest(message: 'Invalid expiry timestamp');
 		}
 
-		$recipient = $this->recipientOf();
+		// An empty delivery value is the dialog saying nothing; a stored value is never empty.
+		$delivery = $passphraseDelivery;
+		if ($delivery === '') {
+			$delivery = null;
+		}
+
+		$input = [
+			'secretId'           => $secretId,
+			'snapshot'           => $encryptedSecretSnapshot,
+			'salt'               => $argon2idSalt,
+			'suiteId'            => $encryptionSuiteId,
+			'usageLimit'         => $usageLimit,
+			'userId'             => $userId,
+			'passphraseDelivery' => $delivery,
+		];
 
 		try {
-			$linkShare = $this->linkShareService->create(
-				link: new NewLinkShare(
-					secretId: $secretId,
-					encryptedSnapshot: $encryptedSecretSnapshot,
-					salt: $argon2idSalt,
-					encryptionSuiteId: $encryptionSuiteId,
-					usageLimit: $usageLimit,
-					expiresAt: $expiresOn,
-					userId: $userId,
-					recipientName: $recipient['recipientName'],
-					recipientEmail: $recipient['recipientEmail'],
-					environment: $recipient['environment'],
-					note: $recipient['note'],
-					passphraseDelivery: $delivery
-				)
-			);
+			$linkShare = $this->linkShareService->create(link: $this->newLink(input: $input, expiresOn: $expiresOn));
 		} catch (DoesNotExistException | ForbiddenException | ShareScanPendingException | InvalidArgumentException $e) {
 			return $this->createRefusal(exception: $e);
 		}
@@ -213,6 +197,46 @@ class LinkShareController extends OCSController {
 
 		return new JSONResponse(data: $payload, statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * A 400 response carrying one message.
+	 *
+	 * @param string $message The refusal text
+	 *
+	 * @return JSONResponse
+	 */
+	private function badRequest(string $message): JSONResponse {
+		return new JSONResponse(data: ['message' => $message], statusCode: Http::STATUS_BAD_REQUEST);
+	}//end badRequest()
+
+	/**
+	 * The create request as a NewLinkShare, with the optional recipient fields read from the request.
+	 *
+	 * @param array<string, mixed> $input     The validated create fields
+	 * @param DateTime|null        $expiresOn The resolved expiry
+	 *
+	 * @return NewLinkShare
+	 *
+	 * @spec openspec/changes/implement-link-sharing/tasks.md#task-4.1
+	 */
+	private function newLink(array $input, ?DateTime $expiresOn): NewLinkShare {
+		$recipient = $this->recipientOf();
+
+		return new NewLinkShare(
+			secretId: $input['secretId'],
+			encryptedSnapshot: $input['snapshot'],
+			salt: $input['salt'],
+			encryptionSuiteId: $input['suiteId'],
+			usageLimit: $input['usageLimit'],
+			expiresAt: $expiresOn,
+			userId: $input['userId'],
+			recipientName: $recipient['recipientName'],
+			recipientEmail: $recipient['recipientEmail'],
+			environment: $recipient['environment'],
+			note: $recipient['note'],
+			passphraseDelivery: $input['passphraseDelivery']
+		);
+	}//end newLink()
 
 	/**
 	 * The optional recipient fields of a create request, each null when absent or not a string.
