@@ -292,24 +292,35 @@ class RestoreService {
 
 		$blobs = $this->replaceBlobs(zip: $zip);
 		$rows = array_sum($written);
+		$this->auditRestore(
+			archiveName: $archiveName,
+			createdAt: (string)($manifest['createdAt'] ?? ''),
+			counts: ['tables' => count($written), 'rows' => $rows, 'blobs' => $blobs]
+		);
+
+		return ['rows' => $rows, 'blobs' => $blobs];
+	}//end replace()
+
+	/**
+	 * Record the restore in the audit log.
+	 *
+	 * @param string $archiveName The archive name
+	 * @param string $createdAt When the archive was written
+	 * @param array{tables:int,rows:int,blobs:int} $counts What was restored
+	 *
+	 * @return void
+	 */
+	private function auditRestore(string $archiveName, string $createdAt, array $counts): void {
 		$this->audit->record(
 			(new AuditEventFactory())->forSystem(
 				eventType: AuditEventTypes::BACKUP_RESTORED,
 				objectType: 'backup',
 				objectId: $archiveName,
 				objectName: $archiveName,
-				metadata: [
-					'archive' => $archiveName,
-					'createdAt' => (string)($manifest['createdAt'] ?? ''),
-					'tables' => count($written),
-					'rows' => $rows,
-					'blobs' => $blobs,
-				],
+				metadata: (['archive' => $archiveName, 'createdAt' => $createdAt] + $counts),
 			)
 		);
-
-		return ['rows' => $rows, 'blobs' => $blobs];
-	}//end replace()
+	}//end auditRestore()
 
 	/**
 	 * Replace the stored blobs with the ones in the archive.
