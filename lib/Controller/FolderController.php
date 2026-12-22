@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\FolderEdit;
 use OCA\Keepiq\Service\FolderUpdate;
 use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
+use Throwable;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
@@ -183,6 +184,8 @@ class FolderController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 */
 	#[NoAdminRequired]
@@ -197,14 +200,8 @@ class FolderController extends OCSController {
 				folder: new NewFolder(name: $name, parentId: $parentId, customIcon: $customIcon, customColor: $customColor),
 				userId: $userId
 			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ConflictException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
 		}
 
 		return new JSONResponse(data: $folder->jsonSerialize(), statusCode: Http::STATUS_CREATED);
@@ -228,6 +225,8 @@ class FolderController extends OCSController {
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse
+	 *
+	 * @openapi-status 400 403 404 409
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 *
@@ -260,14 +259,8 @@ class FolderController extends OCSController {
 					)
 				)
 			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ConflictException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
 		}//end try
 
 		return new JSONResponse(data: $folder->jsonSerialize());
@@ -312,6 +305,8 @@ class FolderController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 */
 	#[NoAdminRequired]
@@ -333,16 +328,28 @@ class FolderController extends OCSController {
 
 		try {
 			$this->folderService->delete($id, $cascade, $resolution, $userId);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ConflictException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
 		}
 
 		return new JSONResponse(data: ['status' => 'deleted']);
 	}//end destroy()
-}//end class
+
+	/**
+	 * Map a folder refusal to its status: not found, forbidden, conflict or bad request.
+	 *
+	 * @param Throwable $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusal(Throwable $error): JSONResponse {
+		$status = match (true) {
+			$error instanceof NotFoundException => Http::STATUS_NOT_FOUND,
+			$error instanceof ForbiddenException => Http::STATUS_FORBIDDEN,
+			$error instanceof ConflictException => Http::STATUS_CONFLICT,
+			default => Http::STATUS_BAD_REQUEST,
+		};
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
+	}//end refusal()
+}
