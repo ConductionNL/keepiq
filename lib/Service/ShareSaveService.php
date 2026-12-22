@@ -321,33 +321,14 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$path = $this->scope->assertStillWriter(path: $path, userId: $save->terms->userId);
 		$required = $this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->terms->userId);
 
-		$copies = $this->sync->writeCopyBlobs(
-			source: $path->source,
-			updates: $save->entries->copies,
-			allowedIds: array_fill_keys(array_keys($required['copies']), true),
-			write: new CopyBlobWrite(savedAt: $save->terms->savedAt, writerId: $save->terms->userId, restored: $this->restoredFields(save: $save))
-		);
+		$copies = $this->writeCopies(path: $path, required: $required, save: $save);
 		$federatedRows = $this->writePartners(
 			path: $path,
 			required: $required['federated'],
 			save: $save
 		);
 
-		// The row goes last, through the same path as PUT /secrets/{id}, so its
-		// snapshot, policy checks and audit are the ones every edit gets.
-		$secret = $this->secrets->updateEdit(
-			id: $path->row->getId(),
-			edit: new SecretEdit(
-				data: $save->patch,
-				userId: $save->terms->userId,
-				savedAt: $save->terms->savedAt,
-				restoring: $save->terms->version !== null
-			)
-		);
-
-		if ($save->terms->version !== null) {
-			$this->history->recordRestore(secret: $secret, version: $save->terms->version, userId: $save->terms->userId);
-		}
+		$secret = $this->writeRow(path: $path, save: $save);
 
 		$this->history->recordTeamWrite(
 			path: $path,
@@ -367,6 +348,52 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			'notReached' => $this->scope->partnersNotReached(path: $path, copyIds: $writtenCopies, userId: $save->terms->userId),
 		];
 	}//end write()
+
+	/**
+	 * Write the copy blobs the caller is allowed to touch.
+	 *
+	 * @param ShareSavePath $path The path
+	 * @param array{copies:array<mixed>} $required What the lists require
+	 * @param ShareSaveWrite $save The write
+	 *
+	 * @return int How many copies were written
+	 */
+	private function writeCopies(ShareSavePath $path, array $required, ShareSaveWrite $save): int {
+		return $this->sync->writeCopyBlobs(
+			source: $path->source,
+			updates: $save->entries->copies,
+			allowedIds: array_fill_keys(array_keys($required['copies']), true),
+			write: new CopyBlobWrite(savedAt: $save->terms->savedAt, writerId: $save->terms->userId, restored: $this->restoredFields(save: $save))
+		);
+	}//end writeCopies()
+
+	/**
+	 * Write the row itself and record a restore when one happened.
+	 *
+	 * @param ShareSavePath $path The path
+	 * @param ShareSaveWrite $save The write
+	 *
+	 * @return Secret The saved secret
+	 */
+	private function writeRow(ShareSavePath $path, ShareSaveWrite $save): Secret {
+		// The row goes last, through the same path as PUT /secrets/{id}, so its
+		// snapshot, policy checks and audit are the ones every edit gets.
+		$secret = $this->secrets->updateEdit(
+			id: $path->row->getId(),
+			edit: new SecretEdit(
+				data: $save->patch,
+				userId: $save->terms->userId,
+				savedAt: $save->terms->savedAt,
+				restoring: $save->terms->version !== null
+			)
+		);
+
+		if ($save->terms->version !== null) {
+			$this->history->recordRestore(secret: $secret, version: $save->terms->version, userId: $save->terms->userId);
+		}
+
+		return $secret;
+	}//end writeRow()
 
 	/**
 	 * The fields a restore writes back: the version's credentials, old values, not replacements.
