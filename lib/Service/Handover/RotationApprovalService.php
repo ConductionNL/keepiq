@@ -107,20 +107,6 @@ class RotationApprovalService {
 	public function detail(string $requestId): array {
 		$request = $this->find(requestId: $requestId);
 		[$item, $handover] = $this->scope->load(itemId: $request->getItemId());
-		$secret  = null;
-		try {
-			$found  = $this->secrets->findById($request->getSecretId());
-			$secret = [
-				'id' => $found->getId(),
-				'ownerId' => $found->getOwnerId(),
-				'keyUpdatedAt' => $this->iso(moment: $found->getKeyUpdatedAt()),
-				'version' => $this->versions->nextVersionNumber($request->getSecretId()),
-				'rotatedSinceRequest' => $this->rotatedSince(request: $request),
-			];
-		} catch (Throwable) {
-			$secret = null;
-		}
-
 		return $this->summary(request: $request, label: $item->getLabel(), handover: $handover) + [
 			'note' => $request->getNote(),
 			'notify' => $request->getNotifyList(),
@@ -131,11 +117,33 @@ class RotationApprovalService {
 				'statusBefore' => $item->getStatusBefore(),
 				'secretVersion' => $item->getSecretVersion()
 			],
-			'secret' => $secret,
+			'secret' => $this->secretFacts(request: $request),
 			'canSkipSteps' => $item->getStatusBefore() === HandoverStatus::EXPIRED,
 			'timeline' => $this->log->lines(item: $item, handover: $handover),
 		];
 	}//end detail()
+
+	/**
+	 * The vault secret behind a request, or null when it cannot be read.
+	 *
+	 * @param RotationRequest $request The request
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function secretFacts(RotationRequest $request): ?array {
+		try {
+			$found = $this->secrets->findById($request->getSecretId());
+			return [
+				'id' => $found->getId(),
+				'ownerId' => $found->getOwnerId(),
+				'keyUpdatedAt' => $this->iso(moment: $found->getKeyUpdatedAt()),
+				'version' => $this->versions->nextVersionNumber($request->getSecretId()),
+				'rotatedSinceRequest' => $this->rotatedSince(request: $request),
+			];
+		} catch (Throwable) {
+			return null;
+		}
+	}//end secretFacts()
 
 	/**
 	 * Step 1: a new version of the secret exists since the request.
