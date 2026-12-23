@@ -14,6 +14,7 @@
  * (tests/e2e/ci-seed.sh).
  */
 import { expect, test } from '@playwright/test'
+import { readSecretValue, storeSecret } from './_vault-actions.ts'
 import {
 	DEV_MASTER_PASSWORD,
 	gotoLockSettled,
@@ -21,7 +22,6 @@ import {
 	openVault,
 	unlockVault,
 } from './_workflow-helpers.ts'
-import { readSecretValue, storeSecret } from './_vault-actions.ts'
 
 test.describe('recently used', () => {
 	test('a row opens the secret in the list sidebar', async ({ page }) => {
@@ -37,13 +37,21 @@ test.describe('recently used', () => {
 
 		await gotoVaultRoute(page, '')
 		// The widget's rows carry the secret id; the activity feed's rows carry audit ids.
-		const row = page.locator(`[data-testid="cn-object-row"][data-testid-row-id="${id}"]`)
+		const row = page.locator(
+			`[data-testid="cn-object-row"][data-testid-row-id="${id}"]`,
+		)
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await expect(row).toContainText(name)
 		await row.locator('td').first().click()
 
-		await expect(page).toHaveURL(new RegExp(`/secrets/${id}(?:[/?#]|$)`), { timeout: 20_000 })
-		await expect(page.locator('.secret-list-view')).toBeVisible({ timeout: 20_000 })
-		await expect(page.locator('.app-sidebar').getByText(name).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page).toHaveURL(new RegExp(`/secrets/${id}(?:[/?#]|$)`), {
+			timeout: 20_000,
+		})
+		await expect(page.locator('.secret-list-view')).toBeVisible({
+			timeout: 20_000,
+		})
+		await expect(
+			page.locator('.app-sidebar').getByText(name).first(),
+		).toBeVisible({ timeout: 20_000 })
 	})
 })
