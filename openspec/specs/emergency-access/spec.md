@@ -13,14 +13,12 @@ A grantee MUST have an active EncryptionSuite; designating a user with no active
 Designation MUST require a verified key proof (see the `vault-key-proof` capability), bound to the grantee, the wait period and the recovery envelope. A designation names who a later rotation escrows the grantor's private key to, and re-designating an existing contact replaces its envelope. With a session alone, an attacker could plant their own account as a grantee and receive the grantor's next key (keepiq#800), or overwrite an envelope and destroy break-glass, which the proof on revocation exists to prevent.
 
 #### Scenario: Designate a contact with a wait period
-@e2e exclude Server-side state machine, not DOM-observable: covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testDesignateCreatesGrantedRelationship (phpunit)
 - **GIVEN** grantor A is unlocked and user B has an active EncryptionSuite
 - **WHEN** A designates B as an emergency contact with access level `view` and a 7-day wait period, carrying a verified key proof
 - **THEN** the system MUST record the emergency-contact relationship in state `granted`
 - **AND** it MUST record the access level and wait period
 
 #### Scenario: Grantee without an EncryptionSuite is rejected
-@e2e exclude Server-side state machine, not DOM-observable: covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testDesignateRejectsGranteeWithoutSuite (phpunit)
 - **GIVEN** user B has never opened Keepiq and has no EncryptionSuite
 - **WHEN** grantor A attempts to designate B as an emergency contact
 - **THEN** the system MUST return an error indicating the grantee has no encryption suite
@@ -48,7 +46,6 @@ On designation, the grantor's browser MUST build the recovery envelope entirely 
 The system MUST allow a designated emergency contact to initiate a break-glass request against a grantor who granted them access. Initiating a request MUST move the relationship to state `requested`, record the request time, start the grantor's configured wait period, and notify the grantor. No key material MUST be released at request time.
 
 #### Scenario: Contact requests emergency access
-@e2e exclude Server-side state machine, not DOM-observable: covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRequestStartsTimerAndNotifiesGrantor (phpunit)
 - **GIVEN** grantor A has designated B as an emergency contact with a 7-day wait period
 - **WHEN** B initiates a break-glass request
 - **THEN** the relationship MUST move to state `requested` with the request time recorded and the 7-day timer started
@@ -59,7 +56,6 @@ The system MUST allow a designated emergency contact to initiate a break-glass r
 At any time before the wait period elapses, the grantor MUST be able to decline a pending break-glass request. Declining MUST move the relationship out of `requested` (to `declined` or back to `granted`), MUST NOT release the recovery envelope, and MUST be recordable together with an optional revocation of the contact.
 
 #### Scenario: Grantor declines within the wait window
-@e2e exclude Server-side state machine, not DOM-observable: covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testDeclineReleasesNothing (phpunit)
 - **GIVEN** B has a break-glass request pending against A and the wait period has not elapsed
 - **WHEN** A declines the request
 - **THEN** the request MUST be rejected and no recovery envelope MUST be released to B
@@ -96,7 +92,6 @@ Revocation MUST require a verified key proof (see the `vault-key-proof` capabili
 The requirement is on the grantor-initiated revocation of a designated contact. Envelope clearing that follows from suite revocation or rotation is a consequence of those operations, is governed by *Envelope Invalidation on Key Change*, and is not separately gated here.
 
 #### Scenario: Revoked contact cannot break glass
-@e2e exclude Server-side state machine, not DOM-observable: covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRevokedContactCannotBreakGlass (phpunit)
 - **GIVEN** A has designated B as an emergency contact
 - **WHEN** A revokes B
 - **THEN** the recovery envelope MUST be deleted and any pending request cancelled
