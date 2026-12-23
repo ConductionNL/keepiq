@@ -92,6 +92,9 @@ class PortalHandoverListTest extends TestCase {
 		$handover->setEnvironmentRef($env);
 		$handover->setRotationAllowed($rotation);
 		$handover->setConfirmationRequired(true);
+		$handover->setNote('Mind the prod key');
+		$handover->setEnvironmentLabel('Production');
+		$handover->setCreatedByName('Bob');
 		$handover->setRecipients(json_encode([['subjectRef' => 'portal:a', 'name' => 'Anna']]));
 		return $handover;
 	}//end handover()
@@ -111,6 +114,8 @@ class PortalHandoverListTest extends TestCase {
 		$item->setHandoverId($parent);
 		$item->setStatus($status);
 		$item->setFieldLabels('["Key"]');
+		$item->setLabel('Deploy key');
+		$item->setType('password');
 		return $item;
 	}//end item()
 
@@ -152,6 +157,13 @@ class PortalHandoverListTest extends TestCase {
 		$this->assertNull($sent['rotationRequest']);
 		$this->assertSame(['Key'], $sent['fieldLabels']);
 		$this->assertSame(['Anna'], $sent['recipients']);
+		$this->assertSame('Mind the prod key', $sent['note']);
+		$this->assertSame('Production', $sent['environmentLabel']);
+		$this->assertSame('Bob', $sent['sentByName']);
+		$this->assertSame('Deploy key', $sent['label']);
+		$this->assertSame('password', $sent['type']);
+		$this->assertTrue($sent['confirmationRequired']);
+		$this->assertTrue($sent['rotationAllowed']);
 	}//end testListShowsAbilitiesPerStatus()
 
 	/**
