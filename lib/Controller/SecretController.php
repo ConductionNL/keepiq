@@ -151,7 +151,7 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$result = $this->searchLive(userId: $userId, state: $state, search: $search, query: $query, result: $result);
+		$result = $this->searchLive(userId: $userId, search: $search, query: $query, result: $result);
 
 		return new JSONResponse(data: $this->withExtraUrls(result: $result));
 	}//end index()
@@ -160,15 +160,14 @@ class SecretController extends OCSController {
 	 * Narrow a live list to the secrets matching a search term; other states and empty terms keep the list.
 	 *
 	 * @param string          $userId The user listing.
-	 * @param string          $state  The requested state; only live lists are searched.
 	 * @param string|null     $search The fuzzy search term, if any.
-	 * @param SecretListQuery $query  The list query, including its state.
+	 * @param SecretListQuery $query  The list query; only a live state is searched.
 	 * @param array           $result The unfiltered list answer.
 	 *
 	 * @return array The list answer, searched when it applies.
 	 */
-	private function searchLive(string $userId, string $state, ?string $search, SecretListQuery $query, array $result): array {
-		if ($state !== 'live' || $search === null || trim($search) === '') {
+	private function searchLive(string $userId, ?string $search, SecretListQuery $query, array $result): array {
+		if ($query->state !== 'live' || $search === null || trim($search) === '') {
 			return $result;
 		}
 
