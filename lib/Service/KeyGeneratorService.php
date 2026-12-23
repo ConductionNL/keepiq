@@ -436,6 +436,48 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	}//end buildString()
 
 	/**
+	 * Apply the org policy gate to a regex override (org-password-policies §2.2).
+	 *
+	 * A provable maximum below the floor, or a charset that excludes a required
+	 * class, is rejected, never silently weakened.
+	 *
+	 * @param string $charset   The charset the regex can draw from
+	 * @param int    $minLength The regex minimum length
+	 * @param int    $maxLength The regex maximum length
+	 *
+	 * @return array{0: array<string, string>, 1: int} Required classes and the raised minimum length
+	 *
+	 * @throws InvalidArgumentException When the regex cannot satisfy the policy
+	 */
+	private function applyRegexPolicy(string $charset, int $minLength, int $maxLength): array {
+		$policy = $this->policy();
+		if ($policy === null) {
+			return [[], $minLength];
+		}
+
+		if ($maxLength < $policy['minLength']) {
+			throw new InvalidArgumentException(
+				message: sprintf(
+					'The regex cannot reach the org policy minimum length of %d characters',
+					$policy['minLength']
+				)
+			);
+		}
+
+		$required = $this->requiredClasses(policy: $policy);
+		foreach ($required as $label => $classSet) {
+			if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
+				throw new InvalidArgumentException(
+					message: sprintf('The regex excludes the %s characters the org policy requires', $label)
+				);
+			}
+		}
+
+		// Raise the generated length window to the floor where the quantifier allows it.
+		return [$required, max($minLength, min($policy['minLength'], $maxLength))];
+	}//end applyRegexPolicy()
+
+	/**
 	 * Generate a string from a regex override.
 	 *
 	 * @param string $regex The regex pattern
@@ -458,34 +500,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			);
 		}
 
-		// Org policy gate on regex overrides (org-password-policies §2.2):
-		// a provable maximum below the floor, or a charset that excludes a
-		// required class, is rejected — never silently weakened.
-		$policy = $this->policy();
-		$required = [];
-		if ($policy !== null) {
-			if ($maxLength < $policy['minLength']) {
-				throw new InvalidArgumentException(
-					message: sprintf(
-						'The regex cannot reach the org policy minimum length of %d characters',
-						$policy['minLength']
-					)
-				);
-			}
-
-			$required = $this->requiredClasses(policy: $policy);
-			foreach ($required as $label => $classSet) {
-				if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
-					throw new InvalidArgumentException(
-						message: sprintf('The regex excludes the %s characters the org policy requires', $label)
-					);
-				}
-			}
-
-			// Raise the generated length window to the floor where the
-			// quantifier allows it.
-			$minLength = max($minLength, min($policy['minLength'], $maxLength));
-		}//end if
+		[$required, $minLength] = $this->applyRegexPolicy(charset: $charset, minLength: $minLength, maxLength: $maxLength);
 
 		$this->assertCharsetViable(charset: $charset);
 
