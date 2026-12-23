@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * A stored policy or officer list that is not valid reads as the safe default.
  *
  * @covers \OCA\Keepiq\Service\RecoveryPolicyService
+ * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
 class RecoveryPolicyServiceTest extends TestCase {
 
