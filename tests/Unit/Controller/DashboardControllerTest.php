@@ -26,6 +26,7 @@ use OCA\Keepiq\Tests\Support\AdminAreaFixture;
 use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Controller\DashboardController;
+use OCA\Keepiq\Controller\DashboardPage;
 use OCA\Keepiq\Service\DashboardSummaryService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
@@ -120,9 +121,12 @@ class DashboardControllerTest extends TestCase {
 
 		return new DashboardController(
 			request: $this->createMock(IRequest::class),
-			initialState: $this->initialState,
-			appConfig: $this->createMock(IAppConfig::class),
-			appManager: $this->appManager,
+			dashboardPage: new DashboardPage(
+				initialState: $this->initialState,
+				appConfig: $this->createMock(IAppConfig::class),
+				appManager: $this->appManager,
+				userSession: $this->userSession
+			),
 			summaryService: $this->summaryService,
 			userSession: $this->userSession,
 			areas: $this->areaAuthorizer(groupManager: $this->groupManager)
