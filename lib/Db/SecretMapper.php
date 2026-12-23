@@ -27,6 +27,7 @@ use DateTimeZone;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -335,17 +336,31 @@ class SecretMapper extends QBMapper {
 					$qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)
 				)
 			);
-		if ($from !== null) {
-			$qb->andWhere(
-				$qb->expr()->gt(
-					'access_expires_at',
-					$qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
-		}
+		$this->accessEndsAfter(qb: $qb, from: $from);
 
 		return $this->findEntities(query: $qb);
 	}//end findAccessEndingBetween()
+
+	/**
+	 * Narrow a query to copies whose access ends after `from` (no-op for null).
+	 *
+	 * @param IQueryBuilder $qb   The query to narrow
+	 * @param DateTime|null $from Exclusive lower bound (null = none)
+	 *
+	 * @return void
+	 */
+	private function accessEndsAfter(IQueryBuilder $qb, ?DateTime $from): void {
+		if ($from === null) {
+			return;
+		}
+
+		$qb->andWhere(
+			$qb->expr()->gt(
+				'access_expires_at',
+				$qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+			)
+		);
+	}//end accessEndsAfter()
 
 	/**
 	 * Find the secrets of an owner that pass a listing's filters, in the
@@ -969,8 +984,18 @@ class SecretMapper extends QBMapper {
 			->andWhere($qb->expr()->isNull('tombstoned_at'))
 			->groupBy('owner_id');
 
+		return $this->readOwnerCounts(result: $qb->executeQuery());
+	}//end countByUserOwners()
+
+	/**
+	 * Read grouped owner counts from a result and close it.
+	 *
+	 * @param IResult $result The grouped query result (owner_id, row_count)
+	 *
+	 * @return array<string,int> Row count keyed by owner ID
+	 */
+	private function readOwnerCounts(IResult $result): array {
 		$counts = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$counts[(string)$row['owner_id']] = (int)$row['row_count'];
 		}
@@ -978,5 +1003,5 @@ class SecretMapper extends QBMapper {
 		$result->closeCursor();
 
 		return $counts;
-	}//end countByUserOwners()
+	}//end readOwnerCounts()
 }//end class
