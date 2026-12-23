@@ -72,14 +72,6 @@ class ApplicationLeasePolicyMapper extends QBMapper {
 	public function upsert(string $applicationId, ?int $defaultTtlSeconds, ?int $maxTtlSeconds, ?bool $renewable): void {
 		$this->deleteByApplication(applicationId: $applicationId);
 
-		$renewableInt = null;
-		if ($renewable !== null) {
-			$renewableInt = 0;
-			if ($renewable === true) {
-				$renewableInt = 1;
-			}
-		}
-
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert($this->getTableName())
 			->values(
@@ -87,11 +79,26 @@ class ApplicationLeasePolicyMapper extends QBMapper {
 					'application_id' => $qb->createNamedParameter($applicationId),
 					'default_ttl_seconds' => $qb->createNamedParameter($defaultTtlSeconds, \PDO::PARAM_INT),
 					'max_ttl_seconds' => $qb->createNamedParameter($maxTtlSeconds, \PDO::PARAM_INT),
-					'renewable' => $qb->createNamedParameter($renewableInt, \PDO::PARAM_INT),
+					'renewable' => $qb->createNamedParameter($this->renewableColumn(renewable: $renewable), \PDO::PARAM_INT),
 				]
-			);
-		$qb->executeStatement();
+			)
+			->executeStatement();
 	}//end upsert()
+
+	/**
+	 * The renewable override as the stored 0/1 column, null to inherit.
+	 *
+	 * @param bool|null $renewable The renewability override
+	 *
+	 * @return int|null 1 or 0, null when inherited
+	 */
+	private function renewableColumn(?bool $renewable): ?int {
+		if ($renewable === null) {
+			return null;
+		}
+
+		return (int)$renewable;
+	}//end renewableColumn()
 
 	/**
 	 * Delete an application's override row (idempotent).
