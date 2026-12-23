@@ -131,6 +131,9 @@ test.describe('password health after an edit', () => {
 		await unlockVault(page, DEV_MASTER_PASSWORD)
 		await openVault(page)
 		const id = await storeSecret(page, `Badge ${Date.now()}`, 'Summer2024!')
+		// Setup: a pass that has scored the new secret. A secret created after the session's
+		// first pass is not scored until the next one, so start that pass over.
+		await withStore(page, 'health', 'async (store) => { store.reset() }')
 		// Leave and come back so the list shows the new secret and its first score.
 		await gotoVaultRoute(page, 'archive')
 		await openVault(page)

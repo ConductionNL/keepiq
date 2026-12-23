@@ -52,6 +52,36 @@ export function valueVersion(secret) {
 	return secret?.keyUpdatedAt ?? secret?.updatedAt ?? null
 }
 
+/**
+ * Fetch every secret and remember the value version of each, so an edit
+ * since this pass can be told (password-health: badge updates after edit).
+ *
+ * @param {object} store The health store.
+ * @return {Promise<Array<object>>} The secret list rows.
+ * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+ */
+async function fetchScoredItems(store) {
+	const items = await fetchEverySecret()
+	store.analysedVersions = Object.fromEntries(
+		items.map((secret) => [String(secret.id), valueVersion(secret)]),
+	)
+	return items
+}
+
+/**
+ * Terminate the analysis worker, if one runs.
+ *
+ * @param {object} store The health store.
+ * @return {void}
+ * @spec openspec/changes/password-health/specs/password-health/spec.md#requirement-client-side-health-analysis
+ */
+function stopWorker(store) {
+	if (store.worker) {
+		store.worker.terminate()
+		store.worker = null
+	}
+}
+
 async function fetchEverySecret() {
 	const all = []
 	// Defensive bound; 100 * 100000 covers any realistic vault.
@@ -508,10 +538,7 @@ export const useHealthStore = defineStore('health', {
 		async loadDecryptedRows(session) {
 			const types = await loadedTypes()
 			const excludedTypeIds = machineMaterialTypeIds(types)
-			const items = await fetchEverySecret()
-			this.analysedVersions = Object.fromEntries(
-				items.map((secret) => [String(secret.id), valueVersion(secret)]),
-			)
+			const items = await fetchScoredItems(this)
 			const facts = vaultSiteFacts(
 				items,
 				new Map(types.filter(Boolean).map((type) => [type.id, type.name])),
@@ -657,10 +684,7 @@ export const useHealthStore = defineStore('health', {
 			this.breachStatus = 'off'
 			this.siteDirectoryStatus = 'off'
 			this.error = null
-			if (this.worker) {
-				this.worker.terminate()
-				this.worker = null
-			}
+			stopWorker(this)
 		},
 
 		/**
