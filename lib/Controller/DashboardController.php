@@ -32,8 +32,11 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Controller for the main Keepiq dashboard page.
@@ -49,6 +52,7 @@ class DashboardController extends Controller {
 	 * @param DashboardSummaryServiceInterface $summaryService The dashboard summary aggregator
 	 * @param IUserSession $userSession The user session
 	 * @param AdminAreaAuthorizerInterface $areas Whether the caller holds the Applications admin area
+	 * @param ContainerInterface|null $container Resolves the setup controller and the group manager only when the page renders
 	 *
 	 * @return void
 	 */
@@ -60,6 +64,7 @@ class DashboardController extends Controller {
 		private DashboardSummaryServiceInterface $summaryService,
 		private IUserSession $userSession,
 		private AdminAreaAuthorizerInterface $areas,
+		private ?ContainerInterface $container = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -113,6 +118,7 @@ class DashboardController extends Controller {
 	private function provideInitialState(): void {
 		$this->provideInstanceSettings();
 		$this->provideAppFacts();
+		$this->provideSetupStatus();
 	}//end provideInitialState()
 
 	/**
@@ -154,6 +160,19 @@ class DashboardController extends Controller {
 	}//end provideAppFacts()
 
 	/**
+	 * An administrator's page carries the setup status, so the shell skips GET /api/setup/status.
+	 *
+	 * @return void
+	 */
+	private function provideSetupStatus(): void {
+		if ($this->container === null) {
+			return;
+		}
+
+		$this->initialState->provideLazyInitialState(key: 'setup_status', closure: fn (): ?array => $this->setupStatusPayload());
+	}//end provideSetupStatus()
+
+	/**
 	 * The page's content security policy: WebAssembly for the link-share key derivation and same-origin workers.
 	 *
 	 * @return ContentSecurityPolicy
@@ -173,6 +192,36 @@ class DashboardController extends Controller {
 		$csp->addAllowedWorkerSrcDomain("'self'");
 		return $csp;
 	}//end contentSecurityPolicy()
+
+	/**
+	 * The document `GET /api/setup/status` answers an administrator, or null for anyone else or on failure.
+	 *
+	 * Only a full administrator gets it; anyone else, a delegated admin included, is left to ask the endpoint,
+	 * which decides. Null also means the shell asks, so a page never fails on it.
+	 *
+	 * @return array<string, mixed>|null The status document, or null.
+	 *
+	 * @spec exclude SPA-shell render: carries the setup status document the endpoint answers; no domain logic.
+	 */
+	private function setupStatusPayload(): ?array {
+		try {
+			$user = $this->userSession->getUser();
+			if ($user === null || $this->container?->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
+				return null;
+			}
+
+			$response = $this->container->get(SetupController::class)->status();
+		} catch (Throwable) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end setupStatusPayload()
 
 	/**
 	 * Serve the SPA for deep links (Vue history mode). Delegates to {@see page()}.
