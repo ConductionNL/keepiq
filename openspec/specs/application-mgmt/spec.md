@@ -113,12 +113,14 @@ Notification content:
 The Keepiq dashboard MUST display a visible counter of pending application registrations to vault administrators. Non-administrators MUST NOT see this counter.
 
 #### Scenario: Pending applications exist
+@e2e exclude covered by tests/vitest/dashboardPendingApplications.scenarios.spec.js (vitest: the queue widget's endpoint, row and footer route, and the pending_apps_count > 0 gate) and tests/Unit/Service/DashboardSummaryServiceTest.php::testFetchSummaryOmitsPendingAppsForNonAdmin (admin-only counter) (vitest, phpunit)
 - GIVEN one or more applications are in `pending` status
 - WHEN a vault administrator views the Keepiq dashboard
 - THEN the dashboard MUST show the count of pending registrations
 - AND the counter MUST link to the approval queue
 
 #### Scenario: No pending applications
+@e2e exclude covered by tests/vitest/dashboardPendingApplications.scenarios.spec.js (vitest: the queue widget is gated on pending_apps_count > 0, so it is hidden at zero)
 - GIVEN no applications are pending
 - WHEN a vault administrator views the Keepiq dashboard
 - THEN the counter MUST NOT be shown (or shown as zero, implementation choice)
