@@ -41,6 +41,17 @@ const HEALTH_PAGE_SIZE = 100
  * @return {Promise<Array<object>>}
  * @spec openspec/changes/password-health/specs/password-health/spec.md#requirement-client-side-health-analysis
  */
+/**
+ * The version of a secret's value: when its key last changed, else when the row did.
+ *
+ * @param {object} secret A secret list row.
+ * @return {string|null}
+ * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+ */
+export function valueVersion(secret) {
+	return secret?.keyUpdatedAt ?? secret?.updatedAt ?? null
+}
+
 async function fetchEverySecret() {
 	const all = []
 	// Defensive bound; 100 * 100000 covers any realistic vault.
@@ -374,6 +385,8 @@ export const useHealthStore = defineStore('health', {
 		duplicatesAvailable: false,
 		/** @type {Worker|null} The analysis worker (never persisted). */
 		worker: null,
+		/** @type {Object<string, string|null>} Secret id -> value version the last pass scored. */
+		analysedVersions: {},
 	}),
 
 	getters: {
@@ -496,6 +509,9 @@ export const useHealthStore = defineStore('health', {
 			const types = await loadedTypes()
 			const excludedTypeIds = machineMaterialTypeIds(types)
 			const items = await fetchEverySecret()
+			this.analysedVersions = Object.fromEntries(
+				items.map((secret) => [String(secret.id), valueVersion(secret)]),
+			)
 			const facts = vaultSiteFacts(
 				items,
 				new Map(types.filter(Boolean).map((type) => [type.id, type.name])),
@@ -637,6 +653,7 @@ export const useHealthStore = defineStore('health', {
 			this.duplicates = { exact: [], likely: [] }
 			this.duplicatesAvailable = false
 			this.status = 'idle'
+			this.analysedVersions = {}
 			this.breachStatus = 'off'
 			this.siteDirectoryStatus = 'off'
 			this.error = null
@@ -644,6 +661,24 @@ export const useHealthStore = defineStore('health', {
 				this.worker.terminate()
 				this.worker = null
 			}
+		},
+
+		/**
+		 * Whether a secret the last pass scored now holds another value, so its
+		 * badge would show a stale score (password-health: badge updates after edit).
+		 *
+		 * @param {Array<object>} secrets The list rows shown.
+		 * @return {boolean}
+		 * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+		 */
+		valueChangedIn(secrets) {
+			return (secrets || []).some((secret) => {
+				const id = String(secret?.id)
+				return (
+					Object.hasOwn(this.analysedVersions, id)
+					&& this.analysedVersions[id] !== valueVersion(secret)
+				)
+			})
 		},
 
 		/**
