@@ -487,16 +487,9 @@ class SecretMapper extends QBMapper {
 		DateTime $since,
 		int $limit = 1000,
 	): array {
-		$qb = $this->selectOwned(ownerType: $ownerType, ownerId: $ownerId);
-		$qb->andWhere(
-			$qb->expr()->gt(
-				'updated_at',
-				$qb->createNamedParameter(
-					$since->format('Y-m-d H:i:s'),
-					IQueryBuilder::PARAM_STR
-				)
-			)
-		)
+		$qb    = $this->selectOwned(ownerType: $ownerType, ownerId: $ownerId);
+		$param = $qb->createNamedParameter($since->format('Y-m-d H:i:s'), IQueryBuilder::PARAM_STR);
+		$qb->andWhere($qb->expr()->gt('updated_at', $param))
 			->orderBy('updated_at', 'ASC')
 			->setMaxResults($limit);
 
