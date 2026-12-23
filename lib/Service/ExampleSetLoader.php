@@ -107,8 +107,29 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 			throw new RuntimeException('Example sets are installed by OpenRegister. Enable it first.');
 		}
 
-		// Queue the install and perform it in this request, so the wizard can answer
-		// with the outcome; the background job then finds the run done.
+		$run      = $this->runInstall(set: $set);
+		$refusals = (array) (((array) ($run['result'] ?? []))['refusals'] ?? []);
+		if ($refusals !== []) {
+			throw new RuntimeException('The set was refused: '.implode('; ', array_map('strval', $refusals)));
+		}
+
+		return [
+			'ok'        => (($run['ok'] ?? false) === true),
+			'message'   => 'The example set was installed. The demo vault is minted on the next maintenance repair.',
+			'passwords' => array_map('strval', (array) ($run['passwords'] ?? [])),
+		];
+	}//end load()
+	/**
+	 * Queue the install and perform it in this request, so the wizard can answer
+	 * with the outcome; the background job then finds the run done.
+	 *
+	 * @param string $set The set id
+	 *
+	 * @return array<string, mixed> The finished run
+	 *
+	 * @throws RuntimeException When the run was not started or failed
+	 */
+	private function runInstall(string $set): array {
 		$service = $this->container->get(self::ADMIN_SERVICE);
 		$queued  = $service->start('install', $set);
 		if (($queued['outcome'] ?? '') !== 'queued') {
@@ -121,15 +142,6 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 			throw new RuntimeException('Installing the example set failed: '.(string) ($run['message'] ?? 'the run did not finish.'));
 		}
 
-		$refusals = (array) (((array) ($run['result'] ?? []))['refusals'] ?? []);
-		if ($refusals !== []) {
-			throw new RuntimeException('The set was refused: '.implode('; ', array_map('strval', $refusals)));
-		}
-
-		return [
-			'ok'        => (($run['ok'] ?? false) === true),
-			'message'   => 'The example set was installed. The demo vault is minted on the next maintenance repair.',
-			'passwords' => array_map('strval', (array) ($run['passwords'] ?? [])),
-		];
-	}//end load()
+		return $run;
+	}//end runInstall()
 }//end class
