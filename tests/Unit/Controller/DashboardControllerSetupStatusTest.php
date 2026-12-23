@@ -54,10 +54,11 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 	 * @param bool              $isAdmin Whether the signed-in user is an administrator.
 	 * @param JSONResponse|null $status  What the setup controller answers.
 	 * @param boolean           $signedIn Whether anybody is signed in.
+	 * @param boolean           $throws   Whether the setup controller fails.
 	 *
 	 * @return array{state: mixed, keys: array<int, string>} The state and the lazy keys provided.
 	 */
-	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn=true): array {
+	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn=true, bool $throws=false): array {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(originalClassName: IUser::class);
@@ -71,6 +72,9 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 		$setup = $this->createMock(originalClassName: SetupController::class);
 		if ($status !== null) {
 			$setup->method('status')->willReturn($status);
+		}
+		if ($throws === true) {
+			$setup->method('status')->willThrowException(new \RuntimeException('down'));
 		}
 
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
@@ -135,4 +139,14 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 		$this->assertNull(actual: $this->render(isAdmin: true, status: new JSONResponse(['message' => 'no'], 500))['state']);
 
 	}//end testAFailedReadCarriesNothing()
+
+	/**
+	 * A setup controller that throws never fails the page either.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingReadCarriesNothing(): void {
+		$this->assertNull(actual: $this->render(isAdmin: true, status: null, throws: true)['state']);
+
+	}//end testAThrowingReadCarriesNothing()
 }//end class
