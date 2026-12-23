@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Keepiq\Service\RequestTarget
  * @uses   \OCA\Keepiq\Service\DirectShareRow
  * @uses   \OCA\Keepiq\Service\ShareRestriction
+ * @uses   \OCA\Keepiq\Db\Secret
+ * @uses   \OCA\Keepiq\Db\SuiteMigration
  */
 class ParameterObjectsTest extends TestCase {
 	/**
