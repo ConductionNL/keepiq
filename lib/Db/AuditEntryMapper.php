@@ -252,8 +252,31 @@ class AuditEntryMapper extends QBMapper {
 	 * @return int Number of rows deleted
 	 */
 	public function purgeOlderThan(DateTime $cutoff, int $batchSize = 1000): int {
-		// Collect a bounded batch of ids first, then delete by id — keeps the
-		// delete statement portable across DB drivers (no LIMIT on DELETE).
+		// Select the ids first, then delete by id: no LIMIT on DELETE keeps it portable across DB drivers.
+		$ids = $this->idsOlderThan(cutoff: $cutoff, batchSize: $batchSize);
+
+		if (count($ids) === 0) {
+			return 0;
+		}
+
+		$delete = $this->db->getQueryBuilder();
+		$delete->delete($this->getTableName())
+			->where(
+				$delete->expr()->in('id', $delete->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY))
+			);
+
+		return $delete->executeStatement();
+	}//end purgeOlderThan()
+
+	/**
+	 * The ids of up to a batch of entries strictly older than the cutoff.
+	 *
+	 * @param DateTime $cutoff    Entries strictly older than this are selected
+	 * @param int      $batchSize Maximum ids to return
+	 *
+	 * @return int[]
+	 */
+	private function idsOlderThan(DateTime $cutoff, int $batchSize): array {
 		$select = $this->db->getQueryBuilder();
 		$select->select('id')
 			->from($this->getTableName())
@@ -269,18 +292,8 @@ class AuditEntryMapper extends QBMapper {
 		$ids = array_map(static fn ($row): int => (int)$row, $result->fetchAll(\PDO::FETCH_COLUMN));
 		$result->closeCursor();
 
-		if (count($ids) === 0) {
-			return 0;
-		}
-
-		$delete = $this->db->getQueryBuilder();
-		$delete->delete($this->getTableName())
-			->where(
-				$delete->expr()->in('id', $delete->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY))
-			);
-
-		return $delete->executeStatement();
-	}//end purgeOlderThan()
+		return $ids;
+	}//end idsOlderThan()
 
 	/**
 	 * Anonymize a deleted user out of the log without deleting entries.
