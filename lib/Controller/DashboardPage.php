@@ -24,15 +24,10 @@ namespace OCA\Keepiq\Controller;
 
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * The dashboard's SPA shell.
@@ -46,8 +41,7 @@ final class DashboardPage {
 	 * @param IInitialState           $initialState The initial state service
 	 * @param IAppConfig              $appConfig    The app config interface
 	 * @param IAppManager             $appManager   The app manager (version source)
-	 * @param IUserSession            $userSession  The user session
-	 * @param ContainerInterface|null $container    Resolves the setup controller and the group manager only when the page renders
+	 * @param DashboardSetupStatus    $setupStatus  The setup status an administrator's page carries
 	 *
 	 * @return void
 	 */
@@ -55,8 +49,7 @@ final class DashboardPage {
 		private IInitialState $initialState,
 		private IAppConfig $appConfig,
 		private IAppManager $appManager,
-		private IUserSession $userSession,
-		private ?ContainerInterface $container = null,
+		private DashboardSetupStatus $setupStatus,
 	) {
 	}//end __construct()
 
@@ -101,8 +94,8 @@ final class DashboardPage {
 		);
 
 		// Speed: an administrator's page carries the setup status, so the shell skips GET /api/setup/status.
-		if ($this->container !== null) {
-			$this->initialState->provideLazyInitialState(key: 'setup_status', closure: fn (): ?array => $this->setupStatusPayload());
+		if ($this->setupStatus->available() === true) {
+			$this->initialState->provideLazyInitialState(key: 'setup_status', closure: fn (): ?array => $this->setupStatus->payload());
 		}
 
 		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');
@@ -123,34 +116,4 @@ final class DashboardPage {
 
 		return $response;
 	}//end render()
-
-	/**
-	 * The document `GET /api/setup/status` answers an administrator, or null for anyone else or on failure.
-	 *
-	 * Only a full administrator gets it; anyone else, a delegated admin included, is left to ask the endpoint,
-	 * which decides. Null also means the shell asks, so a page never fails on it.
-	 *
-	 * @return array<string, mixed>|null The status document, or null.
-	 *
-	 * @spec exclude SPA-shell render: carries the setup status document the endpoint answers; no domain logic.
-	 */
-	private function setupStatusPayload(): ?array {
-		try {
-			$user = $this->userSession->getUser();
-			if ($user === null || $this->container?->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
-				return null;
-			}
-
-			$response = $this->container->get(SetupController::class)->status();
-		} catch (Throwable) {
-			return null;
-		}
-
-		$data = $response->getData();
-		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
-			return null;
-		}
-
-		return $data;
-	}//end setupStatusPayload()
 }//end class

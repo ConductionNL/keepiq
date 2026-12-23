@@ -27,6 +27,7 @@ use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Controller\DashboardController;
 use OCA\Keepiq\Controller\DashboardPage;
+use OCA\Keepiq\Controller\DashboardSetupStatus;
 use OCA\Keepiq\Service\DashboardSummaryService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
@@ -125,7 +126,7 @@ class DashboardControllerTest extends TestCase {
 				initialState: $this->initialState,
 				appConfig: $this->createMock(IAppConfig::class),
 				appManager: $this->appManager,
-				userSession: $this->userSession
+				setupStatus: new DashboardSetupStatus(userSession: $this->userSession)
 			),
 			summaryService: $this->summaryService,
 			userSession: $this->userSession,

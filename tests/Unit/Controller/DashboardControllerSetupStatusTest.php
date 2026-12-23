@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DashboardController;
 use OCA\Keepiq\Controller\DashboardPage;
+use OCA\Keepiq\Controller\DashboardSetupStatus;
 use OCA\Keepiq\Controller\SetupController;
 use OCP\AppFramework\Http\JSONResponse;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
@@ -87,8 +88,7 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 				initialState: $initialState,
 				appConfig: $this->createMock(originalClassName: IAppConfig::class),
 				appManager: $this->createMock(originalClassName: IAppManager::class),
-				userSession: $session,
-				container: $container
+				setupStatus: new DashboardSetupStatus(userSession: $session, container: $container)
 			),
 			summaryService: $this->createMock(originalClassName: DashboardSummaryServiceInterface::class),
 			userSession: $session,
