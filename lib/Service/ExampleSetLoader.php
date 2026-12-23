@@ -4,8 +4,8 @@
  * Keepiq ExampleSetLoader.
  *
  * Keepiq runs without OpenRegister and references no class of it at compile
- * time (ADR-006). The installer is looked up by name at call time and only
- * used when that app is enabled and exposes it.
+ * time (ADR-006). OpenRegister's example-set service is looked up by name at
+ * call time and only used when that app is enabled and exposes it.
  *
  * @category Service
  * @package  OCA\Keepiq\Service
@@ -30,7 +30,7 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * Installs Keepiq's example sets through OpenRegister's installer.
+ * Installs Keepiq's example sets through OpenRegister's example-set service.
  *
  * @spec exclude ADR-042 setup seam; see the setup-example-set-wizard change.
  */
@@ -40,17 +40,18 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 */
 	public const SET_ZUIDDRECHT = 'zuiddrecht';
 
-	private const CATALOGUE = 'OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface';
-
-	private const INSTALLER = 'OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface';
-
-	private const INPUT = 'OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput';
+	/**
+	 * OpenRegister's example-set service: the code path of its admin HTTP path and
+	 * occ command, so a wizard load gets the seed hooks, hardening and sign-up an
+	 * occ install gets.
+	 */
+	private const ADMIN_SERVICE = 'OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager        $appManager Says whether OpenRegister is enabled
-	 * @param ContainerInterface $container  Resolves the installer by name
+	 * @param ContainerInterface $container  Resolves OpenRegister's example-set service by name
 	 *
 	 * @return void
 	 */
@@ -77,15 +78,14 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	}//end listChoices()
 
 	/**
-	 * Whether OpenRegister is enabled and exposes the installer.
+	 * Whether OpenRegister is enabled and exposes its example-set service.
 	 *
 	 * @return bool
 	 * @spec exclude ADR-042 setup seam; see the setup-example-set-wizard change.
 	 */
 	public function isAvailable(): bool {
 		return $this->appManager->isEnabledForAnyone('openregister') === true
-			&& interface_exists(self::INSTALLER) === true
-			&& interface_exists(self::CATALOGUE) === true;
+			&& $this->container->has(self::ADMIN_SERVICE) === true;
 	}//end isAvailable()
 
 	/**
@@ -95,7 +95,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @return array{ok: bool, message: string, passwords: array<string, string>}
 	 *
-	 * @throws RuntimeException When the installer is missing or the set is refused
+	 * @throws RuntimeException When the service is missing, the run fails or the set is refused
 	 * @spec exclude ADR-042 setup seam; see the setup-example-set-wizard change.
 	 */
 	public function load(string $set): array {
@@ -107,19 +107,29 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 			throw new RuntimeException('Example sets are installed by OpenRegister. Enable it first.');
 		}
 
-		$catalogue = $this->container->get(self::CATALOGUE);
-		$installer = $this->container->get(self::INSTALLER);
-		$inputClass = self::INPUT;
+		// Queue the install and perform it in this request, so the wizard can answer
+		// with the outcome; the background job then finds the run done.
+		$service = $this->container->get(self::ADMIN_SERVICE);
+		$queued  = $service->start('install', $set);
+		if (($queued['outcome'] ?? '') !== 'queued') {
+			throw new RuntimeException((string) ($queued['message'] ?? 'The example set could not be started.'));
+		}
 
-		$report = $installer->install(input: new $inputClass(plan: $catalogue->gather(set: $set)));
-		if (($report['refusals'] ?? []) !== []) {
-			throw new RuntimeException('The set was refused: '.implode('; ', array_map('strval', $report['refusals'])));
+		$service->runQueued($set);
+		$run = (array) ($service->status($set) ?? []);
+		if (($run['state'] ?? '') !== 'done') {
+			throw new RuntimeException('Installing the example set failed: '.(string) ($run['message'] ?? 'the run did not finish.'));
+		}
+
+		$refusals = (array) (((array) ($run['result'] ?? []))['refusals'] ?? []);
+		if ($refusals !== []) {
+			throw new RuntimeException('The set was refused: '.implode('; ', array_map('strval', $refusals)));
 		}
 
 		return [
-			'ok'        => (($report['ok'] ?? false) === true),
+			'ok'        => (($run['ok'] ?? false) === true),
 			'message'   => 'The example set was installed. The demo vault is minted on the next maintenance repair.',
-			'passwords' => array_map('strval', (array) ($report['passwords'] ?? [])),
+			'passwords' => array_map('strval', (array) ($run['passwords'] ?? [])),
 		];
 	}//end load()
 }//end class
