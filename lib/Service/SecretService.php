@@ -1900,13 +1900,6 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 */
 	public function fuzzyMatch(string $userId, string $term, int $targetCount = 0): array {
-		$tolerance = 2;
-		if (mb_strlen($term) <= 5) {
-			$tolerance = 1;
-		}
-
-		$termLower = mb_strtolower($term);
-
 		$matched = [];
 
 		// Stage 1: SQL substring pre-filter, bounded to the same ceiling.
@@ -1918,8 +1911,7 @@ class SecretService implements SecretServiceInterface {
 		$matched = $this->fuzzyPagedScan(
 			userId: $userId,
 			matched: $matched,
-			termLower: $termLower,
-			tolerance: $tolerance,
+			term: $term,
 			targetCount: $targetCount
 		);
 
@@ -1932,13 +1924,18 @@ class SecretService implements SecretServiceInterface {
 	 *
 	 * @param string $userId The owner whose vault is scanned
 	 * @param array<string,Secret> $matched The rows already matched
-	 * @param string $termLower The lower-cased search term
-	 * @param int $tolerance The Levenshtein tolerance
+	 * @param string $term The search term; the tolerance is 1 up to five characters, else 2
 	 * @param int $targetCount The requested window size, 0 for no early stop
 	 *
 	 * @return array<string,Secret>
 	 */
-	private function fuzzyPagedScan(string $userId, array $matched, string $termLower, int $tolerance, int $targetCount): array {
+	private function fuzzyPagedScan(string $userId, array $matched, string $term, int $targetCount): array {
+		$termLower = mb_strtolower($term);
+		$tolerance = 2;
+		if (mb_strlen($term) <= 5) {
+			$tolerance = 1;
+		}
+
 		$scanned = 0;
 		$offset = 0;
 		while ($scanned < self::FUZZY_SCAN_MAX_CANDIDATES) {
