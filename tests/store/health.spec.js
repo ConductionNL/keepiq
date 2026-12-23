@@ -63,6 +63,64 @@ describe('useHealthStore', () => {
 		expect(typeof store.score).toBe('number')
 	})
 
+	it('tells a scored secret whose value changed since the pass, and forgets on reset', async () => {
+		const session = useSessionStore()
+		session.cryptoKey = { fake: true }
+		vi.spyOn(axios, 'get').mockResolvedValue({
+			data: {
+				items: [
+					{
+						id: 'a',
+						name: 'Weak',
+						key: 'enc:password',
+						blocked: false,
+						keyUpdatedAt: '2026-01-01T00:00:00Z',
+					},
+					{
+						id: 'b',
+						name: 'Other',
+						key: 'enc:x7#Qp!vL2@mZ9$rT4',
+						blocked: false,
+						updatedAt: '2026-01-02T00:00:00Z',
+					},
+				],
+			},
+		})
+		const store = useHealthStore()
+		await store.analyseVault({
+			stalenessThreshold: 'never',
+			breachEnabled: false,
+		})
+
+		expect(
+			store.valueChangedIn([
+				{ id: 'a', keyUpdatedAt: '2026-01-01T00:00:00Z' },
+				{ id: 'b', updatedAt: '2026-01-02T00:00:00Z' },
+			]),
+		).toBe(false)
+		expect(
+			store.valueChangedIn([
+				{ id: 'a', keyUpdatedAt: '2026-03-01T00:00:00Z' },
+			]),
+		).toBe(true)
+		expect(
+			store.valueChangedIn([{ id: 'b', updatedAt: '2026-03-01T00:00:00Z' }]),
+		).toBe(true)
+		// A row the pass never saw is not a change, so it cannot re-run the pass on every list.
+		expect(
+			store.valueChangedIn([
+				{ id: 'z', keyUpdatedAt: '2026-03-01T00:00:00Z' },
+			]),
+		).toBe(false)
+
+		store.reset()
+		expect(
+			store.valueChangedIn([
+				{ id: 'a', keyUpdatedAt: '2026-03-01T00:00:00Z' },
+			]),
+		).toBe(false)
+	})
+
 	it('groups duplicate logins in the same pass, and locking the vault drops the groups (vault-duplicate-finder)', async () => {
 		const session = useSessionStore()
 		session.cryptoKey = { fake: true }

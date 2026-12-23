@@ -23,11 +23,13 @@
  * secret to analyse.
  */
 import { expect, test } from '@playwright/test'
+import { storeSecret, withStore } from './_vault-actions.ts'
 import {
 	APP_BASE,
 	DEV_MASTER_PASSWORD,
 	gotoLockSettled,
 	gotoVaultRoute,
+	openVault,
 	unlockVault,
 } from './_workflow-helpers.ts'
 
@@ -117,5 +119,35 @@ test.describe('password health', () => {
 		// no breach proxy request is made.
 		await expect(page.locator('[data-testid="breach-optin"]')).toHaveCount(0)
 		expect(breachRequests).toHaveLength(0)
+	})
+})
+
+test.describe('password health after an edit', () => {
+	test('the badge follows a weak password replaced by a strong one, without a reload', async ({
+		page,
+	}) => {
+		// @e2e password-health::badge-updates-after-edit
+		await gotoLockSettled(page)
+		await unlockVault(page, DEV_MASTER_PASSWORD)
+		await openVault(page)
+		const id = await storeSecret(page, `Badge ${Date.now()}`, 'Summer2024!')
+		// Setup: a pass that has scored the new secret. A secret created after the session's
+		// first pass is not scored until the next one, so start that pass over.
+		await withStore(page, 'health', 'async (store) => { store.reset() }')
+		// Leave and come back so the list shows the new secret and its first score.
+		await gotoVaultRoute(page, 'archive')
+		await openVault(page)
+		const badge = page.getByTestId(`strength-badge-${id}`)
+		await expect(badge).toBeVisible({ timeout: 30_000 })
+		await expect(badge).not.toHaveText(/strong/i)
+
+		// The save the edit form makes, then the list refresh that follows it: no page reload, no navigation.
+		await withStore(
+			page,
+			'secret',
+			'async (store, data) => { await store.updateSecret(data.id, { key: data.key }); await store.fetchSecrets() }',
+			{ id, key: 'x7#Qp!vL2@mZ9$rT4&wK' },
+		)
+		await expect(badge).toHaveText('Very strong', { timeout: 30_000 })
 	})
 })

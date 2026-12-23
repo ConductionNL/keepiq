@@ -634,7 +634,7 @@ import NewSendDialog from '../modals/NewSendDialog.vue'
 import TeamFolderDialog from '../modals/TeamFolderDialog.vue'
 import { useBulkStore } from '../store/modules/bulk.js'
 import { useFolderStore } from '../store/modules/folder.js'
-import { useHealthStore } from '../store/modules/health.js'
+import { useHealthStore, valueVersion } from '../store/modules/health.js'
 import { useOfflineStore } from '../store/modules/offline.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { useSecretRequestStore } from '../store/modules/secretRequest.js'
@@ -901,6 +901,18 @@ export default {
 		 */
 		secrets() {
 			return this.secretStore.secrets
+		},
+
+		/**
+		 * The shown rows' value versions, so an in-place edit is seen too.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+		 */
+		secretValueVersions() {
+			return (this.secrets || [])
+				.map((secret) => `${secret.id}:${valueVersion(secret)}`)
+				.join('|')
 		},
 
 		/**
@@ -1392,6 +1404,15 @@ export default {
 
 	watch: {
 		/**
+		 * Re-score when an edit changed a value the badges were computed from.
+		 *
+		 * @spec openspec/specs/password-health/spec.md#requirement-strength-scoring-and-badges
+		 */
+		secretValueVersions() {
+			this.triggerHealthPass()
+		},
+
+		/**
 		 * Reload the list when the route's folder changes.
 		 *
 		 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
@@ -1811,7 +1832,8 @@ export default {
 
 		/**
 		 * Lazily run the password-health analysis so the list shows strength
-		 * badges. Memory-only; aborts when the vault is locked.
+		 * badges, and again once a scored secret's value changed, so its badge
+		 * follows an edit. Memory-only; aborts when the vault is locked.
 		 *
 		 * @return {void}
 		 * @spec openspec/changes/password-health/specs/password-health/spec.md#requirement-strength-scoring-and-badges
@@ -1819,7 +1841,9 @@ export default {
 		triggerHealthPass() {
 			const health = useHealthStore()
 			health.registerLockReset()
-			if (health.status === 'idle') {
+			const stale =
+				health.status === 'ready' && health.valueChangedIn(this.secrets)
+			if (health.status === 'idle' || stale) {
 				health
 					.analyseVault({
 						stalenessThreshold: '365',
