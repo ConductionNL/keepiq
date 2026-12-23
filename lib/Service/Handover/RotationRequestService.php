@@ -111,20 +111,34 @@ class RotationRequestService {
 		$this->moveToRotationRequested(item: $item);
 		$this->requests->insert($request);
 		$this->rotation->flag(secretId: $item->getSecretId(), reason: 'client_requested');
+		$this->announce(request: $request, handed: new HandedItem(item: $item, handover: $handover), actor: $actor, notify: $notify);
+
+		return $request;
+	}//end create()
+
+	/**
+	 * Audit a new rotation request and alert the staff.
+	 *
+	 * @param RotationRequest $request The stored request
+	 * @param HandedItem      $handed  The item with its handover
+	 * @param array           $actor   The portal actor
+	 * @param array           $notify  The resolved notify contacts
+	 *
+	 * @return void
+	 */
+	private function announce(RotationRequest $request, HandedItem $handed, array $actor, array $notify): void {
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_CREATED,
-			handed: new HandedItem(item: $item, handover: $handover),
+			handed: $handed,
 			actor: $actor,
 			extra: $this->requestMeta(request: $request) + [
-				'urgency' => $urgency,
+				'urgency' => $request->getUrgency(),
 				'incident' => $request->getIncident(),
 				'notifyNames' => array_column($notify, 'name'),
 			]
 		);
-		$this->alerts->requested(request: $request, item: $item, handover: $handover);
-
-		return $request;
-	}//end create()
+		$this->alerts->requested(request: $request, item: $handed->item, handover: $handed->handover);
+	}//end announce()
 
 	/**
 	 * Move an item to rotation-requested, remembering the status it left.
