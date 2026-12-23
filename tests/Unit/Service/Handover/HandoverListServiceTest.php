@@ -130,11 +130,14 @@ class HandoverListServiceTest extends TestCase {
 		$this->handovers->method('findCreatedSince')->willReturn([$this->handover('h-1', 'org-1', 'Acme'), $this->handover('h-2', 'org-2', '=Evil')]);
 		$confirmed = $this->item('i-2', 'h-1', 'Password', HandoverStatus::CONFIRMED);
 		$confirmed->setConfirmedAt((new DateTime('-2 days'))->modify('+1 hour'));
+		$rotation = $this->item('i-3', 'h-2', '=cmd()', HandoverStatus::ROTATION_REQUESTED);
+		$rotation->setExpireReason('lapsed');
+		$rotation->setStaffRemindedAt(new DateTime('2026-01-02 03:04:05'));
 		$this->items->method('findByHandoverIds')->willReturn(
 			[
 				$this->item('i-1', 'h-1', 'API key', HandoverStatus::SHOWN),
 				$confirmed,
-				$this->item('i-3', 'h-2', '=cmd()', HandoverStatus::ROTATION_REQUESTED),
+				$rotation,
 			]
 		);
 		$request = new RotationRequest();
@@ -156,6 +159,9 @@ class HandoverListServiceTest extends TestCase {
 		$this->assertSame(1, $page['total']);
 		$this->assertSame('i-3', $page['results'][0]['itemId']);
 		$this->assertSame('r-1', $page['results'][0]['rotationRequestId']);
+		$this->assertSame('lapsed', $page['results'][0]['expireReason']);
+		$this->assertNotNull($page['results'][0]['staffRemindedAt']);
+		$this->assertNull($page['results'][0]['remindedAt']);
 		$this->assertSame(['all' => 3, 'unconfirmed' => 1, 'rotation' => 1, 'expired' => 0, 'done' => 1], $page['counts']);
 		$this->assertCount(2, $page['clients']);
 		$this->assertSame('i-3', $page['waiting'][0]['itemId']);
