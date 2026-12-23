@@ -87,6 +87,7 @@ The system MUST delete a secret's versions when the secret, a containing folder,
 The system MUST dispatch a typed `SecretVersionRestoredEvent` on restore carrying only the secret id, restored version number, actor, and timestamp — never ciphertext or values.
 
 #### Scenario: Restore dispatches a content-free event
+@e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreDispatchesAContentFreeEvent (one audit event of type secret.version_restored carrying only actor, secret and version number, no ciphertext; phpunit, run green, a mutant adding the key to the metadata is caught)
 - GIVEN an owner restores a prior version
 - WHEN the restore completes
 - THEN a `SecretVersionRestoredEvent` MUST be dispatched with no ciphertext or decrypted value in its payload
