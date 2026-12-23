@@ -283,6 +283,23 @@ class HandoverListService {
 	 * @return array<string, mixed>
 	 */
 	private function row(HandoverItem $item, Handover $handover, ?string $requestId): array {
+		return ($this->rowIdentity(item: $item, handover: $handover) + $this->rowTimeline(item: $item) + [
+			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
+			'sentByName' => $handover->getCreatedByName(),
+			'confirmationRequired' => $handover->getConfirmationRequired(),
+			'rotationRequestId' => $requestId,
+		]);
+	}//end row()
+
+	/**
+	 * The ids, labels and client of a staff row.
+	 *
+	 * @param HandoverItem $item     The item
+	 * @param Handover     $handover Its handover
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowIdentity(HandoverItem $item, Handover $handover): array {
 		return [
 			'itemId' => $item->getId(),
 			'handoverId' => $handover->getId(),
@@ -296,8 +313,18 @@ class HandoverListService {
 			'environmentRef' => $handover->getEnvironmentRef(),
 			'environmentLabel' => $handover->getEnvironmentLabel(),
 			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
-			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
-			'sentByName' => $handover->getCreatedByName(),
+		];
+	}//end rowIdentity()
+
+	/**
+	 * The dates and reasons of a staff row's item.
+	 *
+	 * @param HandoverItem $item The item
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowTimeline(HandoverItem $item): array {
+		return [
 			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
 			'revealedByName' => $item->getRevealedByName(),
 			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
@@ -309,10 +336,8 @@ class HandoverListService {
 			'remindedAt' => $this->iso(moment: $item->getRemindedAt()),
 			'staffRemindedAt' => $this->iso(moment: $item->getStaffRemindedAt()),
 			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
-			'confirmationRequired' => $handover->getConfirmationRequired(),
-			'rotationRequestId' => $requestId,
 		];
-	}//end row()
+	}//end rowTimeline()
 
 	/**
 	 * Search and the client and type filters.

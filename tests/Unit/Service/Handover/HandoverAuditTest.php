@@ -112,6 +112,7 @@ class HandoverAuditTest extends TestCase {
 			$this->assertSame((string)($actor['name'] ?? ''), $event->getMetadata()['actorName']);
 			if ($type !== null) {
 				$this->assertSame($type, $event->getActorType());
+				$this->assertSame($actor['id'], $event->getActorId());
 			} else {
 				$this->assertNotSame(AuditEvent::ACTOR_USER, $event->getActorType());
 				$this->assertNotSame(AuditEvent::ACTOR_PORTAL_SUBJECT, $event->getActorType());
