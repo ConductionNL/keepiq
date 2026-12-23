@@ -41,6 +41,8 @@ use Psr\Container\ContainerInterface;
  * An administrator's page carries the setup status the shell would otherwise request.
  *
  * @covers \OCA\Keepiq\Controller\DashboardController
+ * @covers \OCA\Keepiq\Controller\DashboardPage
+ * @covers \OCA\Keepiq\Controller\DashboardSetupStatus
  *
  * @spec exclude SPA-shell render: carries the setup status document the endpoint answers; no domain logic.
  */
