@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DashboardController;
+use OCA\Keepiq\Controller\DashboardPage;
+use OCA\Keepiq\Controller\DashboardSetupStatus;
 use OCA\Keepiq\Controller\SetupController;
 use OCP\AppFramework\Http\JSONResponse;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
@@ -39,6 +41,8 @@ use Psr\Container\ContainerInterface;
  * An administrator's page carries the setup status the shell would otherwise request.
  *
  * @covers \OCA\Keepiq\Controller\DashboardController
+ * @covers \OCA\Keepiq\Controller\DashboardPage
+ * @covers \OCA\Keepiq\Controller\DashboardSetupStatus
  *
  * @spec exclude SPA-shell render: carries the setup status document the endpoint answers; no domain logic.
  */
@@ -50,10 +54,11 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 	 * @param bool              $isAdmin Whether the signed-in user is an administrator.
 	 * @param JSONResponse|null $status  What the setup controller answers.
 	 * @param boolean           $signedIn Whether anybody is signed in.
+	 * @param boolean           $throws   Whether the setup controller fails.
 	 *
 	 * @return array{state: mixed, keys: array<int, string>} The state and the lazy keys provided.
 	 */
-	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn=true): array {
+	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn=true, bool $throws=false): array {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(originalClassName: IUser::class);
@@ -67,6 +72,9 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 		$setup = $this->createMock(originalClassName: SetupController::class);
 		if ($status !== null) {
 			$setup->method('status')->willReturn($status);
+		}
+		if ($throws === true) {
+			$setup->method('status')->willThrowException(new \RuntimeException('down'));
 		}
 
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
@@ -82,13 +90,15 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 
 		$controller = new DashboardController(
 			request: $this->createMock(originalClassName: IRequest::class),
-			initialState: $initialState,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			dashboardPage: new DashboardPage(
+				initialState: $initialState,
+				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				appManager: $this->createMock(originalClassName: IAppManager::class),
+				setupStatus: new DashboardSetupStatus(userSession: $session, container: $container)
+			),
 			summaryService: $this->createMock(originalClassName: DashboardSummaryServiceInterface::class),
 			userSession: $session,
-			areas: $this->createMock(originalClassName: AdminAreaAuthorizerInterface::class),
-			container: $container
+			areas: $this->createMock(originalClassName: AdminAreaAuthorizerInterface::class)
 		);
 		$controller->page();
 
@@ -129,4 +139,14 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 		$this->assertNull(actual: $this->render(isAdmin: true, status: new JSONResponse(['message' => 'no'], 500))['state']);
 
 	}//end testAFailedReadCarriesNothing()
+
+	/**
+	 * A setup controller that throws never fails the page either.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingReadCarriesNothing(): void {
+		$this->assertNull(actual: $this->render(isAdmin: true, status: null, throws: true)['state']);
+
+	}//end testAThrowingReadCarriesNothing()
 }//end class
