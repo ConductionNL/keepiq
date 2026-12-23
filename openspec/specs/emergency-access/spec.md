@@ -155,6 +155,7 @@ Likewise, if a grantee's EncryptionSuite is revoked, envelopes encrypted to that
 - **AND** B MUST be invalidated at completion, and A MUST be warned about B rather than prompted to re-establish B
 
 #### Scenario: An unconfirmed contact is not carried
+@e2e exclude Covered by tests/store/migrateEmergencyContacts.spec.js (does not carry a contact the owner did not confirm), EmergencyEnvelopeInvalidationServiceTest::testResidualSweepGivesEveryOtherContactThePlainReason and tests/components/CompromiseRecoveryForm.spec.js (never nudges the owner to re-add an unconfirmed or in-flight contact) (vitest, phpunit).
 - **GIVEN** A has emergency contacts B and C, both `granted` with active suites
 - **WHEN** A performs compromise recovery and confirms only B
 - **THEN** only B MUST receive an envelope escrowing A's new private key
