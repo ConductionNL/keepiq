@@ -329,23 +329,25 @@ class SecretMapper extends QBMapper {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->isNotNull('access_expires_at'))
-			->andWhere(
-				$qb->expr()->lte(
-					'access_expires_at',
-					$qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
+			->andWhere($qb->expr()->lte('access_expires_at', $this->mutableDateParam(qb: $qb, date: $to)));
 		if ($from !== null) {
-			$qb->andWhere(
-				$qb->expr()->gt(
-					'access_expires_at',
-					$qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
+			$qb->andWhere($qb->expr()->gt('access_expires_at', $this->mutableDateParam(qb: $qb, date: $from)));
 		}
 
 		return $this->findEntities(query: $qb);
 	}//end findAccessEndingBetween()
+
+	/**
+	 * Bind a date as a mutable-datetime named parameter.
+	 *
+	 * @param IQueryBuilder $qb   The query being built
+	 * @param DateTime      $date The date to bind
+	 *
+	 * @return mixed The bound placeholder
+	 */
+	private function mutableDateParam(IQueryBuilder $qb, DateTime $date): mixed {
+		return $qb->createNamedParameter($date, IQueryBuilder::PARAM_DATETIME_MUTABLE);
+	}//end mutableDateParam()
 
 	/**
 	 * Find the secrets of an owner that pass a listing's filters, in the
@@ -969,8 +971,18 @@ class SecretMapper extends QBMapper {
 			->andWhere($qb->expr()->isNull('tombstoned_at'))
 			->groupBy('owner_id');
 
+		return $this->readOwnerCounts(result: $qb->executeQuery());
+	}//end countByUserOwners()
+
+	/**
+	 * Read grouped `owner_id` / `row_count` rows into a map and close the cursor.
+	 *
+	 * @param \OCP\DB\IResult $result The executed grouped query
+	 *
+	 * @return array<string,int> Row count keyed by owner ID
+	 */
+	private function readOwnerCounts(\OCP\DB\IResult $result): array {
 		$counts = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$counts[(string)$row['owner_id']] = (int)$row['row_count'];
 		}
@@ -978,5 +990,5 @@ class SecretMapper extends QBMapper {
 		$result->closeCursor();
 
 		return $counts;
-	}//end countByUserOwners()
+	}//end readOwnerCounts()
 }//end class
