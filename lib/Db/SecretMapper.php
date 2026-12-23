@@ -27,6 +27,7 @@ use DateTimeZone;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -329,25 +330,37 @@ class SecretMapper extends QBMapper {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->isNotNull('access_expires_at'))
-			->andWhere($qb->expr()->lte('access_expires_at', $this->mutableDateParam(qb: $qb, date: $to)));
-		if ($from !== null) {
-			$qb->andWhere($qb->expr()->gt('access_expires_at', $this->mutableDateParam(qb: $qb, date: $from)));
-		}
+			->andWhere(
+				$qb->expr()->lte(
+					'access_expires_at',
+					$qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+				)
+			);
+		$this->accessEndsAfter(qb: $qb, from: $from);
 
 		return $this->findEntities(query: $qb);
 	}//end findAccessEndingBetween()
 
 	/**
-	 * Bind a date as a mutable-datetime named parameter.
+	 * Narrow a query to copies whose access ends after `from` (no-op for null).
 	 *
-	 * @param IQueryBuilder $qb   The query being built
-	 * @param DateTime      $date The date to bind
+	 * @param IQueryBuilder $qb   The query to narrow
+	 * @param DateTime|null $from Exclusive lower bound (null = none)
 	 *
-	 * @return mixed The bound placeholder
+	 * @return void
 	 */
-	private function mutableDateParam(IQueryBuilder $qb, DateTime $date): mixed {
-		return $qb->createNamedParameter($date, IQueryBuilder::PARAM_DATETIME_MUTABLE);
-	}//end mutableDateParam()
+	private function accessEndsAfter(IQueryBuilder $qb, ?DateTime $from): void {
+		if ($from === null) {
+			return;
+		}
+
+		$qb->andWhere(
+			$qb->expr()->gt(
+				'access_expires_at',
+				$qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+			)
+		);
+	}//end accessEndsAfter()
 
 	/**
 	 * Find the secrets of an owner that pass a listing's filters, in the
@@ -474,16 +487,9 @@ class SecretMapper extends QBMapper {
 		DateTime $since,
 		int $limit = 1000,
 	): array {
-		$qb = $this->selectOwned(ownerType: $ownerType, ownerId: $ownerId);
-		$qb->andWhere(
-			$qb->expr()->gt(
-				'updated_at',
-				$qb->createNamedParameter(
-					$since->format('Y-m-d H:i:s'),
-					IQueryBuilder::PARAM_STR
-				)
-			)
-		)
+		$qb    = $this->selectOwned(ownerType: $ownerType, ownerId: $ownerId);
+		$param = $qb->createNamedParameter($since->format('Y-m-d H:i:s'), IQueryBuilder::PARAM_STR);
+		$qb->andWhere($qb->expr()->gt('updated_at', $param))
 			->orderBy('updated_at', 'ASC')
 			->setMaxResults($limit);
 
@@ -975,13 +981,13 @@ class SecretMapper extends QBMapper {
 	}//end countByUserOwners()
 
 	/**
-	 * Read grouped `owner_id` / `row_count` rows into a map and close the cursor.
+	 * Read grouped owner counts from a result and close it.
 	 *
-	 * @param \OCP\DB\IResult $result The executed grouped query
+	 * @param IResult $result The grouped query result (owner_id, row_count)
 	 *
 	 * @return array<string,int> Row count keyed by owner ID
 	 */
-	private function readOwnerCounts(\OCP\DB\IResult $result): array {
+	private function readOwnerCounts(IResult $result): array {
 		$counts = [];
 		while (($row = $result->fetch()) !== false) {
 			$counts[(string)$row['owner_id']] = (int)$row['row_count'];
