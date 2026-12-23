@@ -61,6 +61,23 @@ final class DashboardPage {
 	 * @spec exclude SPA-shell render: returns the index TemplateResponse with no domain logic; framework plumbing.
 	 */
 	public function render(): TemplateResponse {
+		$this->provideSettings();
+		$this->provideVersions();
+
+		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');
+		$response->setContentSecurityPolicy($this->policy());
+
+		return $response;
+	}//end render()
+
+	/**
+	 * The admin-set switches the shell reads.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude SPA-shell render: framework plumbing.
+	 */
+	private function provideSettings(): void {
 		// Privacy-respecting default: favicons disabled unless an admin opts in.
 		$faviconServiceUrl = $this->appConfig->getValueString(AppIdentity::APP_ID, 'favicon_service_url', '');
 		$this->initialState->provideInitialState(key: 'faviconServiceUrl', data: $faviconServiceUrl);
@@ -77,7 +94,16 @@ final class DashboardPage {
 			key: 'breachCheckEnabled',
 			data: $this->appConfig->getValueBool(AppIdentity::APP_ID, 'breach_check_enabled', false),
 		);
+	}//end provideSettings()
 
+	/**
+	 * The version facts and the setup status the shell reads.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude SPA-shell render: framework plumbing.
+	 */
+	private function provideVersions(): void {
 		// The user-settings dialog renders this as its version footer.
 		// IAppManager reads appinfo/info.xml — the version truth; the
 		// package.json version is stale and must not be used.
@@ -97,9 +123,16 @@ final class DashboardPage {
 		if ($this->setupStatus->available() === true) {
 			$this->initialState->provideLazyInitialState(key: 'setup_status', closure: fn (): ?array => $this->setupStatus->payload());
 		}
+	}//end provideVersions()
 
-		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index');
-
+	/**
+	 * The content security policy of the SPA page.
+	 *
+	 * @return ContentSecurityPolicy
+	 *
+	 * @spec exclude SPA-shell render: framework plumbing.
+	 */
+	private function policy(): ContentSecurityPolicy {
 		// Link-share encryption derives its AES key client-side via the Argon2id
 		// WASM module (argon2-browser). Nextcloud's default CSP forbids
 		// WebAssembly compilation, so opt in to `'wasm-unsafe-eval'` for this SPA
@@ -112,8 +145,7 @@ final class DashboardPage {
 		// CSP has no `worker-src`, so it falls back to the nonce-only `script-src`
 		// and blocks the dynamically-created worker. Allow workers from 'self'.
 		$csp->addAllowedWorkerSrcDomain("'self'");
-		$response->setContentSecurityPolicy($csp);
 
-		return $response;
-	}//end render()
+		return $csp;
+	}//end policy()
 }//end class

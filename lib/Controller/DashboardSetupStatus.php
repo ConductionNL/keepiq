@@ -22,7 +22,9 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -70,21 +72,50 @@ final class DashboardSetupStatus {
 	 */
 	public function payload(): ?array {
 		try {
-			$user = $this->userSession->getUser();
-			if ($user === null || $this->container?->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
-				return null;
-			}
-
-			$response = $this->container->get(SetupController::class)->status();
+			$response = $this->statusFor(user: $this->userSession->getUser());
 		} catch (Throwable) {
 			return null;
 		}
 
+		if ($response === null) {
+			return null;
+		}
+
+		return $this->document(response: $response);
+	}//end payload()
+
+	/**
+	 * The endpoint's answer for a full administrator, or null for anyone else.
+	 *
+	 * @param IUser|null $user The signed-in user.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec exclude SPA-shell render: framework plumbing.
+	 */
+	private function statusFor(?IUser $user): ?JSONResponse {
+		if ($user === null || $this->container?->get(IGroupManager::class)->isAdmin($user->getUID()) !== true) {
+			return null;
+		}
+
+		return $this->container->get(SetupController::class)->status();
+	}//end statusFor()
+
+	/**
+	 * The status document of a successful answer, or null.
+	 *
+	 * @param JSONResponse $response The endpoint's answer.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec exclude SPA-shell render: framework plumbing.
+	 */
+	private function document(JSONResponse $response): ?array {
 		$data = $response->getData();
 		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
 			return null;
 		}
 
 		return $data;
-	}//end payload()
+	}//end document()
 }//end class
