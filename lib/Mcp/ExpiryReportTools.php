@@ -119,7 +119,7 @@ class ExpiryReportTools {
 				continue;
 			}
 
-			$secrets[] = $this->secretRow(secret: $secret, when: $when, now: $now);
+			$secrets[] = $this->secretRow(secret: $secret, window: $this->window(when: $when, now: $now));
 		}
 
 		return $secrets;
@@ -128,21 +128,21 @@ class ExpiryReportTools {
 	/**
 	 * One expiring secret as the allow-listed row the report returns.
 	 *
-	 * @param Secret   $secret The secret
-	 * @param DateTime $when   Its expiry
-	 * @param DateTime $now    Now
+	 * @param Secret                                               $secret The secret
+	 * @param array{at: string, daysRemaining: int, expired: bool} $window Its expiry, from window()
 	 *
 	 * @return array<string,scalar|null>
 	 *
 	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
 	 */
-	private function secretRow(Secret $secret, DateTime $when, DateTime $now): array {
+	private function secretRow(Secret $secret, array $window): array {
 		return $this->allowList->project(
 			row: [
 				'id' => $secret->getId(),
 				'name' => $secret->getName(),
-				'expiresAt' => $when->format(DateTimeInterface::ATOM),
-				...$this->window(when: $when, now: $now),
+				'expiresAt' => $window['at'],
+				'daysRemaining' => $window['daysRemaining'],
+				'expired' => $window['expired'],
 			],
 			type: 'expiringSecret'
 		);
@@ -172,7 +172,7 @@ class ExpiryReportTools {
 				continue;
 			}
 
-			$certificates[] = $this->certificateRow(row: $row, when: $when, now: $now);
+			$certificates[] = $this->certificateRow(row: $row, window: $this->window(when: $when, now: $now));
 		}//end foreach
 
 		return [$certificates, $certificateIds];
@@ -181,29 +181,41 @@ class ExpiryReportTools {
 	/**
 	 * One stored certificate as the allow-listed row the report returns.
 	 *
-	 * @param array<string,mixed> $row  The inventory row
-	 * @param DateTime            $when The certificate's end of validity
-	 * @param DateTime            $now  Now
+	 * @param array<string,mixed>                                  $row    The inventory row
+	 * @param array{at: string, daysRemaining: int, expired: bool} $window Its end of validity, from window()
 	 *
 	 * @return array<string,scalar|null>
 	 *
 	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
 	 */
-	private function certificateRow(array $row, DateTime $when, DateTime $now): array {
+	private function certificateRow(array $row, array $window): array {
 		return $this->allowList->project(
 			row: [
 				'id' => $row['id'],
 				'name' => $row['name'],
-				...array_merge(
-					['subject' => null, 'issuer' => null, 'serial' => null, 'fingerprintSha256' => null],
-					array_intersect_key(($row['metadata'] ?? []), ['subject' => 1, 'issuer' => 1, 'serial' => 1, 'fingerprintSha256' => 1])
-				),
-				'notAfter' => $when->format(DateTimeInterface::ATOM),
-				...$this->window(when: $when, now: $now),
+				...$this->certificateIdentity(row: $row),
+				'notAfter' => $window['at'],
+				'daysRemaining' => $window['daysRemaining'],
+				'expired' => $window['expired'],
 			],
 			type: 'certificate'
 		);
 	}//end certificateRow()
+
+	/**
+	 * The subject, issuer, serial and fingerprint of a stored certificate,
+	 * null for each one its metadata does not carry.
+	 *
+	 * @param array<string,mixed> $row The inventory row
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function certificateIdentity(array $row): array {
+		return array_merge(
+			['subject' => null, 'issuer' => null, 'serial' => null, 'fingerprintSha256' => null],
+			array_intersect_key(($row['metadata'] ?? []), ['subject' => 1, 'issuer' => 1, 'serial' => 1, 'fingerprintSha256' => 1])
+		);
+	}//end certificateIdentity()
 
 	/**
 	 * Parse an ISO 8601 value.
@@ -238,14 +250,19 @@ class ExpiryReportTools {
 	}//end daysBetween()
 
 	/**
-	 * The days-remaining and expired fields every report row carries.
+	 * The end moment (ISO 8601), days-remaining and expired fields every
+	 * report row carries.
 	 *
 	 * @param DateTime $when The end of validity
 	 * @param DateTime $now  Now
 	 *
-	 * @return array{daysRemaining: int, expired: bool}
+	 * @return array{at: string, daysRemaining: int, expired: bool}
 	 */
 	private function window(DateTime $when, DateTime $now): array {
-		return ['daysRemaining' => $this->daysBetween(from: $now, to: $when), 'expired' => ($when < $now)];
+		return [
+			'at' => $when->format(DateTimeInterface::ATOM),
+			'daysRemaining' => $this->daysBetween(from: $now, to: $when),
+			'expired' => ($when < $now),
+		];
 	}//end window()
 }//end class
