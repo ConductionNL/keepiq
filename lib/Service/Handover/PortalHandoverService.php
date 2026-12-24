@@ -308,7 +308,8 @@ class PortalHandoverService {
 			return null;
 		}
 
-		if ($handover->getClientOrganisationId() !== $subject['client'] || $this->scope->names(handover: $handover, subjectRef: $subject['subjectRef']) === false) {
+		$names = $this->scope->names(handover: $handover, subjectRef: $subject['subjectRef']);
+		if ($handover->getClientOrganisationId() !== $subject['client'] || $names === false) {
 			return null;
 		}
 

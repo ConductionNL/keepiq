@@ -345,7 +345,7 @@ class ConnectionReporter implements ConnectionReporterInterface {
 	 * Send an observed status unless the same one went out recently, and remember it when sent.
 	 *
 	 * @param string                                                         $key    One of {@see self::KEYS}.
-	 * @param array{observed: array{0: string, 1: string}, eventClass: class-string} $report The observed status and its message, and the status event to send.
+	 * @param array{observed: array{0: string, 1: string}, eventClass: class-string} $report The status, its message and the event to send.
 	 *
 	 * @return bool True when a report was sent.
 	 */
