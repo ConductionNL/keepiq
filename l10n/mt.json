@@ -2614,7 +2614,9 @@
         "Import each Passwork vault as a team folder": "Importa kull kaxxa-forti ta' Passwork bħala folder tat-tim",
         "Members of {vault}": "Membri: {vault}",
         "Team folders shared: {n}": "Folders tat-tim maqsuma: {n}",
-        "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}"
+        "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}",
+        "Ready since {date}": "Lest minn {date}",
+        "I did not expect this": "Ma kontx nistenna dan"
     },
     "plurals": {}
 }
