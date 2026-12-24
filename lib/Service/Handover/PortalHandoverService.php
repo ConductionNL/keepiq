@@ -277,22 +277,13 @@ class PortalHandoverService {
 			return;
 		}
 
-		try {
-			[$item, $handover] = $this->scope->load(itemId: $itemId);
-		} catch (HandoverException) {
+		$target = $this->ownTarget(itemId: $itemId, subject: ['subjectRef' => $subjectRef, 'client' => $client]);
+		if ($target === null) {
 			return;
 		}
 
-		if ($handover->getClientOrganisationId() !== $client || $this->scope->names(handover: $handover, subjectRef: $subjectRef) === false) {
-			return;
-		}
-
-		$name = '';
-		foreach ($handover->getRecipientsList() as $recipient) {
-			if (($recipient['subjectRef'] ?? null) === $subjectRef) {
-				$name = (string)($recipient['name'] ?? '');
-			}
-		}
+		[$item, $handover] = $target;
+		$name = $this->recipientName(handover: $handover, subjectRef: $subjectRef);
 
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
@@ -301,6 +292,48 @@ class PortalHandoverService {
 			extra: ['check' => $check]
 		);
 	}//end recordRefusedReveal()
+
+	/**
+	 * The item and handover of the subject's own client that name the subject, or null for any other.
+	 *
+	 * @param string                                  $itemId  The item the refused request named
+	 * @param array{subjectRef: string, client: string} $subject The verified subject and the subject's client organisation
+	 *
+	 * @return array{0: mixed, 1: mixed}|null The item and its handover
+	 */
+	private function ownTarget(string $itemId, array $subject): ?array {
+		try {
+			[$item, $handover] = $this->scope->load(itemId: $itemId);
+		} catch (HandoverException) {
+			return null;
+		}
+
+		$ref = $subject['subjectRef'];
+		if ($handover->getClientOrganisationId() !== $subject['client'] || $this->scope->names(handover: $handover, subjectRef: $ref) === false) {
+			return null;
+		}
+
+		return [$item, $handover];
+	}//end ownTarget()
+
+	/**
+	 * The display name the handover holds for a recipient, or '' when it holds none.
+	 *
+	 * @param mixed  $handover   The handover
+	 * @param string $subjectRef The recipient's subject
+	 *
+	 * @return string The name
+	 */
+	private function recipientName(mixed $handover, string $subjectRef): string {
+		$name = '';
+		foreach ($handover->getRecipientsList() as $recipient) {
+			if (($recipient['subjectRef'] ?? null) === $subjectRef) {
+				$name = (string)($recipient['name'] ?? '');
+			}
+		}
+
+		return $name;
+	}//end recipientName()
 
 	/**
 	 * Record a throttled reveal on an item and alert its creator at the third.
