@@ -457,14 +457,8 @@ class GroupShareService implements GroupShareServiceInterface {
 	public function handleNewGroupMember(string $userId, string $groupId): int {
 		$dispatched = 0;
 		foreach ($this->mapper->findByGroup($groupId) as $groupShare) {
-			try {
-				$secret = $this->secretMapper->findById($groupShare->getSecretId());
-			} catch (DoesNotExistException) {
-				continue;
-			}
-
-			// Skip if the new member IS the owner.
-			if ($secret->getOwnerId() === $userId) {
+			$secret = $this->secretOfOther(groupShare: $groupShare, userId: $userId);
+			if ($secret === null) {
 				continue;
 			}
 
@@ -498,6 +492,31 @@ class GroupShareService implements GroupShareServiceInterface {
 
 		return $dispatched;
 	}//end handleNewGroupMember()
+
+	/**
+	 * The secret a group share shares, or null when it no longer exists or the user owns it.
+	 *
+	 * @param GroupShare $groupShare The group share
+	 * @param string     $userId     The new group member
+	 *
+	 * @return Secret|null
+	 *
+	 * @spec openspec/changes/implement-user-sharing/tasks.md#4.4
+	 */
+	private function secretOfOther(GroupShare $groupShare, string $userId): ?Secret {
+		try {
+			$secret = $this->secretMapper->findById($groupShare->getSecretId());
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
+		// The new member IS the owner: nothing to approve.
+		if ($secret->getOwnerId() === $userId) {
+			return null;
+		}
+
+		return $secret;
+	}//end secretOfOther()
 
 	/**
 	 * Handle a member leaving a group — revoke only the ShareTargets that
