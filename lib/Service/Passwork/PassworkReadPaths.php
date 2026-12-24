@@ -140,12 +140,9 @@ class PassworkReadPaths {
 	 * @throws PassworkSyncException 400 naming the refused sub-request.
 	 */
 	private function assertReadOnlyRequest(mixed $request): void {
-		$method = '';
-		$url    = '';
-		if (is_array($request) === true) {
-			$method = strtoupper(trim((string) ($request['method'] ?? '')));
-			$url    = (string) ($request['relativeUrl'] ?? ($request['url'] ?? ''));
-		}
+		$parts  = match (true) { is_array($request) => $request, default => [] };
+		$method = strtoupper(trim((string) ($parts['method'] ?? '')));
+		$url    = (string) ($parts['relativeUrl'] ?? ($parts['url'] ?? ''));
 
 		$path = (string) parse_url($url, PHP_URL_PATH);
 		if ($method !== 'GET' || $this->readTemplate(path: $path) === null) {

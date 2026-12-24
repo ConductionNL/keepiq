@@ -253,7 +253,10 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$this->queries->assertCoversNoManager(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id, userId: $userId);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
-		$membership    = $this->upsertMembership(teamFolder: $teamFolder, member: $member, userId: $userId, restriction: $restriction);
+		$membership    = $this->upsertMembership(
+			teamFolder: $teamFolder,
+			addition: ['member' => $member, 'userId' => $userId, 'restriction' => $restriction]
+		);
 
 		$expanded = $this->memberships->expandMember(memberType: $member->type, memberId: $member->id);
 		$newUsers = array_values(array_diff($expanded, $coveredBefore, [$teamFolder->getOwnerId()]));
@@ -270,9 +273,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * Create the membership of a member, or update the existing one when a restriction is sent.
 	 *
 	 * @param TeamFolder $teamFolder The TeamFolder the member joins
-	 * @param MemberRef $member The Nextcloud user or group to add
-	 * @param string $userId The caller adding the member
-	 * @param ShareRestriction|null $restriction Use-only and end date to apply, if any
+	 * @param array{member: MemberRef, userId: string, restriction: ShareRestriction|null} $addition The Nextcloud user or group to add, the
+	 *        caller adding the member, and the use-only and end date to apply, if any
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -280,30 +282,48 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
 	 */
-	private function upsertMembership(TeamFolder $teamFolder, MemberRef $member, string $userId, ?ShareRestriction $restriction): TeamFolderMember {
-		$teamFolderId = $teamFolder->getId();
+	private function upsertMembership(TeamFolder $teamFolder, array $addition): TeamFolderMember {
+		$member = $addition['member'];
 		try {
-			$membership = $this->memberMapper->findMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
+			$membership = $this->memberMapper->findMembership(teamFolderId: $teamFolder->getId(), memberType: $member->type, memberId: $member->id);
 		} catch (DoesNotExistException) {
-			$created = $this->createMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id, userId: $userId);
-
-			if ($restriction === null) {
-				return $created;
-			}
-
-			return $this->applyRestriction(membership: $created, restriction: $restriction);
+			return $this->addMembership(teamFolder: $teamFolder, addition: $addition);
 		}
 
-		if ($restriction === null) {
+		if ($addition['restriction'] === null) {
 			return $membership;
 		}
 
-		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $userId, leaving: false);
-		$membership = $this->applyRestriction(membership: $membership, restriction: $restriction);
-		$this->audit->membershipChanged(actorId: $userId, membership: $membership);
+		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $addition['userId'], leaving: false);
+		$membership = $this->applyRestriction(membership: $membership, restriction: $addition['restriction']);
+		$this->audit->membershipChanged(actorId: $addition['userId'], membership: $membership);
 
 		return $membership;
 	}//end upsertMembership()
+
+	/**
+	 * Create the membership of a member who has none yet, with the restriction when one is sent.
+	 *
+	 * @param TeamFolder $teamFolder The TeamFolder the member joins
+	 * @param array{member: MemberRef, userId: string, restriction: ShareRestriction|null} $addition The member to add, the caller adding
+	 *        the member, and the use-only and end date to apply, if any
+	 *
+	 * @return TeamFolderMember
+	 */
+	private function addMembership(TeamFolder $teamFolder, array $addition): TeamFolderMember {
+		$member = $addition['member'];
+		$created = $this->createMembership(
+			teamFolderId: $teamFolder->getId(),
+			memberType: $member->type,
+			memberId: $member->id,
+			userId: $addition['userId']
+		);
+		if ($addition['restriction'] === null) {
+			return $created;
+		}
+
+		return $this->applyRestriction(membership: $created, restriction: $addition['restriction']);
+	}//end addMembership()
 
 	/**
 	 * Create (and audit) a new membership row.
