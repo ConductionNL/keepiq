@@ -2569,7 +2569,9 @@
         "Import each Passwork vault as a team folder": "Uvezi svaki Passwork trezor kao timsku mapu",
         "Members of {vault}": "Članovi: {vault}",
         "Team folders shared: {n}": "Dijeljene timske mape: {n}",
-        "Sharing as a team folder failed for: {names}": "Dijeljenje kao timske mape nije uspjelo za: {names}"
+        "Sharing as a team folder failed for: {names}": "Dijeljenje kao timske mape nije uspjelo za: {names}",
+        "Ready since {date}": "Spremno od {date}",
+        "I did not expect this": "Ovo ne očekujem"
     },
     "plurals": {}
 }
