@@ -184,7 +184,7 @@ class SecretRequestFillController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 400 404 408 409 410 423
+	 * @openapi-status 400 403 404 408 409 410 423 500
 	 *
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-4.2
 	 */
