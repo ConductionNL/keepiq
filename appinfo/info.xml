@@ -129,6 +129,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <job>OCA\Keepiq\BackgroundJob\RetryRootRenewalNoticesJob</job>
         <job>OCA\Keepiq\BackgroundJob\PartnerRootRenewalRemindersJob</job>
         <job>OCA\Keepiq\BackgroundJob\LinkShareReminderJob</job>
+        <job>OCA\Keepiq\BackgroundJob\PurgeBurntLinkSharesJob</job>
         <job>OCA\Keepiq\BackgroundJob\PurgeTrashedSecretsJob</job>
         <job>OCA\Keepiq\BackgroundJob\ScanExpiringSecretsJob</job>
         <job>OCA\Keepiq\BackgroundJob\ExpireMachineLeasesJob</job>
