@@ -65,6 +65,7 @@ When the serve that reaches a link share's usage limit or its attempt cap has be
 - **AND** the share no longer exists
 
 #### Scenario: A burnt link holds no secret
+@e2e exclude the stored row is not visible in a browser; covered by tests/Unit/Service/LinkShareServiceTest.php testServeBurnsAtTheUsageLimitWithoutAConfirm and testGetByTokenRefusesABurntShareWithoutDeletingIt (phpunit); the generic 404 on a used link is also in link-share-sender-recipient.spec.ts
 - **GIVEN** a link share whose last use was just served
 - **WHEN** anyone requests it again
 - **THEN** the answer is the generic 404
