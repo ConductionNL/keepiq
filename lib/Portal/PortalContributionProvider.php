@@ -1,0 +1,124 @@
+<?php
+
+/**
+ * Keepiq portal contribution provider
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The client portal finds this class by its conventional name
+ * (`OCA\{Namespace}\Portal\PortalContributionProvider`) and calls it through
+ * method_exists(), so it stays plain: no portal imports, no `implements`
+ * clause, no constructor dependencies (ADR-006). Without the portal app it is
+ * inert.
+ *
+ * It hands over the endpoint actions of PortalContribution and one collection,
+ * `credentialHandovers`, read through the `listCredentialHandovers` action
+ * (portaliq-contract.md §1, "a collection read through an endpoint action"),
+ * plus the page that lists it. Handover data stays in keepiq's own tables.
+ *
+ * @category Portal
+ * @package  OCA\Keepiq\Portal
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Portal;
+
+/**
+ * Keepiq's contribution to the client portal.
+ *
+ * @spec openspec/changes/portal-handover/specs/integration-boundary/spec.md#requirement-handover-status-reaches-the-client-portal-live-from-keepiq
+ */
+class PortalContributionProvider {
+	/**
+	 * The collection and page id of the client's handovers.
+	 */
+	public const COLLECTION = 'credentialHandovers';
+
+	/**
+	 * The action that answers the collection's rows.
+	 */
+	public const LIST_ACTION = 'listCredentialHandovers';
+
+	/**
+	 * Seconds a revealed value stays on screen (portaliq-contract.md §2).
+	 */
+	public const HIDE_AFTER_SECONDS = 60;
+
+	/**
+	 * The audiences keepiq contributes to.
+	 *
+	 * @return list<string> The audience identifiers.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/integration-boundary/spec.md#requirement-handover-status-reaches-the-client-portal-live-from-keepiq
+	 */
+	public function getAudiences(): array {
+		return [PortalContribution::AUDIENCE];
+	}//end getAudiences()
+
+	/**
+	 * The primary audience (contract v1 fallback).
+	 *
+	 * @return string The audience identifier.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/integration-boundary/spec.md#requirement-handover-status-reaches-the-client-portal-live-from-keepiq
+	 */
+	public function getAudience(): string {
+		return PortalContribution::AUDIENCE;
+	}//end getAudience()
+
+	/**
+	 * The manifest for one resolved subject, or null for any other audience.
+	 *
+	 * @param array<string, mixed> $subject The resolved portal subject.
+	 *
+	 * @return array<string, mixed>|null The manifest.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/integration-boundary/spec.md#requirement-handover-status-reaches-the-client-portal-live-from-keepiq
+	 */
+	public function getContribution(array $subject): ?array {
+		if (($subject['audience'] ?? '') !== PortalContribution::AUDIENCE) {
+			return null;
+		}
+
+		$collection = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'source' => ['action' => self::LIST_ACTION]];
+		$blocks     = [['type' => 'collection', 'collection' => self::COLLECTION]];
+		$page       = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks];
+
+		return [
+			'label'         => 'Keepiq',
+			'collections'   => [$collection],
+			'actions'       => self::actions(),
+			'pages'         => [$page],
+			'notifications' => [],
+		];
+	}//end getContribution()
+
+	/**
+	 * PortalContribution::ACTIONS as endpoint-forward action declarations.
+	 *
+	 * @return list<array<string, mixed>> The actions.
+	 */
+	private static function actions(): array {
+		$actions = [];
+		foreach (PortalContribution::ACTIONS as $id => $action) {
+			$declared = ['id' => $id, 'type' => 'endpoint-forward', ...$action];
+			if ($action['sensitive'] === true) {
+				$declared['hideAfterSeconds'] = self::HIDE_AFTER_SECONDS;
+			}
+
+			$actions[] = $declared;
+		}
+
+		return $actions;
+	}//end actions()
+}//end class
