@@ -485,13 +485,14 @@ class Secret extends Entity implements JsonSerializable {
 	 * @spec openspec/changes/request-first-secret-requests/specs/secrets/spec.md#requirement-unfilled-request-placeholder
 	 */
 	public function holdsNoValues(): bool {
-		return (string)$this->key === ''
-			&& (string)$this->login === ''
-			&& (string)$this->additionalFields === ''
-			&& (string)$this->totp === ''
-			&& (string)$this->passkeys === ''
-			&& (string)$this->url === ''
-			&& $this->pending()->isEmpty();
+		$values = [$this->key, $this->login, $this->additionalFields, $this->totp, $this->passkeys, $this->url];
+		foreach ($values as $value) {
+			if ((string)$value !== '') {
+				return false;
+			}
+		}
+
+		return $this->pending()->isEmpty();
 	}//end holdsNoValues()
 
 	/**
