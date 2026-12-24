@@ -22,6 +22,8 @@ use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretType;
+use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Service\LinkShareAboutService;
 use OCA\Keepiq\Service\LinkShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -110,4 +112,45 @@ class LinkShareAboutServiceTest extends TestCase {
 		$this->assertNull($about['label']);
 		$this->assertSame('Fatima el Idrissi', $about['recipientName']);
 	}//end testADeletedSecretAndADeletedSenderLeaveTheirFieldsEmpty()
+
+	public function testTheAnswerNamesTheTypeForThePublicPage(): void {
+		$typeMapper = $this->createMock(SecretTypeMapper::class);
+		$type       = new SecretType();
+		$type->setLabel('API key');
+		$typeMapper->method('findById')->with('t-api')->willReturn($type);
+		$service = new LinkShareAboutService(
+			linkShareService: $this->linkShareService,
+			secretMapper: $this->secretMapper,
+			userManager: $this->userManager,
+			typeMapper: $typeMapper,
+		);
+		$this->linkShareService->method('getByToken')->willReturn($this->share());
+		$secret = new Secret();
+		$secret->setName('API-sleutel OpenRegister');
+		$secret->setTypeId('t-api');
+		$this->secretMapper->method('findById')->willReturn($secret);
+
+		$about = $service->about(token: 'tok');
+
+		$this->assertSame('t-api', $about['type']);
+		$this->assertSame('API key', $about['typeName']);
+	}//end testTheAnswerNamesTheTypeForThePublicPage()
+
+	public function testAnUnknownTypeHasNoName(): void {
+		$typeMapper = $this->createMock(SecretTypeMapper::class);
+		$typeMapper->method('findById')->willThrowException(new DoesNotExistException('gone'));
+		$service = new LinkShareAboutService(
+			linkShareService: $this->linkShareService,
+			secretMapper: $this->secretMapper,
+			userManager: $this->userManager,
+			typeMapper: $typeMapper,
+		);
+		$this->linkShareService->method('getByToken')->willReturn($this->share());
+		$secret = new Secret();
+		$secret->setName('Beheeraccount Nextcloud');
+		$secret->setTypeId('t-gone');
+		$this->secretMapper->method('findById')->willReturn($secret);
+
+		$this->assertNull(actual: $service->about(token: 'tok')['typeName']);
+	}//end testAnUnknownTypeHasNoName()
 }//end class

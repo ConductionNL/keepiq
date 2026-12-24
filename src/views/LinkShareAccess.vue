@@ -187,6 +187,12 @@
 				<h2 v-if="about.label" data-testid="link-share-about-label">
 					{{ about.label }}
 				</h2>
+				<span
+					v-if="about.typeName"
+					class="keepiq-link-share-access__type"
+					data-testid="link-share-about-type">
+					{{ about.typeName }}
+				</span>
 				<p v-if="about.senderName" data-testid="link-share-about-sender">
 					{{ t('keepiq', 'From {name}', { name: about.senderName }) }}
 				</p>
@@ -825,6 +831,17 @@ export default {
 .keepiq-link-share-access__band-sub {
 	margin: 0;
 	opacity: 0.85;
+}
+
+.keepiq-link-share-access__type {
+	display: inline-block;
+	margin: 0 0 8px 0;
+	padding: 2px 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-pill, 999px);
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 }
 
 .keepiq-link-share-access__trust {

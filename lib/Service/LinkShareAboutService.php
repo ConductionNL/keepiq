@@ -21,8 +21,10 @@ namespace OCA\Keepiq\Service;
 
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretTypeMapper;
 use OCP\IUserManager;
 use RuntimeException;
+use Throwable;
 
 /**
  * The plain-text facts of a live link share, read before the passphrase.
@@ -42,6 +44,7 @@ class LinkShareAboutService {
 	 * @param SecretMapper     $secretMapper     Reads the secret's plaintext name and type
 	 * @param IUserManager     $userManager      Reads the sender's display name
 	 * @param LinkShareAuditTrail|null $auditTrail Records that the link page was opened
+	 * @param SecretTypeMapper|null    $typeMapper Reads the readable name of the item's type
 	 *
 	 * @return void
 	 */
@@ -50,6 +53,7 @@ class LinkShareAboutService {
 		private SecretMapper $secretMapper,
 		private IUserManager $userManager,
 		private ?LinkShareAuditTrail $auditTrail = null,
+		private ?SecretTypeMapper $typeMapper = null,
 	) {
 	}//end __construct()
 
@@ -87,10 +91,41 @@ class LinkShareAboutService {
 			'senderName'    => $senderName,
 			'label'         => $label,
 			'type'          => $type,
+			'typeName'      => $this->typeName(typeId: $type),
 			'recipientName' => $linkShare->getRecipientName(),
 			'environment'   => $linkShare->getEnvironment(),
 			'expiresAt'     => $linkShare->getExpiresAt()?->format('c'),
 			'note'          => $linkShare->getNote(),
 		];
 	}//end about()
+
+	/**
+	 * The readable name of the item's type, for the badge beside the label.
+	 *
+	 * The public page cannot read the type list, so the name comes along.
+	 * Null when the type is unknown or gone.
+	 *
+	 * @param string|null $typeId The type id of the item
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+	 */
+	private function typeName(?string $typeId): ?string {
+		if ($typeId === null || $this->typeMapper === null) {
+			return null;
+		}
+
+		try {
+			$label = $this->typeMapper->findById($typeId)->getLabel();
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($label === '') {
+			return null;
+		}
+
+		return $label;
+	}//end typeName()
 }//end class

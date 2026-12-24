@@ -152,6 +152,7 @@ describe('LinkShareAccess form wiring', () => {
 		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
 			senderName: 'Noor de Vries',
 			label: 'API-sleutel OpenRegister',
+			typeName: 'API key',
 			recipientName: 'Fatima el Idrissi',
 			environment: 'zuiddrecht.conduction.cloud',
 			note: 'Voor de koppeling met het zaaksysteem.',
@@ -164,6 +165,9 @@ describe('LinkShareAccess form wiring', () => {
 		const about = wrapper.find('[data-testid="link-share-about"]')
 		expect(about.find('[data-testid="link-share-about-label"]').text()).toBe(
 			'API-sleutel OpenRegister',
+		)
+		expect(about.find('[data-testid="link-share-about-type"]').text()).toBe(
+			'API key',
 		)
 		expect(about.find('[data-testid="link-share-about-sender"]').text()).toBe(
 			'From {name}',
