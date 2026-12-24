@@ -36,6 +36,7 @@ The system MUST let a user list versions newest-first (metadata only), view a ve
 - @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testRestoreSnapshotsHeadThenSetsFields (the head is snapshotted first, then takes the version's values) and tests/Unit/Service/ShareSaveServiceTest.php::testARestoreReachesEveryCopyAndIsAuditedInTheTransaction (every copy is written inside the same transaction as the row) (phpunit, run green locally)
 
 #### Scenario: A view-only holder cannot restore
+@e2e exclude API-only refusal; covered by SecretVersionControllerOutcomesTest::testARestoreOfAViewOnlyCopyAnswers428ViewOnly (428 with error view_only through the refusal middleware) and SecretVersionServiceTest::testARestoreOfAViewOnlyCopyIsRefusedUntouched (nothing inserted, advanced or updated) (phpunit, run green, a mutant dropping the policy code from the 428 is caught).
 - GIVEN a secret shared directly with Bob, whose copy has a prior version `V`
 - WHEN Bob sends `POST /api/v1/versions/{id}/restore` for `V`
 - THEN the system MUST answer 428 with `error` `view_only`, and Bob's copy and its version list MUST stay as they were
@@ -86,6 +87,7 @@ The system MUST delete a secret's versions when the secret, a containing folder,
 The system MUST dispatch a typed `SecretVersionRestoredEvent` on restore carrying only the secret id, restored version number, actor, and timestamp — never ciphertext or values.
 
 #### Scenario: Restore dispatches a content-free event
+@e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreDispatchesAContentFreeEvent (one audit event of type secret.version_restored carrying only actor, secret and version number, no ciphertext; phpunit, run green, a mutant adding the key to the metadata is caught)
 - GIVEN an owner restores a prior version
 - WHEN the restore completes
 - THEN a `SecretVersionRestoredEvent` MUST be dispatched with no ciphertext or decrypted value in its payload
