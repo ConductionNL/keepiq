@@ -187,6 +187,34 @@ class LinkShareService implements LinkShareServiceInterface {
 	 * @spec openspec/specs/link-sharing/spec.md#requirement-access-via-link
 	 */
 	public function getByToken(string $token): LinkShare {
+		$linkShare = $this->unexpiredByToken(token: $token);
+
+		if ($linkShare->isBurnt() === true) {
+			// Kept only so the recipient's confirm reaches the sender; it
+			// holds no snapshot and is removed once its window has passed.
+			throw new RuntimeException('Link not found or expired');
+		}
+
+		if ($this->isExhausted(linkShare: $linkShare) === true) {
+			$this->mapper->delete($linkShare);
+			throw new RuntimeException('Link not found or expired');
+		}
+
+		return $linkShare;
+	}//end getByToken()
+
+	/**
+	 * The share for a token, deleted and refused once it has expired.
+	 *
+	 * @param string $token The access token
+	 *
+	 * @return LinkShare
+	 *
+	 * @throws RuntimeException When the token is unknown or the share expired
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-access-via-link
+	 */
+	private function unexpiredByToken(string $token): LinkShare {
 		try {
 			$linkShare = $this->mapper->findByToken($token);
 		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
@@ -199,24 +227,22 @@ class LinkShareService implements LinkShareServiceInterface {
 			throw new RuntimeException('Link not found or expired');
 		}
 
-		if ($linkShare->isBurnt() === true) {
-			// Kept only so the recipient's confirm reaches the sender; it
-			// holds no snapshot and is removed once its window has passed.
-			throw new RuntimeException('Link not found or expired');
-		}
-
-		if ($linkShare->getUsageCount() >= $linkShare->getUsageLimit()) {
-			$this->mapper->delete($linkShare);
-			throw new RuntimeException('Link not found or expired');
-		}
-
-		if ($linkShare->getFailedAttempts() >= self::MAX_FAILED_ATTEMPTS) {
-			$this->mapper->delete($linkShare);
-			throw new RuntimeException('Link not found or expired');
-		}
-
 		return $linkShare;
-	}//end getByToken()
+	}//end unexpiredByToken()
+
+	/**
+	 * Whether the share has used up its views or its attempts.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-brute-force-protection
+	 */
+	private function isExhausted(LinkShare $linkShare): bool {
+		return $linkShare->getUsageCount() >= $linkShare->getUsageLimit()
+			|| $linkShare->getFailedAttempts() >= self::MAX_FAILED_ATTEMPTS;
+	}//end isExhausted()
 
 	/**
 	 * Serve the encrypted snapshot for a token (Phase 1), counting the serve
@@ -310,17 +336,7 @@ class LinkShareService implements LinkShareServiceInterface {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.4
 	 */
 	public function confirmAccess(string $token): LinkShare {
-		try {
-			$linkShare = $this->mapper->findByToken($token);
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-			throw new RuntimeException('Link not found or expired');
-		}
-
-		$expiresAt = $linkShare->getExpiresAt();
-		if ($expiresAt !== null && $expiresAt < new DateTime()) {
-			$this->mapper->delete($linkShare);
-			throw new RuntimeException('Link not found or expired');
-		}
+		$linkShare = $this->unexpiredByToken(token: $token);
 
 		// The `bevestigd` step of the sender's status chain (keepiq-share-sender D2).
 		$this->auditTrail->recordConfirmed(linkShareId: $linkShare->getId());
@@ -368,21 +384,34 @@ class LinkShareService implements LinkShareServiceInterface {
 		}
 
 		if ($linkShare->getFailedAttempts() >= self::MAX_FAILED_ATTEMPTS) {
-			$this->mapper->delete($linkShare);
-			$this->logger->warning(
-				"Keepiq: link share {$linkShare->getId()} permanently deleted after "
-				. self::MAX_FAILED_ATTEMPTS . ' failed attempts'
-			);
-
-			$this->auditTrail->recordAccessFailed(linkShareId: $linkShare->getId());
-			$this->auditTrail->recordAutoDeleted(linkShareId: $linkShare->getId());
+			$this->deleteAtAttemptCap(linkShare: $linkShare);
 			return;
-		}//end if
+		}
 
 		$this->mapper->update($linkShare);
 
 		$this->auditTrail->recordAccessFailed(linkShareId: $linkShare->getId());
 	}//end recordFailedAttempt()
+
+	/**
+	 * Delete a share that reached the attempt cap and audit why.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-brute-force-protection
+	 */
+	private function deleteAtAttemptCap(LinkShare $linkShare): void {
+		$this->mapper->delete($linkShare);
+		$this->logger->warning(
+			"Keepiq: link share {$linkShare->getId()} permanently deleted after "
+			. self::MAX_FAILED_ATTEMPTS . ' failed attempts'
+		);
+
+		$this->auditTrail->recordAccessFailed(linkShareId: $linkShare->getId());
+		$this->auditTrail->recordAutoDeleted(linkShareId: $linkShare->getId());
+	}//end deleteAtAttemptCap()
 
 	/**
 	 * List link shares for a secret, scoped to the requesting owner.

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
@@ -77,18 +78,8 @@ class LinkShareAboutService {
 		// The snapshot outlives a deleted secret; the page then shows no label.
 		[$label, $type] = $this->secretLabelAndType(secretId: $linkShare->getSecretId());
 
-		$sender = $linkShare->getOriginalCreatedBy();
-		if ($sender === null) {
-			$sender = $linkShare->getCreatedBy();
-		}
-
-		$senderName = null;
-		if ($sender !== LinkShareMapper::DELETED_ACCOUNT_MARKER) {
-			$senderName = $this->userManager->getDisplayName($sender);
-		}
-
 		return [
-			'senderName'    => $senderName,
+			'senderName'    => $this->senderName(linkShare: $linkShare),
 			'label'         => $label,
 			'type'          => $type,
 			'typeName'      => $this->typeName(typeId: $type),
@@ -100,6 +91,24 @@ class LinkShareAboutService {
 			'createdAt'     => $linkShare->getCreatedAt()?->format('c'),
 		];
 	}//end about()
+
+	/**
+	 * The display name of whoever sent the share; null once that account is deleted.
+	 *
+	 * @param LinkShare $linkShare The link share
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
+	 */
+	private function senderName(LinkShare $linkShare): ?string {
+		$sender = $linkShare->getOriginalCreatedBy() ?? $linkShare->getCreatedBy();
+		if ($sender === LinkShareMapper::DELETED_ACCOUNT_MARKER) {
+			return null;
+		}
+
+		return $this->userManager->getDisplayName($sender);
+	}//end senderName()
 
 	/**
 	 * The readable name of the item's type, for the badge beside the label.

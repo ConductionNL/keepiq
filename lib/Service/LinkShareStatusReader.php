@@ -76,15 +76,7 @@ class LinkShareStatusReader {
 			throw new DoesNotExistException('Secret not found');
 		}
 
-		$live = [];
-		foreach ($this->mapper->findBySecretId($secretId) as $row) {
-			// A burnt row only waits for its confirm: its views are used up.
-			if ($row->isBurnt() === true) {
-				continue;
-			}
-
-			$live[(string)$row->getId()] = $row;
-		}
+		$live = $this->liveRows(secretId: $secretId);
 
 		$statuses = [];
 		$seen     = [];
@@ -103,6 +95,27 @@ class LinkShareStatusReader {
 
 		return $statuses;
 	}//end forSecret()
+
+	/**
+	 * The item's link share rows by id, without the burnt ones.
+	 *
+	 * @param string $secretId The item
+	 *
+	 * @return array<string, LinkShare>
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	private function liveRows(string $secretId): array {
+		$live = [];
+		foreach ($this->mapper->findBySecretId($secretId) as $row) {
+			// A burnt row only waits for its confirm: its views are used up.
+			if ($row->isBurnt() === false) {
+				$live[(string)$row->getId()] = $row;
+			}
+		}
+
+		return $live;
+	}//end liveRows()
 
 	/**
 	 * The `link_share.created` entries of one secret's link shares, newest first.
