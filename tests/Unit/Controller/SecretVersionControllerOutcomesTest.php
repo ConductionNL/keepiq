@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Exception\ForbiddenException
  * @uses   \OCA\Keepiq\Exception\PolicyViolationException
  * @uses   \OCA\Keepiq\Exception\StaleWriteException
+ * @uses   \OCA\Keepiq\Exception\ViewOnlyCopyException
  * @uses   \OCA\Keepiq\Middleware\OcsRefusalMiddleware
  * @uses   \OCA\Keepiq\Support\MessageResponse
  */
