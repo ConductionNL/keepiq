@@ -432,16 +432,27 @@ class SecretController extends OCSController {
 	 * @throws InvalidArgumentException When a required parameter is absent.
 	 */
 	private function assertCreatable(?string $name, ?string $key, ?string $ownerType, ?string $ownerId): void {
-		if ($name === null || $name === '' || $key === null || $key === '') {
+		if ($this->isBlank(value: $name) === true || $this->isBlank(value: $key) === true) {
 			throw new InvalidArgumentException(
 				message: 'Missing required parameters: name and key are required'
 			);
 		}
 
-		if ($ownerType === 'application' && ($ownerId === null || $ownerId === '')) {
+		if ($ownerType === 'application' && $this->isBlank(value: $ownerId) === true) {
 			throw new InvalidArgumentException(message: 'ownerId is required when ownerType=application');
 		}
 	}//end assertCreatable()
+
+	/**
+	 * Whether a request value is absent or an empty string.
+	 *
+	 * @param string|null $value The request value
+	 *
+	 * @return bool
+	 */
+	private function isBlank(?string $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
 
 	/**
 	 * Route a create to the application-owned or user-owned service path.
