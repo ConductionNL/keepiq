@@ -76,6 +76,8 @@ class CompromiseContainmentService {
 		private MigrationService $migrationService,
 		private IProvider $tokenProvider,
 		private LoggerInterface $logger,
+		// Read in MarksCompromisedSecrets::stampAndFlag(); phpstan does not follow the trait read into this class.
+		// @phpstan-ignore property.onlyWritten
 		private ?RotationPolicyService $rotationService = null,
 	) {
 	}//end __construct()

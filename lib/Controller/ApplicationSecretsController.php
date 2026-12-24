@@ -129,7 +129,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 
 		$since = null;
 		$updatedSinceRaw = $this->request->getParam('updated_since');
-		if ($updatedSinceRaw !== null && $updatedSinceRaw !== '') {
+		if ((string)$updatedSinceRaw !== '') {
 			$since = $this->parseIso8601(value: (string)$updatedSinceRaw);
 			if ($since === null) {
 				return new JSONResponse(
@@ -256,7 +256,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 	private function matchesByName(string $name, string $applicationId): ?array {
 		$folderPath = $this->request->getParam('folder');
 		$folderId = null;
-		if ($folderPath !== null && $folderPath !== '') {
+		if ((string)$folderPath !== '') {
 			$folderId = $this->resolveFolderId(path: (string)$folderPath, applicationId: $applicationId);
 			if ($folderId === null) {
 				// Folder does not exist in this vault, so no secret can match.
