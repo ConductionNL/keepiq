@@ -377,4 +377,26 @@ class LinkShareMapper extends QBMapper {
 
 		return $qb->executeStatement();
 	}//end resetFailedAttempts()
+
+	/**
+	 * Delete the burnt link shares whose confirm window has passed: the
+	 * snapshot is already wiped and the row only waited for the recipient's
+	 * confirm (keepiq-share-recipient REQ-KSR-006, kept at most 24 hours).
+	 * Shares that still hold a snapshot are left alone, expired or not.
+	 *
+	 * @param DateTime $now The current time
+	 *
+	 * @return int The rows deleted
+	 *
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-used-up-link-waits-briefly-for-the-confirm-req-ksr-006
+	 */
+	public function deleteBurntExpiredBefore(DateTime $now): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->emptyString('encrypted_secret_snapshot'))
+			->andWhere($qb->expr()->isNotNull('expires_at'))
+			->andWhere($qb->expr()->lte('expires_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+
+		return $qb->executeStatement();
+	}//end deleteBurntExpiredBefore()
 }//end class

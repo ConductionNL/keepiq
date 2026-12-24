@@ -203,4 +203,25 @@ class LinkShareMapperQueriesTest extends TestCase {
 		$this->assertSame(IQueryBuilder::PARAM_INT, $this->queries[0]['types'][':p1']);
 		$this->assertSame(['update(keepiq_link_shares)', 'set(failed_attempts, :p2)', 'where(eq(token, :p3))'], $this->opsOf(1));
 	}//end testGuardedServeAndReset()
+
+	/**
+	 * The burnt-share purge deletes only rows without a snapshot whose window has passed.
+	 *
+	 * @return void
+	 */
+	public function testBurntPurgeDeletesOnlyWipedRowsPastTheirWindow(): void {
+		$this->affected = [4];
+
+		$this->assertSame(4, $this->mapper()->deleteBurntExpiredBefore(now: new \DateTime('2026-12-24T09:00:00Z')));
+		$this->assertSame(
+			[
+				'delete(keepiq_link_shares)',
+				'where(emptyString(encrypted_secret_snapshot))',
+				'andWhere(isNotNull(expires_at))',
+				'andWhere(lte(expires_at, :p0))',
+			],
+			$this->opsOf(0)
+		);
+		$this->assertSame('statement', $this->ranOf(0));
+	}//end testBurntPurgeDeletesOnlyWipedRowsPastTheirWindow()
 }//end class

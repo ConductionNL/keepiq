@@ -1,0 +1,36 @@
+{
+  "change": "clients-extension-firefox-and-safari-builds",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2446,
+  "feature_branch": "feature/2446/clients-extension-firefox-and-safari-builds",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Split the manifest into a base and Chromium and Firefox overlays in `build.mjs` and emit `dist/chromium` and `dist/firefox`. Verify: node test that each manifest has the keys its browser requires.",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Add a Safari conversion step and notes for a macOS runner. Verify: build log from a macOS runner, or report it blocked. OPEN (DECISIONS row 20, 29 Sep): `browser-extension/safari/convert.sh` and its README are in pla",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "1.3 Ask Firefox for the server's host without its port. Firefox 161 grants `http://localhost:8080/*` but still answers the extension's `POST /index.php/login/v2` with a CORS error, so pairing with a server on a non-defau",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.1 Add a workflow job that builds all packages and loads Chromium and Firefox headless to check the background starts. Verify: the workflow run. `.github/workflows/browser-extension.yml`; the Chromium check was run loca",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.1 Set row `clients-12` to built (or `building` with the Safari task named) and archive when all tasks are done. Verify: parity_verify --strict. Row set `building` with the Safari task named (2026-09-30); archive waits ",
+      "status": "done"
+    }
+  ]
+}

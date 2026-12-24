@@ -2390,7 +2390,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Iompórtáil gach cruinneachán Passwork mar fhillteán foirne",
         "Members of {vault}": "Baill: {vault}",
         "Team folders shared: {n}": "Fillteáin foirne roinnte: {n}",
-        "Sharing as a team folder failed for: {names}": "Theip ar roinnt mar fhillteán foirne do: {names}"
+        "Sharing as a team folder failed for: {names}": "Theip ar roinnt mar fhillteán foirne do: {names}",
+        "Ready since {date}": "Réidh ó {date}",
+        "I did not expect this": "Ní raibh súil agam leis seo"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )
