@@ -81,7 +81,8 @@ class TeamFolderOffboardingService {
 	 * @spec openspec/specs/team-folder-sharing/spec.md#requirement-offboarding-removes-the-leavers-direct-team-folder-memberships
 	 */
 	public function offboard(string $leavingUserId, string $successorUserId, string $adminId): array {
-		$this->assertValidRequest(leavingUserId: $leavingUserId, successorUserId: $successorUserId, adminId: $adminId);
+		$this->assertOffboardingAdmin(userId: $adminId);
+		$this->assertDistinctUsers(leavingUserId: $leavingUserId, successorUserId: $successorUserId);
 
 		// Step 1 — revoke every team-folder-derived share held by the leaver.
 		$revoked = $this->shares->revokeTeamSharesForUser(targetUserId: $leavingUserId);
@@ -128,19 +129,16 @@ class TeamFolderOffboardingService {
 	}//end offboard()
 
 	/**
-	 * Refuse an offboarding the caller may not run or that names no distinct users.
+	 * Refuse an offboarding that names no distinct users.
 	 *
 	 * @param string $leavingUserId   The user being offboarded
 	 * @param string $successorUserId The user taking over owned team secrets
-	 * @param string $adminId         The caller
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException On invalid input / not authorized
+	 * @throws InvalidArgumentException On invalid input
 	 */
-	private function assertValidRequest(string $leavingUserId, string $successorUserId, string $adminId): void {
-		$this->assertOffboardingAdmin(userId: $adminId);
-
+	private function assertDistinctUsers(string $leavingUserId, string $successorUserId): void {
 		if ($leavingUserId === '' || $successorUserId === '') {
 			throw new InvalidArgumentException(message: 'leavingUserId and successorUserId are required');
 		}
@@ -148,7 +146,7 @@ class TeamFolderOffboardingService {
 		if ($leavingUserId === $successorUserId) {
 			throw new InvalidArgumentException(message: 'Successor must differ from the leaving user');
 		}
-	}//end assertValidRequest()
+	}//end assertDistinctUsers()
 
 	/**
 	 * Log the offboarding and write its audit entry.

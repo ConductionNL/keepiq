@@ -104,29 +104,28 @@ class ShareQuarantine extends Command {
 			return 1;
 		}
 
-		return $this->applyAction(action: $action, id: $id, input: $input, output: $output);
+		return $this->applyAction(input: $input, output: $output);
 	}//end execute()
 
 	/**
-	 * Release or drop one row; a refusal prints its message and exits 1.
+	 * Release or drop the row the input names; a refusal prints its message
+	 * and exits 1.
 	 *
-	 * @param string          $action The action, release or drop
-	 * @param string          $id     The row id
-	 * @param InputInterface  $input  The input
+	 * @param InputInterface  $input  The input, with a valid action and row id
 	 * @param OutputInterface $output The output
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
-	private function applyAction(string $action, string $id, InputInterface $input, OutputInterface $output): int {
+	private function applyAction(InputInterface $input, OutputInterface $output): int {
 		try {
-			if ($action === 'release') {
-				$this->release(id: $id, input: $input, output: $output);
+			if ((string)$input->getArgument('action') === 'release') {
+				$this->release(input: $input, output: $output);
 				return 0;
 			}
 
-			$this->drop(id: $id, input: $input, output: $output);
+			$this->drop(input: $input, output: $output);
 		} catch (InvalidArgumentException $exception) {
 			$output->writeln('<error>'.$exception->getMessage().'</error>');
 			return 1;
@@ -138,8 +137,7 @@ class ShareQuarantine extends Command {
 	/**
 	 * Release one quarantined row and report it.
 	 *
-	 * @param string          $id     The row id
-	 * @param InputInterface  $input  The input
+	 * @param InputInterface  $input  The input, with the row id
 	 * @param OutputInterface $output The output
 	 *
 	 * @return void
@@ -148,7 +146,8 @@ class ShareQuarantine extends Command {
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
-	private function release(string $id, InputInterface $input, OutputInterface $output): void {
+	private function release(InputInterface $input, OutputInterface $output): void {
+		$id = (string)$input->getArgument('id');
 		$this->quarantine->release(id: $id, force: (bool)$input->getOption('force'));
 		$output->writeln('Released share row '.$id.': it is a live share again.');
 	}//end release()
@@ -157,8 +156,7 @@ class ShareQuarantine extends Command {
 	 * Drop one quarantined row, keep its copy and report what happened to the
 	 * copy's restrictions.
 	 *
-	 * @param string          $id     The row id
-	 * @param InputInterface  $input  The input
+	 * @param InputInterface  $input  The input, with the row id
 	 * @param OutputInterface $output The output
 	 *
 	 * @return void
@@ -167,7 +165,8 @@ class ShareQuarantine extends Command {
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-planted-share-rows-are-quarantined
 	 */
-	private function drop(string $id, InputInterface $input, OutputInterface $output): void {
+	private function drop(InputInterface $input, OutputInterface $output): void {
+		$id = (string)$input->getArgument('id');
 		$clearRestrictions = (bool)$input->getOption('clear-restrictions');
 		$cleared = $this->quarantine->drop(id: $id, clearRestrictions: $clearRestrictions);
 		$output->writeln('Dropped share row '.$id.'; its copy was kept.');
