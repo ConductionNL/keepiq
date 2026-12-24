@@ -31,6 +31,8 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Keepiq\Db\EncryptionSuite;
+use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
@@ -97,58 +99,68 @@ class SecretRequestFillController extends OCSController {
 		try {
 			$request = $this->secretRequestService->getByToken(token: $token);
 		} catch (InvalidArgumentException $e) {
-			$status = $e->getCode();
-			if ($status <= 0) {
-				$status = Http::STATUS_NOT_FOUND;
-			}
-
-			// `reason` is the only part of this the recipient can be shown in their
-			// own language. `message` is composed server-side in English, and a
-			// browser check on 2026-08-19 confirmed it is what the page rendered —
-			// the translated string the fill view already carried was unreachable,
-			// because the client had nothing but prose to switch on. The message
-			// stays for API callers and logs; the page uses the reason.
-			return new JSONResponse(
-				data: [
-					'message' => $e->getMessage(),
-					'reason' => $this->secretRequestService->refusalReason(token: $token),
-				],
-				statusCode: $status
-			);
+			return $this->refusal(error: $e, token: $token, status: ($e->getCode() <= 0 ? Http::STATUS_NOT_FOUND : $e->getCode()));
 		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['message' => 'Request not found'],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return $this->message(text: 'Request not found', status: Http::STATUS_NOT_FOUND);
 		}
 
 		try {
 			$suite = $this->suiteService->getSuite(id: $request->getEncryptionSuiteId());
 		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['message' => 'Recipient encryption suite is unavailable'],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->message(text: 'Recipient encryption suite is unavailable', status: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
+		return new JSONResponse(data: $this->requestView(request: $request, suite: $suite));
+	}//end show()
+
+	/**
+	 * The request as the fill page reads it.
+	 *
+	 * @param SecretRequest $request The request
+	 * @param EncryptionSuite $suite The recipient's suite
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/builtin-type-fields/spec.md#requirement-the-fill-page-shows-the-fields-of-the-requested-type
+	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
+	 */
+	private function requestView(SecretRequest $request, EncryptionSuite $suite): array {
 		$requestedFields = json_decode(json: $request->getRequestedFields(), associative: true);
-		if (is_array($requestedFields) === false) {
-			$requestedFields = [];
-		}
 
+		return [
+			'token' => $request->getToken(),
+			'status' => $request->getStatus(),
+			'requested_fields' => (is_array($requestedFields) === true ? $requestedFields : []),
+			'secret_type' => $this->secretRequestService->secretTypeName(request: $request),
+			'field_schemas' => $request->decodedFieldSchemas(),
+			'is_re_request' => $request->getIsReRequest(),
+			'expires_at' => $request->getExpiresAt()?->format(\DateTime::ATOM),
+			'public_certificate' => $suite->getCertificate(),
+		];
+	}//end requestView()
+
+	/**
+	 * The refusal for a request that cannot be shown or filled.
+	 *
+	 * `reason` is the only part the recipient can be shown in their own
+	 * language. `message` is composed server-side in English and stays for API
+	 * callers and logs; the page uses the reason.
+	 *
+	 * @param InvalidArgumentException $error  The refusal
+	 * @param string                   $token  The request token
+	 * @param int                      $status The HTTP status to answer with
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusal(InvalidArgumentException $error, string $token, int $status): JSONResponse {
 		return new JSONResponse(
 			data: [
-				'token' => $request->getToken(),
-				'status' => $request->getStatus(),
-				'requested_fields' => $requestedFields,
-				'secret_type' => $this->secretRequestService->secretTypeName(request: $request),
-				'field_schemas' => $request->decodedFieldSchemas(),
-				'is_re_request' => $request->getIsReRequest(),
-				'expires_at' => $request->getExpiresAt()?->format(\DateTime::ATOM),
-				'public_certificate' => $suite->getCertificate(),
-			]
+				'message' => $error->getMessage(),
+				'reason' => $this->secretRequestService->refusalReason(token: $token),
+			],
+			statusCode: $status
 		);
-	}//end show()
+	}//end refusal()
 
 	/**
 	 * Phase 2: accept the encrypted field map back from the browser.
@@ -180,54 +192,53 @@ class SecretRequestFillController extends OCSController {
 		// a nullable default, NC's dispatcher passes null for an omitted
 		// `encryptedFields` and PHP raises a TypeError before the body runs.
 		if ($encryptedFields === null || $encryptedFields === []) {
-			return new JSONResponse(
-				data: ['message' => 'encryptedFields is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return $this->message(text: 'encryptedFields is required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$entity = $this->secretRequestService->fill(
-				token: $token,
-				encryptedFields: $encryptedFields,
-				// Plaintext metadata (url) by design: encrypting it would put
-				// ciphertext in a searchable column.
-				plainFields: ($plainFields ?? [])
-			);
-		} catch (InvalidArgumentException $e) {
-			$status = $e->getCode();
-			if ($status < 400) {
-				$status = Http::STATUS_BAD_REQUEST;
-			}
-
-			// As on show(): the reason is what the page can put in the recipient's language.
-			return new JSONResponse(
-				data: [
-					'message' => $e->getMessage(),
-					'reason' => $this->secretRequestService->refusalReason(token: $token),
-				],
-				statusCode: $status
-			);
-		} catch (ForbiddenException|NotFoundException|ShareScanPendingException) {
-			// The refusal speaks to the secret's holder (also a secret whose
-			// share row waits for the share quarantine scan); the filler gets its
-			// outcome only. The request stays pending.
-			return new JSONResponse(
-				data: ['message' => 'The secret this request writes to cannot be changed'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['message' => 'Unable to fulfil request'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			// Plaintext metadata (url) by design: encrypting it would put
+			// ciphertext in a searchable column.
+			$entity = $this->secretRequestService->fill(token: $token, encryptedFields: $encryptedFields, plainFields: ($plainFields ?? []));
+		} catch (Throwable $e) {
+			return $this->fillFailure(error: $e, token: $token);
 		}
 
-		return new JSONResponse(
-			data: [
-				'status' => $entity->getStatus(),
-				'fulfilled_at' => $entity->getFulfilledAt()?->format(\DateTime::ATOM),
-			]
-		);
+		return new JSONResponse(data: ['status' => $entity->getStatus(), 'fulfilled_at' => $entity->getFulfilledAt()?->format(\DateTime::ATOM)]);
 	}//end fill()
+
+	/**
+	 * The response for a fill that did not complete.
+	 *
+	 * A refusal of the secret's holder (also a secret whose share row waits for
+	 * the share quarantine scan) tells the filler its outcome only; the request
+	 * stays pending.
+	 *
+	 * @param Throwable $error The failure
+	 * @param string    $token The request token
+	 *
+	 * @return JSONResponse
+	 */
+	private function fillFailure(Throwable $error, string $token): JSONResponse {
+		if ($error instanceof InvalidArgumentException) {
+			return $this->refusal(error: $error, token: $token, status: ($error->getCode() < 400 ? Http::STATUS_BAD_REQUEST : $error->getCode()));
+		}
+
+		if ($error instanceof ForbiddenException || $error instanceof NotFoundException || $error instanceof ShareScanPendingException) {
+			return $this->message(text: 'The secret this request writes to cannot be changed', status: Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->message(text: 'Unable to fulfil request', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end fillFailure()
+
+	/**
+	 * A response that carries only a message.
+	 *
+	 * @param string $text   The message
+	 * @param int    $status The HTTP status
+	 *
+	 * @return JSONResponse
+	 */
+	private function message(string $text, int $status): JSONResponse {
+		return new JSONResponse(data: ['message' => $text], statusCode: $status);
+	}//end message()
 }//end class
