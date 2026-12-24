@@ -347,21 +347,7 @@ class GroupShareService implements GroupShareServiceInterface {
 		$secret = $this->loadSecret(secretId: $entity->getSecretId());
 		$this->assertOwnerOrDelegate(secret: $secret, userId: $userId);
 
-		// Every row is judged before anything changes, so a row the pending
-		// quarantine scan cannot judge refuses the revoke rather than leave
-		// its copy behind with no row, and a quarantine this makes is not
-		// rolled back with it. A row it quarantines goes with the group share
-		// below and keeps its copy.
-		$live = [];
-		foreach ($this->bulkGrantMapper->findByGroupShare(groupShareId: $groupShareId) as $target) {
-			if ($this->quarantineScan->refuseUnjudged(
-				row: $target,
-				refusal: 'A share of this group waits for the share quarantine scan, so the group share cannot be revoked yet'
-			) !== true
-			) {
-				$live[] = $target;
-			}
-		}
+		$live = $this->judgeMemberShares(groupShareId: $groupShareId);
 
 		$this->db?->beginTransaction();
 		try {
@@ -385,6 +371,35 @@ class GroupShareService implements GroupShareServiceInterface {
 			['app' => 'keepiq']
 		);
 	}//end revokeGroupShare()
+
+	/**
+	 * Judge every member share of a group share before a revoke changes anything.
+	 *
+	 * A row the pending quarantine scan cannot judge refuses the revoke rather
+	 * than leave its copy behind with no row, and a quarantine this makes is not
+	 * rolled back with it. A row it quarantines goes with the group share and
+	 * keeps its copy, so it is left out of the returned live rows.
+	 *
+	 * @param string $groupShareId The GroupShare row ID
+	 *
+	 * @return array The member share rows still live
+	 *
+	 * @throws ShareScanPendingException When the scan cannot judge a row
+	 */
+	private function judgeMemberShares(string $groupShareId): array {
+		$live = [];
+		foreach ($this->bulkGrantMapper->findByGroupShare(groupShareId: $groupShareId) as $target) {
+			if ($this->quarantineScan->refuseUnjudged(
+				row: $target,
+				refusal: 'A share of this group waits for the share quarantine scan, so the group share cannot be revoked yet'
+			) !== true
+			) {
+				$live[] = $target;
+			}
+		}
+
+		return $live;
+	}//end judgeMemberShares()
 
 	/**
 	 * List the group shares for a given source secret — only visible to
