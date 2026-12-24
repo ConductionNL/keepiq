@@ -534,28 +534,15 @@ class MigrationController extends OCSController {
 	private function reEnvelopedContact(string $userId, array $input): JSONResponse {
 		$migration = $this->requireOwnMigration(migrationId: $input['id'], userId: $userId);
 		if ($migration->getStatus() !== 'in_progress') {
-			return new JSONResponse(
-				data: ['message' => 'Migration is no longer in progress'],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return new JSONResponse(data: ['message' => 'Migration is no longer in progress'], statusCode: Http::STATUS_CONFLICT);
 		}
 
 		$contact = $this->envelopeService->reEnvelopeForRotation(carry: new EnvelopeCarry(
-			ownerId: $userId,
-			oldSuiteId: $migration->getOldSuiteId(),
-			newSuiteId: $migration->getNewSuiteId(),
-			contactId: $input['contactId'],
-			recoveryEnvelope: $input['envelope'],
-			sealedSuiteId: $input['suite']
+			ownerId: $userId, oldSuiteId: $migration->getOldSuiteId(), newSuiteId: $migration->getNewSuiteId(),
+			contactId: $input['contactId'], recoveryEnvelope: $input['envelope'], sealedSuiteId: $input['suite']
 		));
 
-		return new JSONResponse(
-			data: [
-				'id' => $contact->getId(),
-				'grantorSuiteId' => $contact->getGrantorSuiteId(),
-				'state' => $contact->getState(),
-			]
-		);
+		return new JSONResponse(data: ['id' => $contact->getId(), 'grantorSuiteId' => $contact->getGrantorSuiteId(), 'state' => $contact->getState()]);
 	}//end reEnvelopedContact()
 
 	/**
