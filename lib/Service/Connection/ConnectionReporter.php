@@ -334,7 +334,7 @@ class ConnectionReporter implements ConnectionReporterInterface {
 				return false;
 			}
 
-			return $this->sendWhenDue(key: $key, observed: $observed, eventClass: $eventClass);
+			return $this->sendWhenDue(key: $key, report: ['observed' => $observed, 'eventClass' => $eventClass]);
 		} catch (Throwable $e) {
 			$this->warnUnreported(key: $key, exception: $e);
 			return false;
@@ -344,14 +344,14 @@ class ConnectionReporter implements ConnectionReporterInterface {
 	/**
 	 * Send an observed status unless the same one went out recently, and remember it when sent.
 	 *
-	 * @param string                      $key        One of {@see self::KEYS}.
-	 * @param array{0: string, 1: string} $observed   The status and its message.
-	 * @param class-string                $eventClass The status event to send.
+	 * @param string                                                         $key    One of {@see self::KEYS}.
+	 * @param array{observed: array{0: string, 1: string}, eventClass: class-string} $report The observed status and its message, and the status event to send.
 	 *
 	 * @return bool True when a report was sent.
 	 */
-	private function sendWhenDue(string $key, array $observed, string $eventClass): bool {
-		[$status, $message] = $observed;
+	private function sendWhenDue(string $key, array $report): bool {
+		[$status, $message] = $report['observed'];
+		$eventClass         = $report['eventClass'];
 
 		$now = $this->timeFactory->getTime();
 		if ($this->isDue(key: $key, status: $status, now: $now) === false) {

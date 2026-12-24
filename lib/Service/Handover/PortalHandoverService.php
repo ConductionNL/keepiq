@@ -277,7 +277,7 @@ class PortalHandoverService {
 			return;
 		}
 
-		$target = $this->ownTarget(itemId: $itemId, subjectRef: $subjectRef, client: $client);
+		$target = $this->ownTarget(itemId: $itemId, subject: ['subjectRef' => $subjectRef, 'client' => $client]);
 		if ($target === null) {
 			return;
 		}
@@ -296,20 +296,19 @@ class PortalHandoverService {
 	/**
 	 * The item and handover of the subject's own client that name the subject, or null for any other.
 	 *
-	 * @param string $itemId     The item the refused request named
-	 * @param string $subjectRef The verified subject
-	 * @param string $client     The subject's client organisation
+	 * @param string                                  $itemId  The item the refused request named
+	 * @param array{subjectRef: string, client: string} $subject The verified subject and the subject's client organisation
 	 *
 	 * @return array{0: mixed, 1: mixed}|null The item and its handover
 	 */
-	private function ownTarget(string $itemId, string $subjectRef, string $client): ?array {
+	private function ownTarget(string $itemId, array $subject): ?array {
 		try {
 			[$item, $handover] = $this->scope->load(itemId: $itemId);
 		} catch (HandoverException) {
 			return null;
 		}
 
-		if ($handover->getClientOrganisationId() !== $client || $this->scope->names(handover: $handover, subjectRef: $subjectRef) === false) {
+		if ($handover->getClientOrganisationId() !== $subject['client'] || $this->scope->names(handover: $handover, subjectRef: $subject['subjectRef']) === false) {
 			return null;
 		}
 
