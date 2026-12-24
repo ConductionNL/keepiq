@@ -321,7 +321,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		$path = $this->scope->assertStillWriter(path: $path, userId: $save->terms->userId);
 		$required = $this->scope->assertComplete(path: $path, entries: $save->entries, userId: $save->terms->userId);
 
-		$copies = $this->writeCopies(path: $path, required: $required, save: $save);
+		$copies = $this->writeCopies(scope: ['path' => $path, 'required' => $required], save: $save);
 		$federatedRows = $this->writePartners(
 			path: $path,
 			required: $required['federated'],
@@ -352,17 +352,16 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	/**
 	 * Write the copy blobs the caller is allowed to touch.
 	 *
-	 * @param ShareSavePath $path The path
-	 * @param array{copies:array<mixed>} $required What the lists require
-	 * @param ShareSaveWrite $save The write
+	 * @param array{path: ShareSavePath, required: array{copies: array<mixed>}} $scope The path, and what the lists require
+	 * @param ShareSaveWrite                                                    $save  The write
 	 *
 	 * @return int How many copies were written
 	 */
-	private function writeCopies(ShareSavePath $path, array $required, ShareSaveWrite $save): int {
+	private function writeCopies(array $scope, ShareSaveWrite $save): int {
 		return $this->sync->writeCopyBlobs(
-			source: $path->source,
+			source: $scope['path']->source,
 			updates: $save->entries->copies,
-			allowedIds: array_fill_keys(array_keys($required['copies']), true),
+			allowedIds: array_fill_keys(array_keys($scope['required']['copies']), true),
 			write: new CopyBlobWrite(savedAt: $save->terms->savedAt, writerId: $save->terms->userId, restored: $this->restoredFields(save: $save))
 		);
 	}//end writeCopies()

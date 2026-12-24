@@ -336,7 +336,7 @@ class CertificateAuthorityService implements CertificateAuthorityServiceInterfac
 		}
 
 		$store = function () use ($oldRoot, $pems, $signature): void {
-			$this->storeRenewedChain(oldRoot: $oldRoot, pems: $pems, signature: $signature);
+			$this->storeRenewedChain(oldRoot: $oldRoot, renewed: ['pems' => $pems, 'signature' => $signature]);
 		};
 		match ($signature) {
 			null => $this->renewals->recordUnannounced(store: $store),
@@ -358,15 +358,16 @@ class CertificateAuthorityService implements CertificateAuthorityServiceInterfac
 	 * Store the renewed root, point the old root at it, and replace the intermediate beneath it.
 	 *
 	 * @param CACertificate $oldRoot The root being replaced
-	 * @param array<string,string> $pems The new root's PEM-encoded certificate and key
-	 * @param string|null $signature The old root's signature over the new one, null when unannounced
+	 * @param array{pems: array<string,string>, signature: string|null} $renewed The new root's PEM-encoded certificate and key, and the
+	 *        old root's signature over the new one (null when unannounced)
 	 *
 	 * @return void
 	 */
-	private function storeRenewedChain(CACertificate $oldRoot, array $pems, ?string $signature): void {
+	private function storeRenewedChain(CACertificate $oldRoot, array $renewed): void {
+		$pems = $renewed['pems'];
 		$rootKey  = openssl_pkey_get_private(private_key: $pems['key']);
 		$rootCert = openssl_x509_read(certificate: $pems['certificate']);
-		$newRoot = $this->insertCa(type: 'root', pems: $pems, predecessorSignature: $signature);
+		$newRoot = $this->insertCa(type: 'root', pems: $pems, predecessorSignature: $renewed['signature']);
 		$oldRoot->setSuccessorId($newRoot->getId());
 		$this->caCertificateMapper->update($oldRoot);
 

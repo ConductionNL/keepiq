@@ -106,16 +106,18 @@ class TeamFolderOffboardingService {
 
 		$this->report(
 			adminId: $adminId,
-			outcome: [
-				'leavingUserId' => $leavingUserId,
-				'successorUserId' => $successorUserId,
-				'revokedCount' => $revoked,
-				'transferredCount' => $transferred,
-				'linkSharesTransferredCount' => $transfer['linksTransferred'],
-				'membershipsRemovedCount' => $membershipsRemoved,
-				'coveringGroupIds' => array_values(array_unique(array_column($stillCoveredByGroups, 'groupId'))),
-			],
-			stillCovered: count($stillCoveredByGroups)
+			summary: [
+				'outcome' => [
+					'leavingUserId' => $leavingUserId,
+					'successorUserId' => $successorUserId,
+					'revokedCount' => $revoked,
+					'transferredCount' => $transferred,
+					'linkSharesTransferredCount' => $transfer['linksTransferred'],
+					'membershipsRemovedCount' => $membershipsRemoved,
+					'coveringGroupIds' => array_values(array_unique(array_column($stillCoveredByGroups, 'groupId'))),
+				],
+				'stillCovered' => count($stillCoveredByGroups),
+			]
 		);
 
 		return [
@@ -153,13 +155,15 @@ class TeamFolderOffboardingService {
 	/**
 	 * Log the offboarding and write its audit entry.
 	 *
-	 * @param string              $adminId      The caller
-	 * @param array<string,mixed> $outcome      The audited outcome
-	 * @param int                 $stillCovered How many group memberships still cover the user
+	 * @param string                                             $adminId The caller
+	 * @param array{outcome: array<string,mixed>, stillCovered: int} $summary The audited outcome, and how many group memberships still
+	 *        cover the user
 	 *
 	 * @return void
 	 */
-	private function report(string $adminId, array $outcome, int $stillCovered): void {
+	private function report(string $adminId, array $summary): void {
+		$outcome = $summary['outcome'];
+		$stillCovered = $summary['stillCovered'];
 		$this->logger->info(
 			'Offboarded ' . $outcome['leavingUserId'] . ': revoked ' . $outcome['revokedCount'] . ' team shares, transferred '
 			. $outcome['transferredCount'] . ' secrets and ' . $outcome['linkSharesTransferredCount'] . ' link shares to '
