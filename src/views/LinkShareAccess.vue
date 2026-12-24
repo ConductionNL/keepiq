@@ -201,12 +201,35 @@
 				<p v-if="forLine" data-testid="link-share-about-for">
 					{{ forLine }}
 				</p>
-				<blockquote
+				<!-- The sender's note as a card (board CnKqLinkOpen): their
+				     initials, the note, and since when it is ready. -->
+				<section
 					v-if="about.note"
-					class="keepiq-link-share-access__note"
-					data-testid="link-share-about-note">
-					{{ about.note }}
-				</blockquote>
+					class="keepiq-link-share-access__note-card"
+					:aria-label="t('keepiq', 'Note')"
+					data-testid="link-share-about-note-card">
+					<span
+						v-if="senderInitials"
+						class="keepiq-link-share-access__initials"
+						aria-hidden="true"
+						data-testid="link-share-about-initials">
+						{{ senderInitials }}
+					</span>
+					<div class="keepiq-link-share-access__note-body">
+						<h3>{{ t('keepiq', 'Note') }}</h3>
+						<p
+							class="keepiq-link-share-access__note"
+							data-testid="link-share-about-note">
+							{{ about.note }}
+						</p>
+						<span
+							v-if="readyLine"
+							class="keepiq-link-share-access__ready"
+							data-testid="link-share-about-ready">
+							{{ readyLine }}
+						</span>
+					</div>
+				</section>
 				<p v-if="expiresLine" data-testid="link-share-about-expires">
 					{{ expiresLine }}
 				</p>
@@ -500,6 +523,42 @@ export default {
 			return environment
 				? this.t('keepiq', 'Environment {environment}', { environment })
 				: ''
+		},
+
+		/**
+		 * The sender's initials for the note card: first and last word, or ''.
+		 *
+		 * @return {string} The initials.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		senderInitials() {
+			const name = (this.about?.senderName ?? '').trim()
+			if (name === '') {
+				return ''
+			}
+			const words = name.split(/\s+/)
+			const first = words[0].charAt(0)
+			const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
+			return (first + last).toUpperCase()
+		},
+
+		/**
+		 * Since when the share is ready, in the reader's locale, or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		readyLine() {
+			const at = this.about?.createdAt ? new Date(this.about.createdAt) : null
+			if (!at || Number.isNaN(at.getTime())) {
+				return ''
+			}
+			return this.t('keepiq', 'Ready since {date}', {
+				date: at.toLocaleString(undefined, {
+					dateStyle: 'long',
+					timeStyle: 'short',
+				}),
+			})
 		},
 
 		/**
@@ -1022,11 +1081,54 @@ export default {
 	text-transform: uppercase;
 }
 
-.keepiq-link-share-access__note {
+.keepiq-link-share-access__note-card {
+	display: flex;
+	gap: calc(var(--default-grid-baseline) * 4);
+	align-items: flex-start;
 	margin: calc(var(--default-grid-baseline) * 3) 0;
-	padding: calc(var(--default-grid-baseline) * 3);
-	border-inline-start: 3px solid var(--color-primary-element);
-	background: var(--color-background-hover);
+	padding: calc(var(--default-grid-baseline) * 5)
+		calc(var(--default-grid-baseline) * 6);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+}
+
+.keepiq-link-share-access__initials {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 41px;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.keepiq-link-share-access__note-body {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 1.5);
+	min-width: 0;
+}
+
+.keepiq-link-share-access__note-body h3 {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.keepiq-link-share-access__note {
+	margin: 0;
+	line-height: 1.55;
+	white-space: pre-line;
+}
+
+.keepiq-link-share-access__ready {
+	font-family: var(--font-face-monospace, monospace);
+	font-size: 0.8125rem;
+	color: var(--color-text-maxcontrast);
 }
 
 .keepiq-link-share-access__error {

@@ -2390,7 +2390,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Importa kull kaxxa-forti ta' Passwork bħala folder tat-tim",
         "Members of {vault}": "Membri: {vault}",
         "Team folders shared: {n}": "Folders tat-tim maqsuma: {n}",
-        "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}"
+        "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}",
+        "Ready since {date}": "Lest minn {date}"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

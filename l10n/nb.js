@@ -2390,7 +2390,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Importer hvert Passwork-hvelv som en teammappe",
         "Members of {vault}": "Medlemmer av {vault}",
         "Team folders shared: {n}": "Delte teammapper: {n}",
-        "Sharing as a team folder failed for: {names}": "Deling som teammappe mislyktes for: {names}"
+        "Sharing as a team folder failed for: {names}": "Deling som teammappe mislyktes for: {names}",
+        "Ready since {date}": "Klar siden {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2390,7 +2390,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Her Passwork kasasını ekip klasörü olarak içe aktar",
         "Members of {vault}": "Üyeler: {vault}",
         "Team folders shared: {n}": "Paylaşılan ekip klasörleri: {n}",
-        "Sharing as a team folder failed for: {names}": "Ekip klasörü olarak paylaşma başarısız oldu: {names}"
+        "Sharing as a team folder failed for: {names}": "Ekip klasörü olarak paylaşma başarısız oldu: {names}",
+        "Ready since {date}": "Hazırlanma tarihi: {date}"
     },
     "nplurals=1; plural=0;"
 )

@@ -199,9 +199,10 @@ test.describe('link share: sender to recipient', () => {
 			'Els Klant',
 		)
 		await expect(guest.getByTestId('link-share-about-note')).toContainText(note)
+		await expect(guest.getByTestId('link-share-about-ready')).not.toBeEmpty()
 		await expect(guest.locator('body')).not.toContainText(value)
 
-		// The page sends its one /confirm when the passphrase decrypts.
+		// The page sends its one /confirm from "I have saved it" (REQ-KSR-004).
 		const confirms: string[] = []
 		guest.on('request', (request) => {
 			if (
@@ -223,7 +224,16 @@ test.describe('link share: sender to recipient', () => {
 		await expect(saved).toBeDisabled()
 		await guest.getByTestId('secret-reveal-confirm-box').check()
 		await expect(saved).toBeEnabled()
+		expect(confirms).toHaveLength(0)
+		// On this one-use link the serve burnt the share; the confirm still
+		// reaches it (REQ-KSR-006).
+		const confirmed = guest.waitForResponse(
+			(response) =>
+				response.request().method() === 'POST'
+				&& /\/confirm(\?|$)/.test(response.url()),
+		)
 		await nativeClick(saved)
+		expect((await confirmed).status()).toBe(200)
 		await expect(guest.getByTestId('link-share-done')).toBeVisible({
 			timeout: 20_000,
 		})

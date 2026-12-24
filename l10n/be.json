@@ -2569,7 +2569,8 @@
         "Import each Passwork vault as a team folder": "Імпартаваць кожнае сховішча Passwork як камандную папку",
         "Members of {vault}": "Удзельнікі: {vault}",
         "Team folders shared: {n}": "Агульныя камандныя папкі: {n}",
-        "Sharing as a team folder failed for: {names}": "Не ўдалося абагуліць як камандную папку: {names}"
+        "Sharing as a team folder failed for: {names}": "Не ўдалося абагуліць як камандную папку: {names}",
+        "Ready since {date}": "Гатова з {date}"
     },
     "plurals": {}
 }

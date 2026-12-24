@@ -2390,7 +2390,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Увези го секој сеф на Passwork како тимска папка",
         "Members of {vault}": "Членови: {vault}",
         "Team folders shared: {n}": "Споделени тимски папки: {n}",
-        "Sharing as a team folder failed for: {names}": "Споделувањето како тимска папка не успеа за: {names}"
+        "Sharing as a team folder failed for: {names}": "Споделувањето како тимска папка не успеа за: {names}",
+        "Ready since {date}": "Подготвено од {date}"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

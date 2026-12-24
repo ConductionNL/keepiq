@@ -186,6 +186,47 @@ describe('LinkShareAccess form wiring', () => {
 		)
 	})
 
+	// Board CnKqLinkOpen: the note is a card with the sender's initials and
+	// since when the share is ready (task 2.1).
+	it('shows the note as a card with initials and a ready line', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			senderName: 'Noor de Vries',
+			note: 'Bel me als het niet lukt.',
+			createdAt: '2026-12-15T09:12:00+01:00',
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		const card = wrapper.find('[data-testid="link-share-about-note-card"]')
+		expect(card.exists()).toBe(true)
+		expect(card.find('[data-testid="link-share-about-initials"]').text()).toBe(
+			'NV',
+		)
+		expect(card.find('[data-testid="link-share-about-note"]').text()).toBe(
+			'Bel me als het niet lukt.',
+		)
+		expect(card.find('[data-testid="link-share-about-ready"]').text()).toBe(
+			'Ready since {date}',
+		)
+	})
+
+	it('leaves out the initials and the ready line when the answer has neither', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			note: 'Een notitie.',
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		const card = wrapper.find('[data-testid="link-share-about-note-card"]')
+		expect(card.exists()).toBe(true)
+		expect(card.find('[data-testid="link-share-about-initials"]').exists()).toBe(
+			false,
+		)
+		expect(card.find('[data-testid="link-share-about-ready"]').exists()).toBe(
+			false,
+		)
+	})
+
 	// Serving the share counts a use; on a one-use link the share is gone
 	// after it is served, so who sent what has to be read first.
 	it('reads who sent what before the share is served', async () => {

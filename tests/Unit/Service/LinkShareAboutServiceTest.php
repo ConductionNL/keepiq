@@ -67,6 +67,7 @@ class LinkShareAboutServiceTest extends TestCase {
 		$share->setEncryptedSecretSnapshot('ciphertext');
 		$share->setArgon2idSalt('salt');
 		$share->setExpiresAt(new DateTime('2026-12-21T10:00:00+00:00'));
+		$share->setCreatedAt(new DateTime('2026-12-14T09:12:00+00:00'));
 		return $share;
 	}//end share()
 
@@ -88,6 +89,7 @@ class LinkShareAboutServiceTest extends TestCase {
 		$this->assertSame('Zuiddrecht productie', $about['environment']);
 		$this->assertSame('De login voor de nieuwe omgeving.', $about['note']);
 		$this->assertSame('2026-12-21T10:00:00+00:00', $about['expiresAt']);
+		$this->assertSame('2026-12-14T09:12:00+00:00', $about['createdAt']);
 		$this->assertStringNotContainsString('ciphertext', json_encode($about));
 		$this->assertStringNotContainsString('salt', json_encode($about));
 	}//end testALiveShareAnswersItsMetadataAndNeverTheValue()

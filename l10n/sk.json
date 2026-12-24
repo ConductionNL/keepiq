@@ -2569,7 +2569,8 @@
         "Import each Passwork vault as a team folder": "Importovať každý trezor Passwork ako tímový priečinok",
         "Members of {vault}": "Členovia: {vault}",
         "Team folders shared: {n}": "Zdieľané tímové priečinky: {n}",
-        "Sharing as a team folder failed for: {names}": "Zdieľanie ako tímový priečinok zlyhalo pre: {names}"
+        "Sharing as a team folder failed for: {names}": "Zdieľanie ako tímový priečinok zlyhalo pre: {names}",
+        "Ready since {date}": "Pripravené od {date}"
     },
     "plurals": {}
 }

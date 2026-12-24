@@ -2395,7 +2395,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Elke Passwork-kluis importeren als teammap",
         "Members of {vault}": "Leden van {vault}",
         "Team folders shared: {n}": "Gedeelde teammappen: {n}",
-        "Sharing as a team folder failed for: {names}": "Delen als teammap mislukt voor: {names}"
+        "Sharing as a team folder failed for: {names}": "Delen als teammap mislukt voor: {names}",
+        "Ready since {date}": "Klaargezet {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

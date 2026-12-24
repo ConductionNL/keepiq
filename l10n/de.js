@@ -2390,7 +2390,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Jeden Passwork-Tresor als Teamordner importieren",
         "Members of {vault}": "Mitglieder von {vault}",
         "Team folders shared: {n}": "Geteilte Teamordner: {n}",
-        "Sharing as a team folder failed for: {names}": "Teilen als Teamordner fehlgeschlagen für: {names}"
+        "Sharing as a team folder failed for: {names}": "Teilen als Teamordner fehlgeschlagen für: {names}",
+        "Ready since {date}": "Bereit seit {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

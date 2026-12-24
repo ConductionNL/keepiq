@@ -63,7 +63,7 @@ class LinkShareAboutService {
 	 * @param string $token The access token
 	 *
 	 * @return array{senderName: ?string, label: ?string, type: ?string, recipientName: ?string,
-	 *               environment: ?string, expiresAt: ?string, note: ?string}
+	 *               environment: ?string, expiresAt: ?string, note: ?string, createdAt: ?string}
 	 *
 	 * @throws RuntimeException When the token is not live
 	 *
@@ -96,6 +96,8 @@ class LinkShareAboutService {
 			'environment'   => $linkShare->getEnvironment(),
 			'expiresAt'     => $linkShare->getExpiresAt()?->format('c'),
 			'note'          => $linkShare->getNote(),
+			// The note card's 'ready since' line (board CnKqLinkOpen).
+			'createdAt'     => $linkShare->getCreatedAt()?->format('c'),
 		];
 	}//end about()
 

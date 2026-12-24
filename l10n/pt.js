@@ -2390,7 +2390,8 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Importar cada cofre do Passwork como pasta de equipa",
         "Members of {vault}": "Membros de {vault}",
         "Team folders shared: {n}": "Pastas de equipa partilhadas: {n}",
-        "Sharing as a team folder failed for: {names}": "A partilha como pasta de equipa falhou para: {names}"
+        "Sharing as a team folder failed for: {names}": "A partilha como pasta de equipa falhou para: {names}",
+        "Ready since {date}": "Preparado desde {date}"
     },
     "nplurals=2; plural=(n != 1);"
 )
