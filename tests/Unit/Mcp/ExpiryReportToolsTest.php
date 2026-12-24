@@ -161,6 +161,26 @@ class ExpiryReportToolsTest extends TestCase {
 	}//end testCertificateDateFallbackAndUnparseableDates()
 
 	/**
+	 * The certificate identity fields (subject, issuer, serial, fingerprint) come from its metadata.
+	 *
+	 * @return void
+	 */
+	public function testCertificateIdentityComesFromMetadata(): void {
+		$metadata = [
+			'subject' => 'CN=a',
+			'issuer' => 'CN=ca',
+			'serial' => '0A:1B',
+			'fingerprintSha256' => 'ab12',
+			'notAfter' => '2026-10-05T12:00:00+00:00',
+		];
+
+		$rows = $this->tools(stored: [['id' => 'full', 'name' => 'c', 'metadata' => $metadata]])->expiryReport(withinDays: 30)['certificates'];
+
+		$this->assertCount(1, $rows);
+		$this->assertSame(['CN=a', 'CN=ca', '0A:1B', 'ab12'], [$rows[0]['subject'], $rows[0]['issuer'], $rows[0]['serial'], $rows[0]['fingerprintSha256']]);
+	}//end testCertificateIdentityComesFromMetadata()
+
+	/**
 	 * Days remaining round down: 36 hours ahead is 1, 12 hours past is -1.
 	 *
 	 * @return void
