@@ -599,24 +599,7 @@ class SecretRequestService implements SecretRequestServiceInterface {
 		$this->policy->requireRequestableType(typeId: $typeId);
 
 		$secretService = $this->container->get(SecretService::class);
-
-		$shell = $secretService->create(
-			data: [
-				'name' => ($placeholder['name'] ?? 'Unfilled request'),
-				'folderId' => ($placeholder['folderId'] ?? null),
-				// The type the requester picked, so the placeholder is filed as
-				// what is being asked for. SecretService validates it (unknown, or
-				// another user's private type, is refused) and applies the team
-				// folder rule to it, exactly as for a secret created directly.
-				'typeId' => $typeId,
-				// Keyless by design: the recipient supplies the value and the
-				// server never holds a plaintext one (ADR-003). Permitted only
-				// because a pending request will target this Secret.
-				'key' => '',
-			],
-			userId: $userId,
-			allowUnfilled: true
-		);
+		$shell         = $this->createPlaceholder(secretService: $secretService, placeholder: $placeholder, userId: $userId);
 
 		try {
 			// The suite is read off the Secret the system just created rather
@@ -631,20 +614,66 @@ class SecretRequestService implements SecretRequestServiceInterface {
 			);
 			return $this->create(request: $request, userId: $userId);
 		} catch (Throwable $exception) {
-			// No orphan shell: it holds no value and exists only for this
-			// request. Rollback failure must not mask the original error.
-			try {
-				$secretService->delete($shell->getId(), $userId);
-			} catch (Throwable $cleanup) {
-				$this->logger->error(
-					'Keepiq: could not roll back the request placeholder: ' . $cleanup->getMessage(),
-					['exception' => $cleanup]
-				);
-			}
-
+			$this->rollBackPlaceholder(secretService: $secretService, shell: $shell, userId: $userId);
 			throw $exception;
-		}//end try
+		}
 	}//end createForUserVault()
+
+	/**
+	 * Create the keyless placeholder Secret a user-vault request targets.
+	 *
+	 * @param SecretService $secretService The secret service
+	 * @param array{name?: ?string, folderId?: ?string, typeId?: ?string} $placeholder The Secret's name, folder and type
+	 * @param string $userId The Nextcloud user creating the request
+	 *
+	 * @return Secret The placeholder
+	 *
+	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
+	 */
+	private function createPlaceholder(SecretService $secretService, array $placeholder, string $userId): Secret {
+		return $secretService->create(
+			data: [
+				'name' => ($placeholder['name'] ?? 'Unfilled request'),
+				'folderId' => ($placeholder['folderId'] ?? null),
+				// The type the requester picked, so the placeholder is filed as
+				// what is being asked for. SecretService validates it (unknown, or
+				// another user's private type, is refused) and applies the team
+				// folder rule to it, exactly as for a secret created directly.
+				'typeId' => ($placeholder['typeId'] ?? null),
+				// Keyless by design: the recipient supplies the value and the
+				// server never holds a plaintext one (ADR-003). Permitted only
+				// because a pending request will target this Secret.
+				'key' => '',
+			],
+			userId: $userId,
+			allowUnfilled: true
+		);
+	}//end createPlaceholder()
+
+	/**
+	 * Delete a placeholder whose request could not be created.
+	 *
+	 * No orphan shell: it holds no value and exists only for this request.
+	 * A rollback failure is logged and never masks the original error.
+	 *
+	 * @param SecretService $secretService The secret service
+	 * @param Secret $shell The placeholder
+	 * @param string $userId The Nextcloud user creating the request
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
+	 */
+	private function rollBackPlaceholder(SecretService $secretService, Secret $shell, string $userId): void {
+		try {
+			$secretService->delete($shell->getId(), $userId);
+		} catch (Throwable $cleanup) {
+			$this->logger->error(
+				'Keepiq: could not roll back the request placeholder: ' . $cleanup->getMessage(),
+				['exception' => $cleanup]
+			);
+		}
+	}//end rollBackPlaceholder()
 
 	/**
 	 * Create a new pending secret request keyed to an application.
