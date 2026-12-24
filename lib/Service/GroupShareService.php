@@ -457,15 +457,21 @@ class GroupShareService implements GroupShareServiceInterface {
 	public function handleNewGroupMember(string $userId, string $groupId): int {
 		$dispatched = 0;
 		foreach ($this->mapper->findByGroup($groupId) as $groupShare) {
-			$secret = $this->sharedSecret(groupShare: $groupShare);
-			// Skip a secret that is gone, and a new member who IS the owner.
-			if ($secret === null || $secret->getOwnerId() === $userId) {
+			$secret = $this->secretOfOther(groupShare: $groupShare, userId: $userId);
+			if ($secret === null) {
 				continue;
 			}
 
-			$subject = $this->newMemberSubject(groupShare: $groupShare, secret: $secret, userId: $userId);
-			if ($subject === null) {
-				continue;
+			$subject = 'group_member_added';
+			$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
+			if ($copyGrade !== null) {
+				if ($copyGrade !== 'write' || $groupShare->isFullAndLive() === false
+					|| $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true
+				) {
+					continue;
+				}
+
+				$subject = 'group_member_gained_write';
 			}
 
 			$this->notificationService->notify(
@@ -488,52 +494,29 @@ class GroupShareService implements GroupShareServiceInterface {
 	}//end handleNewGroupMember()
 
 	/**
-	 * The secret a group share shares, or null when it no longer exists.
+	 * The secret a group share shares, or null when it no longer exists or the user owns it.
 	 *
 	 * @param GroupShare $groupShare The group share
+	 * @param string     $userId     The new group member
 	 *
 	 * @return Secret|null
 	 *
 	 * @spec openspec/changes/implement-user-sharing/tasks.md#4.4
 	 */
-	private function sharedSecret(GroupShare $groupShare): ?Secret {
+	private function secretOfOther(GroupShare $groupShare, string $userId): ?Secret {
 		try {
-			return $this->secretMapper->findById($groupShare->getSecretId());
+			$secret = $this->secretMapper->findById($groupShare->getSecretId());
 		} catch (DoesNotExistException) {
 			return null;
 		}
-	}//end sharedSecret()
 
-	/**
-	 * What to tell the owner about a new group member, or null for nothing.
-	 *
-	 * Without a live copy the owner approves the member (`group_member_added`).
-	 * With one, the owner hears only when the group share lets that copy save
-	 * for everyone and the member does not already do so another way
-	 * (`group_member_gained_write`).
-	 *
-	 * @param GroupShare $groupShare The group share
-	 * @param Secret     $secret     The shared secret
-	 * @param string     $userId     The new member
-	 *
-	 * @return string|null The notification subject
-	 *
-	 * @spec openspec/specs/sharing-group/spec.md#requirement-a-group-member-saves-for-everyone-it-is-shared-with
-	 */
-	private function newMemberSubject(GroupShare $groupShare, Secret $secret, string $userId): ?string {
-		$copyGrade = $this->auth?->copyGrade(source: $secret, userId: $userId);
-		if ($copyGrade === null) {
-			return 'group_member_added';
-		}
-
-		if ($copyGrade !== 'write' || $groupShare->isFullAndLive() === false
-			|| $this->contexts?->writesForEveryoneWithoutGroupShares(source: $secret, userId: $userId) === true
-		) {
+		// The new member IS the owner: nothing to approve.
+		if ($secret->getOwnerId() === $userId) {
 			return null;
 		}
 
-		return 'group_member_gained_write';
-	}//end newMemberSubject()
+		return $secret;
+	}//end secretOfOther()
 
 	/**
 	 * Handle a member leaving a group — revoke only the ShareTargets that
