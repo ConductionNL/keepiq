@@ -762,7 +762,16 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		}
 
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $ownerId);
-		$member = $this->folderMembership(teamFolderId: $teamFolderId, memberId: $memberId);
+
+		try {
+			$member = $this->memberMapper->findById($memberId);
+		} catch (DoesNotExistException) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		if ($member->getTeamFolderId() !== $teamFolderId) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
 
 		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $member, userId: $ownerId, leaving: false);
 		$this->queries->assertCoversNoManager(
@@ -775,71 +784,18 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			throw new OwnerOnlyException(message: 'Only the owner can make a member a manager');
 		}
 
-		$member = $this->applyGrade(member: $member, change: $change);
-		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
-
-		return $member;
-	}//end setMemberGrade()
-
-	/**
-	 * A membership row of this team folder, by its UUID.
-	 *
-	 * @param string $teamFolderId The team folder UUID
-	 * @param string $memberId     The membership row UUID
-	 *
-	 * @return TeamFolderMember
-	 *
-	 * @throws InvalidArgumentException When the row does not exist or belongs to another team folder
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
-	 */
-	private function folderMembership(string $teamFolderId, string $memberId): TeamFolderMember {
-		try {
-			$member = $this->memberMapper->findById($memberId);
-		} catch (DoesNotExistException) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
-
-		if ($member->getTeamFolderId() !== $teamFolderId) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
-
-		return $member;
-	}//end folderMembership()
-
-	/**
-	 * Store a membership's new grade, with the use-only flag and end date that fit it, and recompute the covered copies.
-	 *
-	 * Without a new restriction a write or manage grade drops use-only (an editor
-	 * sees the value) and keeps the end date; a read grade keeps both.
-	 *
-	 * @param TeamFolderMember $member The membership row
-	 * @param GradeChange      $change The grade and the new use-only flag and end date (null = leave them)
-	 *
-	 * @return TeamFolderMember
-	 *
-	 * @throws InvalidArgumentException When use-only is asked for a write grade
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
-	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
-	 */
-	private function applyGrade(TeamFolderMember $member, GradeChange $change): TeamFolderMember {
-		$member->setGrade($change->grade);
+		$member->setGrade($grade);
 		$restriction = $change->restriction;
-		if ($restriction === null && $change->grade !== 'read') {
+		if ($restriction === null && $grade !== 'read') {
 			// Use-only is a read-grade option; an editor sees the value.
 			$restriction = new ShareRestriction(useOnly: false, expiresAt: $member->getExpiresAt());
 		}
 
-		if ($restriction !== null) {
-			return $this->applyRestriction(membership: $member, restriction: $restriction);
-		}
-
-		$member = $this->memberMapper->update($member);
-		$this->resolveCopiesOf(membership: $member);
+		$member = $this->applyRestriction(membership: $member, restriction: $restriction);
+		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
 
 		return $member;
-	}//end applyGrade()
+	}//end setMemberGrade()
 
 	/**
 	 * Tell a manager's browser which of its own recipient copies to decrypt
@@ -911,10 +867,11 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 	/**
 	 * Set a membership's use-only flag and end date, refusing use-only on a
-	 * grade other than `read`, and recompute the covered copies.
+	 * grade other than `read`, store the row and recompute the covered copies.
+	 * Without a restriction only the row (a new grade) is stored.
 	 *
-	 * @param TeamFolderMember $membership The membership row
-	 * @param ShareRestriction $restriction The new flag and end date
+	 * @param TeamFolderMember      $membership  The membership row
+	 * @param ShareRestriction|null $restriction The new flag and end date, or null to keep them
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -922,10 +879,13 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	private function applyRestriction(TeamFolderMember $membership, ShareRestriction $restriction): TeamFolderMember {
-		$this->assertRestrictionFitsGrade(grade: $membership->effectiveGrade(), restriction: $restriction);
-		$membership->setUseOnly($restriction->useOnly);
-		$membership->setExpiresAt($restriction->expiresAt);
+	private function applyRestriction(TeamFolderMember $membership, ?ShareRestriction $restriction): TeamFolderMember {
+		if ($restriction !== null) {
+			$this->assertRestrictionFitsGrade(grade: $membership->effectiveGrade(), restriction: $restriction);
+			$membership->setUseOnly($restriction->useOnly);
+			$membership->setExpiresAt($restriction->expiresAt);
+		}
+
 		$membership = $this->memberMapper->update($membership);
 		$this->resolveCopiesOf(membership: $membership);
 
