@@ -95,7 +95,7 @@ class RotationStatusTools {
 	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-rotation-status-tool
 	 */
 	private function countsOf(array $flags): array {
-		$reasons = array_map(static fn (RotationFlag $flag): ?string => $flag->getReason(), $flags);
+		$reasons = array_map(static fn (RotationFlag $flag): string => $flag->getReason(), $flags);
 
 		return [
 			'open' => count($flags),

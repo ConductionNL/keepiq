@@ -123,9 +123,10 @@ class ShareQuarantine extends Command {
 		try {
 			if ($action === 'release') {
 				$this->release(id: $id, input: $input, output: $output);
-			} else {
-				$this->drop(id: $id, input: $input, output: $output);
+				return 0;
 			}
+
+			$this->drop(id: $id, input: $input, output: $output);
 		} catch (InvalidArgumentException $exception) {
 			$output->writeln('<error>'.$exception->getMessage().'</error>');
 			return 1;

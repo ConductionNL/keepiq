@@ -245,7 +245,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			// An exclusion list may not hollow out a required class: any
 			// class emptied by exclusions is restored wholesale.
 			foreach ($this->requiredClasses(policy: $policy) as $classSet) {
-				if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
+				if (strpbrk($charset, $classSet) === false) {
 					$charset .= $classSet;
 				}
 			}
@@ -261,18 +261,6 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			)
 		);
 	}//end generateFromCharset()
-
-	/**
-	 * Whether a charset contains at least one character of a class.
-	 *
-	 * @param string $charset The resolved character set
-	 * @param string $classSet The class character set
-	 *
-	 * @return bool
-	 */
-	private function intersects(string $charset, string $classSet): bool {
-		return strpbrk($charset, $classSet) !== false;
-	}//end intersects()
 
 	/**
 	 * Add each class the value misses, by replacing a character at a random position.
@@ -466,7 +454,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 
 		$required = $this->requiredClasses(policy: $policy);
 		foreach ($required as $label => $classSet) {
-			if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
+			if (strpbrk($charset, $classSet) === false) {
 				throw new InvalidArgumentException(
 					message: sprintf('The regex excludes the %s characters the org policy requires', $label)
 				);

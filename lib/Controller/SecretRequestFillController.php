@@ -31,7 +31,6 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use InvalidArgumentException;
-use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
@@ -99,7 +98,12 @@ class SecretRequestFillController extends OCSController {
 		try {
 			$request = $this->secretRequestService->getByToken(token: $token);
 		} catch (InvalidArgumentException $e) {
-			return $this->refusal(error: $e, token: $token, status: ($e->getCode() <= 0 ? Http::STATUS_NOT_FOUND : $e->getCode()));
+			$status = $e->getCode();
+			if ($status <= 0) {
+				$status = Http::STATUS_NOT_FOUND;
+			}
+
+			return $this->refusal(error: $e, token: $token, status: $status);
 		} catch (Throwable) {
 			return $this->message(text: 'Request not found', status: Http::STATUS_NOT_FOUND);
 		}
@@ -110,32 +114,36 @@ class SecretRequestFillController extends OCSController {
 			return $this->message(text: 'Recipient encryption suite is unavailable', status: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		return new JSONResponse(data: $this->requestView(request: $request, suite: $suite));
+		return new JSONResponse(data: $this->requestView(request: $request, certificate: $suite->getCertificate()));
 	}//end show()
 
 	/**
 	 * The request as the fill page reads it.
 	 *
 	 * @param SecretRequest $request The request
-	 * @param EncryptionSuite $suite The recipient's suite
+	 * @param string $certificate The recipient's suite certificate
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/specs/builtin-type-fields/spec.md#requirement-the-fill-page-shows-the-fields-of-the-requested-type
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
-	private function requestView(SecretRequest $request, EncryptionSuite $suite): array {
+	private function requestView(SecretRequest $request, string $certificate): array {
 		$requestedFields = json_decode(json: $request->getRequestedFields(), associative: true);
+
+		if (is_array($requestedFields) === false) {
+			$requestedFields = [];
+		}
 
 		return [
 			'token' => $request->getToken(),
 			'status' => $request->getStatus(),
-			'requested_fields' => (is_array($requestedFields) === true ? $requestedFields : []),
+			'requested_fields' => $requestedFields,
 			'secret_type' => $this->secretRequestService->secretTypeName(request: $request),
 			'field_schemas' => $request->decodedFieldSchemas(),
 			'is_re_request' => $request->getIsReRequest(),
-			'expires_at' => $request->getExpiresAt()?->format(\DateTime::ATOM),
-			'public_certificate' => $suite->getCertificate(),
+			'expires_at' => $request->getExpiresAt()?->format(DATE_ATOM),
+			'public_certificate' => $certificate,
 		];
 	}//end requestView()
 
@@ -203,7 +211,7 @@ class SecretRequestFillController extends OCSController {
 			return $this->fillFailure(error: $e, token: $token);
 		}
 
-		return new JSONResponse(data: ['status' => $entity->getStatus(), 'fulfilled_at' => $entity->getFulfilledAt()?->format(\DateTime::ATOM)]);
+		return new JSONResponse(data: ['status' => $entity->getStatus(), 'fulfilled_at' => $entity->getFulfilledAt()?->format(DATE_ATOM)]);
 	}//end fill()
 
 	/**
@@ -220,7 +228,12 @@ class SecretRequestFillController extends OCSController {
 	 */
 	private function fillFailure(Throwable $error, string $token): JSONResponse {
 		if ($error instanceof InvalidArgumentException) {
-			return $this->refusal(error: $error, token: $token, status: ($error->getCode() < 400 ? Http::STATUS_BAD_REQUEST : $error->getCode()));
+			$status = $error->getCode();
+			if ($status < 400) {
+				$status = Http::STATUS_BAD_REQUEST;
+			}
+
+			return $this->refusal(error: $error, token: $token, status: $status);
 		}
 
 		if ($error instanceof ForbiddenException || $error instanceof NotFoundException || $error instanceof ShareScanPendingException) {
