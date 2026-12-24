@@ -217,17 +217,12 @@ class SecretRequestController extends OCSController {
 
 		try {
 			$entity = $this->dispatchCreate(
-				request: new NewSecretRequest(
-					secretId: $secretId,
-					encryptionSuiteId: $encryptionSuiteId,
-					requestedFields: new RequestedFields(names: $requestedFields, schemas: $this->fieldSchemas()),
-					expiresAt: $this->parseExpiry(expiresAt: $expiresAt)
-				),
-				route: new SecretRequestRoute(
-					mode: $this->createMode(secretId: $secretId, isReRequest: $isReRequest, applicationId: $applicationId),
+				request: $this->newRequest(secretId: $secretId, suiteId: $encryptionSuiteId, fields: $requestedFields, expiresAt: $expiresAt),
+				route: $this->routeOf(
 					userId: $user->getUID(),
-					applicationId: (string)$applicationId,
-					placeholder: ['name' => $name, 'folderId' => $folderId, 'typeId' => $this->typeId()]
+					secretId: $secretId,
+					isReRequest: $isReRequest,
+					placeholder: ['applicationId' => $applicationId, 'name' => $name, 'folderId' => $folderId]
 				)
 			);
 		} catch (InvalidArgumentException $e) {
@@ -239,6 +234,48 @@ class SecretRequestController extends OCSController {
 
 		return new JSONResponse(data: $entity->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * The request to create, from the POST body.
+	 *
+	 * @param string      $secretId The Secret named in the request, or ''
+	 * @param string      $suiteId  The recipient's encryption suite
+	 * @param array       $fields   The requested field names
+	 * @param string|null $expiresAt The expiry, ISO 8601, or null
+	 *
+	 * @return NewSecretRequest
+	 *
+	 * @throws InvalidArgumentException On an unparseable expiry
+	 */
+	private function newRequest(string $secretId, string $suiteId, array $fields, ?string $expiresAt): NewSecretRequest {
+		return new NewSecretRequest(
+			secretId: $secretId,
+			encryptionSuiteId: $suiteId,
+			requestedFields: new RequestedFields(names: $fields, schemas: $this->fieldSchemas()),
+			expiresAt: $this->parseExpiry(expiresAt: $expiresAt)
+		);
+	}//end newRequest()
+
+	/**
+	 * The route a create call takes: its mode, owner and what a fresh Secret starts as.
+	 *
+	 * @param string              $userId      The caller
+	 * @param string              $secretId    The Secret named in the request, or ''
+	 * @param bool                $isReRequest Whether the request is a re-request
+	 * @param array<string,mixed> $placeholder applicationId, name and folderId from the body
+	 *
+	 * @return SecretRequestRoute
+	 */
+	private function routeOf(string $userId, string $secretId, bool $isReRequest, array $placeholder): SecretRequestRoute {
+		$applicationId = $placeholder['applicationId'];
+
+		return new SecretRequestRoute(
+			mode: $this->createMode(secretId: $secretId, isReRequest: $isReRequest, applicationId: $applicationId),
+			userId: $userId,
+			applicationId: (string)$applicationId,
+			placeholder: ['name' => $placeholder['name'], 'folderId' => $placeholder['folderId'], 'typeId' => $this->typeId()]
+		);
+	}//end routeOf()
 
 	/**
 	 * The schemas of the requested custom fields from the body; empty when none were sent.

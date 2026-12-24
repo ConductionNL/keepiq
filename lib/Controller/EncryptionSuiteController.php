@@ -733,7 +733,19 @@ class EncryptionSuiteController extends OCSController {
 		}
 
 		$userId = $user->getUID();
+		if ($this->migrationService->isWriteLocked(ownerType: 'user', ownerId: $userId) === true) {
+			return $this->rotationInProgress();
+		}
 
+		return $this->startCompromiseRecovery(userId: $userId, publicKey: $publicKey, encryptedPrivateKey: $encryptedPrivateKey);
+	}//end compromiseRecovery()
+
+	/**
+	 * The refusal for a rotation started while another is still running.
+	 *
+	 * @return JSONResponse
+	 */
+	private function rotationInProgress(): JSONResponse {
 		// Refuse a second rotation while one is still running. `create()` has
 		// always had this guard; this method did not, and the gap is how a vault
 		// ends up with secrets stranded on a suite that is neither endpoint of
@@ -742,80 +754,113 @@ class EncryptionSuiteController extends OCSController {
 		// resume, because resuming only ever walks the migration's own suite
 		// pair. Those secrets cannot be recovered without the master password
 		// of a generation the UI no longer asks for.
-		if ($this->migrationService->isWriteLocked(ownerType: 'user', ownerId: $userId) === true) {
+		return new JSONResponse(
+			data: [
+				'error' => 'migration_in_progress',
+				'message' => 'A key rotation is already in progress. Resume or abort that migration '
+					. 'before starting another — starting a second rotation now would leave the '
+					. 'secrets it has not reached yet unrecoverable.',
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end rotationInProgress()
+
+	/**
+	 * Create the successor suite and the migration for a compromise recovery.
+	 *
+	 * @param string $userId The caller
+	 * @param string $publicKey The PEM-encoded public key
+	 * @param string $encryptedPrivateKey The encrypted private key
+	 *
+	 * @return JSONResponse
+	 */
+	private function startCompromiseRecovery(string $userId, string $publicKey, string $encryptedPrivateKey): JSONResponse {
+		try {
+			return $this->successorRecovery(userId: $userId, publicKey: $publicKey, encryptedPrivateKey: $encryptedPrivateKey);
+		} catch (RuntimeException $e) {
+			return $this->recoveryFailure(error: $e);
+		} catch (Exception $e) {
+			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}//end try
+	}//end startCompromiseRecovery()
+
+	/**
+	 * Create the successor suite and the migration, and answer with both.
+	 *
+	 * @param string $userId The caller
+	 * @param string $publicKey The PEM-encoded public key
+	 * @param string $encryptedPrivateKey The encrypted private key
+	 *
+	 * @return JSONResponse
+	 */
+	private function successorRecovery(string $userId, string $publicKey, string $encryptedPrivateKey): JSONResponse {
+		$oldSuite = $this->suiteService->getActiveSuite(ownerType: 'user', ownerId: $userId);
+
+		// The old suite stays ACTIVE for the duration of the migration.
+		// Marking it compromised here — as this method used to — made every
+		// subsequent read of every secret throw SuiteBlockedException, which
+		// locked the user out of the whole vault at exactly the moment they
+		// needed to open it and change every password, and left the browser
+		// unable to read the ciphertext it has to migrate. The terminal work
+		// (markCompromised, link-share revocation, passkey deletion) now runs
+		// in MigrationService::completeMigration once every store is migrated.
+		//
+		// createSuite() signs the certificate BEFORE inserting the suite row,
+		// and signPublicKey() asserts the issued certificate carries the
+		// submitted public key. So a certificate that does not carry the
+		// browser's key aborts here with nothing written: no new suite, no
+		// migration, and the old suite still active.
+		$newSuite = $this->suiteService->createSuccessorSuite(
+			ownerType: 'user',
+			ownerId: $userId,
+			publicKeyPem: $publicKey,
+			encryptedPrivateKey: $encryptedPrivateKey
+		);
+
+		// Creating the migration IS the write lock: isWriteLocked() derives
+		// from an in-progress migration. It also dispatches
+		// SuiteMigrationStartedEvent, which locks pending SecretRequests via
+		// SuiteMigrationStartedListener.
+		$migration = $this->migrationService->initiateCompromiseRecovery(
+			oldSuiteId: $oldSuite->getId(),
+			newSuiteId: $newSuite->getId()
+		);
+
+		return new JSONResponse(
+			data: [
+				'newSuite' => $newSuite->jsonSerialize(),
+				'migration' => $migration->jsonSerialize(),
+				'oldEncryptedPrivateKey' => $oldSuite->getPrivateKey(),
+			],
+			statusCode: Http::STATUS_CREATED
+		);
+	}//end successorRecovery()
+
+	/**
+	 * The response for a RuntimeException while starting a compromise recovery.
+	 *
+	 * @param RuntimeException $error The failure
+	 *
+	 * @return JSONResponse
+	 */
+	private function recoveryFailure(RuntimeException $error): JSONResponse {
+		// Certificate precondition failure. Distinct from a generic fault
+		// because the vault is provably untouched — nothing was written, so
+		// the client can safely retry — and because proceeding would have
+		// sealed every migrated record to a key nobody holds.
+		if (str_contains($error->getMessage(), 'does not carry the submitted public key') === true) {
 			return new JSONResponse(
 				data: [
-					'error' => 'migration_in_progress',
-					'message' => 'A key rotation is already in progress. Resume or abort that migration '
-						. 'before starting another — starting a second rotation now would leave the '
-						. 'secrets it has not reached yet unrecoverable.',
+					'error' => 'certificate_key_mismatch',
+					'message' => 'The issued certificate does not carry your public key. '
+						. 'Key rotation was aborted and your vault is unchanged.',
 				],
 				statusCode: Http::STATUS_CONFLICT
 			);
 		}
 
-		try {
-			$oldSuite = $this->suiteService->getActiveSuite(ownerType: 'user', ownerId: $userId);
-
-			// The old suite stays ACTIVE for the duration of the migration.
-			// Marking it compromised here — as this method used to — made every
-			// subsequent read of every secret throw SuiteBlockedException, which
-			// locked the user out of the whole vault at exactly the moment they
-			// needed to open it and change every password, and left the browser
-			// unable to read the ciphertext it has to migrate. The terminal work
-			// (markCompromised, link-share revocation, passkey deletion) now runs
-			// in MigrationService::completeMigration once every store is migrated.
-			//
-			// createSuite() signs the certificate BEFORE inserting the suite row,
-			// and signPublicKey() asserts the issued certificate carries the
-			// submitted public key. So a certificate that does not carry the
-			// browser's key aborts here with nothing written: no new suite, no
-			// migration, and the old suite still active.
-			$newSuite = $this->suiteService->createSuccessorSuite(
-				ownerType: 'user',
-				ownerId: $userId,
-				publicKeyPem: $publicKey,
-				encryptedPrivateKey: $encryptedPrivateKey
-			);
-
-			// Creating the migration IS the write lock: isWriteLocked() derives
-			// from an in-progress migration. It also dispatches
-			// SuiteMigrationStartedEvent, which locks pending SecretRequests via
-			// SuiteMigrationStartedListener.
-			$migration = $this->migrationService->initiateCompromiseRecovery(
-				oldSuiteId: $oldSuite->getId(),
-				newSuiteId: $newSuite->getId()
-			);
-
-			return new JSONResponse(
-				data: [
-					'newSuite' => $newSuite->jsonSerialize(),
-					'migration' => $migration->jsonSerialize(),
-					'oldEncryptedPrivateKey' => $oldSuite->getPrivateKey(),
-				],
-				statusCode: Http::STATUS_CREATED
-			);
-		} catch (RuntimeException $e) {
-			// Certificate precondition failure. Distinct from a generic fault
-			// because the vault is provably untouched — nothing was written, so
-			// the client can safely retry — and because proceeding would have
-			// sealed every migrated record to a key nobody holds.
-			if (str_contains($e->getMessage(), 'does not carry the submitted public key') === true) {
-				return new JSONResponse(
-					data: [
-						'error' => 'certificate_key_mismatch',
-						'message' => 'The issued certificate does not carry your public key. '
-							. 'Key rotation was aborted and your vault is unchanged.',
-					],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
-
-			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		} catch (Exception $e) {
-			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
-	}//end compromiseRecovery()
+		return new MessageResponse(error: $error, status: Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end recoveryFailure()
 
 	/**
 	 * Issue a vault-key-proof challenge for one of the guarded operations.

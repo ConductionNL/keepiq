@@ -86,35 +86,83 @@ class BackupRestore extends Command {
 	 * @spec openspec/specs/vault-backups/spec.md#requirement-a-restore-returns-ciphertext-that-still-needs-each-users-key
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$file = (string)$input->getArgument('file');
+		$file   = (string)$input->getArgument('file');
+		$opened = $this->openArchive(file: $file, input: $input, output: $output);
+		if ($opened === null) {
+			return 1;
+		}
+
+		if ($this->refused(manifest: $opened['manifest'], input: $input, output: $output) === true) {
+			return 1;
+		}
+
+		$this->printCounts(manifest: $opened['manifest'], output: $output);
+		if ((bool)$input->getOption('dry-run') === true) {
+			return $this->finishDryRun(manifest: $opened['manifest'], force: (bool)$input->getOption('force'), output: $output);
+		}
+
+		return $this->confirmAndRestore(opened: $opened, file: $file, input: $input, output: $output);
+	}//end execute()
+
+	/**
+	 * Open and verify the archive; null after printing why it cannot be opened.
+	 *
+	 * @param string          $file   The archive name or path
+	 * @param InputInterface  $input  The input
+	 * @param OutputInterface $output The output
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-are-verified-and-restored-from-the-command-line
+	 */
+	private function openArchive(string $file, InputInterface $input, OutputInterface $output): ?array {
 		try {
-			$opened = $this->restore->open(
+			return $this->restore->open(
 				localPath: $this->backups->localCopy(nameOrPath: $file),
 				keyFile: self::keyFile(input: $input)
 			);
 		} catch (InvalidArgumentException $exception) {
 			$output->writeln('<error>' . $exception->getMessage() . '</error>');
-			return 1;
+			return null;
 		}
+	}//end openArchive()
 
-		$force  = (bool)$input->getOption('force');
-		$dryRun = (bool)$input->getOption('dry-run');
-
-		// A dry run changes nothing, so the age rule is a notice there, not a refusal.
-		$refusals = $this->restore->refusals(manifest: $opened['manifest'], force: ($force === true || $dryRun === true));
+	/**
+	 * Print the restore refusals; true when there are any.
+	 *
+	 * A dry run changes nothing, so the age rule is a notice there, not a refusal.
+	 *
+	 * @param array<string,mixed> $manifest The verified manifest
+	 * @param InputInterface      $input    The input
+	 * @param OutputInterface     $output   The output
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-are-verified-and-restored-from-the-command-line
+	 */
+	private function refused(array $manifest, InputInterface $input, OutputInterface $output): bool {
+		$waived   = (bool)$input->getOption('force') === true || (bool)$input->getOption('dry-run') === true;
+		$refusals = $this->restore->refusals(manifest: $manifest, force: $waived);
 		foreach ($refusals as $refusal) {
 			$output->writeln('<error>' . $refusal . '</error>');
 		}
 
-		if ($refusals !== []) {
-			return 1;
-		}
+		return $refusals !== [];
+	}//end refused()
 
-		$this->printCounts(manifest: $opened['manifest'], output: $output);
-		if ($dryRun === true) {
-			return $this->finishDryRun(manifest: $opened['manifest'], force: $force, output: $output);
-		}
-
+	/**
+	 * Show the restore warnings, ask to confirm and run the restore.
+	 *
+	 * @param array<string,mixed> $opened The opened archive (zip and manifest)
+	 * @param string              $file   The archive name or path
+	 * @param InputInterface      $input  The input
+	 * @param OutputInterface     $output The output
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/vault-backups/spec.md#requirement-a-restore-returns-ciphertext-that-still-needs-each-users-key
+	 */
+	private function confirmAndRestore(array $opened, string $file, InputInterface $input, OutputInterface $output): int {
 		foreach ($this->restore->warnings(zip: $opened['zip'], manifest: $opened['manifest']) as $warning) {
 			$output->writeln('<comment>' . $warning . '</comment>');
 		}
@@ -125,7 +173,7 @@ class BackupRestore extends Command {
 		}
 
 		return $this->runRestore(opened: $opened, archiveName: basename($file), output: $output);
-	}//end execute()
+	}//end confirmAndRestore()
 
 	/**
 	 * Print the rows per table now and in the archive.
