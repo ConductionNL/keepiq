@@ -270,6 +270,17 @@
 					busy ? t('keepiq', 'Decrypting…') : t('keepiq', 'Reveal secret')
 				}}
 			</NcButton>
+			<!-- Board CnKqLinkOpen: beside the button, a way out to the help
+			     card for a recipient who did not expect this link. -->
+			<NcButton
+				v-if="about"
+				variant="tertiary"
+				wide
+				type="button"
+				data-testid="link-share-not-expected"
+				@click="showHelp">
+				{{ t('keepiq', 'I did not expect this') }}
+			</NcButton>
 		</form>
 
 		<div
@@ -361,7 +372,11 @@
 					</li>
 				</ul>
 			</section>
-			<section class="keepiq-link-share-access__trust-card">
+			<section
+				ref="helpCard"
+				class="keepiq-link-share-access__trust-card"
+				tabindex="-1"
+				data-testid="link-share-help-card">
 				<h3>{{ t('keepiq', 'Need help?') }}</h3>
 				<p data-testid="link-share-trust-help">
 					{{ helpLine }}
@@ -623,6 +638,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Take a recipient who did not expect this link to the help card.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		showHelp() {
+			const card = this.$refs.helpCard
+			if (!card) {
+				return
+			}
+			card.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+			card.focus({ preventScroll: true })
+		},
+
 		/**
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-access-via-link
 		 */

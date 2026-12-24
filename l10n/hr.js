@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Članovi: {vault}",
         "Team folders shared: {n}": "Dijeljene timske mape: {n}",
         "Sharing as a team folder failed for: {names}": "Dijeljenje kao timske mape nije uspjelo za: {names}",
-        "Ready since {date}": "Spremno od {date}"
+        "Ready since {date}": "Spremno od {date}",
+        "I did not expect this": "Ovo ne očekujem"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

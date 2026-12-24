@@ -2570,7 +2570,8 @@
         "Members of {vault}": "Учасники: {vault}",
         "Team folders shared: {n}": "Спільні командні теки: {n}",
         "Sharing as a team folder failed for: {names}": "Не вдалося надати доступ як командній теці: {names}",
-        "Ready since {date}": "Готово з {date}"
+        "Ready since {date}": "Готово з {date}",
+        "I did not expect this": "Я цього не очікую"
     },
     "plurals": {}
 }

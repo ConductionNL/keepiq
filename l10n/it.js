@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Membri di {vault}",
         "Team folders shared: {n}": "Cartelle del team condivise: {n}",
         "Sharing as a team folder failed for: {names}": "Condivisione come cartella del team non riuscita per: {names}",
-        "Ready since {date}": "Pronto dal {date}"
+        "Ready since {date}": "Pronto dal {date}",
+        "I did not expect this": "Non me lo aspettavo"
     },
     "nplurals=2; plural=(n != 1);"
 )

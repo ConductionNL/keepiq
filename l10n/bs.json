@@ -2570,7 +2570,8 @@
         "Members of {vault}": "Članovi: {vault}",
         "Team folders shared: {n}": "Dijeljeni timski folderi: {n}",
         "Sharing as a team folder failed for: {names}": "Dijeljenje kao timskog foldera nije uspjelo za: {names}",
-        "Ready since {date}": "Spremno od {date}"
+        "Ready since {date}": "Spremno od {date}",
+        "I did not expect this": "Ovo ne očekujem"
     },
     "plurals": {}
 }

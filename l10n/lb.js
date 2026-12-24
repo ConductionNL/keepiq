@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Memberen: {vault}",
         "Team folders shared: {n}": "Gedeelt Teamdossieren: {n}",
         "Sharing as a team folder failed for: {names}": "Deelen als Teamdossier ass feelgeschloen fir: {names}",
-        "Ready since {date}": "Prett zënter {date}"
+        "Ready since {date}": "Prett zënter {date}",
+        "I did not expect this": "Ech hunn dat net erwaart"
     },
     "nplurals=2; plural=(n != 1);"
 )

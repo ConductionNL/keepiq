@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Удзельнікі: {vault}",
         "Team folders shared: {n}": "Агульныя камандныя папкі: {n}",
         "Sharing as a team folder failed for: {names}": "Не ўдалося абагуліць як камандную папку: {names}",
-        "Ready since {date}": "Гатова з {date}"
+        "Ready since {date}": "Гатова з {date}",
+        "I did not expect this": "Я гэтага не чакаю"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

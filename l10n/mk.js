@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Членови: {vault}",
         "Team folders shared: {n}": "Споделени тимски папки: {n}",
         "Sharing as a team folder failed for: {names}": "Споделувањето како тимска папка не успеа за: {names}",
-        "Ready since {date}": "Подготвено од {date}"
+        "Ready since {date}": "Подготвено од {date}",
+        "I did not expect this": "Не го очекував ова"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

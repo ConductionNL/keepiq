@@ -210,6 +210,24 @@ describe('LinkShareAccess form wiring', () => {
 		)
 	})
 
+	it('takes a recipient who did not expect the link to the help card', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			senderName: 'Noor de Vries',
+		})
+		const wrapper = mount(LinkShareAccess, { attachTo: document.body })
+		await flushPromises()
+
+		const help = wrapper.find('[data-testid="link-share-help-card"]')
+		help.element.scrollIntoView = vi.fn()
+		await wrapper
+			.find('[data-testid="link-share-not-expected"]')
+			.trigger('click')
+
+		expect(help.element.scrollIntoView).toHaveBeenCalled()
+		expect(document.activeElement).toBe(help.element)
+		wrapper.unmount()
+	})
+
 	it('leaves out the initials and the ready line when the answer has neither', async () => {
 		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
 			note: 'Een notitie.',

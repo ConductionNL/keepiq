@@ -2480,7 +2480,8 @@
         "Members of {vault}": "Üyeler: {vault}",
         "Team folders shared: {n}": "Paylaşılan ekip klasörleri: {n}",
         "Sharing as a team folder failed for: {names}": "Ekip klasörü olarak paylaşma başarısız oldu: {names}",
-        "Ready since {date}": "Hazırlanma tarihi: {date}"
+        "Ready since {date}": "Hazırlanma tarihi: {date}",
+        "I did not expect this": "Bunu beklemiyordum"
     },
     "plurals": {}
 }

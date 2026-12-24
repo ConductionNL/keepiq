@@ -2570,7 +2570,8 @@
         "Members of {vault}": "Участники: {vault}",
         "Team folders shared: {n}": "Общие командные папки: {n}",
         "Sharing as a team folder failed for: {names}": "Не удалось открыть доступ как к командной папке: {names}",
-        "Ready since {date}": "Готово с {date}"
+        "Ready since {date}": "Готово с {date}",
+        "I did not expect this": "Я этого не ожидаю"
     },
     "plurals": {}
 }

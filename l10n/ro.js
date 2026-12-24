@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Membri: {vault}",
         "Team folders shared: {n}": "Dosare de echipă partajate: {n}",
         "Sharing as a team folder failed for: {names}": "Partajarea ca dosar de echipă a eșuat pentru: {names}",
-        "Ready since {date}": "Pregătit din {date}"
+        "Ready since {date}": "Pregătit din {date}",
+        "I did not expect this": "Nu mă așteptam la asta"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

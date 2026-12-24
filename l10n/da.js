@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Medlemmer af {vault}",
         "Team folders shared: {n}": "Delte teammapper: {n}",
         "Sharing as a team folder failed for: {names}": "Deling som teammappe mislykkedes for: {names}",
-        "Ready since {date}": "Klar siden {date}"
+        "Ready since {date}": "Klar siden {date}",
+        "I did not expect this": "Det havde jeg ikke ventet"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2391,7 +2391,8 @@ OC.L10N.register(
         "Members of {vault}": "Členovia: {vault}",
         "Team folders shared: {n}": "Zdieľané tímové priečinky: {n}",
         "Sharing as a team folder failed for: {names}": "Zdieľanie ako tímový priečinok zlyhalo pre: {names}",
-        "Ready since {date}": "Pripravené od {date}"
+        "Ready since {date}": "Pripravené od {date}",
+        "I did not expect this": "Toto nečakám"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

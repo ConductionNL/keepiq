@@ -2615,7 +2615,8 @@
         "Members of {vault}": "Membri: {vault}",
         "Team folders shared: {n}": "Folders tat-tim maqsuma: {n}",
         "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}",
-        "Ready since {date}": "Lest minn {date}"
+        "Ready since {date}": "Lest minn {date}",
+        "I did not expect this": "Ma kontx nistenna dan"
     },
     "plurals": {}
 }
