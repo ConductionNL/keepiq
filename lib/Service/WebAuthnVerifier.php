@@ -163,22 +163,7 @@ class WebAuthnVerifier {
 			throw new PasskeyVerificationException(message: 'The server WebAuthn library is not available');
 		}
 
-		$rawKey = $this->fromB64url(value: $enrolled->publicKey);
-		if ($rawKey === '') {
-			throw new PasskeyVerificationException(message: 'The passkey has no verified public key');
-		}
-
-		$source = new PublicKeyCredentialSource(
-			publicKeyCredentialId: $this->fromB64url(value: $enrolled->credentialId),
-			type: PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY,
-			transports: [],
-			attestationType: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
-			trustPath: new EmptyTrustPath(),
-			aaguid: new NilUuid(),
-			credentialPublicKey: $rawKey,
-			userHandle: $ceremony->uid,
-			counter: $enrolled->counter,
-		);
+		$source = $this->enrolledSource(enrolled: $enrolled, uid: $ceremony->uid);
 
 		try {
 			$source = $this->verifyAssertion(
@@ -193,6 +178,50 @@ class WebAuthnVerifier {
 
 		return $source->counter;
 	}//end verifyUnlock()
+
+	/**
+	 * The enrolled credential as the library's credential source.
+	 *
+	 * @param EnrolledCredential $enrolled The enrolled base64url credential id, base64url COSE public key and signature counter
+	 * @param string             $uid      The unlocking user, the credential's user handle
+	 *
+	 * @return PublicKeyCredentialSource
+	 *
+	 * @throws PasskeyVerificationException When the credential has no public key
+	 */
+	private function enrolledSource(EnrolledCredential $enrolled, string $uid): PublicKeyCredentialSource {
+		$rawKey = $this->publicKeyOf(enrolled: $enrolled);
+
+		return new PublicKeyCredentialSource(
+			publicKeyCredentialId: $this->fromB64url(value: $enrolled->credentialId),
+			type: PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY,
+			transports: [],
+			attestationType: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
+			trustPath: new EmptyTrustPath(),
+			aaguid: new NilUuid(),
+			credentialPublicKey: $rawKey,
+			userHandle: $uid,
+			counter: $enrolled->counter,
+		);
+	}//end enrolledSource()
+
+	/**
+	 * The raw COSE public key of an enrolled credential.
+	 *
+	 * @param EnrolledCredential $enrolled The enrolled credential
+	 *
+	 * @return string The decoded key, never empty
+	 *
+	 * @throws PasskeyVerificationException When the credential has no public key
+	 */
+	private function publicKeyOf(EnrolledCredential $enrolled): string {
+		$rawKey = $this->fromB64url(value: $enrolled->publicKey);
+		if ($rawKey === '') {
+			throw new PasskeyVerificationException(message: 'The passkey has no verified public key');
+		}
+
+		return $rawKey;
+	}//end publicKeyOf()
 
 	/**
 	 * The refusal a failed check surfaces as: a counter that did not
