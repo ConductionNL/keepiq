@@ -209,6 +209,21 @@ describe('LinkShareAccess form wiring', () => {
 		).toBe(true)
 	})
 
+	// Board CnKqLinkOpen: on a desktop the read step is two columns.
+	it('lays the read step out wide only once it knows who sent what', async () => {
+		store.fetchPublicLinkShareAbout = vi
+			.fn()
+			.mockResolvedValue({ senderName: 'Noor de Vries' })
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		const root = wrapper.find('[data-testid="link-share-access"]')
+		expect(root.classes()).toContain('keepiq-link-share-access--wide')
+
+		wrapper.vm.about = null
+		await wrapper.vm.$nextTick()
+		expect(root.classes()).not.toContain('keepiq-link-share-access--wide')
+	})
+
 	it('keeps the page working when the about answer fails', async () => {
 		store.fetchPublicLinkShareAbout = vi.fn().mockRejectedValue(new Error('404'))
 		const wrapper = mount(LinkShareAccess)

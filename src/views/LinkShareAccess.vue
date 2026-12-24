@@ -30,7 +30,10 @@
   @spec openspec/changes/implement-link-sharing/tasks.md#task-9.1
 -->
 <template>
-	<div class="keepiq-link-share-access" data-testid="link-share-access">
+	<div
+		class="keepiq-link-share-access"
+		:class="{ 'keepiq-link-share-access--wide': step === 1 && about }"
+		data-testid="link-share-access">
 		<!-- The board's band (CnKqLinkOpen): emblem, what this page is, and
 		     that it is a secured link. -->
 		<div class="keepiq-link-share-access__band" data-testid="link-share-band">
@@ -1040,6 +1043,42 @@ export default {
 /* Phone layout (boards CnKqLinkOpenPhone, CnKqLinkRevealPhone; the boards
    switch at 720px): the card fills the screen, smaller step hexagons, and a
    field row puts its label above the value and actions. */
+/* Board CnKqLinkOpen on a desktop: the steps beside the title, the form on
+   the left and the trust cards in their own column on the right. */
+@media (min-width: 1024px) {
+	.keepiq-link-share-access--wide {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 380px;
+		column-gap: 24px;
+		align-items: start;
+		max-width: 1136px;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__band,
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__header {
+		grid-column: 1 / -1;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 24px;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__form {
+		grid-column: 1;
+		grid-row: 3;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__trust {
+		grid-column: 2;
+		grid-row: 3;
+		margin-top: 0;
+	}
+}
+
 @media (max-width: 720px) {
 	.keepiq-link-share-access {
 		max-width: none;
