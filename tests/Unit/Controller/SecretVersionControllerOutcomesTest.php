@@ -30,6 +30,7 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PolicyViolationException;
 use OCA\Keepiq\Exception\StaleWriteException;
+use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCP\AppFramework\Http;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Exception\ForbiddenException
  * @uses   \OCA\Keepiq\Exception\PolicyViolationException
  * @uses   \OCA\Keepiq\Exception\StaleWriteException
+ * @uses   \OCA\Keepiq\Exception\ViewOnlyCopyException
  * @uses   \OCA\Keepiq\Middleware\OcsRefusalMiddleware
  * @uses   \OCA\Keepiq\Support\MessageResponse
  */
@@ -257,6 +259,27 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $plain->getStatus());
 		$this->assertSame(['message' => 'Not allowed'], $plain->getData());
 	}//end testAForbiddenRestoreCarriesThePolicyCodeOnlyWhenThereIsOne()
+
+	/**
+	 * Restoring a version of a view-only copy reaches the browser as 428 with
+	 * `error` `view_only`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-a-view-only-holder-cannot-restore
+	 */
+	public function testARestoreOfAViewOnlyCopyAnswers428ViewOnly(): void {
+		$this->signIn('bob');
+		$this->service->method('restore')->willThrowException(new ViewOnlyCopyException());
+		$controller = $this->controller();
+
+		$response = (new OcsRefusalMiddleware())->afterController($controller, 'restore', $controller->restore(id: 'v-1'));
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(428, $response->getStatus());
+		$this->assertSame('view_only', $response->getData()['error']);
+		$this->assertSame(Secret::VIEW_ONLY_REFUSAL, $response->getData()['message']);
+	}//end testARestoreOfAViewOnlyCopyAnswers428ViewOnly()
 
 	/**
 	 * Restoring a version of a read-only copy from another organisation
