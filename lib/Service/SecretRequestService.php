@@ -614,9 +614,19 @@ class SecretRequestService implements SecretRequestServiceInterface {
 			);
 			return $this->create(request: $request, userId: $userId);
 		} catch (Throwable $exception) {
-			$this->rollBackPlaceholder(secretService: $secretService, shell: $shell, userId: $userId);
+			// No orphan shell: it holds no value and exists only for this
+			// request. Rollback failure must not mask the original error.
+			try {
+				$secretService->delete($shell->getId(), $userId);
+			} catch (Throwable $cleanup) {
+				$this->logger->error(
+					'Keepiq: could not roll back the request placeholder: ' . $cleanup->getMessage(),
+					['exception' => $cleanup]
+				);
+			}
+
 			throw $exception;
-		}
+		}//end try
 	}//end createForUserVault()
 
 	/**
@@ -649,31 +659,6 @@ class SecretRequestService implements SecretRequestServiceInterface {
 			allowUnfilled: true
 		);
 	}//end createPlaceholder()
-
-	/**
-	 * Delete a placeholder whose request could not be created.
-	 *
-	 * No orphan shell: it holds no value and exists only for this request.
-	 * A rollback failure is logged and never masks the original error.
-	 *
-	 * @param SecretService $secretService The secret service
-	 * @param Secret $shell The placeholder
-	 * @param string $userId The Nextcloud user creating the request
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
-	 */
-	private function rollBackPlaceholder(SecretService $secretService, Secret $shell, string $userId): void {
-		try {
-			$secretService->delete($shell->getId(), $userId);
-		} catch (Throwable $cleanup) {
-			$this->logger->error(
-				'Keepiq: could not roll back the request placeholder: ' . $cleanup->getMessage(),
-				['exception' => $cleanup]
-			);
-		}
-	}//end rollBackPlaceholder()
 
 	/**
 	 * Create a new pending secret request keyed to an application.

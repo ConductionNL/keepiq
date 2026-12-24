@@ -688,7 +688,12 @@ class EncryptionSuiteController extends OCSController {
 				data: $this->adminRevocation->revokeAsCompromise(suiteId: $suiteId, reason: $reason, adminUid: $adminUid)
 			);
 		} catch (SuiteMigrationInProgressException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $suiteId, actorId: $adminUid, reasonCode: 'migration_in_progress', markCompromised: $markCompromised);
+			$this->suiteService->recordRevokeRefused(
+				suiteId: $suiteId,
+				actorId: $adminUid,
+				reasonCode: 'migration_in_progress',
+				markCompromised: $markCompromised
+			);
 			return new JSONResponse(
 				data: ['error' => 'migration_in_progress', 'message' => $e->getMessage()],
 				statusCode: Http::STATUS_CONFLICT
