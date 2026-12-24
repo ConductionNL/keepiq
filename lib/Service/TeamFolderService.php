@@ -756,22 +756,13 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
 	public function setMemberGrade(string $teamFolderId, string $memberId, GradeChange $change, string $ownerId): TeamFolderMember {
-		[$grade, $restriction] = [$change->grade, $change->restriction];
+		$grade = $change->grade;
 		if (in_array($grade, TeamFolderMember::GRADES, true) === false) {
 			throw new InvalidArgumentException(message: 'grade must be read, write or manage');
 		}
 
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $ownerId);
-
-		try {
-			$member = $this->memberMapper->findById($memberId);
-		} catch (DoesNotExistException) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
-
-		if ($member->getTeamFolderId() !== $teamFolderId) {
-			throw new InvalidArgumentException(message: 'Membership not found');
-		}
+		$member = $this->folderMembership(teamFolderId: $teamFolderId, memberId: $memberId);
 
 		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $member, userId: $ownerId, leaving: false);
 		$this->queries->assertCoversNoManager(
@@ -784,25 +775,71 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			throw new OwnerOnlyException(message: 'Only the owner can make a member a manager');
 		}
 
-		$member->setGrade($grade);
-		if ($restriction === null && $grade !== 'read') {
+		$member = $this->applyGrade(member: $member, change: $change);
+		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
+
+		return $member;
+	}//end setMemberGrade()
+
+	/**
+	 * A membership row of this team folder, by its UUID.
+	 *
+	 * @param string $teamFolderId The team folder UUID
+	 * @param string $memberId     The membership row UUID
+	 *
+	 * @return TeamFolderMember
+	 *
+	 * @throws InvalidArgumentException When the row does not exist or belongs to another team folder
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
+	 */
+	private function folderMembership(string $teamFolderId, string $memberId): TeamFolderMember {
+		try {
+			$member = $this->memberMapper->findById($memberId);
+		} catch (DoesNotExistException) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		if ($member->getTeamFolderId() !== $teamFolderId) {
+			throw new InvalidArgumentException(message: 'Membership not found');
+		}
+
+		return $member;
+	}//end folderMembership()
+
+	/**
+	 * Store a membership's new grade, with the use-only flag and end date that fit it, and recompute the covered copies.
+	 *
+	 * Without a new restriction a write or manage grade drops use-only (an editor
+	 * sees the value) and keeps the end date; a read grade keeps both.
+	 *
+	 * @param TeamFolderMember $member The membership row
+	 * @param GradeChange      $change The grade and the new use-only flag and end date (null = leave them)
+	 *
+	 * @return TeamFolderMember
+	 *
+	 * @throws InvalidArgumentException When use-only is asked for a write grade
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-team-folder-membership-carries-a-read-write-or-manage-grade
+	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
+	 */
+	private function applyGrade(TeamFolderMember $member, GradeChange $change): TeamFolderMember {
+		$member->setGrade($change->grade);
+		$restriction = $change->restriction;
+		if ($restriction === null && $change->grade !== 'read') {
 			// Use-only is a read-grade option; an editor sees the value.
 			$restriction = new ShareRestriction(useOnly: false, expiresAt: $member->getExpiresAt());
 		}
 
 		if ($restriction !== null) {
-			$this->assertRestrictionFitsGrade(grade: $member->effectiveGrade(), restriction: $restriction);
-			$member->setUseOnly($restriction->useOnly);
-			$member->setExpiresAt($restriction->expiresAt);
+			return $this->applyRestriction(membership: $member, restriction: $restriction);
 		}
 
 		$member = $this->memberMapper->update($member);
 		$this->resolveCopiesOf(membership: $member);
 
-		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
-
 		return $member;
-	}//end setMemberGrade()
+	}//end applyGrade()
 
 	/**
 	 * Tell a manager's browser which of its own recipient copies to decrypt
