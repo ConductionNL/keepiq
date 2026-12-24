@@ -172,6 +172,18 @@ class PortalHandoverList {
 			'type' => $item->getType(),
 			'fieldLabels' => $item->getFieldLabelsList(),
 			'status' => $item->getStatus(),
+		] + $this->itemTimeline(item: $item);
+	}//end itemFields()
+
+	/**
+	 * The end, reveal, confirmation and replacement facts of a handover item.
+	 *
+	 * @param HandoverItem $item The item
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function itemTimeline(HandoverItem $item): array {
+		return [
 			'expireReason' => $item->getExpireReason(),
 			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
 			'revealedByName' => $item->getRevealedByName(),
@@ -180,7 +192,7 @@ class PortalHandoverList {
 			'confirmedAt' => $this->iso(moment: $item->getConfirmedAt()),
 			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
 		];
-	}//end itemFields()
+	}//end itemTimeline()
 
 	/**
 	 * The handover-owned fields of a portal row.

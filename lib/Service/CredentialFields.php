@@ -104,13 +104,30 @@ class CredentialFields {
 			[$secret->getPasskeys(), $secret->getPasskeysUpdatedAt()],
 		];
 		foreach ($credentials as [$value, $changedAt]) {
-			if ((string)$value !== '' && ($changedAt === null || ($frozen !== null && $changedAt <= $frozen))) {
+			if ((string)$value !== '' && $this->changedSince(changedAt: $changedAt, frozen: $frozen) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end allCredentialsChangedSince()
+
+	/**
+	 * Whether a credential changed after the freeze: it has a change time,
+	 * and that time is later than the freeze when there is one.
+	 *
+	 * @param DateTime|null $changedAt When the credential last changed
+	 * @param DateTime|null $frozen    When the secret was frozen, if ever
+	 *
+	 * @return bool
+	 */
+	private function changedSince(?DateTime $changedAt, ?DateTime $frozen): bool {
+		if ($changedAt === null) {
+			return false;
+		}
+
+		return $frozen === null || $changedAt > $frozen;
+	}//end changedSince()
 
 	/**
 	 * When a credential of the row last changed: the latest of `keyUpdatedAt`, `totpUpdatedAt` and `passkeysUpdatedAt`.

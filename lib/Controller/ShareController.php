@@ -373,19 +373,11 @@ class ShareController extends OCSController {
 			$certificate = ($certificates[$userId] ?? null);
 
 			if ($certificate === null) {
-				$recipients[] = [
-					'userId' => $userId,
-					'shareable' => false,
-					'reason' => 'no_active_suite',
-				];
+				$recipients[] = ['userId' => $userId, 'shareable' => false, 'reason' => 'no_active_suite'];
 				continue;
 			}
 
-			$recipients[] = [
-				'userId' => $userId,
-				'shareable' => true,
-				'certificate' => $certificate,
-			];
+			$recipients[] = ['userId' => $userId, 'shareable' => true, 'certificate' => $certificate];
 		}
 
 		return $recipients;

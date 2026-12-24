@@ -128,11 +128,7 @@ class AttachmentController extends OCSController {
 	 * @spec openspec/specs/encrypted-attachments/spec.md#requirement-client-side-encrypted-attachment-upload
 	 */
 	private function uploadedRow(array $fields): array {
-		$raw = base64_decode($fields['blob'], true);
-		if ($raw === false) {
-			throw new InvalidArgumentException('blob must be base64-encoded ciphertext');
-		}
-
+		$raw = $this->decodedBlob(blob: $fields['blob']);
 		$result = $this->attachmentService->upload(
 			upload: new AttachmentUpload(
 				secretId: $fields['secretId'],
@@ -147,6 +143,24 @@ class AttachmentController extends OCSController {
 
 		return $row;
 	}//end uploadedRow()
+
+	/**
+	 * The raw ciphertext of a base64-encoded upload blob.
+	 *
+	 * @param string $blob The base64-encoded blob
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the blob is not valid base64
+	 */
+	private function decodedBlob(string $blob): string {
+		$raw = base64_decode($blob, true);
+		if ($raw === false) {
+			throw new InvalidArgumentException('blob must be base64-encoded ciphertext');
+		}
+
+		return $raw;
+	}//end decodedBlob()
 
 	/**
 	 * List a secret's attachments with the caller's own wrapped keys.
