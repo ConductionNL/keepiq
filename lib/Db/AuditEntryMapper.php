@@ -278,14 +278,10 @@ class AuditEntryMapper extends QBMapper {
 	 */
 	private function idsOlderThan(DateTime $cutoff, int $batchSize): array {
 		$select = $this->db->getQueryBuilder();
+		$before = $select->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_MUTABLE);
 		$select->select('id')
 			->from($this->getTableName())
-			->where(
-				$select->expr()->lt(
-					'occurred_at',
-					$select->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			)
+			->where($select->expr()->lt('occurred_at', $before))
 			->setMaxResults($batchSize);
 
 		$result = $select->executeQuery();
