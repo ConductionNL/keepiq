@@ -661,28 +661,46 @@ class EncryptionSuiteController extends OCSController {
 			);
 		}
 
+		return $this->revokeResponse(suiteId: $id, reason: $reason, markCompromised: $markCompromised, adminUid: $adminUid);
+	}//end forceRevoke()
+
+	/**
+	 * Run a confirmed force-revoke and answer it, recording every refusal.
+	 *
+	 * @param string $suiteId The suite ID
+	 * @param string $reason The non-empty revocation reason
+	 * @param bool $markCompromised Treat the suite's secrets as compromised
+	 * @param string $adminUid The administrator's user id
+	 *
+	 * @return JSONResponse
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is forceRevoke()'s compromise decision, passed on.
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 */
+	private function revokeResponse(string $suiteId, string $reason, bool $markCompromised, string $adminUid): JSONResponse {
 		try {
 			if ($markCompromised === false) {
-				return new JSONResponse(data: $this->adminRevocation->revoke(suiteId: $id, reason: $reason, adminUid: $adminUid));
+				return new JSONResponse(data: $this->adminRevocation->revoke(suiteId: $suiteId, reason: $reason, adminUid: $adminUid));
 			}
 
 			return $this->compromiseResponse(
-				data: $this->adminRevocation->revokeAsCompromise(suiteId: $id, reason: $reason, adminUid: $adminUid)
+				data: $this->adminRevocation->revokeAsCompromise(suiteId: $suiteId, reason: $reason, adminUid: $adminUid)
 			);
 		} catch (SuiteMigrationInProgressException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $id, actorId: $adminUid, reasonCode: 'migration_in_progress', markCompromised: $markCompromised);
+			$this->suiteService->recordRevokeRefused(suiteId: $suiteId, actorId: $adminUid, reasonCode: 'migration_in_progress', markCompromised: $markCompromised);
 			return new JSONResponse(
 				data: ['error' => 'migration_in_progress', 'message' => $e->getMessage()],
 				statusCode: Http::STATUS_CONFLICT
 			);
 		} catch (RuntimeException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $id, actorId: $adminUid, reasonCode: 'forbidden', markCompromised: $markCompromised);
+			$this->suiteService->recordRevokeRefused(suiteId: $suiteId, actorId: $adminUid, reasonCode: 'forbidden', markCompromised: $markCompromised);
 			return new MessageResponse(error: $e, status: Http::STATUS_FORBIDDEN);
 		} catch (InvalidArgumentException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $id, actorId: $adminUid, reasonCode: 'invalid_argument', markCompromised: $markCompromised);
+			$this->suiteService->recordRevokeRefused(suiteId: $suiteId, actorId: $adminUid, reasonCode: 'invalid_argument', markCompromised: $markCompromised);
 			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
 		}//end try
-	}//end forceRevoke()
+	}//end revokeResponse()
 
 	/**
 	 * The response to a compromise force-revoke.
