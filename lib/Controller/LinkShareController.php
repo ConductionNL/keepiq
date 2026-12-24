@@ -159,20 +159,10 @@ class LinkShareController extends OCSController {
 			return $this->badRequest(message: 'No active encryption suite for the current user');
 		}
 
-		if ($expiresAt === null && $expiry !== null && array_key_exists($expiry, LinkShareSenderSettings::EXPIRY_HOURS) === false) {
-			return $this->badRequest(message: 'Unknown expiry choice');
-		}
-
-		try {
-			$expiresOn = $this->expiryOf(expiresAt: $expiresAt, choice: $expiry);
-		} catch (Exception) {
-			return $this->badRequest(message: 'Invalid expiry timestamp');
-		}
-
-		// An empty delivery value is the dialog saying nothing; a stored value is never empty.
-		$delivery = $passphraseDelivery;
-		if ($delivery === '') {
-			$delivery = null;
+		$expiresOn = null;
+		$expiryRefusal = $this->resolveExpiry(expiresAt: $expiresAt, choice: $expiry, expiresOn: $expiresOn);
+		if ($expiryRefusal !== null) {
+			return $expiryRefusal;
 		}
 
 		$input = [
@@ -182,7 +172,7 @@ class LinkShareController extends OCSController {
 			'suiteId'            => $encryptionSuiteId,
 			'usageLimit'         => $usageLimit,
 			'userId'             => $userId,
-			'passphraseDelivery' => $delivery,
+			'passphraseDelivery' => $this->deliveryOf(passphraseDelivery: $passphraseDelivery),
 		];
 
 		try {
@@ -197,6 +187,44 @@ class LinkShareController extends OCSController {
 
 		return new JSONResponse(data: $payload, statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * The passphrase delivery to store: an empty value is the dialog saying nothing, a stored value is never empty.
+	 *
+	 * @param string|null $passphraseDelivery The requested delivery
+	 *
+	 * @return string|null
+	 */
+	private function deliveryOf(?string $passphraseDelivery): ?string {
+		if ($passphraseDelivery === '') {
+			return null;
+		}
+
+		return $passphraseDelivery;
+	}//end deliveryOf()
+
+	/**
+	 * Resolve the requested expiry into $expiresOn, or return the 400 that refuses it.
+	 *
+	 * @param string|null   $expiresAt The requested expiry timestamp
+	 * @param string|null   $choice    A known expiry choice
+	 * @param DateTime|null $expiresOn Receives the resolved expiry
+	 *
+	 * @return JSONResponse|null The refusal, or null when the expiry is acceptable
+	 */
+	private function resolveExpiry(?string $expiresAt, ?string $choice, ?DateTime &$expiresOn): ?JSONResponse {
+		if ($expiresAt === null && $choice !== null && array_key_exists($choice, LinkShareSenderSettings::EXPIRY_HOURS) === false) {
+			return $this->badRequest(message: 'Unknown expiry choice');
+		}
+
+		try {
+			$expiresOn = $this->expiryOf(expiresAt: $expiresAt, choice: $choice);
+		} catch (Exception) {
+			return $this->badRequest(message: 'Invalid expiry timestamp');
+		}
+
+		return null;
+	}//end resolveExpiry()
 
 	/**
 	 * A 400 response carrying one message.
