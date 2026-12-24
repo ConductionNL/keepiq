@@ -88,11 +88,36 @@ class ExpiredGrantRemover {
 	 * @spec openspec/specs/expiring-shares/spec.md#requirement-a-background-job-removes-expired-access
 	 */
 	public function removeExpired(DateTime $now): int {
+		return ($this->removeExpiredDirectShares(now: $now)
+			+ $this->removeExpiredGroupShares(now: $now)
+			+ $this->removeExpiredMemberships(now: $now));
+	}//end removeExpired()
+
+	/**
+	 * Remove every direct share whose end date is at or before `now`.
+	 *
+	 * @param DateTime $now The cut-off
+	 *
+	 * @return int The number of shares removed
+	 */
+	private function removeExpiredDirectShares(DateTime $now): int {
 		$removed = 0;
 		foreach ($this->targetMapper->findEndingBetween(from: null, to: $now) as $target) {
 			$removed += $this->attempt(removal: fn (): bool => $this->removeDirectShare(target: $target, now: $now));
 		}
 
+		return $removed;
+	}//end removeExpiredDirectShares()
+
+	/**
+	 * Remove every group share whose end date is at or before `now`.
+	 *
+	 * @param DateTime $now The cut-off
+	 *
+	 * @return int The number of group shares removed
+	 */
+	private function removeExpiredGroupShares(DateTime $now): int {
+		$removed = 0;
 		foreach ($this->groupShareMapper->findEndingBetween(from: null, to: $now) as $groupShare) {
 			$removed += $this->attempt(
 				removal: fn (): bool => $this->asSourceOwner(
@@ -105,6 +130,18 @@ class ExpiredGrantRemover {
 			);
 		}
 
+		return $removed;
+	}//end removeExpiredGroupShares()
+
+	/**
+	 * Remove every team folder membership whose end date is at or before `now`.
+	 *
+	 * @param DateTime $now The cut-off
+	 *
+	 * @return int The number of memberships removed
+	 */
+	private function removeExpiredMemberships(DateTime $now): int {
+		$removed = 0;
 		foreach ($this->memberMapper->findEndingBetween(from: null, to: $now) as $membership) {
 			$removed += $this->attempt(
 				removal: function () use ($membership): bool {
@@ -120,7 +157,7 @@ class ExpiredGrantRemover {
 		}
 
 		return $removed;
-	}//end removeExpired()
+	}//end removeExpiredMemberships()
 
 	/**
 	 * Revoke one share row (and with it the recipient's copy) as the owner
