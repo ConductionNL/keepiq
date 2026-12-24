@@ -2390,7 +2390,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Увези сваки Passwork трезор као тимску фасциклу",
         "Members of {vault}": "Чланови: {vault}",
         "Team folders shared: {n}": "Дељене тимске фасцикле: {n}",
-        "Sharing as a team folder failed for: {names}": "Дељење као тимске фасцикле није успело за: {names}"
+        "Sharing as a team folder failed for: {names}": "Дељење као тимске фасцикле није успело за: {names}",
+        "Ready since {date}": "Спремно од {date}",
+        "I did not expect this": "Ово не очекујем"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

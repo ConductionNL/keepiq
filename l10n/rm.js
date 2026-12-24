@@ -2381,7 +2381,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Importar mintga tresor da Passwork sco ordinatur da team",
         "Members of {vault}": "Commembers: {vault}",
         "Team folders shared: {n}": "Ordinaturs da team cundivids: {n}",
-        "Sharing as a team folder failed for: {names}": "Cundivider sco ordinatur da team n'è betg reussì per: {names}"
+        "Sharing as a team folder failed for: {names}": "Cundivider sco ordinatur da team n'è betg reussì per: {names}",
+        "Ready since {date}": "Pront dapi {date}",
+        "I did not expect this": "Quai n'hai jau betg spetgà"
     },
     "nplurals=1; plural=0;"
 )
