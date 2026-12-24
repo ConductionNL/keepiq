@@ -178,9 +178,17 @@ describe('LinkShareAccess form wiring', () => {
 		expect(about.find('[data-testid="link-share-about-note"]').text()).toBe(
 			'Voor de koppeling met het zaaksysteem.',
 		)
+		// Board CnKqLinkOpen: the expiry is in the form card's footer, not in
+		// the who-sent-what block.
 		expect(about.find('[data-testid="link-share-about-expires"]').exists()).toBe(
-			true,
+			false,
 		)
+		expect(
+			wrapper
+				.find('[data-testid="link-share-form-footer"]')
+				.find('[data-testid="link-share-about-expires"]')
+				.exists(),
+		).toBe(true)
 		expect(wrapper.find('[data-testid="link-share-password"]').exists()).toBe(
 			true,
 		)

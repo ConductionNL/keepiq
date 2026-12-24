@@ -180,6 +180,7 @@ test.describe('link share: sender to recipient', () => {
 		// @e2e link-sharing::the-recipient-sees-the-share-before-typing
 		// @e2e link-sharing::the-recipient-reveals-copies-and-confirms
 		// @e2e link-sharing::a-dead-link-is-one-generic-page
+		// @e2e link-sharing::the-recipient-confirms-a-one-use-link
 		const value = `confirm-value-${Date.now()}`
 		const label = `Link confirm ${Date.now()}`
 		const note = `Use it for the test environment ${Date.now()}`
@@ -200,6 +201,14 @@ test.describe('link share: sender to recipient', () => {
 		)
 		await expect(guest.getByTestId('link-share-about-note')).toContainText(note)
 		await expect(guest.getByTestId('link-share-about-ready')).not.toBeEmpty()
+		// Board CnKqLinkOpen: until when the link works sits in the form card's
+		// footer, inside the form.
+		await expect(
+			guest
+				.getByTestId('link-share-form')
+				.getByTestId('link-share-form-footer')
+				.getByTestId('link-share-about-expires'),
+		).not.toBeEmpty()
 		await expect(guest.locator('body')).not.toContainText(value)
 
 		// The page sends its one /confirm from "I have saved it" (REQ-KSR-004).
