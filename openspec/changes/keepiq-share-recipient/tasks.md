@@ -5,6 +5,7 @@
 - [x] 1.2 The public `about` answer (`GET /api/v1/public/link-shares/{token}/about`, its own route because `show` counts a use) carries the metadata of REQ-KSR-002 and never a value; dead tokens stay the generic 404. Verify: controller PHPUnit for live, expired, used, revoked and unknown tokens.
 - [x] 1.3 `attemptsLeft` in the serve answer and on the page after a wrong passphrase (REQ-KSR-003). Verify: service PHPUnit; vitest for the message.
 - [x] 1.4 The share mail (REQ-KSR-001, REQ-KSR-005): `IEMailTemplate`, verified sender, Reply-To, footer from app config. Verify: PHPUnit on the rendered template: no secret, no passphrase, footer lines from config only.
+- [x] 1.5 A burnt share's row lasts at most its 24-hour window even when nobody opens the link again (REQ-KSR-006): `PurgeBurntLinkSharesJob` runs hourly and deletes rows without a snapshot whose `expires_at` has passed (`LinkShareMapper::deleteBurntExpiredBefore`); shares that still hold a snapshot are left alone. Verify: `PurgeBurntLinkSharesJobTest`, `LinkShareMapperQueriesTest` (mutant `lte` -> `lt` caught).
 
 ## 2. Frontend
 - [ ] 2.1 `LinkShareAccess.vue` per CnKqLinkOpen and CnKqLinkPassphraseWrong, with phone layout (CnKqLinkOpenPhone). Verify: vitest; render against the boards. Steps bar (read, show, confirm), the 720px phone layout, the band and the three trust cards (safe, genuine with this page's origin, help naming the sender) done; vitest. Their 12 strings are in every locale (`npm run test:l10n` full parity, `check:l10n-js` OK).
