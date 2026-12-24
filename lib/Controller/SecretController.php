@@ -273,7 +273,7 @@ class SecretController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 403 423
+	 * @openapi-status 400 403 404 423
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.1
 	 * @spec openspec/changes/archive/2026-11-17-crypto-item-reprompt/tasks.md#task-1.1

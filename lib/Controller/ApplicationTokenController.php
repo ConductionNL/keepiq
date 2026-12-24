@@ -82,6 +82,8 @@ class ApplicationTokenController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 401
+	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 *
 	 * @no-admin-idor-exempt the assertion is the authorisation. The service
@@ -97,47 +99,51 @@ class ApplicationTokenController extends Controller {
 		$grant = $this->resolveGrantType(fallback: $grantType);
 
 		if ($grant !== 'urn:ietf:params:oauth:grant-type:jwt-bearer') {
-			$response = new JSONResponse(
-				data: [
-					'error' => 'unsupported_grant_type',
-					'error_description' => 'Only urn:ietf:params:oauth:grant-type:jwt-bearer is supported',
-				],
-				statusCode: Http::STATUS_BAD_REQUEST
+			return $this->throttledError(
+				error: 'unsupported_grant_type',
+				description: 'Only urn:ietf:params:oauth:grant-type:jwt-bearer is supported',
+				status: Http::STATUS_BAD_REQUEST
 			);
-			$response->throttle(['action' => 'keepiqTokenExchange']);
-			return $response;
 		}
 
 		if ($assertion === '') {
-			$response = new JSONResponse(
-				data: [
-					'error' => 'invalid_request',
-					'error_description' => 'assertion parameter is required',
-				],
-				statusCode: Http::STATUS_BAD_REQUEST
+			return $this->throttledError(
+				error: 'invalid_request',
+				description: 'assertion parameter is required',
+				status: Http::STATUS_BAD_REQUEST
 			);
-			$response->throttle(['action' => 'keepiqTokenExchange']);
-			return $response;
 		}
 
 		try {
-			$result = $this->service->exchangeAssertion($assertion);
+			return new JSONResponse(data: $this->service->exchangeAssertion($assertion));
 		} catch (RuntimeException $e) {
-			// Failed exchange — register a brute-force attempt so repeated
-			// invalid assertions are progressively throttled (secret-store-api D7).
-			$response = new JSONResponse(
-				data: [
-					'error' => 'invalid_grant',
-					'error_description' => $e->getMessage(),
-				],
-				statusCode: Http::STATUS_UNAUTHORIZED
+			// Failed exchange: register a brute-force attempt so repeated invalid
+			// assertions are progressively throttled (secret-store-api D7).
+			return $this->throttledError(
+				error: 'invalid_grant',
+				description: $e->getMessage(),
+				status: Http::STATUS_UNAUTHORIZED
 			);
-			$response->throttle(['action' => 'keepiqTokenExchange']);
-			return $response;
 		}
-
-		return new JSONResponse(data: $result);
 	}//end exchange()
+
+	/**
+	 * Build an OAuth error response that counts as a brute-force attempt.
+	 *
+	 * @param string $error       The OAuth error code
+	 * @param string $description The human-readable error description
+	 * @param int    $status      The HTTP status code
+	 *
+	 * @return JSONResponse The throttled error response
+	 */
+	private function throttledError(string $error, string $description, int $status): JSONResponse {
+		$response = new JSONResponse(
+			data: ['error' => $error, 'error_description' => $description],
+			statusCode: $status
+		);
+		$response->throttle(['action' => 'keepiqTokenExchange']);
+		return $response;
+	}//end throttledError()
 
 	/**
 	 * Resolve the OAuth grant type from the request.
