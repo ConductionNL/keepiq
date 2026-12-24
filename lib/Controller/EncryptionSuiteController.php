@@ -616,7 +616,7 @@ class EncryptionSuiteController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 500
+	 * @openapi-status 403 409 500
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is the
 	 *   administrator's explicit, transient compromise decision carried in the
