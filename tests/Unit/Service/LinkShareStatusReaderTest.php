@@ -48,6 +48,7 @@ class LinkShareStatusReaderTest extends TestCase {
 		$share = new LinkShare();
 		$share->setId($id);
 		$share->setSecretId('s1');
+		$share->setEncryptedSecretSnapshot('blob');
 		$share->setCreatedBy('mila');
 		$share->setCreatedAt(new DateTime('2026-12-14T10:00:00Z'));
 		$share->setExpiresAt($expiresAt);
@@ -113,6 +114,25 @@ class LinkShareStatusReaderTest extends TestCase {
 
 		$this->assertSame('afgerond', $share['state']);
 		$this->assertStringStartsWith('2026-12-13T11:02', $share['steps']['bevestigd']);
+	}
+
+	public function testABurntShareWaitingForItsConfirmIsAfgerond(): void {
+		// The serve that used up the link burnt the row (REQ-KSR-006): it
+		// still exists for the confirm, but its views are used up.
+		$burnt = $this->row('l5', new DateTime('+1 day'));
+		$burnt->setUsageLimit(1);
+		$burnt->setUsageCount(1);
+		$burnt->setEncryptedSecretSnapshot('');
+		$this->mapper->method('findBySecretId')->willReturn([$burnt]);
+		$this->audit->method('findFiltered')
+			->willReturn([$this->entry(AuditEventTypes::LINK_SHARE_CREATED, 'l5', '2026-12-13T10:00:00Z', ['secretId' => 's1', 'expiresAt' => '2026-12-20T10:00:00Z'])]);
+		$this->trails(['l5' => [$this->entry(AuditEventTypes::LINK_SHARE_ACCESSED, 'l5', '2026-12-13T11:01:00Z')]]);
+
+		[$share] = $this->reader()->forSecret('s1', 'mila');
+
+		$this->assertFalse($share['live']);
+		$this->assertSame('afgerond', $share['state']);
+		$this->assertStringStartsWith('2026-12-20T10:00', $share['expiresAt']);
 	}
 
 	public function testAnExpiredLiveShareIsVerlopen(): void {

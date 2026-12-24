@@ -2390,7 +2390,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Импортировать каждое хранилище Passwork как командную папку",
         "Members of {vault}": "Участники: {vault}",
         "Team folders shared: {n}": "Общие командные папки: {n}",
-        "Sharing as a team folder failed for: {names}": "Не удалось открыть доступ как к командной папке: {names}"
+        "Sharing as a team folder failed for: {names}": "Не удалось открыть доступ как к командной папке: {names}",
+        "Ready since {date}": "Готово с {date}",
+        "I did not expect this": "Я этого не ожидаю"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2569,7 +2569,9 @@
         "Import each Passwork vault as a team folder": "Importuj każdy sejf Passwork jako folder zespołu",
         "Members of {vault}": "Członkowie: {vault}",
         "Team folders shared: {n}": "Udostępnione foldery zespołu: {n}",
-        "Sharing as a team folder failed for: {names}": "Nie udało się udostępnić jako folder zespołu: {names}"
+        "Sharing as a team folder failed for: {names}": "Nie udało się udostępnić jako folder zespołu: {names}",
+        "Ready since {date}": "Gotowe od {date}",
+        "I did not expect this": "Nie spodziewam się tego"
     },
     "plurals": {}
 }
