@@ -41,6 +41,32 @@ use Ramsey\Uuid\Uuid;
  */
 class SeedDevelopmentApplications implements IRepairStep {
 	/**
+	 * The development applications to seed.
+	 *
+	 * @var array<int, array{name: string, description: string, type: string, status: string}>
+	 */
+	private const FIXTURES = [
+		[
+			'name' => 'OpenConnector Dev',
+			'description' => 'Internal connector dev integration',
+			'type' => Application::TYPE_INTERNAL,
+			'status' => Application::STATUS_ACTIVE,
+		],
+		[
+			'name' => 'CI Pipeline Bot',
+			'description' => 'External CI bot — pending admin approval',
+			'type' => Application::TYPE_EXTERNAL,
+			'status' => Application::STATUS_PENDING,
+		],
+		[
+			'name' => 'Monitoring Agent',
+			'description' => 'External monitoring agent for endpoint health',
+			'type' => Application::TYPE_EXTERNAL,
+			'status' => Application::STATUS_ACTIVE,
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ApplicationMapper $appMapper The application mapper
@@ -85,59 +111,52 @@ class SeedDevelopmentApplications implements IRepairStep {
 			return;
 		}
 
-		$apps = [
-			[
-				'name' => 'OpenConnector Dev',
-				'description' => 'Internal connector dev integration',
-				'type' => Application::TYPE_INTERNAL,
-				'status' => Application::STATUS_ACTIVE,
-			],
-			[
-				'name' => 'CI Pipeline Bot',
-				'description' => 'External CI bot — pending admin approval',
-				'type' => Application::TYPE_EXTERNAL,
-				'status' => Application::STATUS_PENDING,
-			],
-			[
-				'name' => 'Monitoring Agent',
-				'description' => 'External monitoring agent for endpoint health',
-				'type' => Application::TYPE_EXTERNAL,
-				'status' => Application::STATUS_ACTIVE,
-			],
-		];
-
 		$seeded = 0;
-		foreach ($apps as $spec) {
-			$id = $this->deterministicId(name: $spec['name']);
-
-			// Idempotency: skip if the deterministic ID is already present.
-			try {
-				$this->appMapper->findById($id);
-				continue;
-			} catch (DoesNotExistException) {
-				// Not yet present — seed it.
+		foreach (self::FIXTURES as $spec) {
+			if ($this->seedApplication(spec: $spec) === true) {
+				$seeded++;
 			}
-
-			$application = new Application();
-			$application->setId($id);
-			$application->setName($spec['name']);
-			$application->setDescription($spec['description']);
-			$application->setType($spec['type']);
-			$application->setStatus($spec['status']);
-			$application->setRegisteredBy('admin');
-			if ($spec['status'] === Application::STATUS_ACTIVE) {
-				$application->setApprovedBy('admin');
-				$application->setApprovedAt(new DateTime());
-			}
-
-			$application->setCreatedAt(new DateTime());
-			$this->appMapper->insert($application);
-			$seeded++;
-		}//end foreach
+		}
 
 		$output->info('Keepiq: seeded ' . $seeded . ' development applications');
 		$this->logger->info('Keepiq dev seed: created ' . $seeded . ' applications');
 	}//end run()
+
+	/**
+	 * Seed one application unless its deterministic ID is already present.
+	 *
+	 * @param array{name: string, description: string, type: string, status: string} $spec The fixture
+	 *
+	 * @return bool True when the application was inserted
+	 */
+	private function seedApplication(array $spec): bool {
+		$id = $this->deterministicId(name: $spec['name']);
+
+		// Idempotency: skip if the deterministic ID is already present.
+		try {
+			$this->appMapper->findById($id);
+			return false;
+		} catch (DoesNotExistException) {
+			// Not yet present — seed it.
+		}
+
+		$application = new Application();
+		$application->setId($id);
+		$application->setName($spec['name']);
+		$application->setDescription($spec['description']);
+		$application->setType($spec['type']);
+		$application->setStatus($spec['status']);
+		$application->setRegisteredBy('admin');
+		if ($spec['status'] === Application::STATUS_ACTIVE) {
+			$application->setApprovedBy('admin');
+			$application->setApprovedAt(new DateTime());
+		}
+
+		$application->setCreatedAt(new DateTime());
+		$this->appMapper->insert($application);
+
+		return true;
+	}//end seedApplication()
 
 	/**
 	 * Produce a deterministic UUIDv5 from an application name.
