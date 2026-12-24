@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Champ da data per la perioda",
+        "None: the widget does not follow the period": "Nagin: il widget na suonda betg la perioda",
+        "Report a bug": "Annunziar in sbagl",
+        "The administrator has not set a start date field.": "L'administratur n'ha betg definì in champ per la data d'entrada.",
+        "Starts {weekday}": "Cumenza {weekday}",
+        "Selection": "Selecziun",
+        "People by filter": "Persunas tenor filter",
+        "New colleagues": "Novs collegas",
+        "Started in the last (days, 1–90)": "Cumenzà en ils ultims (dis, 1–90)",
+        "Starts within (days, 0–30)": "Cumenzan en ils proxims (dis, 0–30)",
+        "Must be between {min} and {max}": "Sto esser tranter {min} e {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Quest secret è parti cun bleras organisaziuns partenarias, perquai spetga la memorisaziun il limit da dumondas e cuntinuescha lura. Tegna avert quest dialog.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Memia bleras dumondas tar organisaziuns partenarias. Nagut n'è vegnì memorisà; emprova anc ina giada en ina minuta.",
         "This version cannot be restored to this secret. Nothing was saved.": "Questa versiun na po betg vegnir restaurada per quest secret. Nagut n'è vegnì memorisà.",

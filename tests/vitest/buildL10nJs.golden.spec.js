@@ -19,6 +19,10 @@ import { describe, expect, it } from 'vitest'
 const SCRIPT = path.resolve(__dirname, '../../scripts/build-l10n-js.js')
 const PLURAL_RULES = path.resolve(__dirname, '../../scripts/l10n-plural-rules.js')
 const GOLDEN = path.resolve(__dirname, 'fixtures/buildL10nJs.golden.json')
+// The script requires the library's catalogue reader; the throwaway repository
+// gets a stub in its place, empty unless a case brings its own.
+const LIBRARY_STUB =
+	'node_modules/@conduction/nextcloud-vue/scripts/library-l10n-entries.js'
 
 /**
  * Pretty JSON text.
@@ -68,6 +72,15 @@ const CASES = {
 		),
 	},
 	'writes every catalogue': { files: L10N },
+	'merges the library entries, the app winning on a shared key': {
+		files: {
+			...L10N,
+			[LIBRARY_STUB]:
+				'module.exports = { libraryEntries: (locale) => locale === "nl"'
+				+ ' ? { Hello: "Hoi", Library: "Bibliotheek" }'
+				+ ' : { Hello: "Hi", Library: "Library" } }\n',
+		},
+	},
 	'--check when nothing is built': { args: ['--check'], files: L10N },
 	'--check with one stale': {
 		args: ['--check'],
@@ -163,6 +176,7 @@ function runCase(spec) {
 		const files = {
 			'scripts/build-l10n-js.js': fs.readFileSync(SCRIPT, 'utf8'),
 			'scripts/l10n-plural-rules.js': fs.readFileSync(PLURAL_RULES, 'utf8'),
+			[LIBRARY_STUB]: 'module.exports = { libraryEntries: () => ({}) }\n',
 			...spec.files,
 		}
 		for (const [rel, content] of Object.entries(files)) {

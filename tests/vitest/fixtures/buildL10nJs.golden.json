@@ -65,6 +65,22 @@
 			"l10n/README.md": "not a catalogue"
 		}
 	},
+	"merges the library entries, the app winning on a shared key": {
+		"status": 0,
+		"stdout": "  ✎ l10n/de.js written (2 keys)\n  ✎ l10n/en.js written (2 keys)\n  ✎ l10n/nl.js written (2 keys)\n",
+		"stderr": "",
+		"files": {
+			"appinfo/info.xml": "<info>\n\t<id> keepiq </id>\n</info>\n",
+			"l10n/.schema-l10n-baseline.json": "{\n  \"uncovered\": 3\n}",
+			"l10n/de.js": "OC.L10N.register(\n    \"keepiq\",\n    {\n        \"Library\": \"Library\",\n        \"Hello\": \"Hallo\"\n    },\n    \"nplurals=2; plural=(n != 1);\"\n)\n",
+			"l10n/de.json": "{\n  \"translations\": {\n    \"Hello\": \"Hallo\"\n  },\n  \"pluralForm\": \"\"\n}",
+			"l10n/en.js": "OC.L10N.register(\n    \"keepiq\",\n    {\n        \"Library\": \"Library\",\n        \"Ünï\\ncode\": \"é\\t\"\n    },\n    \"nplurals=2; plural=(n != 1);\"\n)\n",
+			"l10n/en.json": "{\n  \"translations\": {\n    \"Hello\": \"Hello\",\n    \"Say \\\"hi\\\"\": \"Say \\\"hi\\\"\",\n    \"Ünï\\ncode\": \"é\\t\"\n  }\n}",
+			"l10n/nl.js": "OC.L10N.register(\n    \"keepiq\",\n    {\n        \"Library\": \"Bibliotheek\",\n        \"Hello\": \"Hallo\"\n    },\n    \"nplurals=2; plural=(n > 1);\"\n)\n",
+			"l10n/nl.json": "{\n  \"translations\": {\n    \"Hello\": \"Hallo\"\n  },\n  \"pluralForm\": \"nplurals=2; plural=(n > 1);\"\n}",
+			"l10n/README.md": "not a catalogue"
+		}
+	},
 	"--check when nothing is built": {
 		"status": 1,
 		"stdout": "",

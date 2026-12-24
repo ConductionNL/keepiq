@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Réimse dáta don tréimhse",
+        "None: the widget does not follow the period": "Dada: ní leanann an giuirléid an tréimhse",
+        "Report a bug": "Tuairiscigh fabht",
+        "The administrator has not set a start date field.": "Níor shocraigh an riarthóir réimse dáta tosaithe.",
+        "Starts {weekday}": "Tosaíonn {weekday}",
+        "Selection": "Roghnú",
+        "People by filter": "Daoine de réir scagaire",
+        "New colleagues": "Comhghleacaithe nua",
+        "Started in the last (days, 1–90)": "Thosaigh le (laethanta, 1–90) anuas",
+        "Starts within (days, 0–30)": "Tosóidh sna (laethanta, 0–30) atá romhainn",
+        "Must be between {min} and {max}": "Caithfidh sé a bheith idir {min} agus {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Tá an rún seo comhroinnte le go leor eagraíochtaí comhpháirtíochta, mar sin tá an sábháil ag fanacht ar an teorainn cuardaigh agus leanfaidh sí ar aghaidh ansin. Coinnigh an fhuinneog seo oscailte.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "An iomarca cuardach ar eagraíochtaí comhpháirtíochta. Níor sábháladh aon rud; bain triail eile as i gceann nóiméid.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ní féidir an leagan seo a athchóiriú don rún seo. Níor sábháladh aon rud.",
