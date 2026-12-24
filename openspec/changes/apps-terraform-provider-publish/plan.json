@@ -1,0 +1,26 @@
+{
+  "change": "apps-terraform-provider-publish",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2442,
+  "feature_branch": "feature/2442/apps-terraform-provider-publish",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 An organisation admin creates `ConductionNL/terraform-provider-keepiq` with the deploy key and the GPG signing key that `.github/workflows/integrations-terraform.yml` expects (keepiq#1041). Verify: the workflow's mir",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Register the mirror in the Terraform Registry and the OpenTofu Registry as `conductionnl/keepiq`, then push the first `tf-v*` tag. Verify: `terraform init` and `tofu init` resolve and verify version 0.1.0 in a clean ",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "2.1 Replace the local-build install steps in `integrations/terraform-provider-keepiq/README.md` with the registry source. Verify: the README's example runs against the published version.",
+      "status": "pending"
+    }
+  ]
+}
