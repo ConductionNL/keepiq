@@ -34,8 +34,9 @@ use Throwable;
  * verstuurd (created), geopend (the link page was read), getoond (the secret
  * was served), bevestigd (the recipient confirmed the decrypt), and the end
  * states verlopen (expiry passed) and ingetrokken (revoked). A share's row is
- * deleted on revoke and after its last view, so the shares are found through
- * their `link_share.created` audit entries and each one's own trail.
+ * deleted on revoke and burnt after its last view (REQ-KSR-006), so the
+ * shares are found through their `link_share.created` audit entries and each
+ * one's own trail.
  *
  * @spec openspec/specs/link-sharing/spec.md
  */
@@ -77,6 +78,11 @@ class LinkShareStatusReader {
 
 		$live = [];
 		foreach ($this->mapper->findBySecretId($secretId) as $row) {
+			// A burnt row only waits for its confirm: its views are used up.
+			if ($row->isBurnt() === true) {
+				continue;
+			}
+
 			$live[(string)$row->getId()] = $row;
 		}
 

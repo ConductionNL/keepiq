@@ -224,8 +224,9 @@ class LinkShareService implements LinkShareServiceInterface {
 	 *
 	 * Every serve consumes one use and one attempt, atomically and only
 	 * while uses and attempts remain, so the usage limit and the attempt cap
-	 * hold whether or not the client ever confirms. The share is deleted as
-	 * soon as the serve that reaches either one has been read.
+	 * hold whether or not the client ever confirms. The serve that reaches
+	 * either one burns the share: no snapshot is left, and the row only
+	 * waits for the confirm (REQ-KSR-006).
 	 *
 	 * @param string $token The access token
 	 *
@@ -253,14 +254,15 @@ class LinkShareService implements LinkShareServiceInterface {
 
 		if ($linkShare->getUsageCount() >= $linkShare->getUsageLimit()) {
 			$this->burn(linkShare: $linkShare);
+			$this->logger->info("Keepiq: link share {$linkShare->getId()} burnt (usage limit reached), waiting for its confirm");
 			return $payload;
 		}
 
 		if ($linkShare->getFailedAttempts() >= self::MAX_FAILED_ATTEMPTS) {
-			$this->mapper->delete($linkShare);
+			$this->burn(linkShare: $linkShare);
 			$this->auditTrail->recordAutoDeleted(linkShareId: $linkShare->getId());
 			$this->logger->warning(
-				"Keepiq: link share {$linkShare->getId()} permanently deleted after "
+				"Keepiq: link share {$linkShare->getId()} burnt after "
 				. self::MAX_FAILED_ATTEMPTS . ' unconfirmed attempts'
 			);
 		}
@@ -290,7 +292,6 @@ class LinkShareService implements LinkShareServiceInterface {
 		}
 
 		$this->mapper->update($linkShare);
-		$this->logger->info("Keepiq: link share {$linkShare->getId()} burnt (usage limit reached), waiting for its confirm");
 	}//end burn()
 
 	/**

@@ -884,7 +884,8 @@ class LinkShareServiceTest extends TestCase {
 	}//end testListBySecretHidesBurntShares()
 
 	/**
-	 * The fifth serve without a confirmed decrypt deletes the share.
+	 * The fifth serve without a confirmed decrypt burns the share: no
+	 * snapshot is left, and a successful decrypt can still confirm.
 	 *
 	 * @return void
 	 */
@@ -893,9 +894,13 @@ class LinkShareServiceTest extends TestCase {
 		$after = $this->makeShare(['usageCount' => 5, 'usageLimit' => 10, 'failedAttempts' => 5]);
 		$this->mapper->method('countServeIfAllowed')->willReturn(1);
 		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
-		$this->mapper->expects($this->once())->method('delete')->with($after);
+		$this->mapper->expects($this->never())->method('delete');
+		$this->mapper->expects($this->once())->method('update')->with($after);
 
 		$this->service->serve('tok');
+
+		$this->assertTrue($after->isBurnt());
+		$this->assertSame('', $after->getArgon2idSalt());
 	}//end testServeBurnsAtTheAttemptCap()
 
 	/**
