@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Fusha e datës për periudhën",
+        "None: the widget does not follow the period": "Asnjë: widget-i nuk ndjek periudhën",
+        "Report a bug": "Raporto një gabim",
+        "The administrator has not set a start date field.": "Administratori nuk ka caktuar një fushë për datën e fillimit.",
+        "Starts {weekday}": "Fillon {weekday}",
+        "Selection": "Përzgjedhja",
+        "People by filter": "Njerëz sipas filtrit",
+        "New colleagues": "Kolegë të rinj",
+        "Started in the last (days, 1–90)": "Filluan gjatë (ditëve, 1–90) të fundit",
+        "Starts within (days, 0–30)": "Fillojnë gjatë (ditëve, 0–30) të ardhshme",
+        "Must be between {min} and {max}": "Duhet të jetë ndërmjet {min} dhe {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ky sekret është ndarë me shumë organizata partnere, prandaj ruajtja po pret kufirin e kërkimeve dhe pastaj vazhdon. Mbajeni këtë dritare të hapur.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Shumë kërkime te organizatat partnere. Asgjë nuk u ruajt; provoni përsëri pas një minute.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ky version nuk mund të rikthehet për këtë sekret. Asgjë nuk u ruajt.",

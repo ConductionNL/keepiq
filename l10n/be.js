@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Поле даты для перыяду",
+        "None: the widget does not follow the period": "Няма: віджэт не ідзе за перыядам",
+        "Report a bug": "Паведаміць пра памылку",
+        "The administrator has not set a start date field.": "Адміністратар не задаў поле даты пачатку працы.",
+        "Starts {weekday}": "Пачынае {weekday}",
+        "Selection": "Выбар",
+        "People by filter": "Людзі па фільтры",
+        "New colleagues": "Новыя калегі",
+        "Started in the last (days, 1–90)": "Пачалі за апошнія (дзён, 1–90)",
+        "Starts within (days, 0–30)": "Пачнуць у бліжэйшыя (дзён, 0–30)",
+        "Must be between {min} and {max}": "Павінна быць ад {min} да {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Гэты сакрэт абагулены з многімі партнёрскімі арганізацыямі, таму захаванне чакае ліміту запытаў і потым працягнецца. Не закрывайце гэта акно.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Занадта шмат запытаў да партнёрскіх арганізацый. Нічога не захавана; паспрабуйце яшчэ раз праз хвіліну.",
         "This version cannot be restored to this secret. Nothing was saved.": "Гэтую версію нельга аднавіць для гэтага сакрэту. Нічога не захавана.",

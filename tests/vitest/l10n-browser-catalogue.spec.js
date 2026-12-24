@@ -15,6 +15,7 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
+const { libraryEntries } = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
 const {
 	browserEntries,
 	renderJs,
@@ -73,12 +74,20 @@ describe('committed catalogues', () => {
 				([key, value]) => key !== value,
 			),
 		)
-		expect(served).toEqual(expected)
+		// The library's strings ride in the same file; the app wins on a shared key.
+		const library = libraryEntries('en')
+		for (const key of Object.keys(json.translations)) {
+			delete library[key]
+		}
+		expect(served).toEqual({ ...library, ...expected })
 		// The frontend parity source (en.json completed by en.js) still lists
-		// every key, so no locale's browser catalogue may drop one.
-		expect({ ...json.translations, ...served }).toEqual(json.translations)
+		// every app key, so no locale's browser catalogue may drop one.
+		const own = Object.fromEntries(
+			Object.entries(served).filter(([key]) => !(key in library)),
+		)
+		expect({ ...json.translations, ...own }).toEqual(json.translations)
 		expect(Object.keys(json.translations).length).toBeGreaterThan(
-			Object.keys(served).length,
+			Object.keys(own).length,
 		)
 	})
 })
