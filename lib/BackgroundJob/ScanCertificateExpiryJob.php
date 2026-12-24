@@ -155,8 +155,8 @@ class ScanCertificateExpiryJob extends TimedJob {
 	 * @return DateTime|null The notAfter instant
 	 */
 	private function notAfterOf(EncryptionSuite $suite): ?DateTime {
-		$pem = $suite->getCertificate();
-		if ($suite->getOwnerType() !== 'user' || $pem === null || $pem === '') {
+		$pem = $this->userCertificate(suite: $suite);
+		if ($pem === null) {
 			return null;
 		}
 
@@ -167,4 +167,21 @@ class ScanCertificateExpiryJob extends TimedJob {
 
 		return new DateTime((string)$parsed['notAfter']);
 	}//end notAfterOf()
+
+	/**
+	 * The PEM certificate of a user-owned suite, or null for another owner or
+	 * a suite without one.
+	 *
+	 * @param EncryptionSuite $suite The suite
+	 *
+	 * @return string|null
+	 */
+	private function userCertificate(EncryptionSuite $suite): ?string {
+		$pem = $suite->getCertificate();
+		if ($suite->getOwnerType() !== 'user' || $pem === '') {
+			return null;
+		}
+
+		return $pem;
+	}//end userCertificate()
 }//end class

@@ -129,16 +129,10 @@ class SecretRequestFillController extends OCSController {
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
 	private function requestView(SecretRequest $request, string $certificate): array {
-		$requestedFields = json_decode(json: $request->getRequestedFields(), associative: true);
-
-		if (is_array($requestedFields) === false) {
-			$requestedFields = [];
-		}
-
 		return [
 			'token' => $request->getToken(),
 			'status' => $request->getStatus(),
-			'requested_fields' => $requestedFields,
+			'requested_fields' => $this->requestedFieldsOf(request: $request),
 			'secret_type' => $this->secretRequestService->secretTypeName(request: $request),
 			'field_schemas' => $request->decodedFieldSchemas(),
 			'is_re_request' => $request->getIsReRequest(),
@@ -146,6 +140,23 @@ class SecretRequestFillController extends OCSController {
 			'public_certificate' => $certificate,
 		];
 	}//end requestView()
+
+	/**
+	 * The fields a request asks for, or an empty list when its stored value
+	 * is not a JSON array.
+	 *
+	 * @param SecretRequest $request The request
+	 *
+	 * @return array
+	 */
+	private function requestedFieldsOf(SecretRequest $request): array {
+		$requestedFields = json_decode(json: $request->getRequestedFields(), associative: true);
+		if (is_array($requestedFields) === false) {
+			return [];
+		}
+
+		return $requestedFields;
+	}//end requestedFieldsOf()
 
 	/**
 	 * The refusal for a request that cannot be shown or filled.
@@ -228,10 +239,8 @@ class SecretRequestFillController extends OCSController {
 	 */
 	private function fillFailure(Throwable $error, string $token): JSONResponse {
 		if ($error instanceof InvalidArgumentException) {
-			$status = $error->getCode();
-			if ($status < 400) {
-				$status = Http::STATUS_BAD_REQUEST;
-			}
+			// A code below 400 is not an HTTP error status: answer 400.
+			$status = max($error->getCode(), Http::STATUS_BAD_REQUEST);
 
 			return $this->refusal(error: $error, token: $token, status: $status);
 		}

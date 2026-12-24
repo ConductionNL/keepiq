@@ -369,21 +369,12 @@ class SecretController extends OCSController {
 	 * @throws WriteLockedException When a compromise-recovery migration is in progress
 	 */
 	private function createdData(array $body, string $userId): array {
-		$this->assertCreatable(
-			name: $body['name'],
-			key: $body['key'],
-			ownerType: $body['ownerType'],
-			ownerId: $body['ownerId']
-		);
+		$this->assertCreatable(name: $body['name'], key: $body['key'], ownerType: $body['ownerType'], ownerId: $body['ownerId']);
 		$extraUrls = $this->extraUrls(urls: $body['additionalUrls'], ownerType: $body['ownerType']);
 
-		$secret = $this->createOwnedSecret(
-			ownerType: $body['ownerType'],
-			ownerId: (string)$body['ownerId'],
-			data: $this->encryptedPayload(body: $body),
-			userId: $userId
-		);
-		$data   = $secret->jsonSerialize();
+		$payload = $this->encryptedPayload(body: $body);
+		$secret  = $this->createOwnedSecret(ownerType: $body['ownerType'], ownerId: (string)$body['ownerId'], data: $payload, userId: $userId);
+		$data    = $secret->jsonSerialize();
 		if ($extraUrls !== null && $this->urls !== null) {
 			$data['additionalUrls'] = $this->urls->replace(secret: $secret, userId: $userId, urls: $extraUrls);
 		}

@@ -308,13 +308,25 @@ class HandoverListService {
 			'type' => $item->getType(),
 			'status' => $item->getStatus(),
 			'action' => self::ACTIONS[$item->getStatus()],
+		] + $this->handoverIdentity(handover: $handover);
+	}//end rowIdentity()
+
+	/**
+	 * The client, environment and recipients of a staff row's handover.
+	 *
+	 * @param Handover $handover The handover
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function handoverIdentity(Handover $handover): array {
+		return [
 			'clientOrganisationId' => $handover->getClientOrganisationId(),
 			'clientOrganisationName' => $handover->getClientOrganisationName(),
 			'environmentRef' => $handover->getEnvironmentRef(),
 			'environmentLabel' => $handover->getEnvironmentLabel(),
 			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
 		];
-	}//end rowIdentity()
+	}//end handoverIdentity()
 
 	/**
 	 * The dates and reasons of a staff row's item.

@@ -379,13 +379,11 @@ class TeamFolderQueryService {
 		$best = null;
 		foreach ($this->ancestorTeamFolders(folderId: $teamFolder->getFolderId()) as $ancestor) {
 			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $ancestor->getId()) as $membership) {
-				if ($membership->getExpiresAt() !== null && $membership->getExpiresAt() <= new DateTime()) {
-					// Past its end date: it grants nothing, even before
-					// ExpireSharesJob removes it.
-					continue;
-				}
-
-				if ($this->membershipCovers(membership: $membership, userId: $userId) === true) {
+				// Past its end date: it grants nothing, even before
+				// ExpireSharesJob removes it.
+				if ($this->hasExpired(membership: $membership) === false
+					&& $this->membershipCovers(membership: $membership, userId: $userId) === true
+				) {
 					$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
 				}
 			}
@@ -393,6 +391,17 @@ class TeamFolderQueryService {
 
 		return $best;
 	}//end gradeOnTeamFolder()
+
+	/**
+	 * Whether a membership row is past its end date.
+	 *
+	 * @param TeamFolderMember $membership The membership row
+	 *
+	 * @return bool
+	 */
+	private function hasExpired(TeamFolderMember $membership): bool {
+		return $membership->getExpiresAt() !== null && $membership->getExpiresAt() <= new DateTime();
+	}//end hasExpired()
 
 	/**
 	 * The `manage` membership rows whose managers a membership of this team
@@ -603,15 +612,7 @@ class TeamFolderQueryService {
 			// group is expanded. The owner is never a member row (see
 			// TeamFolderMembershipResolver::assertMemberAddable()).
 			foreach ($manageRows as $membership) {
-				if ($membership->getMemberType() === 'user'
-					&& mb_strtolower($membership->getMemberId()) === mb_strtolower($memberId)
-				) {
-					return true;
-				}
-
-				if ($membership->getMemberType() === 'group'
-					&& $this->groupManager->isInGroup($memberId, $membership->getMemberId()) === true
-				) {
+				if ($this->rowNamesUser(membership: $membership, userId: $memberId) === true) {
 					return true;
 				}
 			}
@@ -619,12 +620,28 @@ class TeamFolderQueryService {
 			return false;
 		}
 
-		return $this->mayCoverAnyOf(
-			memberType: $memberType,
-			memberId: $memberId,
-			userIds: $this->managersFrom(manageRows: $manageRows, ownerId: $teamFolder->getOwnerId())
-		);
+		$managers = $this->managersFrom(manageRows: $manageRows, ownerId: $teamFolder->getOwnerId());
+
+		return $this->mayCoverAnyOf(memberType: $memberType, memberId: $memberId, userIds: $managers);
 	}//end coversAManager()
+
+	/**
+	 * Whether a membership row names this user directly or through one of
+	 * the user's groups.
+	 *
+	 * @param TeamFolderMember $membership The membership row
+	 * @param string           $userId     The user ID
+	 *
+	 * @return bool
+	 */
+	private function rowNamesUser(TeamFolderMember $membership, string $userId): bool {
+		if ($membership->getMemberType() === 'user') {
+			return mb_strtolower($membership->getMemberId()) === mb_strtolower($userId);
+		}
+
+		return $membership->getMemberType() === 'group'
+			&& $this->groupManager->isInGroup($userId, $membership->getMemberId()) === true;
+	}//end rowNamesUser()
 
 	/**
 	 * The ids of the membership rows a caller who is not the owner may not
