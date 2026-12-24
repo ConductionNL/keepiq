@@ -98,7 +98,7 @@ final class RememberingTable {
 /**
  * The create-or-extend migration steps behave the same way on every table.
  *
- * @spec openspec/specs/secret-store/spec.md
+ * @spec exclude Migration plumbing: every schema step builds its table once and leaves a second run alone; no domain behaviour.
  */
 class SchemaStepsIdempotentTest extends TestCase {
 
