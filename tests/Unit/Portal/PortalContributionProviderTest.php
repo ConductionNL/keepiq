@@ -1,0 +1,95 @@
+<?php
+
+/**
+ * Tests for the keepiq portal contribution provider
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Tests
+ * @package  OCA\Keepiq\Tests\Unit\Portal
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Tests\Unit\Portal;
+
+use OCA\Keepiq\Portal\PortalContribution;
+use OCA\Keepiq\Portal\PortalContributionProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The provider hands the portal the handover collection, its page and the actions.
+ */
+class PortalContributionProviderTest extends TestCase {
+	/**
+	 * Only the client audience gets a contribution.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheClientAudienceIsServed(): void {
+		$provider = new PortalContributionProvider();
+		$this->assertSame(expected: ['client'], actual: $provider->getAudiences());
+		$this->assertSame(expected: 'client', actual: $provider->getAudience());
+		$this->assertNull(actual: $provider->getContribution(subject: ['audience' => 'vendor-org']));
+		$this->assertNull(actual: $provider->getContribution(subject: []));
+	}//end testOnlyTheClientAudienceIsServed()
+
+	/**
+	 * The collection reads through the list action and has its own page.
+	 *
+	 * @return void
+	 */
+	public function testTheCollectionReadsThroughTheListActionOnItsOwnPage(): void {
+		$manifest = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client']);
+
+		$this->assertSame(
+			expected: [['id' => 'credentialHandovers', 'label' => 'Credential handovers', 'source' => ['action' => 'listCredentialHandovers']]],
+			actual: $manifest['collections']
+		);
+		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
+		$this->assertSame(expected: [['type' => 'collection', 'collection' => 'credentialHandovers']], actual: $manifest['pages'][0]['blocks']);
+	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
+
+	/**
+	 * Every declared action is handed over once, and only sensitive ones carry the timer.
+	 *
+	 * @return void
+	 */
+	public function testEveryActionIsHandedOverAsAnEndpointForward(): void {
+		$actions = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client'])['actions'];
+
+		$this->assertSame(expected: array_keys(array: PortalContribution::ACTIONS), actual: array_column(array: $actions, column_key: 'id'));
+		foreach ($actions as $action) {
+			$declared = PortalContribution::ACTIONS[$action['id']];
+			$this->assertSame(expected: 'endpoint-forward', actual: $action['type']);
+			$this->assertSame(expected: $declared['endpoint'], actual: $action['endpoint']);
+			$this->assertSame(expected: $declared['fields'], actual: $action['fields']);
+			$this->assertSame(expected: $declared['minTrust'], actual: $action['minTrust']);
+			$this->assertSame(expected: 'pipelinq.clientOrganisation', actual: $action['scopeClaim']);
+			if ($declared['sensitive'] === true) {
+				$this->assertSame(expected: 60, actual: $action['hideAfterSeconds']);
+				continue;
+			}
+
+			$this->assertArrayNotHasKey(key: 'hideAfterSeconds', array: $action);
+		}
+	}//end testEveryActionIsHandedOverAsAnEndpointForward()
+
+	/**
+	 * The list action is never sensitive, else the portal drops the collection's source.
+	 *
+	 * @return void
+	 */
+	public function testTheListActionIsNotSensitive(): void {
+		$this->assertFalse(condition: PortalContribution::ACTIONS[PortalContributionProvider::LIST_ACTION]['sensitive']);
+	}//end testTheListActionIsNotSensitive()
+}//end class
