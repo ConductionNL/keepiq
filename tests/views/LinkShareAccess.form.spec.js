@@ -182,6 +182,33 @@ describe('LinkShareAccess form wiring', () => {
 		)
 	})
 
+	// Serving the share counts a use; on a one-use link the share is gone
+	// after it is served, so who sent what has to be read first.
+	it('reads who sent what before the share is served', async () => {
+		const calls = []
+		let releaseAbout
+		store.fetchPublicLinkShareAbout = vi.fn(() => {
+			calls.push('about')
+			return new Promise((resolve) => {
+				releaseAbout = () => resolve({ senderName: 'Noor de Vries' })
+			})
+		})
+		store.fetchPublicLinkShare = vi.fn(() => {
+			calls.push('share')
+			return Promise.resolve(SHARE)
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		expect(calls).toEqual(['about'])
+
+		releaseAbout()
+		await flushPromises()
+		expect(calls).toEqual(['about', 'share'])
+		expect(
+			wrapper.find('[data-testid="link-share-about-sender"]').exists(),
+		).toBe(true)
+	})
+
 	it('keeps the page working when the about answer fails', async () => {
 		store.fetchPublicLinkShareAbout = vi.fn().mockRejectedValue(new Error('404'))
 		const wrapper = mount(LinkShareAccess)

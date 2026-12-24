@@ -33,9 +33,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // canonical equivalent is to await an already-resolved promise twice
 // to drain the microtask queue and let v-if branches re-render.
 async function flushPromises() {
-	await Promise.resolve()
-	await Promise.resolve()
-	await Promise.resolve()
+	for (let i = 0; i < 10; i++) {
+		await Promise.resolve()
+	}
 }
 import { createPinia, setActivePinia } from 'pinia'
 import LinkShareAccess from '../../src/views/LinkShareAccess.vue'
@@ -54,6 +54,10 @@ describe('LinkShareAccess', () => {
 			value: { pathname: url.pathname },
 			writable: true,
 		})
+		// Who sent what is read before the share; answer it without a request.
+		useLinkShareStore().fetchPublicLinkShareAbout = vi
+			.fn()
+			.mockResolvedValue(null)
 	})
 
 	it('Phase 1: fetches the public share metadata on mount', async () => {

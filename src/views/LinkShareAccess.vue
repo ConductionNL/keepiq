@@ -657,15 +657,16 @@ export default {
 		},
 
 		/**
-		 * Who sent what (REQ-KSR-002), loaded beside the share; a failure
-		 * leaves the page as it was.
+		 * Who sent what (REQ-KSR-002). Read before the share itself: serving
+		 * the share counts a use, so on a one-use link the share is gone once
+		 * it is served. A failure leaves the page as it was.
 		 *
 		 * @param {object} store The link share store.
-		 * @return {void}
+		 * @return {Promise<void>}
 		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
 		 */
 		loadAbout(store) {
-			Promise.resolve()
+			return Promise.resolve()
 				.then(() => store.fetchPublicLinkShareAbout(this.token))
 				.then((about) => {
 					this.about = about && typeof about === 'object' ? about : null
@@ -687,8 +688,9 @@ export default {
 			this.loadError = ''
 			try {
 				const store = useLinkShareStore()
-				// Who sent what is extra and never blocks the page.
-				this.loadAbout(store)
+				// Who sent what is extra and never fails the page; it is read
+				// first because serving the share below may use it up.
+				await this.loadAbout(store)
 				this.share = await store.fetchPublicLinkShare(this.token)
 			} catch (e) {
 				this.share = null
