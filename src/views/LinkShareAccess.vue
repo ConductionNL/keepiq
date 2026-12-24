@@ -281,14 +281,16 @@
 			</NcButton>
 			<!-- Board CnKqLinkOpen: until when the link works sits in the form
 			     card's footer, under the button. -->
-			<footer
+			<!-- A div, not a footer: the public shell styles footer elements
+			     as the page footer. -->
+			<div
 				v-if="expiresLine"
 				class="keepiq-link-share-access__form-footer"
 				data-testid="link-share-form-footer">
 				<p data-testid="link-share-about-expires">
 					{{ expiresLine }}
 				</p>
-			</footer>
+			</div>
 		</form>
 
 		<div
