@@ -64,6 +64,7 @@ The dashboard MUST display a prominent banner when a suite migration is in progr
 The dashboard MUST display a pending application counter to vault administrators. Non-administrators MUST NOT see this counter.
 
 #### Scenario: Pending applications exist
+@e2e exclude covered by tests/vitest/dashboardPendingApplications.scenarios.spec.js (vitest: the queue widget's endpoint, row and footer route, and the pending_apps_count > 0 gate) and tests/Unit/Service/DashboardSummaryServiceTest.php::testFetchSummaryOmitsPendingAppsForNonAdmin (admin-only counter) (vitest, phpunit)
 - GIVEN one or more applications are in `pending` status
 - WHEN a vault administrator views the dashboard
 - THEN the counter MUST show the number of pending registrations

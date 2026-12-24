@@ -253,24 +253,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$this->queries->assertCoversNoManager(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id, userId: $userId);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
-		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
-		if ($membership !== null && $restriction !== null) {
-			$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $userId, leaving: false);
-		}
-
-		$isNew = ($membership === null);
-		$membership ??= $this->createMembership(
-			teamFolderId: $teamFolderId,
-			memberType: $member->type,
-			memberId: $member->id,
-			userId: $userId
-		);
-		if ($restriction !== null) {
-			$membership = $this->applyRestriction(membership: $membership, restriction: $restriction);
-			if ($isNew === false) {
-				$this->audit->membershipChanged(actorId: $userId, membership: $membership);
-			}
-		}
+		$membership    = $this->upsertMembership(teamFolder: $teamFolder, member: $member, userId: $userId, restriction: $restriction);
 
 		$expanded = $this->memberships->expandMember(memberType: $member->type, memberId: $member->id);
 		$newUsers = array_values(array_diff($expanded, $coveredBefore, [$teamFolder->getOwnerId()]));
@@ -284,27 +267,43 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	}//end addMember()
 
 	/**
-	 * The membership row of a member, or null when there is none.
+	 * Create the membership of a member, or update the existing one when a restriction is sent.
 	 *
-	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param TeamFolder $teamFolder The TeamFolder the member joins
+	 * @param MemberRef $member The Nextcloud user or group to add
+	 * @param string $userId The caller adding the member
+	 * @param ShareRestriction|null $restriction Use-only and end date to apply, if any
 	 *
-	 * @return TeamFolderMember|null
+	 * @return TeamFolderMember
+	 *
+	 * @throws OwnerOnlyException When a manager changes a membership that covers a manager
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
 	 */
-	private function existingMembership(string $teamFolderId, string $memberType, string $memberId): ?TeamFolderMember {
+	private function upsertMembership(TeamFolder $teamFolder, MemberRef $member, string $userId, ?ShareRestriction $restriction): TeamFolderMember {
+		$teamFolderId = $teamFolder->getId();
 		try {
-			return $this->memberMapper->findMembership(
-				teamFolderId: $teamFolderId,
-				memberType: $memberType,
-				memberId: $memberId
-			);
+			$membership = $this->memberMapper->findMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id);
 		} catch (DoesNotExistException) {
-			return null;
+			$created = $this->createMembership(teamFolderId: $teamFolderId, memberType: $member->type, memberId: $member->id, userId: $userId);
+
+			if ($restriction === null) {
+				return $created;
+			}
+
+			return $this->applyRestriction(membership: $created, restriction: $restriction);
 		}
-	}//end existingMembership()
+
+		if ($restriction === null) {
+			return $membership;
+		}
+
+		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $userId, leaving: false);
+		$membership = $this->applyRestriction(membership: $membership, restriction: $restriction);
+		$this->audit->membershipChanged(actorId: $userId, membership: $membership);
+
+		return $membership;
+	}//end upsertMembership()
 
 	/**
 	 * Create (and audit) a new membership row.
