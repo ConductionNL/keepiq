@@ -36,20 +36,21 @@
 		class="keepiq-link-share-access"
 		:class="{ 'keepiq-link-share-access--wide': step === 1 && about }"
 		data-testid="link-share-access">
-		<!-- The board's band (CnKqLinkOpen): emblem, what this page is, and
-		     that it is a secured link. -->
+		<!-- The board's band (CnKqLinkOpen): a full-width page header with the
+		     emblem and what this page is on the left, and that it is a
+		     secured link on the right. -->
 		<div class="keepiq-link-share-access__band" data-testid="link-share-band">
 			<span class="keepiq-link-share-access__band-emblem" aria-hidden="true"
 				>⬢</span
 			>
-			<div>
-				<p class="keepiq-link-share-access__band-title">
-					{{ t('keepiq', 'Access for you') }}
-				</p>
-				<p class="keepiq-link-share-access__band-sub">
-					{{ t('keepiq', 'Secured link') }}
-				</p>
-			</div>
+			<p class="keepiq-link-share-access__band-title">
+				{{ t('keepiq', 'Access for you') }}
+			</p>
+			<p
+				class="keepiq-link-share-access__band-sub"
+				data-testid="link-share-band-secured">
+				{{ t('keepiq', 'Secured link') }}
+			</p>
 		</div>
 		<header class="keepiq-link-share-access__header">
 			<h1>{{ t('keepiq', 'Shared secret') }}</h1>
@@ -230,9 +231,6 @@
 						</span>
 					</div>
 				</section>
-				<p v-if="expiresLine" data-testid="link-share-about-expires">
-					{{ expiresLine }}
-				</p>
 			</section>
 			<p>
 				{{
@@ -281,6 +279,16 @@
 				@click="showHelp">
 				{{ t('keepiq', 'I did not expect this') }}
 			</NcButton>
+			<!-- Board CnKqLinkOpen: until when the link works sits in the form
+			     card's footer, under the button. -->
+			<footer
+				v-if="expiresLine"
+				class="keepiq-link-share-access__form-footer"
+				data-testid="link-share-form-footer">
+				<p data-testid="link-share-about-expires">
+					{{ expiresLine }}
+				</p>
+			</footer>
 		</form>
 
 		<div
@@ -903,12 +911,17 @@ export default {
 </script>
 
 <style scoped>
+/* The band is the page header: it runs to the card's edges (the card's
+   padding is 32px, 20px 16px on a phone) and keeps the card's top corners. */
 .keepiq-link-share-access__band {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 12px;
-	padding: 16px 20px;
-	border-radius: var(--border-radius-large);
+	gap: 8px 12px;
+	margin: -32px -32px 24px;
+	padding: 16px 32px;
+	border-radius: var(--border-radius-container, 16px)
+		var(--border-radius-container, 16px) 0 0;
 	background: var(--color-primary-element);
 	color: var(--color-primary-element-text);
 }
@@ -925,8 +938,23 @@ export default {
 }
 
 .keepiq-link-share-access__band-sub {
+	margin: 0 0 0 auto;
+	padding: 2px 12px;
+	border: 1px solid currentColor;
+	border-radius: var(--border-radius-pill, 999px);
+	font-size: 0.9em;
+}
+
+.keepiq-link-share-access__form-footer {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+}
+
+.keepiq-link-share-access__form-footer p {
 	margin: 0;
-	opacity: 0.85;
 }
 
 .keepiq-link-share-access__type {
@@ -1242,6 +1270,12 @@ export default {
 		padding: 20px 16px;
 		border-radius: 0;
 		box-shadow: none;
+	}
+
+	.keepiq-link-share-access__band {
+		margin: -20px -16px 16px;
+		padding: 12px 16px;
+		border-radius: 0;
 	}
 
 	.keepiq-link-share-access__step {
