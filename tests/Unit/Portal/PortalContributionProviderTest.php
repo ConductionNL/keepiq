@@ -74,6 +74,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(expected: $declared['endpoint'], actual: $action['endpoint']);
 			$this->assertSame(expected: $declared['fields'], actual: $action['fields']);
 			$this->assertSame(expected: $declared['minTrust'], actual: $action['minTrust']);
+			$this->assertSame(expected: 'pipelinq.clientOrganisation', actual: $action['scopeClaim']);
 			if ($declared['sensitive'] === true) {
 				$this->assertSame(expected: 60, actual: $action['hideAfterSeconds']);
 				continue;

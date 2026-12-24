@@ -55,6 +55,13 @@ class PortalContributionProvider {
 	public const HIDE_AFTER_SECONDS = 60;
 
 	/**
+	 * The portal account claim whose value the portal signs into every
+	 * forward's assertion as `clientOrganisation` (the app prefix is dropped);
+	 * PortalRequestGate refuses a forward without it.
+	 */
+	public const SCOPE_CLAIM = 'pipelinq.' . PortalContribution::SCOPE_CLAIM;
+
+	/**
 	 * The audiences keepiq contributes to.
 	 *
 	 * @return list<string> The audience identifiers.
@@ -111,7 +118,7 @@ class PortalContributionProvider {
 	private static function actions(): array {
 		$actions = [];
 		foreach (PortalContribution::ACTIONS as $id => $action) {
-			$declared = ['id' => $id, 'type' => 'endpoint-forward', ...$action];
+			$declared = ['id' => $id, 'type' => 'endpoint-forward', 'scopeClaim' => self::SCOPE_CLAIM, ...$action];
 			if ($action['sensitive'] === true) {
 				$declared['hideAfterSeconds'] = self::HIDE_AFTER_SECONDS;
 			}
