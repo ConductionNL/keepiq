@@ -61,6 +61,14 @@ class LinkShareService implements LinkShareServiceInterface {
 	public const MAX_FAILED_ATTEMPTS = 5;
 
 	/**
+	 * How long a burnt link share (its last use served) waits for the
+	 * recipient's confirm before it is removed, in seconds.
+	 *
+	 * @var int
+	 */
+	public const BURNT_CONFIRM_WINDOW = 86400;
+
+	/**
 	 * The audit trail of the link-share lifecycle.
 	 *
 	 * @var LinkShareAuditTrail
@@ -191,6 +199,12 @@ class LinkShareService implements LinkShareServiceInterface {
 			throw new RuntimeException('Link not found or expired');
 		}
 
+		if ($linkShare->isBurnt() === true) {
+			// Kept only so the recipient's confirm reaches the sender; it
+			// holds no snapshot and is removed once its window has passed.
+			throw new RuntimeException('Link not found or expired');
+		}
+
 		if ($linkShare->getUsageCount() >= $linkShare->getUsageLimit()) {
 			$this->mapper->delete($linkShare);
 			throw new RuntimeException('Link not found or expired');
@@ -238,8 +252,7 @@ class LinkShareService implements LinkShareServiceInterface {
 		$this->auditTrail->recordAccessed(linkShareId: $linkShare->getId());
 
 		if ($linkShare->getUsageCount() >= $linkShare->getUsageLimit()) {
-			$this->mapper->delete($linkShare);
-			$this->logger->info("Keepiq: link share {$linkShare->getId()} auto-deleted (usage limit reached)");
+			$this->burn(linkShare: $linkShare);
 			return $payload;
 		}
 
@@ -254,6 +267,31 @@ class LinkShareService implements LinkShareServiceInterface {
 
 		return $payload;
 	}//end serve()
+
+	/**
+	 * Burn a link share whose last use was just served: wipe the snapshot
+	 * and the salt, and keep the row for a short window so the recipient's
+	 * confirm still reaches the sender's status chain (REQ-KSR-004).
+	 *
+	 * @param LinkShare $linkShare The link share that reached its usage limit
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md#requirement-auto-deletion
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-used-up-link-waits-briefly-for-the-confirm-req-ksr-006
+	 */
+	private function burn(LinkShare $linkShare): void {
+		$linkShare->setEncryptedSecretSnapshot('');
+		$linkShare->setArgon2idSalt('');
+		$until     = (new DateTime())->setTimestamp(time() + self::BURNT_CONFIRM_WINDOW);
+		$expiresAt = $linkShare->getExpiresAt();
+		if ($expiresAt === null || $expiresAt > $until) {
+			$linkShare->setExpiresAt($until);
+		}
+
+		$this->mapper->update($linkShare);
+		$this->logger->info("Keepiq: link share {$linkShare->getId()} burnt (usage limit reached), waiting for its confirm");
+	}//end burn()
 
 	/**
 	 * Confirm a successful client-side decryption (Phase 2).
@@ -277,10 +315,24 @@ class LinkShareService implements LinkShareServiceInterface {
 			throw new RuntimeException('Link not found or expired');
 		}
 
-		$this->mapper->resetFailedAttempts($token);
-		$linkShare->setFailedAttempts(0);
+		$expiresAt = $linkShare->getExpiresAt();
+		if ($expiresAt !== null && $expiresAt < new DateTime()) {
+			$this->mapper->delete($linkShare);
+			throw new RuntimeException('Link not found or expired');
+		}
+
 		// The `bevestigd` step of the sender's status chain (keepiq-share-sender D2).
 		$this->auditTrail->recordConfirmed(linkShareId: $linkShare->getId());
+
+		if ($linkShare->isBurnt() === true) {
+			// The last use is confirmed: nothing is left to wait for.
+			$this->mapper->delete($linkShare);
+			$this->logger->info("Keepiq: link share {$linkShare->getId()} deleted after its last use was confirmed");
+			return $linkShare;
+		}
+
+		$this->mapper->resetFailedAttempts($token);
+		$linkShare->setFailedAttempts(0);
 
 		return $linkShare;
 	}//end confirmAccess()
@@ -306,6 +358,13 @@ class LinkShareService implements LinkShareServiceInterface {
 		}
 
 		$linkShare->setFailedAttempts($linkShare->getFailedAttempts() + 1);
+
+		if ($linkShare->isBurnt() === true) {
+			// The last use failed to decrypt: no confirm will come.
+			$this->mapper->delete($linkShare);
+			$this->auditTrail->recordAccessFailed(linkShareId: $linkShare->getId());
+			return;
+		}
 
 		if ($linkShare->getFailedAttempts() >= self::MAX_FAILED_ATTEMPTS) {
 			$this->mapper->delete($linkShare);
@@ -342,7 +401,7 @@ class LinkShareService implements LinkShareServiceInterface {
 		return array_values(
 			array_filter(
 				$shares,
-				static fn (LinkShare $share): bool => $share->getCreatedBy() === $userId
+				static fn (LinkShare $share): bool => $share->getCreatedBy() === $userId && $share->isBurnt() === false
 			)
 		);
 	}//end listBySecret()

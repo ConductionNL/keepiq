@@ -11,11 +11,13 @@
      not-found-or-expired response.
 
    Phase 2 — recipient types the access password; the page derives the
-     AES-GCM key via Argon2id, decrypts the snapshot client-side, and
-     POSTs a /confirm so the server resets the attempt counter.
+     AES-GCM key via Argon2id and decrypts the snapshot client-side.
+     "I have saved it" POSTs the one /confirm, which records the sender's
+     'bevestigd' step and resets the attempt counter.
 
   The server counts the use and the attempt when it serves the blob in
-  phase 1, and deletes the share once either limit is reached. The blob is
+  phase 1; the serve that uses up the link wipes its snapshot and keeps
+  the row only until the confirm (REQ-KSR-006). The blob is
   decrypted in the browser; the password NEVER reaches the server. A wrong
   password is retried against the blob already fetched.
 
@@ -738,8 +740,8 @@ export default {
 
 		/**
 		 * Phase 2: derive the Argon2id key from the supplied password,
-		 * decrypt the snapshot in the browser, then confirm so the server
-		 * resets the attempts.
+		 * decrypt the snapshot in the browser. The confirm follows from
+		 * "I have saved it" (onSaved).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-kdf-for-snapshot-encryption
@@ -760,10 +762,6 @@ export default {
 					this.password,
 				)
 				this.shownAt = new Date()
-				// The use was counted when the blob was served; a share that
-				// reached its limit is already gone, so a failed confirm is
-				// not a failed unlock.
-				await store.confirmPublicLinkShare(this.token).catch(() => null)
 			} catch (e) {
 				// "Invalid password", NOT "does not match": nothing is being
 				// compared against a second entry here — the recipient typed
@@ -775,13 +773,22 @@ export default {
 		},
 
 		/**
-		 * The recipient stored the secret: drop the decrypted value and the
-		 * passphrase from the page and show when it was shown and confirmed.
-		 * The server already counted the use and got its /confirm on unlock.
+		 * The recipient stored the secret: send the one /confirm (REQ-KSR-004),
+		 * drop the decrypted value and the passphrase from the page and show
+		 * when it was shown and confirmed. The use was counted when the blob
+		 * was served, so a failed confirm does not undo the done state.
 		 *
+		 * @return {Promise<void>}
 		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.3
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.5
 		 */
-		onSaved() {
+		async onSaved() {
+			if (this.done) {
+				return
+			}
+			await useLinkShareStore()
+				.confirmPublicLinkShare(this.token)
+				.catch(() => null)
 			this.done = {
 				shownAt: this.shownAt ?? new Date(),
 				confirmedAt: new Date(),

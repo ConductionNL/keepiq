@@ -258,6 +258,18 @@ class LinkShare extends Entity implements JsonSerializable {
 	}//end jsonSerialize()
 
 	/**
+	 * Whether the last use was served and the snapshot wiped: the row only
+	 * waits for the recipient's confirm.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-a-used-up-link-waits-briefly-for-the-confirm-req-ksr-006
+	 */
+	public function isBurnt(): bool {
+		return $this->encryptedSecretSnapshot === '' && $this->usageCount >= $this->usageLimit;
+	}//end isBurnt()
+
+	/**
 	 * Serialize only the public access payload (Phase 1).
 	 *
 	 * Returns the encrypted blob and salt required for client-side

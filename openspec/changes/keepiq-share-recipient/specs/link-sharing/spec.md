@@ -54,3 +54,18 @@ After the passphrase decrypts the snapshot in the browser, the page MUST show th
 - **WHEN** the recipient enters the passphrase, copies the password, ticks that they saved it and confirms
 - **THEN** the confirm request is sent once
 - **AND** the page shows the done state and no longer shows the values
+
+### Requirement: A used-up link waits briefly for the confirm (REQ-KSR-006)
+When the serve that reaches a link share's usage limit has been read, the server MUST wipe the encrypted snapshot and the salt at once and MUST keep the share's row for at most 24 hours (or until its own expiry, whichever is sooner), so the recipient's confirm still records the `bevestigd` step of the sender's status chain. A burnt share MUST answer every read, about and serve request with the generic 404, MUST be deleted when its confirm or a failed decrypt arrives, and MUST be deleted on any access after its window. It MUST NOT appear in the sender's list of link shares.
+
+#### Scenario: The recipient confirms a one-use link
+- **GIVEN** a link share with a usage limit of 1
+- **WHEN** the recipient opens it, decrypts the snapshot and confirms that they saved it
+- **THEN** the confirm request answers 200 and the `bevestigd` step is recorded
+- **AND** the share no longer exists
+
+#### Scenario: A burnt link holds no secret
+- **GIVEN** a link share whose last use was just served
+- **WHEN** anyone requests it again
+- **THEN** the answer is the generic 404
+- **AND** the stored row carries no snapshot and no salt

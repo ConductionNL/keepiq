@@ -61,7 +61,7 @@ describe('LinkShareAccess form wiring', () => {
 		await flushPromises()
 
 		expect(store.decryptPublicSnapshot).toHaveBeenCalledWith(SHARE, 's3cret')
-		expect(store.confirmPublicLinkShare).toHaveBeenCalledWith('tok one')
+		expect(store.confirmPublicLinkShare).not.toHaveBeenCalled()
 		expect(wrapper.vm.snapshot).toEqual({ name: 'Mail' })
 	})
 

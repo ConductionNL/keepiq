@@ -110,7 +110,8 @@ describe('LinkShareAccess', () => {
 		await flushPromises()
 
 		expect(store.decryptPublicSnapshot).toHaveBeenCalledTimes(1)
-		expect(store.confirmPublicLinkShare).toHaveBeenCalledWith('tok-abc')
+		// The confirm waits for "I have saved it" (REQ-KSR-004).
+		expect(store.confirmPublicLinkShare).not.toHaveBeenCalled()
 		expect(wrapper.vm.snapshot.key).toBe('ghp_AAA')
 		// Snapshot view rendered, form gone.
 		expect(wrapper.find('[data-testid="link-share-snapshot"]').exists()).toBe(
@@ -240,6 +241,9 @@ describe('LinkShareAccess', () => {
 
 		expect(wrapper.vm.unlockError).toBe('')
 		expect(wrapper.vm.snapshot).toEqual({ name: 'Secret' })
+		await wrapper.vm.onSaved()
+		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
+		expect(wrapper.vm.done).not.toBeNull()
 	})
 
 	it('404 on load: surfaces the not-available message and does not render the form', async () => {
@@ -326,7 +330,10 @@ describe('LinkShareAccess', () => {
 		expect(
 			wrapper.find('[data-testid="link-share-done-confirmed"]').text(),
 		).not.toBe('')
-		// The confirm went out once, on unlock; saving adds no request.
+		// The confirm goes out once, from "I have saved it" (REQ-KSR-004).
+		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
+		expect(store.confirmPublicLinkShare).toHaveBeenCalledWith('tok-abc')
+		await wrapper.vm.onSaved()
 		expect(store.confirmPublicLinkShare).toHaveBeenCalledTimes(1)
 	})
 
