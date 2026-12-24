@@ -33,7 +33,6 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
-use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ShareRowsAppearedException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
@@ -461,31 +460,12 @@ class ShareSyncService {
 		// copy of a row the pending quarantine scan holds back. The source row
 		// itself carries no share row and is always writable.
 		$judged = ($write->judged ?? $this->rowJudge->rowsOfSource(sourceId: $source->getId()));
-		$shareRows = [];
-		foreach ($judged->all() as $shareRow) {
-			$shareRows[$shareRow->getSecretId()] = $shareRow;
-		}
 
 		$updated = 0;
 		foreach ($updates as $update) {
-			$recipientSecretId = (string)($update['secretId'] ?? '');
-			if ($recipientSecretId === '' || isset($allowedIds[$recipientSecretId]) === false) {
-				continue;
-			}
-
-			try {
-				$copy = $this->secretMapper->findById($recipientSecretId);
-			} catch (DoesNotExistException) {
-				continue;
-			}
-
-			if ($recipientSecretId !== $source->getId()
-				&& $this->mayWriteCopy(
-					source: $source,
-					copy: $copy,
-					shareRow: ($shareRows[$recipientSecretId] ?? null),
-					judged: $judged
-				) === false
+			$copy = $this->findAllowedCopy(secretId: (string)($update['secretId'] ?? ''), allowedIds: $allowedIds);
+			if ($copy === null
+				|| ($copy->getId() !== $source->getId() && $this->mayWriteCopy(source: $source, copy: $copy, judged: $judged) === false)
 			) {
 				continue;
 			}
@@ -501,19 +481,42 @@ class ShareSyncService {
 	}//end writeCopyBlobs()
 
 	/**
+	 * The recipient copy a sync names, when this sync may write that id and
+	 * the row still exists, else null.
+	 *
+	 * @param string $secretId The copy's secret id, or '' when the update names none
+	 * @param array<string,bool> $allowedIds The secret ids this sync may write
+	 *
+	 * @return Secret|null
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-sync-on-update
+	 */
+	private function findAllowedCopy(string $secretId, array $allowedIds): ?Secret {
+		if ($secretId === '' || isset($allowedIds[$secretId]) === false) {
+			return null;
+		}
+
+		try {
+			return $this->secretMapper->findById($secretId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end findAllowedCopy()
+
+	/**
 	 * Whether a sync may write a recipient copy: its share row's target holds
 	 * it, and the pending quarantine scan does not hold the row back.
 	 *
 	 * @param Secret $source The source secret being synced
 	 * @param Secret $copy The recipient copy
-	 * @param ShareTarget|null $shareRow The share row naming the copy, or null when none does
-	 * @param JudgedShareRows $judged The source's judged share rows
+	 * @param JudgedShareRows $judged The source's judged share rows, among them the one naming the copy
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
-	private function mayWriteCopy(Secret $source, Secret $copy, ?ShareTarget $shareRow, JudgedShareRows $judged): bool {
+	private function mayWriteCopy(Secret $source, Secret $copy, JudgedShareRows $judged): bool {
+		$shareRow = $judged->rowNaming(secretId: (string)$copy->getId());
 		if ($shareRow !== null && $shareRow->isHeldByTarget(copy: $copy) === true && $judged->verdict(row: $shareRow) === null) {
 			return true;
 		}
