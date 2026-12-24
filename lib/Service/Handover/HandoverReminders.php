@@ -27,6 +27,7 @@ namespace OCA\Keepiq\Service\Handover;
 use DateInterval;
 use DateTime;
 use OCA\Keepiq\Db\Handover;
+use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\HandoverItemMapper;
 use OCA\Keepiq\Db\HandoverMapper;
 use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
@@ -75,6 +76,31 @@ class HandoverReminders {
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-unconfirmed-and-unseen-items-are-reminded-once-req-hst-004
 	 */
 	public function remindClients(DateTime $now): int {
+		$waiting = $this->waitingByHandover(now: $now);
+		$reminded = 0;
+		foreach ($waiting as $entry) {
+			foreach ($entry['items'] as $item) {
+				$item->setClientRemindedAt($now);
+				$this->items->update($item);
+			}
+
+			$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_REMINDER, handover: $entry['handover'], waiting: count($entry['items']));
+			$reminded++;
+		}
+
+		return $reminded;
+	}//end remindClients()
+
+	/**
+	 * The sent items about to expire that were not reminded yet, grouped by their handover.
+	 *
+	 * Handovers whose whole lifetime is no longer than the client lead time are left out.
+	 *
+	 * @param DateTime $now The current time
+	 *
+	 * @return array<string, array{handover: Handover, items: array<int, HandoverItem>}> By handover id
+	 */
+	private function waitingByHandover(DateTime $now): array {
 		$until   = (clone $now)->add(new DateInterval('PT' . self::CLIENT_LEAD_HOURS . 'H'));
 		$waiting = [];
 		foreach ($this->items->findExpiringBetween(statuses: [HandoverStatus::SENT], from: $now, until: $until) as $item) {
@@ -91,19 +117,8 @@ class HandoverReminders {
 			$waiting[$handover->getId()]['items'][]  = $item;
 		}
 
-		$reminded = 0;
-		foreach ($waiting as $entry) {
-			foreach ($entry['items'] as $item) {
-				$item->setClientRemindedAt($now);
-				$this->items->update($item);
-			}
-
-			$this->notices->portal(kind: PortalHandoverNoticeEvent::KIND_REMINDER, handover: $entry['handover'], waiting: count($entry['items']));
-			$reminded++;
-		}
-
-		return $reminded;
-	}//end remindClients()
+		return $waiting;
+	}//end waitingByHandover()
 
 	/**
 	 * Remind the creator of items shown 48 hours ago and still not confirmed.
