@@ -1,0 +1,36 @@
+{
+  "change": "portability-cxp-cross-provider-transfer",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2455,
+  "feature_branch": "feature/2455/portability-cxp-cross-provider-transfer",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Verify `createImportRequest`, `sealForRequest` and `openEnvelope` against the published CXP test vectors and fix drift. Verify: vitest with the vectors.",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Add request-as-file and response-as-file to the receive path of the dialog. Verify: vitest of a full request, foreign seal and open; Playwright flow with a fixture response file. Playwright done 2026-11-17 on a throw",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 Add Send to another provider with a loaded request file, and the item filter (all, folder, selection) in `export.js`. Verify: vitest that only the chosen items are sealed.",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "3.1 Add strings to every shipped locale. Verify: `npm run test:l10n`.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "3.2 Set row `portability-08` to built and archive the change. Verify: parity_verify --strict.",
+      "status": "pending"
+    }
+  ]
+}

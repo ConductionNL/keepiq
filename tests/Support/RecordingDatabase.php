@@ -328,11 +328,14 @@ trait RecordingDatabase {
 
 			return $all;
 		});
-		$result->method('fetchFirstColumn')->willReturnCallback(static function () use (&$rows) {
-			$all = array_map(static fn (array $row) => reset($row), $rows);
-			$rows = [];
-			return $all;
-		});
+		// IResult::fetchFirstColumn() exists only from Nextcloud 33 on; stable32 lacks it.
+		if (method_exists(IResult::class, 'fetchFirstColumn') === true) {
+			$result->method('fetchFirstColumn')->willReturnCallback(static function () use (&$rows) {
+				$all = array_map(static fn (array $row) => reset($row), $rows);
+				$rows = [];
+				return $all;
+			});
+		}
 		$result->method('closeCursor')->willReturn(true);
 		return $result;
 	}//end recordingResult()

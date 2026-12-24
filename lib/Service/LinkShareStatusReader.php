@@ -34,8 +34,9 @@ use Throwable;
  * verstuurd (created), geopend (the link page was read), getoond (the secret
  * was served), bevestigd (the recipient confirmed the decrypt), and the end
  * states verlopen (expiry passed) and ingetrokken (revoked). A share's row is
- * deleted on revoke and after its last view, so the shares are found through
- * their `link_share.created` audit entries and each one's own trail.
+ * deleted on revoke and burnt after its last view (REQ-KSR-006), so the
+ * shares are found through their `link_share.created` audit entries and each
+ * one's own trail.
  *
  * @spec openspec/specs/link-sharing/spec.md
  */
@@ -85,10 +86,7 @@ class LinkShareStatusReader {
 			throw new DoesNotExistException('Secret not found');
 		}
 
-		$live = [];
-		foreach ($this->mapper->findBySecretId($secretId) as $row) {
-			$live[(string)$row->getId()] = $row;
-		}
+		$live = $this->liveRows(secretId: $secretId);
 
 		$statuses = [];
 		$seen     = [];
@@ -107,6 +105,27 @@ class LinkShareStatusReader {
 
 		return $statuses;
 	}//end forSecret()
+
+	/**
+	 * The item's link share rows by id, without the burnt ones.
+	 *
+	 * @param string $secretId The item
+	 *
+	 * @return array<string, LinkShare>
+	 *
+	 * @spec openspec/specs/link-sharing/spec.md
+	 */
+	private function liveRows(string $secretId): array {
+		$live = [];
+		foreach ($this->mapper->findBySecretId($secretId) as $row) {
+			// A burnt row only waits for its confirm: its views are used up.
+			if ($row->isBurnt() === false) {
+				$live[(string)$row->getId()] = $row;
+			}
+		}
+
+		return $live;
+	}//end liveRows()
 
 	/**
 	 * The `link_share.created` entries of one secret's link shares, newest first.

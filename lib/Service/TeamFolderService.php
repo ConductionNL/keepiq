@@ -756,7 +756,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
 	public function setMemberGrade(string $teamFolderId, string $memberId, GradeChange $change, string $ownerId): TeamFolderMember {
-		[$grade, $restriction] = [$change->grade, $change->restriction];
+		$grade = $change->grade;
 		if (in_array($grade, TeamFolderMember::GRADES, true) === false) {
 			throw new InvalidArgumentException(message: 'grade must be read, write or manage');
 		}
@@ -785,20 +785,13 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		}
 
 		$member->setGrade($grade);
+		$restriction = $change->restriction;
 		if ($restriction === null && $grade !== 'read') {
 			// Use-only is a read-grade option; an editor sees the value.
 			$restriction = new ShareRestriction(useOnly: false, expiresAt: $member->getExpiresAt());
 		}
 
-		if ($restriction !== null) {
-			$this->assertRestrictionFitsGrade(grade: $member->effectiveGrade(), restriction: $restriction);
-			$member->setUseOnly($restriction->useOnly);
-			$member->setExpiresAt($restriction->expiresAt);
-		}
-
-		$member = $this->memberMapper->update($member);
-		$this->resolveCopiesOf(membership: $member);
-
+		$member = $this->applyRestriction(membership: $member, restriction: $restriction);
 		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
 
 		return $member;
@@ -874,10 +867,11 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 	/**
 	 * Set a membership's use-only flag and end date, refusing use-only on a
-	 * grade other than `read`, and recompute the covered copies.
+	 * grade other than `read`, store the row and recompute the covered copies.
+	 * Without a restriction only the row (a new grade) is stored.
 	 *
-	 * @param TeamFolderMember $membership The membership row
-	 * @param ShareRestriction $restriction The new flag and end date
+	 * @param TeamFolderMember      $membership  The membership row
+	 * @param ShareRestriction|null $restriction The new flag and end date, or null to keep them
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -885,10 +879,13 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	private function applyRestriction(TeamFolderMember $membership, ShareRestriction $restriction): TeamFolderMember {
-		$this->assertRestrictionFitsGrade(grade: $membership->effectiveGrade(), restriction: $restriction);
-		$membership->setUseOnly($restriction->useOnly);
-		$membership->setExpiresAt($restriction->expiresAt);
+	private function applyRestriction(TeamFolderMember $membership, ?ShareRestriction $restriction): TeamFolderMember {
+		if ($restriction !== null) {
+			$this->assertRestrictionFitsGrade(grade: $membership->effectiveGrade(), restriction: $restriction);
+			$membership->setUseOnly($restriction->useOnly);
+			$membership->setExpiresAt($restriction->expiresAt);
+		}
+
 		$membership = $this->memberMapper->update($membership);
 		$this->resolveCopiesOf(membership: $membership);
 
