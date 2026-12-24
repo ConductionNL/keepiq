@@ -322,21 +322,37 @@ class SecretController extends OCSController {
 
 		try {
 			$data = $this->createdData(body: $body, userId: $userId);
-		} catch (NotFoundException $e) {
-			// The folder named in the request does not exist (keepiq#795).
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException|SuiteBlockedException $e) {
-			// ForbiddenException: the folder belongs to another user (keepiq#795),
-			// or a vault policy refused the write (admin-vault-policies D4).
-			return $this->forbidden(exception: $e);
-		} catch (WriteLockedException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: self::STATUS_LOCKED);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException|ForbiddenException|SuiteBlockedException|WriteLockedException|InvalidArgumentException $e) {
+			return $this->createFailure(exception: $e);
 		}//end try
 
 		return new JSONResponse(data: $data, statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Map a refused create to its response.
+	 *
+	 * @param NotFoundException|ForbiddenException|SuiteBlockedException|WriteLockedException|InvalidArgumentException $exception The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function createFailure(
+		NotFoundException|ForbiddenException|SuiteBlockedException|WriteLockedException|InvalidArgumentException $exception
+	): JSONResponse {
+		// ForbiddenException: the folder belongs to another user (keepiq#795), or a vault policy refused the write (admin-vault-policies D4).
+		if ($exception instanceof ForbiddenException || $exception instanceof SuiteBlockedException) {
+			return $this->forbidden(exception: $exception);
+		}
+
+		// NotFoundException: the folder named in the request does not exist (keepiq#795).
+		$status = match (true) {
+			$exception instanceof NotFoundException => Http::STATUS_NOT_FOUND,
+			$exception instanceof WriteLockedException => self::STATUS_LOCKED,
+			default => Http::STATUS_BAD_REQUEST,
+		};
+
+		return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
+	}//end createFailure()
 
 	/**
 	 * Create the secret a request body describes and return its response data.
