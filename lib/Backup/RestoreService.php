@@ -294,8 +294,12 @@ class RestoreService {
 		$rows = array_sum($written);
 		$this->auditRestore(
 			archiveName: $archiveName,
-			createdAt: (string)($manifest['createdAt'] ?? ''),
-			counts: ['tables' => count($written), 'rows' => $rows, 'blobs' => $blobs]
+			details: [
+				'createdAt' => (string)($manifest['createdAt'] ?? ''),
+				'tables' => count($written),
+				'rows' => $rows,
+				'blobs' => $blobs,
+			]
 		);
 
 		return ['rows' => $rows, 'blobs' => $blobs];
@@ -304,20 +308,19 @@ class RestoreService {
 	/**
 	 * Record the restore in the audit log.
 	 *
-	 * @param string $archiveName The archive name
-	 * @param string $createdAt When the archive was written
-	 * @param array{tables:int,rows:int,blobs:int} $counts What was restored
+	 * @param string                                                $archiveName The archive name
+	 * @param array{createdAt:string,tables:int,rows:int,blobs:int} $details     When the archive was written and what was restored
 	 *
 	 * @return void
 	 */
-	private function auditRestore(string $archiveName, string $createdAt, array $counts): void {
+	private function auditRestore(string $archiveName, array $details): void {
 		$this->audit->record(
 			(new AuditEventFactory())->forSystem(
 				eventType: AuditEventTypes::BACKUP_RESTORED,
 				objectType: 'backup',
 				objectId: $archiveName,
 				objectName: $archiveName,
-				metadata: (['archive' => $archiveName, 'createdAt' => $createdAt] + $counts),
+				metadata: (['archive' => $archiveName] + $details),
 			)
 		);
 	}//end auditRestore()

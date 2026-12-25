@@ -599,7 +599,7 @@ class SecretRequestService implements SecretRequestServiceInterface {
 		$this->policy->requireRequestableType(typeId: $typeId);
 
 		$secretService = $this->container->get(SecretService::class);
-		$shell         = $this->createPlaceholder(secretService: $secretService, placeholder: $placeholder, userId: $userId);
+		$shell         = $this->createPlaceholder(secretService: $secretService, placeholder: ($placeholder + ['userId' => $userId]));
 
 		try {
 			// The suite is read off the Secret the system just created rather
@@ -633,14 +633,14 @@ class SecretRequestService implements SecretRequestServiceInterface {
 	 * Create the keyless placeholder Secret a user-vault request targets.
 	 *
 	 * @param SecretService $secretService The secret service
-	 * @param array{name?: ?string, folderId?: ?string, typeId?: ?string} $placeholder The Secret's name, folder and type
-	 * @param string $userId The Nextcloud user creating the request
+	 * @param array{name?: ?string, folderId?: ?string, typeId?: ?string, userId: string} $placeholder The Secret's name, folder and type, and
+	 *        the Nextcloud user creating the request
 	 *
 	 * @return Secret The placeholder
 	 *
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
 	 */
-	private function createPlaceholder(SecretService $secretService, array $placeholder, string $userId): Secret {
+	private function createPlaceholder(SecretService $secretService, array $placeholder): Secret {
 		return $secretService->create(
 			data: [
 				'name' => ($placeholder['name'] ?? 'Unfilled request'),
@@ -655,7 +655,7 @@ class SecretRequestService implements SecretRequestServiceInterface {
 				// because a pending request will target this Secret.
 				'key' => '',
 			],
-			userId: $userId,
+			userId: $placeholder['userId'],
 			allowUnfilled: true
 		);
 	}//end createPlaceholder()

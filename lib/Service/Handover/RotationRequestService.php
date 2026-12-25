@@ -111,7 +111,7 @@ class RotationRequestService {
 		$this->moveToRotationRequested(item: $item);
 		$this->requests->insert($request);
 		$this->rotation->flag(secretId: $item->getSecretId(), reason: 'client_requested');
-		$this->announce(request: $request, handed: new HandedItem(item: $item, handover: $handover), actor: $actor, notify: $notify);
+		$this->announce(created: ['request' => $request, 'actor' => $actor, 'notify' => $notify], handed: new HandedItem(item: $item, handover: $handover));
 
 		return $request;
 	}//end create()
@@ -119,18 +119,19 @@ class RotationRequestService {
 	/**
 	 * Audit a new rotation request and alert the staff.
 	 *
-	 * @param RotationRequest $request The stored request
-	 * @param HandedItem      $handed  The item with its handover
-	 * @param array           $actor   The portal actor
-	 * @param array           $notify  The resolved notify contacts
+	 * @param array{request: RotationRequest, actor: array, notify: array} $created The stored request, the portal actor and the resolved
+	 *        notify contacts
+	 * @param HandedItem                                                    $handed  The item with its handover
 	 *
 	 * @return void
 	 */
-	private function announce(RotationRequest $request, HandedItem $handed, array $actor, array $notify): void {
+	private function announce(array $created, HandedItem $handed): void {
+		$request = $created['request'];
+		$notify = $created['notify'];
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_CREATED,
 			handed: $handed,
-			actor: $actor,
+			actor: $created['actor'],
 			extra: $this->requestMeta(request: $request) + [
 				'urgency' => $request->getUrgency(),
 				'incident' => $request->getIncident(),
