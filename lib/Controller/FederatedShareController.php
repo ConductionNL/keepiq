@@ -176,10 +176,7 @@ class FederatedShareController extends Controller {
 		}
 
 		if ($exception instanceof ShareScanPendingException) {
-			return new JSONResponse(
-				data: ['error' => 'share_scan_pending', 'message' => $exception->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return new JSONResponse(data: ['error' => 'share_scan_pending', 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
 		}
 
 		if ($exception instanceof RuntimeException) {

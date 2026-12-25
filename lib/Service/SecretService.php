@@ -1934,9 +1934,10 @@ class SecretService implements SecretServiceInterface {
 				break;
 			}
 
-			$matched += $this->fuzzyTermHits(pageRows: $pageRows, matched: $matched, term: $scan['term']);
+			$matched += $this->fuzzyTermHits(page: ['rows' => $pageRows, 'matched' => $matched], term: $scan['term']);
 			$offset += self::FUZZY_SCAN_PAGE_SIZE;
-			if ($this->fuzzyScanDone(pageSize: count($pageRows), matchedCount: count($matched), targetCount: $scan['targetCount']) === true) {
+			$progress = ['matchedCount' => count($matched), 'targetCount' => $scan['targetCount']];
+			if ($this->fuzzyScanDone(pageSize: count($pageRows), progress: $progress) === true) {
 				break;
 			}
 		}//end while
@@ -1947,16 +1948,15 @@ class SecretService implements SecretServiceInterface {
 	/**
 	 * The rows on one scan page that fuzzy-match the term and are not already matched.
 	 *
-	 * @param array<int,Secret> $pageRows One page of the owner's secrets
-	 * @param array<string,Secret> $matched The rows already matched
+	 * @param array{rows: array<int,Secret>, matched: array<string,Secret>} $page One page of the owner's secrets and the rows already matched
 	 * @param string $term The search term
 	 *
 	 * @return array<string,Secret>
 	 */
-	private function fuzzyTermHits(array $pageRows, array $matched, string $term): array {
+	private function fuzzyTermHits(array $page, string $term): array {
 		return $this->fuzzyPageHits(
-			pageRows: $pageRows,
-			matched: $matched,
+			pageRows: $page['rows'],
+			matched: $page['matched'],
 			termLower: mb_strtolower($term),
 			tolerance: $this->fuzzyTolerance(term: $term)
 		);
@@ -1998,13 +1998,12 @@ class SecretService implements SecretServiceInterface {
 	 * short, so the vault is exhausted.
 	 *
 	 * @param int $pageSize The rows on the page just scanned
-	 * @param int $matchedCount The rows matched so far
-	 * @param int $targetCount The requested window size, 0 for no early stop
+	 * @param array{matchedCount: int, targetCount: int} $progress The rows matched so far and the requested window size (0 for no early stop)
 	 *
 	 * @return bool
 	 */
-	private function fuzzyScanDone(int $pageSize, int $matchedCount, int $targetCount): bool {
-		if ($targetCount > 0 && $matchedCount >= ($targetCount * 2)) {
+	private function fuzzyScanDone(int $pageSize, array $progress): bool {
+		if ($progress['targetCount'] > 0 && $progress['matchedCount'] >= ($progress['targetCount'] * 2)) {
 			return true;
 		}
 
