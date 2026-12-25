@@ -2390,7 +2390,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Εισαγωγή κάθε θησαυροφυλακίου Passwork ως φακέλου ομάδας",
         "Members of {vault}": "Μέλη: {vault}",
         "Team folders shared: {n}": "Κοινόχρηστοι φάκελοι ομάδας: {n}",
-        "Sharing as a team folder failed for: {names}": "Η κοινή χρήση ως φακέλου ομάδας απέτυχε για: {names}"
+        "Sharing as a team folder failed for: {names}": "Η κοινή χρήση ως φακέλου ομάδας απέτυχε για: {names}",
+        "Ready since {date}": "Έτοιμο από {date}",
+        "I did not expect this": "Δεν το περίμενα"
     },
     "nplurals=2; plural=(n != 1);"
 )

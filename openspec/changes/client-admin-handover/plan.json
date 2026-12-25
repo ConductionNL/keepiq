@@ -1,0 +1,46 @@
+{
+  "change": "client-admin-handover",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2443,
+  "feature_branch": "feature/2443/client-admin-handover",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "0.1 Amend ADR-008: the exception excludes the platform `admin`, not the named client admin (REQ-ELH-001). Verify: ADR text and this change agree. Done in keepiq#2236 (ADR-008 \"Amended 14 Dec 2026\").",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "0.2 Reword REQ-PHO-002 in `portal-handover` (REQ-ELH-001). Verify: `openspec validate --changes --strict`. Done in keepiq#2236 (portal-handover spec REQ-PHO-002).",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.1 Item type `environment-login` with fields username, password, url; refuse username `admin`, expiry above 7 days and confirmation off (REQ-ELH-001, REQ-ELH-002). Verify: `HandoverServiceTest`. Done in `HandoverDraft` ",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "1.2 The reveal screen's change-password advice for this type (REQ-ELH-002). Verify: vitest on the reveal component. Component done: `SecretReveal` takes `itemType` and shows \"Change this password when you first sign in.\"",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "1.3 Secret request with the three fields per environment, created by customer service or by stackiq's machine client (REQ-ELH-003). Verify: `SecretRequestServiceTest`. Service done: `EnvironmentLoginRequest::create()` ch",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "1.4 Default team folder per client for deposits (REQ-ELH-004). Verify: `SecretRequestServiceTest` placement case. Store and placement done: `DepositFolders` (app config map client -> team folder); the request's placehold",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "1.5 Handover form: offer a filled `environment-login` for the chosen environment (REQ-ELH-002). Verify: the Playwright test replaces the `@e2e exclude` lines. Form done: a login secret can go as `environment-login` (Hand",
+      "status": "pending"
+    }
+  ]
+}

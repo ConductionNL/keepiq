@@ -122,6 +122,7 @@ The system MUST delete a secret's attachments (grants and reference-counted blob
 The system MUST dispatch typed events for attachment upload, download, and deletion carrying only non-sensitive identifiers — never the plaintext filename, file key, or content.
 
 #### Scenario: Upload dispatches a content-free event
+@e2e exclude covered by tests/Unit/Service/AttachmentServiceWriteTest.php::testUploadWritesInOrder (the completed upload dispatches one attachment.uploaded audit event whose metadata is only secretId and sizeBytes, no filename or key; phpunit, run green locally, a mutant adding a filename key to the metadata is caught)
 - GIVEN an attachment is uploaded
 - WHEN the upload completes
 - THEN an `AttachmentUploadedEvent` MUST be dispatched carrying only attachment id, secret id, ciphertext size, and timestamp

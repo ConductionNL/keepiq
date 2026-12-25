@@ -119,6 +119,15 @@ describe('adding', () => {
 		expect(created(sent)).toEqual([])
 	})
 
+	it('refuses a name of 256 characters, saying at most 255, without a request', async () => {
+		const { sent, user } = renderForm()
+		await user.click(field('Name'))
+		await user.paste('x'.repeat(256))
+		await user.click(save())
+		expect(screen.getByText('At most 255 characters')).toBeTruthy()
+		expect(created(sent)).toEqual([])
+	})
+
 	it('creates a login with its notes and fields, then hands over the new id', async () => {
 		const { sent, onSaved, user } = renderForm({ tabUrl: 'https://github.com/login' })
 		await user.type(field('Name'), 'GitHub')
