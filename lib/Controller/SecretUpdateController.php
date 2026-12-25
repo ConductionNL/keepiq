@@ -270,6 +270,25 @@ class SecretUpdateController extends OCSController {
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 */
 	private function requestedChanges(): array {
+		$data = array_merge($this->presentFields(), $this->mergeFlags());
+
+		$baseUpdatedAt = $this->request->getParam('baseUpdatedAt');
+		if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
+			$data['baseUpdatedAt'] = (string)$baseUpdatedAt;
+		}
+
+		return $data;
+	}//end requestedChanges()
+
+	/**
+	 * Each updatable field the request carries, as a string (an empty string
+	 * clears it; getParam() reads a JSON null as absent).
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function presentFields(): array {
 		$data = [];
 		foreach (SecretServiceInterface::UPDATABLE_FIELDS as $field) {
 			$value = $this->request->getParam($field, '__unset__');
@@ -278,6 +297,18 @@ class SecretUpdateController extends OCSController {
 			}
 		}
 
+		return $data;
+	}//end presentFields()
+
+	/**
+	 * The merge count and the re-prompt flag, when the request gives them.
+	 *
+	 * @return array<string,int|bool>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function mergeFlags(): array {
+		$data = [];
 		$mergedPending = $this->request->getParam('mergedPending');
 		if ($mergedPending !== null) {
 			$data['mergedPending'] = (int)$mergedPending;
@@ -289,13 +320,8 @@ class SecretUpdateController extends OCSController {
 			$data['reprompt'] = filter_var($reprompt, FILTER_VALIDATE_BOOLEAN);
 		}
 
-		$baseUpdatedAt = $this->request->getParam('baseUpdatedAt');
-		if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
-			$data['baseUpdatedAt'] = (string)$baseUpdatedAt;
-		}
-
 		return $data;
-	}//end requestedChanges()
+	}//end mergeFlags()
 
 	/**
 	 * A row as it is returned to the caller: without its ciphertext when it
