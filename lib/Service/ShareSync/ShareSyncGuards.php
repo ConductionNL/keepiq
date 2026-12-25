@@ -433,12 +433,23 @@ class ShareSyncGuards {
 				}
 			}
 
-			$rowHolds = (new FederatedValueFields())->blob(value: ($update[$field] ?? null)) !== null;
-			$this->assertRowMirrorsSource(field: $field, mirrors: $rowHolds === $sourceHolds);
+			$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
 		}
 
 		return $updates;
 	}//end mirrorField()
+
+	/**
+	 * Whether an update row carries a value blob for a field.
+	 *
+	 * @param array<string,mixed> $update The blob row
+	 * @param string $field `totp` or `passkeys`
+	 *
+	 * @return bool
+	 */
+	private function rowHolds(array $update, string $field): bool {
+		return (new FederatedValueFields())->blob(value: ($update[$field] ?? null)) !== null;
+	}//end rowHolds()
 
 	/**
 	 * Refuse a row whose value for a field disagrees with what the source holds.

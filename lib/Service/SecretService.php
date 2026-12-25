@@ -1936,8 +1936,7 @@ class SecretService implements SecretServiceInterface {
 
 			$matched += $this->fuzzyTermHits(page: ['rows' => $pageRows, 'matched' => $matched], term: $scan['term']);
 			$offset += self::FUZZY_SCAN_PAGE_SIZE;
-			$progress = ['matchedCount' => count($matched), 'targetCount' => $scan['targetCount']];
-			if ($this->fuzzyScanDone(pageSize: count($pageRows), progress: $progress) === true) {
+			if ($this->fuzzyScanDone(pageSize: count($pageRows), progress: [count($matched), $scan['targetCount']]) === true) {
 				break;
 			}
 		}//end while
@@ -1998,12 +1997,13 @@ class SecretService implements SecretServiceInterface {
 	 * short, so the vault is exhausted.
 	 *
 	 * @param int $pageSize The rows on the page just scanned
-	 * @param array{matchedCount: int, targetCount: int} $progress The rows matched so far and the requested window size (0 for no early stop)
+	 * @param array{0: int, 1: int} $progress The rows matched so far and the requested window size (0 for no early stop)
 	 *
 	 * @return bool
 	 */
 	private function fuzzyScanDone(int $pageSize, array $progress): bool {
-		if ($progress['targetCount'] > 0 && $progress['matchedCount'] >= ($progress['targetCount'] * 2)) {
+		[$matchedCount, $targetCount] = $progress;
+		if ($targetCount > 0 && $matchedCount >= ($targetCount * 2)) {
 			return true;
 		}
 

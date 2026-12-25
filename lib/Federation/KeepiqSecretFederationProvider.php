@@ -133,15 +133,9 @@ class KeepiqSecretFederationProvider implements ISignedCloudFederationProvider {
 
 		return match ($type) {
 			// The recipient removed their copy: the owner's side (task 4.4).
-			FederatedCopyDeclineServiceInterface::SHARE_DECLINED => $this->declines->handle(
-				providerId: $share['providerId'],
-				notification: $share['notification']
-			),
+			FederatedCopyDeclineServiceInterface::SHARE_DECLINED => $this->declines->handle(...$share),
 			// The recipient restored a declined copy and takes the share back.
-			FederatedCopyDeclineServiceInterface::SHARE_ACCEPTED => $this->declines->resume(
-				providerId: $share['providerId'],
-				notification: $share['notification']
-			),
+			FederatedCopyDeclineServiceInterface::SHARE_ACCEPTED => $this->declines->resume(...$share),
 			default => null,
 		};
 	}//end declineAnswer()
