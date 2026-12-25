@@ -358,10 +358,7 @@ class ConnectionReporter implements ConnectionReporterInterface {
 			return false;
 		}
 
-		$sent = $this->send(
-			key: $key,
-			build: static fn (): object => new $eventClass(app: self::APP_ID, key: $key, status: $status, message: $message)
-		);
+		$sent = $this->send(key: $key, build: static fn (): object => new $eventClass(app: self::APP_ID, key: $key, status: $status, message: $message));
 		if ($sent === true) {
 			$this->appConfig->setValueString(self::APP_ID, self::MEMORY_KEY_PREFIX . $key, $status . '|' . $now);
 		}
