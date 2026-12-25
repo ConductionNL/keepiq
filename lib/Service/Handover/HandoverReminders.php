@@ -104,12 +104,8 @@ class HandoverReminders {
 		$until   = (clone $now)->add(new DateInterval('PT' . self::CLIENT_LEAD_HOURS . 'H'));
 		$waiting = [];
 		foreach ($this->items->findExpiringBetween(statuses: [HandoverStatus::SENT], from: $now, until: $until) as $item) {
-			if ($item->getClientRemindedAt() !== null) {
-				continue;
-			}
-
-			$handover = $this->handover(id: $item->getHandoverId());
-			if ($handover === null || $this->lifetimeHours(handover: $handover) <= self::CLIENT_LEAD_HOURS) {
+			$handover = $this->waitingHandover(item: $item);
+			if ($handover === null) {
 				continue;
 			}
 
@@ -119,6 +115,26 @@ class HandoverReminders {
 
 		return $waiting;
 	}//end waitingByHandover()
+
+	/**
+	 * The handover of an item that still waits for its client reminder, or null when it needs none.
+	 *
+	 * @param HandoverItem $item An item about to expire
+	 *
+	 * @return Handover|null Null when the item was reminded, has no handover, or its handover is too short-lived
+	 */
+	private function waitingHandover(HandoverItem $item): ?Handover {
+		if ($item->getClientRemindedAt() !== null) {
+			return null;
+		}
+
+		$handover = $this->handover(id: $item->getHandoverId());
+		if ($handover === null || $this->lifetimeHours(handover: $handover) <= self::CLIENT_LEAD_HOURS) {
+			return null;
+		}
+
+		return $handover;
+	}//end waitingHandover()
 
 	/**
 	 * Remind the creator of items shown 48 hours ago and still not confirmed.

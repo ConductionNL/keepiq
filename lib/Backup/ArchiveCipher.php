@@ -120,7 +120,7 @@ class ArchiveCipher {
 		do {
 			$next = (string)fread($source, self::SEGMENT);
 			$final = ($next === '');
-			fwrite($sink, $this->encryptSegment(chunk: $chunk, contentKey: $contentKey, index: $index, final: $final));
+			fwrite($sink, $this->encryptSegment(chunk: $chunk, seal: ['contentKey' => $contentKey, 'index' => $index, 'final' => $final]));
 			$chunk = $next;
 			$index++;
 		} while ($final === false);
@@ -156,26 +156,18 @@ class ArchiveCipher {
 	 * Encrypt one segment into its length, nonce, cipher text and tag.
 	 *
 	 * @param string $chunk The plaintext segment
-	 * @param string $contentKey The 32-byte content key
-	 * @param int $index The segment position
-	 * @param bool $final Whether this is the last segment
+	 * @param array{contentKey: string, index: int, final: bool} $seal The 32-byte content key, the segment position and
+	 *                                                                 whether this is the last segment
 	 *
 	 * @return string The framed encrypted segment
 	 *
 	 * @throws RuntimeException When encryption fails
 	 */
-	private function encryptSegment(string $chunk, string $contentKey, int $index, bool $final): string {
+	private function encryptSegment(string $chunk, array $seal): string {
 		$nonce = random_bytes(12);
 		$tag = '';
-		$cipher = openssl_encrypt(
-			$chunk,
-			'aes-256-gcm',
-			$contentKey,
-			OPENSSL_RAW_DATA,
-			$nonce,
-			$tag,
-			$this->aad(index: $index, final: $final)
-		);
+		$aad = $this->aad(index: $seal['index'], final: $seal['final']);
+		$cipher = openssl_encrypt($chunk, 'aes-256-gcm', $seal['contentKey'], OPENSSL_RAW_DATA, $nonce, $tag, $aad);
 		if ($cipher === false) {
 			throw new RuntimeException('Archive encryption failed');
 		}
@@ -259,7 +251,7 @@ class ArchiveCipher {
 		$sawFinal = false;
 		try {
 			while (($lengthBytes = (string)fread($source, 4)) !== '') {
-				$segment = $this->decryptSegment(source: $source, lengthBytes: $lengthBytes, contentKey: $contentKey, index: $index);
+				$segment = $this->decryptSegment(source: $source, at: ['lengthBytes' => $lengthBytes, 'contentKey' => $contentKey, 'index' => $index]);
 				fwrite($sink, $segment['plain']);
 				$sawFinal = $segment['final'];
 				$index++;
@@ -276,17 +268,16 @@ class ArchiveCipher {
 	/**
 	 * Read and authenticate one segment.
 	 *
-	 * @param resource $source The archive, positioned after the segment length
-	 * @param string $lengthBytes The four length bytes already read
-	 * @param string $contentKey The content key
-	 * @param int $index The segment index
+	 * @param resource $source                                               The archive, positioned after the segment length
+	 * @param array{lengthBytes: string, contentKey: string, index: int} $at The four length bytes already read, the
+	 *                                                                       content key and the segment index
 	 *
 	 * @return array{plain: string, final: bool} The plaintext and whether it was the last segment
 	 *
 	 * @throws InvalidArgumentException When the segment does not authenticate
 	 */
-	private function decryptSegment($source, string $lengthBytes, string $contentKey, int $index): array {
-		$length = (int)(unpack('N', $lengthBytes)[1] ?? 0);
+	private function decryptSegment($source, array $at): array {
+		$length = (int)(unpack('N', $at['lengthBytes'])[1] ?? 0);
 		$nonce = (string)fread($source, 12);
 		$cipher = '';
 		if ($length > 0) {
@@ -295,7 +286,7 @@ class ArchiveCipher {
 
 		$tag = (string)fread($source, 16);
 		$final = $this->atEnd(handle: $source);
-		$plain = openssl_decrypt($cipher, 'aes-256-gcm', $contentKey, OPENSSL_RAW_DATA, $nonce, $tag, $this->aad(index: $index, final: $final));
+		$plain = openssl_decrypt($cipher, 'aes-256-gcm', $at['contentKey'], OPENSSL_RAW_DATA, $nonce, $tag, $this->aad(index: $at['index'], final: $final));
 		if ($plain === false) {
 			throw new InvalidArgumentException('The backup was changed or cut off');
 		}

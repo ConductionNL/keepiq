@@ -140,6 +140,20 @@ class SeedDevelopmentApplications implements IRepairStep {
 			// Not yet present — seed it.
 		}
 
+		$this->appMapper->insert($this->fixtureApplication(id: $id, spec: $spec));
+
+		return true;
+	}//end seedApplication()
+
+	/**
+	 * The application a fixture describes, registered (and approved when active) by admin.
+	 *
+	 * @param string                                                                 $id   The deterministic application id
+	 * @param array{name: string, description: string, type: string, status: string} $spec The fixture
+	 *
+	 * @return Application The application, not yet inserted
+	 */
+	private function fixtureApplication(string $id, array $spec): Application {
 		$application = new Application();
 		$application->setId($id);
 		$application->setName($spec['name']);
@@ -153,10 +167,9 @@ class SeedDevelopmentApplications implements IRepairStep {
 		}
 
 		$application->setCreatedAt(new DateTime());
-		$this->appMapper->insert($application);
 
-		return true;
-	}//end seedApplication()
+		return $application;
+	}//end fixtureApplication()
 
 	/**
 	 * Produce a deterministic UUIDv5 from an application name.
