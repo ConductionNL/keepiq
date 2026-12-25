@@ -197,17 +197,20 @@ class EncryptionSuiteController extends OCSController {
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-suite-creation-on-first-login
 	 */
-	private function hasKeyMaterial(?string $publicKey, ?string $encryptedPrivateKey): bool {
-		if ($publicKey === null || $publicKey === '') {
-			return false;
-		}
-
-		if ($encryptedPrivateKey === null || $encryptedPrivateKey === '') {
-			return false;
-		}
-
-		return true;
+	private function hasKeyMaterial(string|null $publicKey, string|null $encryptedPrivateKey): bool {
+		return $this->isFilled(value: $publicKey) && $this->isFilled(value: $encryptedPrivateKey);
 	}//end hasKeyMaterial()
+
+	/**
+	 * Whether a submitted value is present and non-empty.
+	 *
+	 * @param string|null $value The submitted value
+	 *
+	 * @return bool True when it is neither null nor ''
+	 */
+	private function isFilled(string|null $value): bool {
+		return $value !== null && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Create a new EncryptionSuite for the current user.
