@@ -359,12 +359,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 * @return string The resolved character set (each char unique)
 	 */
 	private function applyExclusions(string $charset, string $excludedCharacters): string {
-		$excluded = [];
-		if ($excludedCharacters !== '') {
-			foreach (str_split($excludedCharacters) as $char) {
-				$excluded[$char] = true;
-			}
-		}
+		$excluded = array_flip(str_split($excludedCharacters));
 
 		$resolved = '';
 		$seen = [];

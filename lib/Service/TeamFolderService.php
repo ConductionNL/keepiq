@@ -900,7 +900,11 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 */
 	private function applyRestriction(TeamFolderMember $membership, ?ShareRestriction $restriction): TeamFolderMember {
 		if ($restriction !== null) {
-			$this->assertRestrictionFitsGrade(grade: $membership->effectiveGrade(), restriction: $restriction);
+			// Use-only is refused on any grade but `read` (D2: editing a value you cannot see is not offered).
+			if ($restriction->useOnly === true && $membership->effectiveGrade() !== 'read') {
+				throw new InvalidArgumentException(message: 'Use only is available for the read grade only');
+			}
+
 			$membership->setUseOnly($restriction->useOnly);
 			$membership->setExpiresAt($restriction->expiresAt);
 		}
@@ -910,25 +914,6 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 		return $membership;
 	}//end applyRestriction()
-
-	/**
-	 * Refuse use-only on any grade but `read` (D2: editing a value you
-	 * cannot see is not offered).
-	 *
-	 * @param string $grade The membership's effective grade
-	 * @param ShareRestriction $restriction The requested flag and end date
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When use-only is asked for a write grade
-	 *
-	 * @spec openspec/specs/use-only-shares/spec.md#requirement-owners-can-share-a-secret-as-use-only
-	 */
-	private function assertRestrictionFitsGrade(string $grade, ShareRestriction $restriction): void {
-		if ($restriction->useOnly === true && $grade !== 'read') {
-			throw new InvalidArgumentException(message: 'Use only is available for the read grade only');
-		}
-	}//end assertRestrictionFitsGrade()
 
 	/**
 	 * Recompute the recipient copies of every user a membership covers.
