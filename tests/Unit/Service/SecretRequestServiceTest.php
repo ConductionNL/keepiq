@@ -36,6 +36,7 @@ use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Listener\SuiteMigrationAbortedListener;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\NewSecretRequest;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretPlaceholderCleaner;
 use OCA\Keepiq\Service\SecretRequestOutbox;
@@ -155,14 +156,7 @@ class SecretRequestServiceTest extends TestCase {
 				}
 			);
 
-		$result = $this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['password', 'login']),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice'
-		);
+		$result = $this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['password', 'login']), expiresAt: null), userId: 'alice');
 
 		$this->assertSame($captured, $result);
 		$this->assertSame('sec-1', $result->getSecretId());
@@ -184,14 +178,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateStoresAnEmptyListForFieldNamesThatAreNotJson(): void {
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$result = $this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ["\xff\xfe"]),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice'
-		);
+		$result = $this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ["\xff\xfe"]), expiresAt: null), userId: 'alice');
 
 		$this->assertSame('[]', $result->getRequestedFields());
 	}//end testCreateStoresAnEmptyListForFieldNamesThatAreNotJson()
@@ -207,14 +194,7 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('requestedFields cannot be empty');
 
-		$this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: []),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice'
-		);
+		$this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: []), expiresAt: null), userId: 'alice');
 	}//end testCreateRejectsEmptyFields()
 
 	/**
@@ -227,14 +207,7 @@ class SecretRequestServiceTest extends TestCase {
 	public function testCreateStoresTheFieldSchemas(): void {
 		$this->mapper->method('insert')->willReturnArgument(0);
 
-		$result = $this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['key', 'PIN'], schemas: ['PIN' => ['type' => 'string', 'pattern' => '^[0-9]{4,6}$', 'hidden' => true]]),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice',
-		);
+		$result = $this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key', 'PIN'], schemas: ['PIN' => ['type' => 'string', 'pattern' => '^[0-9]{4,6}$', 'hidden' => true]]), expiresAt: null), userId: 'alice');
 
 		$this->assertSame(
 			expected: ['PIN' => ['type' => 'string', 'pattern' => '^[0-9]{4,6}$', 'hidden' => true]],
@@ -258,14 +231,7 @@ class SecretRequestServiceTest extends TestCase {
 
 		$this->expectException(exception: InvalidArgumentException::class);
 
-		$this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['key'], schemas: ['PIN' => ['type' => 'string']]),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice',
-		);
+		$this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key'], schemas: ['PIN' => ['type' => 'string']]), expiresAt: null), userId: 'alice');
 	}//end testCreateRefusesASchemaForAFieldNotRequested()
 
 	/**
@@ -285,25 +251,11 @@ class SecretRequestServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willReturn($secret);
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$stored = $this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['key', 'PIN']),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice',
-		);
+		$stored = $this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key', 'PIN']), expiresAt: null), userId: 'alice');
 		$this->assertSame('sec-1', $stored->getSecretId());
 
 		try {
-			$this->service->create(
-				secretId: 'sec-1',
-				encryptionSuiteId: 'suite-1',
-				requestedFields: new RequestedFields(names: ['key', 'PIN'], schemas: ['PIN' => ['type' => 'string', 'hidden' => true]]),
-				isReRequest: false,
-				expiresAt: null,
-				userId: 'alice',
-			);
+			$this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key', 'PIN'], schemas: ['PIN' => ['type' => 'string', 'hidden' => true]]), expiresAt: null), userId: 'alice');
 			$this->fail('A field schema on an application\'s secret was accepted');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame("A request for an application's secret cannot carry field schemas", $e->getMessage());
@@ -1566,10 +1518,8 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectException(ForbiddenException::class);
 
 		$service->createForApplication(
-			secretId: 'sec-1',
 			applicationId: 'app-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			expiresAt: null,
+			request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['key'])),
 			userId: 'requester',
 		);
 	}//end testCreateForApplicationIsRefusedWhileWriteLocked()
@@ -1666,10 +1616,8 @@ class SecretRequestServiceTest extends TestCase {
 		);
 
 		$result = $service->createForApplication(
-			secretId: 'sec-1',
 			applicationId: 'app-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			expiresAt: null,
+			request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['key'])),
 			userId: 'requester',
 		);
 
@@ -1711,10 +1659,8 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectExceptionMessage('No active EncryptionSuite for application app-1');
 
 		$service->createForApplication(
-			secretId: 'sec-1',
 			applicationId: 'app-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			expiresAt: null,
+			request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: '', requestedFields: new RequestedFields(names: ['key'])),
 			userId: 'requester',
 		);
 	}//end testCreateForApplicationRejectsMissingSuite()
@@ -2026,14 +1972,7 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionCode(403);
 
-		$this->service->create(
-			secretId: 'sec-card',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice',
-		);
+		$this->service->create(request: new NewSecretRequest(secretId: 'sec-card', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key']), expiresAt: null), userId: 'alice');
 	}//end testRequestOnACardSecretIsRefused()
 
 	/**
@@ -2074,14 +2013,7 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('@schema holds the field schemas and cannot be requested');
 
-		$this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['key', '@schema']),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice',
-		);
+		$this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key', '@schema']), expiresAt: null), userId: 'alice');
 	}//end testTheSchemaMemberCannotBeRequested()
 
 	/**
@@ -2100,14 +2032,7 @@ class SecretRequestServiceTest extends TestCase {
 		$this->expectExceptionMessage('Not authorized for this secret');
 		$this->expectExceptionCode(403);
 
-		$this->service->create(
-			secretId: 'sec-1',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['key']),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'mallory',
-		);
+		$this->service->create(request: new NewSecretRequest(secretId: 'sec-1', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['key']), expiresAt: null), userId: 'mallory');
 	}//end testAnotherUsersCardIsRefusedWithoutNamingItsType()
 
 	/**
@@ -3016,14 +2941,7 @@ class SecretRequestServiceTest extends TestCase {
 		$this->secretMapper->method('findById')->willThrowException(new \OCP\AppFramework\Db\MultipleObjectsReturnedException('twice'));
 		$this->mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$result = $this->service->create(
-			secretId: 'sec-new',
-			encryptionSuiteId: 'suite-1',
-			requestedFields: new RequestedFields(names: ['password']),
-			isReRequest: false,
-			expiresAt: null,
-			userId: 'alice'
-		);
+		$result = $this->service->create(request: new NewSecretRequest(secretId: 'sec-new', encryptionSuiteId: 'suite-1', requestedFields: new RequestedFields(names: ['password']), expiresAt: null), userId: 'alice');
 
 		$this->assertSame('sec-new', $result->getSecretId());
 		$this->assertSame('alice', $result->getCreatedBy());

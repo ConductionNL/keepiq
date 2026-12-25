@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\FolderController;
 use OCA\Keepiq\Db\Folder;
@@ -174,7 +175,7 @@ class FolderControllerTest extends TestCase {
 	public function testCreateOwnsTheFolderBySessionUserAndAnswers201(): void {
 		$this->signIn(uid: 'alice');
 		$this->folderService->expects($this->once())->method('create')
-			->with('Work', 'parent-1', 'alice', 'icon-key', '#ff0000')
+			->with(new NewFolder(name: 'Work', parentId: 'parent-1', customIcon: 'icon-key', customColor: '#ff0000'), 'alice')
 			->willReturn($this->folder(name: 'Work'));
 
 		$response = $this->controller->create(

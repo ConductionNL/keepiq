@@ -173,12 +173,11 @@ class SuiteMigrationMapperQueriesTest extends TestCase {
 		$this->assertSame(3, $this->mapper()->deleteBySuiteIds(suiteIds: ['s1', 's2']));
 
 		$this->assertSame(
-			['delete(keepiq_suite_migr)', 'where(orX(in(old_suite_id, :p0), in(new_suite_id, :p1)))'],
+			['delete(keepiq_suite_migr)', 'where(orX(in(old_suite_id, :p0), in(new_suite_id, :p0)))'],
 			$this->opsOf(0)
 		);
-		$this->assertSame([':p0' => ['s1', 's2'], ':p1' => ['s1', 's2']], $this->paramsOf(0));
+		$this->assertSame([':p0' => ['s1', 's2']], $this->paramsOf(0));
 		$this->assertSame(IQueryBuilder::PARAM_STR_ARRAY, $this->queries[0]['types'][':p0']);
-		$this->assertSame(IQueryBuilder::PARAM_STR_ARRAY, $this->queries[0]['types'][':p1']);
 		$this->assertSame('statement', $this->ranOf(0));
 	}//end testDeleteBySuiteIdsDeletesEitherSide()
 }//end class

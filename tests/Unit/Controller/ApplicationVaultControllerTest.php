@@ -30,7 +30,9 @@ use OCA\Keepiq\Controller\ApplicationVaultController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Service\ApplicationManagerGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -38,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -48,6 +51,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
 class ApplicationVaultControllerTest extends TestCase {
 
 	/**
@@ -158,7 +163,7 @@ class ApplicationVaultControllerTest extends TestCase {
 	 */
 	public function testAnAdministratorSeesWhatAnApplicationHolds(): void {
 		$this->secrets->expects($this->once())->method('findByOwner')
-			->with('application', 'zgw-connector', null, null, 'asc', 1000, 0, null, SecretMapper::STATE_LIVE)
+			->with(new SecretListFilter(ownerType: 'application', ownerId: 'zgw-connector', state: SecretMapper::STATE_LIVE))
 			->willReturn([$this->secret('s1', 'zgw-api-token'), $this->secret('s2', 'db-password')]);
 
 		$response = $this->controllerFor(uid: 'admin', admin: true)->index(id: 'zgw-connector');

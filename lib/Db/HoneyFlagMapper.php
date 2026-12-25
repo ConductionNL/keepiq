@@ -31,6 +31,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<HoneyFlag>
  */
 class HoneyFlagMapper extends QBMapper {
+	use FindsByColumn;
 	/**
 	 * Constructor for HoneyFlagMapper.
 	 *
@@ -52,12 +53,7 @@ class HoneyFlagMapper extends QBMapper {
 	 * @throws DoesNotExistException When the secret is not flagged
 	 */
 	public function findBySecretId(string $secretId): HoneyFlag {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecretId()
 
 	/**
@@ -68,11 +64,6 @@ class HoneyFlagMapper extends QBMapper {
 	 * @return HoneyFlag[]
 	 */
 	public function findByOwner(string $ownerId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'owner_id', value: $ownerId));
 	}//end findByOwner()
 }//end class

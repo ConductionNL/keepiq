@@ -36,6 +36,7 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederatedShareSources;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\PartnerWrite;
 use OCP\Federation\ICloudIdManager;
 use OCP\IDBConnection;
 use OCP\OCM\IOCMDiscoveryService;
@@ -339,7 +340,7 @@ class ShareSaveVersionLockTest extends TestCase {
 			row: $saved,
 			certFingerprint: str_repeat('c', 64),
 			ciphertext: ['key' => 'NEW', 'login' => null, 'additionalFields' => null],
-			savedAt: $savedAt
+			write: new PartnerWrite(savedAt: $savedAt)
 		);
 		$due = fn (DateTime $now): bool => in_array(
 			$saved->getId(),
@@ -383,7 +384,7 @@ class ShareSaveVersionLockTest extends TestCase {
 			row: $share,
 			certFingerprint: str_repeat('c', 64),
 			ciphertext: ['key' => 'NEW', 'login' => null, 'additionalFields' => null],
-			savedAt: $savedAt
+			write: new PartnerWrite(savedAt: $savedAt)
 		);
 		$this->assertTrue($delivery->deliver(row: $share, type: FederatedNotificationDelivery::SHARE_UPDATED));
 

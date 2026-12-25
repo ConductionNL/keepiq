@@ -241,16 +241,27 @@ final class ShareSaveRequest {
 			return null;
 		}
 
-		if (is_string($restoredFrom) === false || $restoredFrom === '' || $this->patch === null) {
+		if ($this->restorable(restoredFrom: $restoredFrom) === false) {
 			throw $this->parser->invalidBody(what: 'restoredFrom');
 		}
 
-		if (array_diff(Secret::LEGACY_VALUE_FIELDS, array_keys($this->patch)) !== []) {
+		if (array_diff(Secret::LEGACY_VALUE_FIELDS, array_keys((array)$this->patch)) !== []) {
 			throw $this->parser->invalidBody(what: 'patch: a restore carries key, login and additionalFields');
 		}
 
 		return $restoredFrom;
 	}//end parseRestoredFrom()
+
+	/**
+	 * Whether the `restoredFrom` value names a version and the call carries a patch.
+	 *
+	 * @param mixed $restoredFrom The `restoredFrom` parameter
+	 *
+	 * @return bool
+	 */
+	private function restorable(mixed $restoredFrom): bool {
+		return is_string($restoredFrom) === true && $restoredFrom !== '' && $this->patch !== null;
+	}//end restorable()
 
 	/**
 	 * Whether a copy carries exactly the patch's value fields, null where the
@@ -323,16 +334,7 @@ final class ShareSaveRequest {
 			required: [],
 			optional: [...SecretService::UPDATABLE_FIELDS, 'mergedPending']
 		);
-		foreach ($patch as $field => $value) {
-			$valid = match ($field) {
-				'key' => is_string($value),
-				'mergedPending' => is_int($value) && $value >= 0,
-				default => $value === null || is_string($value),
-			};
-			if ($valid === false) {
-				throw $this->parser->invalidBody(what: 'patch.'.$field);
-			}
-		}
+		$this->assertPatchValues(patch: $patch);
 
 		if (array_intersect(Secret::VALUE_FIELDS, array_keys($patch)) === []) {
 			throw new ShareSaveRefusal(error: 'no_value_change', message: 'The patch changes no encrypted field');
@@ -341,6 +343,39 @@ final class ShareSaveRequest {
 		$this->parser->assertKeyNotEmpty(entry: $patch);
 		return $patch;
 	}//end parsePatch()
+
+	/**
+	 * Every patch value must have the type its field takes.
+	 *
+	 * @param array<string,mixed> $patch The patch fields
+	 *
+	 * @return void
+	 *
+	 * @throws ShareSaveRefusal `invalid_body` naming the first field with a wrong type
+	 */
+	private function assertPatchValues(array $patch): void {
+		foreach ($patch as $field => $value) {
+			if ($this->validPatchValue(field: (string)$field, value: $value) === false) {
+				throw $this->parser->invalidBody(what: 'patch.'.$field);
+			}
+		}
+	}//end assertPatchValues()
+
+	/**
+	 * Whether one patch value has the type its field takes.
+	 *
+	 * @param string $field The patch field
+	 * @param mixed  $value Its value
+	 *
+	 * @return bool
+	 */
+	private function validPatchValue(string $field, mixed $value): bool {
+		return match ($field) {
+			'key' => is_string($value),
+			'mergedPending' => is_int($value) && $value >= 0,
+			default => $value === null || is_string($value),
+		};
+	}//end validPatchValue()
 
 	/**
 	 * A date parameter, or null when absent.

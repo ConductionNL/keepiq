@@ -36,6 +36,9 @@ use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationWorkServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\EnvelopeCarry;
+use OCA\Keepiq\Service\MigrationRecordRef;
+use OCA\Keepiq\Service\ResealedFields;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -471,6 +474,8 @@ class MigrationController extends OCSController {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/migrate-emergency-access-on-rotation/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
@@ -500,41 +505,45 @@ class MigrationController extends OCSController {
 		}
 
 		try {
-			$migration = $this->requireOwnMigration(migrationId: $id, userId: $userId);
-
-			// Re-pointing to the new suite only makes sense while the migration
-			// owns the write lock; once terminated the sweep has already run.
-			if ($migration->getStatus() !== 'in_progress') {
-				return new JSONResponse(
-					data: ['message' => 'Migration is no longer in progress'],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
-
-			$contact = $this->envelopeService->reEnvelopeForRotation(
-				ownerId: $userId,
-				oldSuiteId: $migration->getOldSuiteId(),
-				newSuiteId: $migration->getNewSuiteId(),
-				contactId: $contactId,
-				recoveryEnvelope: $recoveryEnvelope,
-				sealedSuiteId: $granteeSuiteId
+			return $this->reEnvelopedContact(
+				userId: $userId,
+				input: ['id' => $id, 'contactId' => $contactId, 'envelope' => $recoveryEnvelope, 'suite' => $granteeSuiteId]
 			);
-
-			return new JSONResponse(
-				data: [
-					'id' => $contact->getId(),
-					'grantorSuiteId' => $contact->getGrantorSuiteId(),
-					'state' => $contact->getState(),
-				]
-			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		} catch (NotFoundException | ForbiddenException $e) {
+			return $this->refusal(exception: $e);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
 	}//end reEnvelopeEmergencyContact()
+
+	/**
+	 * Re-point one emergency contact at the new suite and answer with it.
+	 *
+	 * Re-pointing only makes sense while the migration owns the write lock;
+	 * once terminated the sweep has already run, so that answers 409.
+	 *
+	 * @param string $userId The acting user
+	 * @param array<string,string> $input The migration id, contact id, envelope and grantee suite
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws NotFoundException When the migration or contact is missing
+	 * @throws ForbiddenException When the migration is not the user's
+	 * @throws InvalidArgumentException When the envelope is refused
+	 */
+	private function reEnvelopedContact(string $userId, array $input): JSONResponse {
+		$migration = $this->requireOwnMigration(migrationId: $input['id'], userId: $userId);
+		if ($migration->getStatus() !== 'in_progress') {
+			return new JSONResponse(data: ['message' => 'Migration is no longer in progress'], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		$contact = $this->envelopeService->reEnvelopeForRotation(carry: new EnvelopeCarry(
+			ownerId: $userId, oldSuiteId: $migration->getOldSuiteId(), newSuiteId: $migration->getNewSuiteId(),
+			contactId: $input['contactId'], recoveryEnvelope: $input['envelope'], sealedSuiteId: $input['suite']
+		));
+
+		return new JSONResponse(data: ['id' => $contact->getId(), 'grantorSuiteId' => $contact->getGrantorSuiteId(), 'state' => $contact->getState()]);
+	}//end reEnvelopedContact()
 
 	/**
 	 * The acting user's id, or null when unauthenticated.
@@ -604,15 +613,9 @@ class MigrationController extends OCSController {
 	private function committedSecret(RecordOutcome $outcome, ReEncryptedFields $fields): array {
 		$this->requireKey(fields: $fields);
 
-		$secret = $this->workService->commitSecret(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			secretId: $outcome->recordId,
-			key: $fields->key,
-			login: $fields->login,
-			additionalFields: $fields->additionalFields,
-			totp: $fields->totp,
-			passkeys: $fields->passkeys
+		$secret = $this->workService->commitResealedSecret(
+			record: $this->recordRef(outcome: $outcome),
+			fields: $this->resealed(fields: $fields)
 		);
 
 		return [
@@ -635,15 +638,9 @@ class MigrationController extends OCSController {
 	private function committedVersion(RecordOutcome $outcome, ReEncryptedFields $fields): array {
 		$this->requireKey(fields: $fields);
 
-		$version = $this->workService->commitVersion(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			versionId: $outcome->recordId,
-			key: $fields->key,
-			login: $fields->login,
-			additionalFields: $fields->additionalFields,
-			totp: $fields->totp,
-			passkeys: $fields->passkeys
+		$version = $this->workService->commitResealedVersion(
+			record: $this->recordRef(outcome: $outcome),
+			fields: $this->resealed(fields: $fields)
 		);
 
 		return [
@@ -652,6 +649,38 @@ class MigrationController extends OCSController {
 			'encryptionSuiteId' => $version->getEncryptionSuiteId(),
 		];
 	}//end committedVersion()
+
+	/**
+	 * The migration record a commit re-points.
+	 *
+	 * @param RecordOutcome $outcome The record being committed
+	 *
+	 * @return MigrationRecordRef
+	 */
+	private function recordRef(RecordOutcome $outcome): MigrationRecordRef {
+		return new MigrationRecordRef(
+			migration: $outcome->owned->migration,
+			ownerId: $outcome->owned->userId,
+			recordId: $outcome->recordId
+		);
+	}//end recordRef()
+
+	/**
+	 * The re-encrypted value fields of a secret or version commit.
+	 *
+	 * @param ReEncryptedFields $fields The re-encrypted ciphertexts, key already required
+	 *
+	 * @return ResealedFields
+	 */
+	private function resealed(ReEncryptedFields $fields): ResealedFields {
+		return new ResealedFields(
+			key: (string)$fields->key,
+			login: $fields->login,
+			additionalFields: $fields->additionalFields,
+			totp: $fields->totp,
+			passkeys: $fields->passkeys
+		);
+	}//end resealed()
 
 	/**
 	 * Refuse a secret or version commit that carries no key ciphertext.
@@ -762,13 +791,8 @@ class MigrationController extends OCSController {
 	 * @return JSONResponse
 	 */
 	private function recordedFailure(RecordOutcome $outcome): JSONResponse {
-		$secretId = $this->workService->recordFailure(
-			migration: $outcome->owned->migration,
-			ownerId: $outcome->owned->userId,
-			store: $outcome->store,
-			recordId: $outcome->recordId,
-			message: (string) $outcome->error
-		);
+		$record = new MigrationRecordRef(migration: $outcome->owned->migration, ownerId: $outcome->owned->userId, recordId: $outcome->recordId);
+		$secretId = $this->workService->recordFailure(record: $record, store: $outcome->store, message: (string) $outcome->error);
 
 		return new JSONResponse(
 			data: [

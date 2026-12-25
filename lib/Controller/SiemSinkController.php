@@ -30,7 +30,6 @@ use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\SiemServiceInterface;
 use OCA\Keepiq\Service\Siem\SiemSinkRequest;
-use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,6 +42,8 @@ use OCP\IUserSession;
  * Admin endpoints for SIEM sink management.
  */
 class SiemSinkController extends OCSController {
+	use AuditAdminCaller;
+
 	/**
 	 * Constructor for SiemSinkController.
 	 *
@@ -61,21 +62,6 @@ class SiemSinkController extends OCSController {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * The admin uid, or null for any non-admin caller (§6.2 — the gate
-	 * runs before any sink logic).
-	 *
-	 * @return string|null
-	 */
-	private function adminUid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->areas->holds(userId: $user->getUID(), areaClass: AuditAdminSettings::class) === false) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end adminUid()
 
 	/**
 	 * 403 for non-admin callers.

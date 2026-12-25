@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\ApplicationServiceInterface;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -40,10 +41,13 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCSController;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
  * Authenticated API controller for application management.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The request, session, areas and service collaborators plus the NewApplication it hands the service.
  */
 class ApplicationController extends OCSController {
 	/**
@@ -180,6 +184,8 @@ class ApplicationController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 201 400 401
+	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.2
 	 */
@@ -205,39 +211,20 @@ class ApplicationController extends OCSController {
 
 		$user = $this->session->getUser();
 
-		if ($user === null) {
-			// Anonymous branch: only honoured when the admin opts in via
-			// app-config. The flag is read on every call (cheap key
-			// lookup) so toggling it takes effect immediately.
-			$anonEnabled = $this->appConfig->getValueString(
-				AppIdentity::APP_ID,
-				'anonymous_application_registration_enabled',
-				'0'
-			);
-			if ($anonEnabled !== '1') {
-				return new JSONResponse(
-					data: ['message' => 'Unauthorized'],
-					statusCode: Http::STATUS_UNAUTHORIZED
-				);
-			}
+		$refusal = $this->anonymousRefusal(user: $user);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// Anonymous registrations carry no uid and are never admin.
-		$uid = null;
-		$isAdmin = false;
-		if ($user !== null) {
-			$uid = $user->getUID();
-			$isAdmin = $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
-		}
+		$uid = $user?->getUID();
+		$isAdmin = $uid !== null && $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
 
 		try {
 			$entity = $this->service->register(
-				name: $name,
-				description: $description,
-				type: $type,
-				csr: $csr,
+				application: new NewApplication(name: $name, description: $description, type: $type, csr: $csr),
 				userId: $uid,
-				isAdmin: $isAdmin
+				isAdmin: $isAdmin,
 			);
 		} catch (InvalidArgumentException $e) {
 			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
@@ -245,6 +232,30 @@ class ApplicationController extends OCSController {
 
 		return new JSONResponse(data: $entity->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Refuse an anonymous caller unless the admin opted in via app-config.
+	 *
+	 * The flag is read on every call (cheap key lookup) so toggling it takes
+	 * effect immediately.
+	 *
+	 * @param IUser|null $user The signed-in user, null when anonymous
+	 *
+	 * @return JSONResponse|null The 401 response, or null when the caller may register
+	 */
+	private function anonymousRefusal(?IUser $user): ?JSONResponse
+	{
+		if ($user !== null) {
+			return null;
+		}
+
+		$anonEnabled = $this->appConfig->getValueString(AppIdentity::APP_ID, 'anonymous_application_registration_enabled', '0');
+		if ($anonEnabled === '1') {
+			return null;
+		}
+
+		return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
+	}//end anonymousRefusal()
 
 	/**
 	 * Approve a pending application (admin-only).
@@ -272,12 +283,7 @@ class ApplicationController extends OCSController {
 		try {
 			$entity = $this->service->approve(applicationId: $id, adminUserId: $uid, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($isAdmin === false) {
-				$status = Http::STATUS_FORBIDDEN;
-			}
-
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: $status);
+			return $this->adminRefusal(error: $e, isAdmin: $isAdmin);
 		}
 
 		return new JSONResponse(data: $entity->jsonSerialize());
@@ -309,12 +315,7 @@ class ApplicationController extends OCSController {
 		try {
 			$this->service->reject(applicationId: $id, adminUserId: $uid, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($isAdmin === false) {
-				$status = Http::STATUS_FORBIDDEN;
-			}
-
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: $status);
+			return $this->adminRefusal(error: $e, isAdmin: $isAdmin);
 		}
 
 		return new JSONResponse(data: ['status' => 'rejected', 'id' => $id]);
@@ -345,12 +346,7 @@ class ApplicationController extends OCSController {
 		try {
 			$this->service->delete(applicationId: $id, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
-			$status = Http::STATUS_BAD_REQUEST;
-			if ($isAdmin === false) {
-				$status = Http::STATUS_FORBIDDEN;
-			}
-
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: $status);
+			return $this->adminRefusal(error: $e, isAdmin: $isAdmin);
 		}
 
 		return new JSONResponse(data: ['status' => 'deleted', 'id' => $id]);
@@ -401,4 +397,24 @@ class ApplicationController extends OCSController {
 
 		return new JSONResponse(data: ['id' => $id, 'certificate' => $certificate]);
 	}//end certificate()
+
+	/**
+	 * The answer to a refused admin action: 403 for a caller without the
+	 * Applications admin area, 400 (the service's message) for one with it.
+	 *
+	 * @param InvalidArgumentException $error   The service's refusal
+	 * @param bool                     $isAdmin Whether the caller holds the area
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-6.1
+	 */
+	private function adminRefusal(InvalidArgumentException $error, bool $isAdmin): JSONResponse {
+		$status = Http::STATUS_FORBIDDEN;
+		if ($isAdmin === true) {
+			$status = Http::STATUS_BAD_REQUEST;
+		}
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
+	}//end adminRefusal()
 }//end class

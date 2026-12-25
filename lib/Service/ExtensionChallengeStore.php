@@ -133,21 +133,37 @@ class ExtensionChallengeStore implements ExtensionChallengeStoreInterface {
 			return null;
 		}
 
-		$challenge = base64_decode((string)$row['challenge'], true);
-		if ($challenge === false || $challenge === '') {
+		$challenge = $this->decoded(stored: $row['challenge']);
+		if ($challenge === null) {
 			return null;
 		}
 
 		$assertionChallenge = null;
 		if ($purpose === 'enrol') {
-			$assertionChallenge = base64_decode((string)($row['assertion_challenge'] ?? ''), true);
-			if ($assertionChallenge === false || $assertionChallenge === '') {
+			$assertionChallenge = $this->decoded(stored: $row['assertion_challenge'] ?? '');
+			if ($assertionChallenge === null) {
 				return null;
 			}
 		}
 
 		return ['challenge' => $challenge, 'assertionChallenge' => $assertionChallenge];
 	}//end take()
+
+	/**
+	 * The raw bytes of a stored base64 challenge, null when it is not valid base64 or empty.
+	 *
+	 * @param mixed $stored The stored column value
+	 *
+	 * @return string|null
+	 */
+	private function decoded(mixed $stored): ?string {
+		$bytes = base64_decode((string)$stored, true);
+		if ($bytes === false || $bytes === '') {
+			return null;
+		}
+
+		return $bytes;
+	}//end decoded()
 
 	/**
 	 * Delete every pending challenge of an app password.

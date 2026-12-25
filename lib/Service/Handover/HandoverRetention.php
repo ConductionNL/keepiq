@@ -151,6 +151,19 @@ class HandoverRetention {
 			return 0;
 		}
 
+		return ($this->anonymiseHandovers(subjectRef: $subjectRef)
+			+ $this->anonymiseItems(subjectRef: $subjectRef)
+			+ $this->anonymiseRequests(subjectRef: $subjectRef));
+	}//end anonymise()
+
+	/**
+	 * Rename the subject in the recipient lists of the handovers that name it.
+	 *
+	 * @param string $subjectRef The portal subject reference
+	 *
+	 * @return integer The number of rows changed
+	 */
+	private function anonymiseHandovers(string $subjectRef): int {
 		$changed = 0;
 		foreach ($this->handovers->findNamingSubject(subjectRef: $subjectRef) as $handover) {
 			$handover->setRecipients((string)json_encode($this->renamed(rows: $handover->getRecipientsList(), subjectRef: $subjectRef)));
@@ -158,6 +171,18 @@ class HandoverRetention {
 			$changed++;
 		}
 
+		return $changed;
+	}//end anonymiseHandovers()
+
+	/**
+	 * Blank the subject's name on the items it revealed or confirmed.
+	 *
+	 * @param string $subjectRef The portal subject reference
+	 *
+	 * @return integer The number of rows changed
+	 */
+	private function anonymiseItems(string $subjectRef): int {
+		$changed = 0;
 		foreach ($this->items->findBySubject(subjectRef: $subjectRef) as $item) {
 			if ($item->getRevealedBy() === $subjectRef) {
 				$item->setRevealedByName(self::ANONYMOUS);
@@ -171,6 +196,18 @@ class HandoverRetention {
 			$changed++;
 		}
 
+		return $changed;
+	}//end anonymiseItems()
+
+	/**
+	 * Rename the subject on the rotation requests that hold it.
+	 *
+	 * @param string $subjectRef The portal subject reference
+	 *
+	 * @return integer The number of rows changed
+	 */
+	private function anonymiseRequests(string $subjectRef): int {
+		$changed = 0;
 		foreach ($this->requests->findNamingSubject(subjectRef: $subjectRef) as $request) {
 			if ($request->getRequestedBy() === $subjectRef) {
 				$request->setRequestedByName(self::ANONYMOUS);
@@ -182,7 +219,7 @@ class HandoverRetention {
 		}
 
 		return $changed;
-	}//end anonymise()
+	}//end anonymiseRequests()
 
 	/**
 	 * A list of {subjectRef, name} with the subject's name replaced.

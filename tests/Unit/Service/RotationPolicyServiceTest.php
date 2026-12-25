@@ -384,7 +384,7 @@ class RotationPolicyServiceTest extends TestCase {
 		$hit->setId('sec-hit');
 		$hit->setPossiblyCompromisedAt(new DateTime('2026-07-01T00:00:00Z'));
 
-		$this->secretMapper->method('findByOwner')->willReturn([$clean, $hit]);
+		$this->secretMapper->method('findAllByOwner')->willReturn([$clean, $hit]);
 		$this->secretMapper->method('findById')->willReturn($hit);
 		$this->flagMapper->method('findBySecret')->willThrowException(new DoesNotExistException('none'));
 

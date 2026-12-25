@@ -29,10 +29,12 @@ use DateTime;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Kernel\Contracts\OfflineManifestServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -143,7 +145,7 @@ class OfflineManifestService implements OfflineManifestServiceInterface {
 				...$this->servable(secret: $secret, userId: $userId),
 				'sourceUpdatedAt' => $sourceVersions[$secret->getId()] ?? null,
 			],
-			$this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE)
+			$this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE))
 		);
 	}//end liveSecrets()
 
@@ -164,7 +166,7 @@ class OfflineManifestService implements OfflineManifestServiceInterface {
 			return $data;
 		}
 
-		return $this->privilegedGate->servable(secret: $secret, data: $data, userId: $userId, channel: 'offline');
+		return $this->privilegedGate->servable(secret: $secret, data: $data, to: new ServedTo(userId: $userId, channel: 'offline'));
 	}//end servable()
 
 	/**

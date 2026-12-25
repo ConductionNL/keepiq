@@ -46,6 +46,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
@@ -127,8 +128,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 *
 	 * @param string $secretId The owner's secret, or the owner's own received copy of it, whose source is then shared
 	 * @param string $userId The owner
-	 * @param string $recipientCloudId The recipient, `bob@cloud.partner.example`
-	 * @param string $certFingerprint SHA-256 of the certificate the browser verified and encrypted for
+	 * @param PartnerRecipient $recipient The recipient's cloud ID and the fingerprint of the certificate the browser verified and encrypted for
 	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
 	 *
 	 * @return FederatedShare
@@ -148,56 +148,37 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	public function create(
 		string $secretId,
 		string $userId,
-		string $recipientCloudId,
-		string $certFingerprint,
+		PartnerRecipient $recipient,
 		array $ciphertext,
 	): FederatedShare {
 		if ($this->root->isSupported() === false) {
 			throw new RuntimeException('federation_unavailable');
 		}
 
-		$secret = $this->ownedSecret(secretId: $secretId, userId: $userId);
-		// The new owner of a secret shares it through their own copy: the partner share goes on the source.
-		$source = ($this->sources->ownedSourceOf(copy: $secret, userId: $userId) ?? $secret);
-		// A read-only or restricted copy never leaves (task 3.4).
-		$source->assertOnwardShareable();
-		// Nor does a full one: partner shares hang off the original, which only its owner's save writes.
-		$this->sources->assertNotReceivedCopy(source: $source);
+		$source = $this->shareableSource(secretId: $secretId, userId: $userId);
+		$certFingerprint = $this->assertCiphertext(certFingerprint: $recipient->certFingerprint, ciphertext: $ciphertext);
 
-		$certFingerprint = $this->assertCiphertext(certFingerprint: $certFingerprint, ciphertext: $ciphertext);
+		$cloud = $this->resolveRecipient(recipient: $recipient);
 
-		try {
-			$recipient = $this->cloudIdManager->resolveCloudId($recipientCloudId);
-		} catch (InvalidArgumentException) {
-			throw new InvalidArgumentException('unknown_recipient');
-		}
-
-		$partner = $this->partners->requireOutboundPartner(remote: $recipient->getRemote());
+		$partner = $this->partners->requireOutboundPartner(remote: $cloud->getRemote());
 
 		$this->valueFields->assertPartnerStores(partner: $partner, ciphertext: $ciphertext);
 		$this->valueFields->assertMirrorsSource(partner: $partner, source: $source, ciphertext: $ciphertext);
 		// A share made from the owner's copy before D3 counts too: they revoke it first.
-		$this->assertNotSharedWith(secretIds: array_unique([$source->getId(), $secretId]), recipientCloudId: $recipient->getId());
+		$this->assertNotSharedWith(secretIds: array_unique([$source->getId(), $secretId]), recipientCloudId: $cloud->getId());
 
 		$sharedSecret = $this->random->generate(self::SHARED_SECRET_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
-		$now = new DateTime();
-		$row = new FederatedShare();
-		$row->setId(Uuid::uuid4()->toString());
-		$row->setSourceSecretId($source->getId());
-		$row->setOwnerId($userId);
-		$row->setRecipientCloudId($recipient->getId());
-		$row->setPartnerId($partner->getId());
-		$row->setRecipientCertFingerprint($certFingerprint);
-		$row->setKey($ciphertext['key']);
-		$row->setLogin($ciphertext['login'] ?? null);
-		$row->setAdditionalFields($ciphertext['additionalFields'] ?? null);
-		$row->setTotp($this->valueFields->blob(value: $ciphertext['totp'] ?? null));
-		$row->setPasskeys($this->valueFields->blob(value: $ciphertext['passkeys'] ?? null));
-		$row->setSharedSecretHash(hash('sha256', $sharedSecret));
-		$row->setStatus(FederatedShare::STATUS_ACTIVE);
-		$row->setNotifyAttempts(0);
-		$row->setCreatedAt($now);
-		$row->setUpdatedAt($now);
+		$row = $this->newRow(
+			ids: [
+				'source' => $source->getId(),
+				'owner' => $userId,
+				'cloud' => $cloud->getId(),
+				'partner' => $partner->getId(),
+				'fingerprint' => $certFingerprint,
+				'secretHash' => hash('sha256', $sharedSecret),
+			],
+			ciphertext: $ciphertext
+		);
 		$row = $this->shareMapper->insert(entity: $row);
 
 		if ($this->messenger->announce(row: $row, name: $source->getName(), sharedSecret: $sharedSecret) === false) {
@@ -211,6 +192,85 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	}//end create()
 
 	/**
+	 * The secret a partner share hangs off: the owner's secret, or the source of their own copy.
+	 *
+	 * @param string $secretId The owner's secret or copy
+	 * @param string $userId The owner
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the secret is not the user's own
+	 */
+	private function shareableSource(string $secretId, string $userId): Secret {
+		$secret = $this->ownedSecret(secretId: $secretId, userId: $userId);
+		// The new owner of a secret shares it through their own copy: the partner share goes on the source.
+		$source = ($this->sources->ownedSourceOf(copy: $secret, userId: $userId) ?? $secret);
+		// A read-only or restricted copy never leaves (task 3.4).
+		$source->assertOnwardShareable();
+		// Nor does a full one: partner shares hang off the original, which only its owner's save writes.
+		$this->sources->assertNotReceivedCopy(source: $source);
+		return $source;
+	}//end shareableSource()
+
+	/**
+	 * Resolve the recipient's cloud ID.
+	 *
+	 * @param PartnerRecipient $recipient The recipient
+	 *
+	 * @return ICloudId
+	 *
+	 * @throws InvalidArgumentException `unknown_recipient` when it does not parse
+	 */
+	private function resolveRecipient(PartnerRecipient $recipient): ICloudId {
+		try {
+			return $this->cloudIdManager->resolveCloudId($recipient->cloudId);
+		} catch (InvalidArgumentException) {
+			throw new InvalidArgumentException('unknown_recipient');
+		}
+	}//end resolveRecipient()
+
+	/**
+	 * A new active share row carrying the browser-made ciphertext.
+	 *
+	 * @param array{source: string, owner: string, cloud: string, partner: string, fingerprint: string, secretHash: string} $ids Who and what it joins
+	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
+	 *
+	 * @return FederatedShare
+	 */
+	private function newRow(array $ids, array $ciphertext): FederatedShare {
+		$row = new FederatedShare();
+		$row->setId(Uuid::uuid4()->toString());
+		$row->setSourceSecretId($ids['source']);
+		$row->setOwnerId($ids['owner']);
+		$row->setRecipientCloudId($ids['cloud']);
+		$row->setPartnerId($ids['partner']);
+		$row->setRecipientCertFingerprint($ids['fingerprint']);
+		$row->setSharedSecretHash($ids['secretHash']);
+		$row->setStatus(FederatedShare::STATUS_ACTIVE);
+		$row->setNotifyAttempts(0);
+		$row->setCreatedAt(new DateTime());
+		$row->setUpdatedAt($row->getCreatedAt());
+		return $this->withCiphertext(row: $row, ciphertext: $ciphertext);
+	}//end newRow()
+
+	/**
+	 * Set the browser-made ciphertext on a share row.
+	 *
+	 * @param FederatedShare $row The row
+	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
+	 *
+	 * @return FederatedShare The same row
+	 */
+	private function withCiphertext(FederatedShare $row, array $ciphertext): FederatedShare {
+		$row->setKey($ciphertext['key']);
+		$row->setLogin($ciphertext['login'] ?? null);
+		$row->setAdditionalFields($ciphertext['additionalFields'] ?? null);
+		$row->setTotp($this->valueFields->blob(value: $ciphertext['totp'] ?? null));
+		$row->setPasskeys($this->valueFields->blob(value: $ciphertext['passkeys'] ?? null));
+		return $row;
+	}//end withCiphertext()
+
+	/**
 	 * Store a share's new ciphertext and queue the SHARE_UPDATED notification
 	 * on the row itself. A share-save calls this inside its transaction and
 	 * sends after the commit; should that send never happen, the retry job
@@ -222,9 +282,8 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 * @param FederatedShare $row The live share, already checked to be the caller's
 	 * @param string $certFingerprint SHA-256 of the certificate the browser verified now
 	 * @param array{key:string,login:?string,additionalFields:?string,totp?:?string,passkeys?:?string} $ciphertext Encrypted for the recipient
-	 * @param DateTime $savedAt The save's version, which the share gets unless it already had it
-	 * @param array<string,mixed>|null $patch The share-save's patch of the owner's row, null outside a share-save
-	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
+	 * @param PartnerWrite $write The save's version, which the share gets unless it already had it, and for a
+	 *                            share-save the owner's patch and the head's kept fields it must mirror
 	 *
 	 * @return FederatedShare
 	 *
@@ -237,16 +296,9 @@ class FederatedShareService implements FederatedShareServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-password-change-reaches-bob
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-copies-change-only-with-the-owners-share-save
 	 */
-	public function writeCiphertext(
-		FederatedShare $row,
-		string $certFingerprint,
-		array $ciphertext,
-		DateTime $savedAt,
-		?array $patch = null,
-		array $kept = [],
-	): FederatedShare {
+	public function writeCiphertext(FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write): FederatedShare {
 		$certFingerprint = $this->assertCiphertext(certFingerprint: $certFingerprint, ciphertext: $ciphertext);
-		$this->valueFields->assertShareStores(row: $row, ciphertext: $ciphertext, partners: $this->partners, patch: $patch, kept: $kept);
+		$this->valueFields->assertShareStores(row: $row, ciphertext: $ciphertext, partners: $this->partners, write: $write);
 
 		$same = $certFingerprint === $row->getRecipientCertFingerprint();
 		$row->setRecipientCertFingerprint($certFingerprint);
@@ -259,10 +311,10 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		$row->setPasskeys(
 			$this->valueFields->next(ciphertext: $ciphertext, field: 'passkeys', stored: $row->getPasskeys(), sameCertificate: $same)
 		);
-		$row->stamp(now: $savedAt);
+		$row->stamp(now: $write->savedAt);
 		$row->setPendingNotification(FederatedNotificationDelivery::SHARE_UPDATED);
 		$row->setNotifyAttempts(0);
-		$row->setNextNotifyAt($this->delivery->leaseFrom(queuedAt: $savedAt));
+		$row->setNextNotifyAt($this->delivery->leaseFrom(queuedAt: $write->savedAt));
 		// A revoke whose SHARE_UNSHARED is still pending must keep it.
 		if ($this->shareMapper->updateIfActive(share: $row) === 0) {
 			throw new NotFoundException(message: 'Share not found');
@@ -307,7 +359,7 @@ class FederatedShareService implements FederatedShareServiceInterface {
 			throw new NotFoundException(message: 'Share not found');
 		}
 
-		$row = $this->writeCiphertext(row: $row, certFingerprint: $certFingerprint, ciphertext: $ciphertext, savedAt: $savedAt);
+		$row = $this->writeCiphertext(row: $row, certFingerprint: $certFingerprint, ciphertext: $ciphertext, write: new PartnerWrite(savedAt: $savedAt));
 		$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RESUMED, row: $row, actorId: $row->getOwnerId());
 
 		return $row;
@@ -569,47 +621,18 @@ class FederatedShareService implements FederatedShareServiceInterface {
 		// The signer must be the recipient's own partner, still allowed to
 		// receive from here, and the share must be live.
 		$partner = $this->partners->outboundPartnerForRemote(remote: $signer);
-		if ($partner === null || $partner->getId() !== $row->getPartnerId()
-			|| hash_equals($row->getSharedSecretHash(), hash('sha256', $sharedSecret)) === false
-			|| $this->isServable(row: $row, source: $source, partner: $partner, payload: $payload) === false
-		) {
-			return null;
-		}
 
-		return [
-			'shareId' => $row->getId(),
-			'ownerCloudId' => $this->cloudIdManager->getCloudId($row->getOwnerId(), null)->getId(),
-			'recipientCloudId' => $row->getRecipientCloudId(),
-			'recipientCertFingerprint' => $row->getRecipientCertFingerprint(),
-			'name' => $source->getName(),
-			'url' => $source->getUrl(),
-			'typeId' => $source->getTypeId(),
-			'key' => $row->getKey(),
-			'login' => $row->getLogin(),
-			'additionalFields' => $row->getAdditionalFields(),
-			'totp' => $row->getTotp(),
-			'passkeys' => $row->getPasskeys(),
-			'updatedAt' => $row->getUpdatedAt()?->format(DATE_ATOM),
-		];
+		return $this->pullAnswer()->answer(row: $row, pull: ['source' => $source, 'partner' => $partner, 'payload' => $payload]);
 	}//end answerPull()
 
 	/**
-	 * Whether a share may be served to this pull: it is active and belongs to its secret's owner, as one that an
-	 * ownership transfer left with the previous owner is not served, and the pull declared every value field it holds.
-	 * An older Keepiq declares none and would build a copy without them; that refusal alone is logged, as answerPull()
-	 * checks it last.
+	 * What a pull answer serves, and when.
 	 *
-	 * @param FederatedShare $row The share
-	 * @param Secret $source The secret it is of
-	 * @param FederationPartner $partner The pulling partner
-	 * @param array<array-key,mixed> $payload The pull request
-	 *
-	 * @return bool
+	 * @return FederatedPullAnswer
 	 */
-	private function isServable(FederatedShare $row, Secret $source, FederationPartner $partner, array $payload): bool {
-		return $row->getStatus() === FederatedShare::STATUS_ACTIVE && $row->getOwnerId() === $source->getOwnerId()
-			&& $this->valueFields->servable(row: $row, payload: $payload, logger: $this->logger, partner: $partner->getBaseUrl()) === true;
-	}//end isServable()
+	private function pullAnswer(): FederatedPullAnswer {
+		return new FederatedPullAnswer(cloudIdManager: $this->cloudIdManager, valueFields: $this->valueFields, logger: $this->logger);
+	}//end pullAnswer()
 
 	/**
 	 * The user's own secret, or not found.

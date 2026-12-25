@@ -46,30 +46,31 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
-use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Listener\HoneyTripwireListener;
+use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\DelegationService;
 use OCA\Keepiq\Service\DirectShareRegistrar;
 use OCA\Keepiq\Service\HoneyAccess;
 use OCA\Keepiq\Service\HoneyTripwireService;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\RecipientSecretCopyFactory;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
-use OCA\Keepiq\Service\RecipientCopyCleanup;
 use OCA\Keepiq\Service\ShareRevocationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -312,7 +313,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 		$this->plant(quarantined: $quarantined);
 		$friend  = $this->user('friend');
 		$factory = $this->createMock(RecipientSecretCopyFactory::class);
-		$factory->method('create')->willReturnCallback(
+		$factory->method('createCopy')->willReturnCallback(
 			fn (): Secret => $this->insertSecret(ownerId: $friend, createdAt: new DateTime())
 		);
 		$registrar = new DirectShareRegistrar(
@@ -357,8 +358,7 @@ class QuarantinedRowIsInertTest extends TestCase {
 			source: $this->sourceA,
 			updates: [['secretId' => $this->secretV->getId(), 'key' => 'EVIL']],
 			allowedIds: [$this->secretV->getId() => true],
-			savedAt: new DateTime(),
-			writerId: $this->attacker,
+			write: new CopyBlobWrite(savedAt: new DateTime(), writerId: $this->attacker)
 		);
 
 		$this->assertSame(($quarantined === true ? 'CIPHERTEXT' : 'EVIL'), $secrets->findById($this->secretV->getId())->getKey());

@@ -24,14 +24,16 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use InvalidArgumentException;
+use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Kernel\AppIdentity;
-use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
-use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
+use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretUrlService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -143,18 +145,34 @@ class SecretController extends OCSController {
 		}
 
 		try {
-			$onlyFavourites = in_array(strtolower((string)$favourite), ['1', 'true'], true);
-			$result = $this->secretService->list($userId, $folderId, $sort, $direction, $page, $limit, $typeId, $state, $onlyFavourites, $tag);
+			$query = (new SecretListQuery())->ofRoute(route: compact('folderId', 'sort', 'direction', 'page', 'limit', 'typeId', 'state', 'favourite', 'tag'));
+			$result = $this->secretService->list(userId: $userId, query: $query);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($state === 'live' && $search !== null && trim($search) !== '') {
-			$result = $this->secretService->search($userId, $search, $page, $limit, $folderId, $typeId, $onlyFavourites, $tag);
-		}
+		$result = $this->searchLive(listing: ['userId' => $userId, 'search' => $search, 'query' => $query], result: $result);
 
 		return new JSONResponse(data: $this->withExtraUrls(result: $result));
 	}//end index()
+
+	/**
+	 * Narrow a live list to the secrets matching a search term; other states and empty terms keep the list.
+	 *
+	 * @param array{userId: string, search: string|null, query: SecretListQuery} $listing The user listing, the fuzzy search term (if any)
+	 *        and the list query; only a live state is searched.
+	 * @param array                                                               $result  The unfiltered list answer.
+	 *
+	 * @return array The list answer, searched when it applies.
+	 */
+	private function searchLive(array $listing, array $result): array {
+		$search = $listing['search'];
+		if ($listing['query']->state !== 'live' || $search === null || trim($search) === '') {
+			return $result;
+		}
+
+		return $this->secretService->search(userId: $listing['userId'], term: $search, query: $listing['query']);
+	}//end searchLive()
 
 	/**
 	 * A list answer with each row's extra website addresses, so the vault
@@ -211,6 +229,18 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		return new JSONResponse(data: $this->shownData(secret: $secret, userId: $userId));
+	}//end show()
+
+	/**
+	 * The secret as the edit dialog reads it: its holder's tags and website addresses ride along.
+	 *
+	 * @param Secret $secret The secret
+	 * @param string $userId The viewing user
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shownData(Secret $secret, string $userId): array {
 		// The holder's tags ride along for the edit dialog (vault-favourites-tags-and-last-used).
 		$data   = $secret->jsonSerialize();
 		$tagged = $this->secretService->withTags([$data], $userId);
@@ -219,8 +249,8 @@ class SecretController extends OCSController {
 			$data = $this->urls->withUrls([$data])[0];
 		}
 
-		return new JSONResponse(data: $data);
-	}//end show()
+		return $data;
+	}//end shownData()
 
 	/**
 	 * Create a secret. The key, login, additionalFields, totp and passkeys arrive as ciphertext.
@@ -243,7 +273,7 @@ class SecretController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 403 423
+	 * @openapi-status 400 403 404 423
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.1
 	 * @spec openspec/changes/archive/2026-11-17-crypto-item-reprompt/tasks.md#task-1.1
@@ -274,51 +304,100 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		$body = compact(
+			'name',
+			'key',
+			'url',
+			'typeId',
+			'folderId',
+			'login',
+			'additionalFields',
+			'ownerType',
+			'ownerId',
+			'totp',
+			'passkeys',
+			'reprompt',
+			'additionalUrls'
+		);
+
 		try {
-			$this->assertCreatable(name: $name, key: $key, ownerType: $ownerType, ownerId: $ownerId);
-			$extraUrls = $this->extraUrls(urls: $additionalUrls, ownerType: $ownerType);
-
-			$input = [
-				'name' => $name,
-				'key' => $key,
-				'url' => $url,
-				'typeId' => $typeId,
-				'folderId' => $folderId,
-				'login' => $login,
-				'additionalFields' => $additionalFields,
-				'totp' => $totp,
-				'passkeys' => $passkeys,
-			];
-			// Only a flagged create carries it (crypto-item-reprompt D1).
-			if ($reprompt === true) {
-				$input['reprompt'] = true;
-			}
-
-			$secret = $this->createOwnedSecret(
-				ownerType: $ownerType,
-				ownerId: (string)$ownerId,
-				data: $input,
-				userId: $userId
-			);
-			$data = $secret->jsonSerialize();
-			if ($extraUrls !== null && $this->urls !== null) {
-				$data['additionalUrls'] = $this->urls->replace(secret: $secret, userId: $userId, urls: $extraUrls);
-			}
-		} catch (NotFoundException $e) {
-			// The folder named in the request does not exist (keepiq#795).
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException|SuiteBlockedException $e) {
-			// ForbiddenException: the folder belongs to another user (keepiq#795),
-			// or a vault policy refused the write (admin-vault-policies D4).
-			return $this->forbidden(exception: $e);
-		} catch (WriteLockedException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: self::STATUS_LOCKED);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			$data = $this->createdData(body: $body, userId: $userId);
+		} catch (NotFoundException|ForbiddenException|SuiteBlockedException|WriteLockedException|InvalidArgumentException $e) {
+			return $this->createFailure(exception: $e);
 		}//end try
 
 		return new JSONResponse(data: $data, statusCode: Http::STATUS_CREATED);
 	}//end create()
+
+	/**
+	 * Map a refused create to its response.
+	 *
+	 * @param NotFoundException|ForbiddenException|SuiteBlockedException|WriteLockedException|InvalidArgumentException $exception The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function createFailure(
+		NotFoundException|ForbiddenException|SuiteBlockedException|WriteLockedException|InvalidArgumentException $exception
+	): JSONResponse {
+		// ForbiddenException: the folder belongs to another user (keepiq#795), or a vault policy refused the write (admin-vault-policies D4).
+		if ($exception instanceof ForbiddenException || $exception instanceof SuiteBlockedException) {
+			return $this->forbidden(exception: $exception);
+		}
+
+		// NotFoundException: the folder named in the request does not exist (keepiq#795).
+		$status = match (true) {
+			$exception instanceof NotFoundException => Http::STATUS_NOT_FOUND,
+			$exception instanceof WriteLockedException => self::STATUS_LOCKED,
+			default => Http::STATUS_BAD_REQUEST,
+		};
+
+		return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
+	}//end createFailure()
+
+	/**
+	 * Create the secret a request body describes and return its response data.
+	 *
+	 * @param array<string,mixed> $body   The create request body, keyed by parameter name
+	 * @param string              $userId The writing user
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @throws InvalidArgumentException When a required parameter is absent or the payload is refused
+	 * @throws NotFoundException When the named folder does not exist
+	 * @throws ForbiddenException When the folder belongs to another user or a vault policy refuses the write
+	 * @throws SuiteBlockedException When the owner has no active suite
+	 * @throws WriteLockedException When a compromise-recovery migration is in progress
+	 */
+	private function createdData(array $body, string $userId): array {
+		$this->assertCreatable(name: $body['name'], key: $body['key'], ownerType: $body['ownerType'], ownerId: $body['ownerId']);
+		$extraUrls = $this->extraUrls(urls: $body['additionalUrls'], ownerType: $body['ownerType']);
+
+		$payload = $this->encryptedPayload(body: $body);
+		$secret  = $this->createOwnedSecret(ownerType: $body['ownerType'], ownerId: (string)$body['ownerId'], data: $payload, userId: $userId);
+		$data    = $secret->jsonSerialize();
+		if ($extraUrls !== null && $this->urls !== null) {
+			$data['additionalUrls'] = $this->urls->replace(secret: $secret, userId: $userId, urls: $extraUrls);
+		}
+
+		return $data;
+	}//end createdData()
+
+	/**
+	 * The ciphertext fields of a create body; only a flagged create carries reprompt (crypto-item-reprompt D1).
+	 *
+	 * @param array<string,mixed> $body The create request body
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function encryptedPayload(array $body): array {
+		$keys  = ['name', 'key', 'url', 'typeId', 'folderId', 'login', 'additionalFields', 'totp', 'passkeys'];
+		$input = array_intersect_key($body, array_flip($keys));
+		if ($body['reprompt'] === true) {
+			$input['reprompt'] = true;
+		}
+
+		return $input;
+	}//end encryptedPayload()
 
 	/**
 	 * The extra addresses a create carries, normalised, or null when it carries none.
@@ -360,16 +439,27 @@ class SecretController extends OCSController {
 	 * @throws InvalidArgumentException When a required parameter is absent.
 	 */
 	private function assertCreatable(?string $name, ?string $key, ?string $ownerType, ?string $ownerId): void {
-		if ($name === null || $name === '' || $key === null || $key === '') {
+		if ($this->isBlank(value: $name) === true || $this->isBlank(value: $key) === true) {
 			throw new InvalidArgumentException(
 				message: 'Missing required parameters: name and key are required'
 			);
 		}
 
-		if ($ownerType === 'application' && ($ownerId === null || $ownerId === '')) {
+		if ($ownerType === 'application' && $this->isBlank(value: $ownerId) === true) {
 			throw new InvalidArgumentException(message: 'ownerId is required when ownerType=application');
 		}
 	}//end assertCreatable()
+
+	/**
+	 * Whether a request value is absent or an empty string.
+	 *
+	 * @param string|null $value The request value
+	 *
+	 * @return bool
+	 */
+	private function isBlank(?string $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
 
 	/**
 	 * Route a create to the application-owned or user-owned service path.

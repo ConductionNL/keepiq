@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\NewFolder;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Service\FolderService;
@@ -55,8 +56,8 @@ class ImportServiceChunkTest extends TestCase {
 			$calls[] = ['listForUser', $userId];
 			return [$work];
 		});
-		$folders->method('create')->willReturnCallback(static function (string $name, ?string $parentId, string $userId) use (&$calls, &$created): Folder {
-			$calls[] = ['createFolder', $name, $parentId, $userId];
+		$folders->method('create')->willReturnCallback(static function (NewFolder $new, string $userId) use (&$calls, &$created): Folder {
+			$calls[] = ['createFolder', $new->name, $new->parentId, $userId];
 			$folder = new Folder();
 			$folder->setId('f-new-' . (++$created));
 			return $folder;

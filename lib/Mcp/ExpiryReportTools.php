@@ -22,6 +22,8 @@ namespace OCA\Keepiq\Mcp;
 use DateTime;
 use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\CertificateLifecycleServiceInterface;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
@@ -110,27 +112,41 @@ class ExpiryReportTools {
 	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
 	 */
 	private function expiringSecrets(string $userId, DateTime $now, DateTime $until, array $skip): array {
-		$secrets = [];
-		foreach ($this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE) as $secret) {
+		[$secrets, $filter] = [[], new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE)];
+		foreach ($this->secretMapper->findByOwner(filter: $filter) as $secret) {
 			$when = $secret->getExpiresAt();
 			if ($when === null || $when > $until || isset($skip[$secret->getId()]) === true) {
 				continue;
 			}
 
-			$secrets[] = $this->allowList->project(
-				row: [
-					'id' => $secret->getId(),
-					'name' => $secret->getName(),
-					'expiresAt' => $when->format(DateTimeInterface::ATOM),
-					'daysRemaining' => $this->daysBetween(from: $now, to: $when),
-					'expired' => ($when < $now),
-				],
-				type: 'expiringSecret'
-			);
+			$secrets[] = $this->secretRow(secret: $secret, window: $this->window(when: $when, now: $now));
 		}
 
 		return $secrets;
 	}//end expiringSecrets()
+
+	/**
+	 * One expiring secret as the allow-listed row the report returns.
+	 *
+	 * @param Secret                                               $secret The secret
+	 * @param array{at: string, daysRemaining: int, expired: bool} $window Its expiry, from window()
+	 *
+	 * @return array<string,scalar|null>
+	 *
+	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
+	 */
+	private function secretRow(Secret $secret, array $window): array {
+		return $this->allowList->project(
+			row: [
+				'id' => $secret->getId(),
+				'name' => $secret->getName(),
+				'expiresAt' => $window['at'],
+				'daysRemaining' => $window['daysRemaining'],
+				'expired' => $window['expired'],
+			],
+			type: 'expiringSecret'
+		);
+	}//end secretRow()
 
 	/**
 	 * The user's stored certificates that lapse by $until, and the ids of
@@ -156,24 +172,50 @@ class ExpiryReportTools {
 				continue;
 			}
 
-			$certificates[] = $this->allowList->project(
-				row: [
-					'id' => $row['id'],
-					'name' => $row['name'],
-					'subject' => ($metadata['subject'] ?? null),
-					'issuer' => ($metadata['issuer'] ?? null),
-					'serial' => ($metadata['serial'] ?? null),
-					'fingerprintSha256' => ($metadata['fingerprintSha256'] ?? null),
-					'notAfter' => $when->format(DateTimeInterface::ATOM),
-					'daysRemaining' => $this->daysBetween(from: $now, to: $when),
-					'expired' => ($when < $now),
-				],
-				type: 'certificate'
-			);
+			$certificates[] = $this->certificateRow(row: $row, window: $this->window(when: $when, now: $now));
 		}//end foreach
 
 		return [$certificates, $certificateIds];
 	}//end expiringCertificates()
+
+	/**
+	 * One stored certificate as the allow-listed row the report returns.
+	 *
+	 * @param array<string,mixed>                                  $row    The inventory row
+	 * @param array{at: string, daysRemaining: int, expired: bool} $window Its end of validity, from window()
+	 *
+	 * @return array<string,scalar|null>
+	 *
+	 * @spec openspec/specs/mcp-metadata-surface/spec.md#requirement-expiry-report-tool
+	 */
+	private function certificateRow(array $row, array $window): array {
+		return $this->allowList->project(
+			row: [
+				'id' => $row['id'],
+				'name' => $row['name'],
+				...$this->certificateIdentity(row: $row),
+				'notAfter' => $window['at'],
+				'daysRemaining' => $window['daysRemaining'],
+				'expired' => $window['expired'],
+			],
+			type: 'certificate'
+		);
+	}//end certificateRow()
+
+	/**
+	 * The subject, issuer, serial and fingerprint of a stored certificate,
+	 * null for each one its metadata does not carry.
+	 *
+	 * @param array<string,mixed> $row The inventory row
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function certificateIdentity(array $row): array {
+		return array_merge(
+			['subject' => null, 'issuer' => null, 'serial' => null, 'fingerprintSha256' => null],
+			array_intersect_key(($row['metadata'] ?? []), ['subject' => 1, 'issuer' => 1, 'serial' => 1, 'fingerprintSha256' => 1])
+		);
+	}//end certificateIdentity()
 
 	/**
 	 * Parse an ISO 8601 value.
@@ -206,4 +248,21 @@ class ExpiryReportTools {
 	private function daysBetween(DateTime $from, DateTime $to): int {
 		return (int)floor(($to->getTimestamp() - $from->getTimestamp()) / 86400);
 	}//end daysBetween()
+
+	/**
+	 * The end moment (ISO 8601), days-remaining and expired fields every
+	 * report row carries.
+	 *
+	 * @param DateTime $when The end of validity
+	 * @param DateTime $now  Now
+	 *
+	 * @return array{at: string, daysRemaining: int, expired: bool}
+	 */
+	private function window(DateTime $when, DateTime $now): array {
+		return [
+			'at' => $when->format(DateTimeInterface::ATOM),
+			'daysRemaining' => $this->daysBetween(from: $now, to: $when),
+			'expired' => ($when < $now),
+		];
+	}//end window()
 }//end class

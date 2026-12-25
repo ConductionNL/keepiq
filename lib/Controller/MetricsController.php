@@ -94,7 +94,20 @@ class MetricsController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	#[NoCSRFRequired]
 	public function index(): TextPlainResponse {
-		$lines = [
+		$lines = [...$this->infoLines(), ...$this->suiteLines()];
+
+		$response = new TextPlainResponse(implode("\n", $lines) . "\n");
+		$response->addHeader('Content-Type', self::CONTENT_TYPE);
+		return $response;
+	}//end index()
+
+	/**
+	 * The application information and liveness series.
+	 *
+	 * @return array<int,string> The exposition lines
+	 */
+	private function infoLines(): array {
+		return [
 			'# HELP keepiq_info Application information',
 			'# TYPE keepiq_info gauge',
 			'keepiq_info{version="' . $this->escapeLabel(value: $this->appManager->getAppVersion(AppIdentity::APP_ID))
@@ -107,24 +120,26 @@ class MetricsController extends Controller {
 			'keepiq_up 1',
 			'',
 		];
+	}//end infoLines()
 
+	/**
+	 * The active-suite series, or no lines when the count fails.
+	 *
+	 * @return array<int,string> The exposition lines
+	 */
+	private function suiteLines(): array {
 		try {
-			$suites = $this->countActiveSuites();
-			array_push(
-				$lines,
+			return [
 				'# HELP keepiq_suites_total Total number of active encryption suites',
 				'# TYPE keepiq_suites_total gauge',
-				'keepiq_suites_total ' . $suites,
-				''
-			);
+				'keepiq_suites_total ' . $this->countActiveSuites(),
+				'',
+			];
 		} catch (Throwable $e) {
 			$this->logger->warning('[MetricsController] Counting active suites failed; series left out', ['exception' => $e]);
+			return [];
 		}
-
-		$response = new TextPlainResponse(implode("\n", $lines) . "\n");
-		$response->addHeader('Content-Type', self::CONTENT_TYPE);
-		return $response;
-	}//end index()
+	}//end suiteLines()
 
 	/**
 	 * Count the active encryption suites with one SQL COUNT.

@@ -33,6 +33,7 @@ use OCP\IDBConnection;
  * @spec openspec/changes/passwork-sync/tasks.md#task-3.2
  */
 class PassworkItemMapMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -76,12 +77,7 @@ class PassworkItemMapMapper extends QBMapper {
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-runs-are-incremental-and-passwork-wins-req-pws-007
 	 */
 	public function findByPassworkItem(string $passworkItemId): PassworkItemMap {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('passwork_item_id', $qb->createNamedParameter($passworkItemId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'passwork_item_id', value: $passworkItemId));
 	}//end findByPassworkItem()
 
 	/**

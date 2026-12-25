@@ -42,6 +42,8 @@ use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\GradeChange;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RecipientSecretCopyService;
 use OCA\Keepiq\Service\PartnerShareRevoker;
@@ -385,14 +387,71 @@ class TeamFolderServiceTest extends TestCase {
 
 		$payload = $this->service->addMember(
 			teamFolderId: 'tf-1',
-			memberType: 'group',
-			memberId: 'devops',
+			member: new MemberRef(type: 'group', id: 'devops'),
 			userId: 'alice'
 		);
 
 		$this->assertCount(1, $payload['recipients']);
 		$this->assertSame('bob', $payload['recipients'][0]['userId']);
 	}//end testAddMemberSkipsSuitelessGroupMembers()
+
+	/**
+	 * addMember answers with the users the folder did not cover before as
+	 * recipients: a group member who is already covered, and the owner, get no new key.
+	 *
+	 * @return void
+	 */
+	public function testAddMemberSendsKeysOnlyToNewlyCoveredUsers(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->groupManager->method('get')->willReturn($this->buildGroup(userIds: ['alice', 'bob', 'carol']));
+		$covered = new TeamFolderMember();
+		$covered->setId('mem-bob');
+		$covered->setTeamFolderId('tf-1');
+		$covered->setMemberType('user');
+		$covered->setMemberId('bob');
+		$this->memberMapper->method('findByTeamFolder')->willReturn([$covered]);
+		$this->memberMapper->method('findMembership')->willThrowException(new DoesNotExistException(''));
+		$this->memberMapper->method('insert')->willReturnArgument(0);
+		$this->folderMapper->method('getSubtreeIds')->willReturn(['folder-1']);
+		$this->secretMapper->method('findByOwner')->willReturn([]);
+		$this->suiteMapper->method('findActiveByOwner')->willReturnCallback(
+			static function (string $ownerType, string $ownerId): EncryptionSuite {
+				$suite = new EncryptionSuite();
+				$suite->setId('suite-' . $ownerId);
+				$suite->setCertificate('-----BEGIN CERTIFICATE-----' . $ownerId);
+				return $suite;
+			}
+		);
+
+		$payload = $this->service->addMember(
+			teamFolderId: 'tf-1',
+			member: new MemberRef(type: 'group', id: 'devops'),
+			userId: 'alice'
+		);
+
+		$this->assertSame(['carol'], array_column($payload['recipients'], 'userId'));
+	}//end testAddMemberSendsKeysOnlyToNewlyCoveredUsers()
+
+	/**
+	 * addMember refuses the folder owner and a group that does not exist,
+	 * and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testAddMemberRefusesTheOwnerAndAnUnknownGroup(): void {
+		$this->mapper->method('findById')->willReturn($this->buildTeamFolder());
+		$this->groupManager->method('get')->willReturn(null);
+		$this->memberMapper->expects($this->never())->method('insert');
+
+		foreach ([new MemberRef(type: 'user', id: 'alice'), new MemberRef(type: 'group', id: 'ghosts')] as $member) {
+			try {
+				$this->service->addMember(teamFolderId: 'tf-1', member: $member, userId: 'alice');
+				$this->fail('Adding ' . $member->id . ' was not refused');
+			} catch (InvalidArgumentException $refused) {
+				$this->assertNotSame('', $refused->getMessage());
+			}
+		}
+	}//end testAddMemberRefusesTheOwnerAndAnUnknownGroup()
 
 	/**
 	 * resolveRecipients unions memberships along the folder ancestor
@@ -1170,7 +1229,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		// Non-owner rejected.
 		try {
-			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'write', ownerId: 'mallory');
+			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'write'), ownerId: 'mallory');
 			$this->fail('Non-owner grade change must be rejected');
 		} catch (InvalidArgumentException $exception) {
 			$this->assertStringContainsString('Not authorized', $exception->getMessage());
@@ -1178,13 +1237,13 @@ class TeamFolderServiceTest extends TestCase {
 
 		// Invalid grade rejected.
 		try {
-			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'admin', ownerId: 'alice');
+			$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'admin'), ownerId: 'alice');
 			$this->fail('Invalid grade must be rejected');
 		} catch (InvalidArgumentException $exception) {
 			$this->assertStringContainsString('grade must be', $exception->getMessage());
 		}
 
-		$updated = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'write', ownerId: 'alice');
+		$updated = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 		$this->assertSame('write', $updated->effectiveGrade());
 	}//end testSetMemberGradeOwnerOnlyNoCiphertext()
 
@@ -1279,9 +1338,8 @@ class TeamFolderServiceTest extends TestCase {
 			$this->service->setMemberGrade(
 				teamFolderId: 'tf-1',
 				memberId: 'mem-1',
-				grade: 'write',
+				change: new GradeChange(grade: 'write', restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end)),
 				ownerId: 'alice',
-				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 			);
 			$this->fail('use-only with write must be refused');
 		} catch (InvalidArgumentException $exception) {
@@ -1291,14 +1349,13 @@ class TeamFolderServiceTest extends TestCase {
 		$read = $this->service->setMemberGrade(
 			teamFolderId: 'tf-1',
 			memberId: 'mem-1',
-			grade: 'read',
+			change: new GradeChange(grade: 'read', restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end)),
 			ownerId: 'alice',
-			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 		);
 		$this->assertTrue($read->getUseOnly());
 		$this->assertEquals($end, $read->getExpiresAt());
 
-		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', grade: 'write', ownerId: 'alice');
+		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 		$this->assertFalse($promoted->getUseOnly(), 'an editor sees the value, so use-only is lifted');
 		$this->assertEquals($end, $promoted->getExpiresAt(), 'the end date stays');
 	}//end testUseOnlyIsRefusedWithTheWriteGrade()
@@ -1322,9 +1379,8 @@ class TeamFolderServiceTest extends TestCase {
 		$this->service->setMemberGrade(
 			teamFolderId: 'tf-1',
 			memberId: 'mem-1',
-			grade: 'read',
+			change: new GradeChange(grade: 'read', restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null)),
 			ownerId: 'bob',
-			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null),
 		);
 	}//end testANonOwnerCannotRestrictAMembership()
 
@@ -1397,13 +1453,13 @@ class TeamFolderServiceTest extends TestCase {
 	public function testAManagerChangesGradesBelowManagerOnly(): void {
 		$members = $this->managedFolder();
 
-		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+		$promoted = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'write'), ownerId: 'olga');
 		$this->assertSame('write', $promoted->effectiveGrade());
 		$members['vic']->setGrade('read');
 
 		foreach ([['olga', 'mem-vic', 'manage'], ['olga', 'mem-mia', 'read'], ['ed', 'mem-vic', 'write'], ['vic', 'mem-ed', 'read']] as [$caller, $target, $grade]) {
 			try {
-				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, grade: $grade, ownerId: $caller);
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, change: new GradeChange(grade: $grade), ownerId: $caller);
 				$this->fail($caller . ' must not set ' . $target . ' to ' . $grade);
 			} catch (InvalidArgumentException $refusal) {
 				// Refused, as it should be. A manager reaching for what only the
@@ -1418,7 +1474,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->assertSame('read', $members['vic']->effectiveGrade());
 		$this->assertSame('manage', $members['mia']->effectiveGrade());
 
-		$made = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'manage', ownerId: 'alice');
+		$made = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'manage'), ownerId: 'alice');
 		$this->assertSame('manage', $made->effectiveGrade());
 	}//end testAManagerChangesGradesBelowManagerOnly()
 
@@ -1436,7 +1492,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		foreach ([['ed', 'mem-vic', 'write'], ['vic', 'mem-ed', 'read'], ['vic', 'mem-vic', 'write']] as [$caller, $target, $grade]) {
 			try {
-				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, grade: $grade, ownerId: $caller);
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $target, change: new GradeChange(grade: $grade), ownerId: $caller);
 				$this->fail($caller . ' must not set ' . $target . ' to ' . $grade);
 			} catch (InvalidArgumentException $refusal) {
 				$this->assertInstanceOf(\OCA\Keepiq\Exception\ManagerOnlyException::class, $refusal, $caller . ' -> ' . $target);
@@ -1759,8 +1815,7 @@ class TeamFolderServiceTest extends TestCase {
 		try {
 			$this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'user',
-				memberId: 'olga',
+				member: new MemberRef(type: 'user', id: 'olga'),
 				userId: 'olga',
 				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: null),
 			);
@@ -1783,7 +1838,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		foreach (['user' => 'olga', 'group' => 'night-shift'] as $type => $id) {
 			try {
-				$this->service->addMember(teamFolderId: 'tf-1', memberType: $type, memberId: $id, userId: 'olga');
+				$this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: $type, id: $id), userId: 'olga');
 				$this->fail('olga must not add the '.$type.' '.$id.' that covers her');
 			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 				$this->addToAssertionCount(1);
@@ -1807,8 +1862,7 @@ class TeamFolderServiceTest extends TestCase {
 		try {
 			$this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'user',
-				memberId: 'mia',
+				member: new MemberRef(type: 'user', id: 'mia'),
 				userId: 'olga',
 				restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: false, expiresAt: new DateTime('+1 hour')),
 			);
@@ -1835,14 +1889,12 @@ class TeamFolderServiceTest extends TestCase {
 			'setMemberGrade' => fn () => $this->service->setMemberGrade(
 				teamFolderId: 'tf-1',
 				memberId: 'mem-ops',
-				grade: 'read',
-				ownerId: 'olga',
-				restriction: $lifted
+				change: new GradeChange(grade: 'read', restriction: $lifted),
+				ownerId: 'olga'
 			),
 			'addMember' => fn () => $this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'group',
-				memberId: 'ops',
+				member: new MemberRef(type: 'group', id: 'ops'),
 				userId: 'olga',
 				restriction: $lifted
 			),
@@ -1856,7 +1908,7 @@ class TeamFolderServiceTest extends TestCase {
 			}
 		}
 
-		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-ops', grade: 'read', ownerId: 'alice', restriction: $lifted);
+		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-ops', change: new GradeChange(grade: 'read', restriction: $lifted), ownerId: 'alice');
 		$this->assertFalse($owner->getUseOnly());
 		$this->assertNull($owner->getExpiresAt());
 	}//end testAManagerCannotChangeAGroupMembershipThatCoversThem()
@@ -1876,8 +1928,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		$this->service->addMember(
 			teamFolderId: 'tf-1',
-			memberType: 'user',
-			memberId: 'vic',
+			member: new MemberRef(type: 'user', id: 'vic'),
 			userId: 'olga',
 			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 		);
@@ -1906,21 +1957,18 @@ class TeamFolderServiceTest extends TestCase {
 			'setMemberGrade on crew' => fn () => $this->service->setMemberGrade(
 				teamFolderId: 'tf-1',
 				memberId: 'mem-crew',
-				grade: 'read',
-				ownerId: 'olga',
-				restriction: $lifted
+				change: new GradeChange(grade: 'read', restriction: $lifted),
+				ownerId: 'olga'
 			),
 			'addMember of crew' => fn () => $this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'group',
-				memberId: 'crew',
+				member: new MemberRef(type: 'group', id: 'crew'),
 				userId: 'olga',
 				restriction: $lifted
 			),
 			'addMember of leads' => fn () => $this->service->addMember(
 				teamFolderId: 'tf-1',
-				memberType: 'group',
-				memberId: 'leads',
+				member: new MemberRef(type: 'group', id: 'leads'),
 				userId: 'olga'
 			),
 		] as $path => $change) {
@@ -1932,7 +1980,7 @@ class TeamFolderServiceTest extends TestCase {
 			}
 		}
 
-		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-crew', grade: 'read', ownerId: 'alice', restriction: $lifted);
+		$owner = $this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-crew', change: new GradeChange(grade: 'read', restriction: $lifted), ownerId: 'alice');
 		$this->assertNull($owner->getExpiresAt());
 	}//end testAManagerCannotLiftACoManagersEndDateThroughAGroup()
 
@@ -1951,7 +1999,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		foreach (['rota' => 'olga is its subadmin', 'audit' => 'mia is its subadmin'] as $groupId => $why) {
 			try {
-				$this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: $groupId, userId: 'olga');
+				$this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'group', id: $groupId), userId: 'olga');
 				$this->fail('olga must not add '.$groupId.': '.$why);
 			} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 				$this->addToAssertionCount(1);
@@ -1971,7 +2019,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 		$this->memberMapper->expects($this->once())->method('insert')->willReturnCallback(static fn ($row) => $row);
 
-		$payload = $this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: 'support', userId: 'olga');
+		$payload = $this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'group', id: 'support'), userId: 'olga');
 
 		$this->assertSame('support', $payload['member']->getMemberId());
 	}//end testAManagerStillAddsAGroupWithoutAManager()
@@ -1990,7 +2038,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->memberMapper->expects($this->never())->method('update');
 
 		$this->expectException(\OCA\Keepiq\Exception\ManagerOnlyException::class);
-		$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+		$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'write'), ownerId: 'olga');
 	}//end testAManagerPastTheirEndDateNoLongerManages()
 
 	/**
@@ -2015,8 +2063,7 @@ class TeamFolderServiceTest extends TestCase {
 
 		$this->serviceWithShareTargets(audit: new TeamFolderAuditor(eventDispatcher: $dispatcher))->addMember(
 			teamFolderId: 'tf-1',
-			memberType: 'user',
-			memberId: 'vic',
+			member: new MemberRef(type: 'user', id: 'vic'),
 			userId: 'olga',
 			restriction: new \OCA\Keepiq\Service\ShareRestriction(useOnly: true, expiresAt: $end),
 		);
@@ -2176,7 +2223,7 @@ class TeamFolderServiceTest extends TestCase {
 	 */
 	private function assertOlgaMayNotAdd(string $memberType, string $memberId, string $why): void {
 		try {
-			$this->service->addMember(teamFolderId: 'tf-1', memberType: $memberType, memberId: $memberId, userId: 'olga');
+			$this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: $memberType, id: $memberId), userId: 'olga');
 			$this->fail('olga must not add the ' . $memberType . ' ' . $memberId . ': ' . $why);
 		} catch (\OCA\Keepiq\Exception\OwnerOnlyException) {
 			$this->addToAssertionCount(1);
@@ -2258,7 +2305,7 @@ class TeamFolderServiceTest extends TestCase {
 		$this->nestedFolders();
 
 		foreach (['board', 'support'] as $groupId) {
-			$payload = $this->service->addMember(teamFolderId: 'tf-1', memberType: 'group', memberId: $groupId, userId: 'olga');
+			$payload = $this->service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'group', id: $groupId), userId: 'olga');
 			$this->assertSame($groupId, $payload['member']->getMemberId());
 		}
 	}//end testAManagerStillAddsAGroupTheOwnerIsIn()
@@ -2341,8 +2388,8 @@ class TeamFolderServiceTest extends TestCase {
 		$this->folderMapper->method('getSubtreeIds')->willReturn([]);
 
 		$service = $this->serviceWithShareTargets(audit: new TeamFolderAuditor(eventDispatcher: $dispatcher));
-		$service->addMember(teamFolderId: 'tf-1', memberType: 'user', memberId: 'bob', userId: 'olga');
-		$service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', grade: 'write', ownerId: 'olga');
+		$service->addMember(teamFolderId: 'tf-1', member: new MemberRef(type: 'user', id: 'bob'), userId: 'olga');
+		$service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'mem-vic', change: new GradeChange(grade: 'write'), ownerId: 'olga');
 
 		$this->assertNotEmpty($events);
 		foreach ($events as $event) {
@@ -2588,7 +2635,7 @@ class TeamFolderServiceTest extends TestCase {
 		$messages = [];
 		foreach (['m-missing', 'm-user-carol'] as $memberId) {
 			try {
-				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $memberId, grade: 'read', ownerId: 'alice');
+				$this->service->setMemberGrade(teamFolderId: 'tf-1', memberId: $memberId, change: new GradeChange(grade: 'read'), ownerId: 'alice');
 			} catch (InvalidArgumentException $exception) {
 				$messages[] = $exception->getMessage();
 			}

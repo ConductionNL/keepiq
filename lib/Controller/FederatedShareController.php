@@ -33,6 +33,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -40,9 +41,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use RuntimeException;
+use Throwable;
 
 /**
  * Owner-side federated share routes.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The routes map each share
+ *   refusal to its own status, and the create input travels as a
+ *   PartnerRecipient value object, which adds a coupling but no dependency.
  *
  * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
  */
@@ -90,7 +96,7 @@ class FederatedShareController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 400 403 404 409 502
+	 * @openapi-status 201 400 403 404 409 502
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-sharing-with-a-new-party-requires-a-verified-key-proof
@@ -113,38 +119,77 @@ class FederatedShareController extends Controller {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		try {
-			$share = $this->shares->create(
-				secretId: $secretId,
-				userId: $user->getUID(),
-				recipientCloudId: $recipientCloudId,
-				certFingerprint: $certFingerprint,
-				ciphertext: [
+		return $this->createShare(
+			recipient: new PartnerRecipient(cloudId: $recipientCloudId, certFingerprint: $certFingerprint),
+			request: [
+				'secretId' => $secretId,
+				'userId' => $user->getUID(),
+				'ciphertext' => [
 					'key' => $key,
 					'login' => $login,
 					'additionalFields' => $additionalFields,
 					'totp' => $totp,
 					'passkeys' => $passkeys,
 				],
-			);
-		} catch (InvalidArgumentException $exception) {
-			// A partner with outbound off answers 403, as the lookups do; any other refusal, `not_a_partner` too, 400.
-			$status = (['outbound_disabled' => Http::STATUS_FORBIDDEN][$exception->getMessage()] ?? Http::STATUS_BAD_REQUEST);
+			],
+		);
+	}//end create()
 
-			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
-		} catch (PartnerUpgradeRequiredException $exception) {
+	/**
+	 * Create the share and answer with it, or with the status its refusal maps to.
+	 *
+	 * @param PartnerRecipient $recipient The recipient partner
+	 * @param array{secretId: string, userId: string, ciphertext: array} $request The owner's secret, the sharing user
+	 *                                                                           and the value fields encrypted for the recipient
+	 *
+	 * @return JSONResponse
+	 */
+	private function createShare(PartnerRecipient $recipient, array $request): JSONResponse
+	{
+		try {
+			$share = $this->shares->create(
+				secretId: $request['secretId'],
+				userId: $request['userId'],
+				recipient: $recipient,
+				ciphertext: $request['ciphertext'],
+			);
+		} catch (InvalidArgumentException | PartnerUpgradeRequiredException | ShareScanPendingException | RuntimeException $exception) {
+			return $this->shareRefusal(exception: $exception);
+		}
+
+		return new JSONResponse(data: $share->jsonSerialize(), statusCode: Http::STATUS_CREATED);
+	}//end createShare()
+
+	/**
+	 * The answer for a refused share. A partner with outbound off answers 403, as the lookups do; any other
+	 * invalid-argument refusal, `not_a_partner` too, 400; a pending scan 409; an outdated partner and any other
+	 * runtime refusal map as `upgradeRequired` and `refusal` say.
+	 *
+	 * @param Throwable $exception The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function shareRefusal(Throwable $exception): JSONResponse
+	{
+		if ($exception instanceof PartnerUpgradeRequiredException) {
 			return $this->upgradeRequired(exception: $exception, shareId: null);
-		} catch (ShareScanPendingException $exception) {
+		}
+
+		if ($exception instanceof ShareScanPendingException) {
 			return new JSONResponse(
 				data: ['error' => 'share_scan_pending', 'message' => $exception->getMessage()],
 				statusCode: Http::STATUS_CONFLICT
 			);
-		} catch (RuntimeException $exception) {
+		}
+
+		if ($exception instanceof RuntimeException) {
 			return $this->refusal(exception: $exception);
 		}
 
-		return new JSONResponse(data: $share->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-	}//end create()
+		$status = (['outbound_disabled' => Http::STATUS_FORBIDDEN][$exception->getMessage()] ?? Http::STATUS_BAD_REQUEST);
+
+		return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
+	}//end shareRefusal()
 
 	/**
 	 * The federated shares of one of the user's own secrets.

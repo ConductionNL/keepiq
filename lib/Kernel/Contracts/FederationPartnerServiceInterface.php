@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Kernel\Contracts;
 
+use OCA\Keepiq\Service\NewPartner;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\FederationPartner;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -46,10 +47,7 @@ interface FederationPartnerServiceInterface {
 	 * the one the partner publishes, so a change between preview and save is
 	 * caught.
 	 *
-	 * @param string $url The partner address
-	 * @param string $confirmedFingerprint The fingerprint the administrator compared
-	 * @param bool $allowOutbound Whether users here may share to the partner
-	 * @param bool $allowInbound Whether the partner may look up and deliver here
+	 * @param NewPartner $approved The partner address, the fingerprint the administrator compared and the share directions
 	 * @param string $adminId The administrator
 	 *
 	 * @return FederationPartner
@@ -58,13 +56,7 @@ interface FederationPartnerServiceInterface {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-administrators-approve-and-pin-partner-instances
 	 */
-	public function add(
-		string $url,
-		string $confirmedFingerprint,
-		bool $allowOutbound,
-		bool $allowInbound,
-		string $adminId,
-	): FederationPartner;
+	public function add(NewPartner $approved, string $adminId): FederationPartner;
 
 	/**
 	 * Every partner.

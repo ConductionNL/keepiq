@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
@@ -30,6 +31,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\SecretTypeServiceInterface;
+use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -40,6 +42,8 @@ use OCP\IUserSession;
 
 /**
  * Authenticated API controller for SecretType CRUD.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The request, session, areas and service collaborators plus the NewSecretType it hands the service.
  */
 class SecretTypeController extends OCSController {
 	/**
@@ -111,12 +115,9 @@ class SecretTypeController extends OCSController {
 
 		try {
 			$type = $this->typeService->createType(
-				name: $name,
-				label: $label,
-				scope: $scope,
+				definition: new NewSecretType(name: $name, label: $label, scope: $scope, fields: $fields),
 				userId: $userId,
 				isAdmin: $isAdmin,
-				fields: $fields,
 			);
 		} catch (ForbiddenException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
@@ -156,10 +157,9 @@ class SecretTypeController extends OCSController {
 		try {
 			$type = $this->typeService->updateType(
 				id: $id,
-				label: $label,
+				edit: new TypeEdit(label: $label, fields: $fields),
 				userId: $userId,
 				isAdmin: $isAdmin,
-				fields: $fields,
 			);
 		} catch (NotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);

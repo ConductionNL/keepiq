@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
+use OCA\Keepiq\Service\Handover\HandedItem;
 use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
@@ -99,16 +100,19 @@ class HandoverAuditTest extends TestCase {
 			[['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'], AuditEvent::ACTOR_PORTAL_SUBJECT],
 			[['kind' => HandoverAudit::ACTOR_STAFF, 'id' => 'alice', 'name' => 'Alice'], AuditEvent::ACTOR_USER],
 			[['kind' => HandoverAudit::ACTOR_STAFF, 'id' => '', 'name' => ''], null],
+			[['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => '', 'name' => ''], null],
 			[['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''], null],
 		];
 		foreach ($cases as [$actor, $type]) {
 			$event = null;
-			$this->audit($event)->item(AuditEventTypes::HANDOVER_ITEM_REVEALED, $item, $handover, $actor, ['reason' => 'x']);
+			$this->audit($event)->item(AuditEventTypes::HANDOVER_ITEM_REVEALED, new HandedItem($item, $handover), $actor, ['reason' => 'x']);
 			$this->assertSame('s-1', $event->getObjectId());
 			$this->assertSame('x', $event->getMetadata()['reason']);
 			$this->assertSame('i-1', $event->getMetadata()['itemId']);
+			$this->assertSame((string)($actor['name'] ?? ''), $event->getMetadata()['actorName']);
 			if ($type !== null) {
 				$this->assertSame($type, $event->getActorType());
+				$this->assertSame($actor['id'], $event->getActorId());
 			} else {
 				$this->assertNotSame(AuditEvent::ACTOR_USER, $event->getActorType());
 				$this->assertNotSame(AuditEvent::ACTOR_PORTAL_SUBJECT, $event->getActorType());

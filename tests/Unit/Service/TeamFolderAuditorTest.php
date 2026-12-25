@@ -113,7 +113,11 @@ class TeamFolderAuditorTest extends TestCase {
 	 * @return void
 	 */
 	public function testMemberAdded(): void {
-		$this->auditor->memberAdded(actorId: 'alice', teamFolderId: 'tf-1', memberType: 'group', memberId: 'ops');
+		$membership = new TeamFolderMember();
+		$membership->setTeamFolderId('tf-1');
+		$membership->setMemberType('group');
+		$membership->setMemberId('ops');
+		$this->auditor->memberAdded(actorId: 'alice', membership: $membership);
 
 		$event = $this->onlyEvent(eventType: AuditEventTypes::TEAM_FOLDER_MEMBER_ADDED, actorId: 'alice', objectId: 'tf-1');
 		$this->assertSame(['memberType' => 'group', 'memberId' => 'ops'], $event->getMetadata());
@@ -125,23 +129,36 @@ class TeamFolderAuditorTest extends TestCase {
 	 * @return void
 	 */
 	public function testMemberRemoved(): void {
-		$this->auditor->memberRemoved(actorId: 'alice', teamFolderId: 'tf-1', memberType: 'user', memberId: 'bob', revoked: 2);
+		$membership = new TeamFolderMember();
+		$membership->setTeamFolderId('tf-1');
+		$membership->setMemberType('user');
+		$membership->setMemberId('bob');
+		$this->auditor->memberRemoved(membership: $membership, actorId: 'alice', revoked: 2);
 
 		$event = $this->onlyEvent(eventType: AuditEventTypes::TEAM_FOLDER_MEMBER_REMOVED, actorId: 'alice', objectId: 'tf-1');
 		$this->assertSame(['memberType' => 'user', 'memberId' => 'bob', 'revokedCount' => 2], $event->getMetadata());
 	}//end testMemberRemoved()
 
 	/**
-	 * A grade change without use-only data carries no use-only keys.
+	 * A membership that is not use-only and has no end date says so.
 	 *
 	 * @return void
 	 */
-	public function testGradeChangedWithoutUseOnly(): void {
-		$this->auditor->gradeChanged(actorId: 'alice', teamFolderId: 'tf-1', memberType: 'user', memberId: 'bob', grade: 'write');
+	public function testMembershipChangedWithoutUseOnly(): void {
+		$membership = new TeamFolderMember();
+		$membership->setTeamFolderId('tf-1');
+		$membership->setMemberType('user');
+		$membership->setMemberId('bob');
+		$membership->setGrade('write');
+
+		$this->auditor->membershipChanged(actorId: 'alice', membership: $membership);
 
 		$event = $this->onlyEvent(eventType: AuditEventTypes::TEAM_FOLDER_GRADE_CHANGED, actorId: 'alice', objectId: 'tf-1');
-		$this->assertSame(['memberType' => 'user', 'memberId' => 'bob', 'grade' => 'write'], $event->getMetadata());
-	}//end testGradeChangedWithoutUseOnly()
+		$this->assertSame(
+			['memberType' => 'user', 'memberId' => 'bob', 'grade' => 'write', 'useOnly' => false, 'expiresAt' => null],
+			$event->getMetadata()
+		);
+	}//end testMembershipChangedWithoutUseOnly()
 
 	/**
 	 * A membership change reports the effective grade, use-only flag and expiry.
@@ -180,13 +197,15 @@ class TeamFolderAuditorTest extends TestCase {
 	public function testOffboarded(): void {
 		$this->auditor->offboarded(
 			adminId: 'root',
-			leavingUserId: 'bob',
-			successorUserId: 'carol',
-			revoked: 4,
-			transferred: 5,
-			linksTransferred: 1,
-			membershipsRemoved: 2,
-			coveringGroupIds: ['ops'],
+			outcome: [
+				'leavingUserId' => 'bob',
+				'successorUserId' => 'carol',
+				'revokedCount' => 4,
+				'transferredCount' => 5,
+				'linkSharesTransferredCount' => 1,
+				'membershipsRemovedCount' => 2,
+				'coveringGroupIds' => ['ops'],
+			],
 		);
 
 		$event = $this->onlyEvent(eventType: AuditEventTypes::TEAM_FOLDER_OFFBOARDED, actorId: 'root', objectId: 'bob');

@@ -36,6 +36,7 @@ use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\HoneyAlertMapper;
 use OCA\Keepiq\Db\RotationFlagMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
@@ -136,7 +137,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	private function userCounts(string $userId): array {
 		return [
 			'total_secrets' => $this->safeCount(
-				counter: fn () => $this->secretMapper?->countByOwner('user', $userId, null, null, SecretMapper::STATE_LIVE) ?? 0,
+				counter: fn () => $this->secretMapper?->countByOwner($this->liveFilter(userId: $userId)) ?? 0,
 				metricId: 'total_secrets',
 			),
 			'shared_with_me_count' => $this->safeCount(
@@ -188,6 +189,17 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 
 		return count($this->shareTargetMapper->findByTargetUser($userId));
 	}//end sharedWithMeCount()
+
+	/**
+	 * The filter for the user's live secrets.
+	 *
+	 * @param string $userId The Nextcloud user ID
+	 *
+	 * @return SecretListFilter
+	 */
+	private function liveFilter(string $userId): SecretListFilter {
+		return new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE);
+	}//end liveFilter()
 
 	/**
 	 * How many folders the user owns; none without a folder mapper.

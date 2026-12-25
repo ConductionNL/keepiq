@@ -33,6 +33,7 @@ use OCA\Keepiq\Kernel\Contracts\EmergencyEnvelopeInvalidationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\EncryptionSuiteServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\MigrationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -44,6 +45,7 @@ use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 use OCP\IUserSession;
 use RuntimeException;
+use Throwable;
 
 /**
  * API controller for EncryptionSuite CRUD operations.
@@ -195,17 +197,20 @@ class EncryptionSuiteController extends OCSController {
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-suite-creation-on-first-login
 	 */
-	private function hasKeyMaterial(?string $publicKey, ?string $encryptedPrivateKey): bool {
-		if ($publicKey === null || $publicKey === '') {
-			return false;
-		}
-
-		if ($encryptedPrivateKey === null || $encryptedPrivateKey === '') {
-			return false;
-		}
-
-		return true;
+	private function hasKeyMaterial(string|null $publicKey, string|null $encryptedPrivateKey): bool {
+		return $this->isFilled(value: $publicKey) && $this->isFilled(value: $encryptedPrivateKey);
 	}//end hasKeyMaterial()
+
+	/**
+	 * Whether a submitted value is present and non-empty.
+	 *
+	 * @param string|null $value The submitted value
+	 *
+	 * @return bool True when it is neither null nor ''
+	 */
+	private function isFilled(string|null $value): bool {
+		return $value !== null && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Create a new EncryptionSuite for the current user.
@@ -530,7 +535,7 @@ class EncryptionSuiteController extends OCSController {
 				}
 			}
 
-			$suite = $this->suiteService->revokeSuite(id: $id, reason: $reason, revokedBy: $userId);
+			$suite = $this->suiteService->revokeSuite(id: $id, revocation: new SuiteRevocation(reason: $reason, revokedBy: $userId));
 			return new JSONResponse(data: $suite->jsonSerialize());
 		} catch (SuiteMigrationInProgressException $e) {
 			return new JSONResponse(
@@ -615,7 +620,7 @@ class EncryptionSuiteController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 500
+	 * @openapi-status 403 409 500
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is the
 	 *   administrator's explicit, transient compromise decision carried in the
@@ -660,28 +665,87 @@ class EncryptionSuiteController extends OCSController {
 			);
 		}
 
-		try {
-			if ($markCompromised === false) {
-				return new JSONResponse(data: $this->adminRevocation->revoke(suiteId: $id, reason: $reason, adminUid: $adminUid));
-			}
-
-			return $this->compromiseResponse(
-				data: $this->adminRevocation->revokeAsCompromise(suiteId: $id, reason: $reason, adminUid: $adminUid)
-			);
-		} catch (SuiteMigrationInProgressException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $id, actorId: $adminUid, reasonCode: 'migration_in_progress', markCompromised: $markCompromised);
-			return new JSONResponse(
-				data: ['error' => 'migration_in_progress', 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (RuntimeException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $id, actorId: $adminUid, reasonCode: 'forbidden', markCompromised: $markCompromised);
-			return new MessageResponse(error: $e, status: Http::STATUS_FORBIDDEN);
-		} catch (InvalidArgumentException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $id, actorId: $adminUid, reasonCode: 'invalid_argument', markCompromised: $markCompromised);
-			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
-		}//end try
+		return $this->revokeResponse(
+			revocation: ['suiteId' => $id, 'reason' => $reason, 'markCompromised' => $markCompromised, 'adminUid' => $adminUid]
+		);
 	}//end forceRevoke()
+
+	/**
+	 * Run a confirmed force-revoke and answer it, recording every refusal.
+	 *
+	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The suite ID, the non-empty
+	 *        revocation reason, whether to treat the suite's secrets as compromised, and the administrator's user id
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 */
+	private function revokeResponse(array $revocation): JSONResponse {
+		try {
+			return $this->revoked(revocation: $revocation);
+		} catch (SuiteMigrationInProgressException | RuntimeException | InvalidArgumentException $e) {
+			return $this->refusedRevoke(revocation: $revocation, error: $e);
+		}
+	}//end revokeResponse()
+
+	/**
+	 * Run the force-revoke the administrator confirmed.
+	 *
+	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The confirmed revocation
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws SuiteMigrationInProgressException When a migration is in progress
+	 * @throws RuntimeException When the revocation is refused
+	 * @throws InvalidArgumentException When the revocation is invalid
+	 */
+	private function revoked(array $revocation): JSONResponse {
+		$ids = ['suiteId' => $revocation['suiteId'], 'reason' => $revocation['reason'], 'adminUid' => $revocation['adminUid']];
+		if ($revocation['markCompromised'] === false) {
+			return new JSONResponse(data: $this->adminRevocation->revoke(...$ids));
+		}
+
+		return $this->compromiseResponse(data: $this->adminRevocation->revokeAsCompromise(...$ids));
+	}//end revoked()
+
+	/**
+	 * Record a refused force-revoke and answer it.
+	 *
+	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The refused revocation
+	 * @param Throwable                                                                       $error      Why it was refused
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusedRevoke(array $revocation, Throwable $error): JSONResponse {
+		[$code, $response] = $this->revokeRefusal(error: $error);
+		$this->suiteService->recordRevokeRefused(
+			suiteId: $revocation['suiteId'],
+			actorId: $revocation['adminUid'],
+			reasonCode: $code,
+			markCompromised: $revocation['markCompromised']
+		);
+		return $response;
+	}//end refusedRevoke()
+
+	/**
+	 * The reason code and the response for a refused force-revoke.
+	 *
+	 * @param Throwable $error Why the revocation was refused
+	 *
+	 * @return array{0: string, 1: JSONResponse}
+	 */
+	private function revokeRefusal(Throwable $error): array {
+		if ($error instanceof SuiteMigrationInProgressException) {
+			$body = ['error' => 'migration_in_progress', 'message' => $error->getMessage()];
+			return ['migration_in_progress', new JSONResponse(data: $body, statusCode: Http::STATUS_CONFLICT)];
+		}
+
+		if ($error instanceof RuntimeException) {
+			return ['forbidden', new MessageResponse(error: $error, status: Http::STATUS_FORBIDDEN)];
+		}
+
+		return ['invalid_argument', new MessageResponse(error: $error, status: Http::STATUS_BAD_REQUEST)];
+	}//end revokeRefusal()
 
 	/**
 	 * The response to a compromise force-revoke.
@@ -718,6 +782,8 @@ class EncryptionSuiteController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 201 409 500
+	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-2
 	 * @spec openspec/changes/implement-link-sharing/tasks.md#5.2
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-master-password-change-compromise-recovery
@@ -732,7 +798,21 @@ class EncryptionSuiteController extends OCSController {
 		}
 
 		$userId = $user->getUID();
+		if ($this->migrationService->isWriteLocked(ownerType: 'user', ownerId: $userId) === true) {
+			return $this->rotationInProgress();
+		}
 
+		return $this->startCompromiseRecovery(
+			recovery: ['userId' => $userId, 'publicKey' => $publicKey, 'encryptedPrivateKey' => $encryptedPrivateKey]
+		);
+	}//end compromiseRecovery()
+
+	/**
+	 * The refusal for a rotation started while another is still running.
+	 *
+	 * @return JSONResponse
+	 */
+	private function rotationInProgress(): JSONResponse {
 		// Refuse a second rotation while one is still running. `create()` has
 		// always had this guard; this method did not, and the gap is how a vault
 		// ends up with secrets stranded on a suite that is neither endpoint of
@@ -741,80 +821,105 @@ class EncryptionSuiteController extends OCSController {
 		// resume, because resuming only ever walks the migration's own suite
 		// pair. Those secrets cannot be recovered without the master password
 		// of a generation the UI no longer asks for.
-		if ($this->migrationService->isWriteLocked(ownerType: 'user', ownerId: $userId) === true) {
+		return new JSONResponse(
+			data: [
+				'error' => 'migration_in_progress',
+				'message' => 'A key rotation is already in progress. Resume or abort that migration '
+					. 'before starting another — starting a second rotation now would leave the '
+					. 'secrets it has not reached yet unrecoverable.',
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end rotationInProgress()
+
+	/**
+	 * Create the successor suite and the migration for a compromise recovery.
+	 *
+	 * @param array{userId: string, publicKey: string, encryptedPrivateKey: string} $recovery The caller, the PEM-encoded public key and
+	 *        the encrypted private key
+	 *
+	 * @return JSONResponse
+	 */
+	private function startCompromiseRecovery(array $recovery): JSONResponse {
+		try {
+			return $this->successorRecovery(recovery: $recovery);
+		} catch (RuntimeException $e) {
+			return $this->recoveryFailure(error: $e);
+		} catch (Exception $e) {
+			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}//end try
+	}//end startCompromiseRecovery()
+
+	/**
+	 * Create the successor suite and the migration, and answer with both.
+	 *
+	 * @param array{userId: string, publicKey: string, encryptedPrivateKey: string} $recovery The caller, the PEM-encoded public key and
+	 *        the encrypted private key
+	 *
+	 * @return JSONResponse
+	 */
+	private function successorRecovery(array $recovery): JSONResponse {
+		$oldSuite = $this->suiteService->getActiveSuite(ownerType: 'user', ownerId: $recovery['userId']);
+
+		// The old suite stays ACTIVE for the duration of the migration.
+		// Marking it compromised here — as this method used to — made every
+		// subsequent read of every secret throw SuiteBlockedException, which
+		// locked the user out of the whole vault at exactly the moment they
+		// needed to open it and change every password, and left the browser
+		// unable to read the ciphertext it has to migrate. The terminal work
+		// (markCompromised, link-share revocation, passkey deletion) now runs
+		// in MigrationService::completeMigration once every store is migrated.
+		//
+		// createSuite() signs the certificate BEFORE inserting the suite row,
+		// and signPublicKey() asserts the issued certificate carries the
+		// submitted public key. So a certificate that does not carry the
+		// browser's key aborts here with nothing written: no new suite, no
+		// migration, and the old suite still active.
+		$newSuite = $this->suiteService->createSuccessorSuite(
+			ownerType: 'user', ownerId: $recovery['userId'], publicKeyPem: $recovery['publicKey'], encryptedPrivateKey: $recovery['encryptedPrivateKey']
+		);
+
+		// Creating the migration IS the write lock: isWriteLocked() derives
+		// from an in-progress migration. It also dispatches
+		// SuiteMigrationStartedEvent, which locks pending SecretRequests via
+		// SuiteMigrationStartedListener.
+		$migration = $this->migrationService->initiateCompromiseRecovery(oldSuiteId: $oldSuite->getId(), newSuiteId: $newSuite->getId());
+
+		return new JSONResponse(
+			data: [
+				'newSuite' => $newSuite->jsonSerialize(),
+				'migration' => $migration->jsonSerialize(),
+				'oldEncryptedPrivateKey' => $oldSuite->getPrivateKey(),
+			],
+			statusCode: Http::STATUS_CREATED
+		);
+	}//end successorRecovery()
+
+	/**
+	 * The response for a RuntimeException while starting a compromise recovery.
+	 *
+	 * @param RuntimeException $error The failure
+	 *
+	 * @return JSONResponse
+	 */
+	private function recoveryFailure(RuntimeException $error): JSONResponse {
+		// Certificate precondition failure. Distinct from a generic fault
+		// because the vault is provably untouched — nothing was written, so
+		// the client can safely retry — and because proceeding would have
+		// sealed every migrated record to a key nobody holds.
+		if (str_contains($error->getMessage(), 'does not carry the submitted public key') === true) {
 			return new JSONResponse(
 				data: [
-					'error' => 'migration_in_progress',
-					'message' => 'A key rotation is already in progress. Resume or abort that migration '
-						. 'before starting another — starting a second rotation now would leave the '
-						. 'secrets it has not reached yet unrecoverable.',
+					'error' => 'certificate_key_mismatch',
+					'message' => 'The issued certificate does not carry your public key. '
+						. 'Key rotation was aborted and your vault is unchanged.',
 				],
 				statusCode: Http::STATUS_CONFLICT
 			);
 		}
 
-		try {
-			$oldSuite = $this->suiteService->getActiveSuite(ownerType: 'user', ownerId: $userId);
-
-			// The old suite stays ACTIVE for the duration of the migration.
-			// Marking it compromised here — as this method used to — made every
-			// subsequent read of every secret throw SuiteBlockedException, which
-			// locked the user out of the whole vault at exactly the moment they
-			// needed to open it and change every password, and left the browser
-			// unable to read the ciphertext it has to migrate. The terminal work
-			// (markCompromised, link-share revocation, passkey deletion) now runs
-			// in MigrationService::completeMigration once every store is migrated.
-			//
-			// createSuite() signs the certificate BEFORE inserting the suite row,
-			// and signPublicKey() asserts the issued certificate carries the
-			// submitted public key. So a certificate that does not carry the
-			// browser's key aborts here with nothing written: no new suite, no
-			// migration, and the old suite still active.
-			$newSuite = $this->suiteService->createSuccessorSuite(
-				ownerType: 'user',
-				ownerId: $userId,
-				publicKeyPem: $publicKey,
-				encryptedPrivateKey: $encryptedPrivateKey
-			);
-
-			// Creating the migration IS the write lock: isWriteLocked() derives
-			// from an in-progress migration. It also dispatches
-			// SuiteMigrationStartedEvent, which locks pending SecretRequests via
-			// SuiteMigrationStartedListener.
-			$migration = $this->migrationService->initiateCompromiseRecovery(
-				oldSuiteId: $oldSuite->getId(),
-				newSuiteId: $newSuite->getId()
-			);
-
-			return new JSONResponse(
-				data: [
-					'newSuite' => $newSuite->jsonSerialize(),
-					'migration' => $migration->jsonSerialize(),
-					'oldEncryptedPrivateKey' => $oldSuite->getPrivateKey(),
-				],
-				statusCode: Http::STATUS_CREATED
-			);
-		} catch (RuntimeException $e) {
-			// Certificate precondition failure. Distinct from a generic fault
-			// because the vault is provably untouched — nothing was written, so
-			// the client can safely retry — and because proceeding would have
-			// sealed every migrated record to a key nobody holds.
-			if (str_contains($e->getMessage(), 'does not carry the submitted public key') === true) {
-				return new JSONResponse(
-					data: [
-						'error' => 'certificate_key_mismatch',
-						'message' => 'The issued certificate does not carry your public key. '
-							. 'Key rotation was aborted and your vault is unchanged.',
-					],
-					statusCode: Http::STATUS_CONFLICT
-				);
-			}
-
-			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		} catch (Exception $e) {
-			return new MessageResponse(error: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
-	}//end compromiseRecovery()
+		return new MessageResponse(error: $error, status: Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end recoveryFailure()
 
 	/**
 	 * Issue a vault-key-proof challenge for one of the guarded operations.

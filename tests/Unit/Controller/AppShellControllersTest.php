@@ -226,6 +226,7 @@ final class AppShellControllersTest extends TestCase {
 		self::assertStringContainsString("keepiq_up 1\n", $body);
 		self::assertStringContainsString('keepiq_info{', $body);
 		self::assertStringNotContainsString('keepiq_suites_total', $body);
+		self::assertStringEndsWith("keepiq_up 1\n\n", $body, 'nothing follows the liveness series when the count fails');
 	}//end testMetricsSurviveAFailingCount()
 
 	/**

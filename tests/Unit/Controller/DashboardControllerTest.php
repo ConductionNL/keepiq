@@ -241,7 +241,23 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame('0.1.6', $provided['appVersion'] ?? null);
 		$this->assertArrayHasKey('faviconServiceUrl', $provided);
 		$this->assertArrayHasKey('breachCheckEnabled', $provided);
+		$this->assertArrayHasKey('sitePreviewServiceUrl', $provided);
 	}//end testPageProvidesTheAppVersionAsInitialState()
+
+
+	/**
+	 * The page allows what the app needs and nothing more: WebAssembly for the link-share key derivation and
+	 * workers from the same origin for the password-health analysis.
+	 *
+	 * @return void
+	 */
+	public function testPageAllowsWasmAndSameOriginWorkersOnly(): void {
+		$policy = $this->controller()->page()->getContentSecurityPolicy();
+
+		$header = $policy->buildPolicy();
+		$this->assertStringContainsString("'wasm-unsafe-eval'", $header);
+		$this->assertStringContainsString("worker-src 'self'", $header);
+	}//end testPageAllowsWasmAndSameOriginWorkersOnly()
 
 	/**
 	 * The history-mode fallback renders the same page.

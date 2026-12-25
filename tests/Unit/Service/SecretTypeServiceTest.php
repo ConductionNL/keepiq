@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -26,6 +27,7 @@ use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
@@ -97,9 +99,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 
 		$type = $this->service->createType(
-			name: 'wifi',
-			label: 'WiFi',
-			scope: 'user',
+			definition: new NewSecretType(name: 'wifi', label: 'WiFi', scope: 'user'),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -119,9 +119,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert');
 
 		$type = $this->service->createType(
-			name: 'corp',
-			label: 'Corporate',
-			scope: 'global',
+			definition: new NewSecretType(name: 'corp', label: 'Corporate', scope: 'global'),
 			userId: 'admin',
 			isAdmin: true,
 		);
@@ -139,9 +137,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->expectException(ForbiddenException::class);
 
 		$this->service->createType(
-			name: 'corp',
-			label: 'Corporate',
-			scope: 'global',
+			definition: new NewSecretType(name: 'corp', label: 'Corporate', scope: 'global'),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -158,9 +154,7 @@ class SecretTypeServiceTest extends TestCase {
 		$this->expectException(ConflictException::class);
 
 		$this->service->createType(
-			name: 'login',
-			label: 'My Login',
-			scope: 'user',
+			definition: new NewSecretType(name: 'login', label: 'My Login', scope: 'user'),
 			userId: 'alice',
 			isAdmin: false,
 		);
@@ -176,7 +170,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->updateType(id: 'type-1', label: 'Hacked', userId: 'alice', isAdmin: true);
+		$this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Hacked'), userId: 'alice', isAdmin: true);
 	}//end testSystemTypeImmutable()
 
 	/**
@@ -206,7 +200,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		$this->expectException(ForbiddenException::class);
 
-		$this->service->updateType(id: 'type-1', label: 'Mine', userId: 'alice', isAdmin: false);
+		$this->service->updateType(id: 'type-1', edit: new TypeEdit(label: 'Mine'), userId: 'alice', isAdmin: false);
 	}//end testCannotModifyOtherUsersType()
 
 	/**
@@ -277,7 +271,7 @@ class SecretTypeServiceTest extends TestCase {
 		];
 		foreach ($cases as [$name, $label, $scope, $isAdmin, $class, $message]) {
 			try {
-				$this->service->createType(name: $name, label: $label, scope: $scope, userId: 'alice', isAdmin: $isAdmin);
+				$this->service->createType(definition: new NewSecretType(name: $name, label: $label, scope: $scope), userId: 'alice', isAdmin: $isAdmin);
 				$this->fail('created ' . $name . '/' . $scope);
 			} catch (Throwable $exception) {
 				$this->assertInstanceOf($class, $exception);
@@ -302,7 +296,7 @@ class SecretTypeServiceTest extends TestCase {
 			}
 		);
 
-		$type = $this->service->createType(name: '  wifi ', label: ' WiFi ', scope: 'user', userId: 'alice', isAdmin: true);
+		$type = $this->service->createType(definition: new NewSecretType(name: '  wifi ', label: ' WiFi ', scope: 'user'), userId: 'alice', isAdmin: true);
 
 		$this->assertSame([$type], $inserted);
 		$this->assertSame(['wifi', ' WiFi ', 'user', 'alice'], [$type->getName(), $type->getLabel(), $type->getScope(), $type->getOwnerId()]);
@@ -321,7 +315,7 @@ class SecretTypeServiceTest extends TestCase {
 
 		foreach ([
 			fn () => $this->service->deleteType(id: 'missing', userId: 'alice', isAdmin: true),
-			fn () => $this->service->updateType(id: 'missing', label: 'x', userId: 'alice', isAdmin: true),
+			fn () => $this->service->updateType(id: 'missing', edit: new TypeEdit(label: 'x'), userId: 'alice', isAdmin: true),
 		] as $call) {
 			try {
 				$call();

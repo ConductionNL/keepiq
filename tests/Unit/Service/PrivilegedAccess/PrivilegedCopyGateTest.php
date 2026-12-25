@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\PrivilegedAccess\AccessWindow;
 use OCA\Keepiq\Service\PrivilegedAccess\AddressRange;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
@@ -59,6 +60,7 @@ use RuntimeException;
 #[UsesClass(PrivilegedAccessRequiredException::class)]
 #[UsesClass(\OCA\Keepiq\Db\PendingAdditionalFields::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
+#[UsesClass(ServedTo::class)]
 class PrivilegedCopyGateTest extends TestCase {
 
 	/**
@@ -192,7 +194,7 @@ class PrivilegedCopyGateTest extends TestCase {
 		$this->requests->expects($this->never())->method('findApproved');
 
 		$data = ['id' => 'c1', 'key' => 'ciphertext-blob'];
-		$this->assertSame($data, $this->gate()->servable(secret: self::secret(id: 'c1'), data: $data, userId: 'bob', channel: 'web', audit: true));
+		$this->assertSame($data, $this->gate()->servable(secret: self::secret(id: 'c1'), data: $data, to: (new ServedTo(userId: 'bob', channel: 'web'))->audited()));
 		$this->assertSame([], $this->recorded);
 	}//end testACopyOfAnOrdinaryLoginIsServedUnchanged()
 
@@ -262,7 +264,7 @@ class PrivilegedCopyGateTest extends TestCase {
 		$this->requests->method('findApproved')->willReturn([$ended]);
 
 		$secret = self::secret(id: 'c1');
-		$served = $this->gate()->servable(secret: $secret, data: $secret->jsonSerialize(), userId: 'bob', channel: 'web');
+		$served = $this->gate()->servable(secret: $secret, data: $secret->jsonSerialize(), to: new ServedTo(userId: 'bob', channel: 'web'));
 
 		$this->assertTrue($served['blocked']);
 		$this->assertSame(PrivilegedCopyGate::REASON, $served['blockedReason']);

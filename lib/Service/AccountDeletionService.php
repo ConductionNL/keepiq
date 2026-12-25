@@ -117,36 +117,65 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 	public function deleteAllFor(string $userId, string $trigger = 'user-deleted'): DeletionReport {
 		$report = new DeletionReport();
 
-		// Snapshot the user's own secrets once; reused across the share steps.
-		$ownedSecrets = $this->secretMapper->findByOwner(
-			ownerType: 'user',
-			ownerId: $userId,
-			limit: 100000,
+		$this->removeShares(userId: $userId, report: $report);
+		$this->removeOwnData(userId: $userId, report: $report);
+		$this->removeKeysAndSettings(userId: $userId, report: $report);
+
+		// Emit the completion event (counts only, never secret material).
+		$this->dispatcher->dispatchTyped(
+			new AccountDataDeletedEvent(userId: $userId, trigger: $trigger, report: $report)
 		);
 
-		// Link shares go before the delegated transfer, which would otherwise
-		// hand the ones on a delegated secret to the delegate. deleteByUserId
-		// returns void, so count first for the report.
+		return $report;
+	}//end deleteAllFor()
+
+	/**
+	 * The user's link shares, delegated transfers, granted shares, received shares and share-save stages.
+	 *
+	 * @param string $userId The Nextcloud user ID
+	 * @param DeletionReport $report The report the counts go to
+	 *
+	 * @return void
+	 */
+	private function removeShares(string $userId, DeletionReport $report): void {
+		// Snapshot the user's own secrets once; reused across the share steps.
+		$ownedSecrets = $this->secretMapper->findAllByOwner(ownerType: 'user', ownerId: $userId);
+
+		$this->removeLinkShares(userId: $userId, report: $report);
+
+		$handedTo = $this->shareCleanup->transferDelegatedSecrets(userId: $userId, ownedSecrets: $ownedSecrets, report: $report);
+		$this->shareCleanup->detachGrantedShares(userId: $userId, ownedSecrets: $ownedSecrets, report: $report, handedTo: $handedTo);
+		$this->shareCleanup->removeReceivedShares(userId: $userId, report: $report);
+		$this->shareCleanup->removeShareSaveStages(userId: $userId);
+	}//end removeShares()
+
+	/**
+	 * The link shares go before the delegated transfer, which would otherwise hand the ones on a delegated secret
+	 * to the delegate.
+	 *
+	 * @param string $userId The Nextcloud user ID
+	 * @param DeletionReport $report The report the counts go to
+	 *
+	 * @return void
+	 */
+	private function removeLinkShares(string $userId, DeletionReport $report): void {
+		// The delete returns void, so count first for the report.
 		$report->linkSharesDeleted = count($this->linkShareMapper->findByCreatedBy(userId: $userId));
 		$this->linkShareMapper->deleteByUserId(userId: $userId);
 		// Links the user made that a transfer handed to someone else stay
 		// with that holder, with a deleted-account marker as their maker.
 		$report->linkMakersForgotten = $this->linkShareMapper->forgetOriginalCreator(userId: $userId);
+	}//end removeLinkShares()
 
-		$handedTo = $this->shareCleanup->transferDelegatedSecrets(
-			userId: $userId,
-			ownedSecrets: $ownedSecrets,
-			report: $report
-		);
-		$this->shareCleanup->detachGrantedShares(
-			userId: $userId,
-			ownedSecrets: $ownedSecrets,
-			report: $report,
-			handedTo: $handedTo
-		);
-		$this->shareCleanup->removeReceivedShares(userId: $userId, report: $report);
-		$this->shareCleanup->removeShareSaveStages(userId: $userId);
-
+	/**
+	 * The user's requests, attachments, own secrets and folders.
+	 *
+	 * @param string $userId The Nextcloud user ID
+	 * @param DeletionReport $report The report the counts go to
+	 *
+	 * @return void
+	 */
+	private function removeOwnData(string $userId, DeletionReport $report): void {
 		$report->requestsDeleted = $this->requestMapper->deleteByCreatedBy(userId: $userId);
 
 		// Attachments cascade (encrypted-attachments §3.2): remove every
@@ -159,7 +188,17 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 		// Own secrets + folders.
 		$report->secretsDeleted = $this->secretMapper->deleteByOwnerUser(ownerId: $userId);
 		$report->foldersDeleted = $this->folderMapper->deleteByOwnerUser(ownerId: $userId);
+	}//end removeOwnData()
 
+	/**
+	 * The user's suites, escrowed key material and settings.
+	 *
+	 * @param string $userId The Nextcloud user ID
+	 * @param DeletionReport $report The report the counts go to
+	 *
+	 * @return void
+	 */
+	private function removeKeysAndSettings(string $userId, DeletionReport $report): void {
 		// Suites (cert + encrypted private key) and their migration records.
 		$this->suiteCleanup->removeSuites(userId: $userId, report: $report);
 
@@ -170,12 +209,5 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 		// Settings / preferences.
 		$this->settingMapper->deleteByUser(userId: $userId);
 		$report->settingsDeleted = true;
-
-		// Emit the completion event (counts only, never secret material).
-		$this->dispatcher->dispatchTyped(
-			new AccountDataDeletedEvent(userId: $userId, trigger: $trigger, report: $report)
-		);
-
-		return $report;
-	}//end deleteAllFor()
+	}//end removeKeysAndSettings()
 }//end class

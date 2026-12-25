@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Federation;
 
+use OCA\Keepiq\Service\NewPartner;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\DiscoveryController;
 use OCA\Keepiq\Controller\FederationPartnerController;
@@ -156,7 +157,7 @@ class FederationPartnerTest extends TestCase {
 		$fingerprint = str_repeat('cd', 32);
 
 		$partner = $this->service($this->discovery($fingerprint))
-			->add('https://cloud.partner.example', strtoupper($fingerprint), true, false, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: strtoupper($fingerprint), allowOutbound: true, allowInbound: false), 'admin');
 
 		$this->assertSame('cloud.partner.example', $partner->getHost());
 		$this->assertSame($fingerprint, $partner->getRootFingerprint());
@@ -170,7 +171,7 @@ class FederationPartnerTest extends TestCase {
 		$this->expectExceptionMessage('not the one you confirmed');
 
 		$this->service($this->discovery(str_repeat('ee', 32)))
-			->add('https://cloud.partner.example', str_repeat('cd', 32), true, true, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: str_repeat('cd', 32), allowOutbound: true, allowInbound: true), 'admin');
 	}
 
 	public function testAddRefusesAPartnerThatIsAlreadyThere(): void {
@@ -178,7 +179,7 @@ class FederationPartnerTest extends TestCase {
 		$this->expectExceptionMessage('already added');
 
 		$this->service($this->discovery(str_repeat('cd', 32)), [$this->partner('cloud.partner.example', true, true)])
-			->add('https://cloud.partner.example', str_repeat('cd', 32), true, true, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: str_repeat('cd', 32), allowOutbound: true, allowInbound: true), 'admin');
 	}
 
 	/**
@@ -219,7 +220,7 @@ class FederationPartnerTest extends TestCase {
 		$this->expectExceptionMessage(PartnerUnreachableException::MESSAGE);
 
 		$this->service($this->discovery(str_repeat('cd', 32)))
-			->add('https://cloud.partner.example', str_repeat('cd', 32), true, true, 'admin');
+			->add(new NewPartner(url: 'https://cloud.partner.example', confirmedFingerprint: str_repeat('cd', 32), allowOutbound: true, allowInbound: true), 'admin');
 	}
 
 	/**

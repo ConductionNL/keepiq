@@ -32,6 +32,7 @@ use OCA\Keepiq\Migration\Version001021Date20261114130000;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
+use OCA\Keepiq\Service\SecretEdit;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
@@ -40,6 +41,7 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,6 +63,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Service\SecretUpdateRun
  * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
+#[UsesClass(SecretEdit::class)]
 class SecretRepromptTest extends TestCase {
 
 	/**
