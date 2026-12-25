@@ -251,7 +251,7 @@ class ArchiveCipher {
 		$sawFinal = false;
 		try {
 			while (($lengthBytes = (string)fread($source, 4)) !== '') {
-				$segment = $this->decryptSegment(source: $source, at: ['lengthBytes' => $lengthBytes, 'contentKey' => $contentKey, 'index' => $index]);
+				$segment = $this->decryptSegment(source: $source, segment: ['lengthBytes' => $lengthBytes, 'contentKey' => $contentKey, 'index' => $index]);
 				fwrite($sink, $segment['plain']);
 				$sawFinal = $segment['final'];
 				$index++;
@@ -269,15 +269,15 @@ class ArchiveCipher {
 	 * Read and authenticate one segment.
 	 *
 	 * @param resource $source                                               The archive, positioned after the segment length
-	 * @param array{lengthBytes: string, contentKey: string, index: int} $at The four length bytes already read, the
+	 * @param array{lengthBytes: string, contentKey: string, index: int} $segment The four length bytes already read, the
 	 *                                                                       content key and the segment index
 	 *
 	 * @return array{plain: string, final: bool} The plaintext and whether it was the last segment
 	 *
 	 * @throws InvalidArgumentException When the segment does not authenticate
 	 */
-	private function decryptSegment($source, array $at): array {
-		$length = (int)(unpack('N', $at['lengthBytes'])[1] ?? 0);
+	private function decryptSegment($source, array $segment): array {
+		$length = (int)(unpack('N', $segment['lengthBytes'])[1] ?? 0);
 		$nonce = (string)fread($source, 12);
 		$cipher = '';
 		if ($length > 0) {
@@ -286,7 +286,8 @@ class ArchiveCipher {
 
 		$tag = (string)fread($source, 16);
 		$final = $this->atEnd(handle: $source);
-		$plain = openssl_decrypt($cipher, 'aes-256-gcm', $at['contentKey'], OPENSSL_RAW_DATA, $nonce, $tag, $this->aad(index: $at['index'], final: $final));
+		$aad = $this->aad(index: $segment['index'], final: $final);
+		$plain = openssl_decrypt($cipher, 'aes-256-gcm', $segment['contentKey'], OPENSSL_RAW_DATA, $nonce, $tag, $aad);
 		if ($plain === false) {
 			throw new InvalidArgumentException('The backup was changed or cut off');
 		}
