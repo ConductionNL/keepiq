@@ -258,46 +258,56 @@ class ApplicationSecretRequestsController extends ApplicationApiController {
 	 * @throws InvalidArgumentException When a segment does not exist
 	 */
 	private function resolveFolderId(string $applicationId): ?string {
-		$path = $this->optionalString(key: 'folderPath');
-		if ($path === null) {
-			return null;
-		}
-
-		$segments = array_values(
-			array_filter(
-				array_map('trim', explode('/', $path)),
-				static fn (string $segment): bool => $segment !== ''
-			)
-		);
-
+		$path     = $this->optionalString(key: 'folderPath') ?? '';
+		$segments = $this->pathSegments(path: $path);
 		if ($segments === []) {
 			return null;
 		}
 
 		$candidates = $this->folderMapper->findRootFolders('application', $applicationId);
-		$currentId = null;
-
+		$currentId  = null;
 		foreach ($segments as $segment) {
-			$match = null;
-			foreach ($candidates as $folder) {
-				if ($folder->getName() === $segment) {
-					$match = $folder;
-					break;
-				}
-			}
-
-			if ($match === null) {
-				throw new InvalidArgumentException(
-					message: 'No such folder in this vault: ' . $path
-				);
-			}
-
-			$currentId = $match->getId();
+			$currentId = $this->folderIdNamed(candidates: $candidates, name: $segment)
+				?? throw new InvalidArgumentException(message: 'No such folder in this vault: ' . $path);
 			$candidates = $this->folderMapper->findChildren($currentId);
 		}
 
 		return $currentId;
 	}//end resolveFolderId()
+
+	/**
+	 * The non-empty, trimmed segments of a slash-separated folder path.
+	 *
+	 * @param string $path The folder path, '' for none
+	 *
+	 * @return array<int,string>
+	 */
+	private function pathSegments(string $path): array {
+		return array_values(
+			array_filter(
+				array_map('trim', explode('/', $path)),
+				static fn (string $segment): bool => $segment !== ''
+			)
+		);
+	}//end pathSegments()
+
+	/**
+	 * The id of the first folder among the candidates with exactly this name.
+	 *
+	 * @param array<int,\OCA\Keepiq\Db\Folder> $candidates The folders on one level of the tree
+	 * @param string                            $name       The segment to match
+	 *
+	 * @return string|null Null when no candidate carries the name
+	 */
+	private function folderIdNamed(array $candidates, string $name): ?string {
+		foreach ($candidates as $folder) {
+			if ($folder->getName() === $name) {
+				return $folder->getId();
+			}
+		}
+
+		return null;
+	}//end folderIdNamed()
 
 	/**
 	 * 401 for a missing or invalid Bearer token.
