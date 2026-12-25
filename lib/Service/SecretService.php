@@ -1909,10 +1909,8 @@ class SecretService implements SecretServiceInterface {
 
 		// Stage 2: paged Levenshtein scan, bounded by the candidate ceiling.
 		$matched = $this->fuzzyPagedScan(
-			userId: $userId,
-			matched: $matched,
-			term: $term,
-			targetCount: $targetCount
+			scan: ['userId' => $userId, 'term' => $term, 'targetCount' => $targetCount],
+			matched: $matched
 		);
 
 		return array_values($matched);
@@ -1922,56 +1920,96 @@ class SecretService implements SecretServiceInterface {
 	 * Page through the owner's live secrets and union every Levenshtein hit into
 	 * the already matched set, bounded by the candidate ceiling.
 	 *
-	 * @param string $userId The owner whose vault is scanned
+	 * @param array{userId: string, term: string, targetCount: int} $scan The owner whose vault is scanned, the
+	 *        search term (tolerance 1 up to five characters, else 2) and the requested window size (0: no early stop)
 	 * @param array<string,Secret> $matched The rows already matched
-	 * @param string $term The search term; the tolerance is 1 up to five characters, else 2
-	 * @param int $targetCount The requested window size, 0 for no early stop
 	 *
 	 * @return array<string,Secret>
 	 */
-	private function fuzzyPagedScan(string $userId, array $matched, string $term, int $targetCount): array {
-		$termLower = mb_strtolower($term);
-		$tolerance = 2;
-		if (mb_strlen($term) <= 5) {
-			$tolerance = 1;
-		}
-
-		$scanned = 0;
+	private function fuzzyPagedScan(array $scan, array $matched): array {
 		$offset = 0;
-		while ($scanned < self::FUZZY_SCAN_MAX_CANDIDATES) {
-			$pageRows = $this->mapper->findByOwner(
-				filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE),
-				window: new SecretRowWindow(sort: 'name', limit: self::FUZZY_SCAN_PAGE_SIZE, offset: $offset)
-			);
+		while ($offset < self::FUZZY_SCAN_MAX_CANDIDATES) {
+			$pageRows = $this->fuzzyScanPage(userId: $scan['userId'], offset: $offset);
 			if ($pageRows === []) {
 				break;
 			}
 
-			$matched += $this->fuzzyPageHits(
-				pageRows: $pageRows,
-				matched: $matched,
-				termLower: $termLower,
-				tolerance: $tolerance
-			);
-
-			$scanned += count($pageRows);
+			$matched += $this->fuzzyTermHits(pageRows: $pageRows, matched: $matched, term: $scan['term']);
 			$offset += self::FUZZY_SCAN_PAGE_SIZE;
-
-			// Result window filled with margin — stop early (§1.2a). The
-			// factor-2 margin keeps ranking stable for the requested page
-			// without scanning the remainder of the vault.
-			if ($targetCount > 0 && count($matched) >= ($targetCount * 2)) {
-				break;
-			}
-
-			// Short page — the vault is exhausted.
-			if (count($pageRows) < self::FUZZY_SCAN_PAGE_SIZE) {
+			if ($this->fuzzyScanDone(pageSize: count($pageRows), matchedCount: count($matched), targetCount: $scan['targetCount']) === true) {
 				break;
 			}
 		}//end while
 
 		return $matched;
 	}//end fuzzyPagedScan()
+
+	/**
+	 * The rows on one scan page that fuzzy-match the term and are not already matched.
+	 *
+	 * @param array<int,Secret> $pageRows One page of the owner's secrets
+	 * @param array<string,Secret> $matched The rows already matched
+	 * @param string $term The search term
+	 *
+	 * @return array<string,Secret>
+	 */
+	private function fuzzyTermHits(array $pageRows, array $matched, string $term): array {
+		return $this->fuzzyPageHits(
+			pageRows: $pageRows,
+			matched: $matched,
+			termLower: mb_strtolower($term),
+			tolerance: $this->fuzzyTolerance(term: $term)
+		);
+	}//end fuzzyTermHits()
+
+	/**
+	 * The Levenshtein tolerance for a term: 1 up to five characters, else 2.
+	 *
+	 * @param string $term The search term
+	 *
+	 * @return int
+	 */
+	private function fuzzyTolerance(string $term): int {
+		if (mb_strlen($term) <= 5) {
+			return 1;
+		}
+
+		return 2;
+	}//end fuzzyTolerance()
+
+	/**
+	 * One page of the owner's live secrets, sorted by name.
+	 *
+	 * @param string $userId The owner whose vault is scanned
+	 * @param int $offset The first row of the page
+	 *
+	 * @return array<int,Secret>
+	 */
+	private function fuzzyScanPage(string $userId, int $offset): array {
+		return $this->mapper->findByOwner(
+			filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE),
+			window: new SecretRowWindow(sort: 'name', limit: self::FUZZY_SCAN_PAGE_SIZE, offset: $offset)
+		);
+	}//end fuzzyScanPage()
+
+	/**
+	 * Whether the scan can stop after a page: the result window is filled with margin (§1.2a; the factor-2 margin
+	 * keeps ranking stable for the requested page without scanning the remainder of the vault), or the page was
+	 * short, so the vault is exhausted.
+	 *
+	 * @param int $pageSize The rows on the page just scanned
+	 * @param int $matchedCount The rows matched so far
+	 * @param int $targetCount The requested window size, 0 for no early stop
+	 *
+	 * @return bool
+	 */
+	private function fuzzyScanDone(int $pageSize, int $matchedCount, int $targetCount): bool {
+		if ($targetCount > 0 && $matchedCount >= ($targetCount * 2)) {
+			return true;
+		}
+
+		return $pageSize < self::FUZZY_SCAN_PAGE_SIZE;
+	}//end fuzzyScanDone()
 
 	/**
 	 * The rows on one scan page that fuzzy-match the term and are not already

@@ -277,23 +277,35 @@ class ArchiveCipher {
 	 * @throws InvalidArgumentException When the segment does not authenticate
 	 */
 	private function decryptSegment($source, array $segment): array {
-		$length = (int)(unpack('N', $segment['lengthBytes'])[1] ?? 0);
-		$nonce = (string)fread($source, 12);
-		$cipher = '';
-		if ($length > 0) {
-			$cipher = (string)fread($source, $length);
-		}
-
-		$tag = (string)fread($source, 16);
+		$parts = $this->readSegmentParts(source: $source, lengthBytes: $segment['lengthBytes']);
 		$final = $this->atEnd(handle: $source);
 		$aad = $this->aad(index: $segment['index'], final: $final);
-		$plain = openssl_decrypt($cipher, 'aes-256-gcm', $segment['contentKey'], OPENSSL_RAW_DATA, $nonce, $tag, $aad);
+		$plain = openssl_decrypt($parts['cipher'], 'aes-256-gcm', $segment['contentKey'], OPENSSL_RAW_DATA, $parts['nonce'], $parts['tag'], $aad);
 		if ($plain === false) {
 			throw new InvalidArgumentException('The backup was changed or cut off');
 		}
 
 		return ['plain' => $plain, 'final' => $final];
 	}//end decryptSegment()
+
+	/**
+	 * Read the nonce, ciphertext and tag of one segment.
+	 *
+	 * @param resource $source The archive, positioned after the segment length
+	 * @param string $lengthBytes The four length bytes already read
+	 *
+	 * @return array{nonce: string, cipher: string, tag: string}
+	 */
+	private function readSegmentParts($source, string $lengthBytes): array {
+		$length = (int)(unpack('N', $lengthBytes)[1] ?? 0);
+		$nonce = (string)fread($source, 12);
+		$cipher = '';
+		if ($length > 0) {
+			$cipher = (string)fread($source, $length);
+		}
+
+		return ['nonce' => $nonce, 'cipher' => $cipher, 'tag' => (string)fread($source, 16)];
+	}//end readSegmentParts()
 
 	/**
 	 * The additional data that binds a segment to its place.
