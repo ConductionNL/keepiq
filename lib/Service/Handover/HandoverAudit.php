@@ -144,13 +144,7 @@ class HandoverAudit {
 	private function itemEvent(array $actor, array $fields): AuditEvent {
 		$actorId = (string)($actor['id'] ?? '');
 		$kind    = (string)($actor['kind'] ?? self::ACTOR_SYSTEM);
-		$shared  = [
-			'eventType' => $fields['eventType'],
-			'objectType' => $fields['objectType'],
-			'objectId' => $fields['objectId'],
-			'objectName' => $fields['objectName'],
-			'metadata' => $fields['metadata'],
-		];
+		$shared  = $this->sharedEventFields(fields: $fields);
 
 		if ($kind === self::ACTOR_PORTAL && $actorId !== '') {
 			return $this->events->forPortalSubject(...($shared + ['subjectRef' => $actorId]));
@@ -162,4 +156,21 @@ class HandoverAudit {
 
 		return $this->events->forSystem(...$shared);
 	}//end itemEvent()
+
+	/**
+	 * The event fields every actor kind shares.
+	 *
+	 * @param array<string, mixed> $fields The item event's fields
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sharedEventFields(array $fields): array {
+		return [
+			'eventType' => $fields['eventType'],
+			'objectType' => $fields['objectType'],
+			'objectId' => $fields['objectId'],
+			'objectName' => $fields['objectName'],
+			'metadata' => $fields['metadata'],
+		];
+	}//end sharedEventFields()
 }//end class

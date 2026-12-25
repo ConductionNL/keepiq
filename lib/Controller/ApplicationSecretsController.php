@@ -264,12 +264,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 			}
 		}
 
-		return $this->secretMapper->findByName(
-			ownerType: 'application',
-			ownerId: $applicationId,
-			name: $name,
-			folderId: $folderId
-		);
+		return $this->secretMapper->findByName(ownerType: 'application', ownerId: $applicationId, name: $name, folderId: $folderId);
 	}//end matchesByName()
 
 	/**

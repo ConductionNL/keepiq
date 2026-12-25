@@ -103,7 +103,7 @@ class SecretRequestFillController extends OCSController {
 				$status = Http::STATUS_NOT_FOUND;
 			}
 
-			return $this->refusal(error: $e, token: $token, status: $status);
+			return $this->refusal(error: $e, token: $token)->setStatus($status);
 		} catch (Throwable) {
 			return $this->message(text: 'Request not found', status: Http::STATUS_NOT_FOUND);
 		}
@@ -129,16 +129,10 @@ class SecretRequestFillController extends OCSController {
 	 * @spec openspec/specs/vault-custom-fields/spec.md#requirement-a-request-carries-the-schemas-of-its-fields
 	 */
 	private function requestView(SecretRequest $request, string $certificate): array {
-		$requestedFields = json_decode(json: $request->getRequestedFields(), associative: true);
-
-		if (is_array($requestedFields) === false) {
-			$requestedFields = [];
-		}
-
 		return [
 			'token' => $request->getToken(),
 			'status' => $request->getStatus(),
-			'requested_fields' => $requestedFields,
+			'requested_fields' => $this->requestedFieldsOf(request: $request),
 			'secret_type' => $this->secretRequestService->secretTypeName(request: $request),
 			'field_schemas' => $request->decodedFieldSchemas(),
 			'is_re_request' => $request->getIsReRequest(),
@@ -148,25 +142,40 @@ class SecretRequestFillController extends OCSController {
 	}//end requestView()
 
 	/**
+	 * The fields a request asks for, or an empty list when its stored value
+	 * is not a JSON array.
+	 *
+	 * @param SecretRequest $request The request
+	 *
+	 * @return array
+	 */
+	private function requestedFieldsOf(SecretRequest $request): array {
+		$requestedFields = json_decode(json: $request->getRequestedFields(), associative: true);
+		if (is_array($requestedFields) === false) {
+			return [];
+		}
+
+		return $requestedFields;
+	}//end requestedFieldsOf()
+
+	/**
 	 * The refusal for a request that cannot be shown or filled.
 	 *
 	 * `reason` is the only part the recipient can be shown in their own
 	 * language. `message` is composed server-side in English and stays for API
 	 * callers and logs; the page uses the reason.
 	 *
-	 * @param InvalidArgumentException $error  The refusal
-	 * @param string                   $token  The request token
-	 * @param int                      $status The HTTP status to answer with
+	 * @param InvalidArgumentException $error The refusal
+	 * @param string                   $token The request token
 	 *
-	 * @return JSONResponse
+	 * @return JSONResponse The refusal body; the caller sets the HTTP status
 	 */
-	private function refusal(InvalidArgumentException $error, string $token, int $status): JSONResponse {
+	private function refusal(InvalidArgumentException $error, string $token): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'message' => $error->getMessage(),
 				'reason' => $this->secretRequestService->refusalReason(token: $token),
-			],
-			statusCode: $status
+			]
 		);
 	}//end refusal()
 
@@ -228,12 +237,10 @@ class SecretRequestFillController extends OCSController {
 	 */
 	private function fillFailure(Throwable $error, string $token): JSONResponse {
 		if ($error instanceof InvalidArgumentException) {
-			$status = $error->getCode();
-			if ($status < 400) {
-				$status = Http::STATUS_BAD_REQUEST;
-			}
+			// A code below 400 is not an HTTP error status: answer 400.
+			$status = max($error->getCode(), Http::STATUS_BAD_REQUEST);
 
-			return $this->refusal(error: $error, token: $token, status: $status);
+			return $this->refusal(error: $error, token: $token)->setStatus($status);
 		}
 
 		if ($error instanceof ForbiddenException || $error instanceof NotFoundException || $error instanceof ShareScanPendingException) {

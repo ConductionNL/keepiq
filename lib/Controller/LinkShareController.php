@@ -159,11 +159,12 @@ class LinkShareController extends OCSController {
 			return $this->badRequest(message: 'No active encryption suite for the current user');
 		}
 
-		$expiresOn = null;
-		$expiryRefusal = $this->resolveExpiry(expiresAt: $expiresAt, choice: $expiry, expiresOn: $expiresOn);
-		if ($expiryRefusal !== null) {
-			return $expiryRefusal;
+		$resolved = $this->resolveExpiry(asked: ['expiresAt' => $expiresAt, 'choice' => $expiry]);
+		if ($resolved['refusal'] !== null) {
+			return $resolved['refusal'];
 		}
+
+		$expiresOn = $resolved['expiresOn'];
 
 		$input = [
 			'secretId'           => $secretId,
@@ -204,26 +205,23 @@ class LinkShareController extends OCSController {
 	}//end deliveryOf()
 
 	/**
-	 * Resolve the requested expiry into $expiresOn, or return the 400 that refuses it.
+	 * Resolve the requested expiry, or the 400 that refuses it.
 	 *
-	 * @param string|null   $expiresAt The requested expiry timestamp
-	 * @param string|null   $choice    A known expiry choice
-	 * @param DateTime|null $expiresOn Receives the resolved expiry
+	 * @param array{expiresAt: string|null, choice: string|null} $asked The requested expiry timestamp and the known expiry choice
 	 *
-	 * @return JSONResponse|null The refusal, or null when the expiry is acceptable
+	 * @return array{expiresOn: DateTime|null, refusal: JSONResponse|null} The resolved expiry, or the refusal
 	 */
-	private function resolveExpiry(?string $expiresAt, ?string $choice, ?DateTime &$expiresOn): ?JSONResponse {
-		if ($expiresAt === null && $choice !== null && array_key_exists($choice, LinkShareSenderSettings::EXPIRY_HOURS) === false) {
-			return $this->badRequest(message: 'Unknown expiry choice');
+	private function resolveExpiry(array $asked): array {
+		$choice = $asked['choice'];
+		if ($asked['expiresAt'] === null && $choice !== null && array_key_exists($choice, LinkShareSenderSettings::EXPIRY_HOURS) === false) {
+			return ['expiresOn' => null, 'refusal' => $this->badRequest(message: 'Unknown expiry choice')];
 		}
 
 		try {
-			$expiresOn = $this->expiryOf(expiresAt: $expiresAt, choice: $choice);
+			return ['expiresOn' => $this->expiryOf(expiresAt: $asked['expiresAt'], choice: $choice), 'refusal' => null];
 		} catch (Exception) {
-			return $this->badRequest(message: 'Invalid expiry timestamp');
+			return ['expiresOn' => null, 'refusal' => $this->badRequest(message: 'Invalid expiry timestamp')];
 		}
-
-		return null;
 	}//end resolveExpiry()
 
 	/**
@@ -251,18 +249,10 @@ class LinkShareController extends OCSController {
 		$recipient = $this->recipientOf();
 
 		return new NewLinkShare(
-			secretId: $input['secretId'],
-			encryptedSnapshot: $input['snapshot'],
-			salt: $input['salt'],
-			encryptionSuiteId: $input['suiteId'],
-			usageLimit: $input['usageLimit'],
-			expiresAt: $expiresOn,
-			userId: $input['userId'],
-			recipientName: $recipient['recipientName'],
-			recipientEmail: $recipient['recipientEmail'],
-			environment: $recipient['environment'],
-			note: $recipient['note'],
-			passphraseDelivery: $input['passphraseDelivery']
+			secretId: $input['secretId'], encryptedSnapshot: $input['snapshot'], salt: $input['salt'],
+			encryptionSuiteId: $input['suiteId'], usageLimit: $input['usageLimit'], expiresAt: $expiresOn,
+			userId: $input['userId'], recipientName: $recipient['recipientName'], recipientEmail: $recipient['recipientEmail'],
+			environment: $recipient['environment'], note: $recipient['note'], passphraseDelivery: $input['passphraseDelivery']
 		);
 	}//end newLink()
 

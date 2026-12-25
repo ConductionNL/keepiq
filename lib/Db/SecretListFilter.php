@@ -94,14 +94,34 @@ final class SecretListFilter {
 			$qb->andWhere($qb->expr()->eq('folder_id', $qb->createNamedParameter($this->folderId)));
 		}
 
-		if ($this->typeId !== null && $types !== null) {
-			$types->narrow(qb: $qb, typeId: $this->typeId);
-		} else if ($this->typeId !== null) {
-			$qb->andWhere($qb->expr()->eq('type_id', $qb->createNamedParameter($this->typeId)));
-		}
+		$this->narrowType(qb: $qb, types: $types);
 
 		(new SecretStateFilter())->apply(qb: $qb, state: $this->state);
 	}//end narrow()
+
+	/**
+	 * Narrow a secrets query to the type when one is given: through the type
+	 * condition when there is one, else on the type id alone.
+	 *
+	 * @param IQueryBuilder        $qb    The query to narrow
+	 * @param SecretTypeMatch|null $types The type condition; null matches the type id alone
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
+	 */
+	private function narrowType(IQueryBuilder $qb, ?SecretTypeMatch $types): void {
+		if ($this->typeId === null) {
+			return;
+		}
+
+		if ($types !== null) {
+			$types->narrow(qb: $qb, typeId: $this->typeId);
+			return;
+		}
+
+		$qb->andWhere($qb->expr()->eq('type_id', $qb->createNamedParameter($this->typeId)));
+	}//end narrowType()
 
 	/**
 	 * Narrow a secrets query to the holder's favourite and tag, and answer

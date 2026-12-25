@@ -151,7 +151,7 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$result = $this->searchLive(userId: $userId, search: $search, query: $query, result: $result);
+		$result = $this->searchLive(listing: ['userId' => $userId, 'search' => $search, 'query' => $query], result: $result);
 
 		return new JSONResponse(data: $this->withExtraUrls(result: $result));
 	}//end index()
@@ -159,19 +159,19 @@ class SecretController extends OCSController {
 	/**
 	 * Narrow a live list to the secrets matching a search term; other states and empty terms keep the list.
 	 *
-	 * @param string          $userId The user listing.
-	 * @param string|null     $search The fuzzy search term, if any.
-	 * @param SecretListQuery $query  The list query; only a live state is searched.
-	 * @param array           $result The unfiltered list answer.
+	 * @param array{userId: string, search: string|null, query: SecretListQuery} $listing The user listing, the fuzzy search term (if any)
+	 *        and the list query; only a live state is searched.
+	 * @param array                                                               $result  The unfiltered list answer.
 	 *
 	 * @return array The list answer, searched when it applies.
 	 */
-	private function searchLive(string $userId, ?string $search, SecretListQuery $query, array $result): array {
-		if ($query->state !== 'live' || $search === null || trim($search) === '') {
+	private function searchLive(array $listing, array $result): array {
+		$search = $listing['search'];
+		if ($listing['query']->state !== 'live' || $search === null || trim($search) === '') {
 			return $result;
 		}
 
-		return $this->secretService->search(userId: $userId, term: $search, query: $query);
+		return $this->secretService->search(userId: $listing['userId'], term: $search, query: $listing['query']);
 	}//end searchLive()
 
 	/**
@@ -369,21 +369,12 @@ class SecretController extends OCSController {
 	 * @throws WriteLockedException When a compromise-recovery migration is in progress
 	 */
 	private function createdData(array $body, string $userId): array {
-		$this->assertCreatable(
-			name: $body['name'],
-			key: $body['key'],
-			ownerType: $body['ownerType'],
-			ownerId: $body['ownerId']
-		);
+		$this->assertCreatable(name: $body['name'], key: $body['key'], ownerType: $body['ownerType'], ownerId: $body['ownerId']);
 		$extraUrls = $this->extraUrls(urls: $body['additionalUrls'], ownerType: $body['ownerType']);
 
-		$secret = $this->createOwnedSecret(
-			ownerType: $body['ownerType'],
-			ownerId: (string)$body['ownerId'],
-			data: $this->encryptedPayload(body: $body),
-			userId: $userId
-		);
-		$data   = $secret->jsonSerialize();
+		$payload = $this->encryptedPayload(body: $body);
+		$secret  = $this->createOwnedSecret(ownerType: $body['ownerType'], ownerId: (string)$body['ownerId'], data: $payload, userId: $userId);
+		$data    = $secret->jsonSerialize();
 		if ($extraUrls !== null && $this->urls !== null) {
 			$data['additionalUrls'] = $this->urls->replace(secret: $secret, userId: $userId, urls: $extraUrls);
 		}

@@ -344,16 +344,27 @@ final class ShareSaveRequest {
 	 */
 	private function assertPatchValues(array $patch): void {
 		foreach ($patch as $field => $value) {
-			$valid = match ($field) {
-				'key' => is_string($value),
-				'mergedPending' => is_int($value) && $value >= 0,
-				default => $value === null || is_string($value),
-			};
-			if ($valid === false) {
+			if ($this->validPatchValue(field: (string)$field, value: $value) === false) {
 				throw $this->parser->invalidBody(what: 'patch.'.$field);
 			}
 		}
 	}//end assertPatchValues()
+
+	/**
+	 * Whether one patch value has the type its field takes.
+	 *
+	 * @param string $field The patch field
+	 * @param mixed  $value Its value
+	 *
+	 * @return bool
+	 */
+	private function validPatchValue(string $field, mixed $value): bool {
+		return match ($field) {
+			'key' => is_string($value),
+			'mergedPending' => is_int($value) && $value >= 0,
+			default => $value === null || is_string($value),
+		};
+	}//end validPatchValue()
 
 	/**
 	 * A date parameter, or null when absent.

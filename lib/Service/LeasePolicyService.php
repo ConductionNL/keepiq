@@ -177,7 +177,7 @@ class LeasePolicyService {
 			throw new InvalidArgumentException('Lease TTLs must be at least 60 seconds');
 		}
 
-		if ($defaultTtl !== null && $maxTtl !== null && $defaultTtl > $maxTtl) {
+		if ($maxTtl !== null && ($defaultTtl ?? 0) > $maxTtl) {
 			throw new InvalidArgumentException('The default lease TTL cannot exceed the maximum TTL');
 		}
 	}//end assertValidTtls()

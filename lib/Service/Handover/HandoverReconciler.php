@@ -77,6 +77,17 @@ class HandoverReconciler {
 			$handovers[$handover->getId()] = $handover;
 		}
 
+		return $this->withItemGaps(handovers: $handovers, missing: $this->missingCreates(handovers: $handovers));
+	}//end missing()
+
+	/**
+	 * The handovers whose audit holds no create entry.
+	 *
+	 * @param array<string, Handover> $handovers The recent handovers by id
+	 *
+	 * @return array<string, array<int, string>> Handover id => missing event types
+	 */
+	private function missingCreates(array $handovers): array {
 		$missing = [];
 		foreach ($handovers as $handover) {
 			if ($this->hasCreatedEntry(handover: $handover) === false) {
@@ -84,6 +95,18 @@ class HandoverReconciler {
 			}
 		}
 
+		return $missing;
+	}//end missingCreates()
+
+	/**
+	 * Add, for every item of the handovers, the events its state requires and the audit lacks.
+	 *
+	 * @param array<string, Handover>           $handovers The recent handovers by id
+	 * @param array<string, array<int, string>> $missing   The gaps found so far
+	 *
+	 * @return array<string, array<int, string>> The gaps, item gaps added
+	 */
+	private function withItemGaps(array $handovers, array $missing): array {
 		$recorded = [];
 		foreach ($this->items->findByHandoverIds(handoverIds: array_keys($handovers)) as $item) {
 			$secretId = $item->getSecretId();
@@ -98,7 +121,7 @@ class HandoverReconciler {
 		}
 
 		return $missing;
-	}//end missing()
+	}//end withItemGaps()
 
 	/**
 	 * The audit events an item's recorded state requires.

@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Db\TeamFolderMapper;
+use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
@@ -143,21 +144,29 @@ class ExpiredGrantRemover {
 	private function removeExpiredMemberships(DateTime $now): int {
 		$removed = 0;
 		foreach ($this->memberMapper->findEndingBetween(from: null, to: $now) as $membership) {
-			$removed += $this->attempt(
-				removal: function () use ($membership): bool {
-					$teamFolder = $this->teamFolderMapper->findById(id: $membership->getTeamFolderId());
-					$this->teamFolders->expireMember(
-						teamFolderId: (string)$teamFolder->getId(),
-						membershipId: $membership->getId(),
-						ownerId: $teamFolder->getOwnerId()
-					);
-					return true;
-				}
-			);
+			$removed += $this->attempt(removal: fn (): bool => $this->expireMembership(membership: $membership));
 		}
 
 		return $removed;
 	}//end removeExpiredMemberships()
+
+	/**
+	 * Expire one team folder membership on behalf of its folder's owner.
+	 *
+	 * @param TeamFolderMember $membership The membership past its end date
+	 *
+	 * @return bool Always true; a failure throws
+	 */
+	private function expireMembership(TeamFolderMember $membership): bool {
+		$teamFolder = $this->teamFolderMapper->findById(id: $membership->getTeamFolderId());
+		$this->teamFolders->expireMember(
+			teamFolderId: (string)$teamFolder->getId(),
+			membershipId: $membership->getId(),
+			ownerId: $teamFolder->getOwnerId()
+		);
+
+		return true;
+	}//end expireMembership()
 
 	/**
 	 * Revoke one share row (and with it the recipient's copy) as the owner

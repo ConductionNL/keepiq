@@ -100,16 +100,14 @@ class ApplicationTokenController extends Controller {
 
 		if ($grant !== 'urn:ietf:params:oauth:grant-type:jwt-bearer') {
 			return $this->throttledError(
-				error: 'unsupported_grant_type',
-				description: 'Only urn:ietf:params:oauth:grant-type:jwt-bearer is supported',
+				body: ['error' => 'unsupported_grant_type', 'error_description' => 'Only urn:ietf:params:oauth:grant-type:jwt-bearer is supported'],
 				status: Http::STATUS_BAD_REQUEST
 			);
 		}
 
 		if ($assertion === '') {
 			return $this->throttledError(
-				error: 'invalid_request',
-				description: 'assertion parameter is required',
+				body: ['error' => 'invalid_request', 'error_description' => 'assertion parameter is required'],
 				status: Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -120,8 +118,7 @@ class ApplicationTokenController extends Controller {
 			// Failed exchange: register a brute-force attempt so repeated invalid
 			// assertions are progressively throttled (secret-store-api D7).
 			return $this->throttledError(
-				error: 'invalid_grant',
-				description: $e->getMessage(),
+				body: ['error' => 'invalid_grant', 'error_description' => $e->getMessage()],
 				status: Http::STATUS_UNAUTHORIZED
 			);
 		}
@@ -130,17 +127,13 @@ class ApplicationTokenController extends Controller {
 	/**
 	 * Build an OAuth error response that counts as a brute-force attempt.
 	 *
-	 * @param string $error       The OAuth error code
-	 * @param string $description The human-readable error description
-	 * @param int    $status      The HTTP status code
+	 * @param array<string, string> $body   The OAuth error code (`error`) and its description (`error_description`)
+	 * @param int                   $status The HTTP status code
 	 *
 	 * @return JSONResponse The throttled error response
 	 */
-	private function throttledError(string $error, string $description, int $status): JSONResponse {
-		$response = new JSONResponse(
-			data: ['error' => $error, 'error_description' => $description],
-			statusCode: $status
-		);
+	private function throttledError(array $body, int $status): JSONResponse {
+		$response = new JSONResponse(data: $body, statusCode: $status);
 		$response->throttle(['action' => 'keepiqTokenExchange']);
 		return $response;
 	}//end throttledError()

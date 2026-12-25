@@ -249,19 +249,12 @@ class ApplicationController extends OCSController {
 			return null;
 		}
 
-		$anonEnabled = $this->appConfig->getValueString(
-			AppIdentity::APP_ID,
-			'anonymous_application_registration_enabled',
-			'0'
-		);
+		$anonEnabled = $this->appConfig->getValueString(AppIdentity::APP_ID, 'anonymous_application_registration_enabled', '0');
 		if ($anonEnabled === '1') {
 			return null;
 		}
 
-		return new JSONResponse(
-			data: ['message' => 'Unauthorized'],
-			statusCode: Http::STATUS_UNAUTHORIZED
-		);
+		return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 	}//end anonymousRefusal()
 
 	/**
