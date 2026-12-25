@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Perioodi kuupäevaväli",
+        "None: the widget does not follow the period": "Puudub: vidin ei järgi perioodi",
+        "Report a bug": "Teata veast",
+        "The administrator has not set a start date field.": "Administraator ei ole määranud alguskuupäeva välja.",
+        "Starts {weekday}": "Alustab {weekday}",
+        "Selection": "Valik",
+        "People by filter": "Inimesed filtri järgi",
+        "New colleagues": "Uued kolleegid",
+        "Started in the last (days, 1–90)": "Alustanud viimase (päeva, 1–90) jooksul",
+        "Starts within (days, 0–30)": "Alustab järgmise (päeva, 0–30) jooksul",
+        "Must be between {min} and {max}": "Peab olema vahemikus {min} kuni {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "See saladus on jagatud paljude partnerorganisatsioonidega, seega salvestamine ootab päringupiirangu möödumist ja jätkub siis. Hoia see aken avatuna.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Liiga palju partnerorganisatsioonide päringuid. Midagi ei salvestatud; proovi minuti pärast uuesti.",
         "This version cannot be restored to this secret. Nothing was saved.": "Seda versiooni ei saa selle saladuse jaoks taastada. Midagi ei salvestatud.",

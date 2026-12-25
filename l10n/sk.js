@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Dátumové pole pre obdobie",
+        "None: the widget does not follow the period": "Žiadne: widget nesleduje obdobie",
+        "Report a bug": "Nahlásiť chybu",
+        "The administrator has not set a start date field.": "Správca nenastavil pole s dátumom nástupu.",
+        "Starts {weekday}": "Nastupuje {weekday}",
+        "Selection": "Výber",
+        "People by filter": "Ľudia podľa filtra",
+        "New colleagues": "Noví kolegovia",
+        "Started in the last (days, 1–90)": "Nastúpili za posledných (dní, 1–90)",
+        "Starts within (days, 0–30)": "Nastúpia počas nasledujúcich (dní, 0–30)",
+        "Must be between {min} and {max}": "Musí byť medzi {min} a {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Toto tajomstvo je zdieľané s mnohými partnerskými organizáciami, preto ukladanie čaká na limit dopytov a potom pokračuje. Nechajte toto okno otvorené.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Príliš veľa dopytov na partnerské organizácie. Nič sa neuložilo; skúste to znova o minútu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Túto verziu nemožno obnoviť pre toto tajomstvo. Nič sa neuložilo.",

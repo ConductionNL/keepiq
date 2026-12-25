@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Dátummező az időszakhoz",
+        "None: the widget does not follow the period": "Nincs: a widget nem követi az időszakot",
+        "Report a bug": "Hiba bejelentése",
+        "The administrator has not set a start date field.": "A rendszergazda nem állított be kezdési dátum mezőt.",
+        "Starts {weekday}": "Kezd: {weekday}",
+        "Selection": "Kiválasztás",
+        "People by filter": "Személyek szűrő szerint",
+        "New colleagues": "Új kollégák",
+        "Started in the last (days, 1–90)": "Az elmúlt (nap, 1–90) során kezdtek",
+        "Starts within (days, 0–30)": "A következő (nap, 0–30) során kezdenek",
+        "Must be between {min} and {max}": "{min} és {max} között kell lennie",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ez a titok sok partnerszervezettel van megosztva, ezért a mentés kivárja a lekérdezési korlátot, majd folytatódik. Hagyja nyitva ezt az ablakot.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Túl sok lekérdezés a partnerszervezetek felé. Semmi sem lett mentve; próbálja újra egy perc múlva.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ez a verzió nem állítható vissza ehhez a titokhoz. Semmi sem lett mentve.",
