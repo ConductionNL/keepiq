@@ -41,6 +41,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use RuntimeException;
+use Throwable;
 
 /**
  * Owner-side federated share routes.
@@ -119,15 +120,17 @@ class FederatedShareController extends Controller {
 		}
 
 		return $this->createShare(
-			secretId: $secretId,
-			userId: $user->getUID(),
 			recipient: new PartnerRecipient(cloudId: $recipientCloudId, certFingerprint: $certFingerprint),
-			ciphertext: [
-				'key' => $key,
-				'login' => $login,
-				'additionalFields' => $additionalFields,
-				'totp' => $totp,
-				'passkeys' => $passkeys,
+			request: [
+				'secretId' => $secretId,
+				'userId' => $user->getUID(),
+				'ciphertext' => [
+					'key' => $key,
+					'login' => $login,
+					'additionalFields' => $additionalFields,
+					'totp' => $totp,
+					'passkeys' => $passkeys,
+				],
 			],
 		);
 	}//end create()
@@ -135,40 +138,58 @@ class FederatedShareController extends Controller {
 	/**
 	 * Create the share and answer with it, or with the status its refusal maps to.
 	 *
-	 * @param string           $secretId   The owner's secret
-	 * @param string           $userId     The sharing user
-	 * @param PartnerRecipient $recipient  The recipient partner
-	 * @param array            $ciphertext The value fields, encrypted for the recipient
+	 * @param PartnerRecipient $recipient The recipient partner
+	 * @param array{secretId: string, userId: string, ciphertext: array} $request The owner's secret, the sharing user
+	 *                                                                           and the value fields encrypted for the recipient
 	 *
 	 * @return JSONResponse
 	 */
-	private function createShare(string $secretId, string $userId, PartnerRecipient $recipient, array $ciphertext): JSONResponse
+	private function createShare(PartnerRecipient $recipient, array $request): JSONResponse
 	{
 		try {
 			$share = $this->shares->create(
-				secretId: $secretId,
-				userId: $userId,
+				secretId: $request['secretId'],
+				userId: $request['userId'],
 				recipient: $recipient,
-				ciphertext: $ciphertext,
+				ciphertext: $request['ciphertext'],
 			);
-		} catch (InvalidArgumentException $exception) {
-			// A partner with outbound off answers 403, as the lookups do; any other refusal, `not_a_partner` too, 400.
-			$status = (['outbound_disabled' => Http::STATUS_FORBIDDEN][$exception->getMessage()] ?? Http::STATUS_BAD_REQUEST);
-
-			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
-		} catch (PartnerUpgradeRequiredException $exception) {
-			return $this->upgradeRequired(exception: $exception, shareId: null);
-		} catch (ShareScanPendingException $exception) {
-			return new JSONResponse(
-				data: ['error' => 'share_scan_pending', 'message' => $exception->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (RuntimeException $exception) {
-			return $this->refusal(exception: $exception);
+		} catch (InvalidArgumentException | PartnerUpgradeRequiredException | ShareScanPendingException | RuntimeException $exception) {
+			return $this->shareRefusal(exception: $exception);
 		}
 
 		return new JSONResponse(data: $share->jsonSerialize(), statusCode: Http::STATUS_CREATED);
 	}//end createShare()
+
+	/**
+	 * The answer for a refused share. A partner with outbound off answers 403, as the lookups do; any other
+	 * invalid-argument refusal, `not_a_partner` too, 400; a pending scan 409; an outdated partner and any other
+	 * runtime refusal map as `upgradeRequired` and `refusal` say.
+	 *
+	 * @param Throwable $exception The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function shareRefusal(Throwable $exception): JSONResponse
+	{
+		if ($exception instanceof PartnerUpgradeRequiredException) {
+			return $this->upgradeRequired(exception: $exception, shareId: null);
+		}
+
+		if ($exception instanceof ShareScanPendingException) {
+			return new JSONResponse(
+				data: ['error' => 'share_scan_pending', 'message' => $exception->getMessage()],
+				statusCode: Http::STATUS_CONFLICT
+			);
+		}
+
+		if ($exception instanceof RuntimeException) {
+			return $this->refusal(exception: $exception);
+		}
+
+		$status = (['outbound_disabled' => Http::STATUS_FORBIDDEN][$exception->getMessage()] ?? Http::STATUS_BAD_REQUEST);
+
+		return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: $status);
+	}//end shareRefusal()
 
 	/**
 	 * The federated shares of one of the user's own secrets.
