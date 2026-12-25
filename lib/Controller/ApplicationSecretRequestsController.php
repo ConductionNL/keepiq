@@ -170,23 +170,7 @@ class ApplicationSecretRequestsController extends ApplicationApiController {
 			throw new InvalidArgumentException(message: 'requestedFields must be a non-empty array');
 		}
 
-		$names = [];
-		foreach ($raw as $entry) {
-			if (is_string($entry) === true) {
-				$names[] = $entry;
-				continue;
-			}
-
-			if (is_array($entry) === true && is_string($entry['field'] ?? null) === true) {
-				$names[] = $entry['field'];
-				continue;
-			}
-
-			throw new InvalidArgumentException(
-				message: 'Each requestedFields entry must be a name or an object carrying "field"'
-			);
-		}
-
+		$names = array_map(fn (mixed $entry): string => $this->requestedFieldName(entry: $entry), $raw);
 		$names = array_values(array_unique(array_filter($names, static fn (string $n): bool => trim($n) !== '')));
 
 		if ($names === []) {
@@ -195,6 +179,32 @@ class ApplicationSecretRequestsController extends ApplicationApiController {
 
 		return $names;
 	}//end requestedFields()
+
+	/**
+	 * The field name one requestedFields entry carries: a bare name, or the
+	 * `field` of the typed form.
+	 *
+	 * @param mixed $entry One entry of the requested-field list
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the entry is neither form
+	 *
+	 * @spec openspec/changes/application-secret-request-creation/specs/secret-store-api/spec.md#requirement-machine-secret-request-creation
+	 */
+	private function requestedFieldName(mixed $entry): string {
+		if (is_string($entry) === true) {
+			return $entry;
+		}
+
+		if (is_array($entry) === true && is_string($entry['field'] ?? null) === true) {
+			return $entry['field'];
+		}
+
+		throw new InvalidArgumentException(
+			message: 'Each requestedFields entry must be a name or an object carrying "field"'
+		);
+	}//end requestedFieldName()
 
 	/**
 	 * An optional trimmed string body parameter, or null.
