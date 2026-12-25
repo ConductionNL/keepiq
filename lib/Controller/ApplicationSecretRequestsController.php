@@ -170,7 +170,7 @@ class ApplicationSecretRequestsController extends ApplicationApiController {
 			throw new InvalidArgumentException(message: 'requestedFields must be a non-empty array');
 		}
 
-		$names = array_map(fn (mixed $entry): string => $this->requestedFieldName(entry: $entry), $raw);
+		$names = array_map(fn ($entry): string => $this->requestedFieldName(entry: $entry), $raw);
 		$names = array_values(array_unique(array_filter($names, static fn (string $n): bool => trim($n) !== '')));
 
 		if ($names === []) {
@@ -192,7 +192,7 @@ class ApplicationSecretRequestsController extends ApplicationApiController {
 	 *
 	 * @spec openspec/changes/application-secret-request-creation/specs/secret-store-api/spec.md#requirement-machine-secret-request-creation
 	 */
-	private function requestedFieldName(mixed $entry): string {
+	private function requestedFieldName($entry): string {
 		if (is_string($entry) === true) {
 			return $entry;
 		}
@@ -294,8 +294,8 @@ class ApplicationSecretRequestsController extends ApplicationApiController {
 	/**
 	 * The id of the first folder among the candidates with exactly this name.
 	 *
-	 * @param array<int,\OCA\Keepiq\Db\Folder> $candidates The folders on one level of the tree
-	 * @param string                            $name       The segment to match
+	 * @param array  $candidates The folders on one level of the tree, as FolderMapper returns them
+	 * @param string $name       The segment to match
 	 *
 	 * @return string|null Null when no candidate carries the name
 	 */
