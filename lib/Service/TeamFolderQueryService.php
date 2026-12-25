@@ -304,7 +304,7 @@ class TeamFolderQueryService {
 		$hops = 0;
 		while ($folderId !== null && $folderId !== '' && $hops < 50) {
 			++$hops;
-			$best = $this->gradeAtFolder(folderId: $folderId, userId: $userId, best: $best);
+			$best = $this->gradeAtFolder(folderId: $folderId, running: ['userId' => $userId, 'best' => $best]);
 			if ($best === 'manage') {
 				// Nothing ranks higher.
 				return $best;
@@ -323,13 +323,14 @@ class TeamFolderQueryService {
 	/**
 	 * Raise the running best grade by the memberships of one folder.
 	 *
-	 * @param string      $folderId The folder to inspect
-	 * @param string      $userId   The candidate user
-	 * @param string|null $best     The best grade found so far
+	 * @param string                                  $folderId The folder to inspect
+	 * @param array{userId: string, best: string|null} $running  The candidate user and the best grade found so far
 	 *
 	 * @return string|null The best grade after this folder
 	 */
-	private function gradeAtFolder(string $folderId, string $userId, ?string $best): ?string {
+	private function gradeAtFolder(string $folderId, array $running): ?string {
+		$userId = $running['userId'];
+		$best = $running['best'];
 		try {
 			$teamFolder = $this->mapper->findByFolder($folderId);
 			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
