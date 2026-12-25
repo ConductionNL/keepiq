@@ -358,12 +358,12 @@ class LinkShareController extends OCSController {
 	 *
 	 * @throws Exception When the timestamp cannot be parsed
 	 */
-	private function expiryOf(?string $expiresAt, ?string $choice = null): ?DateTime {
-		if ($expiresAt !== null && $expiresAt !== '') {
-			return new DateTime($expiresAt);
+	private function expiryOf(string|null $expiresAt, string|null $choice = null): DateTime|null {
+		if ((string)$expiresAt !== '') {
+			return new DateTime((string)$expiresAt);
 		}
 
-		if ($choice === null || $choice === '') {
+		if ((string)$choice === '') {
 			return null;
 		}
 
