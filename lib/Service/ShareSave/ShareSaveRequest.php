@@ -241,16 +241,27 @@ final class ShareSaveRequest {
 			return null;
 		}
 
-		if (is_string($restoredFrom) === false || $restoredFrom === '' || $this->patch === null) {
+		if ($this->restorable(restoredFrom: $restoredFrom) === false) {
 			throw $this->parser->invalidBody(what: 'restoredFrom');
 		}
 
-		if (array_diff(Secret::LEGACY_VALUE_FIELDS, array_keys($this->patch)) !== []) {
+		if (array_diff(Secret::LEGACY_VALUE_FIELDS, array_keys((array)$this->patch)) !== []) {
 			throw $this->parser->invalidBody(what: 'patch: a restore carries key, login and additionalFields');
 		}
 
 		return $restoredFrom;
 	}//end parseRestoredFrom()
+
+	/**
+	 * Whether the `restoredFrom` value names a version and the call carries a patch.
+	 *
+	 * @param mixed $restoredFrom The `restoredFrom` parameter
+	 *
+	 * @return bool
+	 */
+	private function restorable(mixed $restoredFrom): bool {
+		return is_string($restoredFrom) === true && $restoredFrom !== '' && $this->patch !== null;
+	}//end restorable()
 
 	/**
 	 * Whether a copy carries exactly the patch's value fields, null where the

@@ -234,10 +234,7 @@ class KeyGeneratorRegexParser {
 	 * @return array<int,string>|null The range characters, or null if not a range
 	 */
 	private function expandRange(string $classBody, int $position, int $length): ?array {
-		if (($position + 2) >= $length
-			|| $classBody[($position + 1)] !== '-'
-			|| $classBody[($position + 2)] === ']'
-		) {
+		if ($this->rangeAt(classBody: $classBody, position: $position, length: $length) === false) {
 			return null;
 		}
 
@@ -254,6 +251,21 @@ class KeyGeneratorRegexParser {
 
 		return $chars;
 	}//end expandRange()
+
+	/**
+	 * Whether an `a-z` shaped range starts at the given position.
+	 *
+	 * @param string $classBody The character-class body
+	 * @param int $position The current scan position
+	 * @param int $length The body length
+	 *
+	 * @return bool
+	 */
+	private function rangeAt(string $classBody, int $position, int $length): bool {
+		return ($position + 2) < $length
+			&& $classBody[($position + 1)] === '-'
+			&& $classBody[($position + 2)] !== ']';
+	}//end rangeAt()
 
 	/**
 	 * Expand a single-character escape inside a character class.
