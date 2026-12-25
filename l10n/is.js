@@ -2402,7 +2402,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Flytja inn hverja Passwork-hvelfingu sem teymismöppu",
         "Members of {vault}": "Meðlimir: {vault}",
         "Team folders shared: {n}": "Deildar teymismöppur: {n}",
-        "Sharing as a team folder failed for: {names}": "Deiling sem teymismappa mistókst fyrir: {names}"
+        "Sharing as a team folder failed for: {names}": "Deiling sem teymismappa mistókst fyrir: {names}",
+        "Ready since {date}": "Tilbúið síðan {date}",
+        "I did not expect this": "Ég átti ekki von á þessu"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -61,7 +61,7 @@ describe('LinkShareAccess form wiring', () => {
 		await flushPromises()
 
 		expect(store.decryptPublicSnapshot).toHaveBeenCalledWith(SHARE, 's3cret')
-		expect(store.confirmPublicLinkShare).toHaveBeenCalledWith('tok one')
+		expect(store.confirmPublicLinkShare).not.toHaveBeenCalled()
 		expect(wrapper.vm.snapshot).toEqual({ name: 'Mail' })
 	})
 
@@ -152,6 +152,7 @@ describe('LinkShareAccess form wiring', () => {
 		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
 			senderName: 'Noor de Vries',
 			label: 'API-sleutel OpenRegister',
+			typeName: 'API key',
 			recipientName: 'Fatima el Idrissi',
 			environment: 'zuiddrecht.conduction.cloud',
 			note: 'Voor de koppeling met het zaaksysteem.',
@@ -165,6 +166,9 @@ describe('LinkShareAccess form wiring', () => {
 		expect(about.find('[data-testid="link-share-about-label"]').text()).toBe(
 			'API-sleutel OpenRegister',
 		)
+		expect(about.find('[data-testid="link-share-about-type"]').text()).toBe(
+			'API key',
+		)
 		expect(about.find('[data-testid="link-share-about-sender"]').text()).toBe(
 			'From {name}',
 		)
@@ -174,12 +178,121 @@ describe('LinkShareAccess form wiring', () => {
 		expect(about.find('[data-testid="link-share-about-note"]').text()).toBe(
 			'Voor de koppeling met het zaaksysteem.',
 		)
+		// Board CnKqLinkOpen: the expiry is in the form card's footer, not in
+		// the who-sent-what block.
 		expect(about.find('[data-testid="link-share-about-expires"]').exists()).toBe(
-			true,
+			false,
 		)
+		expect(
+			wrapper
+				.find('[data-testid="link-share-form-footer"]')
+				.find('[data-testid="link-share-about-expires"]')
+				.exists(),
+		).toBe(true)
 		expect(wrapper.find('[data-testid="link-share-password"]').exists()).toBe(
 			true,
 		)
+	})
+
+	// Board CnKqLinkOpen: the note is a card with the sender's initials and
+	// since when the share is ready (task 2.1).
+	it('shows the note as a card with initials and a ready line', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			senderName: 'Noor de Vries',
+			note: 'Bel me als het niet lukt.',
+			createdAt: '2026-12-15T09:12:00+01:00',
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		const card = wrapper.find('[data-testid="link-share-about-note-card"]')
+		expect(card.exists()).toBe(true)
+		expect(card.find('[data-testid="link-share-about-initials"]').text()).toBe(
+			'NV',
+		)
+		expect(card.find('[data-testid="link-share-about-note"]').text()).toBe(
+			'Bel me als het niet lukt.',
+		)
+		expect(card.find('[data-testid="link-share-about-ready"]').text()).toBe(
+			'Ready since {date}',
+		)
+	})
+
+	it('takes a recipient who did not expect the link to the help card', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			senderName: 'Noor de Vries',
+		})
+		const wrapper = mount(LinkShareAccess, { attachTo: document.body })
+		await flushPromises()
+
+		const help = wrapper.find('[data-testid="link-share-help-card"]')
+		help.element.scrollIntoView = vi.fn()
+		await wrapper
+			.find('[data-testid="link-share-not-expected"]')
+			.trigger('click')
+
+		expect(help.element.scrollIntoView).toHaveBeenCalled()
+		expect(document.activeElement).toBe(help.element)
+		wrapper.unmount()
+	})
+
+	it('leaves out the initials and the ready line when the answer has neither', async () => {
+		store.fetchPublicLinkShareAbout = vi.fn().mockResolvedValue({
+			note: 'Een notitie.',
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+
+		const card = wrapper.find('[data-testid="link-share-about-note-card"]')
+		expect(card.exists()).toBe(true)
+		expect(card.find('[data-testid="link-share-about-initials"]').exists()).toBe(
+			false,
+		)
+		expect(card.find('[data-testid="link-share-about-ready"]').exists()).toBe(
+			false,
+		)
+	})
+
+	// Serving the share counts a use; on a one-use link the share is gone
+	// after it is served, so who sent what has to be read first.
+	it('reads who sent what before the share is served', async () => {
+		const calls = []
+		let releaseAbout
+		store.fetchPublicLinkShareAbout = vi.fn(() => {
+			calls.push('about')
+			return new Promise((resolve) => {
+				releaseAbout = () => resolve({ senderName: 'Noor de Vries' })
+			})
+		})
+		store.fetchPublicLinkShare = vi.fn(() => {
+			calls.push('share')
+			return Promise.resolve(SHARE)
+		})
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		expect(calls).toEqual(['about'])
+
+		releaseAbout()
+		await flushPromises()
+		expect(calls).toEqual(['about', 'share'])
+		expect(
+			wrapper.find('[data-testid="link-share-about-sender"]').exists(),
+		).toBe(true)
+	})
+
+	// Board CnKqLinkOpen: on a desktop the read step is two columns.
+	it('lays the read step out wide only once it knows who sent what', async () => {
+		store.fetchPublicLinkShareAbout = vi
+			.fn()
+			.mockResolvedValue({ senderName: 'Noor de Vries' })
+		const wrapper = mount(LinkShareAccess)
+		await flushPromises()
+		const root = wrapper.find('[data-testid="link-share-access"]')
+		expect(root.classes()).toContain('keepiq-link-share-access--wide')
+
+		wrapper.vm.about = null
+		await wrapper.vm.$nextTick()
+		expect(root.classes()).not.toContain('keepiq-link-share-access--wide')
 	})
 
 	it('keeps the page working when the about answer fails', async () => {

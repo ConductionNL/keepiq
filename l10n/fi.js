@@ -2402,7 +2402,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Tuo jokainen Passwork-holvi tiimikansiona",
         "Members of {vault}": "Jäsenet: {vault}",
         "Team folders shared: {n}": "Jaetut tiimikansiot: {n}",
-        "Sharing as a team folder failed for: {names}": "Jakaminen tiimikansiona epäonnistui: {names}"
+        "Sharing as a team folder failed for: {names}": "Jakaminen tiimikansiona epäonnistui: {names}",
+        "Ready since {date}": "Valmiina {date} alkaen",
+        "I did not expect this": "En odottanut tätä"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2402,7 +2402,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Importēt katru Passwork glabātuvi kā komandas mapi",
         "Members of {vault}": "Dalībnieki: {vault}",
         "Team folders shared: {n}": "Kopīgotās komandas mapes: {n}",
-        "Sharing as a team folder failed for: {names}": "Kopīgošana kā komandas mape neizdevās: {names}"
+        "Sharing as a team folder failed for: {names}": "Kopīgošana kā komandas mape neizdevās: {names}",
+        "Ready since {date}": "Sagatavots kopš {date}",
+        "I did not expect this": "Es to negaidīju"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

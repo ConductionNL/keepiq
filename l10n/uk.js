@@ -2402,7 +2402,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Імпортувати кожне сховище Passwork як командну теку",
         "Members of {vault}": "Учасники: {vault}",
         "Team folders shared: {n}": "Спільні командні теки: {n}",
-        "Sharing as a team folder failed for: {names}": "Не вдалося надати доступ як командній теці: {names}"
+        "Sharing as a team folder failed for: {names}": "Не вдалося надати доступ як командній теці: {names}",
+        "Ready since {date}": "Готово з {date}",
+        "I did not expect this": "Я цього не очікую"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -1,0 +1,86 @@
+{
+  "change": "passwork-sync",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2454,
+  "feature_branch": "feature/2454/passwork-sync",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Record real Passwork 7 responses from a test vault: master key options, user keys, vaults, folders, item search, items, batch and one attachment. Use test data only: an item with a `totp` custom, a `password` custom,",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Draw boards `keepiq/KqPassworkSync` (sync dialog: link state, vault to team folder mapping, Sync now, run report) and `keepiq/KqAdminPasswork` (admin section: sync owners, stop sync) on identity.conduction.nl/screens",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 `src/sync/passwork/crypto.js`: PBKDF2 master key, `EVP_BytesToKey` AES-256-CBC with base32 over base64, RSA-OAEP-SHA256 with a PKCS#1 v1.5 fallback, item, custom and attachment decryption. Add `spark-md5` and `node-f",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 `src/sync/passwork/client.js`: calls go through the Keepiq proxy, with batches of 50 and the master key hash per call. Verify: vitest with a stubbed proxy.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.3 `src/sync/passwork/mapper.js`: the D6 field mapping and the fingerprint. Verify: vitest per row of the D6 table, and an unchanged item keeps its fingerprint.",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.1 `passwork` entry in `lib/Settings/connections.json` with `withholdBodies` and `passHeaders: [\"X-Master-Key-Hash\"]`. Verify: `ConnectionsDeclarationTest` validates against integriq's schema once integriq `passwork-sou",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.2 Migration for `keepiq_passwork_vault_map` and `keepiq_passwork_item_map`, with entities and mappers. Verify: PHPUnit on the mappers.",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "3.3 `PassworkSyncController`: `call` (sync owner check first, D2 path allowlist, batch sub-request check, event dispatch guarded by `class_exists`, path-template-only logging), vault map CRUD, item map upsert and list, a",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "3.4 Admin settings: sync owners (users), and stop sync. Verify: PHPUnit on the settings save.",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "4.1 `src/store/modules/passworkSync.js`: a run that creates, updates or trashes through `secret.createSecret`, `secret.updateSecret` and `attachment.upload`, writes the item map per item, resumes, and holds an item back ",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "4.2 `src/dialogs/PassworkSyncDialog.vue` and the admin section, to the 1.2 boards; give the `passwork` connection its `settingsUrl` to that section (REQ-PWS-001). Mark synced secrets with \"From Passwork\" and the last syn",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "4.3 Strings in every shipped locale. Verify: `npm run test:l10n`.",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "title": "5.1 Admin guide in `docs/`: link the source in integriq, pick a sync account that sees every vault, store the master password as a Keepiq secret, map vaults, run, stop at cutover, and rotate critical secrets afterwards. ",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "title": "5.2 Pilot on cloud.conduction.nl with one Conduction vault. Compare item and attachment counts with Passwork. Verify: the counts match, and spot-check five items with attachments.",
+      "status": "pending"
+    },
+    {
+      "id": 15,
+      "title": "5.3 Archive the change. Verify: `openspec validate passwork-sync --strict`.",
+      "status": "pending"
+    }
+  ]
+}

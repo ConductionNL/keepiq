@@ -2402,7 +2402,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Importo çdo kasafortë Passwork si dosje ekipi",
         "Members of {vault}": "Anëtarët: {vault}",
         "Team folders shared: {n}": "Dosje ekipi të ndara: {n}",
-        "Sharing as a team folder failed for: {names}": "Ndarja si dosje ekipi dështoi për: {names}"
+        "Sharing as a team folder failed for: {names}": "Ndarja si dosje ekipi dështoi për: {names}",
+        "Ready since {date}": "Gati që nga {date}",
+        "I did not expect this": "Nuk e prisja këtë"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1181,6 +1181,43 @@ class SecretVersionServiceTest extends TestCase {
 	}//end testAShareSaveRestoreIsAuditedAsTheClientsClaim()
 
 	/**
+	 * A restore dispatches one audit event naming the secret, the actor and
+	 * the restored version number, and nothing of the value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/secret-version-history/spec.md#scenario-restore-dispatches-a-content-free-event
+	 */
+	public function testARestoreDispatchesAContentFreeEvent(): void {
+		$version = new SecretVersion();
+		$version->setVersionNumber(4);
+		$version->setKey('CIPHERTEXT-OF-THE-VALUE');
+		$seen = [];
+		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$seen): void {
+				$seen[] = [$event->getActorId(), $event->getEventType(), $event->getObjectType(), $event->getMetadata(), json_encode($event->getMetadata())];
+			}
+		);
+		$service = new SecretVersionService(
+			mapper: $this->mapper,
+			secretMapper: $this->secretMapper,
+			accessGuard: $this->createMock(SecretVersionAccessGuard::class),
+			logger: $this->logger,
+			db: $this->createMock(IDBConnection::class),
+			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
+			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
+			eventDispatcher: $dispatcher,
+		);
+
+		$service->recordRestored(secret: $this->ownedSecret(), version: $version, userId: 'alice');
+
+		$this->assertCount(1, $seen);
+		$this->assertSame(['alice', \OCA\Keepiq\Event\Audit\AuditEventTypes::SECRET_VERSION_RESTORED, 'secret', ['versionNumber' => 4]], array_slice($seen[0], 0, 4));
+		$this->assertStringNotContainsString('CIPHERTEXT', $seen[0][4]);
+	}//end testARestoreDispatchesAContentFreeEvent()
+
+	/**
 	 * deleteForSecret cascades to the mapper (idempotent by contract).
 	 *
 	 * @return void

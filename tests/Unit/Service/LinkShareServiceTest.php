@@ -765,8 +765,9 @@ class LinkShareServiceTest extends TestCase {
 	}//end testServeSaysHowManyAttemptsAreLeft()
 
 	/**
-	 * The serve that reaches the usage limit deletes the share, without a
-	 * confirm from the client.
+	 * The serve that reaches the usage limit burns the share: the snapshot
+	 * and salt are wiped and the row waits at most a day for its confirm
+	 * (REQ-KSR-006). The served payload still carries the snapshot.
 	 *
 	 * @return void
 	 */
@@ -775,13 +776,116 @@ class LinkShareServiceTest extends TestCase {
 		$after = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'failedAttempts' => 1]);
 		$this->mapper->method('countServeIfAllowed')->willReturn(1);
 		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
-		$this->mapper->expects($this->once())->method('delete')->with($after);
+		$this->mapper->expects($this->never())->method('delete');
+		$this->mapper->expects($this->once())->method('update')->with($after);
 
-		$this->service->serve('tok');
+		$payload = $this->service->serve('tok');
+
+		$this->assertSame('blob', $payload['encryptedSecretSnapshot']);
+		$this->assertSame('', $after->getEncryptedSecretSnapshot());
+		$this->assertSame('', $after->getArgon2idSalt());
+		$this->assertTrue($after->isBurnt());
+		$window = $after->getExpiresAt()->getTimestamp() - time();
+		$this->assertGreaterThan(LinkShareService::BURNT_CONFIRM_WINDOW - 60, $window);
+		$this->assertLessThanOrEqual(LinkShareService::BURNT_CONFIRM_WINDOW, $window);
 	}//end testServeBurnsAtTheUsageLimitWithoutAConfirm()
 
 	/**
-	 * The fifth serve without a confirmed decrypt deletes the share.
+	 * A burn keeps an earlier own expiry instead of extending it.
+	 *
+	 * @return void
+	 */
+	public function testServeBurnKeepsAnEarlierExpiry(): void {
+		$soon = new DateTime('+1 hour');
+		$before = $this->makeShare(['usageCount' => 0, 'usageLimit' => 1, 'expiresAt' => $soon]);
+		$after = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'expiresAt' => $soon]);
+		$this->mapper->method('countServeIfAllowed')->willReturn(1);
+		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
+
+		$this->service->serve('tok');
+
+		$this->assertSame($soon->getTimestamp(), $after->getExpiresAt()->getTimestamp());
+	}//end testServeBurnKeepsAnEarlierExpiry()
+
+	/**
+	 * A burnt share answers the generic 404 and is not deleted before its
+	 * window has passed, so the confirm can still arrive.
+	 *
+	 * @return void
+	 */
+	public function testGetByTokenRefusesABurntShareWithoutDeletingIt(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('+1 hour')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(RuntimeException::class);
+		$this->service->getByToken('tok');
+	}//end testGetByTokenRefusesABurntShareWithoutDeletingIt()
+
+	/**
+	 * The confirm of a burnt share records 'bevestigd' and deletes it.
+	 *
+	 * @return void
+	 */
+	public function testConfirmAccessOfABurntShareDeletesIt(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('+1 hour')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->once())->method('delete')->with($burnt);
+		$this->mapper->expects($this->never())->method('resetFailedAttempts');
+
+		$result = $this->service->confirmAccess('tok');
+
+		$this->assertSame('ls-1', $result->getId());
+	}//end testConfirmAccessOfABurntShareDeletesIt()
+
+	/**
+	 * A confirm after the window has passed deletes the share and throws.
+	 *
+	 * @return void
+	 */
+	public function testConfirmAccessAfterTheWindowThrows(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('-1 minute')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->once())->method('delete')->with($burnt);
+
+		$this->expectException(RuntimeException::class);
+		$this->service->confirmAccess('tok');
+	}//end testConfirmAccessAfterTheWindowThrows()
+
+	/**
+	 * A failed decrypt of the last use deletes the burnt share: no confirm
+	 * will come.
+	 *
+	 * @return void
+	 */
+	public function testRecordFailedAttemptDeletesABurntShare(): void {
+		$burnt = $this->makeShare(['usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '', 'expiresAt' => new DateTime('+1 hour')]);
+		$this->mapper->method('findByToken')->willReturn($burnt);
+		$this->mapper->expects($this->once())->method('delete')->with($burnt);
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->service->recordFailedAttempt('tok');
+	}//end testRecordFailedAttemptDeletesABurntShare()
+
+	/**
+	 * The sender's list hides a burnt share.
+	 *
+	 * @return void
+	 */
+	public function testListBySecretHidesBurntShares(): void {
+		$live = $this->makeShare(['id' => 'a']);
+		$burnt = $this->makeShare(['id' => 'b', 'usageCount' => 1, 'usageLimit' => 1, 'blob' => '', 'salt' => '']);
+		$this->mapper->method('findBySecretId')->willReturn([$live, $burnt]);
+
+		$result = $this->service->listBySecret('secret-1', 'alice');
+
+		$this->assertCount(1, $result);
+		$this->assertSame('a', $result[0]->getId());
+	}//end testListBySecretHidesBurntShares()
+
+	/**
+	 * The fifth serve without a confirmed decrypt burns the share: no
+	 * snapshot is left, and a successful decrypt can still confirm.
 	 *
 	 * @return void
 	 */
@@ -790,9 +894,13 @@ class LinkShareServiceTest extends TestCase {
 		$after = $this->makeShare(['usageCount' => 5, 'usageLimit' => 10, 'failedAttempts' => 5]);
 		$this->mapper->method('countServeIfAllowed')->willReturn(1);
 		$this->mapper->method('findByToken')->willReturnOnConsecutiveCalls($before, $after);
-		$this->mapper->expects($this->once())->method('delete')->with($after);
+		$this->mapper->expects($this->never())->method('delete');
+		$this->mapper->expects($this->once())->method('update')->with($after);
 
 		$this->service->serve('tok');
+
+		$this->assertTrue($after->isBurnt());
+		$this->assertSame('', $after->getArgon2idSalt());
 	}//end testServeBurnsAtTheAttemptCap()
 
 	/**

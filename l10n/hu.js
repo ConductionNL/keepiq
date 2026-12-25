@@ -2402,7 +2402,9 @@ OC.L10N.register(
         "Import each Passwork vault as a team folder": "Minden Passwork-széf importálása csapatmappaként",
         "Members of {vault}": "Tagok: {vault}",
         "Team folders shared: {n}": "Megosztott csapatmappák: {n}",
-        "Sharing as a team folder failed for: {names}": "A csapatmappaként való megosztás sikertelen: {names}"
+        "Sharing as a team folder failed for: {names}": "A csapatmappaként való megosztás sikertelen: {names}",
+        "Ready since {date}": "Elkészítve: {date}",
+        "I did not expect this": "Nem számítottam erre"
     },
     "nplurals=2; plural=(n != 1);"
 )

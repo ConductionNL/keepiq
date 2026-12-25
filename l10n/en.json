@@ -2524,7 +2524,9 @@
         "Import each Passwork vault as a team folder": "Import each Passwork vault as a team folder",
         "Members of {vault}": "Members of {vault}",
         "Team folders shared: {n}": "Team folders shared: {n}",
-        "Sharing as a team folder failed for: {names}": "Sharing as a team folder failed for: {names}"
+        "Sharing as a team folder failed for: {names}": "Sharing as a team folder failed for: {names}",
+        "Ready since {date}": "Ready since {date}",
+        "I did not expect this": "I did not expect this"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

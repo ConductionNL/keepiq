@@ -11,11 +11,13 @@
      not-found-or-expired response.
 
    Phase 2 — recipient types the access password; the page derives the
-     AES-GCM key via Argon2id, decrypts the snapshot client-side, and
-     POSTs a /confirm so the server resets the attempt counter.
+     AES-GCM key via Argon2id and decrypts the snapshot client-side.
+     "I have saved it" POSTs the one /confirm, which records the sender's
+     'bevestigd' step and resets the attempt counter.
 
   The server counts the use and the attempt when it serves the blob in
-  phase 1, and deletes the share once either limit is reached. The blob is
+  phase 1; the serve that uses up the link wipes its snapshot and keeps
+  the row only until the confirm (REQ-KSR-006). The blob is
   decrypted in the browser; the password NEVER reaches the server. A wrong
   password is retried against the blob already fetched.
 
@@ -30,21 +32,25 @@
   @spec openspec/changes/implement-link-sharing/tasks.md#task-9.1
 -->
 <template>
-	<div class="keepiq-link-share-access" data-testid="link-share-access">
-		<!-- The board's band (CnKqLinkOpen): emblem, what this page is, and
-		     that it is a secured link. -->
+	<div
+		class="keepiq-link-share-access"
+		:class="{ 'keepiq-link-share-access--wide': step === 1 && about }"
+		data-testid="link-share-access">
+		<!-- The board's band (CnKqLinkOpen): a full-width page header with the
+		     emblem and what this page is on the left, and that it is a
+		     secured link on the right. -->
 		<div class="keepiq-link-share-access__band" data-testid="link-share-band">
 			<span class="keepiq-link-share-access__band-emblem" aria-hidden="true"
 				>⬢</span
 			>
-			<div>
-				<p class="keepiq-link-share-access__band-title">
-					{{ t('keepiq', 'Access for you') }}
-				</p>
-				<p class="keepiq-link-share-access__band-sub">
-					{{ t('keepiq', 'Secured link') }}
-				</p>
-			</div>
+			<p class="keepiq-link-share-access__band-title">
+				{{ t('keepiq', 'Access for you') }}
+			</p>
+			<p
+				class="keepiq-link-share-access__band-sub"
+				data-testid="link-share-band-secured">
+				{{ t('keepiq', 'Secured link') }}
+			</p>
 		</div>
 		<header class="keepiq-link-share-access__header">
 			<h1>{{ t('keepiq', 'Shared secret') }}</h1>
@@ -184,21 +190,47 @@
 				<h2 v-if="about.label" data-testid="link-share-about-label">
 					{{ about.label }}
 				</h2>
+				<span
+					v-if="about.typeName"
+					class="keepiq-link-share-access__type"
+					data-testid="link-share-about-type">
+					{{ about.typeName }}
+				</span>
 				<p v-if="about.senderName" data-testid="link-share-about-sender">
 					{{ t('keepiq', 'From {name}', { name: about.senderName }) }}
 				</p>
 				<p v-if="forLine" data-testid="link-share-about-for">
 					{{ forLine }}
 				</p>
-				<blockquote
+				<!-- The sender's note as a card (board CnKqLinkOpen): their
+				     initials, the note, and since when it is ready. -->
+				<section
 					v-if="about.note"
-					class="keepiq-link-share-access__note"
-					data-testid="link-share-about-note">
-					{{ about.note }}
-				</blockquote>
-				<p v-if="expiresLine" data-testid="link-share-about-expires">
-					{{ expiresLine }}
-				</p>
+					class="keepiq-link-share-access__note-card"
+					:aria-label="t('keepiq', 'Note')"
+					data-testid="link-share-about-note-card">
+					<span
+						v-if="senderInitials"
+						class="keepiq-link-share-access__initials"
+						aria-hidden="true"
+						data-testid="link-share-about-initials">
+						{{ senderInitials }}
+					</span>
+					<div class="keepiq-link-share-access__note-body">
+						<h3>{{ t('keepiq', 'Note') }}</h3>
+						<p
+							class="keepiq-link-share-access__note"
+							data-testid="link-share-about-note">
+							{{ about.note }}
+						</p>
+						<span
+							v-if="readyLine"
+							class="keepiq-link-share-access__ready"
+							data-testid="link-share-about-ready">
+							{{ readyLine }}
+						</span>
+					</div>
+				</section>
 			</section>
 			<p>
 				{{
@@ -236,6 +268,29 @@
 					busy ? t('keepiq', 'Decrypting…') : t('keepiq', 'Reveal secret')
 				}}
 			</NcButton>
+			<!-- Board CnKqLinkOpen: beside the button, a way out to the help
+			     card for a recipient who did not expect this link. -->
+			<NcButton
+				v-if="about"
+				variant="tertiary"
+				wide
+				type="button"
+				data-testid="link-share-not-expected"
+				@click="showHelp">
+				{{ t('keepiq', 'I did not expect this') }}
+			</NcButton>
+			<!-- Board CnKqLinkOpen: until when the link works sits in the form
+			     card's footer, under the button. -->
+			<!-- A div, not a footer: the public shell styles footer elements
+			     as the page footer. -->
+			<div
+				v-if="expiresLine"
+				class="keepiq-link-share-access__form-footer"
+				data-testid="link-share-form-footer">
+				<p data-testid="link-share-about-expires">
+					{{ expiresLine }}
+				</p>
+			</div>
 		</form>
 
 		<div
@@ -327,7 +382,11 @@
 					</li>
 				</ul>
 			</section>
-			<section class="keepiq-link-share-access__trust-card">
+			<section
+				ref="helpCard"
+				class="keepiq-link-share-access__trust-card"
+				tabindex="-1"
+				data-testid="link-share-help-card">
 				<h3>{{ t('keepiq', 'Need help?') }}</h3>
 				<p data-testid="link-share-trust-help">
 					{{ helpLine }}
@@ -492,6 +551,42 @@ export default {
 		},
 
 		/**
+		 * The sender's initials for the note card: first and last word, or ''.
+		 *
+		 * @return {string} The initials.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		senderInitials() {
+			const name = (this.about?.senderName ?? '').trim()
+			if (name === '') {
+				return ''
+			}
+			const words = name.split(/\s+/)
+			const first = words[0].charAt(0)
+			const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
+			return (first + last).toUpperCase()
+		},
+
+		/**
+		 * Since when the share is ready, in the reader's locale, or ''.
+		 *
+		 * @return {string} The line.
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		readyLine() {
+			const at = this.about?.createdAt ? new Date(this.about.createdAt) : null
+			if (!at || Number.isNaN(at.getTime())) {
+				return ''
+			}
+			return this.t('keepiq', 'Ready since {date}', {
+				date: at.toLocaleString(undefined, {
+					dateStyle: 'long',
+					timeStyle: 'short',
+				}),
+			})
+		},
+
+		/**
 		 * Until when the link works, in the reader's locale, or ''.
 		 *
 		 * @return {string} The line.
@@ -553,6 +648,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Take a recipient who did not expect this link to the help card.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.1
+		 */
+		showHelp() {
+			const card = this.$refs.helpCard
+			if (!card) {
+				return
+			}
+			card.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+			card.focus({ preventScroll: true })
+		},
+
 		/**
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-access-via-link
 		 */
@@ -657,15 +767,16 @@ export default {
 		},
 
 		/**
-		 * Who sent what (REQ-KSR-002), loaded beside the share; a failure
-		 * leaves the page as it was.
+		 * Who sent what (REQ-KSR-002). Read before the share itself: serving
+		 * the share counts a use, so on a one-use link the share is gone once
+		 * it is served. A failure leaves the page as it was.
 		 *
 		 * @param {object} store The link share store.
-		 * @return {void}
+		 * @return {Promise<void>}
 		 * @spec openspec/changes/keepiq-share-recipient/specs/link-sharing/spec.md#requirement-the-link-page-says-who-sent-what-before-it-asks-for-the-passphrase-req-ksr-002
 		 */
 		loadAbout(store) {
-			Promise.resolve()
+			return Promise.resolve()
 				.then(() => store.fetchPublicLinkShareAbout(this.token))
 				.then((about) => {
 					this.about = about && typeof about === 'object' ? about : null
@@ -687,8 +798,9 @@ export default {
 			this.loadError = ''
 			try {
 				const store = useLinkShareStore()
-				// Who sent what is extra and never blocks the page.
-				this.loadAbout(store)
+				// Who sent what is extra and never fails the page; it is read
+				// first because serving the share below may use it up.
+				await this.loadAbout(store)
 				this.share = await store.fetchPublicLinkShare(this.token)
 			} catch (e) {
 				this.share = null
@@ -727,8 +839,8 @@ export default {
 
 		/**
 		 * Phase 2: derive the Argon2id key from the supplied password,
-		 * decrypt the snapshot in the browser, then confirm so the server
-		 * resets the attempts.
+		 * decrypt the snapshot in the browser. The confirm follows from
+		 * "I have saved it" (onSaved).
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/link-sharing/spec.md#requirement-kdf-for-snapshot-encryption
@@ -749,10 +861,6 @@ export default {
 					this.password,
 				)
 				this.shownAt = new Date()
-				// The use was counted when the blob was served; a share that
-				// reached its limit is already gone, so a failed confirm is
-				// not a failed unlock.
-				await store.confirmPublicLinkShare(this.token).catch(() => null)
 			} catch (e) {
 				// "Invalid password", NOT "does not match": nothing is being
 				// compared against a second entry here — the recipient typed
@@ -764,13 +872,22 @@ export default {
 		},
 
 		/**
-		 * The recipient stored the secret: drop the decrypted value and the
-		 * passphrase from the page and show when it was shown and confirmed.
-		 * The server already counted the use and got its /confirm on unlock.
+		 * The recipient stored the secret: send the one /confirm (REQ-KSR-004),
+		 * drop the decrypted value and the passphrase from the page and show
+		 * when it was shown and confirmed. The use was counted when the blob
+		 * was served, so a failed confirm does not undo the done state.
 		 *
+		 * @return {Promise<void>}
 		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.3
+		 * @spec openspec/changes/keepiq-share-recipient/tasks.md#task-2.5
 		 */
-		onSaved() {
+		async onSaved() {
+			if (this.done) {
+				return
+			}
+			await useLinkShareStore()
+				.confirmPublicLinkShare(this.token)
+				.catch(() => null)
 			this.done = {
 				shownAt: this.shownAt ?? new Date(),
 				confirmedAt: new Date(),
@@ -796,12 +913,17 @@ export default {
 </script>
 
 <style scoped>
+/* The band is the page header: it runs to the card's edges (the card's
+   padding is 32px, 20px 16px on a phone) and keeps the card's top corners. */
 .keepiq-link-share-access__band {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 12px;
-	padding: 16px 20px;
-	border-radius: var(--border-radius-large);
+	gap: 8px 12px;
+	margin: -32px -32px 24px;
+	padding: 16px 32px;
+	border-radius: var(--border-radius-container, 16px)
+		var(--border-radius-container, 16px) 0 0;
 	background: var(--color-primary-element);
 	color: var(--color-primary-element-text);
 }
@@ -818,8 +940,34 @@ export default {
 }
 
 .keepiq-link-share-access__band-sub {
+	margin: 0 0 0 auto;
+	padding: 2px 12px;
+	border: 1px solid currentColor;
+	border-radius: var(--border-radius-pill, 999px);
+	font-size: 0.9em;
+}
+
+.keepiq-link-share-access__form-footer {
+	margin-top: 16px;
+	padding-top: 12px;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+}
+
+.keepiq-link-share-access__form-footer p {
 	margin: 0;
-	opacity: 0.85;
+}
+
+.keepiq-link-share-access__type {
+	display: inline-block;
+	margin: 0 0 8px 0;
+	padding: 2px 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-pill, 999px);
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 }
 
 .keepiq-link-share-access__trust {
@@ -993,11 +1141,54 @@ export default {
 	text-transform: uppercase;
 }
 
-.keepiq-link-share-access__note {
+.keepiq-link-share-access__note-card {
+	display: flex;
+	gap: calc(var(--default-grid-baseline) * 4);
+	align-items: flex-start;
 	margin: calc(var(--default-grid-baseline) * 3) 0;
-	padding: calc(var(--default-grid-baseline) * 3);
-	border-inline-start: 3px solid var(--color-primary-element);
-	background: var(--color-background-hover);
+	padding: calc(var(--default-grid-baseline) * 5)
+		calc(var(--default-grid-baseline) * 6);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-main-background);
+}
+
+.keepiq-link-share-access__initials {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 41px;
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	background: var(--color-primary-element);
+	color: var(--color-primary-element-text);
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.keepiq-link-share-access__note-body {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 1.5);
+	min-width: 0;
+}
+
+.keepiq-link-share-access__note-body h3 {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.keepiq-link-share-access__note {
+	margin: 0;
+	line-height: 1.55;
+	white-space: pre-line;
+}
+
+.keepiq-link-share-access__ready {
+	font-family: var(--font-face-monospace, monospace);
+	font-size: 0.8125rem;
+	color: var(--color-text-maxcontrast);
 }
 
 .keepiq-link-share-access__error {
@@ -1038,6 +1229,42 @@ export default {
 /* Phone layout (boards CnKqLinkOpenPhone, CnKqLinkRevealPhone; the boards
    switch at 720px): the card fills the screen, smaller step hexagons, and a
    field row puts its label above the value and actions. */
+/* Board CnKqLinkOpen on a desktop: the steps beside the title, the form on
+   the left and the trust cards in their own column on the right. */
+@media (min-width: 1024px) {
+	.keepiq-link-share-access--wide {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 380px;
+		column-gap: 24px;
+		align-items: start;
+		max-width: 1136px;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__band,
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__header {
+		grid-column: 1 / -1;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 24px;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__form {
+		grid-column: 1;
+		grid-row: 3;
+	}
+
+	.keepiq-link-share-access--wide > .keepiq-link-share-access__trust {
+		grid-column: 2;
+		grid-row: 3;
+		margin-top: 0;
+	}
+}
+
 @media (max-width: 720px) {
 	.keepiq-link-share-access {
 		max-width: none;
@@ -1045,6 +1272,12 @@ export default {
 		padding: 20px 16px;
 		border-radius: 0;
 		box-shadow: none;
+	}
+
+	.keepiq-link-share-access__band {
+		margin: -20px -16px 16px;
+		padding: 12px 16px;
+		border-radius: 0;
 	}
 
 	.keepiq-link-share-access__step {
