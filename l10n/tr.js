@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Dönem için tarih alanı",
+        "None: the widget does not follow the period": "Yok: pencere öğesi dönemi izlemez",
+        "Report a bug": "Hata bildir",
+        "The administrator has not set a start date field.": "Yönetici bir başlangıç tarihi alanı belirlemedi.",
+        "Starts {weekday}": "{weekday} başlıyor",
+        "Selection": "Seçim",
+        "People by filter": "Filtreye göre kişiler",
+        "New colleagues": "Yeni çalışma arkadaşları",
+        "Started in the last (days, 1–90)": "Son (gün, 1–90) içinde başlayanlar",
+        "Starts within (days, 0–30)": "Önümüzdeki (gün, 0–30) içinde başlayacaklar",
+        "Must be between {min} and {max}": "{min} ile {max} arasında olmalıdır",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Bu sır birçok ortak kuruluşla paylaşılıyor, bu yüzden kaydetme sorgu sınırını bekliyor ve ardından devam ediyor. Bu pencereyi açık tutun.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Ortak kuruluşlara çok fazla sorgu yapıldı. Hiçbir şey kaydedilmedi; bir dakika sonra tekrar deneyin.",
         "This version cannot be restored to this secret. Nothing was saved.": "Bu sürüm bu gizliye geri yüklenemez. Hiçbir şey kaydedilmedi.",

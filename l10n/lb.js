@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Datumsfeld fir d'Period",
+        "None: the widget does not follow the period": "Keent: de Widget follegt der Period net",
+        "Report a bug": "E Feeler mellen",
+        "The administrator has not set a start date field.": "D'Administratioun huet kee Feld fir den Ufanksdatum festgeluecht.",
+        "Starts {weekday}": "Fänkt {weekday} un",
+        "Selection": "Auswiel",
+        "People by filter": "Leit no Filter",
+        "New colleagues": "Nei Kolleegen",
+        "Started in the last (days, 1–90)": "Ugefaang an de leschten (Deeg, 1–90)",
+        "Starts within (days, 0–30)": "Fänken an den nächsten (Deeg, 0–30) un",
+        "Must be between {min} and {max}": "Muss tëscht {min} an {max} leien",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Dëst Geheimnis ass mat ville Partnerorganisatiounen gedeelt, dofir waart d'Späicheren op d'Ufrolimit a geet duerno weider. Loosst dës Fënster op.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Ze vill Ufroe bei Partnerorganisatiounen. Et gouf näischt gespäichert; probéiert an enger Minutt nach eng Kéier.",
         "This version cannot be restored to this secret. Nothing was saved.": "Dës Versioun kann net fir dëst Geheimnis restauréiert ginn. Et gouf näischt gespäichert.",
