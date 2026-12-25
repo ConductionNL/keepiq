@@ -211,6 +211,27 @@ function readIfPresent(file) {
 }
 
 /**
+ * The entries l10n/<locale>.js serves: the library's strings plus the app's
+ * browser entries.
+ *
+ * The library's strings ride in the app's own catalogue, so Nextcloud
+ * serves only the reader's language and nothing is bundled. The app wins
+ * on a shared key, also where its entry is an identity one that
+ * browserEntries drops: in English the app's key is its own text.
+ *
+ * @param {string} locale - the locale name
+ * @param {Object<string, string|string[]>} translations - the app's catalogue
+ * @return {Object<string, string|string[]>} the served entries
+ */
+function servedEntries(locale, translations) {
+	const library = libraryEntries(locale)
+	for (const key of Object.keys(translations)) {
+		delete library[key]
+	}
+	return { ...library, ...browserEntries(locale, translations) }
+}
+
+/**
  * Bring l10n/<locale>.js in line with its catalogue, or under --check only
  * record it as stale.
  *
@@ -220,18 +241,7 @@ function readIfPresent(file) {
 function syncLocale(locale, run) {
 	const doc = readCatalogue(locale)
 	const jsFile = path.join(L10N_DIR, `${locale}.js`)
-	// The library's strings ride in the app's own catalogue, so Nextcloud
-	// serves only the reader's language and nothing is bundled. The app wins
-	// on a shared key, also where its entry is an identity one that
-	// browserEntries drops: in English the app's key is its own text.
-	const library = libraryEntries(locale)
-	for (const key of Object.keys(doc.translations)) {
-		delete library[key]
-	}
-	const translations = {
-		...library,
-		...browserEntries(locale, doc.translations),
-	}
+	const translations = servedEntries(locale, doc.translations)
 	const rendered = renderJs(run.id, {
 		translations,
 		pluralForm: doc.pluralForm || pluralFormFor(locale),
