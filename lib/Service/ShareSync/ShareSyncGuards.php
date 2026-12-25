@@ -417,32 +417,46 @@ class ShareSyncGuards {
 	 * @throws InvalidArgumentException When a row does not mirror the source
 	 */
 	private function mirrorField(string $field, bool $sourceHolds, array $rows, array $updates): array {
-		$blobs = new FederatedValueFields();
 		$carried = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
 		foreach ($rows as $index => $update) {
 			if ($this->carriesValue(update: $update) === false) {
 				continue;
 			}
 
-			$present = array_key_exists($field, $update);
-			if ($present === false && $sourceHolds === false) {
-				$updates[$index][$field] = null;
-				continue;
+			if (array_key_exists($field, $update) === false) {
+				if ($sourceHolds === false) {
+					$updates[$index][$field] = null;
+				}
+
+				if ($sourceHolds === false || $carried === false) {
+					continue;
+				}
 			}
 
-			if ($present === false && $carried === false) {
-				continue;
-			}
-
-			if (($blobs->blob(value: $update[$field] ?? null) !== null) !== $sourceHolds) {
-				throw new InvalidArgumentException(
-					message: 'Every row must carry the '.$field.' the source holds, and none it does not'
-				);
-			}
+			$this->assertRowMirrorsSource(field: $field, value: $update[$field] ?? null, sourceHolds: $sourceHolds);
 		}
 
 		return $updates;
 	}//end mirrorField()
+
+	/**
+	 * Refuse a row whose value for a field disagrees with what the source holds.
+	 *
+	 * @param string $field `totp` or `passkeys`
+	 * @param mixed $value The row's value for the field
+	 * @param bool $sourceHolds Whether the source holds a value for it
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the row does not mirror the source
+	 */
+	private function assertRowMirrorsSource(string $field, mixed $value, bool $sourceHolds): void {
+		if (((new FederatedValueFields())->blob(value: $value) !== null) !== $sourceHolds) {
+			throw new InvalidArgumentException(
+				message: 'Every row must carry the '.$field.' the source holds, and none it does not'
+			);
+		}
+	}//end assertRowMirrorsSource()
 
 	/**
 	 * Whether an update row carries ciphertext for its copy: a non-empty key,
