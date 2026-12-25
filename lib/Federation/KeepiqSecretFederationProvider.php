@@ -110,18 +110,36 @@ class KeepiqSecretFederationProvider implements ISignedCloudFederationProvider {
 			return [];
 		}
 
-		// The recipient removed their copy: the owner's side (task 4.4).
-		if ($notificationType === FederatedCopyDeclineServiceInterface::SHARE_DECLINED && $this->declines !== null) {
-			return $this->declines->handle(providerId: $providerId, notification: $notification);
-		}
-
-		// The recipient restored a declined copy and takes the share back.
-		if ($notificationType === FederatedCopyDeclineServiceInterface::SHARE_ACCEPTED && $this->declines !== null) {
-			return $this->declines->resume(providerId: $providerId, notification: $notification);
+		$declineAnswer = $this->declineAnswer(type: $notificationType, providerId: $providerId, notification: $notification);
+		if ($declineAnswer !== null) {
+			return $declineAnswer;
 		}
 
 		return $this->remoteChanges->handle(type: $notificationType, providerId: $providerId, notification: $notification);
 	}//end notificationReceived()
+
+	/**
+	 * The owner's answer to a recipient declining or restoring its copy, or null for any other notification.
+	 *
+	 * @param string               $type         The notification type
+	 * @param string               $providerId   The share's provider id
+	 * @param array<string, mixed> $notification The notification payload
+	 *
+	 * @return array<array-key, mixed>|null The answer, or null when this is not a decline or accept
+	 */
+	private function declineAnswer(string $type, string $providerId, array $notification): array|null {
+		if ($this->declines === null) {
+			return null;
+		}
+
+		return match ($type) {
+			// The recipient removed their copy: the owner's side (task 4.4).
+			FederatedCopyDeclineServiceInterface::SHARE_DECLINED => $this->declines->handle(providerId: $providerId, notification: $notification),
+			// The recipient restored a declined copy and takes the share back.
+			FederatedCopyDeclineServiceInterface::SHARE_ACCEPTED => $this->declines->resume(providerId: $providerId, notification: $notification),
+			default => null,
+		};
+	}//end declineAnswer()
 
 	/**
 	 * Whose signature a notification carries: the sender of the share the
