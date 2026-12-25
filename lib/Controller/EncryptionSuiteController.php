@@ -787,6 +787,9 @@ class EncryptionSuiteController extends OCSController {
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-2
 	 * @spec openspec/changes/implement-link-sharing/tasks.md#5.2
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-master-password-change-compromise-recovery
+	 *
+	 * @no-admin-idor-exempt Reads no object by a caller-chosen id: recovery acts on the session user's own
+	 *   suite only, and #[VaultKeyProofRequired] binds the request to that user's vault key.
 	 */
 	public function compromiseRecovery(
 		string $publicKey,

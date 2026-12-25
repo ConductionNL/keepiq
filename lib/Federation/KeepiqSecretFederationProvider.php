@@ -110,7 +110,7 @@ class KeepiqSecretFederationProvider implements ISignedCloudFederationProvider {
 			return [];
 		}
 
-		$declineAnswer = $this->declineAnswer(type: $notificationType, providerId: $providerId, notification: $notification);
+		$declineAnswer = $this->declineAnswer(type: $notificationType, share: ['providerId' => $providerId, 'notification' => $notification]);
 		if ($declineAnswer !== null) {
 			return $declineAnswer;
 		}
@@ -121,22 +121,21 @@ class KeepiqSecretFederationProvider implements ISignedCloudFederationProvider {
 	/**
 	 * The owner's answer to a recipient declining or restoring its copy, or null for any other notification.
 	 *
-	 * @param string               $type         The notification type
-	 * @param string               $providerId   The share's provider id
-	 * @param array<string, mixed> $notification The notification payload
+	 * @param string                                                  $type  The notification type
+	 * @param array{providerId: string, notification: array<string, mixed>} $share The share's provider id and the notification payload
 	 *
 	 * @return array<array-key, mixed>|null The answer, or null when this is not a decline or accept
 	 */
-	private function declineAnswer(string $type, string $providerId, array $notification): array|null {
+	private function declineAnswer(string $type, array $share): array|null {
 		if ($this->declines === null) {
 			return null;
 		}
 
 		return match ($type) {
 			// The recipient removed their copy: the owner's side (task 4.4).
-			FederatedCopyDeclineServiceInterface::SHARE_DECLINED => $this->declines->handle(providerId: $providerId, notification: $notification),
+			FederatedCopyDeclineServiceInterface::SHARE_DECLINED => $this->declines->handle(...$share),
 			// The recipient restored a declined copy and takes the share back.
-			FederatedCopyDeclineServiceInterface::SHARE_ACCEPTED => $this->declines->resume(providerId: $providerId, notification: $notification),
+			FederatedCopyDeclineServiceInterface::SHARE_ACCEPTED => $this->declines->resume(...$share),
 			default => null,
 		};
 	}//end declineAnswer()
