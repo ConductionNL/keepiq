@@ -45,6 +45,7 @@ use OCP\AppFramework\OCSController;
 use OCP\IRequest;
 use OCP\IUserSession;
 use RuntimeException;
+use Throwable;
 
 /**
  * API controller for EncryptionSuite CRUD operations.
@@ -661,51 +662,87 @@ class EncryptionSuiteController extends OCSController {
 			);
 		}
 
-		return $this->revokeResponse(suiteId: $id, reason: $reason, markCompromised: $markCompromised, adminUid: $adminUid);
+		return $this->revokeResponse(
+			revocation: ['suiteId' => $id, 'reason' => $reason, 'markCompromised' => $markCompromised, 'adminUid' => $adminUid]
+		);
 	}//end forceRevoke()
 
 	/**
 	 * Run a confirmed force-revoke and answer it, recording every refusal.
 	 *
-	 * @param string $suiteId The suite ID
-	 * @param string $reason The non-empty revocation reason
-	 * @param bool $markCompromised Treat the suite's secrets as compromised
-	 * @param string $adminUid The administrator's user id
+	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The suite ID, the non-empty
+	 *        revocation reason, whether to treat the suite's secrets as compromised, and the administrator's user id
 	 *
 	 * @return JSONResponse
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is forceRevoke()'s compromise decision, passed on.
-	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 */
-	private function revokeResponse(string $suiteId, string $reason, bool $markCompromised, string $adminUid): JSONResponse {
+	private function revokeResponse(array $revocation): JSONResponse {
 		try {
-			if ($markCompromised === false) {
-				return new JSONResponse(data: $this->adminRevocation->revoke(suiteId: $suiteId, reason: $reason, adminUid: $adminUid));
-			}
-
-			return $this->compromiseResponse(
-				data: $this->adminRevocation->revokeAsCompromise(suiteId: $suiteId, reason: $reason, adminUid: $adminUid)
-			);
-		} catch (SuiteMigrationInProgressException $e) {
-			$this->suiteService->recordRevokeRefused(
-				suiteId: $suiteId,
-				actorId: $adminUid,
-				reasonCode: 'migration_in_progress',
-				markCompromised: $markCompromised
-			);
-			return new JSONResponse(
-				data: ['error' => 'migration_in_progress', 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (RuntimeException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $suiteId, actorId: $adminUid, reasonCode: 'forbidden', markCompromised: $markCompromised);
-			return new MessageResponse(error: $e, status: Http::STATUS_FORBIDDEN);
-		} catch (InvalidArgumentException $e) {
-			$this->suiteService->recordRevokeRefused(suiteId: $suiteId, actorId: $adminUid, reasonCode: 'invalid_argument', markCompromised: $markCompromised);
-			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
-		}//end try
+			return $this->revoked(revocation: $revocation);
+		} catch (SuiteMigrationInProgressException | RuntimeException | InvalidArgumentException $e) {
+			return $this->refusedRevoke(revocation: $revocation, error: $e);
+		}
 	}//end revokeResponse()
+
+	/**
+	 * Run the force-revoke the administrator confirmed.
+	 *
+	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The confirmed revocation
+	 *
+	 * @return JSONResponse
+	 *
+	 * @throws SuiteMigrationInProgressException When a migration is in progress
+	 * @throws RuntimeException When the revocation is refused
+	 * @throws InvalidArgumentException When the revocation is invalid
+	 */
+	private function revoked(array $revocation): JSONResponse {
+		$ids = ['suiteId' => $revocation['suiteId'], 'reason' => $revocation['reason'], 'adminUid' => $revocation['adminUid']];
+		if ($revocation['markCompromised'] === false) {
+			return new JSONResponse(data: $this->adminRevocation->revoke(...$ids));
+		}
+
+		return $this->compromiseResponse(data: $this->adminRevocation->revokeAsCompromise(...$ids));
+	}//end revoked()
+
+	/**
+	 * Record a refused force-revoke and answer it.
+	 *
+	 * @param array{suiteId: string, reason: string, markCompromised: bool, adminUid: string} $revocation The refused revocation
+	 * @param Throwable                                                                       $error      Why it was refused
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusedRevoke(array $revocation, Throwable $error): JSONResponse {
+		[$code, $response] = $this->revokeRefusal(error: $error);
+		$this->suiteService->recordRevokeRefused(
+			suiteId: $revocation['suiteId'],
+			actorId: $revocation['adminUid'],
+			reasonCode: $code,
+			markCompromised: $revocation['markCompromised']
+		);
+		return $response;
+	}//end refusedRevoke()
+
+	/**
+	 * The reason code and the response for a refused force-revoke.
+	 *
+	 * @param Throwable $error Why the revocation was refused
+	 *
+	 * @return array{0: string, 1: JSONResponse}
+	 */
+	private function revokeRefusal(Throwable $error): array {
+		if ($error instanceof SuiteMigrationInProgressException) {
+			$body = ['error' => 'migration_in_progress', 'message' => $error->getMessage()];
+			return ['migration_in_progress', new JSONResponse(data: $body, statusCode: Http::STATUS_CONFLICT)];
+		}
+
+		if ($error instanceof RuntimeException) {
+			return ['forbidden', new MessageResponse(error: $error, status: Http::STATUS_FORBIDDEN)];
+		}
+
+		return ['invalid_argument', new MessageResponse(error: $error, status: Http::STATUS_BAD_REQUEST)];
+	}//end revokeRefusal()
 
 	/**
 	 * The response to a compromise force-revoke.
@@ -762,7 +799,9 @@ class EncryptionSuiteController extends OCSController {
 			return $this->rotationInProgress();
 		}
 
-		return $this->startCompromiseRecovery(userId: $userId, publicKey: $publicKey, encryptedPrivateKey: $encryptedPrivateKey);
+		return $this->startCompromiseRecovery(
+			recovery: ['userId' => $userId, 'publicKey' => $publicKey, 'encryptedPrivateKey' => $encryptedPrivateKey]
+		);
 	}//end compromiseRecovery()
 
 	/**
@@ -793,15 +832,14 @@ class EncryptionSuiteController extends OCSController {
 	/**
 	 * Create the successor suite and the migration for a compromise recovery.
 	 *
-	 * @param string $userId The caller
-	 * @param string $publicKey The PEM-encoded public key
-	 * @param string $encryptedPrivateKey The encrypted private key
+	 * @param array{userId: string, publicKey: string, encryptedPrivateKey: string} $recovery The caller, the PEM-encoded public key and
+	 *        the encrypted private key
 	 *
 	 * @return JSONResponse
 	 */
-	private function startCompromiseRecovery(string $userId, string $publicKey, string $encryptedPrivateKey): JSONResponse {
+	private function startCompromiseRecovery(array $recovery): JSONResponse {
 		try {
-			return $this->successorRecovery(userId: $userId, publicKey: $publicKey, encryptedPrivateKey: $encryptedPrivateKey);
+			return $this->successorRecovery(recovery: $recovery);
 		} catch (RuntimeException $e) {
 			return $this->recoveryFailure(error: $e);
 		} catch (Exception $e) {
@@ -812,14 +850,13 @@ class EncryptionSuiteController extends OCSController {
 	/**
 	 * Create the successor suite and the migration, and answer with both.
 	 *
-	 * @param string $userId The caller
-	 * @param string $publicKey The PEM-encoded public key
-	 * @param string $encryptedPrivateKey The encrypted private key
+	 * @param array{userId: string, publicKey: string, encryptedPrivateKey: string} $recovery The caller, the PEM-encoded public key and
+	 *        the encrypted private key
 	 *
 	 * @return JSONResponse
 	 */
-	private function successorRecovery(string $userId, string $publicKey, string $encryptedPrivateKey): JSONResponse {
-		$oldSuite = $this->suiteService->getActiveSuite(ownerType: 'user', ownerId: $userId);
+	private function successorRecovery(array $recovery): JSONResponse {
+		$oldSuite = $this->suiteService->getActiveSuite(ownerType: 'user', ownerId: $recovery['userId']);
 
 		// The old suite stays ACTIVE for the duration of the migration.
 		// Marking it compromised here — as this method used to — made every
@@ -836,20 +873,14 @@ class EncryptionSuiteController extends OCSController {
 		// browser's key aborts here with nothing written: no new suite, no
 		// migration, and the old suite still active.
 		$newSuite = $this->suiteService->createSuccessorSuite(
-			ownerType: 'user',
-			ownerId: $userId,
-			publicKeyPem: $publicKey,
-			encryptedPrivateKey: $encryptedPrivateKey
+			ownerType: 'user', ownerId: $recovery['userId'], publicKeyPem: $recovery['publicKey'], encryptedPrivateKey: $recovery['encryptedPrivateKey']
 		);
 
 		// Creating the migration IS the write lock: isWriteLocked() derives
 		// from an in-progress migration. It also dispatches
 		// SuiteMigrationStartedEvent, which locks pending SecretRequests via
 		// SuiteMigrationStartedListener.
-		$migration = $this->migrationService->initiateCompromiseRecovery(
-			oldSuiteId: $oldSuite->getId(),
-			newSuiteId: $newSuite->getId()
-		);
+		$migration = $this->migrationService->initiateCompromiseRecovery(oldSuiteId: $oldSuite->getId(), newSuiteId: $newSuite->getId());
 
 		return new JSONResponse(
 			data: [
