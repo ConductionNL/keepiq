@@ -214,6 +214,23 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	}//end holdsValue()
 
 	/**
+	 * Getters of the fields whose change creates a version.
+	 *
+	 * @var string[]
+	 */
+	private const VERSIONED_GETTERS = [
+		'getName',
+		'getUrl',
+		'getFolderId',
+		'getTypeId',
+		'getKey',
+		'getLogin',
+		'getAdditionalFields',
+		'getTotp',
+		'getPasskeys',
+	];
+
+	/**
 	 * Whether any versioned field differs between two states of a secret row
 	 * (secret-version-history §2.2). Pure string comparison: ciphertext blobs
 	 * are opaque, nothing is decrypted.
@@ -226,15 +243,13 @@ class SecretVersionService implements SecretVersionServiceInterface {
 	 * @spec openspec/specs/secret-version-history/spec.md#requirement-prior-encrypted-values-are-retained-on-update
 	 */
 	public function fieldsChanged(Secret $before, Secret $after): bool {
-		return $before->getName() !== $after->getName()
-			|| $before->getUrl() !== $after->getUrl()
-			|| $before->getFolderId() !== $after->getFolderId()
-			|| $before->getTypeId() !== $after->getTypeId()
-			|| $before->getKey() !== $after->getKey()
-			|| $before->getLogin() !== $after->getLogin()
-			|| $before->getAdditionalFields() !== $after->getAdditionalFields()
-			|| $before->getTotp() !== $after->getTotp()
-			|| $before->getPasskeys() !== $after->getPasskeys();
+		foreach (self::VERSIONED_GETTERS as $getter) {
+			if ($before->$getter() !== $after->$getter()) {
+				return true;
+			}
+		}
+
+		return false;
 	}//end fieldsChanged()
 
 	/**
