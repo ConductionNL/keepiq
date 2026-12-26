@@ -30,12 +30,15 @@ use OCA\Keepiq\Controller\ApplicationSecretsController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
 use OCA\Keepiq\Service\MachineSecretResponseService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -50,6 +53,8 @@ use RuntimeException;
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
 class ApplicationSecretsControllerMoreTest extends TestCase {
 
 	/**
@@ -220,7 +225,7 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 		$this->secretMapper->expects($this->never())->method('findByOwnerUpdatedSince');
 		$this->secretMapper->expects($this->once())
 			->method('findByOwner')
-			->with('application', 'app-1')
+			->with(new SecretListFilter(ownerType: 'application', ownerId: 'app-1'))
 			->willReturn([$first, $second]);
 		$this->envelopeService->method('serialize')->willReturnCallback(
 			static fn (Secret $secret): array => ['id' => $secret->getId()]

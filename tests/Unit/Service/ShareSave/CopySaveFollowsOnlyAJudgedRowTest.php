@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 
+use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
@@ -35,6 +36,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\LockedSync;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
@@ -45,6 +47,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveScope;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
+use OCA\Keepiq\Service\SyncTerms;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IDBConnection;
@@ -527,7 +530,7 @@ class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 		[, , $guards, $sync] = $this->services(scanner: $this->scannerFor(verdicts: ['row-C_x' => ShareQuarantineScanner::HELD_UNJUDGED]));
 
 		$this->expectException(ShareScanPendingException::class);
-		$guards->assertGroupWrite(sync: $sync, source: $this->secrets['S_a'], updates: $this->groupUpdates(), userId: 'recipient');
+		$guards->assertGroupWrite(sync: $sync, locked: $this->locked(updates: $this->groupUpdates()));
 	}//end testAGroupSyncWaitsForAnUnjudgedCopy()
 
 	/**
@@ -543,7 +546,7 @@ class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 		$this->row(target: 'xavier', copyId: 'C_x');
 		[, , $guards, $sync] = $this->services(scanner: $this->scannerFor(verdicts: []));
 
-		[$writesOn, $ids] = $guards->assertGroupWrite(sync: $sync, source: $this->secrets['S_a'], updates: $this->groupUpdates(), userId: 'recipient');
+		[$writesOn, $ids] = $guards->assertGroupWrite(sync: $sync, locked: $this->locked(updates: $this->groupUpdates()));
 
 		$this->assertSame(ShareSyncService::GROUP_WRITE, $writesOn);
 		$this->assertSame(['S_a' => true, 'C_r' => true, 'C_x' => true], $ids);
@@ -721,7 +724,7 @@ class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Name the source and every copy whose access has not ended, and nothing else');
-		$guards->assertGroupWrite(sync: $sync, source: $this->secrets['S_a'], updates: $updates, userId: 'recipient');
+		$guards->assertGroupWrite(sync: $sync, locked: $this->locked(updates: $updates));
 	}//end testAGroupWriteNamingTheWrongRowsIsRefused()
 
 	/**
@@ -739,15 +742,26 @@ class CopySaveFollowsOnlyAJudgedRowTest extends TestCase {
 
 		$this->keyless = ['xavier'];
 		[, , $guards, $sync] = $this->services(scanner: $this->scannerFor(verdicts: []));
-		[, $ids] = $guards->assertGroupWrite(sync: $sync, source: $this->secrets['S_a'], updates: $updates, userId: 'recipient');
+		[, $ids] = $guards->assertGroupWrite(sync: $sync, locked: $this->locked(updates: $updates));
 		$this->assertSame(['S_a' => true, 'C_r' => true], $ids);
 
 		$this->keyless = [];
 		[, , $guards, $sync] = $this->services(scanner: $this->scannerFor(verdicts: []));
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Every holder with a vault key must get the new value');
-		$guards->assertGroupWrite(sync: $sync, source: $this->secrets['S_a'], updates: $updates, userId: 'recipient');
+		$guards->assertGroupWrite(sync: $sync, locked: $this->locked(updates: $updates));
 	}//end testAValuelessRowIsLeftOutOnlyForAHolderWithoutAVaultKey()
+
+	/**
+	 * A locked /sync of S_a by the recipient with the given blobs.
+	 *
+	 * @param array<int,array<string,string|null>> $updates The per-recipient blobs
+	 *
+	 * @return LockedSync
+	 */
+	private function locked(array $updates): LockedSync {
+		return new LockedSync(source: $this->secrets['S_a'], updates: $updates, terms: new SyncTerms(base: null, savedAt: new DateTime(), writesOn: null, userId: 'recipient'));
+	}//end locked()
 
 	/**
 	 * A group-write body naming S_a and both copies.

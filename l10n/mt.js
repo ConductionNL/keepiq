@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Qasam tad-data għall-perjodu",
+        "None: the widget does not follow the period": "Xejn: il-widget ma jsegwix il-perjodu",
+        "Report a bug": "Irrapporta bug",
+        "The administrator has not set a start date field.": "L-amministratur ma ssettjax qasam għad-data tal-bidu.",
+        "Starts {weekday}": "Jibda {weekday}",
+        "Selection": "Għażla",
+        "People by filter": "Nies skont il-filtru",
+        "New colleagues": "Kollegi ġodda",
+        "Started in the last (days, 1–90)": "Bdew fl-aħħar (jiem, 1–90)",
+        "Starts within (days, 0–30)": "Jibdew fil-(jiem, 0–30) li ġejjin",
+        "Must be between {min} and {max}": "Għandu jkun bejn {min} u {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Dan is-sigriet huwa kondiviż ma' ħafna organizzazzjonijiet sħab, għalhekk is-salvataġġ qed jistenna l-limitu tat-tfittxijiet u mbagħad ikompli. Żomm din it-tieqa miftuħa.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Wisq tfittxijiet għand organizzazzjonijiet sħab. Ma ġie ssejvjat xejn; erġa' pprova wara minuta.",
         "This version cannot be restored to this secret. Nothing was saved.": "Din il-verżjoni ma tistax terġa' tiġi restawrata għal dan is-sigriet. Ma ġie ssejvjat xejn.",

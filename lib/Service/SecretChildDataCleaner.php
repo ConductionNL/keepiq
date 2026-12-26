@@ -143,7 +143,7 @@ class SecretChildDataCleaner {
 			return;
 		}
 
-		foreach ($this->secretMapper->findByOwner('user', $userId, null, null, 'asc', 100000, 0) as $ownSecret) {
+		foreach ($this->secretMapper->findAllByOwner('user', $userId) as $ownSecret) {
 			$this->purgeForSecret(secretId: $ownSecret->getId());
 		}
 	}//end purgeForOwnerUser()

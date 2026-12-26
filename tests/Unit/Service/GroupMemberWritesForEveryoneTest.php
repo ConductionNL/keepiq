@@ -298,7 +298,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 
 	public function testAGroupMemberWritesTheSourceAndEveryCopyAndIsAuditedAsAGroupWrite(): void {
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('bob', 'src', 'Router', 'group-write sync');
+			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'group-write sync');
 
 		$this->assertSame(3, $this->sync()->syncUpdate('src', $this->everyRow(), self::BASE, 'bob'));
 	}
@@ -634,7 +634,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 	public function testAMemberWhoseCopyCameThroughADirectShareGetsTheWriteGrade(): void {
 		$this->groups['admin'][] = 'dan';
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('dan', 'src', 'Router', 'group-write sync');
+			->with('dan', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'group-write sync');
 
 		$this->assertSame('write', $this->context()->writeContext('c-dan', 'dan')['effectiveGrade']);
 		$this->assertSame(3, $this->sync()->syncUpdate('src', $this->everyRow(), self::BASE, 'dan'));
@@ -870,7 +870,7 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 		$this->teamGrades['dan'] = 'read';
 		$this->groups['admin'][] = 'dan';
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('dan', 'src', 'Router', 'group-write sync');
+			->with('dan', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'group-write sync');
 
 		$this->assertSame('write', $this->context()->writeContext('c-dan', 'dan')['effectiveGrade']);
 		$this->assertSame(3, $this->sync()->syncUpdate('src', $this->everyRow(), self::BASE, 'dan'));

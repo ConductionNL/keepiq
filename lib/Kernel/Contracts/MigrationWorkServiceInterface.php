@@ -32,6 +32,8 @@ use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\MigrationRecordRef;
+use OCA\Keepiq\Service\ResealedFields;
 
 /**
  * Contract of MigrationWorkService.
@@ -71,14 +73,8 @@ interface MigrationWorkServiceInterface {
 	/**
 	 * Commit a re-encrypted secret.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $secretId The secret to re-point
-	 * @param string $key The new key ciphertext
-	 * @param string|null $login The new login ciphertext
-	 * @param string|null $additionalFields The new additional-fields ciphertext
-	 * @param string|null $totp The new TOTP ciphertext, null when not sent
-	 * @param string|null $passkeys The new passkeys ciphertext, null when not sent
+	 * @param MigrationRecordRef $record The secret to re-point, with its migration and acting user
+	 * @param ResealedFields $fields The re-encrypted fields
 	 *
 	 * @return Secret
 	 *
@@ -89,28 +85,13 @@ interface MigrationWorkServiceInterface {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
-	public function commitSecret(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $secretId,
-		string $key,
-		?string $login,
-		?string $additionalFields,
-		?string $totp = null,
-		?string $passkeys = null,
-	): Secret;
+	public function commitResealedSecret(MigrationRecordRef $record, ResealedFields $fields): Secret;
 
 	/**
 	 * Commit a re-encrypted secret version.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $versionId The version to re-point
-	 * @param string $key The new key ciphertext
-	 * @param string|null $login The new login ciphertext
-	 * @param string|null $additionalFields The new additional-fields ciphertext
-	 * @param string|null $totp The new TOTP ciphertext, null when not sent
-	 * @param string|null $passkeys The new passkeys ciphertext, null when not sent
+	 * @param MigrationRecordRef $record The secret version to re-point, with its migration and acting user
+	 * @param ResealedFields $fields The re-encrypted fields
 	 *
 	 * @return SecretVersion
 	 *
@@ -121,16 +102,7 @@ interface MigrationWorkServiceInterface {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
-	public function commitVersion(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $versionId,
-		string $key,
-		?string $login,
-		?string $additionalFields,
-		?string $totp = null,
-		?string $passkeys = null,
-	): SecretVersion;
+	public function commitResealedVersion(MigrationRecordRef $record, ResealedFields $fields): SecretVersion;
 
 	/**
 	 * List the outstanding work for a migration, paged per store.
@@ -171,11 +143,9 @@ interface MigrationWorkServiceInterface {
 	 *
 	 * A failure never aborts the run — the caller records and moves on.
 	 *
-	 * @param SuiteMigration $migration The migration
-	 * @param string $ownerId The acting user's ID
-	 * @param string $store The store the failure came from
-	 * @param string $recordId The failing record's ID
-	 * @param string $message The failure message
+	 * @param MigrationRecordRef $record  The migration, the acting user and the failing record's ID
+	 * @param string             $store   The store the failure came from
+	 * @param string             $message The failure message
 	 *
 	 * @return string The secret ID the failure was recorded against
 	 *
@@ -184,11 +154,5 @@ interface MigrationWorkServiceInterface {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-re-encrypted-ciphertext-is-verified-before-the-original-is-discarded
 	 */
-	public function recordFailure(
-		SuiteMigration $migration,
-		string $ownerId,
-		string $store,
-		string $recordId,
-		string $message,
-	): string;
+	public function recordFailure(MigrationRecordRef $record, string $store, string $message): string;
 }//end interface

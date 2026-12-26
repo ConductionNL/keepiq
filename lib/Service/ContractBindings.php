@@ -129,11 +129,109 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * @link     https://github.com/ConductionNL/keepiq
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The binding table names every contract and its implementation.
- * @SuppressWarnings(PHPMD.ExcessiveMethodLength) One alias line per contract, nothing else.
  *
  * @spec openspec/specs/app-shell/spec.md
  */
 final class ContractBindings {
+
+	/**
+	 * Every contract and the class that implements it.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	private const ALIASES = [
+		AccountDeletionServiceInterface::class => AccountDeletionService::class,
+		ExampleSetLoaderInterface::class => ExampleSetLoader::class,
+		AdminAreaAuthorizerInterface::class => AdminAreaAuthorizer::class,
+		AdminSettingsServiceInterface::class => AdminSettingsService::class,
+		AdminSuiteRevocationServiceInterface::class => AdminSuiteRevocationService::class,
+		ApplicationRequestAdminServiceInterface::class => ApplicationRequestAdminService::class,
+		ApplicationSecretRequestServiceInterface::class => ApplicationSecretRequestService::class,
+		ApplicationServiceInterface::class => ApplicationService::class,
+		AttachmentServiceInterface::class => AttachmentService::class,
+		AudiencePolicyInterface::class => AudiencePolicy::class,
+		AuditServiceInterface::class => AuditService::class,
+		CertificateAuthorityServiceInterface::class => CertificateAuthorityService::class,
+		CertificateLifecycleServiceInterface::class => CertificateLifecycleService::class,
+		ComplianceReportServiceInterface::class => ComplianceReportService::class,
+		ConnectionReporterInterface::class => ConnectionReporter::class,
+		DashboardServiceInterface::class => DashboardService::class,
+		DashboardSummaryServiceInterface::class => DashboardSummaryService::class,
+		DecryptServiceInterface::class => DecryptService::class,
+		DelegationServiceInterface::class => DelegationService::class,
+		DeviceApprovalServiceInterface::class => DeviceApprovalService::class,
+		EmergencyAccessServiceInterface::class => EmergencyAccessService::class,
+		EmergencyEnvelopeInvalidationServiceInterface::class => EmergencyEnvelopeInvalidationService::class,
+		EncryptServiceInterface::class => EncryptService::class,
+		EncryptionSuiteServiceInterface::class => EncryptionSuiteService::class,
+		EphemeralSendServiceInterface::class => EphemeralSendService::class,
+		ExtensionChallengeStoreInterface::class => ExtensionChallengeStore::class,
+		FederatedCertificateServiceInterface::class => FederatedCertificateService::class,
+		FederatedCopyDeclineServiceInterface::class => FederatedCopyDeclineService::class,
+		FederatedDeclineReceiverInterface::class => FederatedDeclineReceiver::class,
+		FederatedInboundServiceInterface::class => FederatedInboundService::class,
+		FederatedNotificationDeliveryInterface::class => FederatedNotificationDelivery::class,
+		FederatedRemoteChangeServiceInterface::class => FederatedRemoteChangeService::class,
+		FederatedShareReceiverInterface::class => FederatedShareReceiver::class,
+		FederatedShareServiceInterface::class => FederatedShareService::class,
+		FederationPartnerServiceInterface::class => FederationPartnerService::class,
+		FederationRootServiceInterface::class => FederationRootService::class,
+		FolderServiceInterface::class => FolderService::class,
+		GdprServiceInterface::class => GdprService::class,
+		GroupShareServiceInterface::class => GroupShareService::class,
+		HoneyCredentialServiceInterface::class => HoneyCredentialService::class,
+		HoneyTripwireServiceInterface::class => HoneyTripwireService::class,
+		ImportServiceInterface::class => ImportService::class,
+		JwtAuthServiceInterface::class => JwtAuthService::class,
+		KeyGeneratorServiceInterface::class => KeyGeneratorService::class,
+		LeaseServiceInterface::class => LeaseService::class,
+		LinkShareServiceInterface::class => LinkShareService::class,
+		MachineSecretEnvelopeServiceInterface::class => MachineSecretEnvelopeService::class,
+		MachineSecretResponseServiceInterface::class => MachineSecretResponseService::class,
+		MemberOverviewServiceInterface::class => MemberOverviewService::class,
+		MigrationServiceInterface::class => MigrationService::class,
+		MigrationWorkServiceInterface::class => MigrationWorkService::class,
+		NotificationServiceInterface::class => NotificationService::class,
+		OfflineManifestServiceInterface::class => OfflineManifestService::class,
+		OrgOwnershipGuardInterface::class => OrgOwnershipGuard::class,
+		PasskeyServiceInterface::class => PasskeyService::class,
+		RecentlyUsedServiceInterface::class => RecentlyUsedService::class,
+		RecipientStatusServiceInterface::class => RecipientStatusService::class,
+		RecoveryAuditInterface::class => RecoveryAudit::class,
+		RecoveryEnrolmentServiceInterface::class => RecoveryEnrolmentService::class,
+		RecoveryKitServiceInterface::class => RecoveryKitService::class,
+		RecoveryKeyServiceInterface::class => RecoveryKeyService::class,
+		RecoveryPolicyServiceInterface::class => RecoveryPolicyService::class,
+		RecoveryRequestServiceInterface::class => RecoveryRequestService::class,
+		RotationFlagServiceInterface::class => RotationFlagService::class,
+		RotationPolicyServiceInterface::class => RotationPolicyService::class,
+		SecretOrganisationServiceInterface::class => SecretOrganisationService::class,
+		SecretRequestServiceInterface::class => SecretRequestService::class,
+		SecretRequestSuiteLockServiceInterface::class => SecretRequestSuiteLockService::class,
+		SecretServiceInterface::class => SecretService::class,
+		SecretTrashServiceInterface::class => SecretTrashService::class,
+		SecretTypeServiceInterface::class => SecretTypeService::class,
+		SecretVersionServiceInterface::class => SecretVersionService::class,
+		ShareExpiryServiceInterface::class => ShareExpiryService::class,
+		ShareQuarantineScannerInterface::class => ShareQuarantineScanner::class,
+		ShareQuarantineServiceInterface::class => ShareQuarantineService::class,
+		ShareRequestServiceInterface::class => ShareRequestService::class,
+		ShareRestrictionInterface::class => ShareRestriction::class,
+		ShareRestrictionResolverInterface::class => ShareRestrictionResolver::class,
+		ShareRowJudgeInterface::class => ShareRowJudge::class,
+		ShareRowVerdictInterface::class => ShareRowVerdict::class,
+		ShareSaveServiceInterface::class => ShareSaveService::class,
+		ShareSaveStagesInterface::class => ShareSaveStages::class,
+		ShareServiceInterface::class => ShareService::class,
+		SiemServiceInterface::class => SiemService::class,
+		TeamFolderConfirmationServiceInterface::class => TeamFolderConfirmationService::class,
+		TeamFolderContributionServiceInterface::class => TeamFolderContributionService::class,
+		TeamFolderServiceInterface::class => TeamFolderService::class,
+		TwoFactorGateInterface::class => TwoFactorGate::class,
+		UseOnlyUseRecorderInterface::class => UseOnlyUseRecorder::class,
+		VaultKeyProofServiceInterface::class => VaultKeyProofService::class,
+		VaultPolicyServiceInterface::class => VaultPolicyService::class,
+	];
 
 	/**
 	 * Alias every contract to its implementation.
@@ -145,96 +243,8 @@ final class ContractBindings {
 	 * @spec openspec/specs/app-shell/spec.md
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerServiceAlias(AccountDeletionServiceInterface::class, AccountDeletionService::class);
-		$context->registerServiceAlias(ExampleSetLoaderInterface::class, ExampleSetLoader::class);
-		$context->registerServiceAlias(AdminAreaAuthorizerInterface::class, AdminAreaAuthorizer::class);
-		$context->registerServiceAlias(AdminSettingsServiceInterface::class, AdminSettingsService::class);
-		$context->registerServiceAlias(AdminSuiteRevocationServiceInterface::class, AdminSuiteRevocationService::class);
-		$context->registerServiceAlias(ApplicationRequestAdminServiceInterface::class, ApplicationRequestAdminService::class);
-		$context->registerServiceAlias(ApplicationSecretRequestServiceInterface::class, ApplicationSecretRequestService::class);
-		$context->registerServiceAlias(ApplicationServiceInterface::class, ApplicationService::class);
-		$context->registerServiceAlias(AttachmentServiceInterface::class, AttachmentService::class);
-		$context->registerServiceAlias(AudiencePolicyInterface::class, AudiencePolicy::class);
-		$context->registerServiceAlias(AuditServiceInterface::class, AuditService::class);
-		$context->registerServiceAlias(CertificateAuthorityServiceInterface::class, CertificateAuthorityService::class);
-		$context->registerServiceAlias(CertificateLifecycleServiceInterface::class, CertificateLifecycleService::class);
-		$context->registerServiceAlias(ComplianceReportServiceInterface::class, ComplianceReportService::class);
-		$context->registerServiceAlias(ConnectionReporterInterface::class, ConnectionReporter::class);
-		$context->registerServiceAlias(DashboardServiceInterface::class, DashboardService::class);
-		$context->registerServiceAlias(DashboardSummaryServiceInterface::class, DashboardSummaryService::class);
-		$context->registerServiceAlias(DecryptServiceInterface::class, DecryptService::class);
-		$context->registerServiceAlias(DelegationServiceInterface::class, DelegationService::class);
-		$context->registerServiceAlias(DeviceApprovalServiceInterface::class, DeviceApprovalService::class);
-		$context->registerServiceAlias(EmergencyAccessServiceInterface::class, EmergencyAccessService::class);
-		$context->registerServiceAlias(EmergencyEnvelopeInvalidationServiceInterface::class, EmergencyEnvelopeInvalidationService::class);
-		$context->registerServiceAlias(EncryptServiceInterface::class, EncryptService::class);
-		$context->registerServiceAlias(EncryptionSuiteServiceInterface::class, EncryptionSuiteService::class);
-		$context->registerServiceAlias(EphemeralSendServiceInterface::class, EphemeralSendService::class);
-		$context->registerServiceAlias(ExtensionChallengeStoreInterface::class, ExtensionChallengeStore::class);
-		$context->registerServiceAlias(FederatedCertificateServiceInterface::class, FederatedCertificateService::class);
-		$context->registerServiceAlias(FederatedCopyDeclineServiceInterface::class, FederatedCopyDeclineService::class);
-		$context->registerServiceAlias(FederatedDeclineReceiverInterface::class, FederatedDeclineReceiver::class);
-		$context->registerServiceAlias(FederatedInboundServiceInterface::class, FederatedInboundService::class);
-		$context->registerServiceAlias(FederatedNotificationDeliveryInterface::class, FederatedNotificationDelivery::class);
-		$context->registerServiceAlias(FederatedRemoteChangeServiceInterface::class, FederatedRemoteChangeService::class);
-		$context->registerServiceAlias(FederatedShareReceiverInterface::class, FederatedShareReceiver::class);
-		$context->registerServiceAlias(FederatedShareServiceInterface::class, FederatedShareService::class);
-		$context->registerServiceAlias(FederationPartnerServiceInterface::class, FederationPartnerService::class);
-		$context->registerServiceAlias(FederationRootServiceInterface::class, FederationRootService::class);
-		$context->registerServiceAlias(FolderServiceInterface::class, FolderService::class);
-		$context->registerServiceAlias(GdprServiceInterface::class, GdprService::class);
-		$context->registerServiceAlias(GroupShareServiceInterface::class, GroupShareService::class);
-		$context->registerServiceAlias(HoneyCredentialServiceInterface::class, HoneyCredentialService::class);
-		$context->registerServiceAlias(HoneyTripwireServiceInterface::class, HoneyTripwireService::class);
-		$context->registerServiceAlias(ImportServiceInterface::class, ImportService::class);
-		$context->registerServiceAlias(JwtAuthServiceInterface::class, JwtAuthService::class);
-		$context->registerServiceAlias(KeyGeneratorServiceInterface::class, KeyGeneratorService::class);
-		$context->registerServiceAlias(LeaseServiceInterface::class, LeaseService::class);
-		$context->registerServiceAlias(LinkShareServiceInterface::class, LinkShareService::class);
-		$context->registerServiceAlias(MachineSecretEnvelopeServiceInterface::class, MachineSecretEnvelopeService::class);
-		$context->registerServiceAlias(MachineSecretResponseServiceInterface::class, MachineSecretResponseService::class);
-		$context->registerServiceAlias(MemberOverviewServiceInterface::class, MemberOverviewService::class);
-		$context->registerServiceAlias(MigrationServiceInterface::class, MigrationService::class);
-		$context->registerServiceAlias(MigrationWorkServiceInterface::class, MigrationWorkService::class);
-		$context->registerServiceAlias(NotificationServiceInterface::class, NotificationService::class);
-		$context->registerServiceAlias(OfflineManifestServiceInterface::class, OfflineManifestService::class);
-		$context->registerServiceAlias(OrgOwnershipGuardInterface::class, OrgOwnershipGuard::class);
-		$context->registerServiceAlias(PasskeyServiceInterface::class, PasskeyService::class);
-		$context->registerServiceAlias(RecentlyUsedServiceInterface::class, RecentlyUsedService::class);
-		$context->registerServiceAlias(RecipientStatusServiceInterface::class, RecipientStatusService::class);
-		$context->registerServiceAlias(RecoveryAuditInterface::class, RecoveryAudit::class);
-		$context->registerServiceAlias(RecoveryEnrolmentServiceInterface::class, RecoveryEnrolmentService::class);
-		$context->registerServiceAlias(RecoveryKitServiceInterface::class, RecoveryKitService::class);
-		$context->registerServiceAlias(RecoveryKeyServiceInterface::class, RecoveryKeyService::class);
-		$context->registerServiceAlias(RecoveryPolicyServiceInterface::class, RecoveryPolicyService::class);
-		$context->registerServiceAlias(RecoveryRequestServiceInterface::class, RecoveryRequestService::class);
-		$context->registerServiceAlias(RotationFlagServiceInterface::class, RotationFlagService::class);
-		$context->registerServiceAlias(RotationPolicyServiceInterface::class, RotationPolicyService::class);
-		$context->registerServiceAlias(SecretOrganisationServiceInterface::class, SecretOrganisationService::class);
-		$context->registerServiceAlias(SecretRequestServiceInterface::class, SecretRequestService::class);
-		$context->registerServiceAlias(SecretRequestSuiteLockServiceInterface::class, SecretRequestSuiteLockService::class);
-		$context->registerServiceAlias(SecretServiceInterface::class, SecretService::class);
-		$context->registerServiceAlias(SecretTrashServiceInterface::class, SecretTrashService::class);
-		$context->registerServiceAlias(SecretTypeServiceInterface::class, SecretTypeService::class);
-		$context->registerServiceAlias(SecretVersionServiceInterface::class, SecretVersionService::class);
-		$context->registerServiceAlias(ShareExpiryServiceInterface::class, ShareExpiryService::class);
-		$context->registerServiceAlias(ShareQuarantineScannerInterface::class, ShareQuarantineScanner::class);
-		$context->registerServiceAlias(ShareQuarantineServiceInterface::class, ShareQuarantineService::class);
-		$context->registerServiceAlias(ShareRequestServiceInterface::class, ShareRequestService::class);
-		$context->registerServiceAlias(ShareRestrictionInterface::class, ShareRestriction::class);
-		$context->registerServiceAlias(ShareRestrictionResolverInterface::class, ShareRestrictionResolver::class);
-		$context->registerServiceAlias(ShareRowJudgeInterface::class, ShareRowJudge::class);
-		$context->registerServiceAlias(ShareRowVerdictInterface::class, ShareRowVerdict::class);
-		$context->registerServiceAlias(ShareSaveServiceInterface::class, ShareSaveService::class);
-		$context->registerServiceAlias(ShareSaveStagesInterface::class, ShareSaveStages::class);
-		$context->registerServiceAlias(ShareServiceInterface::class, ShareService::class);
-		$context->registerServiceAlias(SiemServiceInterface::class, SiemService::class);
-		$context->registerServiceAlias(TeamFolderConfirmationServiceInterface::class, TeamFolderConfirmationService::class);
-		$context->registerServiceAlias(TeamFolderContributionServiceInterface::class, TeamFolderContributionService::class);
-		$context->registerServiceAlias(TeamFolderServiceInterface::class, TeamFolderService::class);
-		$context->registerServiceAlias(TwoFactorGateInterface::class, TwoFactorGate::class);
-		$context->registerServiceAlias(UseOnlyUseRecorderInterface::class, UseOnlyUseRecorder::class);
-		$context->registerServiceAlias(VaultKeyProofServiceInterface::class, VaultKeyProofService::class);
-		$context->registerServiceAlias(VaultPolicyServiceInterface::class, VaultPolicyService::class);
+		foreach (self::ALIASES as $contract => $implementation) {
+			$context->registerServiceAlias($contract, $implementation);
+		}
 	}//end register()
 }//end class

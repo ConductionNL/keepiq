@@ -112,17 +112,7 @@ class SecretUpdateController extends OCSController {
 		}
 
 		try {
-			// The extra addresses are checked before anything is written (vault-website-addresses).
-			$extraUrls = $this->extraUrls(id: $id, userId: $user->getUID());
-			$secret = $this->updateOnCurrent(id: $id, changes: $this->requestedChanges(), userId: $user->getUID());
-			// A privileged copy outside its window is returned without its
-			// ciphertext (capability-requirements-from-the-matrix 3.1).
-			$data = $this->withExtraUrls(
-				data: $this->serialised(secret: $secret, userId: $user->getUID()),
-				secret: $secret,
-				userId: $user->getUID(),
-				extraUrls: $extraUrls
-			);
+			$data = $this->updatedData(id: $id, userId: $user->getUID());
 		} catch (StaleWriteException $e) {
 			return new JSONResponse(
 				data: ['message' => $e->getMessage(), 'current' => $this->serialised(secret: $e->getCurrent(), userId: $user->getUID())],
@@ -143,6 +133,30 @@ class SecretUpdateController extends OCSController {
 
 		return new JSONResponse(data: $data);
 	}//end update()
+
+	/**
+	 * Apply the requested changes and return the serialised secret.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The requesting user
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function updatedData(string $id, string $userId): array {
+		// The extra addresses are checked before anything is written (vault-website-addresses).
+		$extraUrls = $this->extraUrls(id: $id, userId: $userId);
+		$secret = $this->updateOnCurrent(id: $id, changes: $this->requestedChanges(), userId: $userId);
+		// A privileged copy outside its window is returned without its
+		// ciphertext (capability-requirements-from-the-matrix 3.1).
+		return $this->withExtraUrls(
+			data: $this->serialised(secret: $secret, userId: $userId),
+			secret: $secret,
+			userId: $userId,
+			extraUrls: $extraUrls
+		);
+	}//end updatedData()
 
 	/**
 	 * The 403 of a refused update. A vault policy refusal carries its code
@@ -256,6 +270,25 @@ class SecretUpdateController extends OCSController {
 	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
 	 */
 	private function requestedChanges(): array {
+		$data = array_merge($this->presentFields(), $this->mergeFlags());
+
+		$baseUpdatedAt = $this->request->getParam('baseUpdatedAt');
+		if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
+			$data['baseUpdatedAt'] = (string)$baseUpdatedAt;
+		}
+
+		return $data;
+	}//end requestedChanges()
+
+	/**
+	 * Each updatable field the request carries, as a string (an empty string
+	 * clears it; getParam() reads a JSON null as absent).
+	 *
+	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function presentFields(): array {
 		$data = [];
 		foreach (SecretServiceInterface::UPDATABLE_FIELDS as $field) {
 			$value = $this->request->getParam($field, '__unset__');
@@ -264,6 +297,18 @@ class SecretUpdateController extends OCSController {
 			}
 		}
 
+		return $data;
+	}//end presentFields()
+
+	/**
+	 * The merge count and the re-prompt flag, when the request gives them.
+	 *
+	 * @return array<string,int|bool>
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-update-secret
+	 */
+	private function mergeFlags(): array {
+		$data = [];
 		$mergedPending = $this->request->getParam('mergedPending');
 		if ($mergedPending !== null) {
 			$data['mergedPending'] = (int)$mergedPending;
@@ -275,13 +320,8 @@ class SecretUpdateController extends OCSController {
 			$data['reprompt'] = filter_var($reprompt, FILTER_VALIDATE_BOOLEAN);
 		}
 
-		$baseUpdatedAt = $this->request->getParam('baseUpdatedAt');
-		if ($baseUpdatedAt !== null && $baseUpdatedAt !== '') {
-			$data['baseUpdatedAt'] = (string)$baseUpdatedAt;
-		}
-
 		return $data;
-	}//end requestedChanges()
+	}//end mergeFlags()
 
 	/**
 	 * A row as it is returned to the caller: without its ciphertext when it

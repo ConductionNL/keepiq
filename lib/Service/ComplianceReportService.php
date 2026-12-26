@@ -101,46 +101,84 @@ class ComplianceReportService implements ComplianceReportServiceInterface {
 	 * @spec openspec/changes/compliance-reporting/specs/compliance-reporting/spec.md
 	 */
 	public function aggregate(): array {
-		$activeSuiteWhere = "status = 'active' AND owner_type = 'user'";
-		$activeStateWhere = "state IN ('granted','accepted','active')";
 		$aggregate = [
-			'adoption' => [
-				'usersWithActiveSuite' => $this->countDistinct(table: 'keepiq_enc_suites', column: 'owner_id', where: $activeSuiteWhere),
-				'usersWithSecrets' => $this->countDistinct(table: 'keepiq_secrets', column: 'owner_id', where: "owner_type = 'user'"),
-				'usersWithEmergencyContact' => $this->countDistinct(table: 'keepiq_emergency_contacts', column: 'grantor_user_id', where: null),
-			],
+			'adoption' => $this->adoptionSection(),
 			'secretsPerUser' => $this->secretsPerUserSection(),
-			'shareHygiene' => [
-				// A quarantined row (GHSA-m5p9-6pw7-pf3g) is no share.
-				'userShares' => $this->countWhere(table: 'keepiq_share_targets', where: 'quarantined_at IS NULL'),
-				'groupShares' => $this->countAll(table: 'keepiq_group_shares'),
-				'linkShares' => $this->countAll(table: 'keepiq_link_shares'),
-				// Every link share carries an Argon2id-wrapped snapshot;
-				// "password protected" = the whole population by protocol.
-				'linkSharesPasswordProtected' => $this->countWhere(table: 'keepiq_link_shares', where: "argon2id_salt <> ''"),
-				'linkSharesExpiring' => $this->countWhere(table: 'keepiq_link_shares', where: 'expires_at IS NOT NULL'),
-			],
+			'shareHygiene' => $this->shareHygieneSection(),
 			'rotationPosture' => $this->rotationPostureSection(),
-			'auditIntegrity' => [
-				'retentionDays' => $this->appConfig->getValueInt(AppIdentity::APP_ID, 'audit_retention_days', 365),
-				'totalEntries' => $this->countAll(table: 'keepiq_audit_log'),
-				'firstEntryAt' => $this->scalar(sql: 'SELECT MIN(occurred_at) FROM *PREFIX*keepiq_audit_log'),
-				'appendOnly' => true,
-			],
-			'emergencyAccess' => [
-				'grantorsWithActiveContact' => $this->countDistinct(
-					table: 'keepiq_emergency_contacts',
-					column: 'grantor_user_id',
-					where: $activeStateWhere
-				),
-				'pendingRequests' => $this->countWhere(table: 'keepiq_emergency_contacts', where: "state IN ('requested','pending')"),
-			],
+			'auditIntegrity' => $this->auditIntegritySection(),
+			'emergencyAccess' => $this->emergencyAccessSection(),
 		];
 
 		$this->assertAllowlisted(aggregate: $aggregate);
 
 		return $aggregate;
 	}//end aggregate()
+
+	/**
+	 * How many users hold an active suite, secrets and an emergency contact.
+	 *
+	 * @return array<string,int>
+	 */
+	private function adoptionSection(): array {
+		return [
+			'usersWithActiveSuite' => $this->countDistinct(
+				table: 'keepiq_enc_suites',
+				column: 'owner_id',
+				where: "status = 'active' AND owner_type = 'user'"
+			),
+			'usersWithSecrets' => $this->countDistinct(table: 'keepiq_secrets', column: 'owner_id', where: "owner_type = 'user'"),
+			'usersWithEmergencyContact' => $this->countDistinct(table: 'keepiq_emergency_contacts', column: 'grantor_user_id', where: null),
+		];
+	}//end adoptionSection()
+
+	/**
+	 * How many shares of each kind exist, and how many carry protection.
+	 *
+	 * @return array<string,int>
+	 */
+	private function shareHygieneSection(): array {
+		return [
+			// A quarantined row (GHSA-m5p9-6pw7-pf3g) is no share.
+			'userShares' => $this->countWhere(table: 'keepiq_share_targets', where: 'quarantined_at IS NULL'),
+			'groupShares' => $this->countAll(table: 'keepiq_group_shares'),
+			'linkShares' => $this->countAll(table: 'keepiq_link_shares'),
+			// Every link share carries an Argon2id-wrapped snapshot;
+			// "password protected" = the whole population by protocol.
+			'linkSharesPasswordProtected' => $this->countWhere(table: 'keepiq_link_shares', where: "argon2id_salt <> ''"),
+			'linkSharesExpiring' => $this->countWhere(table: 'keepiq_link_shares', where: 'expires_at IS NOT NULL'),
+		];
+	}//end shareHygieneSection()
+
+	/**
+	 * The audit log's retention, size and first entry.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function auditIntegritySection(): array {
+		return [
+			'retentionDays' => $this->appConfig->getValueInt(AppIdentity::APP_ID, 'audit_retention_days', 365),
+			'totalEntries' => $this->countAll(table: 'keepiq_audit_log'),
+			'firstEntryAt' => $this->scalar(sql: 'SELECT MIN(occurred_at) FROM *PREFIX*keepiq_audit_log'),
+			'appendOnly' => true,
+		];
+	}//end auditIntegritySection()
+
+	/**
+	 * How many grantors have an active emergency contact, and how many requests wait.
+	 *
+	 * @return array<string,int>
+	 */
+	private function emergencyAccessSection(): array {
+		return [
+			'grantorsWithActiveContact' => $this->countDistinct(
+				table: 'keepiq_emergency_contacts',
+				column: 'grantor_user_id',
+				where: "state IN ('granted','accepted','active')"
+			),
+			'pendingRequests' => $this->countWhere(table: 'keepiq_emergency_contacts', where: "state IN ('requested','pending')"),
+		];
+	}//end emergencyAccessSection()
 
 	/**
 	 * Generate + persist an immutable snapshot (§2.5).

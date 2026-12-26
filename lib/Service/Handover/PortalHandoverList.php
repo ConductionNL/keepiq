@@ -147,26 +147,8 @@ class PortalHandoverList {
 	private function row(HandoverItem $item, Handover $handover, PortalSubject $subject, ?RotationRequest $request): array {
 		$status = $item->getStatus();
 		return [
-			'itemId' => $item->getId(),
-			'label' => $item->getLabel(),
-			'type' => $item->getType(),
-			'fieldLabels' => $item->getFieldLabelsList(),
-			'status' => $status,
-			'expireReason' => $item->getExpireReason(),
-			'environmentRef' => $handover->getEnvironmentRef(),
-			'environmentLabel' => $handover->getEnvironmentLabel(),
-			'note' => $handover->getNote(),
-			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
-			'sentByName' => $handover->getCreatedByName(),
-			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
-			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
-			'revealedByName' => $item->getRevealedByName(),
-			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
-			'confirmedByName' => $item->getConfirmedByName(),
-			'confirmedAt' => $this->iso(moment: $item->getConfirmedAt()),
-			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
-			'confirmationRequired' => $handover->getConfirmationRequired(),
-			'rotationAllowed' => $handover->getRotationAllowed(),
+			...$this->itemFields(item: $item),
+			...$this->handoverFields(handover: $handover),
 			'canReveal' => $status === HandoverStatus::SENT,
 			'canConfirm' => ($status === HandoverStatus::SHOWN
 				&& $item->getRevealedBy() === $subject->subjectRef
@@ -175,6 +157,62 @@ class PortalHandoverList {
 			'rotationRequest' => $this->requestRow(request: $request),
 		];
 	}//end row()
+
+	/**
+	 * The item-owned fields of a portal row.
+	 *
+	 * @param HandoverItem $item The item
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function itemFields(HandoverItem $item): array {
+		return [
+			'itemId' => $item->getId(),
+			'label' => $item->getLabel(),
+			'type' => $item->getType(),
+			'fieldLabels' => $item->getFieldLabelsList(),
+			'status' => $item->getStatus(),
+		] + $this->itemTimeline(item: $item);
+	}//end itemFields()
+
+	/**
+	 * The end, reveal, confirmation and replacement facts of a handover item.
+	 *
+	 * @param HandoverItem $item The item
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function itemTimeline(HandoverItem $item): array {
+		return [
+			'expireReason' => $item->getExpireReason(),
+			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
+			'revealedByName' => $item->getRevealedByName(),
+			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
+			'confirmedByName' => $item->getConfirmedByName(),
+			'confirmedAt' => $this->iso(moment: $item->getConfirmedAt()),
+			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
+		];
+	}//end itemTimeline()
+
+	/**
+	 * The handover-owned fields of a portal row.
+	 *
+	 * @param Handover $handover The handover
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function handoverFields(Handover $handover): array {
+		return [
+			'environmentRef' => $handover->getEnvironmentRef(),
+			'environmentLabel' => $handover->getEnvironmentLabel(),
+			'note' => $handover->getNote(),
+			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
+			'sentByName' => $handover->getCreatedByName(),
+			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
+			'confirmationRequired' => $handover->getConfirmationRequired(),
+			'rotationAllowed' => $handover->getRotationAllowed(),
+		];
+	}//end handoverFields()
 
 	/**
 	 * Whether the rotation form may be offered (client-rotation-request D5).

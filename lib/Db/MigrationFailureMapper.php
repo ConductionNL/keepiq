@@ -65,22 +65,14 @@ class MigrationFailureMapper extends QBMapper {
 	 * actually lost, which is one of the ways the previous accounting made
 	 * termination unreachable.
 	 *
-	 * @param string $migrationId The migration
-	 * @param string $store The store the record lives in
-	 * @param string $recordId The failing record's id
+	 * @param MigrationFailureKey $key The migration, the store the record lives in and the failing record's id
 	 * @param string $secretId The owning secret's id
 	 * @param string|null $message Why it failed
 	 *
 	 * @return MigrationFailure The stored failure
 	 */
-	public function record(
-		string $migrationId,
-		string $store,
-		string $recordId,
-		string $secretId,
-		?string $message,
-	): MigrationFailure {
-		$existing = $this->findRecord(migrationId: $migrationId, store: $store, recordId: $recordId);
+	public function record(MigrationFailureKey $key, string $secretId, ?string $message): MigrationFailure {
+		$existing = $this->findRecord(key: $key);
 
 		if ($existing !== null) {
 			$existing->setMessage($message);
@@ -89,9 +81,9 @@ class MigrationFailureMapper extends QBMapper {
 		}
 
 		$failure = new MigrationFailure();
-		$failure->setMigrationId($migrationId);
-		$failure->setStore($store);
-		$failure->setRecordId($recordId);
+		$failure->setMigrationId($key->migrationId);
+		$failure->setStore($key->store);
+		$failure->setRecordId($key->recordId);
 		$failure->setSecretId($secretId);
 		$failure->setMessage($message);
 		$failure->setCreatedAt(new DateTime());
@@ -102,19 +94,17 @@ class MigrationFailureMapper extends QBMapper {
 	/**
 	 * One failure by its record identity, or null.
 	 *
-	 * @param string $migrationId The migration
-	 * @param string $store The store
-	 * @param string $recordId The record id
+	 * @param MigrationFailureKey $key The migration, the store and the record id
 	 *
 	 * @return MigrationFailure|null
 	 */
-	public function findRecord(string $migrationId, string $store, string $recordId): ?MigrationFailure {
+	public function findRecord(MigrationFailureKey $key): ?MigrationFailure {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('migration_id', $qb->createNamedParameter($migrationId)))
-			->andWhere($qb->expr()->eq('store', $qb->createNamedParameter($store)))
-			->andWhere($qb->expr()->eq('record_id', $qb->createNamedParameter($recordId)))
+			->where($qb->expr()->eq('migration_id', $qb->createNamedParameter($key->migrationId)))
+			->andWhere($qb->expr()->eq('store', $qb->createNamedParameter($key->store)))
+			->andWhere($qb->expr()->eq('record_id', $qb->createNamedParameter($key->recordId)))
 			->setMaxResults(1);
 
 		$rows = $this->findEntities(query: $qb);

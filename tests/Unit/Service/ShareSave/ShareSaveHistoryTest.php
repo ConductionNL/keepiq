@@ -151,9 +151,7 @@ class ShareSaveHistoryTest extends TestCase {
 	public function testACopyEditorWriteRecordsTheSkippedHoldersOnce(): void {
 		$path = new ShareSavePath(row: self::secret('copy'), source: self::secret('src', 'alice', 'Router'));
 		$this->auditTrail->expects($this->once())->method('recordTeamWriteSync')->with(
-			'bob',
-			'src',
-			'Router',
+			'bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']),
 			ShareSyncService::DELEGATE_WRITE,
 			['carol', 'alice'],
 		);
@@ -172,7 +170,7 @@ class ShareSaveHistoryTest extends TestCase {
 
 	public function testACopyEditorWriteUsesTheFieldsItWritesOn(): void {
 		$path = new ShareSavePath(row: self::secret('copy'), source: self::secret('src'), writesOn: 'login');
-		$this->auditTrail->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'login', []);
+		$this->auditTrail->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'login', []);
 
 		$this->history->recordTeamWrite($path, 'bob');
 	}

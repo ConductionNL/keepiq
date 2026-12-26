@@ -103,6 +103,21 @@ class PassworkReadPaths {
 	 * @throws PassworkSyncException 400 naming the first refused sub-request.
 	 */
 	private function assertReadOnlyBatch(mixed $body): void {
+		foreach ($this->batchRequests(body: $body) as $request) {
+			$this->assertReadOnlyRequest(request: $request);
+		}
+	}//end assertReadOnlyBatch()
+
+	/**
+	 * The sub-requests of a batch body.
+	 *
+	 * @param mixed $body The batch body.
+	 *
+	 * @return array<mixed> The sub-requests.
+	 *
+	 * @throws PassworkSyncException 400 when the body holds no list of requests.
+	 */
+	private function batchRequests(mixed $body): array {
 		$requests = null;
 		if (is_array($body) === true) {
 			$requests = ($body['requests'] ?? null);
@@ -112,24 +127,32 @@ class PassworkReadPaths {
 			throw new PassworkSyncException(message: 'A Passwork batch needs a list of requests', status: 400, check: 'refused-path');
 		}
 
-		foreach ($requests as $request) {
-			$method = '';
-			$url    = '';
-			if (is_array($request) === true) {
-				$method = strtoupper(trim((string) ($request['method'] ?? '')));
-				$url    = (string) ($request['relativeUrl'] ?? ($request['url'] ?? ''));
-			}
+		return $requests;
+	}//end batchRequests()
 
-			$path = (string) parse_url($url, PHP_URL_PATH);
-			if ($method !== 'GET' || $this->readTemplate(path: $path) === null) {
-				throw new PassworkSyncException(
-					message: 'Passwork sync reads only; refused in batch: ' . $method . ' ' . $this->shown(path: $path),
-					status: 400,
-					check: 'refused-path'
-				);
-			}
+	/**
+	 * Refuse one sub-request unless it is a GET on a read path.
+	 *
+	 * @param mixed $request The sub-request.
+	 *
+	 * @return void
+	 *
+	 * @throws PassworkSyncException 400 naming the refused sub-request.
+	 */
+	private function assertReadOnlyRequest(mixed $request): void {
+		$parts  = match (true) { is_array($request) => $request, default => [] };
+		$method = strtoupper(trim((string) ($parts['method'] ?? '')));
+		$url    = (string) ($parts['relativeUrl'] ?? ($parts['url'] ?? ''));
+
+		$path = (string) parse_url($url, PHP_URL_PATH);
+		if ($method !== 'GET' || $this->readTemplate(path: $path) === null) {
+			throw new PassworkSyncException(
+				message: 'Passwork sync reads only; refused in batch: ' . $method . ' ' . $this->shown(path: $path),
+				status: 400,
+				check: 'refused-path'
+			);
 		}
-	}//end assertReadOnlyBatch()
+	}//end assertReadOnlyRequest()
 
 	/**
 	 * The template of a read path, or null when the path is not one.

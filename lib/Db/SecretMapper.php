@@ -27,6 +27,7 @@ use DateTimeZone;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -41,6 +42,11 @@ use OCP\IDBConnection;
  *   place across several classes for no benefit.
  * @SuppressWarnings(PHPMD.TooManyMethods) Same reason: one focused query per
  *   method; the favourite and last-used writes belong with the table.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Same reason: the class sum
+ *   counts every small query; findAllByOwner() is the one-line whole-vault form
+ *   that lets six sweeps skip the listing's value objects.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The listing's filter and row
+ *   window are value objects of this table (SecretListFilter, SecretRowWindow).
  */
 class SecretMapper extends QBMapper {
 
@@ -73,6 +79,13 @@ class SecretMapper extends QBMapper {
 	 * @var string
 	 */
 	public const STATE_KEPT = 'kept';
+
+	/**
+	 * The row cap of findAllByOwner(): far above any real vault.
+	 *
+	 * @var integer
+	 */
+	public const ALL_ROWS = 100000;
 
 	/**
 	 * The states a list request may name.
@@ -323,82 +336,80 @@ class SecretMapper extends QBMapper {
 					$qb->createNamedParameter($to, IQueryBuilder::PARAM_DATETIME_MUTABLE)
 				)
 			);
-		if ($from !== null) {
-			$qb->andWhere(
-				$qb->expr()->gt(
-					'access_expires_at',
-					$qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
-		}
+		$this->accessEndsAfter(qb: $qb, from: $from);
 
 		return $this->findEntities(query: $qb);
 	}//end findAccessEndingBetween()
 
 	/**
-	 * Find secrets owned by an owner, with optional folder filter, sort, and
-	 * pagination.
+	 * Narrow a query to copies whose access ends after `from` (no-op for null).
 	 *
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
-	 * @param string|null $folderId Filter by folder ID (null = no folder filter)
-	 * @param string|null $sort Sort column (name, url, created_at, updated_at)
-	 * @param string $direction Sort direction (asc/desc)
-	 * @param int $limit Maximum rows
-	 * @param int $offset Row offset
-	 * @param string|null $typeId Filter by secret-type ID (null = all types)
-	 * @param string|null $state  One of the STATE_* constants; null = every row,
-	 *                            trashed and archived included (GDPR, account
-	 *                            deletion and key rotation need them all)
-	 * @param bool|null $favourite Only the holder's starred rows when true
-	 * @param string|null $tag     Only rows the holder tagged with this tag
+	 * @param IQueryBuilder $qb   The query to narrow
+	 * @param DateTime|null $from Exclusive lower bound (null = none)
+	 *
+	 * @return void
+	 */
+	private function accessEndsAfter(IQueryBuilder $qb, ?DateTime $from): void {
+		if ($from === null) {
+			return;
+		}
+
+		$qb->andWhere(
+			$qb->expr()->gt(
+				'access_expires_at',
+				$qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+			)
+		);
+	}//end accessEndsAfter()
+
+	/**
+	 * Find the secrets of an owner that pass a listing's filters, in the
+	 * window's order and slice. Access-expired copies are left out.
+	 *
+	 * @param SecretListFilter $filter The owner and the optional folder, type, state, favourite and tag filters;
+	 *                                 a null state lists every row, trashed and archived included (GDPR,
+	 *                                 account deletion and key rotation need them all)
+	 * @param SecretRowWindow  $window The sort column, direction, limit and offset
 	 *
 	 * @return Secret[]
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-sort-by-date-last-used
 	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Each argument is one optional
-	 *   filter of the paged list; a parameter object would only rename them.
 	 */
-	public function findByOwner(
-		string $ownerType,
-		string $ownerId,
-		?string $folderId = null,
-		?string $sort = null,
-		string $direction = 'asc',
-		int $limit = 1000,
-		int $offset = 0,
-		?string $typeId = null,
-		?string $state = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array {
-		$filter = new SecretListFilter(
-			ownerType: $ownerType,
-			ownerId: $ownerId,
-			folderId: $folderId,
-			typeId: $typeId,
-			state: $state,
-			favourite: $favourite,
-			tag: $tag
-		);
-
+	public function findByOwner(SecretListFilter $filter, SecretRowWindow $window=new SecretRowWindow()): array {
 		$qb = $this->selectAll();
 		$filter->narrow(qb: $qb, types: new SecretTypeMatch(db: $this->db));
 		$this->excludeAccessExpired(qb: $qb);
 		$organisation = $filter->organise(qb: $qb);
 		$organisation->order(
 			qb: $qb,
-			column: $this->resolveSortColumn(sort: $sort),
-			direction: $organisation->sqlDirection(requested: $direction)
+			column: $this->resolveSortColumn(sort: $window->sort),
+			direction: $organisation->sqlDirection(requested: $window->direction)
 		);
-		$qb->setMaxResults($limit)
-			->setFirstResult($offset);
+		$qb->setMaxResults($window->limit)
+			->setFirstResult($window->offset);
 
 		return $this->findEntities(query: $qb);
 	}//end findByOwner()
+
+	/**
+	 * Every secret of an owner, trashed and archived included (up to ALL_ROWS), for the sweeps that walk a
+	 * whole vault: cleanup, GDPR export, account deletion, key rotation.
+	 *
+	 * @param string $ownerType The owner type
+	 * @param string $ownerId   The owner ID
+	 *
+	 * @return Secret[]
+	 *
+	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
+	 */
+	public function findAllByOwner(string $ownerType, string $ownerId): array {
+		return $this->findByOwner(
+			filter: new SecretListFilter(ownerType: $ownerType, ownerId: $ownerId),
+			window: new SecretRowWindow(limit: self::ALL_ROWS)
+		);
+	}//end findAllByOwner()
 
 	/**
 	 * Page through ALL user-owned secrets (rotation-expiry-policies §4.1
@@ -476,16 +487,9 @@ class SecretMapper extends QBMapper {
 		DateTime $since,
 		int $limit = 1000,
 	): array {
-		$qb = $this->selectOwned(ownerType: $ownerType, ownerId: $ownerId);
-		$qb->andWhere(
-			$qb->expr()->gt(
-				'updated_at',
-				$qb->createNamedParameter(
-					$since->format('Y-m-d H:i:s'),
-					IQueryBuilder::PARAM_STR
-				)
-			)
-		)
+		$qb    = $this->selectOwned(ownerType: $ownerType, ownerId: $ownerId);
+		$param = $qb->createNamedParameter($since->format('Y-m-d H:i:s'), IQueryBuilder::PARAM_STR);
+		$qb->andWhere($qb->expr()->gt('updated_at', $param))
 			->orderBy('updated_at', 'ASC')
 			->setMaxResults($limit);
 
@@ -493,15 +497,9 @@ class SecretMapper extends QBMapper {
 	}//end findByOwnerUpdatedSince()
 
 	/**
-	 * Count the secrets owned by an owner, with an optional folder filter.
+	 * Count the secrets an owner holds under the filter (folder, type, state, favourite, tag).
 	 *
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
-	 * @param string|null $folderId Filter by folder ID (null = no folder filter)
-	 * @param string|null $typeId Filter by secret-type ID (null = all types)
-	 * @param string|null $state  One of the STATE_* constants; null = every row
-	 * @param bool|null $favourite Only the holder's starred rows when true
-	 * @param string|null $tag     Only rows the holder tagged with this tag
+	 * @param SecretListFilter $filter The owner and the optional filters
 	 *
 	 * @return int
 	 *
@@ -509,25 +507,7 @@ class SecretMapper extends QBMapper {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
 	 */
-	public function countByOwner(
-		string $ownerType,
-		string $ownerId,
-		?string $folderId = null,
-		?string $typeId = null,
-		?string $state = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): int {
-		$filter = new SecretListFilter(
-			ownerType: $ownerType,
-			ownerId: $ownerId,
-			folderId: $folderId,
-			typeId: $typeId,
-			state: $state,
-			favourite: $favourite,
-			tag: $tag
-		);
-
+	public function countByOwner(SecretListFilter $filter): int {
 		$qb = $this->selectCount();
 		$filter->narrow(qb: $qb, types: new SecretTypeMatch(db: $this->db));
 		$this->excludeAccessExpired(qb: $qb);
@@ -905,9 +885,7 @@ class SecretMapper extends QBMapper {
 	 * out from under it: a migrated row leaves the result set entirely, so an
 	 * unstable order would let the client skip rows between pages.
 	 *
-	 * @param string $encryptionSuiteId The suite ID
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
+	 * @param SuiteOwnerRef $ref The suite and the owner
 	 * @param int $limit Maximum rows
 	 * @param int $offset Row offset
 	 *
@@ -915,15 +893,9 @@ class SecretMapper extends QBMapper {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
-	public function findBySuiteForOwner(
-		string $encryptionSuiteId,
-		string $ownerType,
-		string $ownerId,
-		int $limit = 100,
-		int $offset = 0,
-	): array {
+	public function findBySuiteForOwner(SuiteOwnerRef $ref, int $limit = 100, int $offset = 0): array {
 		$qb = $this->selectAll();
-		(new SuiteOwnerRef(encryptionSuiteId: $encryptionSuiteId, ownerType: $ownerType, ownerId: $ownerId))->narrow(qb: $qb)
+		$ref->narrow(qb: $qb)
 			->orderBy('id', 'ASC')
 			->setMaxResults(max(1, $limit))
 			->setFirstResult(max(0, $offset));
@@ -1005,8 +977,18 @@ class SecretMapper extends QBMapper {
 			->andWhere($qb->expr()->isNull('tombstoned_at'))
 			->groupBy('owner_id');
 
+		return $this->readOwnerCounts(result: $qb->executeQuery());
+	}//end countByUserOwners()
+
+	/**
+	 * Read grouped owner counts from a result and close it.
+	 *
+	 * @param IResult $result The grouped query result (owner_id, row_count)
+	 *
+	 * @return array<string,int> Row count keyed by owner ID
+	 */
+	private function readOwnerCounts(IResult $result): array {
 		$counts = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$counts[(string)$row['owner_id']] = (int)$row['row_count'];
 		}
@@ -1014,5 +996,5 @@ class SecretMapper extends QBMapper {
 		$result->closeCursor();
 
 		return $counts;
-	}//end countByUserOwners()
+	}//end readOwnerCounts()
 }//end class

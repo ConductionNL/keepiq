@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
@@ -125,8 +126,7 @@ class ShareAuditTrail {
 	 * identifiers only, never key material.
 	 *
 	 * @param string $userId The writing team member, group member or delegate
-	 * @param string $secretId The source secret ID
-	 * @param string $secretName The source secret's name
+	 * @param Secret $source The source secret (its ID and name are recorded)
 	 * @param string $changedFields How the writer wrote: `team-write sync`, `group-write sync` or `delegate sync`
 	 * @param list<string> $skippedUserIds The holders of the copies the sync left out
 	 *
@@ -134,13 +134,7 @@ class ShareAuditTrail {
 	 *
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
 	 */
-	public function recordTeamWriteSync(
-		string $userId,
-		string $secretId,
-		string $secretName,
-		string $changedFields,
-		array $skippedUserIds = [],
-	): void {
+	public function recordTeamWriteSync(string $userId, Secret $source, string $changedFields, array $skippedUserIds = []): void {
 		$metadata = ['changedFields' => $changedFields];
 		if ($skippedUserIds !== []) {
 			$metadata['skippedUserIds'] = $skippedUserIds;
@@ -151,8 +145,8 @@ class ShareAuditTrail {
 				actorId: $userId,
 				eventType: AuditEventTypes::SECRET_UPDATED,
 				objectType: 'secret',
-				objectId: $secretId,
-				objectName: $secretName,
+				objectId: $source->getId(),
+				objectName: $source->getName(),
 				metadata: $metadata,
 			)
 		);

@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCA\Keepiq\Service\Handover\HandoverExpiry;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\HandoverStatus;
+use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -105,17 +106,26 @@ class HandoverExpiryTest extends TestCase {
 		$service = $this->service();
 		$now = new DateTime('2026-12-17 10:00:00');
 		$this->items->expects($this->once())->method('updateWhereStatus')
-			->with('i-1', [HandoverStatus::SENT], $this->callback(
-				fn (array $set): bool => $set['status'] === HandoverStatus::EXPIRED && $set['ciphertext'] === null && $set['expire_reason'] === HandoverExpiry::REASON_UNSEEN
-			))->willReturn(1);
+			->with('i-1', [HandoverStatus::SENT], [
+				'status' => HandoverStatus::EXPIRED,
+				'ciphertext' => null,
+				'wrapped_key' => null,
+				'nonce' => null,
+				'expired_at' => $now,
+				'expire_reason' => HandoverExpiry::REASON_UNSEEN,
+			])->willReturn(1);
 		$this->audit->expects($this->once())->method('item')->with(AuditEventTypes::HANDOVER_ITEM_EXPIRED);
 		$this->notices->expects($this->never())->method('staff');
 
 		$item = $this->item();
+		$item->setCiphertext('sealed');
+		$item->setWrappedKey('wrapped');
 		$this->assertTrue($service->expire($item, $this->handover(), HandoverExpiry::REASON_UNSEEN, $now));
 		$this->assertSame(HandoverStatus::EXPIRED, $item->getStatus());
 		$this->assertNull($item->getCiphertext());
+		$this->assertNull($item->getWrappedKey());
 		$this->assertSame($now, $item->getExpiredAt());
+		$this->assertSame(HandoverExpiry::REASON_UNSEEN, $item->getExpireReason());
 	}//end testExpireWipesPayloadAndAudits()
 
 	/**
@@ -140,7 +150,7 @@ class HandoverExpiryTest extends TestCase {
 		$service = $this->service();
 		$this->items->method('updateWhereStatus')->willReturn(1);
 		$this->notices->expects($this->once())->method('staff')
-			->with('alice', 'handover_key_unavailable', ['label' => 'API key', 'client' => 'Acme'], 'i-1');
+			->with('alice', 'handover_key_unavailable', ['label' => 'API key', 'client' => 'Acme'], new NoticeObject(id: 'i-1'));
 
 		$this->assertTrue($service->expire($this->item(), $this->handover(), HandoverExpiry::REASON_KEY_UNAVAILABLE, new DateTime()));
 	}//end testKeyUnavailableNotifiesTheCreator()

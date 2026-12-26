@@ -31,6 +31,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<TeamFolder>
  */
 class TeamFolderMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -68,12 +69,7 @@ class TeamFolderMapper extends QBMapper {
 	 * @throws DoesNotExistException When the folder is not shared
 	 */
 	public function findByFolder(string $folderId): TeamFolder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('folder_id', $qb->createNamedParameter($folderId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'folder_id', value: $folderId));
 	}//end findByFolder()
 
 	/**
@@ -84,11 +80,6 @@ class TeamFolderMapper extends QBMapper {
 	 * @return TeamFolder[]
 	 */
 	public function findByOwner(string $ownerId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'owner_id', value: $ownerId));
 	}//end findByOwner()
 }//end class

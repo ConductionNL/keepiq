@@ -78,6 +78,19 @@ final class SecretUpdateRun {
 	}//end __construct()
 
 	/**
+	 * The same update with other fields, the ones the offline edit guard let through.
+	 *
+	 * @param array<string,mixed> $data The fields to update
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
+	 */
+	public function withData(array $data): self {
+		return new self(secret: $this->secret, data: $data, userId: $this->userId, savedAt: $this->savedAt, restoring: $this->restoring);
+	}//end withData()
+
+	/**
 	 * Whether the update sends the given field.
 	 *
 	 * @param string $field The field name

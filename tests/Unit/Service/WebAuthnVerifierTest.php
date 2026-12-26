@@ -23,8 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
@@ -81,10 +84,7 @@ class WebAuthnVerifierTest extends TestCase {
 		return $this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: $rpId,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge, $attestation),
-			assertion: $this->passkey->assertion($assertion['challenge'] ?? $this->assertionChallenge, self::UID, $assertion),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge, $attestation), assertion: $this->passkey->assertion($assertion['challenge'] ?? $this->assertionChallenge, self::UID, $assertion)),
 		);
 	}//end verify()
 
@@ -193,10 +193,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: ['id' => 'x'],
-			assertion: [],
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: ['id' => 'x'], assertion: []),
 		);
 	}//end testRefusesMalformedInput()
 
@@ -230,10 +227,7 @@ class WebAuthnVerifierTest extends TestCase {
 		return $verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge, $override),
-			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, $override),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge, $override), assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, $override)),
 			extension: true,
 		);
 	}//end verifyExtension()
@@ -297,10 +291,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->extensionVerifier()->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge, ['origin' => self::EXTENSION_ORIGIN]),
-			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, ['origin' => self::EXTENSION_ORIGIN]),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge, ['origin' => self::EXTENSION_ORIGIN]), assertion: $this->passkey->assertion($this->assertionChallenge, self::UID, ['origin' => self::EXTENSION_ORIGIN])),
 		);
 	}//end testAWebCeremonyRefusesATrustedExtensionOrigin()
 
@@ -315,13 +306,10 @@ class WebAuthnVerifierTest extends TestCase {
 
 		$this->expectException(PasskeyCounterException::class);
 		$this->verifier->verifyUnlock(
-			uid: self::UID,
-			rpId: WebAuthnFixture::RP_ID,
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
 			challenge: $challenge,
 			assertion: $this->passkey->assertion($challenge, self::UID, ['counter' => 2]),
-			credentialId: $verified->credentialId,
-			publicKey: $verified->publicKey,
-			counter: 2,
+			enrolled: new EnrolledCredential(credentialId: $verified->credentialId, publicKey: $verified->publicKey, counter: 2),
 		);
 	}//end testACounterThatDidNotIncreaseIsToldApart()
 	/**
@@ -336,10 +324,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->assertion($this->assertionChallenge, self::UID),
-			assertion: $this->passkey->assertion($this->assertionChallenge, self::UID),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->assertion($this->assertionChallenge, self::UID), assertion: $this->passkey->assertion($this->assertionChallenge, self::UID)),
 		);
 	}//end testRefusesAnAssertionInPlaceOfTheAttestation()
 
@@ -355,10 +340,7 @@ class WebAuthnVerifierTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $this->challenge,
-			assertionChallenge: $this->assertionChallenge,
-			attestation: $this->passkey->attestation($this->challenge),
-			assertion: $this->passkey->attestation($this->assertionChallenge),
+			proof: new EnrolmentProof(challenge: $this->challenge, assertionChallenge: $this->assertionChallenge, attestation: $this->passkey->attestation($this->challenge), assertion: $this->passkey->attestation($this->assertionChallenge)),
 		);
 	}//end testRefusesAnAttestationInPlaceOfTheAssertion()
 }//end class

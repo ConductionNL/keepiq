@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Kernel\Contracts;
 
+use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Exception\ConflictException;
@@ -47,11 +48,8 @@ interface FolderServiceInterface {
 	/**
 	 * Create a folder.
 	 *
-	 * @param string $name The folder name (no slashes)
-	 * @param string|null $parentId The parent folder ID (null = root)
+	 * @param NewFolder $folder The name (no slashes), the parent (null = root) and the optional icon and color keys
 	 * @param string $userId The owning Nextcloud user ID
-	 * @param string|null $customIcon Optional custom icon key
-	 * @param string|null $customColor Optional custom color key
 	 *
 	 * @return Folder
 	 *
@@ -62,13 +60,7 @@ interface FolderServiceInterface {
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
-	public function create(
-		string $name,
-		?string $parentId,
-		string $userId,
-		?string $customIcon = null,
-		?string $customColor = null,
-	): Folder;
+	public function create(NewFolder $folder, string $userId): Folder;
 
 	/**
 	 * Delete a folder, applying the appropriate protocol.

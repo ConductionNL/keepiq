@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\FolderPlace;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
@@ -38,6 +39,10 @@ use Ramsey\Uuid\Uuid;
 
 /**
  * Creates, renames and moves folders in the per-owner tree.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create input and the
+ *   sibling-name check travel as NewFolder and FolderPlace value objects,
+ *   which add couplings but no dependency.
  */
 class FolderTreeService {
 	/**
@@ -63,11 +68,8 @@ class FolderTreeService {
 	/**
 	 * Create a folder.
 	 *
-	 * @param string $name The folder name (no slashes)
-	 * @param string|null $parentId The parent folder ID (null = root)
+	 * @param NewFolder $folder The name (no slashes), the parent (null = root) and the optional icon and color keys
 	 * @param string $userId The owning Nextcloud user ID
-	 * @param string|null $customIcon Optional custom icon key (validated by FolderService)
-	 * @param string|null $customColor Optional custom color key (validated by FolderService)
 	 *
 	 * @return Folder
 	 *
@@ -78,14 +80,8 @@ class FolderTreeService {
 	 *
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
-	public function create(
-		string $name,
-		?string $parentId,
-		string $userId,
-		?string $customIcon = null,
-		?string $customColor = null,
-	): Folder {
-		$name = trim($name);
+	public function create(NewFolder $folder, string $userId): Folder {
+		[$name, $parentId] = [trim($folder->name), $folder->parentId];
 		if ($name === '') {
 			throw new InvalidArgumentException('Folder name is required');
 		}
@@ -104,28 +100,26 @@ class FolderTreeService {
 		}
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: 'user',
-			ownerId: $userId,
-			parentId: $parentId,
+			place: new FolderPlace(ownerType: 'user', ownerId: $userId, parentId: $parentId),
 			name: $name
 		);
 
 		$now = new DateTime();
-		$folder = new Folder();
-		$folder->setId(Uuid::uuid4()->toString());
-		$folder->setName($name);
-		$folder->setParentId($parentId);
-		$folder->setOwnerType('user');
-		$folder->setOwnerId($userId);
-		$folder->setCustomIcon($customIcon);
-		$folder->setCustomColor($customColor);
-		$folder->setCreatedAt($now);
-		$folder->setUpdatedAt($now);
+		$entity = new Folder();
+		$entity->setId(Uuid::uuid4()->toString());
+		$entity->setName($name);
+		$entity->setParentId($parentId);
+		$entity->setOwnerType('user');
+		$entity->setOwnerId($userId);
+		$entity->setCustomIcon($folder->customIcon);
+		$entity->setCustomColor($folder->customColor);
+		$entity->setCreatedAt($now);
+		$entity->setUpdatedAt($now);
 
-		$this->mapper->insert($folder);
+		$this->mapper->insert($entity);
 		$this->logger->info("Keepiq: folder '{$name}' created by {$userId}");
 
-		return $folder;
+		return $entity;
 	}//end create()
 
 	/**
@@ -157,9 +151,7 @@ class FolderTreeService {
 		$folder = $this->ownership->requireOwned(id: $id, userId: $userId);
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $folder->getOwnerType(),
-			ownerId: $folder->getOwnerId(),
-			parentId: $folder->getParentId(),
+			place: new FolderPlace(ownerType: $folder->getOwnerType(), ownerId: $folder->getOwnerId(), parentId: $folder->getParentId()),
 			name: $name,
 			excludeId: $id
 		);
@@ -203,9 +195,7 @@ class FolderTreeService {
 		}
 
 		$this->nameGuard->assertNameUnique(
-			ownerType: $folder->getOwnerType(),
-			ownerId: $folder->getOwnerId(),
-			parentId: $newParentId,
+			place: new FolderPlace(ownerType: $folder->getOwnerType(), ownerId: $folder->getOwnerId(), parentId: $newParentId),
 			name: $folder->getName(),
 			excludeId: $id
 		);

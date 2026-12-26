@@ -24,8 +24,10 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\AttachmentGrant;
 use OCA\Keepiq\Db\AttachmentGrantMapper;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\AttachmentGrant
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[UsesClass(SuiteOwnerRef::class)]
 class AttachmentGrantMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -198,9 +201,9 @@ class AttachmentGrantMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [['id' => 'g1'], ['id' => 'g2']]);
 		$mapper = $this->mapper();
 
-		$page = $mapper->findBySuiteForRecipient(encryptionSuiteId: 'suite-1', recipientType: 'user', recipientId: 'bob');
-		$mapper->findBySuiteForRecipient(encryptionSuiteId: 'suite-1', recipientType: 'user', recipientId: 'bob', limit: 0, offset: -5);
-		$mapper->findBySuiteForRecipient(encryptionSuiteId: 'suite-1', recipientType: 'user', recipientId: 'bob', limit: 20, offset: 40);
+		$page = $mapper->findBySuiteForRecipient(recipient: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'bob'));
+		$mapper->findBySuiteForRecipient(recipient: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'bob'), limit: 0, offset: -5);
+		$mapper->findBySuiteForRecipient(recipient: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'bob'), limit: 20, offset: 40);
 
 		$this->assertSame(expected: ['g1', 'g2'], actual: array_map(static fn (AttachmentGrant $g): string => $g->getId(), $page));
 		$this->assertSame(

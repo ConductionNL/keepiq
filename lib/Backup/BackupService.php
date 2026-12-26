@@ -132,10 +132,7 @@ class BackupService {
 		try {
 			$result = $this->writeArchive();
 		} catch (Throwable $exception) {
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::LAST_STATUS, 'failed');
-			$this->appConfig->setValueString(AppIdentity::APP_ID, self::LAST_ERROR, substr($exception->getMessage(), 0, 500));
-			$this->record(eventType: AuditEventTypes::BACKUP_FAILED, name: '', metadata: ['error' => substr($exception->getMessage(), 0, 200)]);
-			$this->logger->error('Keepiq vault backup failed: ' . $exception->getMessage(), ['exception' => $exception]);
+			$this->recordFailure(exception: $exception);
 			throw $exception;
 		}
 
@@ -247,21 +244,62 @@ class BackupService {
 			$this->cipher->encryptFile(plainPath: $zipPath, outPath: $finalPath, publicPem: $publicKey);
 		}
 
+		$name = $this->archiveName(encrypted: $encrypted);
+		$size = $this->storeArchive(name: $name, path: $finalPath);
+
+		return ['name' => $name, 'encrypted' => $encrypted, 'size' => $size];
+	}//end writeArchive()
+
+	/**
+	 * Remember a failed run: status, error, audit entry and log line.
+	 *
+	 * @param Throwable $exception The failure
+	 *
+	 * @return void
+	 */
+	private function recordFailure(Throwable $exception): void {
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::LAST_STATUS, 'failed');
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::LAST_ERROR, substr($exception->getMessage(), 0, 500));
+		$this->record(eventType: AuditEventTypes::BACKUP_FAILED, name: '', metadata: ['error' => substr($exception->getMessage(), 0, 200)]);
+		$this->logger->error('Keepiq vault backup failed: ' . $exception->getMessage(), ['exception' => $exception]);
+	}//end recordFailure()
+
+	/**
+	 * The stored name of a new archive.
+	 *
+	 * @param bool $encrypted Whether the archive is encrypted
+	 *
+	 * @return string The archive name
+	 */
+	private function archiveName(bool $encrypted): string {
 		$name = 'keepiq-backup-' . date('Ymd-His', $this->time->getTime()) . '.zip';
 		if ($encrypted === true) {
 			$name .= '.enc';
 		}
 
-		$handle = fopen($finalPath, 'rb');
+		return $name;
+	}//end archiveName()
+
+	/**
+	 * Put a finished archive file into the archive folder.
+	 *
+	 * @param string $name The stored name
+	 * @param string $path The local file to store
+	 *
+	 * @return int The stored size in bytes
+	 *
+	 * @throws RuntimeException When the file cannot be read
+	 */
+	private function storeArchive(string $name, string $path): int {
+		$handle = fopen($path, 'rb');
 		if ($handle === false) {
 			throw new RuntimeException('Cannot read the written archive');
 		}
 
 		$this->store->archives()->newFile($name)->putContent($handle);
-		$size = (int)filesize($finalPath);
 
-		return ['name' => $name, 'encrypted' => $encrypted, 'size' => $size];
-	}//end writeArchive()
+		return (int)filesize($path);
+	}//end storeArchive()
 
 	/**
 	 * Record a backup audit event as the system.

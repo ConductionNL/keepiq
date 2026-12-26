@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
@@ -184,7 +185,7 @@ class SeedDevelopmentSecrets implements IRepairStep {
 		}
 
 		// Idempotency: skip if the dev user already has secrets.
-		if ($this->secretMapper->countByOwner('user', self::DEV_USER_ID, null) > 0) {
+		if ($this->secretMapper->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: self::DEV_USER_ID)) > 0) {
 			$output->info('Keepiq: dev user already has secrets, skipping');
 			return;
 		}

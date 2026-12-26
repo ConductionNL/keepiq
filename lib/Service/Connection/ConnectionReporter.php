@@ -334,27 +334,37 @@ class ConnectionReporter implements ConnectionReporterInterface {
 				return false;
 			}
 
-			[$status, $message] = $observed;
-
-			$now = $this->timeFactory->getTime();
-			if ($this->isDue(key: $key, status: $status, now: $now) === false) {
-				return false;
-			}
-
-			$sent = $this->send(
-				key: $key,
-				build: static fn (): object => new $eventClass(app: self::APP_ID, key: $key, status: $status, message: $message)
-			);
-			if ($sent === true) {
-				$this->appConfig->setValueString(self::APP_ID, self::MEMORY_KEY_PREFIX . $key, $status . '|' . $now);
-			}
-
-			return $sent;
+			return $this->sendWhenDue(key: $key, report: ['observed' => $observed, 'eventClass' => $eventClass]);
 		} catch (Throwable $e) {
 			$this->warnUnreported(key: $key, exception: $e);
 			return false;
 		}//end try
 	}//end reportObserved()
+
+	/**
+	 * Send an observed status unless the same one went out recently, and remember it when sent.
+	 *
+	 * @param string                                                         $key    One of {@see self::KEYS}.
+	 * @param array{observed: array{0: string, 1: string}, eventClass: class-string} $report The status, its message and the event to send.
+	 *
+	 * @return bool True when a report was sent.
+	 */
+	private function sendWhenDue(string $key, array $report): bool {
+		[$status, $message] = $report['observed'];
+		$eventClass         = $report['eventClass'];
+
+		$now = $this->timeFactory->getTime();
+		if ($this->isDue(key: $key, status: $status, now: $now) === false) {
+			return false;
+		}
+
+		$sent = $this->send(key: $key, build: static fn (): object => new $eventClass(app: self::APP_ID, key: $key, status: $status, message: $message));
+		if ($sent === true) {
+			$this->appConfig->setValueString(self::APP_ID, self::MEMORY_KEY_PREFIX . $key, $status . '|' . $now);
+		}
+
+		return $sent;
+	}//end sendWhenDue()
 
 	/**
 	 * Log that a report could not be made: only the key and the exception class.

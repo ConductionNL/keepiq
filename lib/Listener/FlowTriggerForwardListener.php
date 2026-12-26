@@ -100,32 +100,7 @@ class FlowTriggerForwardListener implements IEventListener {
 		}
 
 		try {
-			if ($this->appManager->isEnabledForUser('openregister') === false) {
-				return;
-			}
-
-			$eventType = $event->getEventType();
-			if ($this->isGroupEnabled(eventType: $eventType) === false) {
-				return;
-			}
-
-			$payload = $this->siemService->buildPayload(event: $event);
-			if ($payload === null) {
-				return;
-			}
-
-			$user = null;
-			if ($event->getActorType() === 'user') {
-				$user = $event->getActorId();
-			}
-
-			$service = $this->container->get(self::FLOW_TRIGGER_SERVICE);
-			$service->fire(
-				$this->catalog->triggerId(eventType: $eventType),
-				[],
-				$user,
-				['payload' => $payload]
-			);
+			$this->forward(event: $event);
 		} catch (Throwable $exception) {
 			// Fail-soft: a flow engine failure must never break the audited action.
 			$this->logger->error(
@@ -134,6 +109,61 @@ class FlowTriggerForwardListener implements IEventListener {
 			);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Fire the flow trigger for an audit event when OpenRegister and the group allow it.
+	 *
+	 * @param AuditEvent $event The audit event
+	 *
+	 * @return void
+	 */
+	private function forward(AuditEvent $event): void {
+		if ($this->mayForward(eventType: $event->getEventType()) === false) {
+			return;
+		}
+
+		$payload = $this->siemService->buildPayload(event: $event);
+		if ($payload === null) {
+			return;
+		}
+
+		$this->container->get(self::FLOW_TRIGGER_SERVICE)->fire(
+			$this->catalog->triggerId(eventType: $event->getEventType()),
+			[],
+			$this->actorOf(event: $event),
+			['payload' => $payload]
+		);
+	}//end forward()
+
+	/**
+	 * Whether OpenRegister is enabled and the event type's group is switched on.
+	 *
+	 * @param string $eventType The audit event type
+	 *
+	 * @return bool
+	 */
+	private function mayForward(string $eventType): bool {
+		if ($this->appManager->isEnabledForUser('openregister') === false) {
+			return false;
+		}
+
+		return $this->isGroupEnabled(eventType: $eventType);
+	}//end mayForward()
+
+	/**
+	 * The acting user id for a user-initiated event, null for any other actor.
+	 *
+	 * @param AuditEvent $event The audit event
+	 *
+	 * @return string|null
+	 */
+	private function actorOf(AuditEvent $event): ?string {
+		if ($event->getActorType() === 'user') {
+			return $event->getActorId();
+		}
+
+		return null;
+	}//end actorOf()
 
 	/**
 	 * Whether the administrator enabled the group of an event type.

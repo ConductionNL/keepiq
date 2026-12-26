@@ -103,44 +103,6 @@ class RecipientSecretCopyFactory {
 	}//end certificatesFor()
 
 	/**
-	 * Create a recipient's Secret copy from client-encrypted blobs, or
-	 * null when the recipient has no active suite (skip, not fail).
-	 *
-	 * @param Secret $source The owner's source secret
-	 * @param string $targetUserId The recipient
-	 * @param string $encryptedKey Recipient-encrypted key blob
-	 * @param string|null $encryptedLogin Recipient-encrypted login blob
-	 * @param string|null $encryptedExtras Recipient-encrypted additionalFields blob
-	 * @param string|null $encryptedTotp Recipient-encrypted TOTP seed blob
-	 * @param string|null $encryptedPasskeys Recipient-encrypted passkeys blob
-	 *
-	 * @return Secret|null
-	 *
-	 * @spec openspec/specs/bulk-actions/spec.md#requirement-the-four-bulk-operations
-	 */
-	public function create(
-		Secret $source,
-		string $targetUserId,
-		string $encryptedKey,
-		?string $encryptedLogin,
-		?string $encryptedExtras,
-		?string $encryptedTotp = null,
-		?string $encryptedPasskeys = null,
-	): ?Secret {
-		return $this->createCopy(
-			source: $source,
-			ciphertext: new RecipientCiphertext(
-				recipientId: $targetUserId,
-				key: $encryptedKey,
-				login: $encryptedLogin,
-				additionalFields: $encryptedExtras,
-				totp: $encryptedTotp,
-				passkeys: $encryptedPasskeys
-			)
-		);
-	}//end create()
-
-	/**
 	 * Create a recipient's Secret copy from the ciphertext encrypted for
 	 * them, or null when the recipient has no active suite (skip, not fail).
 	 * The copy carries the source's name, URL and extra addresses, the

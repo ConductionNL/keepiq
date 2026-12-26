@@ -186,7 +186,7 @@ class RecipientSecretCopyCreateTest extends TestCase {
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->suiteMapper, typeService: $this->typeService);
 
 		$this->assertSame('type-default-bob', $service->createCopy(sourceSecretId: 'src-1', ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'KEY', login: 'LOGIN', additionalFields: null, totp: 'TOTP', passkeys: null))->getTypeId());
-		$this->assertSame('type-default-bob', $factory->create(source: $this->source, targetUserId: 'bob', encryptedKey: 'KEY', encryptedLogin: null, encryptedExtras: null)->getTypeId());
+		$this->assertSame('type-default-bob', $factory->createCopy(source: $this->source, ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'KEY', login: null, additionalFields: null, totp: null, passkeys: null))->getTypeId());
 	}//end testAnInvisibleTypeFallsBackToTheDefault()
 
 	/**
@@ -212,10 +212,10 @@ class RecipientSecretCopyCreateTest extends TestCase {
 	public function testFactoryMintsTheCopy(): void {
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->suiteMapper, typeService: $this->typeService);
 
-		$this->assertNull($factory->create(source: $this->source, targetUserId: 'nobody', encryptedKey: 'KEY', encryptedLogin: 'LOGIN', encryptedExtras: null, encryptedTotp: 'TOTP'));
+		$this->assertNull($factory->createCopy(source: $this->source, ciphertext: new RecipientCiphertext(recipientId: 'nobody', key: 'KEY', login: 'LOGIN', additionalFields: null, totp: 'TOTP', passkeys: null)));
 		$this->assertSame([], $this->inserted);
 
-		$copy = $factory->create(source: $this->source, targetUserId: 'bob', encryptedKey: 'KEY', encryptedLogin: 'LOGIN', encryptedExtras: null, encryptedTotp: 'TOTP');
+		$copy = $factory->createCopy(source: $this->source, ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'KEY', login: 'LOGIN', additionalFields: null, totp: 'TOTP', passkeys: null));
 		$this->assertCopy(copy: $copy, typeId: 'type-owner-type-bob');
 	}//end testFactoryMintsTheCopy()
 
@@ -227,7 +227,7 @@ class RecipientSecretCopyCreateTest extends TestCase {
 	public function testFactoryWithoutATypeServiceSetsNoType(): void {
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->suiteMapper);
 
-		$copy = $factory->create(source: $this->source, targetUserId: 'bob', encryptedKey: 'KEY', encryptedLogin: 'LOGIN', encryptedExtras: null, encryptedTotp: 'TOTP');
+		$copy = $factory->createCopy(source: $this->source, ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'KEY', login: 'LOGIN', additionalFields: null, totp: 'TOTP', passkeys: null));
 
 		$this->assertCopy(copy: $copy, typeId: null);
 	}//end testFactoryWithoutATypeServiceSetsNoType()
@@ -242,9 +242,9 @@ class RecipientSecretCopyCreateTest extends TestCase {
 	public function testANewCopyStartsWithTheOwnersRepromptSetting(): void {
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->suiteMapper);
 
-		$plain = $factory->create(source: $this->source, targetUserId: 'bob', encryptedKey: 'KEY', encryptedLogin: 'LOGIN', encryptedExtras: null, encryptedTotp: 'TOTP');
+		$plain = $factory->createCopy(source: $this->source, ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'KEY', login: 'LOGIN', additionalFields: null, totp: 'TOTP', passkeys: null));
 		$this->source->setReprompt(true);
-		$flagged = $factory->create(source: $this->source, targetUserId: 'bob', encryptedKey: 'KEY', encryptedLogin: 'LOGIN', encryptedExtras: null, encryptedTotp: 'TOTP');
+		$flagged = $factory->createCopy(source: $this->source, ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'KEY', login: 'LOGIN', additionalFields: null, totp: 'TOTP', passkeys: null));
 
 		$this->assertFalse($plain->getReprompt());
 		$this->assertTrue($flagged->getReprompt());

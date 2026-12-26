@@ -101,7 +101,7 @@ class ApplicationDataCleanupService {
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-delete-application
 	 */
 	private function removeRows(string $applicationId): array {
-		$secrets = $this->secretMapper->findByOwner('application', $applicationId, null, null, 'asc', 100000, 0);
+		$secrets = $this->secretMapper->findAllByOwner('application', $applicationId);
 		foreach ($secrets as $secret) {
 			$this->childData->purgeForSecret(secretId: $secret->getId());
 			$this->requestMapper->deleteBySecretId(secretId: $secret->getId());

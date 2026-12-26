@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\DashboardSummaryService;
@@ -64,7 +65,7 @@ class DashboardSummaryServiceTest extends TestCase {
 		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
 		$secretMapper->expects($this->once())
 			->method('countByOwner')
-			->with('user', 'alice', null)
+			->with(new SecretListFilter('user', 'alice', state: SecretMapper::STATE_LIVE))
 			->willReturn(7);
 
 		$folderMapper = $this->createMock(originalClassName: FolderMapper::class);
@@ -187,7 +188,7 @@ class DashboardSummaryServiceTest extends TestCase {
 		$calls = [];
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('countByOwner')->willReturnCallback(static function (...$args) use (&$calls): int {
-			$calls[] = ['secrets', $args[0], $args[1], $args[4] ?? null];
+			$calls[] = ['secrets', $args[0]->ownerType, $args[0]->ownerId, $args[0]->state];
 			return 4;
 		});
 		$shares = $this->createMock(ShareTargetMapper::class);

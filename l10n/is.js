@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Dagsetningarreitur fyrir tímabilið",
+        "None: the widget does not follow the period": "Ekkert: græjan fylgir ekki tímabilinu",
+        "Report a bug": "Tilkynna villu",
+        "The administrator has not set a start date field.": "Stjórnandi hefur ekki skilgreint reit fyrir upphafsdag.",
+        "Starts {weekday}": "Byrjar {weekday}",
+        "Selection": "Val",
+        "People by filter": "Fólk eftir síu",
+        "New colleagues": "Nýir samstarfsmenn",
+        "Started in the last (days, 1–90)": "Byrjuðu á síðustu (dögum, 1–90)",
+        "Starts within (days, 0–30)": "Byrja á næstu (dögum, 0–30)",
+        "Must be between {min} and {max}": "Verður að vera á milli {min} og {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Þetta leyndarmál er deilt með mörgum samstarfsaðilum, svo vistunin bíður eftir uppflettimörkunum og heldur svo áfram. Hafðu þennan glugga opinn.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Of margar uppflettingar hjá samstarfsaðilum. Ekkert var vistað; reyndu aftur eftir eina mínútu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ekki er hægt að endurheimta þessa útgáfu fyrir þetta leyndarmál. Ekkert var vistað.",

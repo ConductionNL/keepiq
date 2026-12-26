@@ -107,20 +107,6 @@ class RotationApprovalService {
 	public function detail(string $requestId): array {
 		$request = $this->find(requestId: $requestId);
 		[$item, $handover] = $this->scope->load(itemId: $request->getItemId());
-		$secret  = null;
-		try {
-			$found  = $this->secrets->findById($request->getSecretId());
-			$secret = [
-				'id' => $found->getId(),
-				'ownerId' => $found->getOwnerId(),
-				'keyUpdatedAt' => $this->iso(moment: $found->getKeyUpdatedAt()),
-				'version' => $this->versions->nextVersionNumber($request->getSecretId()),
-				'rotatedSinceRequest' => $this->rotatedSince(request: $request),
-			];
-		} catch (Throwable) {
-			$secret = null;
-		}
-
 		return $this->summary(request: $request, label: $item->getLabel(), handover: $handover) + [
 			'note' => $request->getNote(),
 			'notify' => $request->getNotifyList(),
@@ -131,11 +117,33 @@ class RotationApprovalService {
 				'statusBefore' => $item->getStatusBefore(),
 				'secretVersion' => $item->getSecretVersion()
 			],
-			'secret' => $secret,
+			'secret' => $this->secretFacts(request: $request),
 			'canSkipSteps' => $item->getStatusBefore() === HandoverStatus::EXPIRED,
 			'timeline' => $this->log->lines(item: $item, handover: $handover),
 		];
 	}//end detail()
+
+	/**
+	 * The vault secret behind a request, or null when it cannot be read.
+	 *
+	 * @param RotationRequest $request The request
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function secretFacts(RotationRequest $request): ?array {
+		try {
+			$found = $this->secrets->findById($request->getSecretId());
+			return [
+				'id' => $found->getId(),
+				'ownerId' => $found->getOwnerId(),
+				'keyUpdatedAt' => $this->iso(moment: $found->getKeyUpdatedAt()),
+				'version' => $this->versions->nextVersionNumber($request->getSecretId()),
+				'rotatedSinceRequest' => $this->rotatedSince(request: $request),
+			];
+		} catch (Throwable) {
+			return null;
+		}
+	}//end secretFacts()
 
 	/**
 	 * Step 1: a new version of the secret exists since the request.
@@ -244,8 +252,7 @@ class RotationApprovalService {
 		);
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_DECLINED,
-			item: $item,
-			handover: $handover,
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $uid, 'name' => $name],
 			extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'reason' => (string)$request->getDeclineReason()]
 		);
@@ -305,8 +312,7 @@ class RotationApprovalService {
 
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_HANDED_OVER,
-			item: $item,
-			handover: $original,
+			handed: new HandedItem(item: $item, handover: $original),
 			actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $uid, 'name' => $handover->getCreatedByName()],
 			extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'newHandoverId' => $handover->getId()]
 		);
@@ -363,8 +369,7 @@ class RotationApprovalService {
 			[$item, $handover] = $this->scope->load(itemId: $request->getItemId());
 			$this->audit->item(
 				eventType: AuditEventTypes::ROTATION_REQUEST_STEP,
-				item: $item,
-				handover: $handover,
+				handed: new HandedItem(item: $item, handover: $handover),
 				actor: ['kind' => HandoverAudit::ACTOR_STAFF, 'id' => $uid, 'name' => $uid],
 				extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'step' => $step]
 			);

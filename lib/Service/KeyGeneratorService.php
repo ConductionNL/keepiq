@@ -245,7 +245,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			// An exclusion list may not hollow out a required class: any
 			// class emptied by exclusions is restored wholesale.
 			foreach ($this->requiredClasses(policy: $policy) as $classSet) {
-				if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
+				if (strpbrk($charset, $classSet) === false) {
 					$charset .= $classSet;
 				}
 			}
@@ -261,18 +261,6 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			)
 		);
 	}//end generateFromCharset()
-
-	/**
-	 * Whether a charset contains at least one character of a class.
-	 *
-	 * @param string $charset The resolved character set
-	 * @param string $classSet The class character set
-	 *
-	 * @return bool
-	 */
-	private function intersects(string $charset, string $classSet): bool {
-		return strpbrk($charset, $classSet) !== false;
-	}//end intersects()
 
 	/**
 	 * Add each class the value misses, by replacing a character at a random position.
@@ -371,12 +359,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 * @return string The resolved character set (each char unique)
 	 */
 	private function applyExclusions(string $charset, string $excludedCharacters): string {
-		$excluded = [];
-		if ($excludedCharacters !== '') {
-			foreach (str_split($excludedCharacters) as $char) {
-				$excluded[$char] = true;
-			}
-		}
+		$excluded = array_flip(str_split($excludedCharacters));
 
 		$resolved = '';
 		$seen = [];
@@ -436,6 +419,71 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	}//end buildString()
 
 	/**
+	 * Apply the org policy gate to a regex override (org-password-policies §2.2).
+	 *
+	 * A provable maximum below the floor, or a charset that excludes a required
+	 * class, is rejected, never silently weakened.
+	 *
+	 * @param string                    $charset The charset the regex can draw from
+	 * @param array{min: int, max: int} $window  The regex minimum and maximum length
+	 *
+	 * @return array{0: array<string, string>, 1: int} Required classes and the raised minimum length
+	 *
+	 * @throws InvalidArgumentException When the regex cannot satisfy the policy
+	 */
+	private function applyRegexPolicy(string $charset, array $window): array {
+		$policy = $this->policy();
+		if ($policy === null) {
+			return [[], $window['min']];
+		}
+
+		$this->assertReachesFloor(maxLength: $window['max'], floor: $policy['minLength']);
+		$required = $this->requiredClasses(policy: $policy);
+		$this->assertCharsetCovers(charset: $charset, required: $required);
+
+		// Raise the generated length window to the floor where the quantifier allows it.
+		return [$required, max($window['min'], min($policy['minLength'], $window['max']))];
+	}//end applyRegexPolicy()
+
+	/**
+	 * Refuse a regex whose provable maximum length is below the org policy floor.
+	 *
+	 * @param int $maxLength The regex maximum length
+	 * @param int $floor     The org policy minimum length
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the maximum is below the floor
+	 */
+	private function assertReachesFloor(int $maxLength, int $floor): void {
+		if ($maxLength < $floor) {
+			throw new InvalidArgumentException(
+				message: sprintf('The regex cannot reach the org policy minimum length of %d characters', $floor)
+			);
+		}
+	}//end assertReachesFloor()
+
+	/**
+	 * Refuse a regex whose charset excludes a character class the org policy requires.
+	 *
+	 * @param string                $charset  The charset the regex can draw from
+	 * @param array<string, string> $required The required classes by label
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a required class is excluded
+	 */
+	private function assertCharsetCovers(string $charset, array $required): void {
+		foreach ($required as $label => $classSet) {
+			if (strpbrk($charset, $classSet) === false) {
+				throw new InvalidArgumentException(
+					message: sprintf('The regex excludes the %s characters the org policy requires', $label)
+				);
+			}
+		}
+	}//end assertCharsetCovers()
+
+	/**
 	 * Generate a string from a regex override.
 	 *
 	 * @param string $regex The regex pattern
@@ -458,34 +506,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 			);
 		}
 
-		// Org policy gate on regex overrides (org-password-policies §2.2):
-		// a provable maximum below the floor, or a charset that excludes a
-		// required class, is rejected — never silently weakened.
-		$policy = $this->policy();
-		$required = [];
-		if ($policy !== null) {
-			if ($maxLength < $policy['minLength']) {
-				throw new InvalidArgumentException(
-					message: sprintf(
-						'The regex cannot reach the org policy minimum length of %d characters',
-						$policy['minLength']
-					)
-				);
-			}
-
-			$required = $this->requiredClasses(policy: $policy);
-			foreach ($required as $label => $classSet) {
-				if ($this->intersects(charset: $charset, classSet: $classSet) === false) {
-					throw new InvalidArgumentException(
-						message: sprintf('The regex excludes the %s characters the org policy requires', $label)
-					);
-				}
-			}
-
-			// Raise the generated length window to the floor where the
-			// quantifier allows it.
-			$minLength = max($minLength, min($policy['minLength'], $maxLength));
-		}//end if
+		[$required, $minLength] = $this->applyRegexPolicy(charset: $charset, window: ['min' => $minLength, 'max' => $maxLength]);
 
 		$this->assertCharsetViable(charset: $charset);
 

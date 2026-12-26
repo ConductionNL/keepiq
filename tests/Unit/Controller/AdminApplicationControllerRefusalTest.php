@@ -24,11 +24,13 @@ use OCA\Keepiq\Controller\AdminApplicationController;
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Service\ApplicationService;
 use OCA\Keepiq\Service\LeaseService;
+use OCA\Keepiq\Service\NewApplication;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * A service refusal on create and reject becomes a 400 carrying the service's message.
  */
 #[CoversClass(AdminApplicationController::class)]
+#[UsesClass(NewApplication::class)]
 class AdminApplicationControllerRefusalTest extends TestCase {
 	/** @var ApplicationService&MockObject */
 	private ApplicationService $applications;
@@ -77,7 +80,7 @@ class AdminApplicationControllerRefusalTest extends TestCase {
 	public function testCreateReturnsBadRequestWhenRegisterRefuses(): void {
 		$this->applications->expects($this->once())
 			->method('register')
-			->with('ci-runner', 'builds', 'bogus', null, 'admin', true)
+			->with(new NewApplication('ci-runner', 'builds', 'bogus', null), 'admin', true)
 			->willThrowException(new InvalidArgumentException('Unknown application type'));
 
 		$response = $this->controller()->create(name: 'ci-runner', description: 'builds', type: 'bogus');

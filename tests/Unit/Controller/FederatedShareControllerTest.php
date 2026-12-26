@@ -30,10 +30,12 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Kernel\Contracts\FederatedShareServiceInterface;
+use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -44,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Keepiq\Exception\ForbiddenException
  * @uses   \OCA\Keepiq\Exception\NotFoundException
  */
+#[UsesClass(PartnerRecipient::class)]
 class FederatedShareControllerTest extends TestCase {
 
 	/**
@@ -113,8 +116,7 @@ class FederatedShareControllerTest extends TestCase {
 			->with(
 				's-1',
 				'alice',
-				'bob@partner.example',
-				'FP',
+				new PartnerRecipient(cloudId: 'bob@partner.example', certFingerprint: 'FP'),
 				[
 					'key' => 'K',
 					'login' => 'L',

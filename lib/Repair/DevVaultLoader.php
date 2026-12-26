@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Repair;
 
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
@@ -68,7 +69,7 @@ final class DevVaultLoader {
 			return null;
 		}
 
-		$secrets = $this->secretMapper->findByOwner('user', self::DEV_USER_ID);
+		$secrets = $this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: self::DEV_USER_ID));
 		if ($secrets === []) {
 			$output->info('Keepiq: no dev secrets, skipping ' . $seedName);
 			return null;

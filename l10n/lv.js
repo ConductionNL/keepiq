@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Perioda datuma lauks",
+        "None: the widget does not follow the period": "Nav: logrīks neseko periodam",
+        "Report a bug": "Ziņot par kļūdu",
+        "The administrator has not set a start date field.": "Administrators nav iestatījis sākuma datuma lauku.",
+        "Starts {weekday}": "Sāk {weekday}",
+        "Selection": "Atlase",
+        "People by filter": "Cilvēki pēc filtra",
+        "New colleagues": "Jaunie kolēģi",
+        "Started in the last (days, 1–90)": "Sākuši pēdējo (dienu, 1–90) laikā",
+        "Starts within (days, 0–30)": "Sāks nākamo (dienu, 0–30) laikā",
+        "Must be between {min} and {max}": "Jābūt no {min} līdz {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Šis noslēpums ir kopīgots ar daudzām partneru organizācijām, tāpēc saglabāšana gaida vaicājumu ierobežojumu un pēc tam turpinās. Neaizveriet šo logu.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Pārāk daudz vaicājumu partneru organizācijām. Nekas netika saglabāts; mēģiniet vēlreiz pēc minūtes.",
         "This version cannot be restored to this secret. Nothing was saved.": "Šo versiju nevar atjaunot šim noslēpumam. Nekas netika saglabāts.",

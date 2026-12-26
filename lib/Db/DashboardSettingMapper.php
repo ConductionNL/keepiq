@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<DashboardSetting>
  */
 class DashboardSettingMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -89,12 +90,7 @@ class DashboardSettingMapper extends QBMapper {
 	 * @return DashboardSetting[]
 	 */
 	public function findByUser(string $userId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'user_id', value: $userId));
 	}//end findByUser()
 
 	/**

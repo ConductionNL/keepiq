@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Exception\ConflictException;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\EncryptionSuiteProvisioningService;
 use OCA\Keepiq\Service\EncryptionSuiteService;
@@ -272,7 +273,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($suite);
 		$this->mapper->expects($this->once())->method('update');
 
-		$result = $this->service->revokeSuite('suite-1', 'security concern', 'admin');
+		$result = $this->service->revokeSuite('suite-1', new SuiteRevocation(reason: 'security concern', revokedBy: 'admin'));
 
 		$this->assertEquals(expected: 'revoked', actual: $result->getStatus());
 		$this->assertEquals(expected: 'admin', actual: $result->getRevokedBy());
@@ -291,7 +292,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		$this->mapper->method('findById')->willReturn($suite);
 
 		$this->expectException(exception: InvalidArgumentException::class);
-		$this->service->revokeSuite('suite-1', 'test', 'admin');
+		$this->service->revokeSuite('suite-1', new SuiteRevocation(reason: 'test', revokedBy: 'admin'));
 	}//end testRevokeCompromisedSuiteFails()
 
 	/**
@@ -614,10 +615,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 
 		$service->revokeSuite(
 			id: 'suite-1',
-			reason: 'stolen laptop',
-			revokedBy: 'admin',
-			markCompromised: true,
-			emergencyContactsDestroyed: 4,
+			revocation: (new SuiteRevocation(reason: 'stolen laptop', revokedBy: 'admin', contactsDestroyed: 4))->asCompromise(),
 		);
 
 		$revokedEvents = array_filter(
@@ -679,7 +677,7 @@ class EncryptionSuiteServiceTest extends TestCase {
 		);
 
 		// Owner-path call shape: no markCompromised, no count.
-		$service->revokeSuite(id: 'suite-1', reason: 'housekeeping', revokedBy: 'alice');
+		$service->revokeSuite(id: 'suite-1', revocation: new SuiteRevocation(reason: 'housekeeping', revokedBy: 'alice'));
 
 		$revokedEvents = array_values(
 			array_filter(
