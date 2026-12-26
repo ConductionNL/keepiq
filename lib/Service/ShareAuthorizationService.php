@@ -320,6 +320,19 @@ class ShareAuthorizationService {
 	}//end copyOfRow()
 
 	/**
+	 * Whether the copy's access end time has passed.
+	 *
+	 * @param Secret $copy The caller's copy.
+	 *
+	 * @return bool
+	 */
+	private function accessEnded(Secret $copy): bool {
+		$accessEnds = $copy->getAccessExpiresAt();
+
+		return $accessEnds !== null && $accessEnds->getTimestamp() <= time();
+	}//end accessEnded()
+
+	/**
 	 * The source secret of a received copy, or the secret itself when it is
 	 * not a copy: no live share row names it, or the pending quarantine scan
 	 * quarantines the one that does. A row whose target does not hold the
@@ -383,25 +396,34 @@ class ShareAuthorizationService {
 			return null;
 		}
 
-		try {
-			$copy = $this->secretMapper->findById($target->getSecretId());
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+		$copy = $this->copyOfRow(row: $target);
+		if ($copy === null || $this->accessEnded(copy: $copy) === true) {
 			return null;
 		}
 
-		$accessEnds = $copy->getAccessExpiresAt();
-		if ($accessEnds !== null && $accessEnds->getTimestamp() <= time()) {
-			return null;
+		return $this->gradeOfLiveCopy(copy: $copy, source: $source, userId: $userId);
+	}//end copyGrade()
+
+	/**
+	 * The grade of a copy whose access has not ended: none when it is use-only, read-only or left the shared group.
+	 *
+	 * @param Secret $copy   The caller's copy.
+	 * @param Secret $source The shared source secret.
+	 * @param string $userId The caller.
+	 *
+	 * @return string 'none' or 'write'
+	 */
+	private function gradeOfLiveCopy(Secret $copy, Secret $source, string $userId): string {
+		if ($copy->getUseOnly() === true || $copy->getReadOnly() === true) {
+			return 'none';
 		}
 
-		if ($copy->getUseOnly() === true || $copy->getReadOnly() === true
-			|| $this->isInSharedGroup(source: $source, userId: $userId) === false
-		) {
+		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
 			return 'none';
 		}
 
 		return 'write';
-	}//end copyGrade()
+	}//end gradeOfLiveCopy()
 
 	/**
 	 * Whether the user is a member of a group the source is shared with
