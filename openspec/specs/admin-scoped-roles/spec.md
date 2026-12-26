@@ -21,12 +21,16 @@ The system MUST register five named Keepiq admin settings areas that Nextcloud c
 Every Keepiq endpoint that requires administration MUST be guarded by `#[AuthorizedAdminSetting]` naming exactly one area class, or by `AdminAreaAuthorizer::holds()` naming exactly one area class inside a service. Instance administrators MUST pass every guard. A user outside the area MUST be refused before the controller body runs. The admin settings MUST be read and written per area, through `/api/settings/admin/{general,policies,applications,audit}`, and an area write MUST refuse a key of another area. Version and trash retention MUST belong to Policies.
 
 #### Scenario: Auditor cannot change policies
+@e2e exclude covered by tests/Unit/Controller/AdminAreaGuardTest.php::testTheMiddlewareAdmitsOnlyTheArea ('auditor cannot PUT policies', phpunit): the admin-area middleware refuses a member delegated only the audit area on AdminAreaSettingsController::updatePolicySettings, before the controller runs, so no setting changes.
+
 
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/policies`
 - **THEN** Nextcloud MUST refuse the request and no setting MUST change
 
 #### Scenario: An area write carries only its own keys
+@e2e exclude covered by tests/Unit/Service/AdminSettingsAreaTest.php::testAnAreaWriteRefusesAKeyOfAnotherArea (phpunit): an audit-area write carrying audit_retention_days and min_password_length is refused with 'min_password_length belongs to the policies area' and nothing is written, and tests/Unit/Controller/AdminAreaSettingsControllerTest.php::testAnInvalidWriteAnswers400 (that refusal answers 400 with its message).
+
 
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/audit` with `audit_retention_days` and `min_password_length`
