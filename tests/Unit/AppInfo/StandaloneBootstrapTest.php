@@ -105,6 +105,8 @@ final class StandaloneBootstrapTest extends TestCase {
 	/**
 	 * register() asks for no OpenRegister or integriq class.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-bootstrap-loads-no-foreign-class
+	 *
 	 * @return void
 	 */
 	public function testRegisterAutoloadsNoForeignClass(): void {
@@ -115,6 +117,8 @@ final class StandaloneBootstrapTest extends TestCase {
 
 	/**
 	 * Every registrar ran.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-bootstrap-loads-no-foreign-class
 	 *
 	 * @return void
 	 */
