@@ -30,6 +30,8 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<AccessRequest>
  */
 class AccessRequestMapper extends QBMapper {
+	use ChildRowWrites;
+	use FindsByColumn;
 	/**
 	 * Constructor.
 	 *
@@ -54,12 +56,7 @@ class AccessRequestMapper extends QBMapper {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function findById(string $id): AccessRequest {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($id)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'id', value: $id));
 	}//end findById()
 
 	/**
@@ -137,11 +134,7 @@ class AccessRequestMapper extends QBMapper {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function deleteBySecret(string $secretId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'secret_id', value: $secretId);
 	}//end deleteBySecret()
 
 	/**

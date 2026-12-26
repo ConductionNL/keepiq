@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
+use OCA\Keepiq\Service\GradeChange;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
@@ -36,6 +37,7 @@ use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Service\JudgedShareRows
  * @uses   \OCA\Keepiq\Service\ShareRestriction
  */
+#[UsesClass(GradeChange::class)]
 class TeamFolderServiceRestrictionGapsTest extends TestCase {
 
 	/**
@@ -113,7 +116,7 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 			restrictions: $restrictions,
 		);
 
-		$result = $service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'm-1', grade: 'write', ownerId: 'alice');
+		$result = $service->setMemberGrade(teamFolderId: 'tf-1', memberId: 'm-1', change: new GradeChange(grade: 'write'), ownerId: 'alice');
 
 		$this->assertSame(expected: 'write', actual: $result->getGrade());
 		$this->assertSame(expected: ['target-bob', 'target-carol'], actual: $resolved);

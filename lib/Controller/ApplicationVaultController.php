@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Controller;
 
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Service\ApplicationManagerGuard;
@@ -94,9 +95,7 @@ class ApplicationVaultController extends OCSController {
 	 */
 	private function liveSecretsOf(string $applicationId): array {
 		return $this->secretMapper->findByOwner(
-			ownerType: 'application',
-			ownerId: $applicationId,
-			state: SecretMapper::STATE_LIVE
+			filter: new SecretListFilter(ownerType: 'application', ownerId: $applicationId, state: SecretMapper::STATE_LIVE)
 		);
 	}//end liveSecretsOf()
 

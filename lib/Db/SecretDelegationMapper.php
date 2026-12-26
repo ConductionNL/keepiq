@@ -33,6 +33,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<SecretDelegation>
  */
 class SecretDelegationMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -69,12 +70,7 @@ class SecretDelegationMapper extends QBMapper {
 	 * @return SecretDelegation[]
 	 */
 	public function findBySecret(string $secretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecret()
 
 	/**
@@ -109,12 +105,7 @@ class SecretDelegationMapper extends QBMapper {
 	 * @return SecretDelegation[]
 	 */
 	public function findByOriginalOwner(string $originalOwnerId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('original_owner_id', $qb->createNamedParameter($originalOwnerId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'original_owner_id', value: $originalOwnerId));
 	}//end findByOriginalOwner()
 
 	/**

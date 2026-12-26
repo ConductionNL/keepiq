@@ -228,8 +228,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * membership's use-only flag and end date, which is audited.
 	 *
 	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param MemberRef $member The Nextcloud user or group to add
 	 * @param string $userId The caller (the owner or a manager)
 	 * @param ShareRestriction|null $restriction Use-only (read grade only) and end date of the membership
 	 *
@@ -245,86 +244,86 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 */
 	public function addMember(
 		string $teamFolderId,
-		string $memberType,
-		string $memberId,
+		MemberRef $member,
 		string $userId,
 		?ShareRestriction $restriction = null,
 	): array {
 		$teamFolder = $this->queries->loadManageableTeamFolder(teamFolderId: $teamFolderId, userId: $userId);
-		$this->memberships->assertMemberAddable(
-			teamFolder: $teamFolder,
-			memberType: $memberType,
-			memberId: $memberId
-		);
-
-		$this->queries->assertCoversNoManager(
-			teamFolder: $teamFolder,
-			memberType: $memberType,
-			memberId: $memberId,
-			userId: $userId
-		);
+		$this->memberships->assertMemberAddable(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id);
+		$this->queries->assertCoversNoManager(teamFolder: $teamFolder, memberType: $member->type, memberId: $member->id, userId: $userId);
 
 		$coveredBefore = $this->memberships->effectiveUsers(teamFolderId: $teamFolderId);
-		$membership = $this->existingMembership(teamFolderId: $teamFolderId, memberType: $memberType, memberId: $memberId);
-		if ($membership !== null && $restriction !== null) {
-			$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $userId, leaving: false);
-		}
-
-		$isNew = ($membership === null);
-		$membership ??= $this->createMembership(
-			teamFolderId: $teamFolderId,
-			memberType: $memberType,
-			memberId: $memberId,
-			userId: $userId
+		$membership    = $this->upsertMembership(
+			teamFolder: $teamFolder,
+			addition: ['member' => $member, 'userId' => $userId, 'restriction' => $restriction]
 		);
-		if ($restriction !== null) {
-			$membership = $this->applyRestriction(membership: $membership, restriction: $restriction);
-			if ($isNew === false) {
-				$this->audit->membershipChanged(actorId: $userId, membership: $membership);
-			}
-		}
 
-		$newUsers = array_values(
-			array_diff(
-				$this->memberships->expandMember(memberType: $memberType, memberId: $memberId),
-				$coveredBefore,
-				[$teamFolder->getOwnerId()]
-			)
-		);
+		$expanded = $this->memberships->expandMember(memberType: $member->type, memberId: $member->id);
+		$newUsers = array_values(array_diff($expanded, $coveredBefore, [$teamFolder->getOwnerId()]));
+		$refs     = $this->memberships->subtreeSecretRefs(teamFolder: $teamFolder);
 
 		return [
 			'member' => $membership,
 			'recipients' => $this->memberships->eligibleRecipients(userIds: $newUsers),
-			'secrets' => $this->withCallerCopies(
-				refs: $this->memberships->subtreeSecretRefs(teamFolder: $teamFolder),
-				teamFolder: $teamFolder,
-				userId: $userId
-			),
+			'secrets' => $this->withCallerCopies(refs: $refs, teamFolder: $teamFolder, userId: $userId),
 		];
 	}//end addMember()
 
 	/**
-	 * The membership row of a member, or null when there is none.
+	 * Create the membership of a member, or update the existing one when a restriction is sent.
 	 *
-	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param TeamFolder $teamFolder The TeamFolder the member joins
+	 * @param array{member: MemberRef, userId: string, restriction: ShareRestriction|null} $addition The Nextcloud user or group to add, the
+	 *        caller adding the member, and the use-only and end date to apply, if any
 	 *
-	 * @return TeamFolderMember|null
+	 * @return TeamFolderMember
+	 *
+	 * @throws OwnerOnlyException When a manager changes a membership that covers a manager
 	 *
 	 * @spec openspec/changes/team-folder-sharing/tasks.md#2.2
 	 */
-	private function existingMembership(string $teamFolderId, string $memberType, string $memberId): ?TeamFolderMember {
+	private function upsertMembership(TeamFolder $teamFolder, array $addition): TeamFolderMember {
+		$member = $addition['member'];
 		try {
-			return $this->memberMapper->findMembership(
-				teamFolderId: $teamFolderId,
-				memberType: $memberType,
-				memberId: $memberId
-			);
+			$membership = $this->memberMapper->findMembership(teamFolderId: $teamFolder->getId(), memberType: $member->type, memberId: $member->id);
 		} catch (DoesNotExistException) {
-			return null;
+			return $this->addMembership(teamFolder: $teamFolder, addition: $addition);
 		}
-	}//end existingMembership()
+
+		if ($addition['restriction'] === null) {
+			return $membership;
+		}
+
+		$this->assertManagerMayTouch(teamFolder: $teamFolder, membership: $membership, userId: $addition['userId'], leaving: false);
+		$membership = $this->applyRestriction(membership: $membership, restriction: $addition['restriction']);
+		$this->audit->membershipChanged(actorId: $addition['userId'], membership: $membership);
+
+		return $membership;
+	}//end upsertMembership()
+
+	/**
+	 * Create the membership of a member who has none yet, with the restriction when one is sent.
+	 *
+	 * @param TeamFolder $teamFolder The TeamFolder the member joins
+	 * @param array{member: MemberRef, userId: string, restriction: ShareRestriction|null} $addition The member to add, the caller adding
+	 *        the member, and the use-only and end date to apply, if any
+	 *
+	 * @return TeamFolderMember
+	 */
+	private function addMembership(TeamFolder $teamFolder, array $addition): TeamFolderMember {
+		$member = $addition['member'];
+		$created = $this->createMembership(
+			teamFolderId: $teamFolder->getId(),
+			memberType: $member->type,
+			memberId: $member->id,
+			userId: $addition['userId']
+		);
+		if ($addition['restriction'] === null) {
+			return $created;
+		}
+
+		return $this->applyRestriction(membership: $created, restriction: $addition['restriction']);
+	}//end addMembership()
 
 	/**
 	 * Create (and audit) a new membership row.
@@ -353,12 +352,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		$membership->setCreatedAt(new DateTime());
 		$membership = $this->memberMapper->insert($membership);
 
-		$this->audit->memberAdded(
-			actorId: $userId,
-			teamFolderId: $teamFolderId,
-			memberType: $memberType,
-			memberId: $memberId,
-		);
+		$this->audit->memberAdded(actorId: $userId, membership: $membership);
 
 		return $membership;
 	}//end createMembership()
@@ -528,13 +522,7 @@ class TeamFolderService implements TeamFolderServiceInterface {
 			throw $exception;
 		}
 
-		$this->audit->memberRemoved(
-			actorId: $userId,
-			teamFolderId: $teamFolderId,
-			memberType: $membership->getMemberType(),
-			memberId: $membership->getMemberId(),
-			revoked: $revoked,
-		);
+		$this->audit->memberRemoved(membership: $membership, actorId: $userId, revoked: $revoked);
 
 		return $revoked;
 	}//end dropMembership()
@@ -774,9 +762,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @param string $teamFolderId The team folder UUID
 	 * @param string $memberId The membership row UUID
-	 * @param string $grade The grade (`read`|`write`)
+	 * @param GradeChange $change The grade (`read`|`write`|`manage`) and the new use-only flag and end date (null = leave them)
 	 * @param string $ownerId The calling user (the owner or a manager)
-	 * @param ShareRestriction|null $restriction New use-only flag and end date (null = leave them)
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -787,13 +774,8 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	public function setMemberGrade(
-		string $teamFolderId,
-		string $memberId,
-		string $grade,
-		string $ownerId,
-		?ShareRestriction $restriction = null,
-	): TeamFolderMember {
+	public function setMemberGrade(string $teamFolderId, string $memberId, GradeChange $change, string $ownerId): TeamFolderMember {
+		$grade = $change->grade;
 		if (in_array($grade, TeamFolderMember::GRADES, true) === false) {
 			throw new InvalidArgumentException(message: 'grade must be read, write or manage');
 		}
@@ -822,20 +804,13 @@ class TeamFolderService implements TeamFolderServiceInterface {
 		}
 
 		$member->setGrade($grade);
+		$restriction = $change->restriction;
 		if ($restriction === null && $grade !== 'read') {
 			// Use-only is a read-grade option; an editor sees the value.
 			$restriction = new ShareRestriction(useOnly: false, expiresAt: $member->getExpiresAt());
 		}
 
-		if ($restriction !== null) {
-			$this->assertRestrictionFitsGrade(grade: $member->effectiveGrade(), restriction: $restriction);
-			$member->setUseOnly($restriction->useOnly);
-			$member->setExpiresAt($restriction->expiresAt);
-		}
-
-		$member = $this->memberMapper->update($member);
-		$this->resolveCopiesOf(membership: $member);
-
+		$member = $this->applyRestriction(membership: $member, restriction: $restriction);
 		$this->audit->membershipChanged(actorId: $ownerId, membership: $member);
 
 		return $member;
@@ -911,10 +886,11 @@ class TeamFolderService implements TeamFolderServiceInterface {
 
 	/**
 	 * Set a membership's use-only flag and end date, refusing use-only on a
-	 * grade other than `read`, and recompute the covered copies.
+	 * grade other than `read`, store the row and recompute the covered copies.
+	 * Without a restriction only the row (a new grade) is stored.
 	 *
-	 * @param TeamFolderMember $membership The membership row
-	 * @param ShareRestriction $restriction The new flag and end date
+	 * @param TeamFolderMember      $membership  The membership row
+	 * @param ShareRestriction|null $restriction The new flag and end date, or null to keep them
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -922,34 +898,22 @@ class TeamFolderService implements TeamFolderServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	private function applyRestriction(TeamFolderMember $membership, ShareRestriction $restriction): TeamFolderMember {
-		$this->assertRestrictionFitsGrade(grade: $membership->effectiveGrade(), restriction: $restriction);
-		$membership->setUseOnly($restriction->useOnly);
-		$membership->setExpiresAt($restriction->expiresAt);
+	private function applyRestriction(TeamFolderMember $membership, ?ShareRestriction $restriction): TeamFolderMember {
+		if ($restriction !== null) {
+			// Use-only is refused on any grade but `read` (D2: editing a value you cannot see is not offered).
+			if ($restriction->useOnly === true && $membership->effectiveGrade() !== 'read') {
+				throw new InvalidArgumentException(message: 'Use only is available for the read grade only');
+			}
+
+			$membership->setUseOnly($restriction->useOnly);
+			$membership->setExpiresAt($restriction->expiresAt);
+		}
+
 		$membership = $this->memberMapper->update($membership);
 		$this->resolveCopiesOf(membership: $membership);
 
 		return $membership;
 	}//end applyRestriction()
-
-	/**
-	 * Refuse use-only on any grade but `read` (D2: editing a value you
-	 * cannot see is not offered).
-	 *
-	 * @param string $grade The membership's effective grade
-	 * @param ShareRestriction $restriction The requested flag and end date
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When use-only is asked for a write grade
-	 *
-	 * @spec openspec/specs/use-only-shares/spec.md#requirement-owners-can-share-a-secret-as-use-only
-	 */
-	private function assertRestrictionFitsGrade(string $grade, ShareRestriction $restriction): void {
-		if ($restriction->useOnly === true && $grade !== 'read') {
-			throw new InvalidArgumentException(message: 'Use only is available for the read grade only');
-		}
-	}//end assertRestrictionFitsGrade()
 
 	/**
 	 * Recompute the recipient copies of every user a membership covers.

@@ -40,6 +40,8 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
+use OCA\Keepiq\Service\PartnerWrite;
+use OCA\Keepiq\Service\SecretEdit;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuditTrail;
@@ -318,17 +320,17 @@ class ShareSaveServiceTest extends TestCase {
 				return $copy;
 			}
 		);
-		$this->secrets->method('update')->willReturnCallback(
-			function (string $id, array $data, string $userId, ?DateTime $savedAt = null): Secret {
+		$this->secrets->method('updateEdit')->willReturnCallback(
+			function (string $id, SecretEdit $edit): Secret {
 				$this->log[] = 'row '.$id;
-				$this->rowSaves[] = ['id' => $id, 'data' => $data, 'savedAt' => $savedAt];
+				$this->rowSaves[] = ['id' => $id, 'data' => $edit->data, 'savedAt' => $edit->savedAt, 'restoring' => $edit->restoring];
 				$row = clone $this->rows[$id];
-				$row->setUpdatedAt($savedAt ?? new DateTime());
+				$row->setUpdatedAt($edit->savedAt ?? new DateTime());
 				return $row;
 			}
 		);
 		$this->federated->method('writeCiphertext')->willReturnCallback(
-			function (FederatedShare $row, string $certFingerprint, array $ciphertext, DateTime $savedAt): FederatedShare {
+			function (FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write): FederatedShare {
 				$this->log[] = 'partner '.$row->getId();
 				return $row;
 			}
@@ -509,6 +511,7 @@ class ShareSaveServiceTest extends TestCase {
 			$this->log
 		);
 		$this->assertSame(['id' => 'src', 'data' => ['key' => 'K-ALICE', 'login' => null]], array_slice($this->rowSaves[0], 0, 2));
+		$this->assertFalse($this->rowSaves[0]['restoring']);
 		$savedAt = $this->rowSaves[0]['savedAt'];
 		$this->assertInstanceOf(DateTime::class, $savedAt);
 		foreach ($this->copyWrites as $write) {
@@ -614,7 +617,7 @@ class ShareSaveServiceTest extends TestCase {
 	public function testAPolicyRefusalOfTheRowRollsBackTheCopiesAndTellsNoPartner(): void {
 		$this->secrets = $this->createMock(SecretService::class);
 		$this->secrets->method('loadForUpdate')->willReturnCallback(fn (string $id): Secret => $this->rows[$id]);
-		$this->secrets->method('update')->willThrowException(new ForbiddenException('policy'));
+		$this->secrets->method('updateEdit')->willThrowException(new ForbiddenException('policy'));
 		$this->delivery->expects($this->never())->method('deliver');
 
 		$this->assertInstanceOf(
@@ -864,7 +867,7 @@ class ShareSaveServiceTest extends TestCase {
 
 	public function testACopyEditorWritesTheSourceAndTheOtherCopiesAndIsAudited(): void {
 		$this->bobWritesOnAGrade();
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']));
 		$this->federated->expects($this->never())->method('writeCiphertext');
 
 		$result = $this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
@@ -946,7 +949,7 @@ class ShareSaveServiceTest extends TestCase {
 		// still writes, and is audited as he writes now.
 		$this->auth->method('isOwnerOrDelegate')->willReturnOnConsecutiveCalls(true, false);
 		$this->auth->method('resolveGrade')->willReturn('write');
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'team-write sync');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'team-write sync');
 
 		$this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
 
@@ -957,7 +960,7 @@ class ShareSaveServiceTest extends TestCase {
 		$this->auth->method('isOwnerOrDelegate')->willReturnCallback(
 			static fn (Secret $secret, string $userId): bool => $userId === 'bob'
 		);
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'delegate sync');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'delegate sync');
 
 		$this->service()->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
 
@@ -970,7 +973,7 @@ class ShareSaveServiceTest extends TestCase {
 			static fn (string $ownerType, string $ownerId): int => ($ownerId === 'carol') ? 0 : 1
 		);
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('bob', 'src', 'Router', 'team-write sync', ['carol']);
+			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'team-write sync', ['carol']);
 
 		$result = $this->service()->save(
 			id: 'c-bob',
@@ -990,7 +993,7 @@ class ShareSaveServiceTest extends TestCase {
 			static fn (string $ownerType, string $ownerId): int => ($ownerId === 'alice') ? 0 : 1
 		);
 		$this->audit->expects($this->once())->method('recordTeamWriteSync')
-			->with('bob', 'src', 'Router', 'team-write sync', ['alice']);
+			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'team-write sync', ['alice']);
 
 		$result = $this->service()->save(
 			id: 'c-bob',
@@ -1021,7 +1024,7 @@ class ShareSaveServiceTest extends TestCase {
 	public function testAGroupMemberWritesTheSourceAndTheOtherCopiesAndIsAuditedAsAGroupWrite(): void {
 		$auth = $this->groupAuth(members: ['bob']);
 		$this->logSnapshots();
-		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', 'src', 'Router', 'group-write sync');
+		$this->audit->expects($this->once())->method('recordTeamWriteSync')->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src', 'Router']), 'group-write sync');
 		$this->federated->expects($this->never())->method('writeCiphertext');
 
 		$result = $this->service($auth)->save(id: 'c-bob', request: $this->bobRequest(), userId: 'bob');
@@ -1378,10 +1381,10 @@ class ShareSaveServiceTest extends TestCase {
 		$sent = [];
 		$this->federated = $this->createMock(FederatedShareService::class);
 		$this->federated->method('writeCiphertext')->willReturnCallback(
-			function (FederatedShare $row, string $certFingerprint, array $ciphertext, DateTime $savedAt, ?array $patch = null, array $kept = []) use (&$sent): FederatedShare {
+			function (FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write) use (&$sent): FederatedShare {
 				$sent[] = $ciphertext;
-				$this->partnerPatches[] = $patch;
-				$this->partnerKept[] = $kept;
+				$this->partnerPatches[] = $write->patch;
+				$this->partnerKept[] = $write->kept;
 				return $row;
 			}
 		);
@@ -1523,6 +1526,8 @@ class ShareSaveServiceTest extends TestCase {
 			$this->log
 		);
 		$this->assertSame('Old router', $this->rowSaves[0]['data']['name']);
+		// The row is written as a restore, so the compromise rule reads its credentials as old values.
+		$this->assertTrue($this->rowSaves[0]['restoring']);
 	}
 
 	/**
@@ -1605,7 +1610,7 @@ class ShareSaveServiceTest extends TestCase {
 		$this->secrets->method('loadForUpdate')->willReturnCallback(
 			fn (string $id, array $fields): Secret => $this->rows[$id]->assertEditableByHolder(fields: $fields)
 		);
-		$this->secrets->expects($this->never())->method('update');
+		$this->secrets->expects($this->never())->method('updateEdit');
 		$this->secretMapper->expects($this->never())->method('update');
 		$this->versionHistory->expects($this->never())->method('getVersion');
 		$this->versionHistory->expects($this->never())->method('recordRestored');

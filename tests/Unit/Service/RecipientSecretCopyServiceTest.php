@@ -173,15 +173,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper());
 		$this->secretMapper->method('insert')->willReturnArgument(0);
 
-		$copy = $factory->create(
-			source: $this->secret('src-1', 'user', 'alice'),
-			targetUserId: 'bob',
-			encryptedKey: 'K',
-			encryptedLogin: 'L',
-			encryptedExtras: 'F',
-			encryptedTotp: 'T',
-			encryptedPasskeys: 'P',
-		);
+		$copy = $factory->createCopy(source: $this->secret('src-1', 'user', 'alice'), ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'K', login: 'L', additionalFields: 'F', totp: 'T', passkeys: 'P'));
 
 		$this->assertSame(['K', 'L', 'F', 'T', 'P'], [$copy?->getKey(), $copy?->getLogin(), $copy?->getAdditionalFields(), $copy?->getTotp(), $copy?->getPasskeys()]);
 	}//end testTheCopyFactorySetsEveryValueFieldOnTheCopy()
@@ -204,7 +196,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		);
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper(), urls: new SecretUrlService($urlMapper));
 
-		$copy = $factory->create(source: $this->secret('src-1', 'user', 'alice'), targetUserId: 'bob', encryptedKey: 'K', encryptedLogin: null, encryptedExtras: null);
+		$copy = $factory->createCopy(source: $this->secret('src-1', 'user', 'alice'), ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'K', login: null, additionalFields: null, totp: null, passkeys: null));
 
 		$this->assertNotNull($copy);
 		$this->assertSame([$copy->getId(), 'bob', ['https://login.example.net', 'https://example.org']], $written);
@@ -223,7 +215,7 @@ class RecipientSecretCopyServiceTest extends TestCase {
 		$urlMapper->expects($this->never())->method('replaceForSecret');
 		$factory = new RecipientSecretCopyFactory(secretMapper: $this->secretMapper, suiteMapper: $this->activeSuiteMapper(), urls: new SecretUrlService($urlMapper));
 
-		$copy = $factory->create(source: $this->secret('src-1', 'user', 'alice'), targetUserId: 'bob', encryptedKey: 'K', encryptedLogin: null, encryptedExtras: null);
+		$copy = $factory->createCopy(source: $this->secret('src-1', 'user', 'alice'), ciphertext: new RecipientCiphertext(recipientId: 'bob', key: 'K', login: null, additionalFields: null, totp: null, passkeys: null));
 
 		$this->assertSame('bob', $copy?->getOwnerId());
 	}//end testASourceWithoutExtraAddressesWritesNoneOntoItsCopy()

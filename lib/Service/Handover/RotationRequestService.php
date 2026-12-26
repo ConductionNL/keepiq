@@ -108,6 +108,49 @@ class RotationRequestService {
 		$request->setNotify((string)json_encode($notify));
 		$this->terms(request: $request);
 
+		$this->moveToRotationRequested(item: $item);
+		$this->requests->insert($request);
+		$this->rotation->flag(secretId: $item->getSecretId(), reason: 'client_requested');
+		$this->announce(created: ['request' => $request, 'actor' => $actor, 'notify' => $notify], handed: new HandedItem(item: $item, handover: $handover));
+
+		return $request;
+	}//end create()
+
+	/**
+	 * Audit a new rotation request and alert the staff.
+	 *
+	 * @param array{request: RotationRequest, actor: array, notify: array} $created The stored request, the portal actor and the resolved
+	 *        notify contacts
+	 * @param HandedItem                                                    $handed  The item with its handover
+	 *
+	 * @return void
+	 */
+	private function announce(array $created, HandedItem $handed): void {
+		$request = $created['request'];
+		$notify = $created['notify'];
+		$this->audit->item(
+			eventType: AuditEventTypes::ROTATION_REQUEST_CREATED,
+			handed: $handed,
+			actor: $created['actor'],
+			extra: $this->requestMeta(request: $request) + [
+				'urgency' => $request->getUrgency(),
+				'incident' => $request->getIncident(),
+				'notifyNames' => array_column($notify, 'name'),
+			]
+		);
+		$this->alerts->requested(request: $request, item: $handed->item, handover: $handed->handover);
+	}//end announce()
+
+	/**
+	 * Move an item to rotation-requested, remembering the status it left.
+	 *
+	 * @param HandoverItem $item The item
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 404 when the item changed status first
+	 */
+	private function moveToRotationRequested(HandoverItem $item): void {
 		$moved = $this->items->updateWhereStatus(
 			id: $item->getId(),
 			from: [$item->getStatus()],
@@ -116,24 +159,7 @@ class RotationRequestService {
 		if ($moved !== 1) {
 			throw new HandoverException(message: 'Not found', check: 'race');
 		}
-
-		$this->requests->insert($request);
-		$this->rotation->flag(secretId: $item->getSecretId(), reason: 'client_requested');
-		$this->audit->item(
-			eventType: AuditEventTypes::ROTATION_REQUEST_CREATED,
-			item: $item,
-			handover: $handover,
-			actor: $actor,
-			extra: $this->requestMeta(request: $request) + [
-				'urgency' => $urgency,
-				'incident' => $request->getIncident(),
-				'notifyNames' => array_column($notify, 'name'),
-			]
-		);
-		$this->alerts->requested(request: $request, item: $item, handover: $handover);
-
-		return $request;
-	}//end create()
+	}//end moveToRotationRequested()
 
 	/**
 	 * Close the request a confirmed follow-up item answers, and mark the
@@ -167,25 +193,35 @@ class RotationRequestService {
 			return $request;
 		}
 
+		$this->auditClosed(request: $request, handed: new HandedItem(item: $item, handover: $handover));
+		$this->alerts->progress(request: $request, handover: $handover, kind: PortalHandoverNoticeEvent::KIND_ROTATION_PROGRESS);
+
+		return $request;
+	}//end closeOnFollowUpConfirmed()
+
+	/**
+	 * Audit a closed request and the item it replaced, as the system.
+	 *
+	 * @param RotationRequest $request The closed request
+	 * @param HandedItem      $handed  The original item with its handover
+	 *
+	 * @return void
+	 */
+	private function auditClosed(RotationRequest $request, HandedItem $handed): void {
 		$system = ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''];
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_CLOSED,
-			item: $item,
-			handover: $handover,
+			handed: $handed,
 			actor: $system,
 			extra: $this->requestMeta(request: $request)
 		);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_REPLACED,
-			item: $item,
-			handover: $handover,
+			handed: $handed,
 			actor: $system,
 			extra: ['reference' => $request->getReference()]
 		);
-		$this->alerts->progress(request: $request, handover: $handover, kind: PortalHandoverNoticeEvent::KIND_ROTATION_PROGRESS);
-
-		return $request;
-	}//end closeOnFollowUpConfirmed()
+	}//end auditClosed()
 
 	/**
 	 * The audit metadata naming a request.
@@ -221,8 +257,7 @@ class RotationRequestService {
 		$request = $open[0];
 		$this->audit->item(
 			eventType: AuditEventTypes::ROTATION_REQUEST_ADDED,
-			item: $item,
-			handover: $handover,
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: $actor,
 			extra: ['requestId' => $request->getId(), 'reference' => $request->getReference(), 'reason' => $reason]
 		);

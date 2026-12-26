@@ -23,10 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Repair;
 
-use DateInterval;
 use DateTime;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
-use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
@@ -63,6 +61,18 @@ class SeedDevelopmentSecretRequests implements IRepairStep {
 	 * @var string
 	 */
 	private const SEED_VERSION_KEY = 'dev_seed_secret_requests_version';
+
+	/**
+	 * The development requests: seed, index of the secret, status, whether it
+	 * is a re-request, and the expiry relative to now.
+	 *
+	 * @var array<int,array{string,int,string,bool,string}>
+	 */
+	private const DEV_REQUESTS = [
+		['dev_req_pending_01', 0, SecretRequest::STATUS_PENDING, false, '+7 days'],
+		['dev_req_rerequest_01', 1, SecretRequest::STATUS_PENDING, true, '+3 days'],
+		['dev_req_expired_01', 2, SecretRequest::STATUS_PENDING, false, '-1 day'],
+	];
 
 	/**
 	 * Constructor.
@@ -129,44 +139,14 @@ class SeedDevelopmentSecretRequests implements IRepairStep {
 	 * @return int Number of rows seeded
 	 */
 	private function seedRequests(DevVault $vault): int {
-		$secrets = $vault->secrets;
-		$first = $secrets[0];
-		$suiteId = $vault->suiteId;
 		$seeded = 0;
-		$now = new DateTime();
-
-		// Pending new request — no Secret values yet.
-		$seeded += $this->seedRequest(
-			id: $this->deterministicId(seed: 'dev_req_pending_01'),
-			secret: $first,
-			suiteId: $suiteId,
-			status: SecretRequest::STATUS_PENDING,
-			isReRequest: false,
-			expiresAt: (clone $now)->add(new DateInterval('P7D')),
-		);
-
-		// Re-request against an existing secret (if we have two).
-		if (count($secrets) >= 2) {
-			$seeded += $this->seedRequest(
-				id: $this->deterministicId(seed: 'dev_req_rerequest_01'),
-				secret: $secrets[1],
-				suiteId: $suiteId,
-				status: SecretRequest::STATUS_PENDING,
-				isReRequest: true,
-				expiresAt: (clone $now)->add(new DateInterval('P3D')),
-			);
-		}
-
-		// Expired pending request — should render the "expired" view on the public fill page.
-		if (count($secrets) >= 3) {
-			$seeded += $this->seedRequest(
-				id: $this->deterministicId(seed: 'dev_req_expired_01'),
-				secret: $secrets[2],
-				suiteId: $suiteId,
-				status: SecretRequest::STATUS_PENDING,
-				isReRequest: false,
-				expiresAt: (clone $now)->sub(new DateInterval('P1D')),
-			);
+		// Pending new request (no Secret values yet), a re-request against an
+		// existing secret, and an expired pending request that renders the
+		// "expired" view on the public fill page; each needs its secret.
+		foreach (self::DEV_REQUESTS as $row) {
+			if (isset($vault->secrets[$row[1]]) === true) {
+				$seeded += $this->seedRequest(vault: $vault, row: $row);
+			}
 		}
 
 		return $seeded;
@@ -186,25 +166,16 @@ class SeedDevelopmentSecretRequests implements IRepairStep {
 	/**
 	 * Insert one SecretRequest row.
 	 *
-	 * @param string $id The deterministic ID
-	 * @param Secret $secret The target secret
-	 * @param string $suiteId The encryption suite ID
-	 * @param string $status The lifecycle status
-	 * @param bool $isReRequest Whether this is a re-request
-	 * @param DateTime $expiresAt The expiry timestamp
+	 * @param DevVault                              $vault The dev user's suite and secrets
+	 * @param array{string,int,string,bool,string} $row   Seed, secret index, status, re-request, expiry offset (one of DEV_REQUESTS)
 	 *
 	 * @return int Number of rows seeded (0 or 1).
 	 *
 	 * @spec exclude idempotency fix — dev-only seed guard, no spec scenario
 	 */
-	private function seedRequest(
-		string $id,
-		Secret $secret,
-		string $suiteId,
-		string $status,
-		bool $isReRequest,
-		DateTime $expiresAt,
-	): int {
+	private function seedRequest(DevVault $vault, array $row): int {
+		[$seed, $index, $status, $isReRequest, $offset] = $row;
+		$id = $this->deterministicId(seed: $seed);
 		// Idempotency: the ID is a deterministic UUIDv5, so a pre-existing
 		// row means this seed already ran — skip quietly instead of
 		// hitting the primary-key constraint.
@@ -218,10 +189,10 @@ class SeedDevelopmentSecretRequests implements IRepairStep {
 
 		$request = new SecretRequest();
 		$request->setId($id);
-		$request->setSecretId($secret->getId());
+		$request->setSecretId($vault->secrets[$index]->getId());
 		$request->setToken(bin2hex(random_bytes(16)));
 		$request->setStatus($status);
-		$request->setEncryptionSuiteId($suiteId);
+		$request->setEncryptionSuiteId($vault->suiteId);
 		$request->setIsReRequest($isReRequest);
 		$request->setCreatedBy(self::DEV_USER_ID);
 		$requestedFields = json_encode(['key', 'login']);
@@ -231,7 +202,7 @@ class SeedDevelopmentSecretRequests implements IRepairStep {
 
 		$request->setRequestedFields($requestedFields);
 		$request->setCreatedAt(new DateTime());
-		$request->setExpiresAt($expiresAt);
+		$request->setExpiresAt(new DateTime($offset));
 
 		$this->requestMapper->insert($request);
 

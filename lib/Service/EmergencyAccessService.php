@@ -167,13 +167,7 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 
 		$this->logger->debug('Keepiq: emergency contact designated for grantee ' . $designation->granteeUserId);
 
-		$this->auditTrail->recordGranted(
-			grantorUserId: $designation->grantorUserId,
-			granteeUserId: $designation->granteeUserId,
-			id: $contact->getId(),
-			accessLevel: EmergencyContact::ACCESS_VIEW,
-			waitPeriodDays: $designation->waitPeriodDays,
-		);
+		$this->auditTrail->recordGranted(contact: $contact);
 
 		return $contact;
 	}//end designate()
@@ -213,15 +207,10 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 	 */
 	public function revoke(string $grantorUserId, string $id): void {
 		$contact = $this->loadOwnedByGrantor(id: $id, grantorUserId: $grantorUserId);
-		$granteeUserId = $contact->getGranteeUserId();
 
 		$this->mapper->delete($contact);
 
-		$this->auditTrail->recordRevoked(
-			grantorUserId: $grantorUserId,
-			granteeUserId: $granteeUserId,
-			id: $id,
-		);
+		$this->auditTrail->recordRevoked(contact: $contact);
 	}//end revoke()
 
 	/**
@@ -265,12 +254,7 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 			objectId: $id,
 		);
 
-		$this->auditTrail->recordRequested(
-			grantorUserId: $grantorUserId,
-			granteeUserId: $granteeUserId,
-			id: $id,
-			waitPeriodDays: $contact->getWaitPeriodDays(),
-		);
+		$this->auditTrail->recordRequested(contact: $contact);
 
 		return $contact;
 	}//end request()
@@ -304,11 +288,7 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 		$contact->setUpdatedAt($now);
 		$contact = $this->mapper->update($contact);
 
-		$this->auditTrail->recordDeclined(
-			grantorUserId: $grantorUserId,
-			granteeUserId: $contact->getGranteeUserId(),
-			id: $id,
-		);
+		$this->auditTrail->recordDeclined(contact: $contact);
 
 		return $contact;
 	}//end decline()
@@ -360,11 +340,7 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 			objectId: $id,
 		);
 
-		$this->auditTrail->recordAccessed(
-			grantorUserId: $grantorUserId,
-			granteeUserId: $granteeUserId,
-			id: $id,
-		);
+		$this->auditTrail->recordAccessed(contact: $contact);
 
 		return $envelope;
 	}//end fetchEnvelope()
@@ -399,11 +375,7 @@ class EmergencyAccessService implements EmergencyAccessServiceInterface {
 		$contact->setUpdatedAt(new DateTime());
 		$contact = $this->mapper->update($contact);
 
-		$this->auditTrail->recordApproved(
-			grantorUserId: $contact->getGrantorUserId(),
-			granteeUserId: $contact->getGranteeUserId(),
-			id: $contact->getId(),
-		);
+		$this->auditTrail->recordApproved(contact: $contact);
 
 		return $contact;
 	}//end promoteIfElapsed()

@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use OCA\Keepiq\Db\EnrolledCredential;
 use Cose\Algorithm\Manager as AlgorithmManager;
 use Cose\Algorithm\Signature\ECDSA\ES256;
 use Cose\Algorithm\Signature\RSA\RS256;
@@ -99,10 +100,7 @@ class WebAuthnVerifier {
 	 *
 	 * @param string $uid The enrolling user (the WebAuthn user handle)
 	 * @param string $rpId The relying party id the ceremony must be bound to
-	 * @param string $challenge The raw create() challenge the server issued
-	 * @param string $assertionChallenge The raw get() challenge the server issued
-	 * @param array<string,mixed> $attestation The create() PublicKeyCredential as JSON
-	 * @param array<string,mixed> $assertion The get() PublicKeyCredential as JSON
+	 * @param EnrolmentProof $proof The create() and get() challenges the server issued and the PublicKeyCredentials answering them
 	 * @param bool $extension Whether a browser extension runs the ceremony
 	 *
 	 * @return VerifiedPasskey
@@ -113,28 +111,19 @@ class WebAuthnVerifier {
 	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passkey-enrollment-requires-an-unlocked-vault
 	 */
-	public function verifyEnrolment(
-		string $uid,
-		string $rpId,
-		string $challenge,
-		string $assertionChallenge,
-		array $attestation,
-		array $assertion,
-		bool $extension = false,
-	): VerifiedPasskey {
+	public function verifyEnrolment(string $uid, string $rpId, EnrolmentProof $proof, bool $extension = false): VerifiedPasskey {
 		if (class_exists(AuthenticatorAttestationResponseValidator::class) === false) {
 			throw new PasskeyVerificationException(message: 'The server WebAuthn library is not available');
 		}
 
 		try {
-			$source = $this->verifyAttestation(uid: $uid, rpId: $rpId, challenge: $challenge, attestation: $attestation, extension: $extension);
-			$source = $this->verifyAssertion(
-				uid: $uid,
-				rpId: $rpId,
-				challenge: $assertionChallenge,
-				assertion: $assertion,
+			$ceremony = new PasskeyCeremony(uid: $uid, rpId: $rpId, extension: $extension);
+			$source   = $this->verifyAttestation(ceremony: $ceremony, challenge: $proof->challenge, attestation: $proof->attestation);
+			$source   = $this->verifyAssertion(
+				ceremony: $ceremony,
+				challenge: $proof->assertionChallenge,
+				assertion: $proof->assertion,
 				source: $source,
-				extension: $extension,
 			);
 		} catch (Throwable $throwable) {
 			throw self::refusal(throwable: $throwable);
@@ -152,63 +141,36 @@ class WebAuthnVerifier {
 	 * Verify an unlock: the get() assertion of an enrolled credential
 	 * against the issued challenge, its stored public key and counter.
 	 *
-	 * @param string $uid The unlocking user (the WebAuthn user handle)
-	 * @param string $rpId The relying party id the ceremony must be bound to
+	 * @param PasskeyCeremony $ceremony The unlocking user, the relying party id and whether an extension runs it
 	 * @param string $challenge The raw get() challenge the server issued
 	 * @param array<string,mixed> $assertion The get() PublicKeyCredential as JSON
-	 * @param string $credentialId The enrolled base64url credential id
-	 * @param string $publicKey The enrolled base64url COSE public key
-	 * @param int $counter The stored signature counter
-	 * @param bool $extension Whether a browser extension runs the ceremony
+	 * @param EnrolledCredential $enrolled The enrolled base64url credential id, base64url COSE public key and signature counter
 	 *
 	 * @return int The signature counter the assertion carried
 	 *
 	 * @throws PasskeyCounterException When the counter did not increase
 	 * @throws PasskeyVerificationException When any other check fails
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Selects the extension step list; every other check is shared.
-	 *
 	 * @spec openspec/specs/passkey-vault-login/spec.md#requirement-passwordless-unlock-derives-the-unlock-key-client-side
 	 */
 	public function verifyUnlock(
-		string $uid,
-		string $rpId,
+		PasskeyCeremony $ceremony,
 		string $challenge,
 		array $assertion,
-		string $credentialId,
-		string $publicKey,
-		int $counter,
-		bool $extension = false,
+		EnrolledCredential $enrolled,
 	): int {
 		if (class_exists(AuthenticatorAssertionResponseValidator::class) === false) {
 			throw new PasskeyVerificationException(message: 'The server WebAuthn library is not available');
 		}
 
-		$rawKey = $this->fromB64url(value: $publicKey);
-		if ($rawKey === '') {
-			throw new PasskeyVerificationException(message: 'The passkey has no verified public key');
-		}
-
-		$source = new PublicKeyCredentialSource(
-			publicKeyCredentialId: $this->fromB64url(value: $credentialId),
-			type: PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY,
-			transports: [],
-			attestationType: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
-			trustPath: new EmptyTrustPath(),
-			aaguid: new NilUuid(),
-			credentialPublicKey: $rawKey,
-			userHandle: $uid,
-			counter: $counter,
-		);
+		$source = $this->enrolledSource(enrolled: $enrolled, uid: $ceremony->uid);
 
 		try {
 			$source = $this->verifyAssertion(
-				uid: $uid,
-				rpId: $rpId,
+				ceremony: $ceremony,
 				challenge: $challenge,
 				assertion: $assertion,
 				source: $source,
-				extension: $extension,
 			);
 		} catch (Throwable $throwable) {
 			throw self::refusal(throwable: $throwable);
@@ -216,6 +178,50 @@ class WebAuthnVerifier {
 
 		return $source->counter;
 	}//end verifyUnlock()
+
+	/**
+	 * The enrolled credential as the library's credential source.
+	 *
+	 * @param EnrolledCredential $enrolled The enrolled base64url credential id, base64url COSE public key and signature counter
+	 * @param string             $uid      The unlocking user, the credential's user handle
+	 *
+	 * @return PublicKeyCredentialSource
+	 *
+	 * @throws PasskeyVerificationException When the credential has no public key
+	 */
+	private function enrolledSource(EnrolledCredential $enrolled, string $uid): PublicKeyCredentialSource {
+		$rawKey = $this->publicKeyOf(enrolled: $enrolled);
+
+		return new PublicKeyCredentialSource(
+			publicKeyCredentialId: $this->fromB64url(value: $enrolled->credentialId),
+			type: PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY,
+			transports: [],
+			attestationType: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
+			trustPath: new EmptyTrustPath(),
+			aaguid: new NilUuid(),
+			credentialPublicKey: $rawKey,
+			userHandle: $uid,
+			counter: $enrolled->counter,
+		);
+	}//end enrolledSource()
+
+	/**
+	 * The raw COSE public key of an enrolled credential.
+	 *
+	 * @param EnrolledCredential $enrolled The enrolled credential
+	 *
+	 * @return string The decoded key, never empty
+	 *
+	 * @throws PasskeyVerificationException When the credential has no public key
+	 */
+	private function publicKeyOf(EnrolledCredential $enrolled): string {
+		$rawKey = $this->fromB64url(value: $enrolled->publicKey);
+		if ($rawKey === '') {
+			throw new PasskeyVerificationException(message: 'The passkey has no verified public key');
+		}
+
+		return $rawKey;
+	}//end publicKeyOf()
 
 	/**
 	 * The refusal a failed check surfaces as: a counter that did not
@@ -241,15 +247,13 @@ class WebAuthnVerifier {
 	 * Check the create() response: client data type, challenge and origin,
 	 * relying party hash, user presence, algorithm and attestation format.
 	 *
-	 * @param string $uid The enrolling user
-	 * @param string $rpId The relying party id
+	 * @param PasskeyCeremony $ceremony The enrolling user, relying party id and runner
 	 * @param string $challenge The raw create() challenge
 	 * @param array<string,mixed> $attestation The create() PublicKeyCredential
-	 * @param bool $extension Whether a browser extension runs the ceremony
 	 *
 	 * @return PublicKeyCredentialSource The attested credential
 	 */
-	private function verifyAttestation(string $uid, string $rpId, string $challenge, array $attestation, bool $extension): PublicKeyCredentialSource {
+	private function verifyAttestation(PasskeyCeremony $ceremony, string $challenge, array $attestation): PublicKeyCredentialSource {
 		$response = $this->load(json: $attestation)->response;
 		if (($response instanceof AuthenticatorAttestationResponse) === false) {
 			throw new PasskeyVerificationException(message: 'Not an attestation response');
@@ -258,24 +262,24 @@ class WebAuthnVerifier {
 		self::assertClientDataType(actual: $response->clientDataJSON->type, expected: 'webauthn.create');
 
 		$options = new PublicKeyCredentialCreationOptions(
-			rp: new PublicKeyCredentialRpEntity('Keepiq', $rpId),
-			user: new PublicKeyCredentialUserEntity($uid, $uid, $uid),
+			rp: new PublicKeyCredentialRpEntity('Keepiq', $ceremony->rpId),
+			user: new PublicKeyCredentialUserEntity($ceremony->uid, $ceremony->uid, $ceremony->uid),
 			challenge: $challenge,
 			pubKeyCredParams: [
 				new PublicKeyCredentialParameters(PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY, Algorithms::COSE_ALGORITHM_ES256),
 				new PublicKeyCredentialParameters(PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY, Algorithms::COSE_ALGORITHM_RS256),
 			],
-			authenticatorSelection: new AuthenticatorSelectionCriteria(userVerification: self::userVerification(extension: $extension)),
+			authenticatorSelection: new AuthenticatorSelectionCriteria(userVerification: self::userVerification(extension: $ceremony->extension)),
 			attestation: PublicKeyCredentialCreationOptions::ATTESTATION_CONVEYANCE_PREFERENCE_NONE,
 		);
 		$steps = $this->ceremonies()->creationCeremony();
-		if ($extension === true) {
+		if ($ceremony->extension === true) {
 			$steps = $this->extensionSteps->creation(attestation: $this->attestationSupport());
 		}
 
 		$validator = new AuthenticatorAttestationResponseValidator(ceremonyStepManager: $steps);
 
-		return $validator->check($response, $options, $rpId);
+		return $validator->check($response, $options, $ceremony->rpId);
 	}//end verifyAttestation()
 
 	/**
@@ -283,22 +287,18 @@ class WebAuthnVerifier {
 	 * id, user handle, client data type, challenge and origin, relying party
 	 * hash, user presence, signature and counter.
 	 *
-	 * @param string $uid The enrolling user
-	 * @param string $rpId The relying party id
+	 * @param PasskeyCeremony $ceremony The user, relying party id and runner
 	 * @param string $challenge The raw get() challenge
 	 * @param array<string,mixed> $assertion The get() PublicKeyCredential
 	 * @param PublicKeyCredentialSource $source The attested credential
-	 * @param bool $extension Whether a browser extension runs the ceremony
 	 *
 	 * @return PublicKeyCredentialSource The credential with its new counter
 	 */
 	private function verifyAssertion(
-		string $uid,
-		string $rpId,
+		PasskeyCeremony $ceremony,
 		string $challenge,
 		array $assertion,
 		PublicKeyCredentialSource $source,
-		bool $extension,
 	): PublicKeyCredentialSource {
 		$credential = $this->load(json: $assertion);
 		$response = $credential->response;
@@ -314,23 +314,23 @@ class WebAuthnVerifier {
 
 		$options = new PublicKeyCredentialRequestOptions(
 			challenge: $challenge,
-			rpId: $rpId,
+			rpId: $ceremony->rpId,
 			allowCredentials: [
 				new PublicKeyCredentialDescriptor(
 					PublicKeyCredentialDescriptor::CREDENTIAL_TYPE_PUBLIC_KEY,
 					$source->publicKeyCredentialId
 				),
 			],
-			userVerification: self::userVerification(extension: $extension),
+			userVerification: self::userVerification(extension: $ceremony->extension),
 		);
 		$steps = $this->ceremonies()->requestCeremony();
-		if ($extension === true) {
+		if ($ceremony->extension === true) {
 			$steps = $this->extensionSteps->request(algorithms: $this->algorithms());
 		}
 
 		$validator = new AuthenticatorAssertionResponseValidator(ceremonyStepManager: $steps);
 
-		return $validator->check($source, $response, $options, $rpId, $uid);
+		return $validator->check($source, $response, $options, $ceremony->rpId, $ceremony->uid);
 	}//end verifyAssertion()
 
 	/**

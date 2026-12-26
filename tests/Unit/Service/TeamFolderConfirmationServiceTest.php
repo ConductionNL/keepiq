@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
@@ -194,7 +195,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 
 		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('findByOwner')->willReturnCallback(
-			fn (string $type, string $owner): array => ($owner === 'iris' ? [$this->secrets['db-root']] : [])
+			fn (SecretListFilter $filter): array => ($filter->ownerId === 'iris' ? [$this->secrets['db-root']] : [])
 		);
 		$secretMapper->method('findById')->willReturnCallback(
 			fn (string $id) => ($this->secrets[$id] ?? throw new DoesNotExistException(''))

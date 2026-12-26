@@ -404,16 +404,16 @@ class DirectShareRegistrar {
 	 * @return Secret|null The copy, or null when the recipient has no active suite
 	 */
 	private function mintCopy(DirectShareMint $mint): ?Secret {
-		$row = $mint->share->row;
+		$row  = $mint->share->row;
+		$blob = fn (string $field): ?string => $this->optionalString(value: ($row[$field] ?? null));
 
-		return $this->copyFactory->create(
+		return $this->copyFactory->createCopy(
 			source: $mint->source,
-			targetUserId: $mint->share->targetUserId,
-			encryptedKey: $mint->share->encryptedKey,
-			encryptedLogin: $this->optionalString(value: ($row['encryptedLogin'] ?? null)),
-			encryptedExtras: $this->optionalString(value: ($row['encryptedAdditionalFields'] ?? null)),
-			encryptedTotp: $this->optionalString(value: ($row['encryptedTotp'] ?? null)),
-			encryptedPasskeys: $this->optionalString(value: ($row['encryptedPasskeys'] ?? null)),
+			ciphertext: new RecipientCiphertext(
+				recipientId: $mint->share->targetUserId, key: $mint->share->encryptedKey,
+				login: $blob('encryptedLogin'), additionalFields: $blob('encryptedAdditionalFields'),
+				totp: $blob('encryptedTotp'), passkeys: $blob('encryptedPasskeys')
+			)
 		);
 	}//end mintCopy()
 
@@ -520,6 +520,35 @@ class DirectShareRegistrar {
 			return 'not_owned';
 		}
 
+		$sourceRefusal = $this->sourceRefusal(source: $source);
+		if ($sourceRefusal !== null) {
+			return $sourceRefusal;
+		}
+
+		// A delegate borrows the owner's authority but keeps their own copy's
+		// limits: a use-only, expiring or read-only copy may not mint a full one
+		// (GHSA-m5p9-6pw7-pf3g).
+		$callerRefusal = $this->callerCopyRefusal(source: $source, userId: $userId);
+		if ($callerRefusal !== null) {
+			return $callerRefusal;
+		}
+
+		if ($restriction === null || $this->groupShareMatches(sourceSecretId: $source->getId(), row: $row) === false) {
+			return 'invalid';
+		}
+
+		return null;
+	}//end refusalFor()
+
+	/**
+	 * Why the source itself cannot be shared: a restricted copy, a row the scan
+	 * has not judged yet, or a received copy. Null when it may be a source.
+	 *
+	 * @param Secret $source The source secret
+	 *
+	 * @return string|null `restricted`, `share_scan_pending`, `not_shareable` or null
+	 */
+	private function sourceRefusal(Secret $source): ?string {
 		if ($source->isRestrictedCopy() === true) {
 			return 'restricted';
 		}
@@ -538,20 +567,8 @@ class DirectShareRegistrar {
 			return 'not_shareable';
 		}
 
-		// A delegate borrows the owner's authority but keeps their own copy's
-		// limits: a use-only, expiring or read-only copy may not mint a full one
-		// (GHSA-m5p9-6pw7-pf3g).
-		$callerRefusal = $this->callerCopyRefusal(source: $source, userId: $userId);
-		if ($callerRefusal !== null) {
-			return $callerRefusal;
-		}
-
-		if ($restriction === null || $this->groupShareMatches(sourceSecretId: $source->getId(), row: $row) === false) {
-			return 'invalid';
-		}
-
 		return null;
-	}//end refusalFor()
+	}//end sourceRefusal()
 
 	/**
 	 * Why the caller's own grant keeps them from minting a full copy, or null

@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
@@ -29,10 +30,12 @@ use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Service\ExtensionAppPassword;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
 use OCA\Keepiq\Service\ExtensionPasskeyCeremony;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCA\Keepiq\Service\VerifiedPasskey;
@@ -55,6 +58,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(PasskeyCredential::class)]
 #[UsesClass(VerifiedPasskey::class)]
+#[UsesClass(EnrolledCredential::class)]
+#[UsesClass(EnrolmentProof::class)]
+#[UsesClass(PasskeyCeremony::class)]
 class ExtensionPasskeyCeremonyTest extends TestCase {
 	private const UID = 'alice';
 
@@ -237,10 +243,10 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 	public function testVerifiesAnEnrolment(): void {
 		$verified = new VerifiedPasskey(credentialId: 'cred-1', publicKey: 'pk', aaguid: 'aa', counter: 0);
 		$this->verifier->expects($this->once())->method('verifyEnrolment')
-			->willReturnCallback(function (string $uid, string $rpId, string $challenge, string $assertionChallenge, array $attestation, array $assertion, bool $extension) use ($verified): VerifiedPasskey {
+			->willReturnCallback(function (string $uid, string $rpId, EnrolmentProof $proof, bool $extension) use ($verified): VerifiedPasskey {
 				$this->assertSame('cloud.example', $rpId);
-				$this->assertSame('C1', $challenge);
-				$this->assertSame('C2', $assertionChallenge);
+				$this->assertSame('C1', $proof->challenge);
+				$this->assertSame('C2', $proof->assertionChallenge);
 				$this->assertTrue($extension);
 				return $verified;
 			});
@@ -334,7 +340,7 @@ class ExtensionPasskeyCeremonyTest extends TestCase {
 	 */
 	public function testVerifiesAnUnlock(): void {
 		$this->verifier->expects($this->once())->method('verifyUnlock')
-			->with('handle', 'cloud.example', 'U1', ['x' => 1], 'cred-1', 'pk', 4, true)
+			->with(new PasskeyCeremony(uid: 'handle', rpId: 'cloud.example', extension: true), 'U1', ['x' => 1], new EnrolledCredential(credentialId: 'cred-1', publicKey: 'pk', counter: 4))
 			->willReturn(5);
 
 		$counter = $this->ceremony->verifyUnlock(

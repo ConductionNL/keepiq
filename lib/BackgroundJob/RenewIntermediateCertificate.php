@@ -65,40 +65,59 @@ class RenewIntermediateCertificate extends TimedJob {
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
 	 */
 	protected function run($argument): void {
-		try {
-			$intermediate = $this->caCertMapper->findActiveIntermediate();
-		} catch (Exception) {
-			$this->logger->warning('Keepiq: No active intermediate found, skipping renewal check');
-			return;
-		}
-
-		$expiresAt = $intermediate->getExpiresAt();
-		if ($expiresAt === null) {
-			return;
-		}
-
-		// Days from NOW until expiry: positive while the certificate is still
-		// valid. The former expiry->diff(now) ran backwards and read negative
-		// for every valid certificate, so this job renewed every night and
-		// re-signed every suite each time (keepiq#741).
-		$now = $this->time->getDateTime();
-		$daysUntilExpiry = (int)floor(($expiresAt->getTimestamp() - $now->getTimestamp()) / 86400);
-		if ($daysUntilExpiry > 30) {
+		$daysUntilExpiry = $this->daysUntilIntermediateExpiry();
+		if ($daysUntilExpiry === null || $daysUntilExpiry > 30) {
 			return;
 		}
 
 		$this->logger->info("Keepiq: Intermediate certificate expires in {$daysUntilExpiry} days, auto-renewing");
+		$this->renew();
+	}//end run()
 
+	/**
+	 * Days from NOW until the active intermediate expires, null when there is
+	 * none or it carries no expiry.
+	 *
+	 * Positive while the certificate is still valid. The former
+	 * expiry->diff(now) ran backwards and read negative for every valid
+	 * certificate, so this job renewed every night and re-signed every suite
+	 * each time (keepiq#741).
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
+	 */
+	private function daysUntilIntermediateExpiry(): ?int {
+		try {
+			$expiresAt = $this->caCertMapper->findActiveIntermediate()->getExpiresAt();
+		} catch (Exception) {
+			$this->logger->warning('Keepiq: No active intermediate found, skipping renewal check');
+			return null;
+		}
+
+		if ($expiresAt === null) {
+			return null;
+		}
+
+		return (int)floor(($expiresAt->getTimestamp() - $this->time->getDateTime()->getTimestamp()) / 86400);
+	}//end daysUntilIntermediateExpiry()
+
+	/**
+	 * Renew the intermediate, logging the outcome instead of failing the job.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-1
+	 */
+	private function renew(): void {
 		try {
 			$count = $this->caService->renewIntermediate();
 			$this->logger->info("Keepiq: Intermediate auto-renewed, {$count} suites re-signed");
 		} catch (Exception $e) {
 			$this->logger->error(
 				'Keepiq: Intermediate auto-renewal failed',
-				[
-					'exception' => $e->getMessage(),
-				]
+				['exception' => $e->getMessage()]
 			);
 		}
-	}//end run()
+	}//end renew()
 }//end class

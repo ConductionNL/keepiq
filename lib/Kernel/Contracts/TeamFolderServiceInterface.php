@@ -29,6 +29,8 @@ use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMember;
 use OCA\Keepiq\Exception\OwnerOnlyException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Service\GradeChange;
+use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
 
 /**
@@ -55,8 +57,7 @@ interface TeamFolderServiceInterface {
 	 * membership's use-only flag and end date, which is audited.
 	 *
 	 * @param string $teamFolderId The TeamFolder UUID
-	 * @param string $memberType The member type (`user`|`group`)
-	 * @param string $memberId The Nextcloud user or group ID
+	 * @param MemberRef $member The Nextcloud user or group to add
 	 * @param string $userId The caller (the owner or a manager)
 	 * @param ShareRestriction|null $restriction Use-only (read grade only) and end date of the membership
 	 *
@@ -72,8 +73,7 @@ interface TeamFolderServiceInterface {
 	 */
 	public function addMember(
 		string $teamFolderId,
-		string $memberType,
-		string $memberId,
+		MemberRef $member,
 		string $userId,
 		?ShareRestriction $restriction = null,
 	): array;
@@ -213,9 +213,8 @@ interface TeamFolderServiceInterface {
 	 *
 	 * @param string $teamFolderId The team folder UUID
 	 * @param string $memberId The membership row UUID
-	 * @param string $grade The grade (`read`|`write`)
+	 * @param GradeChange $change The grade (`read`|`write`|`manage`) and the new use-only flag and end date (null = leave them)
 	 * @param string $ownerId The calling user (the owner or a manager)
-	 * @param ShareRestriction|null $restriction New use-only flag and end date (null = leave them)
 	 *
 	 * @return TeamFolderMember
 	 *
@@ -226,13 +225,7 @@ interface TeamFolderServiceInterface {
 	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-grade-changes-and-non-owner-writes-are-audited
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.2
 	 */
-	public function setMemberGrade(
-		string $teamFolderId,
-		string $memberId,
-		string $grade,
-		string $ownerId,
-		?ShareRestriction $restriction = null,
-	): TeamFolderMember;
+	public function setMemberGrade(string $teamFolderId, string $memberId, GradeChange $change, string $ownerId): TeamFolderMember;
 
 	/**
 	 * Share an owned folder — creates the TeamFolder attachment.

@@ -24,12 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
+use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\PasskeyChallengeStore;
 use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyService;
@@ -115,10 +118,7 @@ class PasskeyUnlockTest extends TestCase {
 		$verified = $this->verifier->verifyEnrolment(
 			uid: self::UID,
 			rpId: WebAuthnFixture::RP_ID,
-			challenge: $challenge,
-			assertionChallenge: $assertionChallenge,
-			attestation: $passkey->attestation($challenge),
-			assertion: $passkey->assertion($assertionChallenge, self::UID, ['counter' => 4]),
+			proof: new EnrolmentProof(challenge: $challenge, assertionChallenge: $assertionChallenge, attestation: $passkey->attestation($challenge), assertion: $passkey->assertion($assertionChallenge, self::UID, ['counter' => 4])),
 		);
 
 		$credential = new PasskeyCredential();
@@ -393,13 +393,10 @@ class PasskeyUnlockTest extends TestCase {
 		$this->expectException(PasskeyVerificationException::class);
 		$this->expectExceptionMessage('The passkey has no verified public key');
 		$this->verifier->verifyUnlock(
-			uid: self::UID,
-			rpId: WebAuthnFixture::RP_ID,
+			ceremony: new PasskeyCeremony(uid: self::UID, rpId: WebAuthnFixture::RP_ID, extension: false),
 			challenge: random_bytes(32),
 			assertion: $this->passkey->assertion(random_bytes(32), self::UID),
-			credentialId: $this->passkey->credentialIdB64(),
-			publicKey: '',
-			counter: 0,
+			enrolled: new EnrolledCredential(credentialId: $this->passkey->credentialIdB64(), publicKey: '', counter: 0),
 		);
 	}//end testTheVerifierRefusesACredentialWithoutAPublicKey()
 }//end class

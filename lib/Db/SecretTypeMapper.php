@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<SecretType>
  */
 class SecretTypeMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -71,12 +72,7 @@ class SecretTypeMapper extends QBMapper {
 	 * @throws MultipleObjectsReturnedException
 	 */
 	public function findByName(string $name): SecretType {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('name', $qb->createNamedParameter($name)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'name', value: $name));
 	}//end findByName()
 
 	/**
@@ -128,12 +124,7 @@ class SecretTypeMapper extends QBMapper {
 	 * @return SecretType[]
 	 */
 	public function findByScope(string $scope): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('scope', $qb->createNamedParameter($scope)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'scope', value: $scope));
 	}//end findByScope()
 
 	/**

@@ -124,23 +124,43 @@ class ConnectionObservations {
 		}
 
 		$failed = array_values(array_filter($delivered, static fn (array $sink): bool => $sink['ok'] !== true));
-		if ($failed === [] && $total === 1) {
+		if ($failed === []) {
+			return $this->allDelivered(delivered: $delivered);
+		}
+
+		return $this->someFailed(delivered: $delivered, failed: $failed);
+	}//end siemDrain()
+
+	/**
+	 * The status and message when every drained sink took its last delivery.
+	 *
+	 * @param array<int, array{host: string, ok: bool}> $delivered Per sink the drain delivered to.
+	 *
+	 * @return array{0: string, 1: string} The status and the message.
+	 */
+	private function allDelivered(array $delivered): array {
+		if (count($delivered) === 1) {
 			return ['configured', 'The SIEM sink' . $this->atHost(host: $delivered[0]['host']) . ' took the last delivery.'];
 		}
 
-		if ($failed === []) {
-			return ['configured', 'All ' . $total . ' SIEM sinks took their last delivery.'];
-		}
+		return ['configured', 'All ' . count($delivered) . ' SIEM sinks took their last delivery.'];
+	}//end allDelivered()
 
+	/**
+	 * The status and message when at least one drained sink failed its last delivery.
+	 *
+	 * @param array<int, array{host: string, ok: bool}> $delivered Per sink the drain delivered to.
+	 * @param array<int, array{host: string, ok: bool}> $failed    The sinks whose last delivery failed.
+	 *
+	 * @return array{0: string, 1: string} The status and the message.
+	 */
+	private function someFailed(array $delivered, array $failed): array {
+		$total = count($delivered);
 		if ($total === 1) {
 			return ['error', 'The last delivery to the SIEM sink' . $this->atHost(host: $failed[0]['host']) . ' failed.'];
 		}
 
-		$firstFailure = '';
-		if ($failed[0]['host'] !== '') {
-			$firstFailure = ' The first to fail is at ' . $failed[0]['host'] . '.';
-		}
-
+		$firstFailure = $this->firstFailure(host: $failed[0]['host']);
 		if (count($failed) === $total) {
 			return ['error', 'None of the ' . $total . ' SIEM sinks took their last delivery.' . $firstFailure];
 		}
@@ -149,7 +169,22 @@ class ConnectionObservations {
 			'limited',
 			($total - count($failed)) . ' of ' . $total . ' SIEM sinks took their last delivery.' . $firstFailure,
 		];
-	}//end siemDrain()
+	}//end someFailed()
+
+	/**
+	 * The sentence naming the first failing sink, empty without a host.
+	 *
+	 * @param string $host The host of the first failing sink
+	 *
+	 * @return string The sentence, with a leading space
+	 */
+	private function firstFailure(string $host): string {
+		if ($host === '') {
+			return '';
+		}
+
+		return ' The first to fail is at ' . $host . '.';
+	}//end firstFailure()
 
 	/**
 	 * The host of a sink endpoint, and nothing else from it.

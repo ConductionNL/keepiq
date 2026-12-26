@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\Handover\HandoverNotices;
 use OCA\Keepiq\Service\Handover\HandoverReconciler;
 use OCA\Keepiq\Service\Handover\HandoverReminders;
 use OCA\Keepiq\Service\Handover\HandoverRetention;
+use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IGroup;
@@ -137,8 +138,7 @@ class HandoverJobsRunTest extends TestCase {
 			'root',
 			'handover_audit_gap',
 			$this->callback(fn (array $p): bool => $p['count'] === 25 && substr_count($p['itemIds'], 'item-') === HandoverAuditReconcileJob::MAX_IDS),
-			date('Y-m-d'),
-			'handover_audit'
+			new NoticeObject(id: date('Y-m-d'), type: 'handover_audit')
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');

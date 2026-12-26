@@ -338,8 +338,7 @@ final class SafePattern {
 	 * @return array{0:int,1:null}|null
 	 */
 	private function quantify(int $index, int $length, ?array $last): ?array {
-		$repeats = $this->pattern[$index] !== '?';
-		if ($last === null || ($last['group'] === true && $last['inner'] === true && $repeats === true)) {
+		if ($this->cannotRepeat(index: $index, last: $last) === true) {
 			return null;
 		}
 
@@ -350,7 +349,33 @@ final class SafePattern {
 		}
 
 		$this->writeOut(index: $index, last: $last, quantifier: $quantifier);
-		$next   = $index + $length;
+		return $this->afterSuffix(next: $index + $length);
+	}//end quantify()
+
+	/**
+	 * Whether a quantifier has nothing safe to repeat: no atom before it, or a repeated group that already repeats.
+	 *
+	 * @param int                                          $index Where the quantifier starts
+	 * @param array{group:bool,inner:bool,start?:int}|null $last  What it repeats
+	 *
+	 * @return bool True when the pattern is refused
+	 */
+	private function cannotRepeat(int $index, ?array $last): bool {
+		if ($last === null) {
+			return true;
+		}
+
+		return $last['group'] === true && $last['inner'] === true && $this->pattern[$index] !== '?';
+	}//end cannotRepeat()
+
+	/**
+	 * Step over a lazy suffix; a possessive suffix is PCRE only and refuses the pattern.
+	 *
+	 * @param int $next Where the suffix would be
+	 *
+	 * @return array{0:int,1:null}|null
+	 */
+	private function afterSuffix(int $next): ?array {
 		$suffix = $this->pattern[$next] ?? '';
 		if ($suffix === '+') {
 			return null;
@@ -361,7 +386,7 @@ final class SafePattern {
 		}
 
 		return [$next, null];
-	}//end quantify()
+	}//end afterSuffix()
 
 	/**
 	 * Count a counted group as written out as often as the quantifier repeats it.

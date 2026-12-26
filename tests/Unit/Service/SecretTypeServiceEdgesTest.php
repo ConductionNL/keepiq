@@ -26,7 +26,9 @@ use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\NewSecretType;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\TypeEdit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -42,6 +44,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(SecretTypeService::class)]
 #[UsesClass(SecretType::class)]
+#[UsesClass(NewSecretType::class)]
+#[UsesClass(TypeEdit::class)]
 class SecretTypeServiceEdgesTest extends TestCase {
 
 	/**
@@ -142,7 +146,7 @@ class SecretTypeServiceEdgesTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Label is required');
-		$this->service->updateType(id: 'mine', label: '   ', userId: 'alice', isAdmin: false);
+		$this->service->updateType(id: 'mine', edit: new TypeEdit(label: '   '), userId: 'alice', isAdmin: false);
 	}//end testAnUpdateNeedsALabel()
 
 	/**
@@ -174,7 +178,7 @@ class SecretTypeServiceEdgesTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
-		$this->service->createType(name: 'server', label: 'Server', scope: 'user', userId: 'alice', isAdmin: false, fields: $fields);
+		$this->service->createType(definition: new NewSecretType(name: 'server', label: 'Server', scope: 'user', fields: $fields), userId: 'alice', isAdmin: false);
 	}//end testMalformedFieldsAreRefused()
 
 	/**
@@ -185,12 +189,9 @@ class SecretTypeServiceEdgesTest extends TestCase {
 	public function testALabelOf128CharactersIsAccepted(): void {
 		$label = str_repeat('a', 128);
 		$type = $this->service->createType(
-			name: 'server',
-			label: 'Server',
-			scope: 'user',
+			definition: new NewSecretType(name: 'server', label: 'Server', scope: 'user', fields: [['key' => 'h', 'label' => $label, 'kind' => 'text']]),
 			userId: 'alice',
 			isAdmin: false,
-			fields: [['key' => 'h', 'label' => $label, 'kind' => 'text']],
 		);
 
 		$this->assertSame($label, $type->getFieldList()[0]['label']);
@@ -206,7 +207,7 @@ class SecretTypeServiceEdgesTest extends TestCase {
 
 		foreach ([['nope', true, NotFoundException::class, 'Secret type not found'], ['shared', false, ForbiddenException::class, 'Only administrators can manage global types']] as [$id, $isAdmin, $class, $message]) {
 			try {
-				$this->service->updateType(id: $id, label: 'New', userId: 'alice', isAdmin: $isAdmin);
+				$this->service->updateType(id: $id, edit: new TypeEdit(label: 'New'), userId: 'alice', isAdmin: $isAdmin);
 				$this->fail('Expected a refusal for ' . $id);
 			} catch (ForbiddenException|NotFoundException $exception) {
 				$this->assertInstanceOf($class, $exception);
@@ -215,6 +216,6 @@ class SecretTypeServiceEdgesTest extends TestCase {
 		}
 
 		$this->mapper->method('update')->willReturnArgument(0);
-		$this->assertSame('New', $this->service->updateType(id: 'shared', label: 'New', userId: 'alice', isAdmin: true)->getLabel());
+		$this->assertSame('New', $this->service->updateType(id: 'shared', edit: new TypeEdit(label: 'New'), userId: 'alice', isAdmin: true)->getLabel());
 	}//end testManagingIsRefusedForUnknownAndForNonAdminsOnGlobalTypes()
 }//end class

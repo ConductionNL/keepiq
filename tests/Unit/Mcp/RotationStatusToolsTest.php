@@ -134,6 +134,27 @@ class RotationStatusToolsTest extends TestCase {
 	}//end testForeignRowsAreSkipped()
 
 	/**
+	 * Each reason lands in its own count: a compromise is not overdue, and an
+	 * expired policy is not compromised.
+	 *
+	 * @return void
+	 */
+	public function testCountsSplitOverdueFromCompromised(): void {
+		$mapper = $this->createMock(SecretMapper::class);
+		$mapper->method('findById')->willReturn(new Secret());
+		$flags = [
+			self::flag(secretId: 'a', reason: 'suite_compromise'),
+			self::flag(secretId: 'b', reason: 'suite_compromise'),
+			self::flag(secretId: 'c', reason: 'policy_expiry'),
+			self::flag(secretId: 'd', reason: 'user_flagged'),
+		];
+
+		$result = $this->tools(flags: $flags, mapper: $mapper)->rotationStatus();
+
+		$this->assertSame(['open' => 4, 'overdue' => 1, 'compromised' => 2], $result['counts']);
+	}//end testCountsSplitOverdueFromCompromised()
+
+	/**
 	 * No open flags: zero counts, an empty list, still one audit.
 	 *
 	 * @return void

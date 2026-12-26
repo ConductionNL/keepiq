@@ -152,17 +152,8 @@ class FolderDeletionService {
 	 */
 	private function deleteBranch(FolderDeletion $deletion, array $children): void {
 		$plan = $this->resolutionPlan(folder: $deletion->folder, children: $children, resolution: $deletion->resolution);
-		$purgeSecrets = (($deletion->resolution['directSecrets'] ?? 'move') === 'delete');
-		$this->atomic(
-			fn: fn () => $this->deleteWithSubfolders(
-				folder: $deletion->folder,
-				children: $children,
-				plan: $plan,
-				purgeSecrets: $purgeSecrets,
-				userId: $deletion->userId
-			),
-			db: $this->db
-		);
+		$steps = array_map(static fn (Folder $child): array => [$child, $plan[$child->getId()]], $children);
+		$this->atomic(fn: fn () => $this->deleteWithSubfolders(deletion: $deletion, steps: $steps), db: $this->db);
 	}//end deleteBranch()
 
 	/**
@@ -276,24 +267,18 @@ class FolderDeletionService {
 	/**
 	 * Delete a folder that contains subfolders, using a checked resolution plan.
 	 *
-	 * @param Folder $folder The folder to delete
-	 * @param Folder[] $children The direct subfolders
-	 * @param array<string,string> $plan The action per direct subfolder ID
-	 * @param bool $purgeSecrets Whether the folder's direct secrets are deleted instead of moved
-	 * @param string $userId The requesting Nextcloud user ID
+	 * @param FolderDeletion                    $deletion The deletion request: the folder, the requesting user and the resolution
+	 * @param array<int,array{0:Folder,1:string}> $steps    Each direct subfolder with its checked action
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.2
 	 */
-	private function deleteWithSubfolders(
-		Folder $folder,
-		array $children,
-		array $plan,
-		bool $purgeSecrets,
-		string $userId,
-	): void {
+	private function deleteWithSubfolders(FolderDeletion $deletion, array $steps): void {
+		$folder = $deletion->folder;
 		$parentId = $folder->getParentId();
+		// The folder's direct secrets are deleted instead of moved only on request.
+		$purgeSecrets = (($deletion->resolution['directSecrets'] ?? 'move') === 'delete');
 
 		if ($purgeSecrets === true) {
 			$this->cascade->purgeSecretsIn(folderId: $folder->getId());
@@ -303,15 +288,11 @@ class FolderDeletionService {
 			$this->cascade->moveSecretsFrom(folderId: $folder->getId(), targetId: $parentId);
 		}
 
-		foreach ($children as $child) {
-			$this->cascade->applySubfolderAction(
-				subfolder: $child,
-				action: $plan[$child->getId()],
-				deletedParentId: $parentId
-			);
+		foreach ($steps as [$child, $action]) {
+			$this->cascade->applySubfolderAction(subfolder: $child, action: $action, deletedParentId: $parentId);
 		}
 
 		$this->mapper->delete($folder);
-		$this->logger->info("Keepiq: folder {$folder->getId()} deleted with resolution by {$userId}");
+		$this->logger->info("Keepiq: folder {$folder->getId()} deleted with resolution by {$deletion->userId}");
 	}//end deleteWithSubfolders()
 }//end class

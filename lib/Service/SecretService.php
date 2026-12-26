@@ -35,7 +35,9 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\GroupShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegationMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
@@ -49,6 +51,7 @@ use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Kernel\Contracts\SecretServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -1120,8 +1123,6 @@ class SecretService implements SecretServiceInterface {
 	 * @param string $id The secret ID
 	 * @param array<string,mixed> $data The fields to update
 	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $savedAt The new version; a share-save passes the one it already locked in
-	 * @param bool $restoring Whether the data is a version being restored (a share-save restore)
 	 *
 	 * @return Secret
 	 *
@@ -1135,20 +1136,41 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
 	 * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `$restoring` only tells the
-	 *   compromise rule that the totp and passkeys written are old values; the
-	 *   write itself is the same.
 	 */
-	public function update(string $id, array $data, string $userId, ?DateTime $savedAt = null, bool $restoring = false): Secret {
-		$secret = $this->loadForUpdate(id: $id, fields: array_keys($data), userId: $userId);
+	public function update(string $id, array $data, string $userId): Secret {
+		return $this->updateEdit(id: $id, edit: new SecretEdit(data: $data, userId: $userId));
+	}//end update()
+
+	/**
+	 * Update a secret owned by the user as one SecretEdit: update(), or a
+	 * share-save's row write with the version it locked in.
+	 *
+	 * @param string     $id   The secret ID
+	 * @param SecretEdit $edit The fields, caller, version and restore flag of the edit
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the secret does not exist
+	 * @throws ForbiddenException When the secret belongs to another user, or its value changes on a copy its holder may only view
+	 * @throws WriteLockedException When a compromise-recovery migration is in progress
+	 * @throws InvalidArgumentException When a provided field is invalid
+	 * @throws StaleWriteException When `baseUpdatedAt` names an older version, or the row moved on after it was read
+	 * @throws ShareScanPendingException When the secret is a copy whose share row waits for the share quarantine scan
+	 *
+	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
+	 * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 */
+	public function updateEdit(string $id, SecretEdit $edit): Secret {
+		$secret = $this->loadForUpdate(id: $id, fields: array_keys($edit->data), userId: $edit->userId);
 		$this->viewOnlyCopies->assertMayChangeValue(
 			row: $secret,
-			fields: $this->changedValueFields(secret: $secret, data: $data),
-			userId: $userId
+			fields: $this->changedValueFields(secret: $secret, data: $edit->data),
+			userId: $edit->userId
 		);
 
-		return $this->updateLoaded(secret: $secret, data: $data, userId: $userId, savedAt: $savedAt, restoring: $restoring);
-	}//end update()
+		return $this->updateLoaded(run: $edit->runOn(secret: $secret));
+	}//end updateEdit()
 
 	/**
 	 * Update a secret through the plain `PUT /api/v1/secrets/{id}`: as
@@ -1178,17 +1200,14 @@ class SecretService implements SecretServiceInterface {
 		$this->viewOnlyCopies->assertMayChangeValue(row: $secret, fields: $changed, userId: $userId);
 		$this->shareSaveRequired->assertSavedAlone(row: $secret, fields: $changed);
 
-		return $this->updateLoaded(secret: $secret, data: $data, userId: $userId);
+		return $this->updateLoaded(run: new SecretUpdateRun(secret: $secret, data: $data, userId: $userId, savedAt: null, restoring: false));
 	}//end updateAlone()
 
 	/**
 	 * Apply an update to a row loaded and checked by update() or updateAlone().
 	 *
-	 * @param Secret $secret The row as loaded
-	 * @param array<string,mixed> $data The fields to update
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $savedAt The new version; a share-save passes the one it already locked in
-	 * @param bool $restoring Whether the data is a version being restored (a share-save restore)
+	 * @param SecretUpdateRun $run The row as loaded, the fields to update, the user, the new version (a share-save
+	 *                             passes the one it already locked in) and whether it restores a version
 	 *
 	 * @return Secret
 	 *
@@ -1196,23 +1215,14 @@ class SecretService implements SecretServiceInterface {
 	 * @throws StaleWriteException When `baseUpdatedAt` names an older version, or the row moved on after it was read
 	 *
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) As update().
 	 */
-	private function updateLoaded(Secret $secret, array $data, string $userId, ?DateTime $savedAt = null, bool $restoring = false): Secret {
+	private function updateLoaded(SecretUpdateRun $run): Secret {
 		// The run locks the write against the version just read, whether or
 		// not the client named one; the edit guard compares a named one. A
 		// share-save locked its own version already. The pre-update snapshot
 		// is captured before any field is applied and persisted only when a
 		// field actually changes (a no-op resubmit creates no version).
-		$run = new SecretUpdateRun(
-			secret: $secret,
-			data: $this->editGuard->checkedUpdate(secret: $secret, data: $data),
-			userId: $userId,
-			savedAt: $savedAt,
-			restoring: $restoring
-		);
-
-		return $this->applyUpdate(run: $run);
+		return $this->applyUpdate(run: $run->withData(data: $this->editGuard->checkedUpdate(secret: $run->secret, data: $run->data)));
 	}//end updateLoaded()
 
 	/**
@@ -1234,7 +1244,7 @@ class SecretService implements SecretServiceInterface {
 		$this->applyValueFields(run: $run);
 		$credentials = $this->stampCredentials(run: $run);
 
-		$this->store(secret: $secret, preUpdate: $run->preUpdate, userId: $run->userId, base: $run->base, savedAt: $run->savedAt);
+		$this->store(run: $run);
 		$this->notifyPartnersOfDetails(run: $run);
 		$this->auditUpdate(run: $run, credentials: $credentials);
 
@@ -1414,19 +1424,15 @@ class SecretService implements SecretServiceInterface {
 	private function stampCredentials(SecretUpdateRun $run): CredentialFields {
 		$credentials = new CredentialFields();
 		$restored = [];
-		$compromiseFlagOpen = false;
 		if ($run->restoring === true) {
 			$restored = CredentialFields::CREDENTIALS;
-			$compromiseFlagOpen = ($this->versionService?->compromiseFlagOpen(secretId: $run->secret->getId()) === true);
+			$flagOpen = ($this->versionService?->compromiseFlagOpen(secretId: $run->secret->getId()) === true);
+			$credentials->stampRestore(after: $run->secret, before: $run->preUpdate, now: new DateTime(), compromiseFlagOpen: $flagOpen);
 		}
 
-		$credentials->stamp(
-			after: $run->secret,
-			before: $run->preUpdate,
-			now: new DateTime(),
-			restored: $restored,
-			compromiseFlagOpen: $compromiseFlagOpen
-		);
+		if ($run->restoring === false) {
+			$credentials->stampChanges(after: $run->secret, before: $run->preUpdate, now: new DateTime());
+		}
 
 		if ($credentials->answersCompromiseWarning(after: $run->secret, before: $run->preUpdate, restored: $restored) === true) {
 			$run->secret->setPossiblyCompromisedAt(null);
@@ -1496,36 +1502,34 @@ class SecretService implements SecretServiceInterface {
 	 * as a share-save does, so a save that commits after the read refuses this
 	 * update instead of being overwritten by it.
 	 *
-	 * @param Secret $secret The row with the update applied
-	 * @param Secret $preUpdate The row as loaded
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $base The version the update was read at; null skips the lock, which a share-save holds already
-	 * @param DateTime|null $savedAt The version a share-save locked in
+	 * @param SecretUpdateRun $run The update: the row with it applied, the row as loaded, the user, the version it was
+	 *                             read at (null skips the lock, which a share-save holds already) and the version a
+	 *                             share-save locked in
 	 *
 	 * @return void
 	 *
-	 * @throws StaleWriteException When the row moved on from `$base` after it was read
+	 * @throws StaleWriteException When the row moved on from the version it was read at
 	 * @throws NotFoundException When the row was deleted after it was read
 	 *
 	 * @spec openspec/specs/offline-edit-queue/spec.md#requirement-concurrent-server-changes-are-never-overwritten-silently
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
 	 */
-	private function store(Secret $secret, Secret $preUpdate, string $userId, ?DateTime $base, ?DateTime $savedAt): void {
-		$savedAt ??= $this->nextVersion(row: $preUpdate);
-		$snapshot = function () use ($secret, $preUpdate, $userId): void {
-			$this->versionService?->snapshotIfChanged(preUpdate: $preUpdate, after: $secret, actorType: 'user', actorId: $userId);
+	private function store(SecretUpdateRun $run): void {
+		$savedAt  = $run->savedAt ?? $this->nextVersion(row: $run->preUpdate);
+		$snapshot = function () use ($run): void {
+			$this->versionService?->snapshotIfChanged(preUpdate: $run->preUpdate, after: $run->secret, actorType: 'user', actorId: $run->userId);
 		};
 
-		if ($base === null) {
-			$this->writeHead(secret: $secret, savedAt: $savedAt, snapshot: $snapshot);
+		if ($run->base === null) {
+			$this->writeHead(secret: $run->secret, savedAt: $savedAt, snapshot: $snapshot);
 			return;
 		}
 
 		$this->writeLocked(
-			secret: $secret,
-			move: new VersionMove(base: $base, savedAt: $savedAt),
+			secret: $run->secret,
+			move: new VersionMove(base: $run->base, savedAt: $savedAt),
 			snapshot: $snapshot,
-			stale: fn (): StaleWriteException => new StaleWriteException(current: $this->loadOwned(id: $secret->getId(), userId: $userId))
+			stale: fn (): StaleWriteException => new StaleWriteException(current: $this->loadOwned(id: $run->secret->getId(), userId: $run->userId))
 		);
 	}//end store()
 
@@ -1752,40 +1756,25 @@ class SecretService implements SecretServiceInterface {
 	 * Blocked secrets (revoked/compromised suite) are included with metadata
 	 * only — their encrypted blobs are omitted.
 	 *
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param string|null $folderId The folder filter (null = no filter)
-	 * @param string|null $sort The sort column
-	 * @param string $direction The sort direction
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $typeId The secret-type filter (null = all types)
-	 * @param string $state The trash/archive state (SecretMapper::STATE_*), live by default
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param string          $userId The requesting Nextcloud user ID
+	 * @param SecretListQuery $query  The filters, state, sort and page window
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function list(
-		string $userId,
-		?string $folderId,
-		?string $sort,
-		string $direction,
-		int $page,
-		int $limit,
-		?string $typeId = null,
-		string $state = SecretMapper::STATE_LIVE,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array {
-		$limit = $this->clampLimit(limit: $limit);
-		$page = max(1, $page);
+	public function list(string $userId, SecretListQuery $query): array {
+		$limit = $this->clampLimit(limit: $query->window->limit);
+		$page = max(1, $query->window->page);
 		$offset = (($page - 1) * $limit);
 
-		$secrets = $this->mapper->findByOwner('user', $userId, $folderId, $sort, $direction, $limit, $offset, $typeId, $state, $favourite, $tag);
-		$total = $this->mapper->countByOwner('user', $userId, $folderId, $typeId, $state, $favourite, $tag);
+		$filter  = $query->filterFor(userId: $userId);
+		$secrets = $this->mapper->findByOwner(
+			filter: $filter,
+			window: new SecretRowWindow(sort: $query->window->sort, direction: $query->window->direction, limit: $limit, offset: $offset)
+		);
+		$total   = $this->mapper->countByOwner($filter);
 
 		return [
 			'items' => $this->withTags(items: $this->serialiseAllFor(secrets: $secrets, userId: $userId), userId: $userId),
@@ -1798,39 +1787,25 @@ class SecretService implements SecretServiceInterface {
 	/**
 	 * Search a user's secrets with two-stage fuzzy matching.
 	 *
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param string $term The search term
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $folderId Only this folder (null = any)
-	 * @param string|null $typeId Only this secret type (null = any)
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param string          $userId The requesting Nextcloud user ID
+	 * @param string          $term   The search term
+	 * @param SecretListQuery $query  The page window and the folder, type, star and tag filters (sort and state are not used)
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function search(
-		string $userId,
-		string $term,
-		int $page,
-		int $limit,
-		?string $folderId = null,
-		?string $typeId = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array {
-		$limit = $this->clampLimit(limit: $limit);
-		$page = max(1, $page);
+	public function search(string $userId, string $term, SecretListQuery $query): array {
+		$limit = $this->clampLimit(limit: $query->window->limit);
+		$page = max(1, $query->window->page);
 		$term = trim($term);
 
 		if ($term === '') {
 			return ['items' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
 		}
 
-		$tag = mb_strtolower(trim((string)$tag));
-		$filtered = ($folderId !== null || $typeId !== null || $favourite === true || $tag !== '');
+		$tag = mb_strtolower(trim((string)$query->filters->tag));
+		$filtered = ($query->filters->folderId !== null || $query->filters->typeId !== null || $query->filters->favourite === true || $tag !== '');
 
 		// Pass the requested window so the paged scan can stop early once it
 		// is filled with margin (bound-fuzzy-secret-search §1.2/§1.4). With a
@@ -1843,7 +1818,7 @@ class SecretService implements SecretServiceInterface {
 
 		$matched = $this->fuzzyMatch(userId: $userId, term: $term, targetCount: $targetCount);
 		if ($filtered === true) {
-			$matched = $this->keepListFilters(secrets: $matched, userId: $userId, folderId: $folderId, typeId: $typeId, favourite: $favourite, tag: $tag);
+			$matched = $this->keepListFilters(secrets: $matched, userId: $userId, query: $query, tag: $tag);
 		}
 
 		$total = count($matched);
@@ -1865,26 +1840,17 @@ class SecretService implements SecretServiceInterface {
 	 * Passkey type also keeps logins that carry a passkey, a tag is the
 	 * holder's own.
 	 *
-	 * @param Secret[]    $secrets   The search hits
-	 * @param string      $userId    The holder
-	 * @param string|null $folderId  Only this folder (null = any)
-	 * @param string|null $typeId    Only this secret type (null = any)
-	 * @param bool|null   $favourite Only starred rows when true
-	 * @param string      $tag       Only rows carrying this tag ('' = any)
+	 * @param Secret[]        $secrets The search hits
+	 * @param string          $userId  The holder
+	 * @param SecretListQuery $query   The folder, type and star filters
+	 * @param string          $tag     Only rows carrying this tag, normalised ('' = any)
 	 *
 	 * @return Secret[]
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
 	 */
-	private function keepListFilters(
-		array $secrets,
-		string $userId,
-		?string $folderId,
-		?string $typeId,
-		?bool $favourite,
-		string $tag,
-	): array {
+	private function keepListFilters(array $secrets, string $userId, SecretListQuery $query, string $tag): array {
 		if ($secrets === []) {
 			return [];
 		}
@@ -1895,13 +1861,14 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		$live  = SecretMapper::STATE_LIVE;
-		$total = $this->mapper->countByOwner('user', $userId, $folderId, $typeId, $live, $favourite, $tagFilter);
+		$filter = $query->filterFor(userId: $userId)->inStateTagged(state: $live, tag: $tagFilter);
+		$total  = $this->mapper->countByOwner($filter);
 		if ($total === 0) {
 			return [];
 		}
 
 		$allowed = [];
-		foreach ($this->mapper->findByOwner('user', $userId, $folderId, null, 'asc', $total, 0, $typeId, $live, $favourite, $tagFilter) as $row) {
+		foreach ($this->mapper->findByOwner(filter: $filter, window: new SecretRowWindow(limit: $total)) as $row) {
 			$allowed[(string)$row->getId()] = true;
 		}
 
@@ -1933,13 +1900,6 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 */
 	public function fuzzyMatch(string $userId, string $term, int $targetCount = 0): array {
-		$tolerance = 2;
-		if (mb_strlen($term) <= 5) {
-			$tolerance = 1;
-		}
-
-		$termLower = mb_strtolower($term);
-
 		$matched = [];
 
 		// Stage 1: SQL substring pre-filter, bounded to the same ceiling.
@@ -1948,49 +1908,107 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		// Stage 2: paged Levenshtein scan, bounded by the candidate ceiling.
-		$scanned = 0;
+		$matched = $this->fuzzyPagedScan(
+			scan: ['userId' => $userId, 'term' => $term, 'targetCount' => $targetCount],
+			matched: $matched
+		);
+
+		return array_values($matched);
+	}//end fuzzyMatch()
+
+	/**
+	 * Page through the owner's live secrets and union every Levenshtein hit into
+	 * the already matched set, bounded by the candidate ceiling.
+	 *
+	 * @param array{userId: string, term: string, targetCount: int} $scan The owner whose vault is scanned, the
+	 *        search term (tolerance 1 up to five characters, else 2) and the requested window size (0: no early stop)
+	 * @param array<string,Secret> $matched The rows already matched
+	 *
+	 * @return array<string,Secret>
+	 */
+	private function fuzzyPagedScan(array $scan, array $matched): array {
 		$offset = 0;
-		while ($scanned < self::FUZZY_SCAN_MAX_CANDIDATES) {
-			$pageRows = $this->mapper->findByOwner(
-				'user',
-				$userId,
-				null,
-				'name',
-				'asc',
-				self::FUZZY_SCAN_PAGE_SIZE,
-				$offset,
-				null,
-				SecretMapper::STATE_LIVE
-			);
+		while ($offset < self::FUZZY_SCAN_MAX_CANDIDATES) {
+			$pageRows = $this->fuzzyScanPage(userId: $scan['userId'], offset: $offset);
 			if ($pageRows === []) {
 				break;
 			}
 
-			$matched += $this->fuzzyPageHits(
-				pageRows: $pageRows,
-				matched: $matched,
-				termLower: $termLower,
-				tolerance: $tolerance
-			);
-
-			$scanned += count($pageRows);
+			$matched += $this->fuzzyTermHits(page: ['rows' => $pageRows, 'matched' => $matched], term: $scan['term']);
 			$offset += self::FUZZY_SCAN_PAGE_SIZE;
-
-			// Result window filled with margin — stop early (§1.2a). The
-			// factor-2 margin keeps ranking stable for the requested page
-			// without scanning the remainder of the vault.
-			if ($targetCount > 0 && count($matched) >= ($targetCount * 2)) {
-				break;
-			}
-
-			// Short page — the vault is exhausted.
-			if (count($pageRows) < self::FUZZY_SCAN_PAGE_SIZE) {
+			if ($this->fuzzyScanDone(pageSize: count($pageRows), progress: [count($matched), $scan['targetCount']]) === true) {
 				break;
 			}
 		}//end while
 
-		return array_values($matched);
-	}//end fuzzyMatch()
+		return $matched;
+	}//end fuzzyPagedScan()
+
+	/**
+	 * The rows on one scan page that fuzzy-match the term and are not already matched.
+	 *
+	 * @param array{rows: array<int,Secret>, matched: array<string,Secret>} $page One page of the owner's secrets and the rows already matched
+	 * @param string $term The search term
+	 *
+	 * @return array<string,Secret>
+	 */
+	private function fuzzyTermHits(array $page, string $term): array {
+		return $this->fuzzyPageHits(
+			pageRows: $page['rows'],
+			matched: $page['matched'],
+			termLower: mb_strtolower($term),
+			tolerance: $this->fuzzyTolerance(term: $term)
+		);
+	}//end fuzzyTermHits()
+
+	/**
+	 * The Levenshtein tolerance for a term: 1 up to five characters, else 2.
+	 *
+	 * @param string $term The search term
+	 *
+	 * @return int
+	 */
+	private function fuzzyTolerance(string $term): int {
+		if (mb_strlen($term) <= 5) {
+			return 1;
+		}
+
+		return 2;
+	}//end fuzzyTolerance()
+
+	/**
+	 * One page of the owner's live secrets, sorted by name.
+	 *
+	 * @param string $userId The owner whose vault is scanned
+	 * @param int $offset The first row of the page
+	 *
+	 * @return array<int,Secret>
+	 */
+	private function fuzzyScanPage(string $userId, int $offset): array {
+		return $this->mapper->findByOwner(
+			filter: new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE),
+			window: new SecretRowWindow(sort: 'name', limit: self::FUZZY_SCAN_PAGE_SIZE, offset: $offset)
+		);
+	}//end fuzzyScanPage()
+
+	/**
+	 * Whether the scan can stop after a page: the result window is filled with margin (§1.2a; the factor-2 margin
+	 * keeps ranking stable for the requested page without scanning the remainder of the vault), or the page was
+	 * short, so the vault is exhausted.
+	 *
+	 * @param int $pageSize The rows on the page just scanned
+	 * @param array{0: int, 1: int} $progress The rows matched so far and the requested window size (0 for no early stop)
+	 *
+	 * @return bool
+	 */
+	private function fuzzyScanDone(int $pageSize, array $progress): bool {
+		[$matchedCount, $targetCount] = $progress;
+		if ($targetCount > 0 && $matchedCount >= ($targetCount * 2)) {
+			return true;
+		}
+
+		return $pageSize < self::FUZZY_SCAN_PAGE_SIZE;
+	}//end fuzzyScanDone()
 
 	/**
 	 * The rows on one scan page that fuzzy-match the term and are not already
@@ -2115,7 +2133,7 @@ class SecretService implements SecretServiceInterface {
 			return $data;
 		}
 
-		return $this->privilegedGate->servable(secret: $secret, data: $data, userId: $userId, channel: 'web');
+		return $this->privilegedGate->servable(secret: $secret, data: $data, to: new ServedTo(userId: $userId, channel: 'web'));
 	}//end serialiseFor()
 
 	/**
@@ -2378,9 +2396,9 @@ class SecretService implements SecretServiceInterface {
 	 */
 	public function setExpiry(string $id, ?DateTime $expiresAt, string $userId): Secret {
 		$write = function (Secret $secret) use ($expiresAt, $userId): Secret {
-			$preUpdate = clone $secret;
+			$run = new SecretUpdateRun(secret: $secret, data: [], userId: $userId, savedAt: null, restoring: false);
 			$secret->setExpiresAt($expiresAt);
-			$this->store(secret: $secret, preUpdate: $preUpdate, userId: $userId, base: $preUpdate->getUpdatedAt(), savedAt: null);
+			$this->store(run: $run);
 
 			return $secret;
 		};

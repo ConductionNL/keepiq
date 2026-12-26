@@ -21,6 +21,7 @@ namespace OCA\Keepiq\Service\Handover;
 
 use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverItem;
+use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -90,8 +91,7 @@ class HandoverAudit {
 	 * An entry about one item, on its secret.
 	 *
 	 * @param string               $eventType One of the handover_item / rotation_request event types
-	 * @param HandoverItem         $item      The item
-	 * @param Handover             $handover  Its handover
+	 * @param HandedItem           $handed    The item and its handover
 	 * @param array<string, mixed> $actor     ['kind' => staff|portal|system, 'id' => ?string, 'name' => string]
 	 * @param array<string, mixed> $extra     Extra whitelisted metadata
 	 *
@@ -99,51 +99,78 @@ class HandoverAudit {
 	 *
 	 * @spec openspec/changes/portal-handover/specs/secret-audit-trail/spec.md#requirement-handover-audit-entries-name-the-portal-subject-and-hold-no-secret-material
 	 */
-	public function item(string $eventType, HandoverItem $item, Handover $handover, array $actor, array $extra = []): void {
-		$metadata = array_merge(
-			[
-				'itemId' => $item->getId(),
-				'handoverId' => $handover->getId(),
-				'clientOrganisationId' => $handover->getClientOrganisationId(),
-				'clientOrganisationName' => $handover->getClientOrganisationName(),
-				'environmentLabel' => $handover->getEnvironmentLabel(),
-				'actorName' => (string)($actor['name'] ?? ''),
-				'label' => $item->getLabel(),
-			],
-			$extra
-		);
+	public function item(string $eventType, HandedItem $handed, array $actor, array $extra = []): void {
+		$metadata = array_merge($this->itemMetadata(handed: $handed, actorName: (string)($actor['name'] ?? '')), $extra);
+		$fields   = [
+			'objectType' => 'secret',
+			'objectId' => $handed->item->getSecretId(),
+			'objectName' => $handed->item->getLabel(),
+			'eventType' => $eventType,
+			'metadata' => $metadata,
+		];
+		$this->dispatcher->dispatchTyped($this->itemEvent(actor: $actor, fields: $fields));
+	}//end item()
+
+	/**
+	 * The metadata of an entry about one item.
+	 *
+	 * @param HandedItem $handed    The item and its handover
+	 * @param string     $actorName The actor's display name
+	 *
+	 * @return array<string, mixed> The metadata, before the extra whitelisted metadata
+	 */
+	private function itemMetadata(HandedItem $handed, string $actorName): array {
+		return [
+			'itemId' => $handed->item->getId(),
+			'handoverId' => $handed->handover->getId(),
+			'clientOrganisationId' => $handed->handover->getClientOrganisationId(),
+			'clientOrganisationName' => $handed->handover->getClientOrganisationName(),
+			'environmentLabel' => $handed->handover->getEnvironmentLabel(),
+			'actorName' => $actorName,
+			'label' => $handed->item->getLabel(),
+		];
+	}//end itemMetadata()
+
+	/**
+	 * The audit event of an entry about one item, attributed to the portal subject or the staff user, else to the system.
+	 *
+	 * @param array<string, mixed> $actor  The actor
+	 * @param array<string, mixed> $fields The secret, the event type and the metadata
+	 *
+	 * @phpstan-param array{objectType: string, objectId: string, objectName: string, eventType: string, metadata: array<string, mixed>} $fields
+	 *
+	 * @return AuditEvent The event to dispatch
+	 */
+	private function itemEvent(array $actor, array $fields): AuditEvent {
 		$actorId = (string)($actor['id'] ?? '');
 		$kind    = (string)($actor['kind'] ?? self::ACTOR_SYSTEM);
+		$shared  = $this->sharedEventFields(fields: $fields);
 
-		$event = $this->events->forSystem(
-			eventType: $eventType,
-			objectType: 'secret',
-			objectId: $item->getSecretId(),
-			objectName: $item->getLabel(),
-			metadata: $metadata
-		);
 		if ($kind === self::ACTOR_PORTAL && $actorId !== '') {
-			$event = $this->events->forPortalSubject(
-				subjectRef: $actorId,
-				eventType: $eventType,
-				objectType: 'secret',
-				objectId: $item->getSecretId(),
-				objectName: $item->getLabel(),
-				metadata: $metadata
-			);
+			return $this->events->forPortalSubject(...($shared + ['subjectRef' => $actorId]));
 		}
 
 		if ($kind === self::ACTOR_STAFF && $actorId !== '') {
-			$event = $this->events->forUser(
-				actorId: $actorId,
-				eventType: $eventType,
-				objectType: 'secret',
-				objectId: $item->getSecretId(),
-				objectName: $item->getLabel(),
-				metadata: $metadata
-			);
+			return $this->events->forUser(...($shared + ['actorId' => $actorId]));
 		}
 
-		$this->dispatcher->dispatchTyped($event);
-	}//end item()
+		return $this->events->forSystem(...$shared);
+	}//end itemEvent()
+
+	/**
+	 * The event fields every actor kind shares.
+	 *
+	 * @param array<string, mixed> $fields The item event's fields
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function sharedEventFields(array $fields): array {
+		return [
+			'eventType' => $fields['eventType'],
+			'objectType' => $fields['objectType'],
+			'objectId' => $fields['objectId'],
+			'objectName' => $fields['objectName'],
+			'metadata' => $fields['metadata'],
+		];
+	}//end sharedEventFields()
 }//end class

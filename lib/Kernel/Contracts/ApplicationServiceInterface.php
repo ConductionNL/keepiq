@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Kernel\Contracts;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Application;
+use OCA\Keepiq\Service\NewApplication;
 
 /**
  * Contract of ApplicationService.
@@ -144,10 +145,7 @@ interface ApplicationServiceInterface {
 	 * is stored verbatim on pending rows and validated/processed when the
 	 * full build cycle ships EncryptionSuite provisioning.
 	 *
-	 * @param string $name The human-readable name
-	 * @param string|null $description Optional free-form description
-	 * @param string $type Application type (internal|external)
-	 * @param string|null $csr Optional PKCS#10 CSR (stored on pending rows)
+	 * @param NewApplication $application The name, description, type and CSR asked for
 	 * @param string|null $userId The Nextcloud user creating the row
 	 * @param bool $isAdmin Whether the caller is an admin
 	 *
@@ -157,14 +155,7 @@ interface ApplicationServiceInterface {
 	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-3.2
 	 */
-	public function register(
-		string $name,
-		?string $description,
-		string $type,
-		?string $csr,
-		?string $userId,
-		bool $isAdmin,
-	): Application;
+	public function register(NewApplication $application, ?string $userId, bool $isAdmin): Application;
 
 	/**
 	 * Reject a pending application — hard-deletes the row per spec D7.

@@ -46,6 +46,18 @@ class AuditEntryMapper extends QBMapper {
 	public const DELETED_ACCOUNT_MARKER = 'deleted-account';
 
 	/**
+	 * Admin filter keys that match a column exactly.
+	 *
+	 * @var array<string,string>
+	 */
+	private const EQUALITY_FILTERS = [
+		'eventType' => 'event_type',
+		'actor' => 'actor_id',
+		'objectType' => 'object_type',
+		'objectId' => 'object_id',
+	];
+
+	/**
 	 * Constructor for AuditEntryMapper.
 	 *
 	 * @param IDBConnection $db The database connection
@@ -179,20 +191,10 @@ class AuditEntryMapper extends QBMapper {
 	 * @return void
 	 */
 	private function applyFilters(IQueryBuilder $qb, array $filters): void {
-		if (empty($filters['eventType']) === false) {
-			$qb->andWhere($qb->expr()->eq('event_type', $qb->createNamedParameter((string)$filters['eventType'])));
-		}
-
-		if (empty($filters['actor']) === false) {
-			$qb->andWhere($qb->expr()->eq('actor_id', $qb->createNamedParameter((string)$filters['actor'])));
-		}
-
-		if (empty($filters['objectType']) === false) {
-			$qb->andWhere($qb->expr()->eq('object_type', $qb->createNamedParameter((string)$filters['objectType'])));
-		}
-
-		if (empty($filters['objectId']) === false) {
-			$qb->andWhere($qb->expr()->eq('object_id', $qb->createNamedParameter((string)$filters['objectId'])));
+		foreach (self::EQUALITY_FILTERS as $key => $column) {
+			if (empty($filters[$key]) === false) {
+				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter((string)$filters[$key])));
+			}
 		}
 
 		if (empty($filters['metadataContains']) === false) {
@@ -200,24 +202,27 @@ class AuditEntryMapper extends QBMapper {
 			$qb->andWhere($qb->expr()->like('metadata', $qb->createNamedParameter($needle)));
 		}
 
-		if (empty($filters['from']) === false) {
-			$qb->andWhere(
-				$qb->expr()->gte(
-					'occurred_at',
-					$qb->createNamedParameter($this->normaliseDate(value: $filters['from']), IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
-		}
-
-		if (empty($filters['to']) === false) {
-			$qb->andWhere(
-				$qb->expr()->lte(
-					'occurred_at',
-					$qb->createNamedParameter($this->normaliseDate(value: $filters['to']), IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			);
-		}
+		$this->applyDateRange(qb: $qb, filters: $filters);
 	}//end applyFilters()
+
+	/**
+	 * Apply the optional from/to bounds on the occurrence time.
+	 *
+	 * @param IQueryBuilder $qb The query builder
+	 * @param array<string,mixed> $filters The filters
+	 *
+	 * @return void
+	 */
+	private function applyDateRange(IQueryBuilder $qb, array $filters): void {
+		foreach (['from' => 'gte', 'to' => 'lte'] as $key => $operator) {
+			if (empty($filters[$key]) === true) {
+				continue;
+			}
+
+			$bound = $qb->createNamedParameter($this->normaliseDate(value: $filters[$key]), IQueryBuilder::PARAM_DATETIME_MUTABLE);
+			$qb->andWhere($qb->expr()->$operator('occurred_at', $bound));
+		}
+	}//end applyDateRange()
 
 	/**
 	 * Normalise a filter date value to a DateTime.
@@ -247,22 +252,8 @@ class AuditEntryMapper extends QBMapper {
 	 * @return int Number of rows deleted
 	 */
 	public function purgeOlderThan(DateTime $cutoff, int $batchSize = 1000): int {
-		// Collect a bounded batch of ids first, then delete by id — keeps the
-		// delete statement portable across DB drivers (no LIMIT on DELETE).
-		$select = $this->db->getQueryBuilder();
-		$select->select('id')
-			->from($this->getTableName())
-			->where(
-				$select->expr()->lt(
-					'occurred_at',
-					$select->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_MUTABLE)
-				)
-			)
-			->setMaxResults($batchSize);
-
-		$result = $select->executeQuery();
-		$ids = array_map(static fn ($row): int => (int)$row, $result->fetchAll(\PDO::FETCH_COLUMN));
-		$result->closeCursor();
+		// Select the ids first, then delete by id: no LIMIT on DELETE keeps it portable across DB drivers.
+		$ids = $this->idsOlderThan(cutoff: $cutoff, batchSize: $batchSize);
 
 		if (count($ids) === 0) {
 			return 0;
@@ -276,6 +267,29 @@ class AuditEntryMapper extends QBMapper {
 
 		return $delete->executeStatement();
 	}//end purgeOlderThan()
+
+	/**
+	 * The ids of up to a batch of entries strictly older than the cutoff.
+	 *
+	 * @param DateTime $cutoff    Entries strictly older than this are selected
+	 * @param int      $batchSize Maximum ids to return
+	 *
+	 * @return int[]
+	 */
+	private function idsOlderThan(DateTime $cutoff, int $batchSize): array {
+		$select = $this->db->getQueryBuilder();
+		$before = $select->createNamedParameter($cutoff, IQueryBuilder::PARAM_DATETIME_MUTABLE);
+		$select->select('id')
+			->from($this->getTableName())
+			->where($select->expr()->lt('occurred_at', $before))
+			->setMaxResults($batchSize);
+
+		$result = $select->executeQuery();
+		$ids = array_map(static fn ($row): int => (int)$row, $result->fetchAll(\PDO::FETCH_COLUMN));
+		$result->closeCursor();
+
+		return $ids;
+	}//end idsOlderThan()
 
 	/**
 	 * Anonymize a deleted user out of the log without deleting entries.
