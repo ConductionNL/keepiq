@@ -39,6 +39,10 @@ use PHPUnit\Framework\TestCase;
  * source secret's.
  *
  * @covers \OCA\Keepiq\Service\FederatedPullAnswer
+ * @uses   \OCA\Keepiq\Db\FederatedShare
+ * @uses   \OCA\Keepiq\Db\FederationPartner
+ * @uses   \OCA\Keepiq\Db\Secret
+ * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
 class FederatedPullAnswerTest extends TestCase {
 
