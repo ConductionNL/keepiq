@@ -433,25 +433,36 @@ class ShareSyncGuards {
 				}
 			}
 
-			$this->assertRowMirrorsSource(field: $field, value: $update[$field] ?? null, sourceHolds: $sourceHolds);
+			$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
 		}
 
 		return $updates;
 	}//end mirrorField()
 
 	/**
+	 * Whether an update row carries a value blob for a field.
+	 *
+	 * @param array<string,mixed> $update The blob row
+	 * @param string $field `totp` or `passkeys`
+	 *
+	 * @return bool
+	 */
+	private function rowHolds(array $update, string $field): bool {
+		return (new FederatedValueFields())->blob(value: ($update[$field] ?? null)) !== null;
+	}//end rowHolds()
+
+	/**
 	 * Refuse a row whose value for a field disagrees with what the source holds.
 	 *
 	 * @param string $field `totp` or `passkeys`
-	 * @param mixed $value The row's value for the field
-	 * @param bool $sourceHolds Whether the source holds a value for it
+	 * @param bool $mirrors Whether the row's value for the field agrees with what the source holds
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the row does not mirror the source
 	 */
-	private function assertRowMirrorsSource(string $field, mixed $value, bool $sourceHolds): void {
-		if (((new FederatedValueFields())->blob(value: $value) !== null) !== $sourceHolds) {
+	private function assertRowMirrorsSource(string $field, bool $mirrors): void {
+		if ($mirrors === false) {
 			throw new InvalidArgumentException(
 				message: 'Every row must carry the '.$field.' the source holds, and none it does not'
 			);
