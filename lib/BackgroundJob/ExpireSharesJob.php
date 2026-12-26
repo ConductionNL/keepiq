@@ -85,10 +85,7 @@ class ExpireSharesJob extends TimedJob {
 		$this->warn(now: $now);
 
 		try {
-			$ended = $this->expiry->expire(now: $now);
-			if ($ended > 0) {
-				$this->logger->info('Keepiq: ended access to ' . $ended . ' shared secret(s)', ['app' => 'keepiq']);
-			}
+			$this->logEnded(ended: $this->expiry->expire(now: $now));
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'Keepiq: share expiry failed: ' . $exception->getMessage(),
@@ -96,6 +93,19 @@ class ExpireSharesJob extends TimedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Log how many shared secrets lost access, when any did.
+	 *
+	 * @param int $ended The number ended.
+	 *
+	 * @return void
+	 */
+	private function logEnded(int $ended): void {
+		if ($ended > 0) {
+			$this->logger->info('Keepiq: ended access to ' . $ended . ' shared secret(s)', ['app' => 'keepiq']);
+		}
+	}//end logEnded()
 
 	/**
 	 * Warn the holders whose access ends between the end of the previous

@@ -77,10 +77,7 @@ class RetryFederatedNotificationsJob extends TimedJob {
 			$now = new DateTime();
 			// First: an instance that is no longer a partner is sent no unshare.
 			$this->partnerShares->dropUnsharesToRemovedPartners(now: $now);
-			$delivered = $this->delivery->retryDue(now: $now);
-			if ($delivered > 0) {
-				$this->logger->info('Keepiq: delivered ' . $delivered . ' federated share notification(s) on retry', ['app' => 'keepiq']);
-			}
+			$this->logDelivered(delivered: $this->delivery->retryDue(now: $now));
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'Keepiq: federated notification retry failed: ' . $exception->getMessage(),
@@ -88,4 +85,17 @@ class RetryFederatedNotificationsJob extends TimedJob {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Log how many notifications were delivered on retry, when any were.
+	 *
+	 * @param int $delivered The number delivered.
+	 *
+	 * @return void
+	 */
+	private function logDelivered(int $delivered): void {
+		if ($delivered > 0) {
+			$this->logger->info('Keepiq: delivered ' . $delivered . ' federated share notification(s) on retry', ['app' => 'keepiq']);
+		}
+	}//end logDelivered()
 }//end class
