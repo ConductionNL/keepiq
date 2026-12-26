@@ -109,6 +109,7 @@ The system MUST dispatch typed events for share, unshare, member add, member rem
 The admin offboarding action (`POST /api/v1/team-folders/offboard`) MUST, after revoking derived shares and transferring owned team secrets, delete every direct `user` membership row of the leaving user in every team folder. It MUST NOT delete a group membership row. The response MUST report the number of removed rows as `membershipsRemoved` and MUST list each group row that still covers the leaver as `stillCoveredByGroups`. The `TEAM_FOLDER_OFFBOARDED` audit event MUST carry the removed row count, the covering group ids and the number of link shares handed to the successor, and no key material.
 
 #### Scenario: Direct membership rows are removed
+@e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRevokesAndTransfers (phpunit): both direct rows are deleted and membershipsRemoved is 2.
 
 - **GIVEN** leaving user `carol` is a direct member of team folders `Finance` and `Ops`, and successor `dave`
 - **WHEN** an administrator runs the offboarding action for `carol` with successor `dave`
