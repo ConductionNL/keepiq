@@ -249,41 +249,31 @@ class LinkShareStatusReader {
 		}
 
 		if ($row !== null) {
-			return $this->liveState(expiresAt: $expiresAt);
+			return $this->openState(expiresAt: $expiresAt);
 		}
 
-		return $this->goneState(steps: $steps);
+		if ($steps['getoond'] !== null) {
+			return 'afgerond';
+		}
+
+		// Deleted without a view or a revoke: expired, or removed after failed attempts.
+		return 'verlopen';
 	}//end state()
 
 	/**
-	 * The state of a link that still exists.
+	 * The state of a link whose row still exists: open until its expiry time.
 	 *
-	 * @param DateTimeInterface|null $expiresAt The expiry
+	 * @param DateTimeInterface|null $expiresAt When the link expires, if it does.
 	 *
-	 * @return string 'verlopen' once the expiry passed, otherwise 'open'
+	 * @return string 'verlopen' or 'open'
 	 */
-	private function liveState(?DateTimeInterface $expiresAt): string {
+	private function openState(?DateTimeInterface $expiresAt): string {
 		if ($expiresAt !== null && $expiresAt <= new DateTime()) {
 			return 'verlopen';
 		}
 
 		return 'open';
-	}//end liveState()
-
-	/**
-	 * The state of a link that no longer exists and was not revoked.
-	 *
-	 * @param array<string, mixed> $steps The steps reached
-	 *
-	 * @return string 'afgerond' once viewed, otherwise 'verlopen' (expired, or removed after failed attempts)
-	 */
-	private function goneState(array $steps): string {
-		if ($steps['getoond'] !== null) {
-			return 'afgerond';
-		}
-
-		return 'verlopen';
-	}//end goneState()
+	}//end openState()
 
 	/**
 	 * The expiry a creation entry recorded.
