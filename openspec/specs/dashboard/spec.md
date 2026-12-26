@@ -97,6 +97,8 @@ The dashboard MUST be able to display a widget showing the user's most recently 
 The dashboard MUST only render after the user has unlocked the vault in this browser. The lock screen is the route in front of it.
 
 #### Scenario: Dashboard route gated by lock
+@e2e exclude covered by tests/router/guards.spec.js (vitest) - 'redirects Dashboard to the lock screen' asserts a locked vault sends the dashboard route to the lock route with the requested path as returnUrl.
+
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the dashboard route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
