@@ -123,6 +123,9 @@ class SecretController extends OCSController {
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-favourite-items-per-holder
 	 *
+	 * @no-admin-idor-exempt Reads no object by a caller-chosen id: `folderId` only narrows a listing that is
+	 *   already scoped to the session user's own secrets (SecretService::list() filters by that user id).
+	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) The parameters are the
 	 *   route's query string, bound by the framework one by one.
 	 */
