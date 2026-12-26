@@ -119,6 +119,9 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * Healthy: 200, status ok, and only the four keys.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-anonymous-health-check-succeeds
+	 * @spec openspec/specs/app-shell/spec.md#scenario-health-response-carries-no-secret-material
+	 *
 	 * @return void
 	 */
 	public function testHealthIsOkWithOnlyTheFourKeys(): void {
@@ -134,6 +137,8 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * A non-writable temp directory degrades, but stays 200.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-degraded-filesystem-does-not-mask-database-health
+	 *
 	 * @return void
 	 */
 	public function testHealthDegradesOnTheFilesystem(): void {
@@ -148,6 +153,8 @@ final class AppShellControllersTest extends TestCase {
 
 	/**
 	 * A failing database is 503 with the exception class only, never its message.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-unreachable-database-reports-an-error
 	 *
 	 * @return void
 	 */
@@ -176,6 +183,8 @@ final class AppShellControllersTest extends TestCase {
 
 	/**
 	 * Metrics: the three series, the active-only count and the content type.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-metrics-report-the-active-suite-count
 	 *
 	 * @return void
 	 */
@@ -270,6 +279,8 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * The walkthrough preference round-trips under the AppHost storage key.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-walkthrough-preference-round-trips
+	 *
 	 * @return void
 	 */
 	public function testThePreferenceRoundTripsUnderTheLegacyKey(): void {
@@ -284,6 +295,8 @@ final class AppShellControllersTest extends TestCase {
 	/**
 	 * Preferences are per user.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-preferences-are-per-user
+	 *
 	 * @return void
 	 */
 	public function testPreferencesArePerUser(): void {
@@ -294,6 +307,8 @@ final class AppShellControllersTest extends TestCase {
 
 	/**
 	 * An empty PUT deletes and answers null; an invalid key is 400 and touches nothing.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-an-invalid-key-is-refused
 	 *
 	 * @return void
 	 */
