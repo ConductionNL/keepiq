@@ -37,6 +37,14 @@ use PHPUnit\Framework\TestCase;
  * source version the client should keep.
  *
  * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveVersions
+ * @uses   \OCA\Keepiq\Db\Secret
+ * @uses   \OCA\Keepiq\Db\StringPrimaryKey
+ * @uses   \OCA\Keepiq\Exception\StaleWriteException
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveEntries
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveEntryParser
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePath
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveRefusal
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveRequest
  */
 class ShareSaveVersionsTest extends TestCase {
 

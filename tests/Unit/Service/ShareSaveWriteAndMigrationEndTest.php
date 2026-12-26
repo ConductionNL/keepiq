@@ -36,6 +36,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveWrite
  * @covers \OCA\Keepiq\Service\CompromiseMigrationEnd
+ * @uses   \OCA\Keepiq\Db\StringPrimaryKey
+ * @uses   \OCA\Keepiq\Db\SuiteMigration
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveEntries
+ * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveTerms
  */
 class ShareSaveWriteAndMigrationEndTest extends TestCase {
 
