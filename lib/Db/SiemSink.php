@@ -262,13 +262,24 @@ class SiemSink extends Entity implements JsonSerializable {
 			return null;
 		}
 
-		$decoded = json_decode($this->categoryFilter, true);
+		return self::stringList(json: $this->categoryFilter);
+	}//end categoryFilterArray()
+
+	/**
+	 * The strings of a JSON list, null when it is not a list or holds nothing.
+	 *
+	 * @param string $json The stored JSON
+	 *
+	 * @return string[]|null
+	 */
+	private static function stringList(string $json): ?array {
+		$decoded = json_decode($json, true);
 		if (is_array($decoded) === true && $decoded !== []) {
 			return array_map('strval', $decoded);
 		}
 
 		return null;
-	}//end categoryFilterArray()
+	}//end stringList()
 
 	/**
 	 * The connector options as an array (empty when none are stored).

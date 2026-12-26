@@ -1,0 +1,102 @@
+<?php
+
+/**
+ * Keepiq storage limit settings
+ *
+ * The administrator limits on attachments and on how long trashed secrets are kept.
+ *
+ * @category Service
+ * @package  OCA\Keepiq\Service
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-restoring-and-purging-trashed-secrets
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Service;
+
+use InvalidArgumentException;
+use OCA\Keepiq\Kernel\AppIdentity;
+use OCP\IAppConfig;
+
+/**
+ * Validates and persists the attachment size limits and the trash retention.
+ *
+ * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-restoring-and-purging-trashed-secrets
+ */
+class StorageLimitSettings {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig $appConfig The app config
+	 */
+	public function __construct(
+		private IAppConfig $appConfig,
+	) {
+	}//end __construct()
+
+	/**
+	 * Attachment limits (encrypted-attachments §2.5), in stored CIPHERTEXT
+	 * bytes, which is what actually consumes disk.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On a non-positive byte count.
+	 */
+	public function updateAttachments(array $data): void {
+		$appId = AppIdentity::APP_ID;
+
+		if (isset($data['attachment_max_bytes']) === true) {
+			$maxBytes = (int)$data['attachment_max_bytes'];
+			if ($maxBytes < 1) {
+				throw new InvalidArgumentException('attachment_max_bytes must be a positive byte count');
+			}
+
+			$this->appConfig->setValueInt($appId, 'attachment_max_bytes', $maxBytes);
+		}
+
+		if (isset($data['attachment_user_quota_bytes']) === true) {
+			$quota = (int)$data['attachment_user_quota_bytes'];
+			if ($quota < 1) {
+				throw new InvalidArgumentException('attachment_user_quota_bytes must be a positive byte count');
+			}
+
+			$this->appConfig->setValueInt($appId, 'attachment_user_quota_bytes', $quota);
+		}
+	}//end updateAttachments()
+
+	/**
+	 * Validate and persist the trash retention (vault-trash-and-archive D4).
+	 *
+	 * @param array<string,mixed> $data The input data
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the retention is outside 1 to 365 days.
+	 *
+	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-restoring-and-purging-trashed-secrets
+	 */
+	public function updateTrash(array $data): void {
+		if (isset($data['trash_retention_days']) === false) {
+			return;
+		}
+
+		$days = (int)$data['trash_retention_days'];
+		if ($days < SecretTrashService::RETENTION_MIN || $days > SecretTrashService::RETENTION_MAX) {
+			throw new InvalidArgumentException('trash_retention_days must be between 1 and 365');
+		}
+
+		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'trash_retention_days', $days);
+	}//end updateTrash()
+}//end class

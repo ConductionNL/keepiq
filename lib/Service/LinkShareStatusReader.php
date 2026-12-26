@@ -249,11 +249,7 @@ class LinkShareStatusReader {
 		}
 
 		if ($row !== null) {
-			if ($expiresAt !== null && $expiresAt <= new DateTime()) {
-				return 'verlopen';
-			}
-
-			return 'open';
+			return $this->openState(expiresAt: $expiresAt);
 		}
 
 		if ($steps['getoond'] !== null) {
@@ -263,6 +259,21 @@ class LinkShareStatusReader {
 		// Deleted without a view or a revoke: expired, or removed after failed attempts.
 		return 'verlopen';
 	}//end state()
+
+	/**
+	 * The state of a link whose row still exists: open until its expiry time.
+	 *
+	 * @param DateTimeInterface|null $expiresAt When the link expires, if it does.
+	 *
+	 * @return string 'verlopen' or 'open'
+	 */
+	private function openState(?DateTimeInterface $expiresAt): string {
+		if ($expiresAt !== null && $expiresAt <= new DateTime()) {
+			return 'verlopen';
+		}
+
+		return 'open';
+	}//end openState()
 
 	/**
 	 * The expiry a creation entry recorded.

@@ -180,6 +180,24 @@ class ShareAuthorizationService {
 			throw new DoesNotExistException('Secret not found');
 		}
 
+		$this->assertSharesFromOwnCopy(copy: $copy, source: $source, userId: $userId);
+
+		$copy->assertOnwardShareable();
+		$this->assertMayShareOnward(source: $source, userId: $userId);
+	}//end assertMayReshare()
+
+	/**
+	 * Answer "not found" unless the caller owns the source or is a delegate of it, and shares from their own copy.
+	 *
+	 * @param Secret $copy   The secret the caller named
+	 * @param Secret $source The source the share hangs on
+	 * @param string $userId The caller
+	 *
+	 * @return void
+	 *
+	 * @throws DoesNotExistException When the caller may not share from this copy
+	 */
+	private function assertSharesFromOwnCopy(Secret $copy, Secret $source, string $userId): void {
 		if ($this->isOwnerOrDelegate(secret: $source, userId: $userId) === false) {
 			throw new DoesNotExistException('Secret not found');
 		}
@@ -188,10 +206,7 @@ class ShareAuthorizationService {
 		if ($copy !== $source && ($copy->getOwnerType() !== 'user' || $copy->getOwnerId() !== $userId)) {
 			throw new DoesNotExistException('Secret not found');
 		}
-
-		$copy->assertOnwardShareable();
-		$this->assertMayShareOnward(source: $source, userId: $userId);
-	}//end assertMayReshare()
+	}//end assertSharesFromOwnCopy()
 
 	/**
 	 * Tell the holder of a secret whose share row the pending quarantine scan
@@ -243,15 +258,33 @@ class ShareAuthorizationService {
 			return $secret;
 		}
 
-		if ($row->getTargetUserId() !== $userId
-			|| ($source->getOwnerType() === 'user' && $source->getOwnerId() === $userId)
-			|| $this->isOwnerOrDelegate(secret: $source, userId: $userId) === false
-		) {
-			return $secret;
+		if ($this->isSharedToDelegate(row: $row, source: $source, userId: $userId) === true) {
+			return $source;
 		}
 
-		return $source;
+		return $secret;
 	}//end resolveShareSource()
+
+	/**
+	 * Whether the row was shared to the caller, who is a delegate of its source rather than its owner.
+	 *
+	 * @param mixed  $row    The trusted share row
+	 * @param Secret $source The row's source secret
+	 * @param string $userId The acting user
+	 *
+	 * @return bool
+	 */
+	private function isSharedToDelegate(mixed $row, Secret $source, string $userId): bool {
+		if ($row->getTargetUserId() !== $userId) {
+			return false;
+		}
+
+		if ($source->getOwnerType() === 'user' && $source->getOwnerId() === $userId) {
+			return false;
+		}
+
+		return $this->isOwnerOrDelegate(secret: $source, userId: $userId) === true;
+	}//end isSharedToDelegate()
 
 	/**
 	 * Refuse a delegate whose own grant may not leave as a full share. The
@@ -284,29 +317,79 @@ class ShareAuthorizationService {
 		// Only a trusted share row (ShareRowJudge) is the caller's copy: a row the
 		// pending quarantine scan quarantines is none, and one it cannot judge waits.
 		$verdict = $this->rowJudge->forPair(sourceId: $source->getId(), targetUserId: $userId);
-		if ($verdict->state === ShareRowVerdict::UNJUDGED) {
-			throw $this->rowJudge->scanPending(refusal: 'Your copy of this secret waits for the share quarantine scan, so it cannot be shared onward yet');
-		}
+		$this->refuseUnjudgedRow(verdict: $verdict);
 
 		$target = $verdict->trustedRow();
-		$copy   = null;
-		if ($target !== null) {
-			try {
-				$copy = $this->secretMapper->findById($target->getSecretId());
-			} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-				$copy = null;
-			}
-		}
-
+		$copy   = $this->copyOfRow(row: $target);
 		if ($target === null || $copy === null) {
 			throw new InvalidArgumentException(message: 'You hold no single copy of this secret to share it from');
 		}
 
 		$copy->assertOnwardShareable();
+		$this->assertUnrestrictedGrant(target: $target);
+	}//end assertMayShareOnward()
+
+	/**
+	 * Make the caller wait when the pending quarantine scan cannot judge their share row.
+	 *
+	 * @param ShareRowVerdict $verdict The judge's verdict on the caller's row
+	 *
+	 * @return void
+	 *
+	 * @throws ShareScanPendingException When the row cannot be judged yet
+	 */
+	private function refuseUnjudgedRow(ShareRowVerdict $verdict): void {
+		if ($verdict->state === ShareRowVerdict::UNJUDGED) {
+			throw $this->rowJudge->scanPending(refusal: 'Your copy of this secret waits for the share quarantine scan, so it cannot be shared onward yet');
+		}
+	}//end refuseUnjudgedRow()
+
+	/**
+	 * Refuse a copy none of whose grants is unrestricted on its own.
+	 *
+	 * @param mixed $target The trusted share row of the caller's copy
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the copy has no unrestricted grant
+	 */
+	private function assertUnrestrictedGrant(mixed $target): void {
 		if ($this->grants?->hasUnrestrictedGrant(target: $target) === false) {
 			throw new InvalidArgumentException(message: Secret::ONWARD_SHARE_REFUSAL);
 		}
-	}//end assertMayShareOnward()
+	}//end assertUnrestrictedGrant()
+
+	/**
+	 * The secret a trusted share row points at, or null when there is no row or no single secret.
+	 *
+	 * @param mixed $row The trusted share row, or null.
+	 *
+	 * @return Secret|null
+	 */
+	private function copyOfRow(mixed $row): ?Secret {
+		if ($row === null) {
+			return null;
+		}
+
+		try {
+			return $this->secretMapper->findById($row->getSecretId());
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end copyOfRow()
+
+	/**
+	 * Whether the copy's access end time has passed.
+	 *
+	 * @param Secret $copy The caller's copy.
+	 *
+	 * @return bool
+	 */
+	private function accessEnded(Secret $copy): bool {
+		$accessEnds = $copy->getAccessExpiresAt();
+
+		return $accessEnds !== null && $accessEnds->getTimestamp() <= time();
+	}//end accessEnded()
 
 	/**
 	 * The source secret of a received copy, or the secret itself when it is
@@ -372,25 +455,34 @@ class ShareAuthorizationService {
 			return null;
 		}
 
-		try {
-			$copy = $this->secretMapper->findById($target->getSecretId());
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+		$copy = $this->copyOfRow(row: $target);
+		if ($copy === null || $this->accessEnded(copy: $copy) === true) {
 			return null;
 		}
 
-		$accessEnds = $copy->getAccessExpiresAt();
-		if ($accessEnds !== null && $accessEnds->getTimestamp() <= time()) {
-			return null;
+		return $this->gradeOfLiveCopy(copy: $copy, source: $source, userId: $userId);
+	}//end copyGrade()
+
+	/**
+	 * The grade of a copy whose access has not ended: none when it is use-only, read-only or left the shared group.
+	 *
+	 * @param Secret $copy   The caller's copy.
+	 * @param Secret $source The shared source secret.
+	 * @param string $userId The caller.
+	 *
+	 * @return string 'none' or 'write'
+	 */
+	private function gradeOfLiveCopy(Secret $copy, Secret $source, string $userId): string {
+		if ($copy->getUseOnly() === true || $copy->getReadOnly() === true) {
+			return 'none';
 		}
 
-		if ($copy->getUseOnly() === true || $copy->getReadOnly() === true
-			|| $this->isInSharedGroup(source: $source, userId: $userId) === false
-		) {
+		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
 			return 'none';
 		}
 
 		return 'write';
-	}//end copyGrade()
+	}//end gradeOfLiveCopy()
 
 	/**
 	 * Whether the user is a member of a group the source is shared with
@@ -411,13 +503,24 @@ class ShareAuthorizationService {
 		}
 
 		foreach ($this->groupShareMapper->findBySecret($source->getId()) as $groupShare) {
-			if ($groupShare->isFullAndLive() === true
-				&& $this->groupManager->isInGroup($userId, $groupShare->getGroupId()) === true
-			) {
+			if ($this->isLiveGroupMember(groupShare: $groupShare, userId: $userId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isInSharedGroup()
+
+	/**
+	 * Whether a group share is full and has not expired, and the user is in its group.
+	 *
+	 * @param mixed  $groupShare The group share row
+	 * @param string $userId     The copy's holder
+	 *
+	 * @return bool
+	 */
+	private function isLiveGroupMember(mixed $groupShare, string $userId): bool {
+		return $groupShare->isFullAndLive() === true
+			&& $this->groupManager->isInGroup($userId, $groupShare->getGroupId()) === true;
+	}//end isLiveGroupMember()
 }//end class
