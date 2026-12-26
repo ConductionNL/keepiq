@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Repair\SuiteMint
  * @uses   \OCA\Keepiq\Db\EncryptionSuite
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
+ * @uses   \OCA\Keepiq\Db\SecretRowWindow
  */
 final class SeedDevelopmentDataRunTest extends TestCase {
 
