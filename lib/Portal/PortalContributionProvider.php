@@ -55,6 +55,11 @@ class PortalContributionProvider {
 	public const HIDE_AFTER_SECONDS = 60;
 
 	/**
+	 * The status of an item that waits for the client: the menu entry counts these (portaliq-contract.md section 2.4).
+	 */
+	public const WAITING_STATUS = 'sent';
+
+	/**
 	 * The portal account claim whose value the portal signs into every
 	 * forward's assertion as `clientOrganisation` (the app prefix is dropped);
 	 * PortalRequestGate refuses a forward without it.
@@ -99,7 +104,8 @@ class PortalContributionProvider {
 
 		$collection = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'source' => ['action' => self::LIST_ACTION]];
 		$blocks     = [['type' => 'collection', 'collection' => self::COLLECTION]];
-		$page       = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks];
+		$badge      = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
+		$page       = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks, 'badge' => $badge];
 
 		return [
 			'label'         => 'Keepiq',
