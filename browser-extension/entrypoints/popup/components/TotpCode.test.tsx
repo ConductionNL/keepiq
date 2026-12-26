@@ -1,0 +1,59 @@
+// @vitest-environment happy-dom
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeClipboard } from '../testing'
+import { TotpCode } from './TotpCode'
+
+/** RFC 6238's SHA-1 key; at 59 s its six-digit code is `287082`. */
+const SEED = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
+
+beforeEach(() => {
+	fakeClipboard()
+	vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+	vi.setSystemTime(59_000)
+})
+afterEach(() => {
+	cleanup()
+	vi.useRealTimers()
+})
+
+describe('TotpCode', () => {
+	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-popup-shows-the-code-and-countdown */
+	it('shows the current six-digit code with a countdown and never the seed', async () => {
+		const { container } = render(<TotpCode seed={SEED} />)
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(0)
+		})
+		expect(container.querySelector('.totp')!.textContent).toBe('287 082')
+		expect(screen.getByRole('timer').getAttribute('aria-label')).toBe('Changes in 1 second')
+		expect(container.innerHTML).not.toContain(SEED)
+	})
+
+	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-popup-shows-the-code-and-countdown */
+	it('moves to the next code when the window ends', async () => {
+		const { container } = render(<TotpCode seed={SEED} />)
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(1000)
+		})
+		expect(container.querySelector('.totp')!.textContent).not.toBe('287 082')
+		expect(container.querySelector('.totp')!.textContent).toMatch(/^\d{3} \d{3}$/)
+	})
+
+	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-locking-discards-all-totp-state */
+	it('leaves no countdown timer running and no code on screen once the view is removed', async () => {
+		const { container, unmount } = render(<TotpCode seed={SEED} />)
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(0)
+		})
+		expect(vi.getTimerCount()).toBe(1)
+		unmount()
+		expect(vi.getTimerCount()).toBe(0)
+		expect(container.innerHTML).toBe('')
+	})
+
+	it('names an invalid seed and starts no timer', () => {
+		render(<TotpCode seed="not-a-seed" />)
+		expect(screen.getByText('Invalid authenticator key')).toBeTruthy()
+		expect(vi.getTimerCount()).toBe(0)
+	})
+})
