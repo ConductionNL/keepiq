@@ -131,6 +131,8 @@ class AdminAreaSettingsControllerTest extends TestCase {
 	 * An invalid write answers 400 with the service's message.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-an-area-write-carries-only-its-own-keys
 	 */
 	public function testAnInvalidWriteAnswers400(): void {
 		$this->request->method('getParams')->willReturn(['k' => 'bad']);
