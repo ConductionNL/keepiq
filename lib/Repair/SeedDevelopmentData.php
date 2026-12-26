@@ -42,18 +42,6 @@ class SeedDevelopmentData implements IRepairStep {
 	private const DEV_MASTER_PASSWORD = 'Oj';
 
 	/**
-	 * The dev master password. It is public by design: the seed only runs in
-	 * debug mode, for a development user whose suite anyone may unlock.
-	 *
-	 * @return string The known dev master password
-	 *
-	 * @psalm-taint-escape hardcoded_secret
-	 */
-	private static function devMasterPassword(): string {
-		return self::DEV_MASTER_PASSWORD;
-	}//end devMasterPassword()
-
-	/**
 	 * Constructor for SeedDevelopmentData.
 	 *
 	 * @param EncryptionSuiteMapper $suiteMapper The encryption suite mapper
@@ -105,14 +93,14 @@ class SeedDevelopmentData implements IRepairStep {
 		// mismatched one together with everything encrypted under it.
 		if ($this->suiteGuard->ensureReusableSuite(
 			userId: self::DEV_USER_ID,
-			masterPassword: self::devMasterPassword(),
+			masterPassword: self::DEV_MASTER_PASSWORD,
 			output: $output
 		) === true
 		) {
 			return;
 		}
 
-		$this->mintSuite(userId: self::DEV_USER_ID, masterPassword: self::devMasterPassword(), output: $output);
+		$this->mintSuite(userId: self::DEV_USER_ID, masterPassword: self::DEV_MASTER_PASSWORD, output: $output);
 	}//end run()
 
 	/**
