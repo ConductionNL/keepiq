@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Db\FindsByColumn
  * @covers \OCA\Keepiq\Db\RepointsPartners
+ * @uses   \OCA\Keepiq\Db\FederatedShare
+ * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
 class MapperQueryTraitsTest extends TestCase {
 
