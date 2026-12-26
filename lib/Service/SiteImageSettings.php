@@ -132,6 +132,23 @@ class SiteImageSettings {
 			return '';
 		}
 
+		self::assertTemplate(key: $key, template: $template, placeholder: $placeholder);
+
+		return $template;
+	}//end checked()
+
+	/**
+	 * Refuse a template that is too long, lacks the placeholder or is not an https address.
+	 *
+	 * @param string $key         The setting name, for the message.
+	 * @param string $template    The trimmed template.
+	 * @param string $placeholder The token that must appear in it.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the template is not acceptable.
+	 */
+	private static function assertTemplate(string $key, string $template, string $placeholder): void {
 		if (strlen($template) > self::MAX_LENGTH || str_contains($template, $placeholder) === false) {
 			throw new InvalidArgumentException($key . ' must contain ' . $placeholder . ' and be at most ' . self::MAX_LENGTH . ' characters');
 		}
@@ -140,7 +157,5 @@ class SiteImageSettings {
 		if (str_starts_with(strtolower($template), 'https://') === false || is_string($host) === false || $host === '') {
 			throw new InvalidArgumentException($key . ' must be an https address');
 		}
-
-		return $template;
-	}//end checked()
+	}//end assertTemplate()
 }//end class

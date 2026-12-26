@@ -289,15 +289,7 @@ class ShareAuthorizationService {
 		}
 
 		$target = $verdict->trustedRow();
-		$copy   = null;
-		if ($target !== null) {
-			try {
-				$copy = $this->secretMapper->findById($target->getSecretId());
-			} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-				$copy = null;
-			}
-		}
-
+		$copy   = $this->copyOfRow(row: $target);
 		if ($target === null || $copy === null) {
 			throw new InvalidArgumentException(message: 'You hold no single copy of this secret to share it from');
 		}
@@ -307,6 +299,38 @@ class ShareAuthorizationService {
 			throw new InvalidArgumentException(message: Secret::ONWARD_SHARE_REFUSAL);
 		}
 	}//end assertMayShareOnward()
+
+	/**
+	 * The secret a trusted share row points at, or null when there is no row or no single secret.
+	 *
+	 * @param mixed $row The trusted share row, or null.
+	 *
+	 * @return Secret|null
+	 */
+	private function copyOfRow(mixed $row): ?Secret {
+		if ($row === null) {
+			return null;
+		}
+
+		try {
+			return $this->secretMapper->findById($row->getSecretId());
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end copyOfRow()
+
+	/**
+	 * Whether the copy's access end time has passed.
+	 *
+	 * @param Secret $copy The caller's copy.
+	 *
+	 * @return bool
+	 */
+	private function accessEnded(Secret $copy): bool {
+		$accessEnds = $copy->getAccessExpiresAt();
+
+		return $accessEnds !== null && $accessEnds->getTimestamp() <= time();
+	}//end accessEnded()
 
 	/**
 	 * The source secret of a received copy, or the secret itself when it is
@@ -372,25 +396,34 @@ class ShareAuthorizationService {
 			return null;
 		}
 
-		try {
-			$copy = $this->secretMapper->findById($target->getSecretId());
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+		$copy = $this->copyOfRow(row: $target);
+		if ($copy === null || $this->accessEnded(copy: $copy) === true) {
 			return null;
 		}
 
-		$accessEnds = $copy->getAccessExpiresAt();
-		if ($accessEnds !== null && $accessEnds->getTimestamp() <= time()) {
-			return null;
+		return $this->gradeOfLiveCopy(copy: $copy, source: $source, userId: $userId);
+	}//end copyGrade()
+
+	/**
+	 * The grade of a copy whose access has not ended: none when it is use-only, read-only or left the shared group.
+	 *
+	 * @param Secret $copy   The caller's copy.
+	 * @param Secret $source The shared source secret.
+	 * @param string $userId The caller.
+	 *
+	 * @return string 'none' or 'write'
+	 */
+	private function gradeOfLiveCopy(Secret $copy, Secret $source, string $userId): string {
+		if ($copy->getUseOnly() === true || $copy->getReadOnly() === true) {
+			return 'none';
 		}
 
-		if ($copy->getUseOnly() === true || $copy->getReadOnly() === true
-			|| $this->isInSharedGroup(source: $source, userId: $userId) === false
-		) {
+		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
 			return 'none';
 		}
 
 		return 'write';
-	}//end copyGrade()
+	}//end gradeOfLiveCopy()
 
 	/**
 	 * Whether the user is a member of a group the source is shared with
