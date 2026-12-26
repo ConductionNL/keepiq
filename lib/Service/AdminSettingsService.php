@@ -558,40 +558,81 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @throws InvalidArgumentException On out-of-bounds values.
 	 */
 	private function updateAuthenticationSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
-		if (isset($data['min_password_length']) === true) {
-			$length = (int)$data['min_password_length'];
-			if ($length < self::MIN_PASSWORD_LENGTH_MIN || $length > self::MIN_PASSWORD_LENGTH_MAX) {
-				throw new InvalidArgumentException(
-					'min_password_length must be between ' . self::MIN_PASSWORD_LENGTH_MIN
-					. ' and ' . self::MIN_PASSWORD_LENGTH_MAX
-				);
-			}
-
-			$this->appConfig->setValueInt($appId, 'min_password_length', $length);
-		}
-
-		if (isset($data['min_password_score']) === true) {
-			$score = (int)$data['min_password_score'];
-			if (in_array($score, self::VALID_PASSWORD_SCORES, true) === false) {
-				throw new InvalidArgumentException('min_password_score must be 3 or 4');
-			}
-
-			$this->appConfig->setValueInt($appId, 'min_password_score', $score);
-		}
-
-		if (isset($data['default_session_timeout']) === true) {
-			$timeout = (string)$data['default_session_timeout'];
-			if (in_array($timeout, self::VALID_SESSION_TIMEOUTS, true) === false) {
-				throw new InvalidArgumentException(
-					'default_session_timeout must be one of: ' . implode(', ', self::VALID_SESSION_TIMEOUTS)
-				);
-			}
-
-			$this->appConfig->setValueString($appId, 'default_session_timeout', $timeout);
-		}
+		$this->updateMinPasswordLength(data: $data);
+		$this->updateMinPasswordScore(data: $data);
+		$this->updateSessionTimeout(data: $data);
 	}//end updateAuthenticationSettings()
+
+	/**
+	 * Store the minimum password length when given.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the length is out of bounds.
+	 */
+	private function updateMinPasswordLength(array $data): void {
+		if (isset($data['min_password_length']) === false) {
+			return;
+		}
+
+		$length = (int)$data['min_password_length'];
+		if ($length < self::MIN_PASSWORD_LENGTH_MIN || $length > self::MIN_PASSWORD_LENGTH_MAX) {
+			throw new InvalidArgumentException(
+				'min_password_length must be between ' . self::MIN_PASSWORD_LENGTH_MIN
+				. ' and ' . self::MIN_PASSWORD_LENGTH_MAX
+			);
+		}
+
+		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'min_password_length', $length);
+	}//end updateMinPasswordLength()
+
+	/**
+	 * Store the minimum password score when given.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the score is not an allowed one.
+	 */
+	private function updateMinPasswordScore(array $data): void {
+		if (isset($data['min_password_score']) === false) {
+			return;
+		}
+
+		$score = (int)$data['min_password_score'];
+		if (in_array($score, self::VALID_PASSWORD_SCORES, true) === false) {
+			throw new InvalidArgumentException('min_password_score must be 3 or 4');
+		}
+
+		$this->appConfig->setValueInt(AppIdentity::APP_ID, 'min_password_score', $score);
+	}//end updateMinPasswordScore()
+
+	/**
+	 * Store the default session timeout when given.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the timeout is not an allowed one.
+	 */
+	private function updateSessionTimeout(array $data): void {
+		if (isset($data['default_session_timeout']) === false) {
+			return;
+		}
+
+		$timeout = (string)$data['default_session_timeout'];
+		if (in_array($timeout, self::VALID_SESSION_TIMEOUTS, true) === false) {
+			throw new InvalidArgumentException(
+				'default_session_timeout must be one of: ' . implode(', ', self::VALID_SESSION_TIMEOUTS)
+			);
+		}
+
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'default_session_timeout', $timeout);
+	}//end updateSessionTimeout()
 
 	/**
 	 * Instance-wide switches: CA renewal, breach checking and the offline
@@ -600,34 +641,21 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @param array<string,mixed> $data The admin-settings input
 	 *
 	 * @return void
-	 *
-	 * @throws InvalidArgumentException On out-of-bounds values.
 	 */
 	private function updateInstanceSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
+		$switches = [
+			'ca_auto_renew_enabled',
+			'breach_check_enabled',
+			'site_directory_enabled',
+			'offline_cache_enabled',
+			'device_approval_enabled',
+			'offline_edits_enabled',
+		];
 
-		if (isset($data['ca_auto_renew_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'ca_auto_renew_enabled', (bool)$data['ca_auto_renew_enabled']);
-		}
-
-		if (isset($data['breach_check_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'breach_check_enabled', (bool)$data['breach_check_enabled']);
-		}
-
-		if (isset($data['site_directory_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'site_directory_enabled', (bool)$data['site_directory_enabled']);
-		}
-
-		if (isset($data['offline_cache_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'offline_cache_enabled', (bool)$data['offline_cache_enabled']);
-		}
-
-		if (isset($data['device_approval_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'device_approval_enabled', (bool)$data['device_approval_enabled']);
-		}
-
-		if (isset($data['offline_edits_enabled']) === true) {
-			$this->appConfig->setValueBool($appId, 'offline_edits_enabled', (bool)$data['offline_edits_enabled']);
+		foreach ($switches as $key) {
+			if (isset($data[$key]) === true) {
+				$this->appConfig->setValueBool(AppIdentity::APP_ID, $key, (bool)$data[$key]);
+			}
 		}
 	}//end updateInstanceSettings()
 
