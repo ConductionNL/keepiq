@@ -2055,28 +2055,39 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		foreach ($candidates as $candidate) {
-			if (levenshtein($termLower, $candidate) <= $tolerance) {
+			if (levenshtein($termLower, $candidate) <= $tolerance
+				|| $this->anyWordWithin(candidate: $candidate, termLower: $termLower, tolerance: $tolerance) === true
+			) {
 				return true;
-			}
-
-			$words = preg_split('/[\s\/\.\-_]+/', $candidate);
-			if ($words === false) {
-				$words = [];
-			}
-
-			foreach ($words as $word) {
-				if ($word === '') {
-					continue;
-				}
-
-				if (levenshtein($termLower, $word) <= $tolerance) {
-					return true;
-				}
 			}
 		}
 
 		return false;
 	}//end isFuzzyHit()
+
+	/**
+	 * Whether any word of the candidate is within the edit distance of the term.
+	 *
+	 * @param string $candidate The lowercased name or URL.
+	 * @param string $termLower The lowercased search term.
+	 * @param int    $tolerance The largest edit distance that still counts.
+	 *
+	 * @return bool
+	 */
+	private function anyWordWithin(string $candidate, string $termLower, int $tolerance): bool {
+		$words = preg_split('/[\s\/\.\-_]+/', $candidate);
+		if ($words === false) {
+			return false;
+		}
+
+		foreach ($words as $word) {
+			if ($word !== '' && levenshtein($termLower, $word) <= $tolerance) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyWordWithin()
 
 	/**
 	 * Add the holder's tags to serialised secrets (vault-favourites-tags-and-last-used).
