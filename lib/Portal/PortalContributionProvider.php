@@ -103,18 +103,27 @@ class PortalContributionProvider {
 		}
 
 		$collection = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'source' => ['action' => self::LIST_ACTION]];
-		$blocks     = [['type' => 'collection', 'collection' => self::COLLECTION]];
-		$badge      = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
-		$page       = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks, 'badge' => $badge];
 
 		return [
 			'label'         => 'Keepiq',
 			'collections'   => [$collection],
 			'actions'       => self::actions(),
-			'pages'         => [$page],
+			'pages'         => [self::page()],
 			'notifications' => [],
 		];
 	}//end getContribution()
+
+	/**
+	 * The handover page: the collection, and a menu count of the items that wait (portaliq-contract.md section 2.4).
+	 *
+	 * @return array<string, mixed> The page.
+	 */
+	private static function page(): array {
+		$blocks = [['type' => 'collection', 'collection' => self::COLLECTION]];
+		$badge  = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
+
+		return ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks, 'badge' => $badge];
+	}//end page()
 
 	/**
 	 * PortalContribution::ACTIONS as endpoint-forward action declarations.
