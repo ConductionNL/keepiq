@@ -643,10 +643,32 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @return void
 	 */
 	private function updateInstanceSettings(array $data): void {
+		$appId = AppIdentity::APP_ID;
+
+		if (isset($data['ca_auto_renew_enabled']) === true) {
+			$this->appConfig->setValueBool($appId, 'ca_auto_renew_enabled', (bool)$data['ca_auto_renew_enabled']);
+		}
+
+		if (isset($data['breach_check_enabled']) === true) {
+			$this->appConfig->setValueBool($appId, 'breach_check_enabled', (bool)$data['breach_check_enabled']);
+		}
+
+		if (isset($data['site_directory_enabled']) === true) {
+			$this->appConfig->setValueBool($appId, 'site_directory_enabled', (bool)$data['site_directory_enabled']);
+		}
+
+		$this->updateOfflineSwitches(data: $data);
+	}//end updateInstanceSettings()
+
+	/**
+	 * The offline cache, device approval and offline edit switches.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 */
+	private function updateOfflineSwitches(array $data): void {
 		$switches = [
-			'ca_auto_renew_enabled',
-			'breach_check_enabled',
-			'site_directory_enabled',
 			'offline_cache_enabled',
 			'device_approval_enabled',
 			'offline_edits_enabled',
@@ -657,7 +679,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 				$this->appConfig->setValueBool(AppIdentity::APP_ID, $key, (bool)$data[$key]);
 			}
 		}
-	}//end updateInstanceSettings()
+	}//end updateOfflineSwitches()
 
 	/**
 	 * Audit retention (add-secret-audit-trail §4.2) and the flow trigger groups.
