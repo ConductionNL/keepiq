@@ -289,15 +289,7 @@ class ShareAuthorizationService {
 		}
 
 		$target = $verdict->trustedRow();
-		$copy   = null;
-		if ($target !== null) {
-			try {
-				$copy = $this->secretMapper->findById($target->getSecretId());
-			} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-				$copy = null;
-			}
-		}
-
+		$copy   = $this->copyOfRow(row: $target);
 		if ($target === null || $copy === null) {
 			throw new InvalidArgumentException(message: 'You hold no single copy of this secret to share it from');
 		}
@@ -307,6 +299,25 @@ class ShareAuthorizationService {
 			throw new InvalidArgumentException(message: Secret::ONWARD_SHARE_REFUSAL);
 		}
 	}//end assertMayShareOnward()
+
+	/**
+	 * The secret a trusted share row points at, or null when there is no row or no single secret.
+	 *
+	 * @param mixed $row The trusted share row, or null.
+	 *
+	 * @return Secret|null
+	 */
+	private function copyOfRow(mixed $row): ?Secret {
+		if ($row === null) {
+			return null;
+		}
+
+		try {
+			return $this->secretMapper->findById($row->getSecretId());
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end copyOfRow()
 
 	/**
 	 * The source secret of a received copy, or the secret itself when it is
