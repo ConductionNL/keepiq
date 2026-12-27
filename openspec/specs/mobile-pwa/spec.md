@@ -16,6 +16,7 @@ Keepiq is web-first with no mobile story of its own — every mobile client for 
 The system MUST serve and link a Keepiq web app manifest (distinct from the internal page/router manifest) declaring `display: standalone`, themed NL Design System colours, a `start_url`/`scope` targeting the vault, maskable + any-purpose icons, and a vault shortcut, together with `theme-color` and `apple-mobile-web-app-*` meta on the app page. It MUST NOT register a service worker of its own; installability relies on Nextcloud's instance service worker.
 
 #### Scenario: The app is installable and launches standalone
+@e2e exclude A real home-screen install cannot be driven headless; the manifest it reads is asserted by tests/Unit/Controller/WebManifestControllerTest.php::testManifestShape (standalone display, themed colours, vault start_url and scope, icons at 192 and 512, a vault shortcut; phpunit). The clause that Keepiq registers no service worker of its own is superseded by offline-readonly-cache, whose app-shell worker App.vue registers.
 - GIVEN the app is served over HTTPS on a mobile browser
 - WHEN the user adds Keepiq to the home screen and launches it
 - THEN it MUST open in a standalone window using the themed manifest, with no service worker registered by Keepiq itself
@@ -32,6 +33,7 @@ The system MUST provide a maskable icon with an adequate safe zone, an any-purpo
 The vault list, secret detail with reveal/copy, search, TOTP display, and lock/unlock MUST be usable on a narrow mobile viewport — single-column, no horizontal overflow, and a minimum 44×44 CSS-px touch target for reveal, copy, and primary actions — using the NL Design System double-fallback CSS pattern.
 
 #### Scenario: Core flows are usable one-handed on mobile
+@e2e exclude A real one-handed session needs a phone; the mobile rules are asserted by tests/vitest/mobileCoreFlowsCss.spec.js (single-column actions, no horizontal overflow, 44px touch targets on reveal, copy and primary actions; vitest).
 - GIVEN a narrow mobile viewport
 - WHEN the user opens the vault list, a secret detail, search, the TOTP display, and the lock screen
 - THEN each MUST render single-column without horizontal scrolling and expose ≥44px touch targets for reveal/copy/primary actions
