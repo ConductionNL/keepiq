@@ -604,15 +604,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		$gap = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
 
-		$reason = null;
-		if ($this->sharedBefore(copyId: $row['secretId'], before: $rowCreatedAt) === true) {
-			$reason = self::REASON_COPY_SHARED_BEFORE_ROW;
-		} elseif ($row['createdAsSecret'] === '1') {
-			$reason = self::REASON_COPY_CREATED_AS_SECRET;
-		} elseif ($gap > self::MINT_WINDOW_SECONDS) {
-			$reason = self::REASON_COPY_PREDATES_ROW;
-		}
-
+		$reason = $this->quarantineReason(row: $row, rowCreatedAt: $rowCreatedAt, gap: $gap);
 		if ($reason === null) {
 			return false;
 		}
@@ -631,6 +623,31 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		return true;
 	}//end judge()
+
+	/**
+	 * The first signal that holds for a candidate row, or null when none does.
+	 *
+	 * @param array<string,string> $row          The candidate, as candidatePage() reads it
+	 * @param DateTime             $rowCreatedAt When the share row was written
+	 * @param int                  $gap          Seconds the copy predates the row by
+	 *
+	 * @return string|null One of the REASON_ constants
+	 */
+	private function quarantineReason(array $row, DateTime $rowCreatedAt, int $gap): ?string {
+		if ($this->sharedBefore(copyId: $row['secretId'], before: $rowCreatedAt) === true) {
+			return self::REASON_COPY_SHARED_BEFORE_ROW;
+		}
+
+		if ($row['createdAsSecret'] === '1') {
+			return self::REASON_COPY_CREATED_AS_SECRET;
+		}
+
+		if ($gap > self::MINT_WINDOW_SECONDS) {
+			return self::REASON_COPY_PREDATES_ROW;
+		}
+
+		return null;
+	}//end quarantineReason()
 
 	/**
 	 * Whether the copy was shared, with anyone, no later than the given
