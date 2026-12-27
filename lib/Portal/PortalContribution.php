@@ -44,8 +44,8 @@ final class PortalContribution {
 	/**
 	 * Action id => endpoint, method, whitelisted fields, minimum trust, sensitive.
 	 * keepiq may require trust high for reveal, confirm and rotation
-	 * (handover_min_trust); it never accepts less than substantial. The three
-	 * per-item actions also name `rowField`: the field of the list row whose
+	 * (handover_min_trust); it never accepts less than substantial. The four
+	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
 	 * value the portal forwards as the item id, so keepiq proves the row itself.
 	 *
 	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string}>
@@ -70,6 +70,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/handovers/log',
 			'method' => 'POST',
 			'fields' => ['itemId'],
+			'rowField' => 'itemId',
 			'minTrust' => 'low',
 			'sensitive' => false,
 		],
