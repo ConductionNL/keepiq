@@ -68,6 +68,9 @@ function answer(route: Route, body: unknown): Promise<void> {
  * @param page The Playwright page.
  */
 async function stubDirectory(page: Page): Promise<void> {
+	// Nextcloud's first-run wizard opens a modal over the form on a fresh
+	// account; it is not part of keepiq.
+	await page.route('**/apps/firstrunwizard/**', (route) => route.abort())
 	await page.route('**/apps/keepiq/api/handovers/context', async (route) => {
 		const real = await route.fetch().catch(() => null)
 		const base = real && real.ok() ? await real.json().catch(() => ({})) : {}
@@ -138,5 +141,59 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 			recipients.locator('input[value="contact-joris"]'),
 		).toBeEnabled()
 		await expect(recipients.locator('input[value="contact-tom"]')).toBeDisabled()
+	})
+
+	test('only ciphertext of the secret reaches the server', async ({ page }) => {
+		// The seeded GitHub login (lib/Repair/SeedDevelopmentSecrets.php).
+		const plaintext = 'gh_dev_P@ssw0rd!2024'
+		let sent: string | null = null
+		await page.route('**/apps/keepiq/api/handovers', async (route) => {
+			if (route.request().method() !== 'POST') {
+				return route.fallback()
+			}
+			sent = route.request().postData()
+			const body = JSON.parse(sent ?? '{}')
+			return answer(route, {
+				id: 'handover-1',
+				items: body.items.map((item: { id: string, label: string }) => ({
+					id: item.id,
+					label: item.label,
+					status: 'sent',
+					expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+				})),
+			})
+		})
+		await openFormForZuiddrecht(page)
+
+		await page
+			.locator('[data-testid="handover-environment"]')
+			.selectOption(ENVIRONMENT.ref)
+		await page
+			.locator('[data-testid="handover-recipients"] input[value="contact-fatima"]')
+			.check()
+		await page.locator('[data-testid="handover-secret-search"]').fill('GitHub')
+		const add = page
+			.locator('[data-testid="handover-secret-results"] [data-testid^="handover-add-"]')
+			.first()
+		await expect(add).toBeVisible({ timeout: 15_000 })
+		await add.click()
+		await expect(page.locator('[data-testid^="handover-item-"]')).toHaveCount(1, {
+			timeout: 15_000,
+		})
+		await page.locator('[data-testid="handover-submit"]').click()
+
+		await expect(page.locator('[data-testid="handover-created"]')).toBeVisible({
+			timeout: 15_000,
+		})
+		expect(sent, 'the form sent no create request').not.toBeNull()
+		expect(sent).not.toContain(plaintext)
+		const body = JSON.parse(sent ?? '{}')
+		expect(body.clientOrganisationId).toBe(ZUIDDRECHT.id)
+		expect(body.recipients).toEqual(['contact-fatima'])
+		expect(body.items).toHaveLength(1)
+		const [item] = body.items
+		expect(item.ciphertext).toMatch(/^[A-Za-z0-9+/]+=*$/)
+		expect(item.nonce).toMatch(/^[A-Za-z0-9+/]+=*$/)
+		expect(atob(item.ciphertext)).not.toContain(plaintext)
 	})
 })
