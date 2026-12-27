@@ -452,6 +452,7 @@ A shared copy whose source no longer exists falls back to the copy and its holde
 When the owner replaces the secret value, sync-on-update (see Requirement: Sync on Update) propagates the new value to all copies, including the migrated copy in the recipient's new suite. Updating the value MUST unset `possibly_compromised_at` on all copies.
 
 #### Scenario: Shared copy flagged during migration
+@e2e exclude A suite migration after a compromise has no browser step to drive; covered by tests/Unit/Listener/SuiteCompromiseListenerTest.php::testHandleNotifiesSourceOwnerForSharedCopy (phpunit: the flagged copy warns alice about her source src-1, and the source is stamped and flagged for rotation alongside the copy).
 - GIVEN user B holds a shared copy of a secret owned by A
 - WHEN B's EncryptionSuite is replaced due to compromise and the copy is migrated
 - THEN the copy MUST be flagged `possibly_compromised_at` (per encryption-suites migration)
