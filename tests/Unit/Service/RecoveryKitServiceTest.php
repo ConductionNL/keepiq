@@ -170,6 +170,24 @@ class RecoveryKitServiceTest extends TestCase {
 	}//end testAKitForAnOldSuiteIsNotOffered()
 
 	/**
+	 * The status shows the user's own kit and its creation time, never the wrapped copy, and another user sees none.
+	 *
+	 * @return void
+	 */
+	public function testStatusShowsOnlyTheUsersOwnKitWithoutTheCopy(): void {
+		$service = $this->service();
+		$service->create(userId: 'bob', wrappedKey: 'wrapped-1', kdf: 'kdf-1');
+
+		$status = $service->status(userId: 'bob');
+
+		$this->assertSame('suite-bob', $status['kit']['suiteId']);
+		$this->assertNotNull($status['kit']['createdAt']);
+		$this->assertArrayNotHasKey('wrappedKey', $status['kit']);
+		$this->assertArrayNotHasKey('kdf', $status['kit']);
+		$this->assertSame(['kit' => null], $service->status(userId: 'mallory'));
+	}//end testStatusShowsOnlyTheUsersOwnKitWithoutTheCopy()
+
+	/**
 	 * A user without an active suite has no kit, whatever kits are stored.
 	 *
 	 * @return void
