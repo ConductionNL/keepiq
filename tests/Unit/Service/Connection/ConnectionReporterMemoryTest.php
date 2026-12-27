@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -92,8 +93,8 @@ class ConnectionReporterMemoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sent       = [];
-		$this->store      = [];
+		$this->sent = [];
+		$this->store = [];
 		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -137,10 +138,10 @@ class ConnectionReporterMemoryTest extends TestCase {
 	 */
 	public static function unreadableMemories(): array {
 		return [
-			'no separator'      => ['configured'],
-			'empty time'        => ['configured|'],
-			'non-numeric time'  => ['configured|soon'],
-			'negative time'     => ['configured|-5'],
+			'no separator' => ['configured'],
+			'empty time' => ['configured|'],
+			'non-numeric time' => ['configured|soon'],
+			'negative time' => ['configured|-5'],
 			'time with a space' => ['configured| 1760000000'],
 		];
 	}//end unreadableMemories()
@@ -152,9 +153,8 @@ class ConnectionReporterMemoryTest extends TestCase {
 	 * @param string $memory The stored memory.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreadableMemories
 	 */
+	#[DataProvider('unreadableMemories')]
 	public function testAnUnreadableMemoryDoesNotHoldTheReportBack(string $memory): void {
 		$this->store['connection_report_hibp'] = $memory;
 
