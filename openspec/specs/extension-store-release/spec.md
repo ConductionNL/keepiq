@@ -29,6 +29,7 @@ The system MUST publish the browser extension to the Chrome Web Store, Firefox A
 - **WHEN** the extension workflow runs for that pull request
 - **THEN** it MUST build, lint and test both targets
 - **AND** it MUST NOT have access to any `extension-stores` secret
+- @e2e exclude covered by browser-extension/scripts/workflow-pull-request.test.ts 'runs when a pull request changes the extension manifest', 'tests, lints and builds the Chrome and Firefox targets' and 'reaches no store credential: no secret, no environment, a read-only token' (vitest)
 
 ### Requirement: Packages are built from source per browser and reproducibly
 
@@ -49,6 +50,7 @@ The system MUST ship each store listing with a privacy policy that states the ex
 - **GIVEN** a manifest that lists `scripting`
 - **WHEN** the extension test suite checks every requested permission against its call sites in `browser-extension/src/`
 - **THEN** the test MUST fail naming `scripting`
+- @e2e exclude covered by browser-extension/scripts/manifest-permissions.test.ts 'names `scripting` when a manifest lists it without a call site' and 'names a permission whose call site is gone' (vitest)
 
 ### Requirement: The extension checks the server version on pairing
 
