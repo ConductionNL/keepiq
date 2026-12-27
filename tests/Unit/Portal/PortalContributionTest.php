@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Portal;
 
 use OCA\Keepiq\Controller\PortalHandoverController;
 use OCA\Keepiq\Portal\PortalContribution;
+use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,38 @@ class PortalContributionTest extends TestCase {
 			);
 		}
 	}//end testTheDeclarationMatchesTheContract()
+
+	/**
+	 * The rotation action offers exactly the reasons and urgencies its endpoint accepts.
+	 *
+	 * @return void
+	 */
+	public function testTheRotationActionOffersTheValuesTheServiceAccepts(): void {
+		$providers = PortalContribution::ACTIONS['requestCredentialRotation']['optionsProviders'];
+
+		$values = static fn (string $field): array => array_column($providers[$field]['options'], 'value');
+		$this->assertSame(RotationRequestService::REASONS, $values('reason'));
+		$this->assertSame(RotationRequestService::URGENCIES, $values('urgency'));
+		foreach ($providers as $provider) {
+			$this->assertSame('static', $provider['type']);
+			foreach ($provider['options'] as $option) {
+				$this->assertNotSame('', $option['label']);
+			}
+		}
+	}//end testTheRotationActionOffersTheValuesTheServiceAccepts()
+
+	/**
+	 * A choice is declared only for a field the action takes.
+	 *
+	 * @return void
+	 */
+	public function testChoicesAreDeclaredOnlyForDeclaredFields(): void {
+		foreach (PortalContribution::ACTIONS as $id => $action) {
+			foreach (array_keys($action['optionsProviders'] ?? []) as $field) {
+				$this->assertContains($field, $action['fields'], $id . ' offers choices for a field it does not take');
+			}
+		}
+	}//end testChoicesAreDeclaredOnlyForDeclaredFields()
 
 	/**
 	 * Every declared endpoint is a public, CSRF-free route of the portal controller.
