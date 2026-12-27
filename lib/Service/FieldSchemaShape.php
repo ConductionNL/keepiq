@@ -171,6 +171,23 @@ class FieldSchemaShape {
 			throw new InvalidArgumentException(message: 'The schema of ' . $name . ' needs a known type');
 		}
 
+		$this->assertKeys(name: $name, schema: $schema);
+		$this->assertRanges(name: $name, schema: $schema);
+
+		return $schema;
+	}//end checkSchema()
+
+	/**
+	 * Refuse a key the schema's type does not allow, or a value the key does not allow.
+	 *
+	 * @param string       $name   The field name, for the message
+	 * @param array<mixed> $schema The schema, with a known type
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a key or value is not allowed.
+	 */
+	private function assertKeys(string $name, array $schema): void {
 		$keys = ['type', 'hidden', ...self::KEYS_BY_TYPE[$schema['type']]];
 		foreach ($schema as $key => $value) {
 			$key = (string)$key;
@@ -178,15 +195,25 @@ class FieldSchemaShape {
 				throw new InvalidArgumentException(message: 'The schema of ' . $name . ' has an invalid ' . $key);
 			}
 		}
+	}//end assertKeys()
 
+	/**
+	 * Refuse a range whose lower bound lies above its upper bound.
+	 *
+	 * @param string       $name   The field name, for the message
+	 * @param array<mixed> $schema The schema
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a range is inverted.
+	 */
+	private function assertRanges(string $name, array $schema): void {
 		foreach (self::RANGES as [$low, $high]) {
 			if (isset($schema[$low], $schema[$high]) === true && $schema[$low] > $schema[$high]) {
 				throw new InvalidArgumentException(message: 'The schema of ' . $name . ' has a ' . $low . ' above its ' . $high);
 			}
 		}
-
-		return $schema;
-	}//end checkSchema()
+	}//end assertRanges()
 
 	/**
 	 * Whether a schema may carry this key with this value.
