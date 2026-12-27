@@ -45,6 +45,7 @@ The system MUST allow a user to create a link share for a secret they own, or ma
 A public link widens the audience beyond what the owner chose, so only the secret's owner, or a recipient whose share permits re-sharing, MUST be able to create a link share for it (keepiq#214). On development a share permits re-sharing when its recipient is an active delegate of the secret (delegation grants share management rights). A use-only recipient MUST NEVER create a link share. A received copy is owned by its recipient, so `LinkShareService::create()` MUST judge a copy by its source secret. A delegate is judged on their own copy whether they name it or the source, and with no copy or two they MUST be refused. Everyone else MUST be refused with `404`, the same answer as a missing secret.
 
 #### Scenario: The owner creates a link share
+@e2e exclude a server-side rule of the link share service, not browser-observable; covered by tests/Unit/Service/LinkShareServiceTest.php testTheOwnerMayCreateALinkShare and testCreateGeneratesTokenAndPersists (the owner may create one and it is stored under a generated token) (phpunit, run green locally)
 - GIVEN user A owns secret S
 - WHEN A creates a link share for S
 - THEN the link share MUST be created
@@ -71,6 +72,7 @@ The system MUST allow anyone with the link and password to decrypt and retrieve 
 - AND increment the usage count by 1
 
 #### Scenario: Usage limit reached
+@e2e exclude a server-side rule of the link share service, not browser-observable; covered by tests/Unit/Service/LinkShareServiceTest.php testGetByTokenThrowsAndDeletesWhenUsageExhausted (an exhausted share is refused and deleted) (phpunit, run green locally)
 - GIVEN the usage count equals the usage limit
 - WHEN the token is accessed
 - THEN the system MUST return an error and MUST NOT return any secret data
@@ -131,6 +133,7 @@ A secret MAY have multiple active link shares simultaneously, and the system MUS
 The secret owner MUST be able to revoke a link share before the usage limit is reached.
 
 #### Scenario: Owner revokes a link before the limit
+@e2e exclude a server-side rule of the link share service, not browser-observable; covered by tests/Unit/Service/LinkShareServiceTest.php testDeleteByOwnerSucceeds (the owner deletes the share) and testGetByTokenThrowsWhenMissing (a missing token is refused), testDeleteByNonOwnerRejected (nobody else can revoke it) (phpunit, run green locally)
 - GIVEN an active link share that has not reached its usage limit
 - WHEN the owner revokes it
 - THEN subsequent requests with that token MUST return a "not found" error
