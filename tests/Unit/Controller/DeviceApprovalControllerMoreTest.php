@@ -32,6 +32,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -104,10 +105,10 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 *
 	 * @param bool $enabled The switch state
 	 *
-	 * @dataProvider enabledProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('enabledProvider')]
 	public function testStatusReportsTheSwitch(bool $enabled): void {
 		$this->approvals->expects($this->once())->method('isEnabled')->willReturn($enabled);
 
@@ -165,10 +166,10 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesAnAnonymousCaller(callable $call): void {
 		$this->approvals->expects($this->never())->method($this->anything());
 

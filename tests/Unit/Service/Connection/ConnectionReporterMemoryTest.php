@@ -31,6 +31,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -153,9 +154,8 @@ class ConnectionReporterMemoryTest extends TestCase {
 	 * @param string $memory The stored memory.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreadableMemories
 	 */
+	#[DataProvider('unreadableMemories')]
 	public function testAnUnreadableMemoryDoesNotHoldTheReportBack(string $memory): void {
 		$this->store['connection_report_hibp'] = $memory;
 

@@ -42,6 +42,7 @@ use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -177,10 +178,10 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesACallWithoutAnApplication(callable $call): void {
 		$this->params = ['updated_since' => '2026-01-01T00:00:00+00:00', 'folder' => 'ops', 'name' => 'x'];
 
@@ -213,10 +214,10 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 *
 	 * @param string|null $since The raw updated_since parameter
 	 *
-	 * @dataProvider noSinceProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('noSinceProvider')]
 	public function testIndexWithoutUpdatedSinceListsTheWholeOwnedVault(?string $since): void {
 		$this->params = ['updated_since' => $since];
 

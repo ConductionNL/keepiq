@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -129,10 +130,10 @@ final class FolderDeletionGoldenTest extends TestCase {
 	 * @param array|null $resolution The resolution body
 	 * @param array $expected The expected calls
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testDeletes(string $caller, int $secrets, array $subfolders, ?string $cascade, ?array $resolution, array $expected): void {
 		$service = $this->service(secrets: $secrets, subfolders: $subfolders);
 

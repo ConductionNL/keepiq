@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -245,9 +246,8 @@ class MachineSecretResponseServiceTest extends TestCase {
 	 * @param string $header The If-None-Match header value
 	 *
 	 * @return void
-	 *
-	 * @dataProvider matchingHeaders
 	 */
+	#[DataProvider('matchingHeaders')]
 	public function testMatchingIfNoneMatchIsNotModified(string $header): void {
 		$this->headers['If-None-Match'] = $header;
 		$lease = new MachineLease();

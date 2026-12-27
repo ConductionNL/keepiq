@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Contract;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -423,9 +424,8 @@ class OpenApiGenerationTest extends TestCase {
 	 * @param string $response The response construction.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider positionalStatuses
 	 */
+	#[DataProvider('positionalStatuses')]
 	public function testAPositionalStatusExpressionNeedsATag(string $response): void {
 		$this->fixture(doc: '', body: '$status = 409; return ' . $response . ';');
 
@@ -457,9 +457,8 @@ class OpenApiGenerationTest extends TestCase {
 	 * @param string $tag The tag line.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider wrongTags
 	 */
+	#[DataProvider('wrongTags')]
 	public function testAWrongTagFails(string $tag): void {
 		$this->fixture(doc: "\t * $tag\n", body: 'return $this->missing();');
 

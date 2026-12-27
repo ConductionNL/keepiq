@@ -38,6 +38,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -155,9 +156,8 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 * @param callable $call The endpoint call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeAnyService(callable $call): void {
 		$this->suiteService->expects($this->never())->method($this->anything());
 		$this->migrationService->expects($this->never())->method($this->anything());
@@ -193,9 +193,8 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 * @param string|null $encryptedPrivateKey The submitted private-key envelope.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingKeyMaterial
 	 */
+	#[DataProvider('missingKeyMaterial')]
 	public function testEnrolmentWithoutKeyMaterialIsABadRequest(string $route, ?string $publicKey, ?string $encryptedPrivateKey): void {
 		$this->suiteService->expects($this->never())->method('createSuite');
 		$this->migrationService->expects($this->never())->method('isWriteLocked');

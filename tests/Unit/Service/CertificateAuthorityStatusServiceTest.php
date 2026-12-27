@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\CertificateAuthorityStatusService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -67,10 +68,10 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	 * @param bool $revoked Whether the intermediate is revoked
 	 * @param string $status The expected status
 	 *
-	 * @dataProvider health
 	 *
 	 * @return void
 	 */
+	#[DataProvider('health')]
 	public function testReportsTheHealthOfAConfiguredCa(?string $intermediateExpiry, ?string $rootExpiry, bool $revoked, string $status): void {
 		$root = $this->certificate(expiry: $rootExpiry, revoked: false);
 		$intermediate = $this->certificate(expiry: $intermediateExpiry, revoked: $revoked);

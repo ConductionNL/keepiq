@@ -35,6 +35,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -109,10 +110,10 @@ class SecretControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesAnAnonymousCaller(callable $call): void {
 		$this->secretService->expects($this->never())->method($this->anything());
 
@@ -237,10 +238,10 @@ class SecretControllerMoreTest extends TestCase {
 	 * @param array<string,string|null> $args The create() arguments
 	 * @param string $message The expected refusal message
 	 *
-	 * @dataProvider incompleteCreateProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteCreateProvider')]
 	public function testCreateRefusesAnIncompleteRequestWithoutWriting(array $args, string $message): void {
 		$this->secretService->expects($this->never())->method('create');
 		$this->secretService->expects($this->never())->method('createForApplication');

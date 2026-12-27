@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\ExpiryPolicyInput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,10 +66,10 @@ class ExpiryPolicyInputTest extends TestCase {
 	 * @param int|null $maxAge The maximum age in days.
 	 * @param string $message The expected message.
 	 *
-	 * @dataProvider invalidInputs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidInputs')]
 	public function testInvalidPoliciesAreRefused(string $scope, string $scopeId, ?int $maxAge, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

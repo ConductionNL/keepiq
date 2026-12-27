@@ -25,6 +25,7 @@ use OCA\Keepiq\Listener\EncryptionSuiteRevokedListener;
 use OCA\Keepiq\Service\DelegationService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -93,10 +94,10 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	 * @param int|string $delegations A count, or 'throw'
 	 * @param array $expected The expected calls
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testHandles(string $ownerType, bool $compromised, string $sweep, int|string $delegations, array $expected): void {
 		$this->listener(sweep: $sweep, delegations: $delegations)->handle(
 			new EncryptionSuiteRevokedEvent(suiteId: 'suite-1', ownerType: $ownerType, ownerId: 'alice', revokedBy: 'admin', compromised: $compromised)

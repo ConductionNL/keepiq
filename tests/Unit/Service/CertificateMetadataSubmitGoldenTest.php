@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -82,10 +83,10 @@ final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	 * @param string $message The expected message
 	 * @param array $calls The expected calls
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefuses(string $ownerType, string $ownerId, ?string $certType, string $typeId, array $fields, string $message, array $calls): void {
 		$service = $this->service(ownerType: $ownerType, ownerId: $ownerId, certType: $certType, typeId: $typeId, existing: false);
 

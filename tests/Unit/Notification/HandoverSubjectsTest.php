@@ -26,6 +26,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -124,10 +125,10 @@ class HandoverSubjectsTest extends TestCase {
 	 * @param string $message The expected parsed message.
 	 * @param string $path The expected dashboard path.
 	 *
-	 * @dataProvider subjects
 	 *
 	 * @return void
 	 */
+	#[DataProvider('subjects')]
 	public function testRendersEachSubject(string $subject, string $title, string $message, string $path): void {
 		$params = ['label' => 'DB password', 'client' => 'Acme', 'contact' => 'Ann', 'reference' => 'REF-1', 'count' => 3, 'itemIds' => 'i1,i2,i3'];
 

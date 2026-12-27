@@ -31,6 +31,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -89,10 +90,10 @@ final class BreachProxyRangeGoldenTest extends TestCase {
 	 * @param array $data The expected response data
 	 * @param array $calls The expected calls
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testRange(bool $signedIn, bool $enabled, string $prefix, ?string $cached, string $upstream, int $status, array $data, array $calls): void {
 		$response = $this->controller(signedIn: $signedIn, enabled: $enabled, cached: $cached, upstream: $upstream)->range($prefix);
 

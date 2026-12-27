@@ -31,6 +31,7 @@ use OCP\Group\Events\UserRemovedEvent;
 use OCP\IGroup;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -74,10 +75,10 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @param int|string $share The share step's result
 	 * @param int|string $team The team-folder step's result
 	 *
-	 * @dataProvider outcomes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('outcomes')]
 	public function testUserAdded(int|string $share, int|string $team): void {
 		$listener = new UserAddedToGroupListener(
 			$this->groupShares('handleNewGroupMember', $share),
@@ -96,10 +97,10 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * @param int|string $share The share step's result
 	 * @param int|string $team The team-folder step's result
 	 *
-	 * @dataProvider outcomes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('outcomes')]
 	public function testUserRemoved(int|string $share, int|string $team): void {
 		$listener = new UserRemovedFromGroupListener(
 			$this->groupShares('handleMemberLeave', $share),
