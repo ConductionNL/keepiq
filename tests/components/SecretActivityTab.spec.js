@@ -75,6 +75,32 @@ describe('SecretActivityTab', () => {
 		expect(empty.props('name')).toBe('No activity recorded yet')
 	})
 
+	it('lists the use of a use-only login under its own label, with who and when', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({
+			data: {
+				entries: [
+					{
+						id: 9,
+						eventType: 'secret.used',
+						actorType: 'user',
+						actorId: 'bob',
+						occurredAt: ISO,
+					},
+				],
+			},
+		})
+
+		const wrapper = mount(SecretActivityTab, { props: { secretId: 's1' } })
+		await flush()
+
+		const row = wrapper.find('[data-testid="secret-activity-item"]')
+		expect(row.find('.secret-activity__event').text()).toBe('Secret used')
+		expect(row.find('.secret-activity__actor').text()).toBe('bob')
+		expect(row.find('.secret-activity__time').text()).toBe(
+			new Date(ISO).toLocaleString(),
+		)
+	})
+
 	it('renders one row per entry with event, actor and time labels', async () => {
 		vi.spyOn(axios, 'get').mockResolvedValue({
 			data: {

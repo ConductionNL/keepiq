@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajna stvorena",
         "Secret updated": "Tajna ažurirana",
         "Secret read": "Tajna pročitana",
+        "Secret used": "Tajna upotrijebljena",
         "Secret deleted": "Tajna izbrisana",
         "Folder deleted with contents": "Mapa izbrisana sa sadržajem",
         "Share granted": "Dijeljenje odobreno",

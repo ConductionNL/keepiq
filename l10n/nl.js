@@ -4229,6 +4229,7 @@ OC.L10N.register(
         "Secret created": "Geheim aangemaakt",
         "Secret updated": "Geheim bijgewerkt",
         "Secret read": "Geheim gelezen",
+        "Secret used": "Geheim gebruikt",
         "Secret deleted": "Geheim verwijderd",
         "Folder deleted with contents": "Map met inhoud verwijderd",
         "Share granted": "Delen verleend",

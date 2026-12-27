@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secret creat",
         "Secret updated": "Secret actualizat",
         "Secret read": "Secret citit",
+        "Secret used": "Secret utilizat",
         "Secret deleted": "Secret șters",
         "Folder deleted with contents": "Dosar șters împreună cu conținutul",
         "Share granted": "Partajare acordată",

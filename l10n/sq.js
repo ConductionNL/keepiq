@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Sekreti u krijua",
         "Secret updated": "Sekreti u përditësua",
         "Secret read": "Sekreti u lexua",
+        "Secret used": "Sekreti u përdor",
         "Secret deleted": "Sekreti u fshi",
         "Folder deleted with contents": "Dosja u fshi bashkë me përmbajtjen",
         "Share granted": "Ndarja u dha",

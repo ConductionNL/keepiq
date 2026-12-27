@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Gizli oluşturuldu",
         "Secret updated": "Gizli güncellendi",
         "Secret read": "Gizli okundu",
+        "Secret used": "Gizli kullanıldı",
         "Secret deleted": "Gizli silindi",
         "Folder deleted with contents": "Klasör içeriğiyle birlikte silindi",
         "Share granted": "Paylaşım verildi",

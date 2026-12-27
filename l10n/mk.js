@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Тајната е создадена",
         "Secret updated": "Тајната е ажурирана",
         "Secret read": "Тајната е прочитана",
+        "Secret used": "Тајната е употребена",
         "Secret deleted": "Тајната е избришана",
         "Folder deleted with contents": "Папката е избришана со содржината",
         "Share granted": "Споделувањето е одобрено",

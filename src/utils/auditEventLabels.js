@@ -44,6 +44,7 @@ function secretEventLabels() {
 		'secret.created': t('keepiq', 'Secret created'),
 		'secret.updated': t('keepiq', 'Secret updated'),
 		'secret.read': t('keepiq', 'Secret read'),
+		'secret.used': t('keepiq', 'Secret used'),
 		'secret.deleted': t('keepiq', 'Secret deleted'),
 		'secret.trashed': t('keepiq', 'Secret moved to the trash'),
 		'secret.restored': t('keepiq', 'Secret restored from the trash'),

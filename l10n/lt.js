@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Paslaptis sukurta",
         "Secret updated": "Paslaptis atnaujinta",
         "Secret read": "Paslaptis perskaityta",
+        "Secret used": "Paslaptis panaudota",
         "Secret deleted": "Paslaptis ištrinta",
         "Folder deleted with contents": "Aplankas ištrintas su turiniu",
         "Share granted": "Bendrinimas suteiktas",
