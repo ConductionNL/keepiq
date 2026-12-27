@@ -47,36 +47,42 @@ The system MUST let an administrator, after Nextcloud password confirmation, add
 The system MUST fetch a federated recipient's certificate only from an outbound partner, as a signed OCM request. A partner MUST answer only signed requests from its own inbound partners about users who allow receiving from other organisations, and MUST answer every other case as for an unknown user. The owner's browser MUST refuse a lookup answer for another cloud id than the one asked for, after applying the server's normalisation of backslashes, `/index.php` and trailing slashes to the requested id and ignoring the scheme and the host's ASCII case on both sides. It MUST refuse a certificate whose chain does not end at the pinned partner root, whose intermediate is self-issued, whose recipient certificate is marked as a CA, or whose common name is not the recipient's cloud id, ignoring only the scheme, trailing slashes and the host's ASCII case, and MUST show the certificate fingerprint before encrypting. These two browser checks, and the recipient's server checking the recipient a pulled share names, MUST split user and remote at the last `@` before the first `/` or `:`, as Nextcloud does, and MUST NOT match a cloud id whose host is empty or ends in `:` (an empty port or a second scheme), whose remote holds an `@` before its path, or that still holds a backslash or `//index.php`. A `/index.php` in the path is kept, where Nextcloud cuts it off; a `//index.php` is refused, as there Nextcloud's cut can reach into the scheme and read another host. The pinned root reaches the browser in the owner's own server's answer, so the browser trusts its own server: that server holds the data and serves the web app, so a pin it can't change would not protect against it.
 
 #### Scenario: A verified remote certificate
+@e2e exclude A partner organisation needs a second instance with a pinned root; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'shows the fingerprint of a verified certificate and sends only ciphertext' (vitest).
 
 - **GIVEN** a vault owner on an instance that pinned `cloud.partner.example`, and `bob@cloud.partner.example` who allows receiving
 - **WHEN** the owner enters Bob's cloud id in the share dialog
 - **THEN** the browser MUST verify Bob's certificate against the pinned root and show its fingerprint
 
 #### Scenario: A certificate from another root is refused
+@e2e exclude A partner organisation needs a second instance with a pinned root; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses a chain that ends at another root and encrypts nothing' (vitest).
 
 - **GIVEN** a lookup answer whose chain ends at a root other than the pinned one
 - **WHEN** the browser checks it
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: An answer for another account is refused
+@e2e exclude A partner organisation needs a second instance with a pinned root; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses an answer for another account, though its certificate names it' (vitest).
 
 - **GIVEN** the owner enters `bob@cloud.partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `mallory@cloud.partner.example`
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: A cloud id names the same user everywhere
+@e2e exclude A partner organisation needs a second instance with a pinned root; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'accepts a cloud id whose user holds an @, as Nextcloud reads it' (vitest).
 
 - **GIVEN** the owner enters `alice@example.com@Cloud.Partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `alice@example.com@cloud.partner.example`
 - **THEN** the browser MUST accept it as the user `alice@example.com` on `cloud.partner.example`, as Nextcloud reads it
 
 #### Scenario: A cloud id whose remote holds an `@` is refused
+@e2e exclude A partner organisation needs a second instance with a pinned root; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses a cloud id whose remote holds an @' (vitest).
 
 - **GIVEN** `bob@cloud.partner.example` who allows receiving, and the owner enters `bob@hostB:443@cloud.partner.example`
 - **WHEN** the partner answers with Bob's verifying certificate
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: The path of a cloud id keeps its case
+@e2e exclude A partner organisation needs a second instance with a pinned root; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'keeps the case of a cloud id path' (vitest).
 
 - **GIVEN** the owner enters `bob@cloud.partner.example/nc`
 - **WHEN** the lookup answers with a verifying certificate for `bob@cloud.partner.example/NC`
