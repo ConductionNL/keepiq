@@ -49,6 +49,8 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * copy.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#scenario-shared-copy-flagged-during-migration
 	 */
 	public function testHandleNotifiesSourceOwnerForSharedCopy(): void {
 		$secretMapper = $this->createMock(SecretMapper::class);
