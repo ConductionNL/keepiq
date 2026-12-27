@@ -27,6 +27,8 @@
  * @spec openspec/changes/keyboard-accessible-secret-rows/tasks.md#2.3
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -291,6 +293,32 @@ describe('SecretListItem', () => {
 		await wrapper.find('.secret-list-item__actions').trigger('keydown.enter')
 
 		expect(wrapper.emitted('open')).toBeFalsy()
+	})
+
+	it('keyboard Space inside the copy control does NOT bubble as `open`', async () => {
+		const wrapper = mount(SecretListItem, {
+			propsData: {
+				secret: { id: 's-2', name: 'Y', url: null, typeId: 'type-login' },
+			},
+		})
+
+		await wrapper.find('.secret-list-item__actions').trigger('keydown.space')
+
+		expect(wrapper.emitted('open')).toBeFalsy()
+	})
+
+	it('draws a :focus-visible outline from an NC custom property, with no hardcoded colour', () => {
+		const source = readFileSync(
+			resolve(__dirname, '../../src/components/SecretListItem.vue'),
+			'utf8',
+		)
+		const rule = source.match(/\.secret-list-item:focus-visible\s*\{([^}]*)\}/)
+
+		expect(rule).not.toBeNull()
+		const outline = rule[1].match(/outline:\s*([^;]+);/)
+		expect(outline).not.toBeNull()
+		expect(outline[1]).toContain('var(--color-')
+		expect(outline[1]).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
 	})
 
 	it('resolveKey() lazily decrypts via useSecretStore().fetchSecret', async () => {
