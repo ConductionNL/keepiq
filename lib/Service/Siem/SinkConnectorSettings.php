@@ -80,10 +80,7 @@ final class SinkConnectorSettings {
 		}
 
 		$this->assertEndpoint(type: $type, endpoint: $endpoint);
-		$credential = ($params['credential'] ?? '');
-		if (in_array($type, self::NEED_CREDENTIAL, true) === true && (is_string($credential) === false || $credential === '')) {
-			throw new InvalidArgumentException($type . ' needs a credential (the HEC token or the client secret)');
-		}
+		$this->assertCredential(type: $type, credential: ($params['credential'] ?? ''));
 
 		return [
 			'type' => $type,
@@ -123,6 +120,22 @@ final class SinkConnectorSettings {
 			$sink->setConnectorOptions($this->encode(options: $this->options(type: $type, options: $params['connectorOptions'])));
 		}
 	}//end applyUpdate()
+
+	/**
+	 * The vendor connectors that sign in need a non-empty credential.
+	 *
+	 * @param string $type The sink type
+	 * @param mixed $credential The credential from the create params
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the type needs a credential and none is given
+	 */
+	private function assertCredential(string $type, mixed $credential): void {
+		if (in_array($type, self::NEED_CREDENTIAL, true) === true && (is_string($credential) === false || $credential === '')) {
+			throw new InvalidArgumentException($type . ' needs a credential (the HEC token or the client secret)');
+		}
+	}//end assertCredential()
 
 	/**
 	 * Every HTTP transport (webhook, Splunk HEC, Sentinel) must be https://.
@@ -178,6 +191,25 @@ final class SinkConnectorSettings {
 			throw new InvalidArgumentException('connectorOptions must be an object');
 		}
 
+		$clean = $this->knownOptions(type: $type, options: $options);
+		if ($type === 'sentinel') {
+			return $this->sentinel(options: $clean);
+		}
+
+		return $clean;
+	}//end options()
+
+	/**
+	 * The options the connector knows, as strings, with blanks dropped.
+	 *
+	 * @param string $type The sink type
+	 * @param array<mixed> $options The requested options
+	 *
+	 * @return array<string,string>
+	 *
+	 * @throws InvalidArgumentException On an option the type does not have
+	 */
+	private function knownOptions(string $type, array $options): array {
 		$allowed = (self::CONNECTOR_OPTIONS[$type] ?? []);
 		$clean = [];
 		foreach ($options as $key => $value) {
@@ -190,12 +222,8 @@ final class SinkConnectorSettings {
 			}
 		}
 
-		if ($type === 'sentinel') {
-			return $this->sentinel(options: $clean);
-		}
-
 		return $clean;
-	}//end options()
+	}//end knownOptions()
 
 	/**
 	 * The Sentinel settings: tenant, client, endpoint and rule required; the
