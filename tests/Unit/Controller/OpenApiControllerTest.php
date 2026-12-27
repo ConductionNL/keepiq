@@ -86,6 +86,7 @@ class OpenApiControllerTest extends TestCase {
 	 * The document is returned with info.version set to the installed version.
 	 *
 	 * @return void
+	 * @spec openspec/specs/api-contract/spec.md#requirement-the-api-publishes-its-own-openapi-document
 	 */
 	public function testTheDocumentCarriesTheInstalledVersion(): void {
 		file_put_contents($this->appPath . '/openapi.json', '{"openapi":"3.0.3","info":{"title":"Keepiq","version":"0.0.1"},"paths":{}}');

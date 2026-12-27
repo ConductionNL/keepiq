@@ -228,6 +228,7 @@ Keepiq SHALL let a vault owner register an emergency contact with a configured w
 - **THEN** the contact record status MUST be `pending-confirmation` and the contact MUST NOT be able to request or receive access until the owner separately confirms
 
 #### Scenario: Confirmation wraps key material for the contact's current key only
+@e2e exclude The wrapping is browser crypto whose result a page cannot show; covered by tests/store/emergencyAccess.more.spec.js 'posts an envelope only the grantee opens, with a verifiable proof' (vitest, real crypto): the store asks for the contact's current certificate at that moment, posts only an envelope the contact's key opens and the owner's does not, never the master password, and the contact reads as active afterwards.
 
 - **GIVEN** a `pending-confirmation` emergency contact record
 - **WHEN** the owner confirms it
@@ -304,6 +305,7 @@ Keepiq's secret-read authorization SHALL treat a `granted` emergency access requ
 Keepiq SHALL dispatch typed events for request, rejection, and grant so the (separately specced) audit-trail change can persist them.
 
 #### Scenario: Grant dispatches a typed event with no key material
+@e2e exclude Background transition with no UI surface; covered by EmergencyAccessApprovedAuditTest (phpunit): the grant dispatches one typed audit event, `emergency_access.approved`, naming the owner, the contact and the request, and nothing in it carries the wrapped key. The audit trail stamps the time when it stores the event.
 
 - **GIVEN** an emergency access request transitions to `granted`
 - **WHEN** the transition occurs
