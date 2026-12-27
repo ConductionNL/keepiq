@@ -131,6 +131,7 @@ Export and import through CXF MUST carry each field's schema: a hidden field MUS
 The application API documentation MUST state that the decrypted additional-fields blob delivered to an application can contain the reserved member `@schema`, give its shape, and tell applications to skip it when they list fields.
 
 #### Scenario: An application reads a typed secret
+@e2e exclude Needs a registered application that decrypts the blob; covered by tests/vitest/additional-fields.spec.js 'the `@schema` entry the application documentation shows' (vitest: the example in docs/additional-fields.md is exactly what the web app writes for those fields, and skipping `@schema` leaves the fields).
 
 - **GIVEN** an application with access to a secret whose fields carry schemas
 - **WHEN** it decrypts the additional fields

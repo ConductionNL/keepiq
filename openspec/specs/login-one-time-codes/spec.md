@@ -230,6 +230,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 The share-save of an edit, direct user shares, group shares, team-folder shares, ownership transfer, the offline cache and offline edit queue, and encryption suite migration MUST carry `totp` and `passkeys` with the other value fields, each re-encrypted for its target key in the browser. A copy of a login without a value MUST carry null, never an encrypted empty string.
 
 #### Scenario: A shared login gets its seed on the copy
+@e2e exclude Needs a second signed-in user to open the copy; covered by tests/store/sharedLoginSeed.spec.js (vitest, real crypto: the seed is encrypted for Bob with the rest of the value, and his copy computes the owner's live code) and DirectShareRegistrarTest::testTheTotpAndPasskeysOfARowReachTheCopy (phpunit: the server stores the seed ciphertext on Bob's copy).
 
 - **GIVEN** the owner of a login with a seed shares it with Bob
 - **WHEN** Bob opens his copy
