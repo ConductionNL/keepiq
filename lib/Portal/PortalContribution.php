@@ -55,6 +55,7 @@ final class PortalContribution {
 	 *   minTrust: string,
 	 *   sensitive: bool,
 	 *   rowField?: string,
+	 *   fieldConfigs?: array<string, array<string, mixed>>,
 	 *   optionsProviders?: array<string, array{type: string, options: list<array{value: string, label: string}>}>
 	 * }>
 	 */
@@ -97,6 +98,16 @@ final class PortalContribution {
 			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => [
+					'optionsFrom' => [
+						'app' => 'keepiq',
+						'collection' => 'credentialHandovers',
+						'value' => 'itemId',
+						'label' => 'label',
+					],
+				],
+			],
 			'optionsProviders' => [
 				'reason' => [
 					'type' => 'static',

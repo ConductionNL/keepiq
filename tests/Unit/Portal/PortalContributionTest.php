@@ -72,6 +72,15 @@ class PortalContributionTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testTheRotationItemPickerReadsTheClientsHandovers(): void {
+		$from = PortalContribution::ACTIONS['requestCredentialRotation']['fieldConfigs']['itemId']['optionsFrom'];
+
+		$this->assertSame('keepiq', $from['app']);
+		$this->assertSame('credentialHandovers', $from['collection']);
+		$this->assertSame('itemId', $from['value']);
+		$this->assertSame('label', $from['label']);
+	}
+
 	public function testChoicesAreDeclaredOnlyForDeclaredFields(): void {
 		foreach (PortalContribution::ACTIONS as $id => $action) {
 			foreach (array_keys($action['optionsProviders'] ?? []) as $field) {
