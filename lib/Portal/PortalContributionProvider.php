@@ -60,6 +60,17 @@ class PortalContributionProvider {
 	public const WAITING_STATUS = 'sent';
 
 	/**
+	 * The row field that is a handover row's id: rows carry `itemId`, never `id`.
+	 */
+	public const ID_FIELD = 'itemId';
+
+	/**
+	 * The actions after whose success the portal opens the row's own page
+	 * (boards PtCredentialDone: confirming shows the done step).
+	 */
+	public const THEN_OPEN_RECORD = ['confirmCredential'];
+
+	/**
 	 * The portal account claim whose value the portal signs into every
 	 * forward's assertion as `clientOrganisation` (the app prefix is dropped);
 	 * PortalRequestGate refuses a forward without it.
@@ -112,7 +123,8 @@ class PortalContributionProvider {
 	}//end getContribution()
 
 	/**
-	 * The handover page: the collection, and a menu count of the items that wait (portaliq-contract.md section 2.4).
+	 * The handover page: the collection, a menu count of the items that wait (portaliq-contract.md section 2.4),
+	 * and the collection as its record, so one handover opens on its own page.
 	 *
 	 * @return array<string, mixed> The page.
 	 */
@@ -120,7 +132,13 @@ class PortalContributionProvider {
 		$blocks = [['type' => 'collection', 'collection' => self::COLLECTION]];
 		$badge  = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 
-		return ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks, 'badge' => $badge];
+		return [
+			'id'     => self::COLLECTION,
+			'label'  => 'Credential handovers',
+			'blocks' => $blocks,
+			'badge'  => $badge,
+			'record' => ['collection' => self::COLLECTION],
+		];
 	}//end page()
 
 	/**
@@ -132,7 +150,7 @@ class PortalContributionProvider {
 		return [
 			'id'         => self::COLLECTION,
 			'label'      => 'Credential handovers',
-			'source'     => ['action' => self::LIST_ACTION],
+			'source'     => ['action' => self::LIST_ACTION, 'idField' => self::ID_FIELD],
 			'rowActions' => self::rowActions(),
 		];
 	}//end collection()
@@ -164,6 +182,10 @@ class PortalContributionProvider {
 			$declared = ['id' => $id, 'type' => 'endpoint-forward', 'scopeClaim' => self::SCOPE_CLAIM, ...$action];
 			if ($action['sensitive'] === true) {
 				$declared['hideAfterSeconds'] = self::HIDE_AFTER_SECONDS;
+			}
+
+			if (in_array($id, self::THEN_OPEN_RECORD, true) === true) {
+				$declared['thenOpen'] = 'record';
 			}
 
 			$actions[] = $declared;

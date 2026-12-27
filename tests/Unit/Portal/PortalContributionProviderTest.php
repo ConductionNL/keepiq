@@ -56,7 +56,7 @@ class PortalContributionProviderTest extends TestCase {
 				[
 					'id'         => 'credentialHandovers',
 					'label'      => 'Credential handovers',
-					'source'     => ['action' => 'listCredentialHandovers'],
+					'source'     => ['action' => 'listCredentialHandovers', 'idField' => 'itemId'],
 					'rowActions' => ['revealCredential', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
@@ -64,7 +64,26 @@ class PortalContributionProviderTest extends TestCase {
 		);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
 		$this->assertSame(expected: [['type' => 'collection', 'collection' => 'credentialHandovers']], actual: $manifest['pages'][0]['blocks']);
+		$this->assertSame(expected: ['collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['record']);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
+
+	/**
+	 * Only confirming opens the row's own page afterwards (the done step,
+	 * boards PtCredentialDone); every other action keeps the list.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheConfirmOpensTheRowsOwnPage(): void {
+		$actions = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client'])['actions'];
+		$opening = [];
+		foreach ($actions as $action) {
+			if (($action['thenOpen'] ?? null) !== null) {
+				$opening[$action['id']] = $action['thenOpen'];
+			}
+		}
+
+		$this->assertSame(expected: ['confirmCredential' => 'record'], actual: $opening);
+	}//end testOnlyTheConfirmOpensTheRowsOwnPage()
 
 	/**
 	 * The page's menu entry counts the items that wait to be viewed (status sent), not every handover.
