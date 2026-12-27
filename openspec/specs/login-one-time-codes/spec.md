@@ -62,6 +62,7 @@ The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the b
 - **GIVEN** a vault user creating a login
 - **WHEN** the user leaves the Authenticator key field empty and saves
 - **THEN** the request body carries no encrypted empty string in `totp`
+- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js 'sends no totp when none was entered' (vitest, run green locally)
 
 ### Requirement: Additional fields are not read as the seed
 
@@ -73,6 +74,7 @@ The seed MUST NOT be stored in the additional fields, and an existing additional
 - **WHEN** the user opens the login
 - **THEN** the field is listed in the Additional fields box as any other field
 - **AND** no code row is derived from it
+- @e2e exclude covered by tests/components/SecretDetailSidebar.additionalFields.spec.js 'lists a member named totp, otp or otpauth as any other field, and derives no code row from it' (vitest, run green locally, mutation caught)
 
 ### Requirement: A saved seed is never shown again
 
@@ -226,6 +228,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **WHEN** the owner opens its details
 - **THEN** "Authenticator key set" is shown and not the seed
 - **AND** the passkey is listed without its private key
+- @e2e exclude covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' and 'lists the passkeys by metadata, without a private key or Delete' (vitest, run green locally)
 
 ### Requirement: Every copy of a login carries the code and passkeys
 
