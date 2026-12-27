@@ -103,6 +103,7 @@ On a row of a type other than Login whose `totp` holds a value, the edit dialog 
 - **GIVEN** an Authenticator item, made before this change, whose `totp` field holds a value
 - **WHEN** the owner opens it in the edit dialog
 - **THEN** the dialog shows that a key is saved and offers Remove only, with no field to enter a key
+- @e2e exclude covered by tests/components/AuthenticatorKeyField.spec.js 'offers only Remove where no key may be entered' (Replace is absent and Remove is offered) (vitest, run green locally)
 
 ### Requirement: Keyboard focus follows the key controls
 
@@ -114,6 +115,7 @@ After choosing Replace, Remove or keeping the saved key, keyboard focus MUST mov
 - **WHEN** the user chooses Replace
 - **THEN** focus moves to the control that took the place of the Replace button
 - **AND** focus is not on the page body
+- @e2e exclude covered by tests/components/AuthenticatorKeyField.spec.js 'moves to the new entry on Replace and back to Replace on cancel' (focus lands on the entry field after Replace) (vitest, run green locally)
 
 ### Requirement: The login shows a live code
 
@@ -125,6 +127,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **WHEN** the user opens that login in the secret detail sidebar on /secrets
 - **THEN** a 6-digit code and a countdown are shown with a copy button
 - **AND** the seed text is shown nowhere on the page
+- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'shows the code from the seed, never the seed itself' and 'never puts the seed in the page through the real code display' (a six-digit code is rendered, the seed, the otpauth link and the secret parameter are nowhere in the page), tests/components/TotpDisplay.spec.js 'renders a one-time code + countdown for a valid seed while unlocked' (the countdown) and tests/components/TotpDisplay.reprompt.spec.js 'hands the guard to the copy button, and shows the code at once without a guard' (the copy button) (vitest, run green locally)
 
 #### Scenario: A malformed seed
 
@@ -197,6 +200,7 @@ On a use-only copy, the web app MUST show and allow copying the current code and
 - **THEN** he can see and copy the current code
 - **AND** the passkey is listed with relying party, user name and created date
 - **AND** neither the seed nor the private key is shown, and no Delete action is offered
+- @e2e exclude covered in part by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'a use-only copy shows the code and lists the passkeys, without Delete' (the code row and both passkeys show, no seed, no private key, no Delete; the test mounts the detail sidebar, not the secret list at /secrets, and does not press the copy button) (vitest, run green locally)
 
 ### Requirement: Version history keeps the code and passkeys
 
