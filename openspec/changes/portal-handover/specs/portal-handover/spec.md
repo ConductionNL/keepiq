@@ -133,13 +133,11 @@ The system MUST NOT answer in the portal list a value, a field value, the vault 
 The system MUST let handover staff revoke an item while its status is `sent`, MUST then delete its ciphertext and wrapped key in the same statement that sets the status to `revoked`, and MUST refuse a revoke of an item in any other status with a message that only rotation helps now. Board: conduction/CnKqHandovers ("Intrekken kan tot het moment van tonen").
 
 #### Scenario: Noor revokes an item sent to the wrong environment (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** "API-sleutel OpenCatalogi" sent to Gemeente De Delta, not yet shown
 - **WHEN** Noor revokes it with the reason "verkeerde omgeving"
 - **THEN** its status is `revoked`, the reason shows in the list, and a reveal by the client answers 404
 
 #### Scenario: A shown item cannot be revoked (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** an item shown by Ruben Vermeulen yesterday at 17:05
 - **WHEN** staff look at its actions
 - **THEN** no revoke is offered and the list says that only rotation helps now
@@ -159,13 +157,11 @@ The system MUST treat an item whose `expires_at` has passed while `sent` as expi
 The system MUST let handover staff resend an item as a new handover sealed again from the vault, pointing at the item it replaces, while the old item keeps its status and log, and MUST let staff send a reminder for an item that is `sent` or `shown` at most once per 24 hours. Board: conduction/CnKqHandovers ("Herinner", "Opnieuw", "Opnieuw sturen maakt een nieuwe overdracht uit de kluis").
 
 #### Scenario: Noor resends an expired test login (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** an expired item for Waterschap Rijnmonden
 - **WHEN** Noor presses Opnieuw, which opens the handover form filled from that item
 - **THEN** a new handover is created from the vault and the old item stays `expired` in the log
 
 #### Scenario: A second reminder on the same day is refused (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** Sam sent a reminder for "API-sleutel koppeling GEO" this morning
 - **WHEN** Sam presses Herinner again
 - **THEN** the list says when the next reminder is possible and no notice is sent
@@ -185,7 +181,6 @@ The system MUST notify recipients of a new handover, a reminder and rotation pro
 The system MUST show the staff note to the client before the reveal as plain text, MUST tell staff on the form never to put a secret or part of one in it, and the staff browser MUST refuse to hand over while the note contains a value of the items being handed over (the server cannot check this, it never sees the values). Board: conduction/CnKqHandover ("Zet er nooit een geheim of een deel ervan in"), conduction/PtCredentialReveal ("Notitie van Noor de Vries").
 
 #### Scenario: Noor pastes the SMTP password into the note (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** the SMTP password is one of the items
 - **WHEN** Noor's note contains that password
 - **THEN** the form refuses to hand over until the note no longer contains it
