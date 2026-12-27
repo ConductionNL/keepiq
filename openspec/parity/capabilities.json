@@ -9400,7 +9400,7 @@
       "id": "clients-12",
       "area": "clients",
       "name": "Use browser extensions for Chrome, Firefox, Edge and Safari.",
-      "keepiq": "partial",
+      "keepiq": "yes",
       "bitwarden": "yes",
       "onepassword": "yes",
       "passbolt": "yes",
@@ -9408,11 +9408,11 @@
       "hashicorp-vault": "no",
       "nextcloud-passwords": "partial",
       "built": {
-        "state": "building",
-        "evidence": "browser-extension/wxt.config.ts generates the Chrome MV3 and Firefox MV2 manifests from one source (npm run build, npm run build:firefox); .github/workflows/browser-extension.yml builds both, runs web-ext lint on the Firefox package and uploads both as artifacts; Edge takes the Chrome build; there is no Safari target",
+        "state": "built",
+        "evidence": "browser-extension/wxt.config.ts generates the Chrome MV3, Firefox MV2 and Safari MV3 manifests from one source (npm run build, build:firefox, build:safari); .github/workflows/browser-extension.yml loads the Firefox package in headless Firefox, the Chromium package in Playwright Chromium, and on macos-26 packages the Safari build into Keepiq.app (npm run package:safari) and installs it through safaridriver; Edge takes the Chrome build",
         "owner": "ConductionNL/keepiq",
-        "reachedOn": "browser-extension: npm run build or npm run build:firefox -> .output/chrome-mv3 or .output/firefox-mv2, loaded unpacked",
-        "note": "Chrome and Firefox packages are built in CI from one WXT source; neither is load-checked in a headless browser, and Edge is not checked separately. The Safari half is open: it needs a macOS runner and an Apple developer identity (DECISIONS row 20), task 1.2 of the change.",
+        "reachedOn": "browser-extension: npm run build, build:firefox or build:safari -> .output/chrome-mv3, .output/firefox-mv2 or .output/safari-mv3 (Safari: npm run package:safari -> .output/keepiq-safari.zip), loaded unpacked or installed with Allow unsigned extensions",
+        "note": "All three packages are built and load-checked in CI from one WXT source (change clients-extension-firefox-and-safari-builds, archived 2026-12-27). Edge is not checked separately. The Safari app is ad hoc signed; a signed App Store build needs the Apple developer account.",
         "defects": [
           {
             "at": ".github/workflows/browser-extension.yml",
