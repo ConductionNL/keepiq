@@ -149,7 +149,7 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 	 * @return bool
 	 */
 	private function isSettled(FederatedShare $row): bool {
-		return $row->getStatus() === FederatedShare::STATUS_REVOKED || $row->getStatus() === FederatedShare::STATUS_DECLINED;
+		return in_array($row->getStatus(), [FederatedShare::STATUS_REVOKED, FederatedShare::STATUS_DECLINED], true);
 	}//end isSettled()
 
 	/**
