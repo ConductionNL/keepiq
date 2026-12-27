@@ -86,7 +86,32 @@ function rowMatches(row: CandidateRow, page: string, rule: UriMatch): boolean {
 	return [row.url, ...(row.additionalUrls ?? [])].some((url) => matches(url, page, rule))
 }
 
-/** The `login` rows matching the page, last used first, then by name. `lastUsed` is item id to epoch ms. */
+/** How closely a login fits the page: the exact host, the same registrable domain, or only its name. */
+const RANK_HOST = 0
+const RANK_SITE = 1
+const RANK_NAME = 2
+
+/** The page's registrable domain label (`example` for `www.example.co.uk`); null for an IP or a single-label host. */
+function siteLabel(page: URL): string | null {
+	const domain = baseDomain(page.href)
+	if (!domain || !domain.includes('.')) return null
+	const label = domain.split('.', 1)[0]!.toLowerCase()
+	return /^\d+$/.test(label) ? null : label
+}
+
+/** The best rank any address or the name of the row earns on this page, or null when it does not fit at all. */
+function rankOf(row: CandidateRow, page: string, rule: UriMatch, label: string | null): number | null {
+	const host = pageUrl(page)?.host
+	const addresses = [row.url, ...(row.additionalUrls ?? [])]
+	if (host && addresses.some((url) => (webUrl(url?.trim() ?? '')?.host ?? null) === host && matches(url, page, rule))) return RANK_HOST
+	if (rowMatches(row, page, rule)) return RANK_SITE
+	return label !== null && rule !== 'never' && row.name.toLowerCase().includes(label) ? RANK_NAME : null
+}
+
+/**
+ * The `login` rows fitting the page, ranked exact host first, then same site, then name match; within a rank last used
+ * first, then by name. `lastUsed` is item id to epoch ms. A name matches when it contains the page's domain label.
+ */
 export function candidatesFor<T extends CandidateRow>(
 	page: string | undefined,
 	vault: { secrets: readonly T[]; types: ReadonlyArray<{ id: string; name: string }> },
@@ -94,9 +119,20 @@ export function candidatesFor<T extends CandidateRow>(
 	lastUsed: Readonly<Record<string, number>>,
 ): T[] {
 	if (page === undefined) return []
+	const url = pageUrl(page)
+	if (!url) return []
+	const label = siteLabel(url)
 	const loginTypes = new Set(vault.types.filter((type) => type.name === 'login').map((type) => type.id))
-	const found = vault.secrets.filter((row) => !row.blocked && row.typeId !== null && loginTypes.has(row.typeId) && rowMatches(row, page, rule))
-	return byLastUsed(found, lastUsed)
+	const ranked: Array<{ row: T; rank: number }> = []
+	for (const row of vault.secrets) {
+		if (row.blocked || row.typeId === null || !loginTypes.has(row.typeId)) continue
+		const rank = rankOf(row, page, rule, label)
+		if (rank !== null) ranked.push({ row, rank })
+	}
+	// Stable per rank, so each rank keeps last-used-then-name order.
+	const order = new Map<string, number>()
+	byLastUsed(ranked.map((entry) => entry.row), lastUsed).forEach((row, index) => order.set(row.id, index))
+	return ranked.sort((a, b) => a.rank - b.rank || order.get(a.row.id)! - order.get(b.row.id)!).map((entry) => entry.row)
 }
 
 export function byLastUsed<T extends { id: string; name: string }>(rows: T[], lastUsed: Readonly<Record<string, number>>): T[] {

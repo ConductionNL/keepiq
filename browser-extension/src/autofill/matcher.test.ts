@@ -243,7 +243,7 @@ describe('candidatesFor', () => {
 			row('b', 'B', { url: 'https://other.test/', additionalUrls: ['https://example.net/'] }),
 			row('c', 'C', { url: null, additionalUrls: ['login.example.test'] }),
 		]
-		expect(candidatesFor(page, { secrets, types }, 'baseDomain', {}).map((r) => r.id)).toEqual(['a', 'c'])
+		expect(candidatesFor(page, { secrets, types }, 'baseDomain', {}).map((r) => r.id)).toEqual(['c', 'a'])
 		expect(candidatesFor(page, { secrets, types }, 'host', {}).map((r) => r.id)).toEqual(['c'])
 	})
 
@@ -294,3 +294,36 @@ describe('candidatesFor', () => {
 		expect(candidatesFor(page, { secrets: [a], types }, 'baseDomain', {})[0]).toBe(a)
 	})
 })
+
+describe('candidatesFor ranking', () => {
+	const types = [{ id: 't-login', name: 'login' }]
+	const row = (id: string, name: string, url: string | null) => ({ id, name, url, typeId: 't-login', blocked: false })
+	const page = 'https://login.example.test/'
+
+	it('ranks the exact host, then the same site, then a name match', () => {
+		const secrets = [
+			row('name', 'My example account', 'https://other.test/'),
+			row('site', 'Zeta', 'https://accounts.example.test/'),
+			row('host', 'Yankee', 'https://login.example.test/path'),
+		]
+		expect(candidatesFor(page, { secrets, types }, 'baseDomain', {}).map((r) => r.id)).toEqual(['host', 'site', 'name'])
+	})
+
+	it('keeps last used first within a rank, without lifting a lower rank above a higher one', () => {
+		const secrets = [
+			row('host', 'Host', 'https://login.example.test/'),
+			row('siteOld', 'Alpha', 'https://example.test/'),
+			row('siteNew', 'Beta', 'https://www.example.test/'),
+		]
+		const found = candidatesFor(page, { secrets, types }, 'baseDomain', { siteNew: 9_000 })
+		expect(found.map((r) => r.id)).toEqual(['host', 'siteNew', 'siteOld'])
+	})
+
+	it('matches a name only on the page\'s domain label, never on an IP, and not under Never', () => {
+		const secrets = [row('a', 'example login', null), row('b', 'unrelated', null)]
+		expect(candidatesFor(page, { secrets, types }, 'baseDomain', {}).map((r) => r.id)).toEqual(['a'])
+		expect(candidatesFor('http://192.168.1.10/', { secrets: [row('c', '192 server', null)], types }, 'baseDomain', {})).toEqual([])
+		expect(candidatesFor(page, { secrets, types }, 'never', {})).toEqual([])
+	})
+})
+
