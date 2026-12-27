@@ -105,7 +105,6 @@ The system MUST let the owner of a secret pick two entries in the version histor
 - **AND** both passwords stay masked until the owner chooses Reveal
 
 #### Scenario: Two identical versions
-@e2e exclude Covered by tests/dialogs/VersionCompareDialog.spec.js 'says that no field changed for two identical states' and tests/vitest/versionCompare.spec.js 'reports no change for two states that differ only in fields it does not compare' (vitest, run green locally).
 
 - **GIVEN** two versions of a secret that differ only in their timestamps
 - **WHEN** the owner compares them
