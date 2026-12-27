@@ -10,6 +10,7 @@ import type { FillExecute } from '@/src/messages'
 import { getKey } from '@/src/vault/key-store'
 import { baseDomain } from '@/src/vault/match'
 import { readSnapshot } from '@/src/vault/store'
+import type { StoredSecretRow } from '@/src/vault/types'
 import { codeIntentOf, forgetCodeIntent, type CodeIntent } from './code-intent'
 import { combine, fits, isInsecure } from './fill'
 import { isWebUrl } from './frames'
@@ -21,52 +22,73 @@ export interface LoadedPage {
 	url: string | undefined
 }
 
-/** `tabs.onUpdated` for the background: a finished load may be the page the pending code waits for. */
-export function onPageComplete(tabId: number, change: { status?: string }, tab: { url?: string }): void {
-	if (change.status !== 'complete') return
-	void fillPendingCode({ tabId, url: tab.url }).catch((error: unknown) => console.error('[keepiq] code after login', error))
+/** The code to type and the origin whose page may receive it. */
+interface CodeForPage {
+	code: string
+	origin: string
+}
+
+/** `tabs.onUpdated` reported the tab finished loading: only a tab with a pending intent is looked at. */
+export async function onPageComplete(tabId: number): Promise<void> {
+	if (!(await codeIntentOf(tabId))) return
+	const url = (await browser.tabs.get(tabId).catch(() => undefined))?.url
+	await fillPendingCode({ tabId, url })
 }
 
 /** Fills the pending code when this is the page it was waiting for; whether a field took it. */
 export async function fillPendingCode(page: LoadedPage, now = Date.now()): Promise<boolean> {
 	const intent = await codeIntentOf(page.tabId)
 	if (!intent) return false
-	const url = page.url
-	const code = url && isOnTime(intent, url, now) ? await codeFor(intent, url) : null
-	if (url === undefined || code === null) {
+	const target = await codeForPage(intent, page, now)
+	if (target === null) {
 		await forgetCodeIntent(page.tabId)
 		return false
 	}
-	const filled = await send({ tabId: page.tabId, url }, code)
+	const filled = await send(page.tabId, target)
 	// A page without a code field leaves the intent for the next page, until it expires.
 	if (filled) await forgetCodeIntent(page.tabId)
 	return filled
 }
 
-/** Within the five minutes and on the intent's own site, over the web. */
-const isOnTime = (intent: CodeIntent, url: string, now: number) =>
-	intent.expiresAt > now && isWebUrl(url) && baseDomain(url) === intent.domain
+/** The code for this page, or `null` when it is too late, another site, or the login may not be filled here. */
+async function codeForPage(intent: CodeIntent, page: LoadedPage, now: number): Promise<CodeForPage | null> {
+	const url = page.url
+	if (intent.expiresAt <= now || !isOnIntentSite(intent, url)) return null
+	const code = await codeFor(intent, url)
+	return code === null ? null : { code, origin: new URL(url).origin }
+}
+
+/** A web page of the registrable domain the login was filled on. */
+const isOnIntentSite = (intent: CodeIntent, url: string | undefined): url is string =>
+	url !== undefined && isWebUrl(url) && baseDomain(url) === intent.domain
 
 /** The login's code now, or `null` when the vault is locked or the login may not be filled here. */
 async function codeFor(intent: CodeIntent, url: string): Promise<string | null> {
 	const key = await getKey(intent.accountId)
-	const row = key ? await fillableRow(intent, url) : null
-	if (!key || !row) return null
+	if (!key) return null
+	const row = await fillableRow(intent, url)
+	return row ? digitsOf(row, key) : null
+}
+
+async function digitsOf(row: OpenSecretRow, key: CryptoKey): Promise<string | null> {
 	const seed = await seedOf(row, key)
 	return seed === null ? null : (await currentCode(seed))?.digits ?? null
 }
 
-/** The intent's login when it is still there, readable, holds a code, matches the page and the page is secure. */
+/** The intent's login when it is still there, may be filled, matches the page and the page is secure. */
 async function fillableRow(intent: CodeIntent, url: string): Promise<OpenSecretRow | null> {
 	const vault = await readSnapshot(intent.accountId)
 	const row = vault?.secrets.find((secret) => secret.id === intent.itemId)
-	if (!vault || !row || row.blocked || row.reprompt === true || !hasCode(row)) return null
-	const matches = fits(row, vault.types, (await readSettings(intent.accountId)).uriMatch, url)
-	return matches && !isInsecure(row, [{ frameId: 0, url }]) ? row : null
+	if (!vault || !row || !mayFill(row)) return null
+	const rule = (await readSettings(intent.accountId)).uriMatch
+	return fits(row, vault.types, rule, url) && !isInsecure(row, [{ frameId: 0, url }]) ? row : null
 }
 
-async function send(page: { tabId: number; url: string }, code: string): Promise<boolean> {
-	const message: FillExecute = { kind: 'fill.execute', username: null, password: null, code, origin: new URL(page.url).origin }
-	const reply = await browser.tabs.sendMessage(page.tabId, message, { frameId: 0 }).catch(() => null)
+/** Not blocked, not asking for the master password, and holding a code. */
+const mayFill = (row: StoredSecretRow): row is OpenSecretRow => !row.blocked && row.reprompt !== true && hasCode(row)
+
+async function send(tabId: number, target: CodeForPage): Promise<boolean> {
+	const message: FillExecute = { kind: 'fill.execute', username: null, password: null, code: target.code, origin: target.origin }
+	const reply = await browser.tabs.sendMessage(tabId, message, { frameId: 0 }).catch(() => null)
 	return combine([reply]).code
 }

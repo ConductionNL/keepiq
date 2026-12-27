@@ -134,6 +134,17 @@ function onPopupMessage(m: PopupMessage, sender: Sender, respond: (reply: unknow
 	return true
 }
 
+/** A tab starts loading (its frames are forgotten) or finishes (a pending one-time code may follow the login). */
+function onTabUpdated(tabId: number, status: string | undefined): void {
+	if (status === 'loading') forgetTab(tabId)
+	if (status === 'complete') void onPageComplete(tabId).catch((error: unknown) => console.error('[keepiq] code after login', error))
+}
+
+function onTabRemoved(tabId: number): void {
+	forgetTab(tabId)
+	void forgetCodeIntent(tabId)
+}
+
 export default defineBackground(() => {
 	setUnauthorizedHandler((accountId) => markLoggedOut(accountId, true))
 
@@ -147,14 +158,8 @@ export default defineBackground(() => {
 		if (page === 'popup') return onPopupMessage(msg as PopupMessage, sender, sendResponse)
 	})
 
-	browser.tabs.onUpdated.addListener((tabId, change, tab) => {
-		if (change.status === 'loading') forgetTab(tabId)
-		onPageComplete(tabId, change, tab)
-	})
-	browser.tabs.onRemoved.addListener((tabId) => {
-		forgetTab(tabId)
-		void forgetCodeIntent(tabId)
-	})
+	browser.tabs.onUpdated.addListener((tabId, change) => onTabUpdated(tabId, change.status))
+	browser.tabs.onRemoved.addListener(onTabRemoved)
 
 	registerMenus()
 	registerInlineSessions()
