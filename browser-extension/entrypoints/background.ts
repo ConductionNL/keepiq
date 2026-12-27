@@ -9,7 +9,7 @@ import { setUnauthorizedHandler } from '@/src/api/client'
 import { accountStatus, getAccount, markLoggedOut } from '@/src/accounts/store'
 import { clearIntent } from '@/src/add-intent'
 import { captureSubmitted, dropAllCaptures, focusBar, handleNotification, registerCaptureQueue, reshow, showPending } from '@/src/autofill/capture-queue'
-import { fillPendingCode } from '@/src/autofill/code-after-login'
+import { onPageComplete } from '@/src/autofill/code-after-login'
 import { forgetCodeIntent } from '@/src/autofill/code-intent'
 import { registerDefaultManager } from '@/src/autofill/default-manager'
 import { handleFillRequest } from '@/src/autofill/fill'
@@ -149,7 +149,7 @@ export default defineBackground(() => {
 
 	browser.tabs.onUpdated.addListener((tabId, change, tab) => {
 		if (change.status === 'loading') forgetTab(tabId)
-		if (change.status === 'complete') void fillPendingCode(tabId, tab.url).catch((error: unknown) => console.error('[keepiq] code after login', error))
+		onPageComplete(tabId, change, tab)
 	})
 	browser.tabs.onRemoved.addListener((tabId) => {
 		forgetTab(tabId)

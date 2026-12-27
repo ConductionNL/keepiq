@@ -207,14 +207,14 @@ interface LoginFilled {
 async function afterLoginFill({ tabId, accountId, row, seed, settings }: LoginFilled): Promise<void> {
 	rememberItem(tabId, row.id)
 	await recordLastUsed(accountId, row.id)
-	await expectCodePage(tabId, accountId, row)
+	await expectCodePage({ tabId, accountId, row })
 	// Computed again, so a fill that crossed into the next period copies the code that works now.
 	const copied = settings.autoCopyTotp ? await codeOf(seed) : null
 	if (copied) await writeFromBackground(copied, settings.clearClipboardMs, { codeOf: accountId })
 }
 
 /** A login with a code leaves a one-shot intent, so the code page after the password page is filled too (`code-after-login.ts`). */
-async function expectCodePage(tabId: number, accountId: string, row: OpenSecretRow): Promise<void> {
+async function expectCodePage({ tabId, accountId, row }: { tabId: number; accountId: string; row: OpenSecretRow }): Promise<void> {
 	if (!hasCode(row) || row.reprompt === true) return
 	const url = (await browser.tabs.get(tabId).catch(() => undefined))?.url
 	if (url && isWebUrl(url)) await rememberCodeIntent({ tabId, accountId, itemId: row.id, url })

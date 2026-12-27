@@ -77,10 +77,10 @@ describe('the one-time code on the page after the login', () => {
 		await vault()
 		await intent()
 		tabUrl = 'https://example.test/two-factor'
-		expect(await fillPendingCode(TAB, tabUrl)).toBe(true)
+		expect(await fillPendingCode({ tabId: TAB, url: tabUrl })).toBe(true)
 		expect(sent).toEqual([{ message: { kind: 'fill.execute', username: null, password: null, code: '287082', origin: 'https://example.test' }, frameId: 0 }])
 		expect(await codeIntentOf(TAB)).toBeUndefined()
-		expect(await fillPendingCode(TAB, 'https://example.test/later')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/later' })).toBe(false)
 		expect(sent).toHaveLength(1)
 	})
 
@@ -88,21 +88,21 @@ describe('the one-time code on the page after the login', () => {
 		await vault()
 		await intent()
 		answer = { filled: 'none', code: false }
-		expect(await fillPendingCode(TAB, 'https://example.test/consent')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/consent' })).toBe(false)
 		expect(await codeIntentOf(TAB)).toBeDefined()
 		answer = { filled: 'none', code: true }
 		vi.setSystemTime(59_000 + INTENT_MS - 1000)
-		expect(await fillPendingCode(TAB, 'https://example.test/two-factor')).toBe(true)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/two-factor' })).toBe(true)
 		expect(executed()).toHaveLength(2)
 	})
 
 	it('computes and fills nothing on another site, and deletes the intent', async () => {
 		await vault()
 		await intent()
-		expect(await fillPendingCode(TAB, 'https://attacker.example.net/')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://attacker.example.net/' })).toBe(false)
 		expect(sent).toEqual([])
 		expect(await codeIntentOf(TAB)).toBeUndefined()
-		expect(await fillPendingCode(TAB, 'https://example.test/two-factor')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/two-factor' })).toBe(false)
 		expect(sent).toEqual([])
 	})
 
@@ -110,7 +110,7 @@ describe('the one-time code on the page after the login', () => {
 		await vault()
 		await intent()
 		vi.setSystemTime(59_000 + INTENT_MS)
-		expect(await fillPendingCode(TAB, 'https://example.test/two-factor')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/two-factor' })).toBe(false)
 		expect(sent).toEqual([])
 		expect(await codeIntentOf(TAB)).toBeUndefined()
 	})
@@ -120,17 +120,17 @@ describe('the one-time code on the page after the login', () => {
 		await intent()
 		await lock(accountId)
 		expect(await codeIntentOf(TAB)).toBeUndefined()
-		expect(await fillPendingCode(TAB, 'https://example.test/two-factor')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/two-factor' })).toBe(false)
 		expect(sent).toEqual([])
 	})
 
 	it('fills nothing for an http page, a login that was deleted or one that no longer matches the page', async () => {
 		await vault()
 		await intent('https://example.test/login')
-		expect(await fillPendingCode(TAB, 'http://example.test/two-factor')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'http://example.test/two-factor' })).toBe(false)
 		await vault({ url: 'https://elsewhere.test/' })
 		await intent()
-		expect(await fillPendingCode(TAB, 'https://example.test/two-factor')).toBe(false)
+		expect(await fillPendingCode({ tabId: TAB, url: 'https://example.test/two-factor' })).toBe(false)
 		expect(sent).toEqual([])
 	})
 })
