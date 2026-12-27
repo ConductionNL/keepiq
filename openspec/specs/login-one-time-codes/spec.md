@@ -459,6 +459,7 @@ A passkey entry without a credential id, RP id or key material MUST be rejected 
 - **WHEN** the user imports it
 - **THEN** the login is imported without the passkey
 - **AND** the passkey appears in the rejected list with a reason
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'imports the login without a passkey that has no RP id and says why' (the login imports without passkeys and the passkey is rejected with a reason; checked to fail when the RP id requirement is dropped) (vitest).
 
 ### Requirement: The import preview marks rows with a code or passkeys
 
