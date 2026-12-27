@@ -119,6 +119,24 @@ class KeyGeneratorServiceTest extends TestCase {
 	}//end testNoSpecialCharacters()
 
 	/**
+	 * With special characters on, every OWASP symbol can appear in the output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-special-characters-definition
+	 */
+	public function testEveryOwaspSymbolCanAppear(): void {
+		$seen = '';
+		for ($i = 0; $i < 60; $i++) {
+			$seen .= $this->service->generate(length: 128, includeSpecialCharacters: true);
+		}
+
+		foreach (str_split('!@#$%^&*()-_=+[]{}|;:,.<>?/') as $symbol) {
+			$this->assertStringContainsString($symbol, $seen, 'Symbol never generated: ' . $symbol);
+		}
+	}//end testEveryOwaspSymbolCanAppear()
+
+	/**
 	 * Excluded characters never appear in the output.
 	 *
 	 * @return void

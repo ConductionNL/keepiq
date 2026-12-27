@@ -93,6 +93,7 @@ The special characters set MUST be the OWASP recommended symbol set:
 This is the authoritative set used when `include_special_characters = true`. Users requiring finer control may use `excluded_characters` or `regex`.
 
 #### Scenario: Special characters included
+@e2e exclude Server-side character set resolution, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testEveryOwaspSymbolCanAppear).
 - GIVEN a request with `include_special_characters = true`
 - WHEN the generator resolves the character set
 - THEN the resolved set MUST include the OWASP recommended symbol set
