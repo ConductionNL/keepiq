@@ -186,6 +186,9 @@ enrol_finger() {
 	before="$(finger_count)"; before="${before:-0}"
 	adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 	adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+	# An earlier test's app (the passkey test app on API 34) can still be in
+	# front and keep Settings behind it: go home first.
+	adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
 	sleep 1
 	adb shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null 2>&1 \
 		|| adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null
@@ -234,7 +237,9 @@ if adb shell locksettings set-pin "$SCREEN_PIN" >/dev/null && enrol_finger 1; th
 	# A second finger: the AndroidKeyStore key of the first class is invalidated.
 	if enrol_finger 2; then
 		adb shell input keyevent KEYCODE_WAKEUP
+		video_start keepiq-android-biometric-enrolment
 		run_class BiometricEnrolmentTest -e keepiqAppPassword "$APP_PASSWORD" || status=1
+		video_stop keepiq-android-biometric-enrolment
 	else
 		adb exec-out screencap -p > "$OUT/biometric-enrol-2-failed.png" || true
 		echo "::error::the emulator did not enrol a second fingerprint; see biometric-enrol-2-failed.png"
