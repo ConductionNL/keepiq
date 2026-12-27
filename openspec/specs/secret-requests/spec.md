@@ -257,6 +257,7 @@ Notification content:
 All fields listed in `requested_fields` MUST be submitted with a non-empty value. The system MUST reject submissions where any requested field is empty or missing.
 
 #### Scenario: Empty field submitted
+@e2e exclude server-side refusal on the anonymous fill link, covered by tests/Unit/Service/SecretRequestServiceTest.php testFillRejectsEmptyValue (an empty value for a requested field is refused with 'Empty value for field') and testFillRejectsMissingField (phpunit, run green locally)
 - GIVEN a SecretRequest requesting fields `[username, password]`
 - WHEN the submitter sends values with `password` empty
 - THEN the system MUST return a validation error and MUST NOT store any submitted values
@@ -265,6 +266,7 @@ All fields listed in `requested_fields` MUST be submitted with a non-empty value
 Once a SecretRequest is fulfilled, the fill-in link MUST be invalidated and no further submissions accepted. Write-once applies per SecretRequest — a re-request (see below) creates a new SecretRequest with its own lifecycle.
 
 #### Scenario: No second submission after fulfilment
+@e2e exclude server-side refusal on the anonymous fill link, covered by tests/Unit/Service/SecretRequestServiceTest.php testGetByTokenThrows410OnFulfilled (a fulfilled request answers 410 and the fill link is closed) and testApproveRejectsAlreadyFulfilled (phpunit, run green locally)
 - GIVEN a SecretRequest that has already been fulfilled
 - WHEN a further submission is attempted on the same fill-in link
 - THEN the system MUST reject it and accept no further values for that SecretRequest
