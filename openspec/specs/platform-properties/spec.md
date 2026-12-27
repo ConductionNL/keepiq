@@ -10,6 +10,7 @@ Keepiq takes its look from the Nextcloud theme (or thematiq) and its language fr
 Keepiq SHALL style every page, dialog and dashboard widget through Nextcloud theme variables, so the theme set by Nextcloud theming or thematiq (NL Design System tokens) applies without a code change. A colour value SHALL appear in `src/` only as the fallback of a `var()`. The web app manifest's theme and background colours SHALL follow the instance's primary colour. Covers capability row `clients-16`.
 
 #### Scenario: A municipality applies its house style
+@e2e exclude Needs thematiq with a configured token set; covered by tests/vitest/platform-properties.spec.js 'passes every stylesheet in src/, so the theme sets every colour' (vitest: every stylesheet in src/ passes keepiq/no-bare-hex-color, so each colour comes from a Nextcloud theme variable that thematiq sets).
 
 - **GIVEN** thematiq is configured with the design tokens of Zuiddrecht
 - **WHEN** a vault user opens the Keepiq dashboard and a secret
