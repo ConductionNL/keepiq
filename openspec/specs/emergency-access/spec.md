@@ -228,6 +228,7 @@ Keepiq SHALL let a vault owner register an emergency contact with a configured w
 - **THEN** the contact record status MUST be `pending-confirmation` and the contact MUST NOT be able to request or receive access until the owner separately confirms
 
 #### Scenario: Confirmation wraps key material for the contact's current key only
+@e2e exclude not built: there is no confirm step and no `pending-confirmation` state; the owner's browser wraps the recovery envelope to the contact's certificate when it designates (covered by the Envelope scenario), so nothing confirms later
 
 - **GIVEN** a `pending-confirmation` emergency contact record
 - **WHEN** the owner confirms it
@@ -287,6 +288,7 @@ Keepiq SHALL run a background job that transitions an emergency access request f
 Keepiq's secret-read authorization SHALL treat a `granted` emergency access request as an additional valid identity for the named owner's secrets, without introducing a parallel access-control mechanism.
 
 #### Scenario: Contact with granted view access can read the owner's secrets
+@e2e exclude not built: the secret list and read endpoints check no emergency grant; a granted contact fetches the grantor's recovery envelope instead (`emergencyAccess#envelope`) and the secret read path is unchanged
 
 - **GIVEN** a `granted` emergency access request naming a contact for a specific owner, level `view`
 - **WHEN** the contact calls the secret list/read endpoints
@@ -304,6 +306,7 @@ Keepiq's secret-read authorization SHALL treat a `granted` emergency access requ
 Keepiq SHALL dispatch typed events for request, rejection, and grant so the (separately specced) audit-trail change can persist them.
 
 #### Scenario: Grant dispatches a typed event with no key material
+@e2e exclude not built: no `EmergencyAccessGrantedEvent` class exists; the approval is recorded as the `emergency_access.approved` audit event with no key material
 
 - **GIVEN** an emergency access request transitions to `granted`
 - **WHEN** the transition occurs
