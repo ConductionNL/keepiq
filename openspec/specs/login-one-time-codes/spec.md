@@ -164,6 +164,7 @@ The detail sidebar MUST list a secret's passkeys, for any type whose row holds a
 - **WHEN** the user opens it in the secret detail sidebar
 - **THEN** both passkeys are listed with relying party, user name and created date
 - **AND** no private key, masked or otherwise, and no copy action for one is shown
+- @e2e exclude covered by tests/components/PasskeyList.spec.js 'lists each passkey by site, account and date, never its private key' (a list of two shows site, account and date, no private key, no reveal and no copy) (vitest, run green locally)
 
 ### Requirement: A passkey can be deleted from a login
 
@@ -175,6 +176,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **WHEN** the owner chooses Delete on the first and confirms
 - **THEN** the login is saved with only the second passkey, byte for byte as before
 - **AND** cancelling the confirmation instead leaves both passkeys stored
+- @e2e exclude covered by tests/components/PasskeyList.spec.js 'asks first, then emits the others exactly as stored' (Delete asks first, then emits the other entry exactly as stored) and tests/components/PasskeyList.more.spec.js 'deletes nothing when the confirmation is cancelled' (vitest, run green locally)
 
 #### Scenario: A partner stops the passkey delete
 @e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
