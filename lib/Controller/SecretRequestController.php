@@ -176,7 +176,7 @@ class SecretRequestController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 400 403 404 409
+	 * @openapi-status 201 400 403 404 409
 	 *
 	 * @spec openspec/changes/implement-secret-requests/tasks.md#task-4.1
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-create-secret-request
@@ -215,15 +215,30 @@ class SecretRequestController extends OCSController {
 			);
 		}
 
+		return $this->createdResponse(
+			ask: ['secretId' => $secretId, 'suiteId' => $encryptionSuiteId, 'fields' => $requestedFields, 'expiresAt' => $expiresAt],
+			route: [
+				'caller'      => ['userId' => $user->getUID(), 'secretId' => $secretId, 'isReRequest' => $isReRequest],
+				'placeholder' => ['applicationId' => $applicationId, 'name' => $name, 'folderId' => $folderId],
+			]
+		);
+	}//end create()
+
+	/**
+	 * Create the request a validated POST body describes and answer with it, or with the refusal.
+	 *
+	 * @param array{secretId: string, suiteId: string, fields: array<mixed>, expiresAt: string|null} $ask The request to create,
+	 *        as newRequest() reads it
+	 * @param array{caller: array{userId: string, secretId: string, isReRequest: bool}, placeholder: array<string,mixed>} $route The caller
+	 *        and placeholder, as routeOf() reads them
+	 *
+	 * @return JSONResponse 201 with the created request, or the refusal's status
+	 */
+	private function createdResponse(array $ask, array $route): JSONResponse {
 		try {
 			$entity = $this->dispatchCreate(
-				request: $this->newRequest(
-					ask: ['secretId' => $secretId, 'suiteId' => $encryptionSuiteId, 'fields' => $requestedFields, 'expiresAt' => $expiresAt]
-				),
-				route: $this->routeOf(
-					caller: ['userId' => $user->getUID(), 'secretId' => $secretId, 'isReRequest' => $isReRequest],
-					placeholder: ['applicationId' => $applicationId, 'name' => $name, 'folderId' => $folderId]
-				)
+				request: $this->newRequest(ask: $ask),
+				route: $this->routeOf(caller: $route['caller'], placeholder: $route['placeholder'])
 			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(
@@ -233,7 +248,7 @@ class SecretRequestController extends OCSController {
 		}//end try
 
 		return new JSONResponse(data: $entity->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-	}//end create()
+	}//end createdResponse()
 
 	/**
 	 * The request to create, from the POST body.
