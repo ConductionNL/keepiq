@@ -26,6 +26,7 @@ Settings MUST be grouped: this account, autofill, new items, appearance, Keepiq 
 - **GIVEN** the save offer and suggestions switched off
 - **WHEN** a new login is submitted, and a page asks whether to suggest
 - **THEN** no save is offered, and the page is told not to suggest
+- @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts 'drops a new login while "Ask to add login" is off' (no save is offered) and browser-extension/src/autofill/inline-session.new-password.test.ts 'offers no strong password while inline suggestions are off, and offers one again once they are on' (no suggestion) (vitest, run green locally, mutation caught)
 
 #### Scenario: Type, theme, About
 - **GIVEN** Settings
