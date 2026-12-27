@@ -48,7 +48,13 @@ fun UnlockScreen(state: AppState, activity: FragmentActivity, accountId: String)
     var pin by remember(accountId) { mutableStateOf("") }
     var usePassword by remember(accountId) { mutableStateOf(false) }
     val pinSet = state.client.pins.has(accountId)
-    val biometricOn = state.biometric.isEnabled(accountId) && state.biometric.canUse()
+    // Keyed on the message and busy state: a failed biometric unlock that drops
+    // the wrap (a new fingerprint) ends in a message, and the button must go
+    // with it. Without the keys only the column below would recompose and the
+    // button would stay, read from before the wrap was dropped.
+    val biometricOn = remember(accountId, message, busy) {
+        state.biometric.isEnabled(accountId) && state.biometric.canUse()
+    }
 
     LaunchedEffect(accountId) { if (gate == null) state.refreshGate(accountId) }
     LaunchedEffect(accountId, gate is UnlockGate.Ready, biometricOn) {
