@@ -247,4 +247,107 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 		await note.fill('Het wachtwoord staat in het portaal.')
 		await expect(warning).toHaveCount(0)
 	})
+
+	test('the form offers only API keys, client secrets, passwords and logins', async ({
+		page,
+	}) => {
+		// The development seed (lib/Repair/SeedDevelopmentSecrets.php) holds
+		// a login (GitHub) and an API key (AWS Console), which may be handed
+		// over, and a database, an SSH key, a certificate and a note, which
+		// may not.
+		await openFormForZuiddrecht(page)
+		const search = page.locator('[data-testid="handover-secret-search"]')
+		const results = page.locator('[data-testid="handover-secret-results"]')
+
+		for (const name of ['GitHub', 'AWS Console']) {
+			await search.fill(name)
+			await expect(results, `${name} is offered`).toContainText(name, {
+				timeout: 15_000,
+			})
+		}
+
+		for (const name of [
+			'Production Database',
+			'SSH Deploy Key',
+			'TLS Wildcard Certificate',
+			'Server Room WiFi',
+		]) {
+			await search.fill(name)
+			await expect(
+				page.getByText(/No API keys, client secrets, passwords or logins match|Geen API-sleutels/i),
+				`${name} is not offered`,
+			).toBeVisible({ timeout: 15_000 })
+			await expect(results).toHaveCount(0)
+		}
+	})
+
+	test('Noor hands the client\'s secrets over for 7 days with confirmation and rotation on', async ({
+		page,
+	}) => {
+		// The scenario names three secrets; the development seed holds two of
+		// the four handover types (the GitHub login and the AWS Console API
+		// key), so the handover carries those two. What is checked is the
+		// same: one request with one item per secret, the 7-day expiry, both
+		// choices on, the two administrators, and every item shown as sent.
+		let sent: string | null = null
+		await page.route('**/apps/keepiq/api/handovers', async (route) => {
+			if (route.request().method() !== 'POST') {
+				return route.fallback()
+			}
+			sent = route.request().postData()
+			const body = JSON.parse(sent ?? '{}')
+			return answer(route, {
+				id: 'handover-1',
+				items: body.items.map((item: { id: string, label: string }) => ({
+					id: item.id,
+					label: item.label,
+					status: 'sent',
+					expiresAt: new Date(Date.now() + body.expiryHours * 3_600_000).toISOString(),
+				})),
+			})
+		})
+		await openFormForZuiddrecht(page)
+
+		await page
+			.locator('[data-testid="handover-environment"]')
+			.selectOption(ENVIRONMENT.ref)
+		for (const contact of ['contact-fatima', 'contact-joris']) {
+			await page
+				.locator(`[data-testid="handover-recipients"] input[value="${contact}"]`)
+				.check()
+		}
+		for (const [index, name] of ['GitHub', 'AWS Console'].entries()) {
+			await page.locator('[data-testid="handover-secret-search"]').fill(name)
+			const add = page
+				.locator('[data-testid="handover-secret-results"] li', { hasText: name })
+				.locator('[data-testid^="handover-add-"]')
+			await expect(add).toBeVisible({ timeout: 15_000 })
+			await add.click()
+			await expect(page.locator('[data-testid^="handover-item-"]')).toHaveCount(index + 1, {
+				timeout: 15_000,
+			})
+		}
+		await page.locator('[data-testid="handover-expiry-168"]').check()
+		await page.locator('[data-testid="handover-confirmation"]').check()
+		await page.locator('[data-testid="handover-rotation"]').check()
+		await page
+			.locator('[data-testid="handover-note"]')
+			.fill('De sleutels voor de livegang van zuiddrecht.conduction.cloud.')
+		await expect(page.locator('[data-testid="handover-views"]')).toContainText('1')
+		await page.locator('[data-testid="handover-submit"]').click()
+
+		const created = page.locator('[data-testid="handover-created"]')
+		await expect(created).toBeVisible({ timeout: 15_000 })
+		await expect(created.locator('li')).toHaveCount(2)
+		expect(sent, 'the form sent no create request').not.toBeNull()
+		const body = JSON.parse(sent ?? '{}')
+		expect(body.clientOrganisationId).toBe(ZUIDDRECHT.id)
+		expect(body.environmentRef).toBe(ENVIRONMENT.ref)
+		expect([...body.recipients].sort()).toEqual(['contact-fatima', 'contact-joris'])
+		expect(body.items).toHaveLength(2)
+		expect(body.expiryHours).toBe(168)
+		expect(body.confirmationRequired).toBe(true)
+		expect(body.rotationAllowed).toBe(true)
+		expect(body.note).toContain('livegang')
+	})
 })
