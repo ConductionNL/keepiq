@@ -73,6 +73,32 @@ describe('Settings', () => {
 		expect((await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Type' })).value).toBe('t-note')
 	})
 
+	it('keeps a note type and the dark theme chosen in quick succession, and About names both versions', async () => {
+		fakeBackground({ accountSettings: { serverUrl: 'https://example.org', keepiqVersion: '0.3.12' } })
+		const user = await openSettings()
+		await user.click(screen.getByRole('button', { name: 'Appearance' }))
+		await user.selectOptions(await screen.findByRole('combobox', { name: 'Theme' }), 'Dark')
+		await user.click(screen.getByRole('button', { name: 'Back' }))
+		await user.click(within(screen.getByRole('list')).getByRole('button', { name: 'Vault' }))
+		await user.selectOptions(await screen.findByRole('combobox', { name: 'Default item type in this extension' }), 'Note')
+		await user.click(screen.getByRole('button', { name: 'Back' }))
+		cleanup()
+		// Reopen the popup with nothing painted or mirrored: both stored choices must bring it back.
+		localStorage.clear()
+		applyTheme('system')
+		expect(theme()).toBeUndefined()
+		const reopened = await openSettings()
+		await waitFor(() => expect(theme()).toBe('dark'))
+		await reopened.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Vault' }))
+		await reopened.click(await screen.findByRole('button', { name: 'New' }))
+		expect((await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Type' })).value).toBe('t-note')
+		await reopened.click(screen.getByRole('button', { name: 'Cancel' }))
+		await reopened.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Settings' }))
+		await reopened.click(screen.getByRole('button', { name: 'About' }))
+		expect(await screen.findByText('Version 0.0.1')).toBeTruthy()
+		expect(screen.getByText('Keepiq 0.3.12')).toBeTruthy()
+	})
+
 	it('drops the cards\' copy actions when quick copy is off, keeping the detail\'s', async () => {
 		fakeBackground({ decrypted: { i1: { login: 'alice', key: 'hunter2' } } })
 		const user = await openSettings()
