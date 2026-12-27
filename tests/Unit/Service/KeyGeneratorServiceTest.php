@@ -76,6 +76,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * Default mode produces a 16-character string from the full set.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-configuration-fields
 	 */
 	public function testDefaultLengthAndCharset(): void {
 		$key = $this->service->generate();
@@ -88,6 +90,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * Custom length is honoured.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-configuration-fields
 	 */
 	public function testCustomLength(): void {
 		$key = $this->service->generate(length: 24);
@@ -118,6 +122,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * Excluded characters never appear in the output.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-character-exclusion
 	 */
 	public function testCharacterExclusion(): void {
 		// Generate many keys to make accidental absence unlikely.
@@ -151,6 +157,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * Length below the minimum is rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-minimum-length
 	 */
 	public function testLengthTooShortRejected(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -161,6 +169,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * A character set reduced below 2 distinct characters is rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-minimum-viable-character-set
 	 */
 	public function testCharsetTooSmallRejected(): void {
 		// Exclude all but one character from the alphanumeric set.
@@ -177,6 +187,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * A fully exhausted character set is rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-minimum-viable-character-set
 	 */
 	public function testCharsetEmptyRejected(): void {
 		$all = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -209,6 +221,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * Regex with exact length generates a matching key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-regex-override
 	 */
 	public function testRegexExactLength(): void {
 		$regex = '^[a-zA-Z0-9!@#]{16}$';
@@ -264,6 +278,8 @@ class KeyGeneratorServiceTest extends TestCase {
 	 * Regex with no length quantifier is rejected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/key-generator/spec.md#requirement-regex-override
 	 */
 	public function testRegexMissingQuantifierRejected(): void {
 		$this->expectException(InvalidArgumentException::class);

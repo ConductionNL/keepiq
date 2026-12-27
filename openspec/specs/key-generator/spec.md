@@ -22,6 +22,7 @@ The key generator MUST accept the following configuration:
 | `regex` | string | `""` | When valid (see below), overrides all other fields |
 
 #### Scenario: Configuration accepted
+@e2e exclude Server-side parsing of the generator configuration, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testDefaultLengthAndCharset, testCustomLength).
 - GIVEN a key-generation request providing `length`, `include_special_characters`, `excluded_characters`, or `regex`
 - WHEN the generator parses the configuration
 - THEN the system MUST accept the recognized fields and apply their documented defaults for any omitted field
@@ -30,6 +31,7 @@ The key generator MUST accept the following configuration:
 The system MUST reject generation requests where the resolved length is less than 8 characters.
 
 #### Scenario: Length too short
+@e2e exclude Server-side validation of the generator request, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testLengthTooShortRejected).
 - GIVEN a request with `length = 6` and no regex
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error
@@ -46,11 +48,13 @@ Valid examples: `^[a-zA-Z0-9!@#]{16}$`, `^[^\s<>]{16}$`
 Invalid example: `^[^\s<>]$` — no length quantifier, cannot determine output length
 
 #### Scenario: Valid regex
+@e2e exclude Server-side regex generation contract, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testRegexExactLength).
 - GIVEN a request with a valid regex
 - WHEN the generator processes the request
 - THEN the system MUST generate a value matching the regex and return it
 
 #### Scenario: Invalid regex (no length)
+@e2e exclude Server-side validation of the generator request, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testRegexMissingQuantifierRejected).
 - GIVEN a request with a regex that has no length quantifier
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error explaining the regex is invalid
@@ -97,6 +101,7 @@ This is the authoritative set used when `include_special_characters = true`. Use
 Characters listed in `excluded_characters` MUST be removed from the character set before generation.
 
 #### Scenario: Excluded characters removed
+@e2e exclude Server-side character set resolution, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testCharacterExclusion).
 - GIVEN a request listing characters in `excluded_characters`
 - WHEN the generator resolves the character set
 - THEN those characters MUST be removed before generation
@@ -105,6 +110,7 @@ Characters listed in `excluded_characters` MUST be removed from the character se
 After applying `excluded_characters`, the resolved character set MUST contain at least 2 distinct characters. If the resolved set contains fewer than 2 characters, the system MUST return a validation error before attempting generation.
 
 #### Scenario: Character set exhausted
+@e2e exclude Server-side validation of the generator request, not browser-observable. Covered by PHPUnit: tests/Unit/Service/KeyGeneratorServiceTest.php (testCharsetTooSmallRejected, testCharsetEmptyRejected).
 - GIVEN a request where `excluded_characters` removes all but 1 (or all) characters from the resolved set
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error indicating the character set is too small
