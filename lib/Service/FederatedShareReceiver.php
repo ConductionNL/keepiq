@@ -185,7 +185,7 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 	 *
 	 * @return FederationPartner|null
 	 */
-	private function senderPartner(string $owner): ?FederationPartner {
+	private function senderPartner(string $owner): FederationPartner|null {
 		try {
 			// The owner's address names whose signature this is; Nextcloud 35
 			// cannot verify an RFC 9421 signature without it.
