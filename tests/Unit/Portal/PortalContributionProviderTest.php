@@ -52,7 +52,14 @@ class PortalContributionProviderTest extends TestCase {
 		$manifest = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client']);
 
 		$this->assertSame(
-			expected: [['id' => 'credentialHandovers', 'label' => 'Credential handovers', 'source' => ['action' => 'listCredentialHandovers']]],
+			expected: [
+				[
+					'id'         => 'credentialHandovers',
+					'label'      => 'Credential handovers',
+					'source'     => ['action' => 'listCredentialHandovers'],
+					'rowActions' => ['revealCredential', 'confirmCredential', 'requestCredentialRotation'],
+				],
+			],
 			actual: $manifest['collections']
 		);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
@@ -97,6 +104,30 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'hideAfterSeconds', array: $action);
 		}
 	}//end testEveryActionIsHandedOverAsAnEndpointForward()
+
+	/**
+	 * The list offers reveal, confirm and rotation on each row, and each forwards the row's item id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover-row-actions/specs/integration-boundary/spec.md#requirement-the-handover-list-offers-its-row-actions-to-the-portal
+	 */
+	public function testTheListOffersTheRowActionsAndForwardsTheRowItemId(): void {
+		$manifest = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client']);
+		$byId     = array_column(array: $manifest['actions'], column_key: null, index_key: 'id');
+
+		$this->assertSame(
+			expected: ['revealCredential', 'confirmCredential', 'requestCredentialRotation'],
+			actual: $manifest['collections'][0]['rowActions']
+		);
+		foreach ($manifest['collections'][0]['rowActions'] as $id) {
+			$this->assertSame(expected: 'itemId', actual: $byId[$id]['rowField'], message: $id);
+			$this->assertContains(needle: 'itemId', haystack: $byId[$id]['fields'], message: $id);
+		}
+
+		$this->assertArrayNotHasKey(key: 'rowField', array: $byId['listCredentialHandovers']);
+		$this->assertArrayNotHasKey(key: 'rowField', array: $byId['credentialLog']);
+	}//end testTheListOffersTheRowActionsAndForwardsTheRowItemId()
 
 	/**
 	 * The list action is never sensitive, else the portal drops the collection's source.
