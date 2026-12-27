@@ -115,19 +115,32 @@ class PassworkSyncSettings {
 
 		$clean = [];
 		foreach ($owners as $owner) {
-			if (is_string($owner) === false || trim($owner) === '') {
-				throw new PassworkSyncException(message: 'A sync owner is a user id', check: 'owners');
-			}
-
-			if ($this->users->userExists(trim($owner)) === false) {
-				throw new PassworkSyncException(message: 'Unknown user: '.trim($owner), check: 'owners');
-			}
-
-			$clean[] = trim($owner);
+			$clean[] = $this->existingUserId(owner: $owner);
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::KEY_OWNERS, (string) json_encode(array_values(array_unique($clean))));
 	}//end updateOwners()
+
+	/**
+	 * The trimmed user id of a sync owner, which must be a string naming an existing user.
+	 *
+	 * @param mixed $owner The requested owner
+	 *
+	 * @return string
+	 *
+	 * @throws PassworkSyncException 400 for a non-string, a blank id or an unknown user
+	 */
+	private function existingUserId(mixed $owner): string {
+		if (is_string($owner) === false || trim($owner) === '') {
+			throw new PassworkSyncException(message: 'A sync owner is a user id', check: 'owners');
+		}
+
+		if ($this->users->userExists(trim($owner)) === false) {
+			throw new PassworkSyncException(message: 'Unknown user: '.trim($owner), check: 'owners');
+		}
+
+		return trim($owner);
+	}//end existingUserId()
 
 	/**
 	 * Stop the sync at cutover: record who and when, and disable every vault
