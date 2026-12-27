@@ -189,6 +189,7 @@ describe('signIn', () => {
 	})
 
 	it('hands on what the counter save left to partner shares, and keeps the window for it', async () => {
+		// @e2e federated-sharing::the-extension-tells-the-user-on-every-path-that-saves-an-item
 		await login(41)
 		server({ [SHARE_SAVE]: () => json({ secret: row, federated: { ownerOnly: false, notReached: 1 } }) })
 		const deliver = vi.fn<(result: PasskeyResult, keepWindow?: boolean) => Promise<boolean>>(async () => true)
@@ -205,6 +206,7 @@ describe('signIn', () => {
 	})
 
 	it('lets the window close on a counter save whose only note is the owner\'s next save', async () => {
+		// @e2e federated-sharing::a-non-owner-editor-hears-of-the-owners-next-save-from-the-extension-except-on-a-sign-in
 		await login(41)
 		asCopyEditor({ ownerOnly: true })
 		const deliver = vi.fn<(result: PasskeyResult, keepWindow?: boolean) => Promise<boolean>>(async () => true)
@@ -213,6 +215,7 @@ describe('signIn', () => {
 	})
 
 	it('leaves the owner\'s next save out of a counter save\'s note that also names partner recipients left behind', async () => {
+		// @e2e federated-sharing::a-non-owner-editor-hears-of-the-owners-next-save-from-the-extension-except-on-a-sign-in
 		await login(41)
 		asCopyEditor({ ownerOnly: true, notReached: 2 })
 		expect(await signIn(input())).toEqual({ shareSave: { notReached: 2 } })
