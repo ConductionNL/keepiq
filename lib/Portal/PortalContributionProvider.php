@@ -102,11 +102,9 @@ class PortalContributionProvider {
 			return null;
 		}
 
-		$collection = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'source' => ['action' => self::LIST_ACTION]];
-
 		return [
 			'label'         => 'Keepiq',
-			'collections'   => [$collection],
+			'collections'   => [self::collection()],
 			'actions'       => self::actions(),
 			'pages'         => [self::page()],
 			'notifications' => [],
@@ -124,6 +122,36 @@ class PortalContributionProvider {
 
 		return ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks, 'badge' => $badge];
 	}//end page()
+
+	/**
+	 * The handover collection: read through the list action, with the actions each row offers.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private static function collection(): array {
+		return [
+			'id'         => self::COLLECTION,
+			'label'      => 'Credential handovers',
+			'source'     => ['action' => self::LIST_ACTION],
+			'rowActions' => self::rowActions(),
+		];
+	}//end collection()
+
+	/**
+	 * The ids of the actions a handover row offers: those that name a `rowField`.
+	 *
+	 * @return list<string> The action ids, in the order the actions are declared.
+	 */
+	private static function rowActions(): array {
+		$ids = [];
+		foreach (PortalContribution::ACTIONS as $id => $action) {
+			if (isset($action['rowField']) === true) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}//end rowActions()
 
 	/**
 	 * PortalContribution::ACTIONS as endpoint-forward action declarations.

@@ -44,9 +44,11 @@ final class PortalContribution {
 	/**
 	 * Action id => endpoint, method, whitelisted fields, minimum trust, sensitive.
 	 * keepiq may require trust high for reveal, confirm and rotation
-	 * (handover_min_trust); it never accepts less than substantial.
+	 * (handover_min_trust); it never accepts less than substantial. The three
+	 * per-item actions also name `rowField`: the field of the list row whose
+	 * value the portal forwards as the item id, so keepiq proves the row itself.
 	 *
-	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool}>
+	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string}>
 	 */
 	public const ACTIONS = [
 		'listCredentialHandovers' => [
@@ -60,6 +62,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/handovers/reveal',
 			'method' => 'POST',
 			'fields' => ['itemId'],
+			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => true,
 		],
@@ -74,6 +77,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/handovers/confirm',
 			'method' => 'POST',
 			'fields' => ['itemId', 'statement'],
+			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 		],
@@ -81,6 +85,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
 			'method' => 'POST',
 			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 		],
