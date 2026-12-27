@@ -74,6 +74,35 @@ describe('event options', () => {
 	})
 })
 
+describe('two accounts', () => {
+	it('locks each account on its own idle timer and leaves it paired', async () => {
+		// @e2e extension-account-switching::each-account-locks-on-its-own-timer
+		const a = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'a')
+		const b = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'b')
+		const now = Date.now()
+		await touch(now)
+		await enforce(now + 6 * MINUTE)
+		expect(await hasKey(a)).toBe(false)
+		expect(await hasKey(b)).toBe(true)
+		expect((await getAccount(a))?.appPassword).toBe('pw')
+	})
+
+	it('locks the account on a timer first, then the one on system lock, and keeps both paired', async () => {
+		// @e2e extension-baseline::idle-and-system-lock
+		const timed = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'timed')
+		const onSystem = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'system')
+		const now = Date.now()
+		await touch(now)
+		await enforce(now + 6 * MINUTE)
+		expect(await hasKey(timed)).toBe(false)
+		expect(await hasKey(onSystem)).toBe(true)
+		await onIdleStateChanged('locked')
+		expect(await hasKey(onSystem)).toBe(false)
+		expect((await getAccount(timed))?.appPassword).toBe('pw')
+		expect((await getAccount(onSystem))?.appPassword).toBe('pw')
+	})
+})
+
 describe('alarm', () => {
 	it('runs only while an account is unlocked', async () => {
 		await syncAlarm()
