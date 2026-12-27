@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\DecryptServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
+use OpenSSLAsymmetricKey;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -136,24 +137,34 @@ class DevSuiteIntegrityGuard {
 			return false;
 		}
 
-		$private = openssl_pkey_get_private($privatePem);
-		$public = openssl_pkey_get_public($certificate);
-		if ($private === false || $public === false) {
+		$privateModulus = $this->modulusOf(key: openssl_pkey_get_private($privatePem));
+		$publicModulus = $this->modulusOf(key: openssl_pkey_get_public($certificate));
+		if ($privateModulus === null || $publicModulus === null) {
 			return false;
 		}
 
-		$privateDetails = openssl_pkey_get_details($private);
-		$publicDetails = openssl_pkey_get_details($public);
-		if ($privateDetails === false || $publicDetails === false) {
-			return false;
-		}
-
-		if (isset($privateDetails['rsa']['n'], $publicDetails['rsa']['n']) === false) {
-			return false;
-		}
-
-		return hash_equals($privateDetails['rsa']['n'], $publicDetails['rsa']['n']);
+		return hash_equals($privateModulus, $publicModulus);
 	}//end suiteKeyPairMatches()
+
+	/**
+	 * The RSA modulus of a parsed key, or null when the key did not parse or has none.
+	 *
+	 * @param OpenSSLAsymmetricKey|false $key The parsed key
+	 *
+	 * @return string|null
+	 */
+	private function modulusOf(OpenSSLAsymmetricKey|false $key): ?string {
+		if ($key === false) {
+			return null;
+		}
+
+		$details = openssl_pkey_get_details($key);
+		if ($details === false || isset($details['rsa']['n']) === false) {
+			return null;
+		}
+
+		return $details['rsa']['n'];
+	}//end modulusOf()
 
 	/**
 	 * Drop a mismatched dev suite and its secrets so they are rebuilt cleanly.
