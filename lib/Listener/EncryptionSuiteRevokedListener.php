@@ -31,6 +31,7 @@ namespace OCA\Keepiq\Listener;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
 use OCA\Keepiq\Kernel\Contracts\DelegationServiceInterface;
+use OCA\Keepiq\Service\ShareRevocationService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,7 @@ class EncryptionSuiteRevokedListener implements IEventListener {
 		private ShareTargetMapper $shareTargetMapper,
 		private DelegationServiceInterface $delegationService,
 		private LoggerInterface $logger,
+		private ?ShareRevocationService $shareRevocation = null,
 	) {
 	}//end __construct()
 
@@ -92,6 +94,7 @@ class EncryptionSuiteRevokedListener implements IEventListener {
 			return;
 		}
 
+		$this->deleteSharedCopies(event: $event);
 		$this->sweepShareTargets(event: $event);
 		if ($event->getCompromised() === true) {
 			// A compromise force-revoke cuts the user's temporary delegations
@@ -104,6 +107,31 @@ class EncryptionSuiteRevokedListener implements IEventListener {
 
 		$this->delegationStep(event: $event, step: 'promote');
 	}//end handle()
+
+	/**
+	 * Delete the recipient's share-derived copies under the revoked suite.
+	 *
+	 * @param EncryptionSuiteRevokedEvent $event The revoke event
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md
+	 */
+	private function deleteSharedCopies(EncryptionSuiteRevokedEvent $event): void {
+		if ($this->shareRevocation === null) {
+			return;
+		}
+
+		try {
+			$this->shareRevocation->deleteCopiesUnderSuite(targetUserId: $event->getOwnerId(), suiteId: $event->getSuiteId());
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'Keepiq: EncryptionSuiteRevokedListener shared-copy delete failed for '
+				. $event->getOwnerId() . ': ' . $exception->getMessage(),
+				['app' => 'keepiq']
+			);
+		}
+	}//end deleteSharedCopies()
 
 	/**
 	 * Sweep the ShareTargets of the copies sealed under the revoked suite.

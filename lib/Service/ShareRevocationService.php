@@ -330,6 +330,46 @@ class ShareRevocationService {
 	}//end deleteRecipientCopy()
 
 	/**
+	 * Delete the share-derived copies a recipient holds under a revoked suite.
+	 *
+	 * The owners' source secrets are not touched. A copy its share target does not
+	 * hold is kept, so a drifted row can never delete another user's secret.
+	 *
+	 * @param string $targetUserId The recipient whose suite was revoked
+	 * @param string $suiteId      The revoked suite the copies are sealed under
+	 *
+	 * @return int How many copies were deleted
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md
+	 */
+	public function deleteCopiesUnderSuite(string $targetUserId, string $suiteId): int {
+		$deleted = 0;
+		foreach ($this->mapper->findByTargetUserAndSuite(targetUserId: $targetUserId, suiteId: $suiteId) as $share) {
+			$copyId = $share->getSecretId();
+			try {
+				$copy = $this->secretMapper->findById($copyId);
+				if ($share->isHeldByTarget(copy: $copy) === false) {
+					$this->logger->warning(
+						'Kept a secret its share target does not hold on a suite revoke',
+						['app' => 'keepiq', 'shareId' => $share->getId(), 'secretId' => $copyId]
+					);
+					continue;
+				}
+
+				$this->endCopyPartnerShares(copyId: $copyId);
+				$this->secretMapper->delete($copy);
+				$deleted++;
+			} catch (DoesNotExistException) {
+				// Already gone; its leftover grants go with it below.
+			}
+
+			$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
+		}
+
+		return $deleted;
+	}//end deleteCopiesUnderSuite()
+
+	/**
 	 * End the partner shares a recipient made of their copy, before the copy is deleted for good, so no partner keeps a copy of it.
 	 * Each SHARE_UNSHARED is left to the retry job: a copy can go inside a transaction.
 	 *
