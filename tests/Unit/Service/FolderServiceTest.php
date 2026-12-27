@@ -253,6 +253,7 @@ class FolderServiceTest extends TestCase {
 		$this->secretMapper->expects($this->once())
 			->method('updateFolderForSecrets')
 			->with('f-1', 'parent');
+		$this->mapper->expects($this->once())->method('delete');
 
 		$this->service->delete(id: 'f-1', cascade: 'move', resolution: null, userId: 'alice');
 	}//end testDeleteCascadeMove()
