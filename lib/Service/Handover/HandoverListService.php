@@ -368,20 +368,28 @@ class HandoverListService {
 			array_filter(
 				$rows,
 				static function (array $row) use ($search, $client, $type): bool {
-					if ($client !== '' && $row['clientOrganisationId'] !== $client) {
-						return false;
-					}
+					$matchesFilters = ($client === '' || $row['clientOrganisationId'] === $client)
+						&& ($type === '' || $row['type'] === $type);
 
-					if ($type !== '' && $row['type'] !== $type) {
-						return false;
-					}
-
-					$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
-					return $search === '' || str_contains($haystack, $search) === true;
+					return $matchesFilters === true && self::matchesSearch(row: $row, search: $search);
 				}
 			)
 		);
 	}//end filter()
+
+	/**
+	 * Whether a row's label, client or environment contains the search text; an empty search matches all.
+	 *
+	 * @param array<string, mixed> $row    The row
+	 * @param string               $search The lowercased search text
+	 *
+	 * @return bool
+	 */
+	private static function matchesSearch(array $row, string $search): bool {
+		$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
+
+		return $search === '' || str_contains($haystack, $search) === true;
+	}//end matchesSearch()
 
 	/**
 	 * The distinct clients, for the filter.
