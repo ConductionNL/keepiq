@@ -360,28 +360,44 @@ class HandoverListService {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function filter(array $rows, array $query): array {
-		$search = mb_strtolower(trim((string)($query['search'] ?? '')));
-		$client = (string)($query['client'] ?? '');
-		$type   = (string)($query['type'] ?? '');
+		$query += ['search' => '', 'client' => '', 'type' => ''];
+		$wanted = ['client' => (string)$query['client'], 'type' => (string)$query['type']];
+		$search = mb_strtolower(trim((string)$query['search']));
 
 		return array_values(
 			array_filter(
 				$rows,
-				static function (array $row) use ($search, $client, $type): bool {
-					if ($client !== '' && $row['clientOrganisationId'] !== $client) {
-						return false;
-					}
-
-					if ($type !== '' && $row['type'] !== $type) {
-						return false;
-					}
-
-					$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
-					return $search === '' || str_contains($haystack, $search) === true;
-				}
+				static fn (array $row): bool => self::isSelected(row: $row, wanted: $wanted) === true && self::isFound(row: $row, search: $search) === true
 			)
 		);
 	}//end filter()
+
+	/**
+	 * Whether a row belongs to the chosen client and type; an empty choice selects every row.
+	 *
+	 * @param array<string, mixed>                $row    The row
+	 * @param array{client: string, type: string} $wanted The chosen client and type
+	 *
+	 * @return bool
+	 */
+	private static function isSelected(array $row, array $wanted): bool {
+		return ($wanted['client'] === '' || $row['clientOrganisationId'] === $wanted['client'])
+			&& ($wanted['type'] === '' || $row['type'] === $wanted['type']);
+	}//end isSelected()
+
+	/**
+	 * Whether a row's label, client name or environment contains the search text; an empty search finds every row.
+	 *
+	 * @param array<string, mixed> $row    The row
+	 * @param string               $search The lowercased search text
+	 *
+	 * @return bool
+	 */
+	private static function isFound(array $row, string $search): bool {
+		$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
+
+		return $search === '' || str_contains($haystack, $search) === true;
+	}//end isFound()
 
 	/**
 	 * The distinct clients, for the filter.
