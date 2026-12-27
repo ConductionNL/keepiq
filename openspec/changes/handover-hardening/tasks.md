@@ -17,6 +17,7 @@ Runs beside `portal-handover`. The gate passes before the first real client secr
 - [x] 2.4 `HandoverAuditReconcileJob` (REQ-HHD-006). Verify: `HandoverAuditReconcileJobTest`.
 - [x] 2.5 Retention purge and anonymisation on portal account deletion (REQ-HHD-007). Verify: `HandoverRetentionJobTest`.
 - [ ] 2.6 Log scan test on a test instance (REQ-HHD-008).
+  - keepiq's part runs in the unit suite: `tests/Unit/Service/Handover/HandoverRevealLogScanTest.php` sends a reveal, a lost race, a failed open and an unavailable key through the real controller, service and sealer at debug level, with exception arguments kept, and scans every log line, audit entry, notice, row change and exception trace for the value and the key. Open: the run on a test instance that also scans the web server logs and portaliq's relay log (needs portaliq task 3.2).
 
 ## 3. portaliq (its own lane)
 
