@@ -46,10 +46,12 @@ The system MUST detect byte-identical decrypted values across the user's unlocke
 #### Scenario: Identical passwords flagged
 - **WHEN** two secrets in the vault hold the same decrypted value
 - **THEN** both secrets MUST be flagged as reused, each finding listing how many secrets share the value
+- @e2e exclude covered by tests/vitest/health-engine.spec.js 'flags both secrets sharing a value with the share count' (both findings carry reused and a share count of 2, the unique one does not) (vitest).
 
 #### Scenario: Fix clears the flag
 - **WHEN** the user changes one of two secrets sharing a value
 - **THEN** the reuse flag MUST be removed from both within the same session
+- @e2e exclude covered by tests/vitest/health-engine.spec.js 'clears the reuse flag once one of the pair changes' (the reused count goes from 2 to 0 after one value changes) (vitest).
 
 ### Requirement: Password Age Tracking
 The system MUST track when each secret's encrypted `key` ciphertext last changed in a server-maintained `key_updated_at` field, set whenever the stored `key` blob changes and backfilled from `updated_at` on migration. Renaming a secret, moving it between folders, or editing non-key fields MUST NOT reset `key_updated_at`. Secrets whose key is older than the user's staleness threshold (configurable: 90, 180, or 365 days, or never; default 365) MUST be flagged stale. The field describes ciphertext change only — the server performs no decryption to maintain it.
