@@ -23,7 +23,6 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 - **WHEN** the user types text that is neither an `otpauth://totp/` URI nor a base32 secret
 - **THEN** the field shows that the key cannot be read
 - **AND** the dialog does not save it
-- @e2e exclude covered in part by tests/components/AuthenticatorKeyField.spec.js 'shows an inline error for a key it cannot use' (the field shows the error and marks the input invalid); no test shows the dialog refusing to save (vitest, run green locally)
 
 ### Requirement: A QR image is decoded in the browser only
 
@@ -35,7 +34,6 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image of the QR code a site showed for two-factor setup
 - **THEN** the image is decoded in the browser with no network request
 - **AND** the decoded `otpauth://totp/` URI is put in the Authenticator key field
-- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'returns the link a QR image holds' (decoded in the browser) and tests/components/AuthenticatorKeyField.spec.js 'puts the link a QR image holds in the field' (the link lands in the field) (vitest, run green locally; the decoder is a local library and no test asserts that no request is made)
 
 #### Scenario: A QR code that is not an authenticator key
 
@@ -43,7 +41,6 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image of a QR code holding a website address
 - **THEN** the field shows that the QR code holds no authenticator key
 - **AND** no seed is set
-- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'refuses a QR code that is not an authenticator key' and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (the reason is shown and nothing is emitted) (vitest, run green locally)
 
 #### Scenario: A QR image that is too large
 
@@ -51,7 +48,6 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image larger than 10 MB
 - **THEN** the field shows that the image is too large and is not decoded
 - **AND** no seed is set
-- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'caps an image at 10 MB, as the spec says', 'refuses an image over the size cap before reading it' and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (vitest, run green locally, mutation caught)
 
 ### Requirement: The seed is kept in the login's own encrypted totp field
 
@@ -62,7 +58,6 @@ The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the b
 - **GIVEN** a vault user creating a login
 - **WHEN** the user leaves the Authenticator key field empty and saves
 - **THEN** the request body carries no encrypted empty string in `totp`
-- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js 'sends no totp when none was entered' (vitest, run green locally)
 
 ### Requirement: Additional fields are not read as the seed
 
@@ -74,7 +69,6 @@ The seed MUST NOT be stored in the additional fields, and an existing additional
 - **WHEN** the user opens the login
 - **THEN** the field is listed in the Additional fields box as any other field
 - **AND** no code row is derived from it
-- @e2e exclude covered by tests/components/SecretDetailSidebar.additionalFields.spec.js 'lists a member named totp, otp or otpauth as any other field, and derives no code row from it' (vitest, run green locally, mutation caught)
 
 ### Requirement: A saved seed is never shown again
 
@@ -86,7 +80,6 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 - **WHEN** the user changes only its name in the edit dialog and saves
 - **THEN** the request body carries no `totp` value
 - **AND** the stored seed is unchanged
-- @e2e exclude covered by tests/dialogs/SecretEditDialog.totp.spec.js 'sends no totp when the key is left alone' (a save that does not touch the key sends no totp, so the stored seed is untouched) (vitest, run green locally)
 
 #### Scenario: Removing the key
 
@@ -94,7 +87,6 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 - **WHEN** the user chooses Remove in the edit dialog and saves
 - **THEN** the request body carries `totp` as `''`
 - **AND** the login no longer shows a code
-- @e2e exclude covered in part by tests/dialogs/SecretEditDialog.totp.spec.js 'sends an empty totp on Remove, with the base version' (the request carries totp as ''); no test shows the login without a code afterwards (vitest, run green locally)
 
 ### Requirement: A saved key on another type can only be removed
 
@@ -105,7 +97,6 @@ On a row of a type other than Login whose `totp` holds a value, the edit dialog 
 - **GIVEN** an Authenticator item, made before this change, whose `totp` field holds a value
 - **WHEN** the owner opens it in the edit dialog
 - **THEN** the dialog shows that a key is saved and offers Remove only, with no field to enter a key
-- @e2e exclude covered by tests/components/AuthenticatorKeyField.spec.js 'offers only Remove where no key may be entered' (Replace is absent and Remove is offered) (vitest, run green locally)
 
 ### Requirement: Keyboard focus follows the key controls
 
@@ -117,7 +108,6 @@ After choosing Replace, Remove or keeping the saved key, keyboard focus MUST mov
 - **WHEN** the user chooses Replace
 - **THEN** focus moves to the control that took the place of the Replace button
 - **AND** focus is not on the page body
-- @e2e exclude covered by tests/components/AuthenticatorKeyField.spec.js 'moves to the new entry on Replace and back to Replace on cancel' (focus lands on the entry field after Replace) (vitest, run green locally)
 
 ### Requirement: The login shows a live code
 
@@ -129,14 +119,12 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **WHEN** the user opens that login in the secret detail sidebar on /secrets
 - **THEN** a 6-digit code and a countdown are shown with a copy button
 - **AND** the seed text is shown nowhere on the page
-- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'shows the code from the seed, never the seed itself' and 'never puts the seed in the page through the real code display' (a six-digit code is rendered, the seed, the otpauth link and the secret parameter are nowhere in the page), tests/components/TotpDisplay.spec.js 'renders a one-time code + countdown for a valid seed while unlocked' (the countdown) and tests/components/TotpDisplay.reprompt.spec.js 'hands the guard to the copy button, and shows the code at once without a guard' (the copy button) (vitest, run green locally)
 
 #### Scenario: A malformed seed
 
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login
 - **THEN** the code row shows that the seed is invalid and shows no code
-- @e2e exclude covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (vitest, run green locally)
 
 ### Requirement: The seed and the code stay in browser memory
 
@@ -148,7 +136,6 @@ The seed, any key derived from it and the code MUST NOT be sent to the server or
 - **WHEN** the vault locks
 - **THEN** the seed and the code are discarded from memory
 - **AND** neither was sent to the server or written to browser storage
-- @e2e exclude covered in part by tests/components/TotpDisplay.spec.js 'discards all TOTP state when the vault locks' (the code, the parameters and the timer are gone after a lock; skipping the discard makes it fail) and 'does not write the seed or code to browser storage' (no setItem); no test asserts that nothing was sent to the server (vitest, run green locally)
 
 ### Requirement: A login carries its own passkeys
 
@@ -171,7 +158,6 @@ The detail sidebar MUST list a secret's passkeys, for any type whose row holds a
 - **WHEN** the user opens it in the secret detail sidebar
 - **THEN** both passkeys are listed with relying party, user name and created date
 - **AND** no private key, masked or otherwise, and no copy action for one is shown
-- @e2e exclude covered by tests/components/PasskeyList.spec.js 'lists each passkey by site, account and date, never its private key' (a list of two shows site, account and date, no private key, no reveal and no copy) (vitest, run green locally)
 
 ### Requirement: A passkey can be deleted from a login
 
@@ -183,7 +169,6 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **WHEN** the owner chooses Delete on the first and confirms
 - **THEN** the login is saved with only the second passkey, byte for byte as before
 - **AND** cancelling the confirmation instead leaves both passkeys stored
-- @e2e exclude covered by tests/components/PasskeyList.spec.js 'asks first, then emits the others exactly as stored' (Delete asks first, then emits the other entry exactly as stored) and tests/components/PasskeyList.more.spec.js 'deletes nothing when the confirmation is cancelled' (vitest, run green locally)
 
 #### Scenario: A partner stops the passkey delete
 @e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
@@ -204,7 +189,6 @@ On a use-only copy, the web app MUST show and allow copying the current code and
 - **THEN** he can see and copy the current code
 - **AND** the passkey is listed with relying party, user name and created date
 - **AND** neither the seed nor the private key is shown, and no Delete action is offered
-- @e2e exclude covered in part by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'a use-only copy shows the code and lists the passkeys, without Delete' (the code row and both passkeys show, no seed, no private key, no Delete; the test mounts the detail sidebar, not the secret list at /secrets, and does not press the copy button) (vitest, run green locally)
 
 ### Requirement: Version history keeps the code and passkeys
 
@@ -215,7 +199,6 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **GIVEN** a login whose seed was removed after version 3 was saved
 - **WHEN** the owner restores version 3
 - **THEN** the login holds version 3's seed again and shows a code
-- @e2e exclude covered in part by tests/store/secretVersion.spec.js 'sends the seed and passkeys a version holds to the row and every copy' (the restore saves version 3's seed on the row and the copy, readable only by their holders); no test shows the code on screen afterwards (vitest, run green locally)
 
 #### Scenario: Restoring a version without a seed takes the seed away
 
@@ -223,7 +206,6 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **WHEN** the owner restores version 3
 - **THEN** the login holds no seed, on the row, on every copy and on every partner share
 - **AND** the same holds for the passkeys
-- @e2e exclude covered by tests/store/secretVersion.spec.js 'takes a seed and passkeys away when the version records them as empty' (the row and every copy carry '' for both) and "clears a partner's seed when the version records none" (the partner share) (vitest, run green locally)
 
 #### Scenario: A version from before the fields existed leaves them alone
 
@@ -238,7 +220,6 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **WHEN** the owner opens its details
 - **THEN** "Authenticator key set" is shown and not the seed
 - **AND** the passkey is listed without its private key
-- @e2e exclude covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' and 'lists the passkeys by metadata, without a private key or Delete' (vitest, run green locally)
 
 ### Requirement: Every copy of a login carries the code and passkeys
 
@@ -382,7 +363,6 @@ A seed MUST go on `totp` only when the TOTP parser reads it, an `otpauth://totp/
 - **GIVEN** a Bitwarden login whose `totp` is `steam://` followed by a secret
 - **WHEN** the user imports it
 - **THEN** the login has no `totp` value and the Steam code is kept as an additional field named `totp`
-- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'keeps a seed that is no authenticator key as an additional field' (the Steam code gives no totp and stays the additional field totp) and tests/vitest/bitwarden-json.golden.spec.js (the golden record holds the Steam row with only that additional field) (vitest).
 
 ### Requirement: Seed parameters given one by one become one seed
 
@@ -394,7 +374,6 @@ Seed parameters given one by one (CXF 1.0 `secret`, `period`, `digits`, `algorit
 - **WHEN** the user imports it
 - **THEN** the login holds an otpauth URI with that secret and a period of 60 in `totp`
 - **AND** the `TimeOtp-*` strings are not among its additional fields
-- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'folds KeePass TimeOtp parameters into the seed and consumes them' (an otpauth URI with the secret and period 60, and no additional fields left) (vitest).
 
 ### Requirement: An unusable CXF seed is rejected
 
@@ -406,7 +385,6 @@ A CXF TOTP with an algorithm or digit count the code generator cannot use MUST b
 - **WHEN** the user imports it
 - **THEN** the login is imported without a code
 - **AND** the TOTP appears in the rejected list with a reason
-- @e2e exclude covered by tests/vitest/cxf.spec.js 'rejects a CXF TOTP with an unknown algorithm or digit count, not a wrong code' (the login has no totp and the TOTP row is rejected with a reason) (vitest, run green locally)
 
 ### Requirement: Bitwarden and KeePass codes go to the entry's login
 
@@ -417,7 +395,6 @@ Bitwarden's `login.totp` and `login.fido2Credentials[]` and KeePass's `otp` and 
 - **GIVEN** a KeePass XML export with an entry whose `otp` string holds an otpauth URI
 - **WHEN** the user imports it
 - **THEN** the entry's login holds that URI in its `totp` field and the URI is not among its additional fields
-- @e2e exclude covered by tests/vitest/import-parsers.spec.js "puts a KeePass one-time-code seed on the login's totp field (keepiq#1327)" (the otp URI lands in totp and no additional field is left) (vitest).
 
 ### Requirement: A CXF item's code and passkeys go on its first accepted row
 
@@ -428,14 +405,12 @@ In a CXF item, whatever the order of its credentials, a TOTP or passkey credenti
 - **GIVEN** a CXF item whose only credential is a TOTP
 - **WHEN** the user imports it
 - **THEN** a login with the item's title, an empty password and that seed in `totp` is created
-- @e2e exclude covered by tests/vitest/cxf.spec.js 'turns an item with only a TOTP into a login carrying it' (vitest, run green locally)
 
 #### Scenario: A CXF note carrying a code
 
 - **GIVEN** a CXF item holding a note and a TOTP
 - **WHEN** the user imports it
 - **THEN** one note is created that holds the seed in `totp`
-- @e2e exclude covered by tests/vitest/cxf.spec.js 'puts a code and passkeys of an item without a login on its own row' (one note row holds the seed in totp) (vitest).
 
 ### Requirement: A CXF item keeps one seed and each passkey once
 
@@ -447,7 +422,6 @@ The first seed of an item MUST win: an identical one is the same code, and a dif
 - **WHEN** the user imports it
 - **THEN** the login holds the first seed
 - **AND** the second appears in the rejected list with a reason
-- @e2e exclude covered by tests/vitest/cxf.spec.js 'keeps the first TOTP, folds an identical one and rejects a different one' (vitest, run green locally)
 
 ### Requirement: An incomplete passkey entry is rejected
 
@@ -459,7 +433,6 @@ A passkey entry without a credential id, RP id or key material MUST be rejected 
 - **WHEN** the user imports it
 - **THEN** the login is imported without the passkey
 - **AND** the passkey appears in the rejected list with a reason
-- @e2e exclude covered by tests/vitest/cxf.spec.js 'imports the login without a passkey that has no RP id and says why' (the login imports without passkeys and the passkey is rejected with a reason; checked to fail when the RP id requirement is dropped) (vitest).
 
 ### Requirement: The import preview marks rows with a code or passkeys
 
