@@ -3,6 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { addAccount, getAccount, markLoggedOut, removeAccount, removeAllAccounts, setActive, suiteKey, updateAccount } from '@/src/accounts/store'
 import { writeSettings } from '@/src/accounts/settings'
 import { fromBase64, importPublicKey, pemToPkcs8, rsaEncrypt, toBase64 } from '@/src/crypto'
+import { toBase64Url } from '@/src/crypto/base64'
 import { decodeEnvelope, encodeEnvelope } from '@/src/crypto/envelope'
 import { decryptPrivateKeyPem, deriveUnlockKey, deriveUnlockKeyBits } from '@/src/crypto/kdf'
 import { envelope, suiteRow } from '@/src/testing/vectors'
@@ -174,6 +175,19 @@ describe('unlock with the key a passkey released', () => {
 		await unlock(account.id, await released())
 		expect(await hasKey(account.id)).toBe(true)
 		expect(fetchMock).not.toHaveBeenCalled()
+	})
+
+	it('leaves the raw unlock key in no extension storage area afterwards', async () => {
+		const account = await newAccount()
+		const unlockKey = await released()
+		const raw = fromBase64(unlockKey.unlockKey)
+		await unlock(account.id, unlockKey)
+		expect(await hasKey(account.id)).toBe(true)
+		const forms = [unlockKey.unlockKey, toBase64Url(raw), Array.from(raw, (byte) => byte.toString(16).padStart(2, '0')).join('')]
+		for (const area of [browser.storage.local, browser.storage.session, browser.storage.sync]) {
+			const stored = JSON.stringify(await area.get(null))
+			for (const form of forms) expect(stored).not.toContain(form)
+		}
 	})
 
 	it('refuses a key that does not open the suite and stays locked', async () => {
