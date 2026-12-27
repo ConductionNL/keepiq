@@ -362,6 +362,7 @@ When a user leaves a Nextcloud group, all SecretShares for that user originating
 Direct shares (where `group_share_id` is null) are not removed: leaving a group does not remove access granted independently of the group, though the holder loses the right to save for everyone that the group gave them (see `sharing-group`).
 
 #### Scenario: Member leaves group
+@e2e exclude a group membership change is handled by the server, not by a browser action; covered by tests/Unit/Service/GroupShareServiceTest.php testHandleMemberLeaveRevokesGroupDerivedOnly (only the group-derived copy of the leaving member is deleted, others stay) (phpunit, run green locally)
 - GIVEN user Y has a SecretShare for secret S with `group_share_id` referencing GroupShare for group G
 - WHEN Y leaves group G
 - THEN Y's SecretShare and encrypted copy MUST be automatically deleted
@@ -371,6 +372,7 @@ Direct shares (where `group_share_id` is null) are not removed: leaving a group 
 The secret owner MUST be able to revoke a GroupShare. On revocation, all SecretShares originating from that GroupShare MUST be cascade-deleted.
 
 #### Scenario: Owner revokes group share
+@e2e exclude a group membership change is handled by the server, not by a browser action; covered by tests/Unit/Service/GroupShareServiceTest.php testRevokeGroupShareCascades (every derived share is revoked through the revocation path, then the group share row is deleted) (phpunit, run green locally)
 - GIVEN a GroupShare exists for group G and secret S, with M derived SecretShares
 - WHEN the owner revokes the GroupShare
 - THEN all M SecretShares with that `group_share_id` MUST be deleted
