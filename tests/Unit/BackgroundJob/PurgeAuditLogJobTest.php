@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\SettingsService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Tests for PurgeAuditLogJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\PurgeAuditLogJob
  */
+#[CoversClass(PurgeAuditLogJob::class)]
 class PurgeAuditLogJobTest extends TestCase {
 	/**
 	 * The audit service that purges.
@@ -73,8 +73,8 @@ class PurgeAuditLogJobTest extends TestCase {
 		parent::setUp();
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->auditService = $this->createMock(originalClassName: AuditService::class);
-		$this->appConfig    = $this->createMock(originalClassName: IAppConfig::class);
-		$this->job          = new PurgeAuditLogJob(
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->job = new PurgeAuditLogJob(
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			auditService: $this->auditService,
 			appConfig: $this->appConfig,
@@ -124,7 +124,7 @@ class PurgeAuditLogJobTest extends TestCase {
 		$this->storedRetention($days);
 		$this->auditService->expects($this->once())->method('purge')->with($days)->willReturn(7);
 		$this->logger->expects($this->once())->method('info')
-			->with('Keepiq: purged 7 audit entries older than '.$days.' days');
+			->with('Keepiq: purged 7 audit entries older than ' . $days . ' days');
 
 		$this->runJob();
 	}//end testPurgesWithTheStoredRetention()

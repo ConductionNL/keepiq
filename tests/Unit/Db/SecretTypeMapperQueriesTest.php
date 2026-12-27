@@ -22,23 +22,26 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each SecretTypeMapper query builds. A user sees system and global
  * types plus only their own user-scoped ones, sorted by label; names are
  * globally unique, so the by-name lookup is single-row and countable.
- *
- * @covers \OCA\Keepiq\Db\SecretTypeMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SecretTypeMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(SecretType::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class SecretTypeMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -27,20 +27,20 @@ use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a signed-in user who holds the Audit admin area gets a uid back.
- *
- * @covers \OCA\Keepiq\Controller\AuditAdminCaller
  */
+#[CoversClass(AuditAdminCaller::class)]
 class AuditAdminCallerTest extends TestCase {
 
 	/**
 	 * A controller-shaped object that uses the trait.
 	 *
-	 * @param IUser|null $user  The signed-in user, or null
-	 * @param bool       $holds Whether the authorizer grants the Audit area
+	 * @param IUser|null $user The signed-in user, or null
+	 * @param bool $holds Whether the authorizer grants the Audit area
 	 *
 	 * @return object
 	 */
@@ -59,8 +59,8 @@ class AuditAdminCallerTest extends TestCase {
 			/**
 			 * Constructor.
 			 *
-			 * @param IUserSession                 $userSession The session
-			 * @param AdminAreaAuthorizerInterface $areas       The authorizer
+			 * @param IUserSession $userSession The session
+			 * @param AdminAreaAuthorizerInterface $areas The authorizer
 			 */
 			public function __construct(
 				private IUserSession $userSession,

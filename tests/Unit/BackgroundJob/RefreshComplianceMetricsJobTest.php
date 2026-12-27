@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\RefreshComplianceMetricsJob;
 use OCA\Keepiq\Service\ComplianceReportService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * Tests for RefreshComplianceMetricsJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\RefreshComplianceMetricsJob
  */
+#[CoversClass(RefreshComplianceMetricsJob::class)]
 class RefreshComplianceMetricsJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.

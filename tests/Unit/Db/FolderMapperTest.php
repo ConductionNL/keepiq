@@ -19,21 +19,23 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\FolderPlace;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * FolderMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\FolderMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\Folder
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FolderMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(Folder::class)]
+#[UsesClass(StringPrimaryKey::class)]
 #[UsesClass(FolderPlace::class)]
 class FolderMapperTest extends TestCase {
 	use RecordingDatabase;

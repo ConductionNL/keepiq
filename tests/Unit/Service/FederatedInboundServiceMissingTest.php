@@ -25,14 +25,14 @@ use OCA\Keepiq\Service\FederatedCopyService;
 use OCA\Keepiq\Service\FederatedInboundService;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Declining an inbound share that is not there is not found, and nothing
  * is written or audited.
- *
- * @covers \OCA\Keepiq\Service\FederatedInboundService
  */
+#[CoversClass(FederatedInboundService::class)]
 final class FederatedInboundServiceMissingTest extends TestCase {
 	/**
 	 * A missing inbound row is not found.

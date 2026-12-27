@@ -22,20 +22,21 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\EmergencyContact;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every emergency-access entry names the relationship, its two parties and
  * the right actor, and carries no key material.
- *
- * @covers \OCA\Keepiq\Service\EmergencyAccessAuditTrail
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(EmergencyAccessAuditTrail::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
 #[UsesClass(EmergencyContact::class)]
 #[UsesClass(StringPrimaryKey::class)]
 class EmergencyAccessAuditTrailTest extends TestCase {
@@ -81,8 +82,8 @@ class EmergencyAccessAuditTrailTest extends TestCase {
 	/**
 	 * Assert the parts every entry shares.
 	 *
-	 * @param AuditEvent  $event   The dispatched event
-	 * @param string      $type    The expected event type
+	 * @param AuditEvent $event The dispatched event
+	 * @param string $type The expected event type
 	 * @param string|null $actorId The expected actor (null: the system)
 	 *
 	 * @return void

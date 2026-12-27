@@ -24,28 +24,32 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Repair\DevSuiteIntegrityGuard;
 use OCA\Keepiq\Repair\SeedDevelopmentData;
+use OCA\Keepiq\Repair\SuiteMint;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\DecryptService;
 use OCA\Keepiq\Service\EncryptService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The run() gate of the development seed, over the real integrity guard.
- *
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentData
- * @uses   \OCA\Keepiq\Repair\DevSuiteIntegrityGuard
- * @uses   \OCA\Keepiq\Repair\SuiteMint
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Db\SecretRowWindow
  */
+#[CoversClass(SeedDevelopmentData::class)]
+#[UsesClass(DevSuiteIntegrityGuard::class)]
+#[UsesClass(SuiteMint::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(SecretRowWindow::class)]
 final class SeedDevelopmentDataRunTest extends TestCase {
 
 	private EncryptionSuiteMapper&MockObject $suites;
@@ -71,15 +75,15 @@ final class SeedDevelopmentDataRunTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->suites  = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
 		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->folders = $this->createMock(FolderMapper::class);
 		$this->decrypt = $this->createMock(DecryptService::class);
-		$this->ca      = $this->createMock(CertificateAuthorityService::class);
+		$this->ca = $this->createMock(CertificateAuthorityService::class);
 		$this->encrypt = $this->createMock(EncryptService::class);
-		$this->config  = $this->createMock(IConfig::class);
-		$this->output  = $this->createMock(IOutput::class);
-		$this->said    = [];
+		$this->config = $this->createMock(IConfig::class);
+		$this->output = $this->createMock(IOutput::class);
+		$this->said = [];
 		$this->output->method('info')->willReturnCallback(function (string $m): void {
 			$this->said[] = ['info', $m];
 		});
@@ -95,7 +99,7 @@ final class SeedDevelopmentDataRunTest extends TestCase {
 	 */
 	private function seed(): SeedDevelopmentData {
 		$logger = $this->createMock(LoggerInterface::class);
-		$guard  = new DevSuiteIntegrityGuard($this->suites, $this->secrets, $this->folders, $this->decrypt, $logger);
+		$guard = new DevSuiteIntegrityGuard($this->suites, $this->secrets, $this->folders, $this->decrypt, $logger);
 
 		return new SeedDevelopmentData($this->suites, $this->ca, $this->encrypt, $guard, $this->config, $logger);
 	}//end seed()

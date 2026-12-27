@@ -19,21 +19,23 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Settings;
 
+use OCA\Keepiq\Settings\AdminAreaSettings;
 use OCA\Keepiq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which version the General area reports, which configured version, and when
  * it calls the configuration up to date.
- *
- * @covers \OCA\Keepiq\Settings\AdminSettings
- * @uses   \OCA\Keepiq\Settings\AdminAreaSettings
  */
+#[CoversClass(AdminSettings::class)]
+#[UsesClass(AdminAreaSettings::class)]
 class AdminSettingsVersionStateTest extends TestCase {
 
 	/**
@@ -46,7 +48,7 @@ class AdminSettingsVersionStateTest extends TestCase {
 	/**
 	 * The General area with the given running and configured versions.
 	 *
-	 * @param string $running    The installed app version.
+	 * @param string $running The installed app version.
 	 * @param string $configured The stored `config_version`.
 	 *
 	 * @return AdminSettings
@@ -79,11 +81,11 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 */
 	public static function versions(): array {
 		return [
-			'same version'            => ['1.4.0', '1.4.0', true],
-			'never configured'        => ['1.4.0', '', false],
+			'same version' => ['1.4.0', '1.4.0', true],
+			'never configured' => ['1.4.0', '', false],
 			'configured for an older' => ['1.4.0', '1.3.9', false],
-			'configured for a newer'  => ['1.4.0', '1.5.0', false],
-			'no running version'      => ['', '', false],
+			'configured for a newer' => ['1.4.0', '1.5.0', false],
+			'no running version' => ['', '', false],
 		];
 	}//end versions()
 
@@ -92,9 +94,9 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 * and the up-to-date flag, and the flag is true only for an exact match
 	 * with a non-empty configured version.
 	 *
-	 * @param string $running    The installed app version.
+	 * @param string $running The installed app version.
 	 * @param string $configured The stored `config_version`.
-	 * @param bool   $upToDate   The expected flag.
+	 * @param bool $upToDate The expected flag.
 	 *
 	 * @return void
 	 */

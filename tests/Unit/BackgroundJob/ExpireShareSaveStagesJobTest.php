@@ -23,6 +23,7 @@ use DateTime;
 use OCA\Keepiq\BackgroundJob\ExpireShareSaveStagesJob;
 use OCA\Keepiq\Service\ShareSave\ShareSaveStages;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * Tests for ExpireShareSaveStagesJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\ExpireShareSaveStagesJob
  */
+#[CoversClass(ExpireShareSaveStagesJob::class)]
 class ExpireShareSaveStagesJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.

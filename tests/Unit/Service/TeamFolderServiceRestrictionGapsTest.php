@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
@@ -28,6 +29,7 @@ use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Service\GradeChange;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\NotificationService;
+use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionResolver;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\TeamFolderAuditor;
@@ -37,18 +39,17 @@ use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\TeamFolderService
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\TeamFolder
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- */
+#[CoversClass(TeamFolderService::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(TeamFolder::class)]
+#[UsesClass(TeamFolderMember::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(JudgedShareRows::class)]
+#[UsesClass(ShareRestriction::class)]
 #[UsesClass(GradeChange::class)]
 class TeamFolderServiceRestrictionGapsTest extends TestCase {
 

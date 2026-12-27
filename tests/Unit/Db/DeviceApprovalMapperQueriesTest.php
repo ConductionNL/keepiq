@@ -25,22 +25,25 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\DeviceApproval;
 use OCA\Keepiq\Db\DeviceApprovalMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each DeviceApprovalMapper query builds: a user's pending requests
  * are only those still pending and not yet expired, newest first; lapsed
  * requests are the pending or approved ones whose window has closed.
- *
- * @covers \OCA\Keepiq\Db\DeviceApprovalMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\DeviceApproval
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(DeviceApprovalMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(DeviceApproval::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class DeviceApprovalMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

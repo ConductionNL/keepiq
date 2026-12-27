@@ -36,9 +36,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The keyType and keyBits of parseCaCertificate for the less common keys.
- *
- * @covers \OCA\Keepiq\Service\CertificateLifecycleService
  */
+#[CoversClass(CertificateLifecycleService::class)]
 #[CoversClass(CertificateLifecycleService::class)]
 #[UsesClass(CertificateMetadataService::class)]
 class CertificateLifecycleGapsTest extends TestCase {

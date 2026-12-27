@@ -24,20 +24,23 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\ApplicationMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each ApplicationMapper query builds: optional status filters on
  * the listing and the count, the pending shortcut, the registrant listing and
  * the active-by-name lookup.
- *
- * @covers \OCA\Keepiq\Db\ApplicationMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ApplicationMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class ApplicationMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

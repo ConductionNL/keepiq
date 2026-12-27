@@ -37,6 +37,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -48,10 +50,9 @@ use RuntimeException;
  * malformed is a 400 and is audited; a compromise recovery whose successor
  * suite cannot be created for any reason other than a certificate mismatch
  * is a 500 and starts no migration.
- *
- * @covers \OCA\Keepiq\Controller\EncryptionSuiteController
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(EncryptionSuiteController::class)]
+#[UsesClass(MessageResponse::class)]
 class EncryptionSuiteControllerMoreTest extends TestCase {
 
 	/**
@@ -187,8 +188,8 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 * Missing key material is a 400 naming both fields, and no suite is
 	 * registered and no lock consulted.
 	 *
-	 * @param string      $route               The enrolment route.
-	 * @param string|null $publicKey           The submitted public key.
+	 * @param string $route The enrolment route.
+	 * @param string|null $publicKey The submitted public key.
 	 * @param string|null $encryptedPrivateKey The submitted private-key envelope.
 	 *
 	 * @return void

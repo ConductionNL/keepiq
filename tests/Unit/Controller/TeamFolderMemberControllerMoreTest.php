@@ -29,11 +29,13 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\GradeChange;
 use OCA\Keepiq\Service\MemberRef;
 use OCA\Keepiq\Service\ShareRestriction;
+use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCA\Keepiq\Service\TeamFolderService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,12 +45,11 @@ use PHPUnit\Framework\TestCase;
  * service is touched; a signed-in caller's request reaches TeamFolderService
  * with the session uid and the parsed restriction, and the service's answer
  * is what the caller receives.
- *
- * @covers \OCA\Keepiq\Controller\TeamFolderMemberController
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- * @uses   \OCA\Keepiq\Service\ShareRestrictionRules
  */
+#[CoversClass(TeamFolderMemberController::class)]
+#[UsesClass(TeamFolderMember::class)]
+#[UsesClass(ShareRestriction::class)]
+#[UsesClass(ShareRestrictionRules::class)]
 #[UsesClass(GradeChange::class)]
 #[UsesClass(MemberRef::class)]
 class TeamFolderMemberControllerMoreTest extends TestCase {
@@ -98,7 +99,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 * A membership row with a known serialization.
 	 *
 	 * @param string $memberId The member's uid.
-	 * @param string $grade    The grade.
+	 * @param string $grade The grade.
 	 *
 	 * @return TeamFolderMember
 	 */

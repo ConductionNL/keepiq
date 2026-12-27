@@ -28,26 +28,29 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareQuarantineService;
 use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A quarantined row `{S_a -> bob, copy V}` created by alice, outside any team folder.
- *
- * @covers \OCA\Keepiq\Service\ShareQuarantineService
- * @uses \OCA\Keepiq\Db\GroupShare
- * @uses \OCA\Keepiq\Db\Secret
- * @uses \OCA\Keepiq\Db\ShareTarget
- * @uses \OCA\Keepiq\Db\StringPrimaryKey
- * @uses \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(ShareQuarantineService::class)]
+#[UsesClass(GroupShare::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
 final class ShareQuarantineForceReasonsTest extends TestCase {
 
 	private const NO_REASON_LEFT = 'This row is released only with --force: ';
@@ -110,7 +113,7 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 	 * The copy V with that holder.
 	 *
 	 * @param string $ownerType The holder type.
-	 * @param string $ownerId   The holder.
+	 * @param string $ownerId The holder.
 	 *
 	 * @return Secret
 	 */
@@ -235,8 +238,8 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 		$this->row->setQuarantineReason(ShareQuarantineScanner::REASON_COPY_SHARED_BEFORE_ROW);
 
 		$this->assertStringStartsWith(
-			prefix: self::NO_REASON_LEFT.'its copy was shared before the row existed, the mark of a planted row. To keep the copy, drop the row instead',
-			string: (string) $this->releaseWithoutForce()
+			prefix: self::NO_REASON_LEFT . 'its copy was shared before the row existed, the mark of a planted row. To keep the copy, drop the row instead',
+			string: (string)$this->releaseWithoutForce()
 		);
 	}//end testACopySharedBeforeTheRowNeedsForce()
 
@@ -249,13 +252,13 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 		$this->copy = self::secret(ownerType: 'user', ownerId: 'bob');
 		$this->assertStringContainsString(
 			needle: 'its copy belongs to the recipient and may be their own secret, which revoking the released share deletes',
-			haystack: (string) $this->releaseWithoutForce()
+			haystack: (string)$this->releaseWithoutForce()
 		);
 
 		$this->row->setQuarantineReason(ShareQuarantineScanner::REASON_COPY_CREATED_AS_SECRET);
 		$this->assertStringContainsString(
 			needle: 'its copy was created as a secret of its own and belongs to the recipient, the mark of a planted row',
-			haystack: (string) $this->releaseWithoutForce()
+			haystack: (string)$this->releaseWithoutForce()
 		);
 	}//end testACopyTheRecipientHoldsNeedsForce()
 
@@ -269,7 +272,7 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 
 		$this->assertStringContainsString(
 			needle: 'its copy is held by team_folder tf-9, neither the recipient nor the row\'s creator',
-			haystack: (string) $this->releaseWithoutForce()
+			haystack: (string)$this->releaseWithoutForce()
 		);
 	}//end testACopyAThirdPartyHoldsNeedsForce()
 
@@ -281,7 +284,7 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 	public function testACopyThatIsASourceNeedsForce(): void {
 		$this->sharesOfTheCopy = [new ShareTarget()];
 
-		$this->assertStringContainsString(needle: 'its copy is the source of a live share', haystack: (string) $this->releaseWithoutForce());
+		$this->assertStringContainsString(needle: 'its copy is the source of a live share', haystack: (string)$this->releaseWithoutForce());
 	}//end testACopyThatIsASourceNeedsForce()
 
 	/**
@@ -298,12 +301,12 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 		$this->groupShare = new GroupShare();
 		$this->groupShare->setExpiresAt($sooner);
 
-		$message = (string) $this->releaseWithoutForce();
-		$this->assertStringContainsString(needle: 'carries an access end date ('.$sooner->format(DATE_ATOM).')', haystack: $message);
+		$message = (string)$this->releaseWithoutForce();
+		$this->assertStringContainsString(needle: 'carries an access end date (' . $sooner->format(DATE_ATOM) . ')', haystack: $message);
 
 		$past = new DateTime('-1 day');
 		$this->row->setExpiresAt($past);
-		$this->assertStringContainsString(needle: '('.$past->format(DATE_ATOM).', already passed)', haystack: (string) $this->releaseWithoutForce());
+		$this->assertStringContainsString(needle: '(' . $past->format(DATE_ATOM) . ', already passed)', haystack: (string)$this->releaseWithoutForce());
 	}//end testTheEarliestAccessEndNeedsForce()
 
 	/**
@@ -326,7 +329,7 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 		$this->row->setQuarantineReason(ShareQuarantineScanner::REASON_COPY_SHARED_BEFORE_ROW);
 		$this->sharesOfTheCopy = [new ShareTarget()];
 
-		$message = (string) $this->releaseWithoutForce();
+		$message = (string)$this->releaseWithoutForce();
 		$this->assertStringContainsString(needle: 'the mark of a planted row; its copy is the source of a live share', haystack: $message);
 
 		$this->service()->release(id: 'row-V', force: true);
@@ -347,7 +350,7 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 		$this->assertTrue(condition: $this->copy->getUseOnly());
 
 		$this->trace = [];
-		$this->copy  = self::secret(ownerType: 'user', ownerId: 'bob');
+		$this->copy = self::secret(ownerType: 'user', ownerId: 'bob');
 		$this->copy->setUseOnly(true);
 		$this->copy->setAccessExpiresAt(new DateTime('+1 day'));
 		$this->assertTrue(condition: $this->service()->drop(id: 'row-V', clearRestrictions: true));

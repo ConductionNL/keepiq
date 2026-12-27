@@ -24,23 +24,25 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A trusted row whose source or copy vanished leads nowhere, and a copy
  * outside any shared group grades as no write.
- *
- * @covers \OCA\Keepiq\Service\ShareAuthorizationService
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareAuthorizationService::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(StringPrimaryKey::class)]
 final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	/**
 	 * The secret mapper double.
@@ -70,8 +72,8 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$this->judge   = $this->createMock(originalClassName: ShareRowJudge::class);
-		$this->source  = $this->secret(id: 'src-1', ownerId: 'alice');
+		$this->judge = $this->createMock(originalClassName: ShareRowJudge::class);
+		$this->source = $this->secret(id: 'src-1', ownerId: 'alice');
 
 		$row = new ShareTarget();
 		$row->setSourceSecretId('src-1');
@@ -136,7 +138,7 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	/**
 	 * A user-owned secret.
 	 *
-	 * @param string $id      The id
+	 * @param string $id The id
 	 * @param string $ownerId The owner
 	 *
 	 * @return Secret

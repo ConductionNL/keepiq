@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,9 +40,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Both take their owner from the session; the flag id or secret ids come from
  * the route/body and are only ever passed on together with that owner.
- *
- * @covers \OCA\Keepiq\Controller\RotationController
  */
+#[CoversClass(RotationController::class)]
 class RotationControllerMoreTest extends TestCase {
 
 	/**

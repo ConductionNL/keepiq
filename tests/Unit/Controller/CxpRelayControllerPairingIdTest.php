@@ -26,13 +26,13 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A malformed pairing id is refused with 400 before the cache is touched.
- *
- * @covers \OCA\Keepiq\Controller\CxpRelayController
  */
+#[CoversClass(CxpRelayController::class)]
 final class CxpRelayControllerPairingIdTest extends TestCase {
 	/**
 	 * A controller whose cache must never be read or written.
@@ -63,7 +63,7 @@ final class CxpRelayControllerPairingIdTest extends TestCase {
 	public static function badWriteIds(): array {
 		return [
 			'not alphanumeric' => ['abc-def'],
-			'too long'         => [str_repeat('a', 65)],
+			'too long' => [str_repeat('a', 65)],
 		];
 	}//end badWriteIds()
 

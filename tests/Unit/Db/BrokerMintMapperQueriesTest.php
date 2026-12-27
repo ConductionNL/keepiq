@@ -25,17 +25,19 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\BrokerMint;
 use OCA\Keepiq\Db\BrokerMintMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mint record lookup by secret (none, or an ambiguous match, is null),
  * the delete by secret, and the entity's column types.
- *
- * @covers \OCA\Keepiq\Db\BrokerMintMapper
- * @covers \OCA\Keepiq\Db\BrokerMint
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(BrokerMintMapper::class)]
+#[CoversClass(BrokerMint::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class BrokerMintMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

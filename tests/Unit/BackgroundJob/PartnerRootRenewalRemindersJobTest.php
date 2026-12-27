@@ -22,9 +22,11 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\Keepiq\BackgroundJob\HourlyJob;
 use OCA\Keepiq\BackgroundJob\PartnerRootRenewalRemindersJob;
 use OCA\Keepiq\Service\PartnerRootRenewalOffers;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * The hourly job hands its clock's time to the renewal offers and keeps a failure inside the job.
- *
- * @covers \OCA\Keepiq\BackgroundJob\PartnerRootRenewalRemindersJob
- * @covers \OCA\Keepiq\BackgroundJob\HourlyJob
  */
+#[CoversClass(PartnerRootRenewalRemindersJob::class)]
+#[CoversClass(HourlyJob::class)]
 class PartnerRootRenewalRemindersJobTest extends TestCase {
 
 	/**

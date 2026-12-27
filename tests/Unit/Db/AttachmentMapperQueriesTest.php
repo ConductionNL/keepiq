@@ -24,21 +24,24 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\Attachment;
 use OCA\Keepiq\Db\AttachmentMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each AttachmentMapper query builds: attachments by id and by the
  * secret they hang off, and the storage quota sum over the attachments of
  * the secrets a user personally owns, where no attachments sums to zero.
- *
- * @covers \OCA\Keepiq\Db\AttachmentMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\Attachment
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(AttachmentMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(Attachment::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class AttachmentMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

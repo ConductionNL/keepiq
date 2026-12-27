@@ -22,9 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,12 +38,11 @@ use PHPUnit\Framework\TestCase;
  * lookup answers null rather than throwing, revoking an app token deletes its
  * passkeys one by one and counts them per owner, and marking stale touches
  * only the owner's active rows.
- *
- * @covers \OCA\Keepiq\Db\PasskeyMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\PasskeyCredential
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PasskeyMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(PasskeyCredential::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class PasskeyMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -22,16 +22,18 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\SiemQueueItem;
 use OCA\Keepiq\Db\SiemQueueItemMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SiemQueueItemMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\SiemQueueItemMapper
- * @uses   \OCA\Keepiq\Db\SiemQueueItem
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SiemQueueItemMapper::class)]
+#[UsesClass(SiemQueueItem::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class SiemQueueItemMapperTest extends TestCase {
 	use RecordingDatabase;
 

@@ -23,17 +23,18 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Service\ApplicationSuiteProvisioner;
+use OCA\Keepiq\Service\CertificatePem;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\RootRenewalSignature;
 use OpenSSLAsymmetricKey;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\Keepiq\Service\RootRenewalSignature
- * @covers \OCA\Keepiq\Service\ApplicationSuiteProvisioner
- * @uses   \OCA\Keepiq\Service\CertificatePem
- */
+#[CoversClass(RootRenewalSignature::class)]
+#[CoversClass(ApplicationSuiteProvisioner::class)]
+#[UsesClass(CertificatePem::class)]
 class SuiteCertificateGapsTest extends TestCase {
 	/**
 	 * A fresh EC private key.

@@ -32,6 +32,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,10 +42,9 @@ use PHPUnit\Framework\TestCase;
  * ShareService unchanged, the service's rows are what the caller receives,
  * a revoke the caller may not make is a 403 carrying the reason, and an
  * anonymous caller is refused with a 401 before the service is touched.
- *
- * @covers \OCA\Keepiq\Controller\ShareController
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(ShareController::class)]
+#[UsesClass(MessageResponse::class)]
 class ShareControllerMoreTest extends TestCase {
 
 	/**

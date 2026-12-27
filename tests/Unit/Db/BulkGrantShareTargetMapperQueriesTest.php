@@ -22,20 +22,22 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
-use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\BulkGrantShareTargetMapper;
+use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each BulkGrantShareTargetMapper query builds: the live (unquarantined) targets of
  * a group share, of a team folder and of one user in a team folder, and the group-share
  * cascade, which removes quarantined targets too.
- *
- * @covers \OCA\Keepiq\Db\BulkGrantShareTargetMapper
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(BulkGrantShareTargetMapper::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class BulkGrantShareTargetMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

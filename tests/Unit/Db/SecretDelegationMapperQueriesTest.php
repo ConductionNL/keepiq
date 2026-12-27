@@ -22,11 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\SecretDelegation;
 use OCA\Keepiq\Db\SecretDelegationMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,12 +38,11 @@ use PHPUnit\Framework\TestCase;
  * secret, by original owner and by the (secret, delegate) pair the share and
  * revoke checks ask about; temporary ones are cemented in one conditional
  * UPDATE when the original owner loses access for good.
- *
- * @covers \OCA\Keepiq\Db\SecretDelegationMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\SecretDelegation
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SecretDelegationMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(SecretDelegation::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class SecretDelegationMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

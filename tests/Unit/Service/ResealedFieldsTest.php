@@ -22,19 +22,21 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretVersion;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Service\ResealedFields;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the coverage check and application of re-sealed value fields.
- *
- * @covers \OCA\Keepiq\Service\ResealedFields
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Exception\FieldsNotReencryptedException
  */
+#[CoversClass(ResealedFields::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(FieldsNotReencryptedException::class)]
 class ResealedFieldsTest extends TestCase {
 	private function secret(?string $totp, ?string $passkeys): Secret {
 		$secret = new Secret();

@@ -24,17 +24,19 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\QuarantinedShareTargetMapper;
 use OCA\Keepiq\Db\ShareTarget;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The quarantined-only share-target listings: all, by id, by source secret and by target user.
- *
- * @covers \OCA\Keepiq\Db\QuarantinedShareTargetMapper
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(QuarantinedShareTargetMapper::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class QuarantinedShareTargetMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

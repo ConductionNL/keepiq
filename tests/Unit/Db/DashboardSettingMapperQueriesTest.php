@@ -24,19 +24,22 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\DashboardSetting;
 use OCA\Keepiq\Db\DashboardSettingMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each DashboardSettingMapper query builds: lookup by id, the one setting of a user
  * by key, all of a user's settings, and the per-user cascade.
- *
- * @covers \OCA\Keepiq\Db\DashboardSettingMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\DashboardSetting
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(DashboardSettingMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(DashboardSetting::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class DashboardSettingMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

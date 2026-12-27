@@ -21,11 +21,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\DelegatedSettingsGroups;
 use OCA\Keepiq\Db\FederationPartner;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Kernel\Contracts\NotificationServiceInterface;
 use OCA\Keepiq\Service\PartnerRootRenewalNotifier;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,11 +36,10 @@ use RuntimeException;
 
 /**
  * A notification or a dismissal that fails is logged; the rest still goes out.
- *
- * @covers \OCA\Keepiq\Service\PartnerRootRenewalNotifier
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PartnerRootRenewalNotifier::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class PartnerRootRenewalNotifierTest extends TestCase {
 
 	/** @var NotificationServiceInterface&MockObject */

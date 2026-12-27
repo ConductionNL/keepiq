@@ -24,6 +24,8 @@ use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
 use OCA\Keepiq\Listener\EncryptionSuiteRevokedListener;
 use OCA\Keepiq\Service\DelegationService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +33,9 @@ use RuntimeException;
 /**
  * Which revocations sweep, promote or revoke delegations, and what each
  * logs, in order.
- *
- * @covers \OCA\Keepiq\Listener\EncryptionSuiteRevokedListener
- * @uses   \OCA\Keepiq\Event\EncryptionSuiteRevokedEvent
  */
+#[CoversClass(EncryptionSuiteRevokedListener::class)]
+#[UsesClass(EncryptionSuiteRevokedEvent::class)]
 final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.
@@ -54,12 +55,12 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 		$sweep = ['sweep', 'alice', 'suite-1'];
 		return [
 			'application suite' => ['application', false, 'ok', 1, []],
-			'promotes'          => ['user', false, 'ok', 2, [
+			'promotes' => ['user', false, 'ok', 2, [
 				$sweep, ['makePermanent', 'alice'],
 				['info', 'Keepiq: promoted 2 delegations to permanent after revoking suite-1 (owner=alice)', $app],
 			]],
 			'nothing to promote' => ['user', false, 'ok', 0, [$sweep, ['makePermanent', 'alice']]],
-			'promote fails'      => ['user', false, 'ok', 'throw', [
+			'promote fails' => ['user', false, 'ok', 'throw', [
 				$sweep, ['makePermanent', 'alice'],
 				['warning', 'Keepiq: EncryptionSuiteRevokedListener delegation-promote failed for alice: delegations down', $app],
 			]],
@@ -86,11 +87,11 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	/**
 	 * A revocation is handled exactly as pinned.
 	 *
-	 * @param string     $ownerType   The suite's owner type
-	 * @param bool       $compromised Whether it is a compromise force-revoke
-	 * @param string     $sweep       'ok' or 'throw'
+	 * @param string $ownerType The suite's owner type
+	 * @param bool $compromised Whether it is a compromise force-revoke
+	 * @param string $sweep 'ok' or 'throw'
 	 * @param int|string $delegations A count, or 'throw'
-	 * @param array      $expected    The expected calls
+	 * @param array $expected The expected calls
 	 *
 	 * @dataProvider scenarios
 	 *
@@ -118,7 +119,7 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	/**
 	 * The listener over recording collaborators.
 	 *
-	 * @param string     $sweep       'ok' or 'throw'
+	 * @param string $sweep 'ok' or 'throw'
 	 * @param int|string $delegations A count, or 'throw'
 	 *
 	 * @return EncryptionSuiteRevokedListener

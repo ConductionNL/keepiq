@@ -24,6 +24,7 @@ use OCA\Keepiq\BackgroundJob\PruneSecretVersionsJob;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Tests for PruneSecretVersionsJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\PruneSecretVersionsJob
  */
+#[CoversClass(PruneSecretVersionsJob::class)]
 class PruneSecretVersionsJobTest extends TestCase {
 	/**
 	 * The version mapper.
@@ -72,9 +72,9 @@ class PruneSecretVersionsJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mapper    = $this->createMock(originalClassName: SecretVersionMapper::class);
+		$this->mapper = $this->createMock(originalClassName: SecretVersionMapper::class);
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->job       = new PruneSecretVersionsJob(
+		$this->job = new PruneSecretVersionsJob(
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			mapper: $this->mapper,
 			appConfig: $this->appConfig,
@@ -95,7 +95,7 @@ class PruneSecretVersionsJobTest extends TestCase {
 	 * Stub the two retention settings.
 	 *
 	 * @param int $count The kept-version count.
-	 * @param int $days  The age limit in days.
+	 * @param int $days The age limit in days.
 	 *
 	 * @return void
 	 */

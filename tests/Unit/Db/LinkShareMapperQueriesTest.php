@@ -22,9 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,12 +39,11 @@ use PHPUnit\Framework\TestCase;
  * deletes that never reach a link someone else now holds; the creator
  * reassignment that remembers the original creator once; and the two
  * conditional usage counters that brake link guessing.
- *
- * @covers \OCA\Keepiq\Db\LinkShareMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\LinkShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(LinkShareMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(LinkShare::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class LinkShareMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

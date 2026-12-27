@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Controller\ApplicationApiController;
 use OCA\Keepiq\Controller\ApplicationSecretsController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\FolderMapper;
@@ -33,11 +34,14 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
 use OCA\Keepiq\Service\MachineSecretResponseService;
 use OCA\Keepiq\Service\SecretService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,14 +49,13 @@ use RuntimeException;
 
 /**
  * Unit tests for the remaining branches of ApplicationSecretsController.
- *
- * @covers \OCA\Keepiq\Controller\ApplicationSecretsController
- * @uses   \OCA\Keepiq\Controller\ApplicationApiController
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(ApplicationSecretsController::class)]
+#[UsesClass(ApplicationApiController::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(MessageResponse::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
 class ApplicationSecretsControllerMoreTest extends TestCase {
@@ -160,8 +163,8 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'  => [fn (ApplicationSecretsController $c) => $c->index()],
-			'show'   => [fn (ApplicationSecretsController $c) => $c->show('s-1')],
+			'index' => [fn (ApplicationSecretsController $c) => $c->index()],
+			'show' => [fn (ApplicationSecretsController $c) => $c->show('s-1')],
 			'byName' => [fn (ApplicationSecretsController $c) => $c->byName('db-password')],
 			'create' => [fn (ApplicationSecretsController $c) => $c->create()],
 			'update' => [fn (ApplicationSecretsController $c) => $c->update('s-1')],
@@ -201,7 +204,7 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	public static function noSinceProvider(): array {
 		return [
 			'absent' => [null],
-			'empty'  => [''],
+			'empty' => [''],
 		];
 	}//end noSinceProvider()
 

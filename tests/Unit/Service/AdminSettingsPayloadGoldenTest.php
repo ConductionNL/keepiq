@@ -25,8 +25,14 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Service\AdminSettingsService;
+use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
+use OCA\Keepiq\Service\PasswordPolicyService;
+use OCA\Keepiq\Service\SiteImageSettings;
+use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,15 +40,14 @@ use RuntimeException;
 
 /**
  * Golden record of getAdminSettings().
- *
- * @covers \OCA\Keepiq\Service\AdminSettingsService
- * @uses   \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
- * @uses   \OCA\Keepiq\Service\PasswordPolicyService
- * @uses   \OCA\Keepiq\Service\SiteImageSettings
- * @uses   \OCA\Keepiq\Service\TrustedExtensionOrigins
  */
+#[CoversClass(AdminSettingsService::class)]
+#[UsesClass(VaultFlowTriggerCatalog::class)]
+#[UsesClass(PasswordPolicyService::class)]
+#[UsesClass(SiteImageSettings::class)]
+#[UsesClass(TrustedExtensionOrigins::class)]
 class AdminSettingsPayloadGoldenTest extends TestCase {
-	private const GOLDEN = __DIR__.'/golden/admin-settings-payload.json';
+	private const GOLDEN = __DIR__ . '/golden/admin-settings-payload.json';
 
 	/** @var array<int,string> */
 	private array $reads = [];
@@ -54,7 +59,7 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 	 * Build the service over a scripted app config and a CA service answer.
 	 *
 	 * @param string $ca One of "status", "no-method", "throws"
-	 * @param int    $salt Varies every scripted value between runs
+	 * @param int $salt Varies every scripted value between runs
 	 *
 	 * @return AdminSettingsService
 	 */
@@ -68,7 +73,7 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 		);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			function (string $app, string $key, bool $default = false) use ($salt): bool {
-				$this->reads[] = "bool $app $key ".var_export($default, true);
+				$this->reads[] = "bool $app $key " . var_export($default, true);
 				return ($salt === 0) ? $default : ((crc32($key) + $salt) % 2 === 0);
 			}
 		);
@@ -79,14 +84,14 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 					return $default;
 				}
 
-				return ($key === 'expiry_reminder_days') ? '[14,'.$salt.']' : $key.'-'.$salt;
+				return ($key === 'expiry_reminder_days') ? '[14,' . $salt . ']' : $key . '-' . $salt;
 			}
 		);
 
 		$container = $this->createMock(ContainerInterface::class);
 		if ($ca === 'throws') {
 			$container->method('get')->willThrowException(new RuntimeException('no CA'));
-		} else if ($ca === 'no-method') {
+		} elseif ($ca === 'no-method') {
 			$container->method('get')->willReturn(new \stdClass());
 		} else {
 			$container->method('get')->willReturnCallback(
@@ -132,15 +137,15 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 				$this->debug = [];
 				$payload = $this->service(ca: $ca, salt: $salt)->getAdminSettings();
 				$got["$ca salt=$salt"] = [
-					'keys'    => array_keys($payload),
+					'keys' => array_keys($payload),
 					'payload' => $payload,
-					'reads'   => $this->reads,
-					'debug'   => $this->debug,
+					'reads' => $this->reads,
+					'debug' => $this->debug,
 				];
 			}
 		}
 
-		$json = json_encode($got, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR))."\n";
+		$json = json_encode($got, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) . "\n";
 		if (getenv('KEEPIQ_RECORD_GOLDEN') === '1') {
 			if (is_dir(dirname(self::GOLDEN)) === false) {
 				mkdir(dirname(self::GOLDEN), 0777, true);

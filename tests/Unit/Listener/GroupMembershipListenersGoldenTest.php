@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Listener;
 
+use OCA\Keepiq\Listener\GroupMembershipRelay;
+use OCA\Keepiq\Listener\MembershipStep;
 use OCA\Keepiq\Listener\UserAddedToGroupListener;
 use OCA\Keepiq\Listener\UserRemovedFromGroupListener;
 use OCA\Keepiq\Service\GroupShareService;
@@ -28,6 +30,8 @@ use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\IGroup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,12 +39,11 @@ use RuntimeException;
 /**
  * Pins, per listener and per outcome of its two steps, which services are
  * called with which ids and what is logged, in order.
- *
- * @covers \OCA\Keepiq\Listener\UserAddedToGroupListener
- * @covers \OCA\Keepiq\Listener\UserRemovedFromGroupListener
- * @uses   \OCA\Keepiq\Listener\GroupMembershipRelay
- * @uses   \OCA\Keepiq\Listener\MembershipStep
  */
+#[CoversClass(UserAddedToGroupListener::class)]
+#[CoversClass(UserRemovedFromGroupListener::class)]
+#[UsesClass(GroupMembershipRelay::class)]
+#[UsesClass(MembershipStep::class)]
 final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * Every service and logger call, in order.
@@ -57,11 +60,11 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 */
 	public static function outcomes(): array {
 		return [
-			'both counted'          => [2, 3],
-			'nothing to do'         => [0, 0],
-			'share step throws'     => ['throw', 1],
-			'team step throws'      => [1, 'throw'],
-			'both throw'            => ['throw', 'throw'],
+			'both counted' => [2, 3],
+			'nothing to do' => [0, 0],
+			'share step throws' => ['throw', 1],
+			'team step throws' => [1, 'throw'],
+			'both throw' => ['throw', 'throw'],
 		];
 	}//end outcomes()
 
@@ -69,7 +72,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * A user joining a group.
 	 *
 	 * @param int|string $share The share step's result
-	 * @param int|string $team  The team-folder step's result
+	 * @param int|string $team The team-folder step's result
 	 *
 	 * @dataProvider outcomes
 	 *
@@ -91,7 +94,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * A user leaving a group.
 	 *
 	 * @param int|string $share The share step's result
-	 * @param int|string $team  The team-folder step's result
+	 * @param int|string $team The team-folder step's result
 	 *
 	 * @dataProvider outcomes
 	 *
@@ -133,9 +136,9 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * The expected calls for one listener and outcome.
 	 *
-	 * @param string     $kind  `added` or `removed`
+	 * @param string $kind `added` or `removed`
 	 * @param int|string $share The share step's result
-	 * @param int|string $team  The team-folder step's result
+	 * @param int|string $team The team-folder step's result
 	 *
 	 * @return array<int,array<int,mixed>>
 	 */
@@ -175,7 +178,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * A group-share service whose one method records and answers.
 	 *
-	 * @param string     $method The method the listener calls
+	 * @param string $method The method the listener calls
 	 * @param int|string $result A count, or 'throw'
 	 *
 	 * @return GroupShareService
@@ -189,7 +192,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * A team-folder service whose one method records and answers.
 	 *
-	 * @param string     $method The method the listener calls
+	 * @param string $method The method the listener calls
 	 * @param int|string $result A count, or 'throw'
 	 *
 	 * @return TeamFolderService
@@ -203,9 +206,9 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * A recording answer.
 	 *
-	 * @param string     $method  The method name
-	 * @param int|string $result  A count, or 'throw'
-	 * @param string     $failure The exception message on 'throw'
+	 * @param string $method The method name
+	 * @param int|string $result A count, or 'throw'
+	 * @param string $failure The exception message on 'throw'
 	 *
 	 * @return \Closure
 	 */

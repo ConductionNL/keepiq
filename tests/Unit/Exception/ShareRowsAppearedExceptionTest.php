@@ -21,15 +21,16 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\Exception\ShareRowsAppearedException;
 use OCA\Keepiq\Service\JudgedShareRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for ShareRowsAppearedException.
- *
- * @covers \OCA\Keepiq\Exception\ShareRowsAppearedException
- * @uses \OCA\Keepiq\Service\JudgedShareRows
  */
+#[CoversClass(ShareRowsAppearedException::class)]
+#[UsesClass(JudgedShareRows::class)]
 class ShareRowsAppearedExceptionTest extends TestCase {
 	/**
 	 * The judged rows are exposed as the same instance with a fixed message.

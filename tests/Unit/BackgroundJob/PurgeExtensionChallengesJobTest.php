@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 use OCA\Keepiq\BackgroundJob\PurgeExtensionChallengesJob;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * Tests for PurgeExtensionChallengesJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\PurgeExtensionChallengesJob
  */
+#[CoversClass(PurgeExtensionChallengesJob::class)]
 class PurgeExtensionChallengesJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.

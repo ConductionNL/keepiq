@@ -38,9 +38,8 @@ use RuntimeException;
 
 /**
  * signPublicKey when openssl cannot issue, or the issued key cannot be compared.
- *
- * @covers \OCA\Keepiq\Service\CertificateIssuanceService
  */
+#[CoversClass(CertificateIssuanceService::class)]
 #[CoversClass(CertificateIssuanceService::class)]
 #[UsesClass(CACertificate::class)]
 #[UsesClass(LeafIssuance::class)]

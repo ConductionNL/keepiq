@@ -25,12 +25,16 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\DelegationController;
 use OCA\Keepiq\Db\SecretDelegation;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Service\DelegationService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -39,12 +43,11 @@ use PHPUnit\Framework\TestCase;
  * the owner's alone (a non-owner is 403), a create is made by the session
  * user and maps a cross-organisation copy to 403 and a bad target to 400,
  * a handover is always to the caller, and capabilities answer for the caller.
- *
- * @covers \OCA\Keepiq\Controller\DelegationController
- * @uses   \OCA\Keepiq\Db\SecretDelegation
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(DelegationController::class)]
+#[UsesClass(SecretDelegation::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(MessageResponse::class)]
 class DelegationControllerCreateTest extends TestCase {
 
 	/** @var DelegationService&MockObject */
@@ -86,7 +89,7 @@ class DelegationControllerCreateTest extends TestCase {
 	/**
 	 * A delegation row.
 	 *
-	 * @param string $id          The id.
+	 * @param string $id The id.
 	 * @param string $delegatedTo The delegate.
 	 *
 	 * @return SecretDelegation

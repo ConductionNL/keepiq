@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Service\FederatedCertificateService;
+use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareService;
@@ -33,16 +34,16 @@ use OCP\Federation\ICloudIdManager;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Keepiq\Service\FederatedCertificateService
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Service\FederationPartnerAuditTrail
- */
+#[CoversClass(FederatedCertificateService::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesClass(FederationPartnerAuditTrail::class)]
 class FederatedCertificateServiceGapsTest extends TestCase {
 	/**
 	 * The partner registry.
@@ -79,9 +80,9 @@ class FederatedCertificateServiceGapsTest extends TestCase {
 	 */
 	private function service(): FederatedCertificateService {
 		$this->partners = $this->createMock(originalClassName: FederationPartnerService::class);
-		$this->root     = $this->createMock(originalClassName: FederationRootService::class);
+		$this->root = $this->createMock(originalClassName: FederationRootService::class);
 		$this->cloudIds = $this->createMock(originalClassName: ICloudIdManager::class);
-		$this->ocm      = $this->createMock(originalClassName: IOCMDiscoveryService::class);
+		$this->ocm = $this->createMock(originalClassName: IOCMDiscoveryService::class);
 
 		return new FederatedCertificateService(
 			partners: $this->partners,

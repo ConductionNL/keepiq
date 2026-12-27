@@ -38,9 +38,8 @@ use RuntimeException;
 
 /**
  * An archive that is missing after the write fails the run and stores nothing.
- *
- * @covers \OCA\Keepiq\Backup\BackupService
  */
+#[CoversClass(BackupService::class)]
 #[CoversClass(BackupService::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(AuditEvent::class)]

@@ -22,8 +22,10 @@ namespace OCA\Keepiq\Tests\Unit\Mcp;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Mcp\EntryMetadataTools;
 use OCA\Keepiq\Mcp\McpToolContext;
+use OCA\Keepiq\Mcp\MetadataAllowList;
 use OCA\Keepiq\Service\SecretListFilters;
 use OCA\Keepiq\Service\SecretListQuery;
 use OCA\Keepiq\Service\SecretListWindow;
@@ -32,20 +34,20 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * EntryMetadataTools: which read path is taken, with which arguments, and what is returned.
- *
- * @covers \OCA\Keepiq\Mcp\EntryMetadataTools
- * @uses   \OCA\Keepiq\Mcp\McpToolContext
- * @uses   \OCA\Keepiq\Mcp\MetadataAllowList
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
+#[CoversClass(EntryMetadataTools::class)]
+#[UsesClass(McpToolContext::class)]
+#[UsesClass(MetadataAllowList::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(EncryptionSuite::class)]
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]

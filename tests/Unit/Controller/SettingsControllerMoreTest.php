@@ -30,14 +30,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of SettingsController.
- *
- * @covers \OCA\Keepiq\Controller\SettingsController
  */
+#[CoversClass(SettingsController::class)]
 class SettingsControllerMoreTest extends TestCase {
 
 	/**
@@ -100,10 +100,10 @@ class SettingsControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'              => [fn (SettingsController $c) => $c->index()],
-			'getUserSettings'    => [fn (SettingsController $c) => $c->getUserSettings()],
+			'index' => [fn (SettingsController $c) => $c->index()],
+			'getUserSettings' => [fn (SettingsController $c) => $c->getUserSettings()],
 			'updateUserSettings' => [fn (SettingsController $c) => $c->updateUserSettings()],
-			'getPolicy'          => [fn (SettingsController $c) => $c->getPolicy()],
+			'getPolicy' => [fn (SettingsController $c) => $c->getPolicy()],
 		];
 	}//end endpointProvider()
 

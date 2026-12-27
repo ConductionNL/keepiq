@@ -20,15 +20,15 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Support;
 
 use OCA\Keepiq\Support\SuppressesDiagnostics;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for SuppressesDiagnostics: warnings inside the call are swallowed, the
  * result comes back, and the previous error handler is always restored.
- *
- * @covers \OCA\Keepiq\Support\SuppressesDiagnostics
  */
+#[CoversClass(SuppressesDiagnostics::class)]
 class SuppressesDiagnosticsTest extends TestCase {
 
 	/**

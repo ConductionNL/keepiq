@@ -26,9 +26,11 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\ExtensionController;
 use OCA\Keepiq\Controller\SecretController;
 use OCA\Keepiq\Controller\SecretUpdateController;
+use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretUrlMapper;
+use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCA\Keepiq\Service\Passwork\PassworkSyncMaps;
@@ -42,22 +44,22 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The endpoints over a real SecretUrlService and a mocked addresses table.
- *
- * @covers \OCA\Keepiq\Controller\SecretController
- * @covers \OCA\Keepiq\Controller\SecretUpdateController
- * @covers \OCA\Keepiq\Controller\ExtensionController
- * @uses   \OCA\Keepiq\Service\SecretUrlService
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\PrivilegedAccessRequiredException
- * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
+#[CoversClass(SecretController::class)]
+#[CoversClass(SecretUpdateController::class)]
+#[CoversClass(ExtensionController::class)]
+#[UsesClass(SecretUrlService::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(PrivilegedAccessRequiredException::class)]
+#[UsesClass(PendingAdditionalFields::class)]
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
@@ -98,7 +100,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 *
 	 * @return IRequest
 	 */
-	private function request(array $params=[]): IRequest {
+	private function request(array $params = []): IRequest {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $name, $default = null) => ($params[$name] ?? $default));
 
@@ -112,7 +114,7 @@ class SecretAddressesControllerTest extends TestCase {
 	 *
 	 * @return Secret
 	 */
-	private function secret(string $ownerId='alice'): Secret {
+	private function secret(string $ownerId = 'alice'): Secret {
 		$secret = new Secret();
 		$secret->setId('s1');
 		$secret->setName('Example');

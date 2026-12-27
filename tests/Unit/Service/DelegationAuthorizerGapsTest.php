@@ -25,12 +25,12 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\ShareRowJudge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\DelegationAuthorizer
- * @uses   \OCA\Keepiq\Db\Secret
- */
+#[CoversClass(DelegationAuthorizer::class)]
+#[UsesClass(Secret::class)]
 class DelegationAuthorizerGapsTest extends TestCase {
 	/**
 	 * An authorizer without an admin-area check.

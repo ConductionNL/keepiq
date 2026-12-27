@@ -23,12 +23,17 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\ExpiringGrantQueries;
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\GroupShare;
 use OCA\Keepiq\Db\GroupShareMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,13 +41,12 @@ use PHPUnit\Framework\TestCase;
  * the one share of a secret with a group; the delete of a secret's shares;
  * and the expiring-grant window, open at the start when no lower bound is
  * given.
- *
- * @covers \OCA\Keepiq\Db\GroupShareMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @covers \OCA\Keepiq\Db\ExpiringGrantQueries
- * @uses   \OCA\Keepiq\Db\GroupShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(GroupShareMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[CoversClass(ExpiringGrantQueries::class)]
+#[UsesClass(GroupShare::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class GroupShareMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

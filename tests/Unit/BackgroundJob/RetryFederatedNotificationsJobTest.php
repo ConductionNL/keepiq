@@ -23,6 +23,7 @@ use OCA\Keepiq\BackgroundJob\RetryFederatedNotificationsJob;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * Tests for RetryFederatedNotificationsJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\RetryFederatedNotificationsJob
  */
+#[CoversClass(RetryFederatedNotificationsJob::class)]
 class RetryFederatedNotificationsJobTest extends TestCase {
 	/**
 	 * The service the job delegates to.

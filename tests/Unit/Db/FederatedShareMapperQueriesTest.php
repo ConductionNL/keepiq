@@ -25,9 +25,13 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,12 +40,11 @@ use PHPUnit\Framework\TestCase;
  * notification outbox (due, and either still active or carrying the ending
  * notification); and the conditional writes, which write only the changed
  * columns and only while the row still has the state the caller read.
- *
- * @covers \OCA\Keepiq\Db\FederatedShareMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FederatedShareMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class FederatedShareMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

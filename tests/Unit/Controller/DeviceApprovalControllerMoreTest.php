@@ -25,21 +25,23 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DeviceApprovalController;
 use OCA\Keepiq\Db\DeviceApproval;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\DeviceApprovalService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of DeviceApprovalController.
- *
- * @covers \OCA\Keepiq\Controller\DeviceApprovalController
- * @uses   \OCA\Keepiq\Db\DeviceApproval
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(DeviceApprovalController::class)]
+#[UsesClass(DeviceApproval::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class DeviceApprovalControllerMoreTest extends TestCase {
 
 	/**
@@ -92,7 +94,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 */
 	public static function enabledProvider(): array {
 		return [
-			'on'  => [true],
+			'on' => [true],
 			'off' => [false],
 		];
 	}//end enabledProvider()
@@ -148,12 +150,12 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'status'  => [fn (DeviceApprovalController $c) => $c->status()],
-			'create'  => [fn (DeviceApprovalController $c) => $c->create('PUBKEY', 'web', 'Laptop')],
+			'status' => [fn (DeviceApprovalController $c) => $c->status()],
+			'create' => [fn (DeviceApprovalController $c) => $c->create('PUBKEY', 'web', 'Laptop')],
 			'pending' => [fn (DeviceApprovalController $c) => $c->pending()],
-			'deny'    => [fn (DeviceApprovalController $c) => $c->deny('req-1')],
+			'deny' => [fn (DeviceApprovalController $c) => $c->deny('req-1')],
 			'approve' => [fn (DeviceApprovalController $c) => $c->approve('req-1', 'SEALED')],
-			'show'    => [fn (DeviceApprovalController $c) => $c->show('req-1')],
+			'show' => [fn (DeviceApprovalController $c) => $c->show('req-1')],
 		];
 	}//end endpointProvider()
 

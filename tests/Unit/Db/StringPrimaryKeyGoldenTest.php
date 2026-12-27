@@ -24,54 +24,95 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\Application;
+use OCA\Keepiq\Db\Attachment;
+use OCA\Keepiq\Db\AttachmentGrant;
+use OCA\Keepiq\Db\CACertificate;
+use OCA\Keepiq\Db\CertificateMetadata;
+use OCA\Keepiq\Db\ComplianceReport;
+use OCA\Keepiq\Db\DashboardSetting;
+use OCA\Keepiq\Db\DeviceApproval;
+use OCA\Keepiq\Db\EmergencyContact;
+use OCA\Keepiq\Db\EncryptionSuite;
+use OCA\Keepiq\Db\EphemeralSend;
+use OCA\Keepiq\Db\ExpiryPolicy;
+use OCA\Keepiq\Db\FederatedInbound;
+use OCA\Keepiq\Db\FederatedShare;
+use OCA\Keepiq\Db\FederationPartner;
+use OCA\Keepiq\Db\Folder;
+use OCA\Keepiq\Db\GroupShare;
+use OCA\Keepiq\Db\HoneyAlert;
+use OCA\Keepiq\Db\HoneyFlag;
+use OCA\Keepiq\Db\LinkShare;
+use OCA\Keepiq\Db\MachineLease;
+use OCA\Keepiq\Db\PasskeyCredential;
+use OCA\Keepiq\Db\RecoveryApproval;
+use OCA\Keepiq\Db\RecoveryEnrolment;
+use OCA\Keepiq\Db\RecoveryKey;
+use OCA\Keepiq\Db\RecoveryOfficer;
+use OCA\Keepiq\Db\RecoveryRequest;
+use OCA\Keepiq\Db\RotationFlag;
+use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretDelegation;
+use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Db\SecretType;
+use OCA\Keepiq\Db\SecretVersion;
+use OCA\Keepiq\Db\ShareSaveStage;
+use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\SiemQueueItem;
+use OCA\Keepiq\Db\SiemSink;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\TeamFolder;
+use OCA\Keepiq\Db\TeamFolderMember;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the string primary key of the UUID-keyed entities.
- *
- * @covers \OCA\Keepiq\Db\StringPrimaryKey
- * @covers \OCA\Keepiq\Db\AttachmentGrant
- * @covers \OCA\Keepiq\Db\Attachment
- * @covers \OCA\Keepiq\Db\ComplianceReport
- * @covers \OCA\Keepiq\Db\DashboardSetting
- * @covers \OCA\Keepiq\Db\RotationFlag
- * @covers \OCA\Keepiq\Db\ExpiryPolicy
- * @covers \OCA\Keepiq\Db\CertificateMetadata
- * @covers \OCA\Keepiq\Db\FederatedShare
- * @covers \OCA\Keepiq\Db\HoneyAlert
- * @covers \OCA\Keepiq\Db\EphemeralSend
- * @covers \OCA\Keepiq\Db\LinkShare
- * @covers \OCA\Keepiq\Db\Application
- * @covers \OCA\Keepiq\Db\SecretType
- * @covers \OCA\Keepiq\Db\ShareSaveStage
- * @covers \OCA\Keepiq\Db\RecoveryRequest
- * @covers \OCA\Keepiq\Db\EmergencyContact
- * @covers \OCA\Keepiq\Db\EncryptionSuite
- * @covers \OCA\Keepiq\Db\CACertificate
- * @covers \OCA\Keepiq\Db\RecoveryKey
- * @covers \OCA\Keepiq\Db\Folder
- * @covers \OCA\Keepiq\Db\FederatedInbound
- * @covers \OCA\Keepiq\Db\FederationPartner
- * @covers \OCA\Keepiq\Db\TeamFolderMember
- * @covers \OCA\Keepiq\Db\HoneyFlag
- * @covers \OCA\Keepiq\Db\MachineLease
- * @covers \OCA\Keepiq\Db\PasskeyCredential
- * @covers \OCA\Keepiq\Db\RecoveryEnrolment
- * @covers \OCA\Keepiq\Db\SecretDelegation
- * @covers \OCA\Keepiq\Db\SecretRequest
- * @covers \OCA\Keepiq\Db\Secret
- * @covers \OCA\Keepiq\Db\SiemQueueItem
- * @covers \OCA\Keepiq\Db\GroupShare
- * @covers \OCA\Keepiq\Db\SecretVersion
- * @covers \OCA\Keepiq\Db\RecoveryApproval
- * @covers \OCA\Keepiq\Db\DeviceApproval
- * @covers \OCA\Keepiq\Db\RecoveryOfficer
- * @covers \OCA\Keepiq\Db\SuiteMigration
- * @covers \OCA\Keepiq\Db\TeamFolder
- * @covers \OCA\Keepiq\Db\ShareTarget
- * @covers \OCA\Keepiq\Db\SiemSink
  */
+#[CoversClass(StringPrimaryKey::class)]
+#[CoversClass(AttachmentGrant::class)]
+#[CoversClass(Attachment::class)]
+#[CoversClass(ComplianceReport::class)]
+#[CoversClass(DashboardSetting::class)]
+#[CoversClass(RotationFlag::class)]
+#[CoversClass(ExpiryPolicy::class)]
+#[CoversClass(CertificateMetadata::class)]
+#[CoversClass(FederatedShare::class)]
+#[CoversClass(HoneyAlert::class)]
+#[CoversClass(EphemeralSend::class)]
+#[CoversClass(LinkShare::class)]
+#[CoversClass(Application::class)]
+#[CoversClass(SecretType::class)]
+#[CoversClass(ShareSaveStage::class)]
+#[CoversClass(RecoveryRequest::class)]
+#[CoversClass(EmergencyContact::class)]
+#[CoversClass(EncryptionSuite::class)]
+#[CoversClass(CACertificate::class)]
+#[CoversClass(RecoveryKey::class)]
+#[CoversClass(Folder::class)]
+#[CoversClass(FederatedInbound::class)]
+#[CoversClass(FederationPartner::class)]
+#[CoversClass(TeamFolderMember::class)]
+#[CoversClass(HoneyFlag::class)]
+#[CoversClass(MachineLease::class)]
+#[CoversClass(PasskeyCredential::class)]
+#[CoversClass(RecoveryEnrolment::class)]
+#[CoversClass(SecretDelegation::class)]
+#[CoversClass(SecretRequest::class)]
+#[CoversClass(Secret::class)]
+#[CoversClass(SiemQueueItem::class)]
+#[CoversClass(GroupShare::class)]
+#[CoversClass(SecretVersion::class)]
+#[CoversClass(RecoveryApproval::class)]
+#[CoversClass(DeviceApproval::class)]
+#[CoversClass(RecoveryOfficer::class)]
+#[CoversClass(SuiteMigration::class)]
+#[CoversClass(TeamFolder::class)]
+#[CoversClass(ShareTarget::class)]
+#[CoversClass(SiemSink::class)]
 class StringPrimaryKeyGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/string-primary-key.json';

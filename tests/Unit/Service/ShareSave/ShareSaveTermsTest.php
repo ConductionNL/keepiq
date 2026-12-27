@@ -14,17 +14,19 @@ namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 use DateTime;
 use Error;
 use OCA\Keepiq\Db\SecretVersion;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareSave\ShareSaveTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The terms of a share save: the caller, the save time, and for a restore the
  * version and the head values it keeps.
- *
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveTerms
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareSaveTerms::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class ShareSaveTermsTest extends TestCase {
 
 	/**

@@ -22,11 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\HoneyAlert;
 use OCA\Keepiq\Db\HoneyAlertMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,12 +38,11 @@ use PHPUnit\Framework\TestCase;
  * listing over a flag set (empty set short-circuits without a query), the
  * instance-wide admin listing, the accessor dedup lookup (anonymous accessors
  * match on IS NULL) and the unacknowledged count.
- *
- * @covers \OCA\Keepiq\Db\HoneyAlertMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\HoneyAlert
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(HoneyAlertMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(HoneyAlert::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class HoneyAlertMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

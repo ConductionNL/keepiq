@@ -27,31 +27,34 @@ use OCA\Keepiq\Db\AttachmentMapper;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\AttachmentService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
-use OCP\Files\AppData\IAppDataFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * delete() is owner-gated, removes every grant, the blob once no grant holds it, and the row,
  * and audits it; listForSecret() answers only what the reader holds a grant for.
- *
- * @covers \OCA\Keepiq\Service\AttachmentService
- * @uses \OCA\Keepiq\Db\Attachment
- * @uses \OCA\Keepiq\Db\AttachmentGrant
- * @uses \OCA\Keepiq\Db\Secret
- * @uses \OCA\Keepiq\Db\StringPrimaryKey
- * @uses \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(AttachmentService::class)]
+#[UsesClass(Attachment::class)]
+#[UsesClass(AttachmentGrant::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
 final class AttachmentDeleteAndListTest extends TestCase {
 
 	/**
@@ -89,7 +92,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$attachment = new Attachment();
 		$attachment->setId($id);
 		$attachment->setSourceSecretId('sec-1');
-		$attachment->setBlobRef($id.'.bin');
+		$attachment->setBlobRef($id . '.bin');
 		$attachment->setSizeBytes(2048);
 
 		return $attachment;
@@ -98,7 +101,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 	/**
 	 * A grant on an attachment.
 	 *
-	 * @param string $id           The grant id.
+	 * @param string $id The grant id.
 	 * @param string $attachmentId The attachment.
 	 *
 	 * @return AttachmentGrant
@@ -107,7 +110,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$grant = new AttachmentGrant();
 		$grant->setId($id);
 		$grant->setAttachmentId($attachmentId);
-		$grant->setWrappedFileKey('wrapped-'.$id);
+		$grant->setWrappedFileKey('wrapped-' . $id);
 
 		return $grant;
 	}//end grant()
@@ -115,7 +118,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 	/**
 	 * The service over sec-1 owned by alice, with the given grants left after deletion and blob state.
 	 *
-	 * @param int  $grantsLeft  What countByAttachment answers.
+	 * @param int $grantsLeft What countByAttachment answers.
 	 * @param bool $blobMissing Whether the blob is already gone from both namespaces.
 	 * @param bool $folderMissing Whether the blob folder still has to be created.
 	 *
@@ -128,7 +131,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		);
 		$mapper->method('delete')->willReturnCallback(
 			function (Attachment $attachment): Attachment {
-				$this->trace[] = 'row:'.$attachment->getId();
+				$this->trace[] = 'row:' . $attachment->getId();
 				return $attachment;
 			}
 		);
@@ -138,14 +141,14 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$grants->method('findByAttachment')->willReturn([self::grant(id: 'g-1', attachmentId: 'att-1'), self::grant(id: 'g-2', attachmentId: 'att-1')]);
 		$grants->method('delete')->willReturnCallback(
 			function (AttachmentGrant $grant): AttachmentGrant {
-				$this->trace[] = 'grant:'.$grant->getId();
+				$this->trace[] = 'grant:' . $grant->getId();
 				return $grant;
 			}
 		);
 		$grants->method('countByAttachment')->willReturn($grantsLeft);
 		$grants->method('findForRecipient')->willReturnCallback(
 			fn (string $attachmentId, string $recipientId): AttachmentGrant => $attachmentId !== 'att-2' && $recipientId === 'bob'
-				? self::grant(id: 'g-'.$attachmentId, attachmentId: $attachmentId)
+				? self::grant(id: 'g-' . $attachmentId, attachmentId: $attachmentId)
 				: throw new DoesNotExistException('no grant')
 		);
 
@@ -178,7 +181,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 			$appData->method('getFolder')->willThrowException(new NotFoundException('no folder yet'));
 			$appData->method('newFolder')->willReturnCallback(
 				function (string $name) use ($folder): ISimpleFolder {
-					$this->trace[] = 'newFolder:'.$name;
+					$this->trace[] = 'newFolder:' . $name;
 					return $folder;
 				}
 			);

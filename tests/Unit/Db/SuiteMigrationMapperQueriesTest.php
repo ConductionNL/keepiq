@@ -22,12 +22,16 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Db\SuiteMigrationMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,12 +39,11 @@ use PHPUnit\Framework\TestCase;
  * old suite (and the boolean built on it), migrations touching a suite on
  * either side, and the GDPR cascade delete over a suite set, which is a no-op
  * for an empty set.
- *
- * @covers \OCA\Keepiq\Db\SuiteMigrationMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\SuiteMigration
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SuiteMigrationMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(SuiteMigration::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class SuiteMigrationMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

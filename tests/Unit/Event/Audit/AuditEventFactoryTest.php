@@ -21,14 +21,15 @@ namespace OCA\Keepiq\Tests\Unit\Event\Audit;
 
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AuditEventFactory.
- *
- * @covers \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  */
+#[CoversClass(AuditEventFactory::class)]
+#[UsesClass(AuditEvent::class)]
 class AuditEventFactoryTest extends TestCase {
 	/**
 	 * The factory under test.
@@ -65,8 +66,8 @@ class AuditEventFactoryTest extends TestCase {
 	 */
 	public function testActorMethodsPassEveryArgumentOn(): void {
 		$user = $this->factory->forUser('alice', 'e.user', 'secret', 'id-1', 'Name 1', ['a' => 1]);
-		$app  = $this->factory->forApplication('app', 'e.app', 'application', 'id-2', 'Name 2', ['b' => 2]);
-		$mcp  = $this->factory->forMcp('bob', 'e.mcp', 'tool', 'id-3', 'Name 3', ['c' => 3]);
+		$app = $this->factory->forApplication('app', 'e.app', 'application', 'id-2', 'Name 2', ['b' => 2]);
+		$mcp = $this->factory->forMcp('bob', 'e.mcp', 'tool', 'id-3', 'Name 3', ['c' => 3]);
 
 		$this->assertSame(AuditEvent::ACTOR_USER, $user->getActorType());
 		$this->assertSame('alice', $user->getActorId());
@@ -86,7 +87,7 @@ class AuditEventFactoryTest extends TestCase {
 	 */
 	public function testActorlessMethodsPassEveryArgumentOn(): void {
 		$system = $this->factory->forSystem('e.sys', 'secret', 'id-4', 'Name 4', ['d' => 4]);
-		$link   = $this->factory->forLinkVisitor('e.link', 'link_share', 'id-5', 'Name 5', ['e' => 5]);
+		$link = $this->factory->forLinkVisitor('e.link', 'link_share', 'id-5', 'Name 5', ['e' => 5]);
 
 		$this->assertSame(AuditEvent::ACTOR_SYSTEM, $system->getActorType());
 		$this->assertNull($system->getActorId());
@@ -121,7 +122,7 @@ class AuditEventFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachCallBuildsANewEvent(): void {
-		$first  = $this->factory->forSystem('e', 'o');
+		$first = $this->factory->forSystem('e', 'o');
 		$second = $this->factory->forSystem('e', 'o');
 
 		$this->assertNotSame($first, $second);

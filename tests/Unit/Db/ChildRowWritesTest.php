@@ -25,15 +25,15 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use OCA\Keepiq\Db\ChildRowWrites;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The delete by column, and the replace of one secret's rows: delete, insert
  * and commit in one transaction, rolled back when the insert fails.
- *
- * @covers \OCA\Keepiq\Db\ChildRowWrites
  */
+#[CoversClass(ChildRowWrites::class)]
 class ChildRowWritesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -51,7 +51,9 @@ class ChildRowWritesTest extends TestCase {
 			 *
 			 * @param IDBConnection $db The connection
 			 */
-			public function __construct(protected IDBConnection $db) {
+			public function __construct(
+				protected IDBConnection $db,
+			) {
 			}//end __construct()
 
 			/**
@@ -67,7 +69,7 @@ class ChildRowWritesTest extends TestCase {
 			 * The trait's delete, made callable.
 			 *
 			 * @param string $column The column
-			 * @param string $value  The value
+			 * @param string $value The value
 			 *
 			 * @return int
 			 */
@@ -78,7 +80,7 @@ class ChildRowWritesTest extends TestCase {
 			/**
 			 * The trait's replace, made callable.
 			 *
-			 * @param string   $secretId  The secret
+			 * @param string $secretId The secret
 			 * @param callable $insertNew The insert
 			 *
 			 * @return void

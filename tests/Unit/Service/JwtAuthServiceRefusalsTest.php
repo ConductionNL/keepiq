@@ -21,12 +21,16 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\ApplicationMapper;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\ApplicationJwkResolver;
+use OCA\Keepiq\Service\AudiencePolicy;
 use OCA\Keepiq\Service\JwtAssertionVerifier;
 use OCA\Keepiq\Service\JwtAuthService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -34,12 +38,11 @@ use RuntimeException;
 /**
  * An empty assertion is refused before verification; an access token bound
  * to an application that is gone or not active resolves to nothing.
- *
- * @covers \OCA\Keepiq\Service\JwtAuthService
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Service\AudiencePolicy
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
  */
+#[CoversClass(JwtAuthService::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(AudiencePolicy::class)]
+#[UsesClass(AuditEventFactory::class)]
 final class JwtAuthServiceRefusalsTest extends TestCase {
 	/**
 	 * Application mapper mock.
@@ -62,7 +65,7 @@ final class JwtAuthServiceRefusalsTest extends TestCase {
 	 */
 	private function service(): JwtAuthService {
 		$this->applications = $this->createMock(ApplicationMapper::class);
-		$this->verifier     = $this->createMock(JwtAssertionVerifier::class);
+		$this->verifier = $this->createMock(JwtAssertionVerifier::class);
 
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnMap([['tok', 'app-1']]);

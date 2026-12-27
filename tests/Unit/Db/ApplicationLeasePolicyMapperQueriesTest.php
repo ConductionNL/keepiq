@@ -24,17 +24,19 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\ApplicationLeasePolicy;
 use OCA\Keepiq\Db\ApplicationLeasePolicyMapper;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lookup by application and the delete-then-insert upsert, including the nullable renewable flag.
- *
- * @covers \OCA\Keepiq\Db\ApplicationLeasePolicyMapper
- * @uses   \OCA\Keepiq\Db\ApplicationLeasePolicy
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ApplicationLeasePolicyMapper::class)]
+#[UsesClass(ApplicationLeasePolicy::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class ApplicationLeasePolicyMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

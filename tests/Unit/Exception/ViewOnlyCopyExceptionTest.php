@@ -22,13 +22,13 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ViewOnlyCopyException.
- *
- * @covers \OCA\Keepiq\Exception\ViewOnlyCopyException
  */
+#[CoversClass(ViewOnlyCopyException::class)]
 class ViewOnlyCopyExceptionTest extends TestCase {
 	/**
 	 * The refusal uses the shared view-only wording and the view_only code.

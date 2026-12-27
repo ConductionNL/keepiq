@@ -20,19 +20,21 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\SiemSink;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\SiemDeliveryException;
 use OCA\Keepiq\Service\SiemFailureOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for the privacy-safe description of a SIEM delivery failure.
- *
- * @covers \OCA\Keepiq\Service\SiemFailureOutcome
- * @uses   \OCA\Keepiq\Db\SiemSink
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Exception\SiemDeliveryException
  */
+#[CoversClass(SiemFailureOutcome::class)]
+#[UsesClass(SiemSink::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(SiemDeliveryException::class)]
 class SiemFailureOutcomeTest extends TestCase {
 	private function sink(string $endpoint): SiemSink {
 		$sink = new SiemSink();

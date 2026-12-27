@@ -31,7 +31,10 @@ use OCA\Keepiq\Db\SiemQueueItem;
 use OCA\Keepiq\Db\SiemQueueItemMapper;
 use OCA\Keepiq\Db\SiemSink;
 use OCA\Keepiq\Db\SiemSinkMapper;
+use OCA\Keepiq\Service\Connection\ConnectionObservations;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
+use OCA\Keepiq\Service\Siem\SinkConnectorSettings;
+use OCA\Keepiq\Service\SiemAuditTrail;
 use OCA\Keepiq\Service\SiemService;
 use OCA\Keepiq\Service\SiemSinkService;
 use OCA\Keepiq\Service\SiemTransport;
@@ -41,6 +44,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -48,16 +53,15 @@ use RuntimeException;
 
 /**
  * Unit tests for the SIEM callers of ConnectionReporter.
- *
- * @covers \OCA\Keepiq\Service\SiemSinkService
- * @covers \OCA\Keepiq\Service\SiemService
- * @uses   \OCA\Keepiq\Service\Connection\ConnectionReporter
- * @uses   \OCA\Keepiq\Service\Connection\ConnectionObservations
- * @uses   \OCA\Keepiq\Service\SiemAuditTrail
- * @uses   \OCA\Keepiq\Db\SiemSink
- * @uses   \OCA\Keepiq\Db\SiemQueueItem
- * @uses   \OCA\Keepiq\Service\Siem\SinkConnectorSettings
  */
+#[CoversClass(SiemSinkService::class)]
+#[CoversClass(SiemService::class)]
+#[UsesClass(ConnectionReporter::class)]
+#[UsesClass(ConnectionObservations::class)]
+#[UsesClass(SiemAuditTrail::class)]
+#[UsesClass(SiemSink::class)]
+#[UsesClass(SiemQueueItem::class)]
+#[UsesClass(SinkConnectorSettings::class)]
 class SiemConnectionReportCallersTest extends TestCase {
 
 	/**
@@ -94,10 +98,10 @@ class SiemConnectionReportCallersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sent        = [];
-		$this->sinkMapper  = $this->createMock(originalClassName: SiemSinkMapper::class);
+		$this->sent = [];
+		$this->sinkMapper = $this->createMock(originalClassName: SiemSinkMapper::class);
 		$this->queueMapper = $this->createMock(originalClassName: SiemQueueItemMapper::class);
-		$this->transport   = $this->createMock(originalClassName: SiemTransport::class);
+		$this->transport = $this->createMock(originalClassName: SiemTransport::class);
 
 		$this->sinkMapper->method('insert')->willReturnArgument(0);
 		$this->sinkMapper->method('update')->willReturnArgument(0);
@@ -116,7 +120,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 			}
 		);
 
-		$store     = [];
+		$store = [];
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$store): string {
@@ -181,7 +185,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 	/**
 	 * A stored sink.
 	 *
-	 * @param string $id       The sink id.
+	 * @param string $id The sink id.
 	 * @param string $endpoint The endpoint.
 	 *
 	 * @return SiemSink
@@ -219,7 +223,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 		return array_map(
 			static fn (Event $event): array => [
 				(new \ReflectionClass($event))->getShortName(),
-				(string) $event->key,
+				(string)$event->key,
 				self::statusOf(event: $event),
 			],
 			$this->sent
@@ -238,7 +242,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 			return '';
 		}
 
-		return (string) $event->status;
+		return (string)$event->status;
 	}//end statusOf()
 
 	/**
@@ -322,7 +326,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 	 */
 	public function testADrainReportsTheSinksItTried(): void {
 		$tried = $this->sink(id: 'sink-1', endpoint: 'https://siem.gemeente.example/in');
-		$idle  = $this->sink(id: 'sink-2', endpoint: 'https://idle.gemeente.example/in');
+		$idle = $this->sink(id: 'sink-2', endpoint: 'https://idle.gemeente.example/in');
 		$this->sinkMapper->method('findEnabled')->willReturn([$tried, $idle]);
 		$this->queueMapper->method('findDue')->willReturnCallback(
 			function (string $sinkId): array {

@@ -23,8 +23,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\MachineLease;
 use OCA\Keepiq\Db\MachineLeaseMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,12 +37,11 @@ use PHPUnit\Framework\TestCase;
  * active, unexpired one for an application and secret (null when none), the
  * latest is the newest regardless of state, listings are newest first and
  * bounded, and the expiry sweep takes active leases past their end.
- *
- * @covers \OCA\Keepiq\Db\MachineLeaseMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\MachineLease
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(MachineLeaseMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(MachineLease::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class MachineLeaseMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\PasskeyController;
 use OCA\Keepiq\Db\PasskeyCredential;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\PasskeyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -32,6 +33,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,11 +45,10 @@ use PHPUnit\Framework\TestCase;
  * (the last passkey of a passkey-only vault, say) to 403 with its reason, a
  * successful enrolment answers 201 with the public shape, and every endpoint
  * refuses an anonymous caller before the service is touched.
- *
- * @covers \OCA\Keepiq\Controller\PasskeyController
- * @uses   \OCA\Keepiq\Db\PasskeyCredential
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PasskeyController::class)]
+#[UsesClass(PasskeyCredential::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class PasskeyControllerManageTest extends TestCase {
 
 	/** @var PasskeyService&MockObject */
@@ -89,7 +91,7 @@ class PasskeyControllerManageTest extends TestCase {
 	/**
 	 * A stored credential.
 	 *
-	 * @param string $id    The id.
+	 * @param string $id The id.
 	 * @param string $label The label.
 	 *
 	 * @return PasskeyCredential

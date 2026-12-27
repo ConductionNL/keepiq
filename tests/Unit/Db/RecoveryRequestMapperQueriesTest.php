@@ -23,24 +23,27 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\RecoveryRequest;
 use OCA\Keepiq\Db\RecoveryRequestMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each RecoveryRequestMapper query builds. The officer queue lists
  * open requests oldest first, a user sees their own newest first, and the
  * lapse sweep takes open requests whose expiry has passed.
- *
- * @covers \OCA\Keepiq\Db\RecoveryRequestMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\RecoveryRequest
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RecoveryRequestMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(RecoveryRequest::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class RecoveryRequestMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -56,7 +59,7 @@ class RecoveryRequestMapperQueriesTest extends TestCase {
 	/**
 	 * A request row as the table holds it.
 	 *
-	 * @param string $id     The row id
+	 * @param string $id The row id
 	 * @param string $status The status
 	 *
 	 * @return array<string,mixed>

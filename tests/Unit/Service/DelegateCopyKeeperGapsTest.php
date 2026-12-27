@@ -23,19 +23,20 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\DelegateCopyKeeper
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- */
+#[CoversClass(DelegateCopyKeeper::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class DelegateCopyKeeperGapsTest extends TestCase {
 	/**
 	 * A trusted row of bob whose copy has vanished is not kept, and nothing

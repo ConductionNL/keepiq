@@ -21,25 +21,28 @@ namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Repair\DevSuiteIntegrityGuard;
 use OCA\Keepiq\Repair\SeedDevelopmentData;
+use OCA\Keepiq\Repair\SuiteMint;
 use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\EncryptService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * What mintSuite signs, encrypts, stores and reports, in order.
- *
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentData
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Repair\SuiteMint
  */
+#[CoversClass(SeedDevelopmentData::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(SuiteMint::class)]
 final class SeedDevelopmentDataMintTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

@@ -34,15 +34,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of SecretController.
- *
- * @covers \OCA\Keepiq\Controller\SecretController
  */
+#[CoversClass(SecretController::class)]
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
@@ -97,8 +97,8 @@ class SecretControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'  => [fn (SecretController $c) => $c->index()],
-			'show'   => [fn (SecretController $c) => $c->show('s-1')],
+			'index' => [fn (SecretController $c) => $c->index()],
+			'show' => [fn (SecretController $c) => $c->show('s-1')],
 			'create' => [fn (SecretController $c) => $c->create(name: 'GitHub', key: 'CIPHER')],
 		];
 	}//end endpointProvider()
@@ -220,11 +220,11 @@ class SecretControllerMoreTest extends TestCase {
 		$missing = 'Missing required parameters: name and key are required';
 
 		return [
-			'no name'                    => [['name' => null, 'key' => 'CIPHER'], $missing],
-			'empty name'                 => [['name' => '', 'key' => 'CIPHER'], $missing],
-			'no key'                     => [['name' => 'GitHub', 'key' => null], $missing],
-			'empty key'                  => [['name' => 'GitHub', 'key' => ''], $missing],
-			'application without owner'  => [
+			'no name' => [['name' => null, 'key' => 'CIPHER'], $missing],
+			'empty name' => [['name' => '', 'key' => 'CIPHER'], $missing],
+			'no key' => [['name' => 'GitHub', 'key' => null], $missing],
+			'empty key' => [['name' => 'GitHub', 'key' => ''], $missing],
+			'application without owner' => [
 				['name' => 'GitHub', 'key' => 'CIPHER', 'ownerType' => 'application', 'ownerId' => ''],
 				'ownerId is required when ownerType=application',
 			],

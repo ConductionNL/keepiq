@@ -31,14 +31,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the user-facing recovery endpoints.
- *
- * @covers \OCA\Keepiq\Controller\RecoveryUserController
  */
+#[CoversClass(RecoveryUserController::class)]
 class RecoveryUserControllerTest extends TestCase {
 
 	/**
@@ -141,12 +141,12 @@ class RecoveryUserControllerTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'enrolment'     => [fn (RecoveryUserController $c) => $c->enrolment()],
-			'enrol'         => [fn (RecoveryUserController $c) => $c->enrol('rk-1', 'SEALED')],
-			'withdraw'      => [fn (RecoveryUserController $c) => $c->withdraw()],
+			'enrolment' => [fn (RecoveryUserController $c) => $c->enrolment()],
+			'enrol' => [fn (RecoveryUserController $c) => $c->enrol('rk-1', 'SEALED')],
+			'withdraw' => [fn (RecoveryUserController $c) => $c->withdraw()],
 			'createRequest' => [fn (RecoveryUserController $c) => $c->createRequest('PUBKEY')],
-			'myRequest'     => [fn (RecoveryUserController $c) => $c->myRequest()],
-			'complete'      => [fn (RecoveryUserController $c) => $c->complete('req-1')],
+			'myRequest' => [fn (RecoveryUserController $c) => $c->myRequest()],
+			'complete' => [fn (RecoveryUserController $c) => $c->complete('req-1')],
 		];
 	}//end endpointProvider()
 

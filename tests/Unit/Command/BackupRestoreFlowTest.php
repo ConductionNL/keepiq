@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Command;
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Backup\RestoreService;
 use OCA\Keepiq\Command\BackupRestore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -33,9 +34,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * BackupRestore: refusals, the dry run and its age notice, the confirmation,
  * and the restore with its success and failure output.
- *
- * @covers \OCA\Keepiq\Command\BackupRestore
  */
+#[CoversClass(BackupRestore::class)]
 class BackupRestoreFlowTest extends TestCase {
 
 	private const MANIFEST = ['createdAt' => '2026-11-01T10:00:00Z', 'files' => ['a', 'b']];

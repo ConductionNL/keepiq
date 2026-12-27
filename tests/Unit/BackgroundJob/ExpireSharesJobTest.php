@@ -24,6 +24,7 @@ use OCA\Keepiq\BackgroundJob\ExpireSharesJob;
 use OCA\Keepiq\Service\ShareExpiryService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Tests for ExpireSharesJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\ExpireSharesJob
  */
+#[CoversClass(ExpireSharesJob::class)]
 class ExpireSharesJobTest extends TestCase {
 	/**
 	 * The share expiry service.
@@ -72,9 +72,9 @@ class ExpireSharesJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->expiry    = $this->createMock(originalClassName: ShareExpiryService::class);
+		$this->expiry = $this->createMock(originalClassName: ShareExpiryService::class);
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->job       = new ExpireSharesJob(
+		$this->job = new ExpireSharesJob(
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			expiry: $this->expiry,
 			appConfig: $this->appConfig,

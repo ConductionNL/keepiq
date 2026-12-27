@@ -22,23 +22,26 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\RotationFlagMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each RotationFlagMapper query builds: a secret's flag, an owner's
  * open flags joined to the secrets that user personally owns, and the delete
  * of a secret's flag.
- *
- * @covers \OCA\Keepiq\Db\RotationFlagMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\RotationFlag
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RotationFlagMapper::class)]
+#[CoversClass(FindsByStringId::class)]
+#[UsesClass(RotationFlag::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class RotationFlagMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

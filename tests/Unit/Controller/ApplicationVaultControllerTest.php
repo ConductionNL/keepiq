@@ -33,6 +33,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Service\ApplicationManagerGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -40,17 +41,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\ApplicationVaultController
- * @uses   \OCA\Keepiq\Service\ApplicationManagerGuard
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- */
+#[CoversClass(ApplicationVaultController::class)]
+#[UsesClass(ApplicationManagerGuard::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(StringPrimaryKey::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
 class ApplicationVaultControllerTest extends TestCase {
@@ -111,12 +111,12 @@ class ApplicationVaultControllerTest extends TestCase {
 	/**
 	 * The controller under test, signed in as the given user.
 	 *
-	 * @param string|null $uid   The session user, null for none
-	 * @param bool        $admin Whether the user holds the applications area
+	 * @param string|null $uid The session user, null for none
+	 * @param bool $admin Whether the user holds the applications area
 	 *
 	 * @return ApplicationVaultController
 	 */
-	private function controllerFor(?string $uid, bool $admin=false): ApplicationVaultController {
+	private function controllerFor(?string $uid, bool $admin = false): ApplicationVaultController {
 		$user = null;
 		if ($uid !== null) {
 			$user = $this->createMock(IUser::class);
@@ -137,7 +137,7 @@ class ApplicationVaultControllerTest extends TestCase {
 	/**
 	 * A secret in the application's vault, with a value.
 	 *
-	 * @param string $id   The secret id
+	 * @param string $id The secret id
 	 * @param string $name The secret name
 	 *
 	 * @return Secret
@@ -147,7 +147,7 @@ class ApplicationVaultControllerTest extends TestCase {
 		$secret->setId($id);
 		$secret->setName($name);
 		$secret->setTypeId('api-key');
-		$secret->setKey('CIPHERTEXT-'.$id);
+		$secret->setKey('CIPHERTEXT-' . $id);
 		$secret->setCreatedAt(new DateTime('2026-12-01T10:00:00+00:00'));
 
 		return $secret;

@@ -32,25 +32,28 @@ use InvalidArgumentException;
 use OCA\Keepiq\AppInfo\DomainOverrideRegistrar;
 use OCA\Keepiq\Controller\AdminAreaSettingsController;
 use OCA\Keepiq\Controller\SettingsController;
+use OCA\Keepiq\Controller\SettingsControllerFactory;
 use OCA\Keepiq\Service\Connection\ConnectionReporter;
 use OCA\Keepiq\Service\SettingsService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Unit tests for the connection refresh of SettingsController::updateAdminSettings().
- *
- * @covers \OCA\Keepiq\Controller\SettingsController
- * @covers \OCA\Keepiq\AppInfo\DomainOverrideRegistrar
- * @covers \OCA\Keepiq\Controller\SettingsControllerFactory
- * @uses   \OCA\Keepiq\Controller\AdminAreaSettingsController
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(SettingsController::class)]
+#[CoversClass(DomainOverrideRegistrar::class)]
+#[CoversClass(SettingsControllerFactory::class)]
+#[UsesClass(AdminAreaSettingsController::class)]
+#[UsesClass(MessageResponse::class)]
 class SettingsControllerConnectionRefreshTest extends TestCase {
 
 	/**
@@ -80,9 +83,9 @@ class SettingsControllerConnectionRefreshTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request         = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(originalClassName: IRequest::class);
 		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
-		$this->reporter        = $this->createMock(originalClassName: ConnectionReporter::class);
+		$this->reporter = $this->createMock(originalClassName: ConnectionReporter::class);
 	}//end setUp()
 
 	/**
@@ -170,7 +173,7 @@ class SettingsControllerConnectionRefreshTest extends TestCase {
 	 */
 	public function testTheContainerFactoryPassesTheAreaCheck(): void {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -187,9 +190,9 @@ class SettingsControllerConnectionRefreshTest extends TestCase {
 		$areas = $this->createMock(originalClassName: \OCA\Keepiq\Service\AdminAreaAuthorizer::class);
 		$areas->method('areasOf')->with('helpdesk')->willReturn(['people']);
 		$services = [
-			IRequest::class           => $this->request,
-			SettingsService::class    => $this->settingsService,
-			IUserSession::class       => $session,
+			IRequest::class => $this->request,
+			SettingsService::class => $this->settingsService,
+			IUserSession::class => $session,
 			\OCA\Keepiq\Service\AdminAreaAuthorizer::class => $areas,
 			\OCA\Keepiq\Service\TwoFactorGate::class => $this->createMock(originalClassName: \OCA\Keepiq\Service\TwoFactorGate::class),
 		];

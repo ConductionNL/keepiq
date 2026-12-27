@@ -25,16 +25,18 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretTrashMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The listing of user secrets trashed before a cutoff, oldest first, with a limit of at least one.
- *
- * @covers \OCA\Keepiq\Db\SecretTrashMapper
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SecretTrashMapper::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(StringPrimaryKey::class)]
 class SecretTrashMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -25,12 +25,17 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\GroupShareController;
 use OCA\Keepiq\Db\GroupShare;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Service\GroupShareService;
+use OCA\Keepiq\Service\ShareRestriction;
+use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,13 +45,12 @@ use PHPUnit\Framework\TestCase;
  * user, a forbidden create is a 403, a refused revoke is a 403 with the
  * reason and a successful one answers deleted, and anonymous callers are 401
  * on every endpoint without touching the service.
- *
- * @covers \OCA\Keepiq\Controller\GroupShareController
- * @uses   \OCA\Keepiq\Db\GroupShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\ShareRestriction
- * @uses   \OCA\Keepiq\Service\ShareRestrictionRules
  */
+#[CoversClass(GroupShareController::class)]
+#[UsesClass(GroupShare::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(ShareRestriction::class)]
+#[UsesClass(ShareRestrictionRules::class)]
 class GroupShareControllerAccessTest extends TestCase {
 
 	/** @var GroupShareService&MockObject */

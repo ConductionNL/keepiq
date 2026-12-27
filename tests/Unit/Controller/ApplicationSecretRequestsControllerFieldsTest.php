@@ -24,25 +24,28 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use DateTime;
+use OCA\Keepiq\Controller\ApplicationApiController;
 use OCA\Keepiq\Controller\ApplicationSecretRequestsController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\SecretRequest;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Kernel\Contracts\ApplicationSecretRequestServiceInterface;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\ApplicationSecretRequestsController
- * @uses   \OCA\Keepiq\Controller\ApplicationApiController
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\SecretRequest
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Support\MessageResponse
- */
+#[CoversClass(ApplicationSecretRequestsController::class)]
+#[UsesClass(ApplicationApiController::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(SecretRequest::class)]
+#[UsesClass(StringPrimaryKey::class)]
+#[UsesClass(MessageResponse::class)]
 class ApplicationSecretRequestsControllerFieldsTest extends TestCase {
 
 	/**

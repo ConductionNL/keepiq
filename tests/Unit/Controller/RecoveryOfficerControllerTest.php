@@ -35,6 +35,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -43,11 +45,10 @@ use PHPUnit\Framework\TestCase;
  * service is asked; a signed-in caller's uid is what reaches the services,
  * and their refusals map to 403 (not an officer), 404 (not for you) and 400
  * (malformed body).
- *
- * @covers \OCA\Keepiq\Controller\RecoveryOfficerController
- * @uses   \OCA\Keepiq\Db\RecoveryKey
- * @uses   \OCA\Keepiq\Db\RecoveryOfficer
  */
+#[CoversClass(RecoveryOfficerController::class)]
+#[UsesClass(RecoveryKey::class)]
+#[UsesClass(RecoveryOfficer::class)]
 class RecoveryOfficerControllerTest extends TestCase {
 
 	/**
