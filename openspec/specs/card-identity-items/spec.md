@@ -56,6 +56,7 @@ The system MUST render type-specific labelled fields for `card` and `identity` s
 The system MUST carry `card` and `identity` secrets through user sharing, link sharing, export, GDPR export, and the audit trail unchanged (payload stays ciphertext, no `key` value in audit metadata), and the `secret-import` mapper MUST route card/identity fields into the correct type with the payload encrypted client-side.
 
 #### Scenario: Shared card keeps its payload ciphertext and out of audit
+@e2e exclude Ciphertext and audit rows have no browser surface; covered by DirectShareRegistrarTest::testASharedCardKeepsItsCiphertextAndStaysOutOfTheAudit (phpunit: the recipient's copy gets exactly the payload and extras ciphertext the owner's browser made for bob, and the share.granted entry holds none of it).
 - GIVEN a user shares a `card` secret
 - WHEN the share and its audit entry are written
 - THEN the payload MUST be re-encrypted to the recipient client-side and the audit entry MUST contain no card material
