@@ -60,6 +60,20 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
 
 	/**
+	 * The page's menu entry counts the items that wait to be viewed (status sent), not every handover.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuEntryCountsTheWaitingItems(): void {
+		$manifest = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client']);
+
+		$this->assertSame(
+			expected: ['collection' => 'credentialHandovers', 'where' => ['status' => ['sent']]],
+			actual: $manifest['pages'][0]['badge']
+		);
+	}//end testTheMenuEntryCountsTheWaitingItems()
+
+	/**
 	 * Every declared action is handed over once, and only sensitive ones carry the timer.
 	 *
 	 * @return void
