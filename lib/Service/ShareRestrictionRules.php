@@ -52,6 +52,20 @@ class ShareRestrictionRules {
 			return new ShareRestriction(useOnly: $flag, expiresAt: null);
 		}
 
+		return new ShareRestriction(useOnly: $flag, expiresAt: $this->futureEnd(expiresAt: $expiresAt, now: $now));
+	}//end fromRequest()
+
+	/**
+	 * Read an end date in UTC and check it lies in the future.
+	 *
+	 * @param mixed    $expiresAt The end date as sent
+	 * @param DateTime $now       The current time
+	 *
+	 * @return DateTime
+	 *
+	 * @throws InvalidArgumentException When the date cannot be read or is not in the future
+	 */
+	private function futureEnd(mixed $expiresAt, DateTime $now): DateTime {
 		if (is_string($expiresAt) === false) {
 			throw new InvalidArgumentException(message: 'expiresAt must be a date');
 		}
@@ -67,8 +81,8 @@ class ShareRestrictionRules {
 			throw new InvalidArgumentException(message: 'The end date must be in the future');
 		}
 
-		return new ShareRestriction(useOnly: $flag, expiresAt: $end);
-	}//end fromRequest()
+		return $end;
+	}//end futureEnd()
 
 	/**
 	 * Combine every grant that reaches one copy: the copy is use-only only
