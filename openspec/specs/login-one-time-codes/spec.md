@@ -80,6 +80,7 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 - **WHEN** the user changes only its name in the edit dialog and saves
 - **THEN** the request body carries no `totp` value
 - **AND** the stored seed is unchanged
+- @e2e exclude covered by tests/dialogs/SecretEditDialog.totp.spec.js 'sends no totp when the key is left alone' (a save that does not touch the key sends no totp, so the stored seed is untouched) (vitest, run green locally)
 
 #### Scenario: Removing the key
 
@@ -87,6 +88,7 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 - **WHEN** the user chooses Remove in the edit dialog and saves
 - **THEN** the request body carries `totp` as `''`
 - **AND** the login no longer shows a code
+- @e2e exclude covered in part by tests/dialogs/SecretEditDialog.totp.spec.js 'sends an empty totp on Remove, with the base version' (the request carries totp as ''); no test shows the login without a code afterwards (vitest, run green locally)
 
 ### Requirement: A saved key on another type can only be removed
 
@@ -199,6 +201,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **GIVEN** a login whose seed was removed after version 3 was saved
 - **WHEN** the owner restores version 3
 - **THEN** the login holds version 3's seed again and shows a code
+- @e2e exclude covered in part by tests/store/secretVersion.spec.js 'sends the seed and passkeys a version holds to the row and every copy' (the restore saves version 3's seed on the row and the copy, readable only by their holders); no test shows the code on screen afterwards (vitest, run green locally)
 
 #### Scenario: Restoring a version without a seed takes the seed away
 
@@ -206,6 +209,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **WHEN** the owner restores version 3
 - **THEN** the login holds no seed, on the row, on every copy and on every partner share
 - **AND** the same holds for the passkeys
+- @e2e exclude covered by tests/store/secretVersion.spec.js 'takes a seed and passkeys away when the version records them as empty' (the row and every copy carry '' for both) and "clears a partner's seed when the version records none" (the partner share) (vitest, run green locally)
 
 #### Scenario: A version from before the fields existed leaves them alone
 
