@@ -74,6 +74,23 @@ describe('event options', () => {
 	})
 })
 
+describe('two accounts', () => {
+	/** @spec openspec/specs/extension-baseline/spec.md#scenario-idle-and-system-lock */
+	it('locks only the account whose timer expired first, then the other on a system lock, and keeps both paired', async () => {
+		const timed = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'a')
+		const onLock = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'b')
+		const now = Date.now()
+		await touch(now)
+		await enforce(now + 6 * MINUTE)
+		expect(await hasKey(timed)).toBe(false)
+		expect(await hasKey(onLock)).toBe(true)
+		await onIdleStateChanged('locked')
+		expect(await hasKey(onLock)).toBe(false)
+		expect((await getAccount(timed))?.appPassword).toBe('pw')
+		expect((await getAccount(onLock))?.appPassword).toBe('pw')
+	})
+})
+
 describe('alarm', () => {
 	it('runs only while an account is unlocked', async () => {
 		await syncAlarm()
