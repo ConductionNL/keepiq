@@ -304,6 +304,7 @@ Keepiq's secret-read authorization SHALL treat a `granted` emergency access requ
 Keepiq SHALL dispatch typed events for request, rejection, and grant so the (separately specced) audit-trail change can persist them.
 
 #### Scenario: Grant dispatches a typed event with no key material
+@e2e exclude Background transition with no UI surface; covered by EmergencyAccessApprovedAuditTest (phpunit): the grant dispatches one typed audit event, `emergency_access.approved`, naming the owner, the contact and the request, and nothing in it carries the wrapped key. The audit trail stamps the time when it stores the event.
 
 - **GIVEN** an emergency access request transitions to `granted`
 - **WHEN** the transition occurs
