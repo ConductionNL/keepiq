@@ -85,7 +85,7 @@ final class PortalContribution {
 	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
 	 * value the portal forwards as the item id, so keepiq proves the row itself.
 	 *
-	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string, fieldConfigs?: array<string, array<string, mixed>>, optionsProviders?: array<string, array<string, mixed>>}>
+	 * @var array<string, array<string, mixed>>
 	 */
 	public const ACTIONS = [
 	'listCredentialHandovers' => [
