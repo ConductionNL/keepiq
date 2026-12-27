@@ -39,6 +39,7 @@ Disconnecting an account MUST delete its app password in Nextcloud with that sam
 - **GIVEN** a paired account
 - **WHEN** the user disconnects it
 - **THEN** the app password is deleted in Nextcloud and the pairing is gone
+- @e2e exclude covered by browser-extension/src/background/router.test.ts 'deletes the app password in Nextcloud on Log out, of that account only' (the DELETE of that account's app password is sent, the account is gone, the other stays) (vitest, run green locally)
 
 ### Requirement: One account per user and server
 The extension MUST refuse to pair the same user on the same server twice, whatever trailing slash the address has.
