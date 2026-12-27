@@ -22,7 +22,7 @@ The system MUST let handover staff create a handover for one client organisation
 The system MUST NOT offer the environment's platform administrator account (`admin`) as a handover item and MUST state on the handover form that the client has its own administrator account. A named client administrator made for the client is handed over only as an `environment-login` item (REQ-ELH-001). Board: conduction/CnKqHandover ("Beheerdersaccount van de omgeving: niet nodig"), conduction/PtCredentials and commonground/PtCredentials ("Je beheerdersaccount is van jou").
 
 #### Scenario: The form says the admin account is not needed (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e tests/e2e/workflows/handover-form.spec.ts
 - **GIVEN** Gemeente Zuiddrecht created its own administrator on 14 March 2024
 - **WHEN** Noor opens the handover form for Zuiddrecht
 - **THEN** a line says the administrator account is not needed and the bootstrap password was never shared
