@@ -20,15 +20,11 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - **AND** the detail sidebar lists Port but no field named `@schema`
 
 #### Scenario: An old secret still opens
-@e2e exclude Covered by tests/vitest/field-schema.spec.js 'reads a blob without schemas as plain text, exactly as before' (a blob of plain-text members reads as `{type: string}` fields and writes back with no `@schema` member) and tests/components/SecretDetailSidebar.additionalFields.spec.js 'renders the members a secret has' (the detail sidebar shows them as text) (vitest, run green locally).
-
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
 
 #### Scenario: A hidden field from an earlier build
-@e2e exclude Covered by tests/vitest/additional-fields.spec.js 'reads a `{ value, kind }` field as its value with the schema of its kind' and tests/components/SecretDetailSidebar.additionalFields.spec.js 'keeps a `{ value, kind }` hidden value out of the DOM text' (Recovery code is read as its value with a hidden string schema and does not appear in the sidebar text until revealed; the Copy action is not asserted by these tests) (vitest, run green locally).
-
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711
