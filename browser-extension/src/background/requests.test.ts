@@ -395,6 +395,20 @@ describe('last tab', () => {
 		expect(await readLastTab()).toBe('vault')
 	})
 
+	it('keeps the last tab in the worker where the browser has no session storage', async () => {
+		// @e2e extension-small-items::no-session-storage
+		const session = browser.storage.session
+		Object.assign(browser.storage, { session: undefined })
+		try {
+			await send({ kind: 'popup.lastTab.set', tab: 'generator' })
+			expect(await readLastTab()).toBe('generator')
+			await lock(accountId)
+			expect(await readLastTab()).toBe('vault')
+		} finally {
+			Object.assign(browser.storage, { session })
+		}
+	})
+
 	it('ignores a tab that does not exist', async () => {
 		await send({ kind: 'popup.lastTab.set', tab: 'nope' as never })
 		expect(await readLastTab()).toBe('vault')
