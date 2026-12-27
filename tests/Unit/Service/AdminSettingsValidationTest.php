@@ -33,6 +33,8 @@ use Psr\Log\LoggerInterface;
  * refused with its message before anything of its group is written.
  *
  * @covers \OCA\Keepiq\Service\AdminSettingsService
+ * @uses \OCA\Keepiq\Service\ExtensionSettings
+ * @uses \OCA\Keepiq\Service\StorageLimitSettings
  * @uses \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
  * @uses \OCA\Keepiq\Service\PasswordPolicyService
  * @uses \OCA\Keepiq\Service\SiteImageSettings
