@@ -178,24 +178,31 @@ finger_count() {
 
 # Enrols fingerprint $1 through the Settings app: confirm the screen PIN,
 # click through the intro, and touch the finger until Settings says done.
+# After a test the screen can be off behind the PIN keyguard, and with one
+# finger enrolled Settings may open its fingerprint list instead of the
+# intro: wake and dismiss the keyguard first, and tap "Add fingerprint".
 enrol_finger() {
 	local id="$1" before after
 	before="$(finger_count)"; before="${before:-0}"
+	adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+	adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+	sleep 1
 	adb shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null 2>&1 \
 		|| adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null
 	for _ in $(seq 1 60); do
 		after="$(finger_count)"; after="${after:-0}"
 		[ "$after" -gt "$before" ] && break
-		if adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'password_entry\|Re-enter your PIN\|Confirm your PIN\|Enter your PIN'; then
+		if adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'password_entry\|pinEntry\|Re-enter your PIN\|Confirm your PIN\|Enter your PIN'; then
 			adb shell input text "$SCREEN_PIN"
 			adb shell input keyevent KEYCODE_ENTER
 			sleep 2
 			continue
 		fi
-		tap_text 'I agree|Agree|More|Next|Start|Got it|Continue' && { sleep 2; continue; }
+		tap_text 'Add fingerprint|I agree|Agree|More|Next|Start|Got it|Continue' && { sleep 2; continue; }
 		adb emu finger touch "$id" >/dev/null 2>&1 || true
 		sleep 1
 	done
+	[ "$after" -gt "$before" ] || adb exec-out screencap -p > "$OUT/biometric-enrol-$id-stalled.png" || true
 	tap_text 'Done|DONE' || true
 	adb shell input keyevent KEYCODE_HOME
 	after="$(finger_count)"; after="${after:-0}"
