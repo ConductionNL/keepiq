@@ -122,4 +122,23 @@ class PortalContributionTest extends TestCase {
 			$this->assertContains($field, PortalContribution::ACTIONS['requestCredentialRotation']['fields']);
 		}
 	}//end testRotationFormOffersWhatTheServiceAccepts()
+
+	/**
+	 * The page-level rotation picks its value from the client's own handovers and is no row action.
+	 *
+	 * @return void
+	 */
+	public function testPageRotationPicksTheValueFromTheHandovers(): void {
+		$page = PortalContribution::ACTIONS['rotateCredential'];
+		$row  = PortalContribution::ACTIONS['requestCredentialRotation'];
+		$this->assertArrayNotHasKey('rowField', $page);
+		$this->assertSame($row['endpoint'], $page['endpoint']);
+		$this->assertSame($row['fields'], $page['fields']);
+		$this->assertSame($row['optionsProviders'], $page['optionsProviders']);
+		$this->assertSame(
+			['app' => 'keepiq', 'collection' => 'credentialHandovers', 'value' => 'itemId', 'label' => 'label'],
+			$page['fieldConfigs']['itemId']['optionsFrom']
+		);
+		$this->assertTrue($page['fieldConfigs']['itemId']['required']);
+	}//end testPageRotationPicksTheValueFromTheHandovers()
 }//end class

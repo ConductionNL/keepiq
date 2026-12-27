@@ -42,6 +42,43 @@ final class PortalContribution {
 	public const SCOPE_CLAIM = 'clientOrganisation';
 
 	/**
+	 * The questions of the rotation form: the same whether it opens from a row or from the page.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public const ROTATION_FIELD_CONFIGS = [
+		'reason' => ['label' => 'Why do you want a new value?', 'required' => true],
+		'urgency' => ['label' => 'How fast', 'required' => true],
+		'note' => ['label' => 'Explanation'],
+	];
+
+	/**
+	 * The reasons and urgencies a rotation request accepts, as the form's options.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public const ROTATION_OPTIONS = [
+		'reason' => [
+			'type' => 'static',
+			'options' => [
+				['value' => 'suspected_misuse', 'label' => 'Suspected misuse'],
+				['value' => 'person_left', 'label' => 'Someone with access left'],
+				['value' => 'lost', 'label' => 'Lost or in doubt'],
+				['value' => 'periodic', 'label' => 'Periodic rotation'],
+				['value' => 'viewed_too_late', 'label' => 'Viewed too late'],
+				['value' => 'other', 'label' => 'Something else'],
+			],
+		],
+		'urgency' => [
+			'type' => 'static',
+			'options' => [
+				['value' => 'today', 'label' => 'Today'],
+				['value' => 'maintenance_window', 'label' => 'In the next maintenance window'],
+			],
+		],
+	];
+
+	/**
 	 * Action id => endpoint, method, whitelisted fields, minimum trust, sensitive.
 	 * keepiq may require trust high for reveal, confirm and rotation
 	 * (handover_min_trust); it never accepts less than substantial. The four
@@ -51,69 +88,59 @@ final class PortalContribution {
 	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string, fieldConfigs?: array<string, array<string, mixed>>, optionsProviders?: array<string, array<string, mixed>>}>
 	 */
 	public const ACTIONS = [
-		'listCredentialHandovers' => [
-			'endpoint' => '/apps/keepiq/api/portal/handovers',
-			'method' => 'POST',
-			'fields' => ['environmentRef'],
-			'minTrust' => 'low',
-			'sensitive' => false,
-		],
-		'revealCredential' => [
-			'endpoint' => '/apps/keepiq/api/portal/handovers/reveal',
-			'method' => 'POST',
-			'fields' => ['itemId'],
-			'rowField' => 'itemId',
-			'minTrust' => 'substantial',
-			'sensitive' => true,
-		],
-		'credentialLog' => [
-			'endpoint' => '/apps/keepiq/api/portal/handovers/log',
-			'method' => 'POST',
-			'fields' => ['itemId'],
-			'rowField' => 'itemId',
-			'minTrust' => 'low',
-			'sensitive' => false,
-		],
-		'confirmCredential' => [
-			'endpoint' => '/apps/keepiq/api/portal/handovers/confirm',
-			'method' => 'POST',
-			'fields' => ['itemId', 'statement'],
-			'rowField' => 'itemId',
-			'minTrust' => 'substantial',
-			'sensitive' => false,
-		],
-		'requestCredentialRotation' => [
-			'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
-			'method' => 'POST',
-			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
-			'rowField' => 'itemId',
-			'minTrust' => 'substantial',
-			'sensitive' => false,
-			'fieldConfigs' => [
-				'reason' => ['label' => 'Why do you want a new value?', 'required' => true],
-				'urgency' => ['label' => 'How fast', 'required' => true],
-				'note' => ['label' => 'Explanation'],
-			],
-			'optionsProviders' => [
-				'reason' => [
-					'type' => 'static',
-					'options' => [
-						['value' => 'suspected_misuse', 'label' => 'Suspected misuse'],
-						['value' => 'person_left', 'label' => 'Someone with access left'],
-						['value' => 'lost', 'label' => 'Lost or in doubt'],
-						['value' => 'periodic', 'label' => 'Periodic rotation'],
-						['value' => 'viewed_too_late', 'label' => 'Viewed too late'],
-						['value' => 'other', 'label' => 'Something else'],
-					],
-				],
-				'urgency' => [
-					'type' => 'static',
-					'options' => [
-						['value' => 'today', 'label' => 'Today'],
-						['value' => 'maintenance_window', 'label' => 'In the next maintenance window'],
-					],
-				],
-			],
-		],
+	'listCredentialHandovers' => [
+		'endpoint' => '/apps/keepiq/api/portal/handovers',
+		'method' => 'POST',
+		'fields' => ['environmentRef'],
+		'minTrust' => 'low',
+		'sensitive' => false,
+	],
+	'revealCredential' => [
+		'endpoint' => '/apps/keepiq/api/portal/handovers/reveal',
+		'method' => 'POST',
+		'fields' => ['itemId'],
+		'rowField' => 'itemId',
+		'minTrust' => 'substantial',
+		'sensitive' => true,
+	],
+	'credentialLog' => [
+		'endpoint' => '/apps/keepiq/api/portal/handovers/log',
+		'method' => 'POST',
+		'fields' => ['itemId'],
+		'rowField' => 'itemId',
+		'minTrust' => 'low',
+		'sensitive' => false,
+	],
+	'confirmCredential' => [
+		'endpoint' => '/apps/keepiq/api/portal/handovers/confirm',
+		'method' => 'POST',
+		'fields' => ['itemId', 'statement'],
+		'rowField' => 'itemId',
+		'minTrust' => 'substantial',
+		'sensitive' => false,
+	],
+	'requestCredentialRotation' => [
+		'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
+		'method' => 'POST',
+		'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+		'rowField' => 'itemId',
+		'minTrust' => 'substantial',
+		'sensitive' => false,
+		'fieldConfigs' => self::ROTATION_FIELD_CONFIGS,
+		'optionsProviders' => self::ROTATION_OPTIONS,
+	],
+	'rotateCredential' => [
+		'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
+		'method' => 'POST',
+		'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+		'minTrust' => 'substantial',
+		'sensitive' => false,
+		'fieldConfigs' => ['itemId' => [
+			'label' => 'Which value',
+			'required' => true,
+			'optionsFrom' => ['app' => 'keepiq', 'collection' => 'credentialHandovers', 'value' => 'itemId', 'label' => 'label'],
+		]] + self::ROTATION_FIELD_CONFIGS,
+		'optionsProviders' => self::ROTATION_OPTIONS,
+	],
 	];
 }//end class

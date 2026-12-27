@@ -117,7 +117,7 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The page.
 	 */
 	private static function page(): array {
-		$blocks = [['type' => 'collection', 'collection' => self::COLLECTION]];
+		$blocks = [['type' => 'collection', 'collection' => self::COLLECTION], ['type' => 'action', 'action' => 'rotateCredential']];
 		$badge  = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 
 		return ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks, 'badge' => $badge];

@@ -63,7 +63,10 @@ class PortalContributionProviderTest extends TestCase {
 			actual: $manifest['collections']
 		);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
-		$this->assertSame(expected: [['type' => 'collection', 'collection' => 'credentialHandovers']], actual: $manifest['pages'][0]['blocks']);
+		$this->assertSame(
+			expected: [['type' => 'collection', 'collection' => 'credentialHandovers'], ['type' => 'action', 'action' => 'rotateCredential']],
+			actual: $manifest['pages'][0]['blocks']
+		);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
 
 	/**
