@@ -226,6 +226,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - **WHEN** the owner opens its details
 - **THEN** "Authenticator key set" is shown and not the seed
 - **AND** the passkey is listed without its private key
+- @e2e exclude covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' and 'lists the passkeys by metadata, without a private key or Delete' (vitest, run green locally)
 
 ### Requirement: Every copy of a login carries the code and passkeys
 
