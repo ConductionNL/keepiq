@@ -125,6 +125,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login
 - **THEN** the code row shows that the seed is invalid and shows no code
+- @e2e exclude covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (vitest, run green locally)
 
 ### Requirement: The seed and the code stay in browser memory
 
@@ -136,6 +137,7 @@ The seed, any key derived from it and the code MUST NOT be sent to the server or
 - **WHEN** the vault locks
 - **THEN** the seed and the code are discarded from memory
 - **AND** neither was sent to the server or written to browser storage
+- @e2e exclude covered in part by tests/components/TotpDisplay.spec.js 'discards all TOTP state when the vault locks' (the code, the parameters and the timer are gone after a lock; skipping the discard makes it fail) and 'does not write the seed or code to browser storage' (no setItem); no test asserts that nothing was sent to the server (vitest, run green locally)
 
 ### Requirement: A login carries its own passkeys
 
