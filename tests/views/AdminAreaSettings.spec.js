@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#3.1
  * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/tasks.md#1.1
+ * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-administrator-builds-an-auditor-role
  */
 
 import { shallowMount } from '@vue/test-utils'
@@ -195,4 +196,37 @@ describe('admin areas', () => {
 			}
 		},
 	)
+
+	// Scenario "Administrator builds an auditor role" (admin-scoped-roles):
+	// a member of the group delegated only "Audit and compliance" is served
+	// only the audit area flag, so the page mounts that area alone.
+	it('shows an auditor the audit log, compliance and SIEM sections and no policy, application or offboarding one', () => {
+		const provided = { 'area-audit': true }
+		const mount = vi.fn()
+		const held = mountAdminPage({
+			loadState: (app, key, fallback) => provided[key] ?? fallback,
+			mount,
+		})
+		expect(held).toEqual(['audit'])
+		expect(mount).toHaveBeenCalledWith(['audit'], '#keepiq-settings-audit')
+		expect(adminTabs(held, (label) => label)).toEqual([])
+
+		const wrapper = shallowMount(Settings, { props: { area: held[0] } })
+		for (const shown of [
+			'AdminAuditSection',
+			'ComplianceSection',
+			'SiemSection',
+		]) {
+			expect(wrapper.findComponent({ name: shown }).exists()).toBe(true)
+		}
+		for (const hidden of [
+			'PasswordPolicySection',
+			'VaultPolicySection',
+			'ApplicationQueueSection',
+			'MachineLeaseSection',
+			'OffboardingSection',
+		]) {
+			expect(wrapper.findComponent({ name: hidden }).exists()).toBe(false)
+		}
+	})
 })
