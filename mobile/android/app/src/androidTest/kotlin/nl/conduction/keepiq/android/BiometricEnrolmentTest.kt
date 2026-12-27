@@ -8,8 +8,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +28,11 @@ import org.junit.runner.RunWith
  * say a fingerprint was added, drop the wrap, and open with the master
  * password only.
  *
+ * Android 11 (API 30) and later only: the API 28 emulator's fingerprint HAL
+ * keeps its authenticator id on enrolment, so its keystore never invalidates
+ * the key. android-run.sh does not run this class there either; a real phone
+ * of any supported version is checked by hand (task 2.3.1).
+ *
  * @spec openspec/changes/clients-mobile-apps/tasks.md#task-2.3
  */
 @RunWith(AndroidJUnit4::class)
@@ -35,6 +42,7 @@ class BiometricEnrolmentTest {
 
     @Before
     fun setUp() {
+        assumeTrue("the API 28 emulator does not invalidate keys on enrolment", Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
         E2e.requireServer()
         check(E2e.app.state.client.accounts.accounts().size == 1) { "BiometricUnlockTest must leave its account paired" }
     }
