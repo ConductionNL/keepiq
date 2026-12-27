@@ -48,7 +48,7 @@ final class PortalContribution {
 	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
 	 * value the portal forwards as the item id, so keepiq proves the row itself.
 	 *
-	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string}>
+	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string, fieldConfigs?: array<string, array<string, mixed>>, optionsProviders?: array<string, array<string, mixed>>}>
 	 */
 	public const ACTIONS = [
 		'listCredentialHandovers' => [
@@ -89,6 +89,31 @@ final class PortalContribution {
 			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => false,
+			'fieldConfigs' => [
+				'reason' => ['label' => 'Why do you want a new value?', 'required' => true],
+				'urgency' => ['label' => 'How fast', 'required' => true],
+				'note' => ['label' => 'Explanation'],
+			],
+			'optionsProviders' => [
+				'reason' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'suspected_misuse', 'label' => 'Suspected misuse'],
+						['value' => 'person_left', 'label' => 'Someone with access left'],
+						['value' => 'lost', 'label' => 'Lost or in doubt'],
+						['value' => 'periodic', 'label' => 'Periodic rotation'],
+						['value' => 'viewed_too_late', 'label' => 'Viewed too late'],
+						['value' => 'other', 'label' => 'Something else'],
+					],
+				],
+				'urgency' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'today', 'label' => 'Today'],
+						['value' => 'maintenance_window', 'label' => 'In the next maintenance window'],
+					],
+				],
+			],
 		],
 	];
 }//end class

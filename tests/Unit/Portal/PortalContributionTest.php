@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Portal;
 
 use OCA\Keepiq\Controller\PortalHandoverController;
 use OCA\Keepiq\Portal\PortalContribution;
+use OCA\Keepiq\Service\Handover\RotationRequestService;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use PHPUnit\Framework\TestCase;
@@ -105,4 +106,20 @@ class PortalContributionTest extends TestCase {
 			$this->assertSame('substantial', PortalContribution::ACTIONS[$id]['minTrust']);
 		}
 	}//end testOnlyTheRevealIsSensitive()
+
+	/**
+	 * The rotation form offers exactly the reasons and urgencies the service accepts.
+	 *
+	 * @return void
+	 */
+	public function testRotationFormOffersWhatTheServiceAccepts(): void {
+		$providers = PortalContribution::ACTIONS['requestCredentialRotation']['optionsProviders'];
+		$values    = static fn (string $field): array => array_column($providers[$field]['options'], 'value');
+		$this->assertSame(RotationRequestService::REASONS, $values('reason'));
+		$this->assertSame(RotationRequestService::URGENCIES, $values('urgency'));
+		foreach ($providers as $field => $provider) {
+			$this->assertSame('static', $provider['type']);
+			$this->assertContains($field, PortalContribution::ACTIONS['requestCredentialRotation']['fields']);
+		}
+	}//end testRotationFormOffersWhatTheServiceAccepts()
 }//end class
