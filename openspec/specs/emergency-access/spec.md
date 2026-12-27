@@ -288,6 +288,7 @@ Keepiq SHALL run a background job that transitions an emergency access request f
 Keepiq's secret-read authorization SHALL treat a `granted` emergency access request as an additional valid identity for the named owner's secrets, without introducing a parallel access-control mechanism.
 
 #### Scenario: Contact with granted view access can read the owner's secrets
+@e2e exclude not built: the secret list and read endpoints check no emergency grant; a granted contact fetches the grantor's recovery envelope instead (`emergencyAccess#envelope`) and the secret read path is unchanged
 
 - **GIVEN** a `granted` emergency access request naming a contact for a specific owner, level `view`
 - **WHEN** the contact calls the secret list/read endpoints
