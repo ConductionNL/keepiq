@@ -80,10 +80,7 @@ final class SinkConnectorSettings {
 		}
 
 		$this->assertEndpoint(type: $type, endpoint: $endpoint);
-		$credential = ($params['credential'] ?? '');
-		if (in_array($type, self::NEED_CREDENTIAL, true) === true && (is_string($credential) === false || $credential === '')) {
-			throw new InvalidArgumentException($type . ' needs a credential (the HEC token or the client secret)');
-		}
+		$this->assertCredential(type: $type, credential: ($params['credential'] ?? ''));
 
 		return [
 			'type' => $type,
@@ -92,6 +89,23 @@ final class SinkConnectorSettings {
 			'connectorOptions' => $this->encode(options: $this->options(type: $type, options: ($params['connectorOptions'] ?? []))),
 		];
 	}//end forCreate()
+
+	/**
+	 * Refuse a connector type that needs a credential and has none.
+	 *
+	 * @param string $type The connector type
+	 * @param mixed $credential The credential from the params
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the credential is missing
+	 */
+	private function assertCredential(string $type, mixed $credential): void {
+		$missing = is_string($credential) === false || $credential === '';
+		if ($missing === true && in_array($type, self::NEED_CREDENTIAL, true) === true) {
+			throw new InvalidArgumentException($type . ' needs a credential (the HEC token or the client secret)');
+		}
+	}//end assertCredential()
 
 	/**
 	 * Apply an update's endpoint, format and connector options to a sink,
@@ -178,6 +192,25 @@ final class SinkConnectorSettings {
 			throw new InvalidArgumentException('connectorOptions must be an object');
 		}
 
+		$clean = $this->cleanOptions(type: $type, options: $options);
+		if ($type === 'sentinel') {
+			return $this->sentinel(options: $clean);
+		}
+
+		return $clean;
+	}//end options()
+
+	/**
+	 * The options of a connector type as strings, blanks dropped.
+	 *
+	 * @param string $type The connector type
+	 * @param array<int|string,mixed> $options The requested options
+	 *
+	 * @return array<string,string>
+	 *
+	 * @throws InvalidArgumentException On an option the type does not have
+	 */
+	private function cleanOptions(string $type, array $options): array {
 		$allowed = (self::CONNECTOR_OPTIONS[$type] ?? []);
 		$clean = [];
 		foreach ($options as $key => $value) {
@@ -190,12 +223,8 @@ final class SinkConnectorSettings {
 			}
 		}
 
-		if ($type === 'sentinel') {
-			return $this->sentinel(options: $clean);
-		}
-
 		return $clean;
-	}//end options()
+	}//end cleanOptions()
 
 	/**
 	 * The Sentinel settings: tenant, client, endpoint and rule required; the

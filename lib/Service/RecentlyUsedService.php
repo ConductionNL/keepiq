@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use DateTimeInterface;
+use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\RecentlyUsedServiceInterface;
@@ -81,23 +82,12 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 		$rows = [];
 		$seen = [];
 		foreach ($this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW) as $entry) {
-			$secretId = $entry->getObjectId();
-			if ($secretId === null || isset($seen[$secretId]) === true) {
+			$row = $this->rowFor(entry: $entry, userId: $userId, seen: $seen);
+			if ($row === null) {
 				continue;
 			}
 
-			$seen[$secretId] = true;
-			$secret = $this->heldSecret(secretId: $secretId, userId: $userId);
-			if ($secret === null) {
-				continue;
-			}
-
-			$rows[] = [
-				'id' => $secretId,
-				'name' => $secret->getName(),
-				'typeId' => $secret->getTypeId(),
-				'lastUsedAt' => $entry->getOccurredAt()->format(DateTimeInterface::ATOM),
-			];
+			$rows[] = $row;
 			if (count($rows) === self::SHOWN) {
 				break;
 			}
@@ -105,6 +95,35 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 
 		return $rows;
 	}//end forUser()
+
+	/**
+	 * The row for an audit entry, or null when its secret was already listed, is gone or is not the user's.
+	 *
+	 * @param AuditEntry $entry The audit entry
+	 * @param string $userId The user
+	 * @param array<bool> $seen The secret ids listed so far, which this adds to
+	 *
+	 * @return array{id: string, name: string, typeId: string, lastUsedAt: string}|null
+	 */
+	private function rowFor(AuditEntry $entry, string $userId, array &$seen): ?array {
+		$secretId = $entry->getObjectId();
+		if ($secretId === null || isset($seen[$secretId]) === true) {
+			return null;
+		}
+
+		$seen[$secretId] = true;
+		$secret = $this->heldSecret(secretId: $secretId, userId: $userId);
+		if ($secret === null) {
+			return null;
+		}
+
+		return [
+			'id' => $secretId,
+			'name' => $secret->getName(),
+			'typeId' => $secret->getTypeId(),
+			'lastUsedAt' => $entry->getOccurredAt()->format(DateTimeInterface::ATOM),
+		];
+	}//end rowFor()
 
 	/**
 	 * The secret when it still exists, the user owns it and it is not
