@@ -384,6 +384,18 @@ describe('CXF import: a code and passkeys in the same item as a login', () => {
 		expect(rows[1].errors).toHaveLength(1)
 	})
 
+	it('imports the login without a passkey that has no RP id and says why', () => {
+		const noRpId = { ...passkey('P1'), rpId: '' }
+		const rows = cxfToRows(doc([basicAuth, noRpId]))
+
+		const login = rows.find((row) => row.errors.length === 0)
+		const rejected = rows.filter((row) => row.errors.length > 0)
+		expect(login.password).toBe('pw')
+		expect('passkeys' in login).toBe(false)
+		expect(rejected).toHaveLength(1)
+		expect(rejected[0].errors[0]).toMatch(/Incomplete CXF passkey/)
+	})
+
 	it('puts a code and passkeys of an item without a login on its own row', () => {
 		const rows = cxfToRows(
 			doc([

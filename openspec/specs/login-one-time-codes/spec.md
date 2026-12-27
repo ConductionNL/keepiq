@@ -382,6 +382,7 @@ A seed MUST go on `totp` only when the TOTP parser reads it, an `otpauth://totp/
 - **GIVEN** a Bitwarden login whose `totp` is `steam://` followed by a secret
 - **WHEN** the user imports it
 - **THEN** the login has no `totp` value and the Steam code is kept as an additional field named `totp`
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'keeps a seed that is no authenticator key as an additional field' (the Steam code gives no totp and stays the additional field totp) and tests/vitest/bitwarden-json.golden.spec.js (the golden record holds the Steam row with only that additional field) (vitest).
 
 ### Requirement: Seed parameters given one by one become one seed
 
@@ -393,6 +394,7 @@ Seed parameters given one by one (CXF 1.0 `secret`, `period`, `digits`, `algorit
 - **WHEN** the user imports it
 - **THEN** the login holds an otpauth URI with that secret and a period of 60 in `totp`
 - **AND** the `TimeOtp-*` strings are not among its additional fields
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js 'folds KeePass TimeOtp parameters into the seed and consumes them' (an otpauth URI with the secret and period 60, and no additional fields left) (vitest).
 
 ### Requirement: An unusable CXF seed is rejected
 
@@ -415,6 +417,7 @@ Bitwarden's `login.totp` and `login.fido2Credentials[]` and KeePass's `otp` and 
 - **GIVEN** a KeePass XML export with an entry whose `otp` string holds an otpauth URI
 - **WHEN** the user imports it
 - **THEN** the entry's login holds that URI in its `totp` field and the URI is not among its additional fields
+- @e2e exclude covered by tests/vitest/import-parsers.spec.js "puts a KeePass one-time-code seed on the login's totp field (keepiq#1327)" (the otp URI lands in totp and no additional field is left) (vitest).
 
 ### Requirement: A CXF item's code and passkeys go on its first accepted row
 
@@ -432,6 +435,7 @@ In a CXF item, whatever the order of its credentials, a TOTP or passkey credenti
 - **GIVEN** a CXF item holding a note and a TOTP
 - **WHEN** the user imports it
 - **THEN** one note is created that holds the seed in `totp`
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'puts a code and passkeys of an item without a login on its own row' (one note row holds the seed in totp) (vitest).
 
 ### Requirement: A CXF item keeps one seed and each passkey once
 
@@ -455,6 +459,7 @@ A passkey entry without a credential id, RP id or key material MUST be rejected 
 - **WHEN** the user imports it
 - **THEN** the login is imported without the passkey
 - **AND** the passkey appears in the rejected list with a reason
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'imports the login without a passkey that has no RP id and says why' (the login imports without passkeys and the passkey is rejected with a reason; checked to fail when the RP id requirement is dropped) (vitest).
 
 ### Requirement: The import preview marks rows with a code or passkeys
 
