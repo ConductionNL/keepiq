@@ -299,12 +299,14 @@ A vault row whose `totp` or `passkeys` field holds a value MUST carry a small ma
 - **WHEN** the user views the vault as a table
 - **THEN** the login's row shows the one-time code marker, announced as "Has a one-time code"
 - **AND** no passkeys marker
+- @e2e covered by tests/e2e/workflows/login-one-time-codes.spec.ts 'in the table view the login with a seed carries the one-time code marker only' (Playwright, not run in this session); unit tests tests/components/SecretListItem.spec.js (the marker carries aria-label 'Has a one-time code', no seed in the markup) and tests/views/SecretList.valueMarkers.spec.js 'marks the rows holding a code or passkeys, and only those' (vitest, run green locally)
 
 #### Scenario: A screen reader user in the list view
 
 - **GIVEN** a login named GitHub that holds a seed and no passkeys
 - **WHEN** a screen reader user moves to its row in the list view
 - **THEN** the row is announced as "Open GitHub, has a one-time code"
+- @e2e covered by tests/e2e/workflows/login-one-time-codes.spec.ts 'in the list view a login with a seed is announced as having a one-time code' (Playwright, not run in this session)
 
 ### Requirement: Password health ignores seeds and passkeys
 
