@@ -267,6 +267,7 @@ describe.each(['0.3.12', '0.3.9-unstable.20261007125844', undefined])('saving on
 	})
 
 	it('hands the window what the save to a login left to partner shares, and leaves the window open for it', async () => {
+		// @e2e federated-sharing::the-extension-tells-the-user-on-every-path-that-saves-an-item
 		server({ 'PUT /api/v1/secrets/work/share-save': () => json({ secret: rows.find((row) => row.id === 'work'), federated: { ownerOnly: false, notReached: 2 } }) })
 		const id = await start()
 		expect(await window(id, { kind: 'passkey.save', target: { itemId: 'work' } })).toEqual({ ok: true, shareSave: { notReached: 2 } })
@@ -275,6 +276,7 @@ describe.each(['0.3.12', '0.3.9-unstable.20261007125844', undefined])('saving on
 	})
 
 	it('keeps the owner\'s next save on the note of a write-grade editor\'s save to a login, unlike a sign-in', async () => {
+		// @e2e federated-sharing::a-non-owner-editor-hears-of-the-owners-next-save-from-the-extension-except-on-a-sign-in
 		const work = () => rows.find((row) => row.id === 'work')!
 		server({
 			'GET /api/v1/secrets/work/write-context': () => json({ sourceSecretId: 'src', effectiveGrade: 'write', ownerCertificate: envelope.certificatePem, sourceUpdatedAt: work().updatedAt }),
