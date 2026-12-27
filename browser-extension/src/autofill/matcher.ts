@@ -99,15 +99,32 @@ function siteLabel(page: URL): string | null {
 	return /^\d+$/.test(label) ? null : label
 }
 
+/** What a page asks of a login: its URL, host and domain label, and the account's match rule. */
+interface Fit {
+	page: string
+	host: string | undefined
+	label: string | null
+	rule: UriMatch
+}
+
+const addressesOf = (row: CandidateRow): Array<string | null> => [row.url, ...(row.additionalUrls ?? [])]
+
+/** Whether one address matches the page and sits on exactly the page's host. */
+function onPageHost(url: string | null, fit: Fit): boolean {
+	return webUrl(url?.trim() ?? '')?.host === fit.host && matches(url, fit.page, fit.rule)
+}
+
+/** A login with an address of its own never fits another site by name: that would fill credentials where the item says not to. */
+function fitsByName(row: CandidateRow, fit: Fit): boolean {
+	if (fit.label === null || fit.rule === 'never') return false
+	return !addressesOf(row).some((url) => (url?.trim() ?? '') !== '') && row.name.toLowerCase().includes(fit.label)
+}
+
 /** The best rank any address or the name of the row earns on this page, or null when it does not fit at all. */
-function rankOf(row: CandidateRow, page: string, rule: UriMatch, label: string | null): number | null {
-	const host = pageUrl(page)?.host
-	const addresses = [row.url, ...(row.additionalUrls ?? [])]
-	if (host && addresses.some((url) => (webUrl(url?.trim() ?? '')?.host ?? null) === host && matches(url, page, rule))) return RANK_HOST
-	if (rowMatches(row, page, rule)) return RANK_SITE
-	// A login with an address of its own never fits another site by name: that would fill credentials where the item says not to.
-	const hasAddress = addresses.some((url) => (url?.trim() ?? '') !== '')
-	return label !== null && !hasAddress && rule !== 'never' && row.name.toLowerCase().includes(label) ? RANK_NAME : null
+function rankOf(row: CandidateRow, fit: Fit): number | null {
+	if (fit.host && addressesOf(row).some((url) => onPageHost(url, fit))) return RANK_HOST
+	if (rowMatches(row, fit.page, fit.rule)) return RANK_SITE
+	return fitsByName(row, fit) ? RANK_NAME : null
 }
 
 /**
@@ -124,12 +141,12 @@ export function candidatesFor<T extends CandidateRow>(
 	if (page === undefined) return []
 	const url = pageUrl(page)
 	if (!url) return []
-	const label = siteLabel(url)
+	const fit: Fit = { page, host: url.host, label: siteLabel(url), rule }
 	const loginTypes = new Set(vault.types.filter((type) => type.name === 'login').map((type) => type.id))
 	const ranked: Array<{ row: T; rank: number }> = []
 	for (const row of vault.secrets) {
 		if (row.blocked || row.typeId === null || !loginTypes.has(row.typeId)) continue
-		const rank = rankOf(row, page, rule, label)
+		const rank = rankOf(row, fit)
 		if (rank !== null) ranked.push({ row, rank })
 	}
 	// Stable per rank, so each rank keeps last-used-then-name order.
