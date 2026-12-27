@@ -435,6 +435,7 @@ In a CXF item, whatever the order of its credentials, a TOTP or passkey credenti
 - **GIVEN** a CXF item holding a note and a TOTP
 - **WHEN** the user imports it
 - **THEN** one note is created that holds the seed in `totp`
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'puts a code and passkeys of an item without a login on its own row' (one note row holds the seed in totp) (vitest).
 
 ### Requirement: A CXF item keeps one seed and each passkey once
 
