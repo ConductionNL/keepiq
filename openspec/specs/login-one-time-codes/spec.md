@@ -121,7 +121,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **WHEN** the user opens that login in the secret detail sidebar on /secrets
 - **THEN** a 6-digit code and a countdown are shown with a copy button
 - **AND** the seed text is shown nowhere on the page
-- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'shows the code from the seed, never the seed itself' and 'never puts the seed in the page through the real code display' (a six-digit code is rendered, the seed, the otpauth link and the secret parameter are nowhere in the page) (vitest, run green locally)
+- @e2e exclude covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'shows the code from the seed, never the seed itself' and 'never puts the seed in the page through the real code display' (a six-digit code is rendered, the seed, the otpauth link and the secret parameter are nowhere in the page), tests/components/TotpDisplay.spec.js 'renders a one-time code + countdown for a valid seed while unlocked' (the countdown) and tests/components/TotpDisplay.reprompt.spec.js 'hands the guard to the copy button, and shows the code at once without a guard' (the copy button) (vitest, run green locally)
 
 #### Scenario: A malformed seed
 
