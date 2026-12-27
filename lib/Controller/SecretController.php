@@ -414,7 +414,7 @@ class SecretController extends OCSController {
 	 *
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
-	private function extraUrls(mixed $urls, ?string $ownerType): ?array {
+	private function extraUrls(mixed $urls, string|null $ownerType): array|null {
 		if ($urls === null || $this->urls === null) {
 			return null;
 		}

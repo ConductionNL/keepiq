@@ -360,7 +360,7 @@ class SecretRequestController extends OCSController {
 	 *
 	 * @throws InvalidArgumentException When the timestamp cannot be parsed.
 	 */
-	private function parseExpiry(?string $expiresAt): ?DateTime {
+	private function parseExpiry(string|null $expiresAt): DateTime|null {
 		if ($expiresAt === null || $expiresAt === '') {
 			return null;
 		}
