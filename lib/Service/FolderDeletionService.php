@@ -234,6 +234,34 @@ class FolderDeletionService {
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
 	private function resolutionPlan(Folder $folder, array $children, ?array $resolution): array {
+		$plan = $this->requiredPlan(resolution: $resolution, children: $children);
+
+		$actions = [];
+		foreach ($children as $child) {
+			$action = $plan[$child->getId()];
+			if (is_string($action) === false) {
+				$action = '';
+			}
+
+			$this->cascade->assertSubfolderAction(subfolder: $child, action: $action, deleted: $folder);
+			$actions[$child->getId()] = $action;
+		}
+
+		return $actions;
+	}//end resolutionPlan()
+
+	/**
+	 * The per-subfolder plan of a resolution body, checked to name every direct subfolder.
+	 *
+	 * @param array<string,mixed>|null $resolution The resolution body
+	 * @param Folder[]                 $children   The direct subfolders
+	 *
+	 * @return array<mixed> The plan keyed by subfolder ID
+	 *
+	 * @throws ConflictException When no resolution body is supplied
+	 * @throws InvalidArgumentException When the plan is incomplete or invalid
+	 */
+	private function requiredPlan(?array $resolution, array $children): array {
 		if ($resolution === null || isset($resolution['subfolders']) === false) {
 			throw new ConflictException(message: 'Folder contains subfolders — resolution required');
 		}
@@ -250,19 +278,8 @@ class FolderDeletionService {
 			}
 		}
 
-		$actions = [];
-		foreach ($children as $child) {
-			$action = $plan[$child->getId()];
-			if (is_string($action) === false) {
-				$action = '';
-			}
-
-			$this->cascade->assertSubfolderAction(subfolder: $child, action: $action, deleted: $folder);
-			$actions[$child->getId()] = $action;
-		}
-
-		return $actions;
-	}//end resolutionPlan()
+		return $plan;
+	}//end requiredPlan()
 
 	/**
 	 * Delete a folder that contains subfolders, using a checked resolution plan.
