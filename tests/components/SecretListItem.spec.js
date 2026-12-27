@@ -27,9 +27,9 @@
  * @spec openspec/changes/keyboard-accessible-secret-rows/tasks.md#2.3
  */
 
+import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SecretListItem from '../../src/components/SecretListItem.vue'
