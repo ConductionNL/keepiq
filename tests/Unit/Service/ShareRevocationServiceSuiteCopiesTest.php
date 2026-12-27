@@ -41,9 +41,9 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 		return $share;
 	}
 
-	private function service(ShareTargetMapper $mapper, SecretMapper $secrets): ShareRevocationService {
+	private function service(ShareTargetMapper $mapper, SecretMapper $secrets, ?RecipientCopyCleanup $cleanup = null): ShareRevocationService {
 		return new ShareRevocationService(
-			copyCleanup: $this->createStub(RecipientCopyCleanup::class),
+			copyCleanup: ($cleanup ?? $this->createStub(RecipientCopyCleanup::class)),
 			mapper: $mapper,
 			secretMapper: $secrets,
 			db: $this->createMock(IDBConnection::class),
@@ -78,8 +78,11 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturn($this->copy('src-9', 'alice'));
 		$secrets->expects($this->never())->method('delete');
+		// A kept secret may be another user's: its attachment grants are left alone too.
+		$cleanup = $this->createMock(RecipientCopyCleanup::class);
+		$cleanup->expects($this->never())->method('deleteAttachmentGrants');
 
-		$this->assertSame(0, $this->service($mapper, $secrets)->deleteCopiesUnderSuite('bob', 'suite-1'));
+		$this->assertSame(0, $this->service($mapper, $secrets, $cleanup)->deleteCopiesUnderSuite('bob', 'suite-1'));
 	}
 
 	public function testACopyThatIsAlreadyGoneIsNotAnError(): void {
@@ -88,7 +91,10 @@ class ShareRevocationServiceSuiteCopiesTest extends TestCase {
 		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$secrets->expects($this->never())->method('delete');
+		// Its leftover grants still go.
+		$cleanup = $this->createMock(RecipientCopyCleanup::class);
+		$cleanup->expects($this->once())->method('deleteAttachmentGrants')->with('copy-1');
 
-		$this->assertSame(0, $this->service($mapper, $secrets)->deleteCopiesUnderSuite('bob', 'suite-1'));
+		$this->assertSame(0, $this->service($mapper, $secrets, $cleanup)->deleteCopiesUnderSuite('bob', 'suite-1'));
 	}
 }

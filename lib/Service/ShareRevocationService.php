@@ -348,24 +348,27 @@ class ShareRevocationService {
 			if ($this->deleteSuiteCopy(share: $share) === true) {
 				$deleted++;
 			}
-
-			$this->copyCleanup->deleteAttachmentGrants(copyId: $share->getSecretId());
 		}
 
 		return $deleted;
 	}//end deleteCopiesUnderSuite()
 
 	/**
-	 * Delete the copy one share row names, unless it is gone or its target does not hold it.
+	 * Delete the copy one share row names and the attachment grants it holds, unless its target does not hold it.
+	 *
+	 * A copy that is already gone only has its leftover grants removed. A copy its target does not
+	 * hold is kept with its grants, as on a revoke: its `secret_id` may name another user's secret.
 	 *
 	 * @param ShareTarget $share The share row
 	 *
 	 * @return bool True when the copy was deleted
 	 */
 	private function deleteSuiteCopy(ShareTarget $share): bool {
+		$copyId = $share->getSecretId();
 		try {
-			$copy = $this->secretMapper->findById($share->getSecretId());
+			$copy = $this->secretMapper->findById($copyId);
 		} catch (DoesNotExistException) {
+			$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
 			return false;
 		}
 
@@ -373,8 +376,9 @@ class ShareRevocationService {
 			return false;
 		}
 
-		$this->endCopyPartnerShares(copyId: $share->getSecretId());
+		$this->endCopyPartnerShares(copyId: $copyId);
 		$this->secretMapper->delete($copy);
+		$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
 		return true;
 	}//end deleteSuiteCopy()
 
