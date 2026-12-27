@@ -583,6 +583,8 @@ describe('saved', () => {
 	})
 
 	it('says what an update left to partner shares, as the popup words it, and keeps Close', async () => {
+		// @e2e federated-sharing::the-extension-tells-the-user-on-every-path-that-saves-an-item
+		// @e2e federated-sharing::a-non-owner-editor-hears-of-the-owners-next-save-from-the-extension-except-on-a-sign-in
 		writeReply = { ok: true, value: { shareSave: { ownerOnly: true, notReached: 2 } } }
 		await open(update())
 		await click(button('Update'))
