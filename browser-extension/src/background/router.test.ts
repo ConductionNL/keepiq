@@ -104,6 +104,16 @@ describe('adding', () => {
 		expect(await send(add)).toMatchObject({ ok: false, code: 'duplicate' })
 	})
 
+	it('rejects the same user on the same server whatever trailing slash the address has', async () => {
+		await stored()
+		for (const serverUrl of ['cloud.example.org/', 'https://cloud.example.org/', 'https://cloud.example.org']) {
+			grant()
+			nextcloud()
+			expect(await send({ ...add, serverUrl })).toMatchObject({ ok: false, code: 'duplicate' })
+		}
+		expect((await state({ kind: 'accounts.list' })).accounts).toHaveLength(1)
+	})
+
 	it('rejects a sixth account', async () => {
 		for (let i = 0; i < 5; i++) await stored(`u${i}`)
 		grant()
