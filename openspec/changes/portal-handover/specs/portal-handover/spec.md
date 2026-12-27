@@ -181,7 +181,6 @@ The system MUST notify recipients of a new handover, a reminder and rotation pro
 The system MUST show the staff note to the client before the reveal as plain text, MUST tell staff on the form never to put a secret or part of one in it, and the staff browser MUST refuse to hand over while the note contains a value of the items being handed over (the server cannot check this, it never sees the values). Board: conduction/CnKqHandover ("Zet er nooit een geheim of een deel ervan in"), conduction/PtCredentialReveal ("Notitie van Noor de Vries").
 
 #### Scenario: Noor pastes the SMTP password into the note (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** the SMTP password is one of the items
 - **WHEN** Noor's note contains that password
 - **THEN** the form refuses to hand over until the note no longer contains it
