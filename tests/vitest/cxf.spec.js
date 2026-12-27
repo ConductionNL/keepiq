@@ -271,6 +271,22 @@ describe('CXF import: a code and passkeys in the same item as a login', () => {
 		expect(passkeyEntries(rows[0].passkeys)).toHaveLength(1)
 	})
 
+	it('imports the login without a passkey that has no RP id, and rejects the passkey with a reason', () => {
+		const noRpId = { ...passkey('P1'), rpId: undefined }
+		const rows = cxfToRows(doc([basicAuth, noRpId, passkey('P2')]))
+		const rejected = rows.filter((row) => row.errors.length > 0)
+		expect(rejected).toHaveLength(1)
+		expect(rejected[0].sourceRow).toBe(2)
+		expect(rejected[0].errors[0]).toMatch(/Incomplete CXF passkey/)
+		const login = rows.find((row) => row.errors.length === 0)
+		expect(login.type).toBe('login')
+		expect(login.login).toBe('alice')
+		const kept = passkeyEntries(login.passkeys).map(
+			({ credential }) => credential.credentialId,
+		)
+		expect(kept).toEqual(['P2'])
+	})
+
 	it('rejects a second passkey with the same id but another key', () => {
 		const rows = cxfToRows(
 			doc([basicAuth, passkey('P1'), { ...passkey('P1'), key: 'OTHER_KEY' }]),
