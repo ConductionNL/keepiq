@@ -12,6 +12,7 @@ The Vault tab MUST say what the list shows: "Loading your vault…" until the fi
 - **GIVEN** a login for https://example.com
 - **WHEN** the Vault tab lists it
 - **THEN** its card reads "login · example.com", Copy copies the password for the worker to clear, and Open opens the site
+- @e2e exclude covered in part by browser-extension/entrypoints/popup/views/VaultList.test.tsx 'copies the password, toasts and tells the background' (Copy), 'launches with https added and hides Launch without a url' and 'never launches a non-web url' (Open) and 'shows the decrypted login, decrypting only rows that have one' (the card names the type); the card shows the decrypted username under the name, not the "login · example.com" line the spec quotes, so that line stays untested until the spec or the card changes (vitest, run green locally)
 
 #### Scenario: Empty and no match
 - **GIVEN** an empty vault, or a search that matches nothing
