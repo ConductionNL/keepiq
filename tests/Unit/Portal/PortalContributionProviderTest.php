@@ -106,6 +106,39 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testEveryActionIsHandedOverAsAnEndpointForward()
 
 	/**
+	 * Each row action is offered only on a row whose list flag allows it, so
+	 * an item another recipient already revealed offers no reveal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-joris-opens-it-after-fatima-conductionptcredentials
+	 */
+	public function testEachRowActionIsOfferedOnlyWhereTheListAllowsIt(): void {
+		$actions = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client'])['actions'];
+		$byId    = array_column(array: $actions, column_key: null, index_key: 'id');
+
+		$expected = [
+			'revealCredential'          => 'canReveal',
+			'confirmCredential'         => 'canConfirm',
+			'requestCredentialRotation' => 'canRequestRotation',
+		];
+		foreach ($expected as $id => $flag) {
+			$this->assertSame(expected: ['field' => $flag, 'in' => [true]], actual: $byId[$id]['rowWhen'], message: $id);
+		}
+
+		$this->assertArrayNotHasKey(key: 'rowWhen', array: $byId['listCredentialHandovers']);
+		$this->assertArrayNotHasKey(key: 'rowWhen', array: $byId['credentialLog']);
+
+		// A row Fatima already revealed: the list says canReveal false, so the portal's
+		// strict `in` check offers no reveal on it, and a waiting row still offers it.
+		$shown   = ['status' => 'shown', 'canReveal' => false];
+		$waiting = ['status' => 'sent', 'canReveal' => true];
+		$reveal  = $byId['revealCredential']['rowWhen'];
+		$this->assertFalse(condition: in_array($shown[$reveal['field']], $reveal['in'], true));
+		$this->assertTrue(condition: in_array($waiting[$reveal['field']], $reveal['in'], true));
+	}//end testEachRowActionIsOfferedOnlyWhereTheListAllowsIt()
+
+	/**
 	 * The list offers reveal, confirm and rotation on each row, and each forwards the row's item id.
 	 *
 	 * @return void
