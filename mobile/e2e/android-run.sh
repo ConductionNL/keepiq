@@ -250,7 +250,14 @@ if adb shell locksettings set-pin "$SCREEN_PIN" >/dev/null && enrol_finger 1; th
 	video_stop keepiq-android-biometric
 	kill "$FINGER_LOOP" 2>/dev/null || true
 	# A second finger: the AndroidKeyStore key of the first class is invalidated.
-	if enrol_finger 2; then
+	# Not below API 30: the API 28 emulator's fingerprint HAL keeps its
+	# authenticator id when a finger is enrolled, so the keystore never
+	# invalidates the key (cipher.init succeeds and a normal prompt opens,
+	# run 52054618070). A real Android 9 phone does invalidate it; that is
+	# the manual check of task 2.3.1.
+	if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 30 ]; then
+		echo "BiometricEnrolmentTest skipped below API 30: the emulator does not invalidate keys on enrolment"
+	elif enrol_finger 2; then
 		adb shell input keyevent KEYCODE_WAKEUP
 		video_start keepiq-android-biometric-enrolment
 		run_class BiometricEnrolmentTest -e keepiqAppPassword "$APP_PASSWORD" || status=1
