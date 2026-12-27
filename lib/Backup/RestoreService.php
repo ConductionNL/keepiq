@@ -107,20 +107,34 @@ class RestoreService {
 	public function open(string $localPath, ?string $keyFile): array {
 		$zip = $localPath;
 		if ($this->cipher->isEncrypted(path: $localPath) === true) {
-			if ($keyFile === null || $keyFile === '') {
-				throw new InvalidArgumentException('The archive is encrypted. Pass the private key with --key-file.');
-			}
-
-			if (is_readable($keyFile) === false) {
-				throw new InvalidArgumentException('Cannot read the key file ' . $keyFile);
-			}
-
+			$privatePem = $this->readKeyFile(keyFile: $keyFile);
 			$zip = $this->store->tempFile(suffix: '.zip');
-			$this->cipher->decryptFile(encPath: $localPath, outPath: $zip, privatePem: (string)file_get_contents($keyFile));
+			$this->cipher->decryptFile(encPath: $localPath, outPath: $zip, privatePem: $privatePem);
 		}
 
 		return ['zip' => $zip, 'manifest' => $this->reader->verify(zipPath: $zip)];
 	}//end open()
+
+	/**
+	 * The private key an encrypted archive needs, read from the key file.
+	 *
+	 * @param string|null $keyFile The private key file
+	 *
+	 * @return string The key file's contents
+	 *
+	 * @throws InvalidArgumentException When no key file is given or it cannot be read
+	 */
+	private function readKeyFile(?string $keyFile): string {
+		if ($keyFile === null || $keyFile === '') {
+			throw new InvalidArgumentException('The archive is encrypted. Pass the private key with --key-file.');
+		}
+
+		if (is_readable($keyFile) === false) {
+			throw new InvalidArgumentException('Cannot read the key file ' . $keyFile);
+		}
+
+		return (string)file_get_contents($keyFile);
+	}//end readKeyFile()
 
 	/**
 	 * The checks a restore must pass, as refusal messages; empty means go.
@@ -380,17 +394,8 @@ class RestoreService {
 	 * @return string[]
 	 */
 	private function missingOwners(string $zip): array {
-		$owners = [];
-		foreach (['secrets', 'enc_suites'] as $table) {
-			foreach ($this->reader->rows(zipPath: $zip, table: $table) as $row) {
-				if (($row['owner_type'] ?? '') === 'user') {
-					$owners[(string)$row['owner_id']] = true;
-				}
-			}
-		}
-
 		$missing = [];
-		foreach (array_keys($owners) as $owner) {
+		foreach ($this->archiveUserOwners(zip: $zip) as $owner) {
 			if ($this->userManager->userExists((string)$owner) === false) {
 				$missing[] = (string)$owner;
 			}
@@ -400,4 +405,24 @@ class RestoreService {
 
 		return $missing;
 	}//end missingOwners()
+
+	/**
+	 * The distinct user owners of the secrets and suites in the archive.
+	 *
+	 * @param string $zip The archive
+	 *
+	 * @return array<int|string> The owner ids, each once
+	 */
+	private function archiveUserOwners(string $zip): array {
+		$owners = [];
+		foreach (['secrets', 'enc_suites'] as $table) {
+			foreach ($this->reader->rows(zipPath: $zip, table: $table) as $row) {
+				if (($row['owner_type'] ?? '') === 'user') {
+					$owners[(string)$row['owner_id']] = true;
+				}
+			}
+		}
+
+		return array_keys($owners);
+	}//end archiveUserOwners()
 }//end class
