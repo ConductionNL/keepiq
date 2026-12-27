@@ -157,7 +157,6 @@ The system MUST treat an item whose `expires_at` has passed while `sent` as expi
 The system MUST let handover staff resend an item as a new handover sealed again from the vault, pointing at the item it replaces, while the old item keeps its status and log, and MUST let staff send a reminder for an item that is `sent` or `shown` at most once per 24 hours. Board: conduction/CnKqHandovers ("Herinner", "Opnieuw", "Opnieuw sturen maakt een nieuwe overdracht uit de kluis").
 
 #### Scenario: Noor resends an expired test login (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** an expired item for Waterschap Rijnmonden
 - **WHEN** Noor presses Opnieuw, which opens the handover form filled from that item
 - **THEN** a new handover is created from the vault and the old item stays `expired` in the log
