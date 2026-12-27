@@ -50,9 +50,7 @@ class Version001010Date20261002183000 extends SimpleMigrationStep {
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema  = $schemaClosure();
-		$changed = false;
-
-		$changed = $this->createRecoveryKeys(schema: $schema) || $changed;
+		$changed = $this->createRecoveryKeys(schema: $schema);
 		$changed = $this->createRecoveryOfficers(schema: $schema) || $changed;
 		$changed = $this->createRecoveryEnrolments(schema: $schema) || $changed;
 		$changed = $this->createRecoveryRequests(schema: $schema) || $changed;
