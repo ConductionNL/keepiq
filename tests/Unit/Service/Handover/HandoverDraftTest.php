@@ -115,6 +115,38 @@ class HandoverDraftTest extends TestCase {
 	}//end testItemIdsMustBeUuids()
 
 	/**
+	 * Recipients must be non-empty strings: an empty list, a blank ref or a non-string is refused.
+	 *
+	 * @return void
+	 */
+	public function testRecipientsMustBeNonEmptyStrings(): void {
+		$this->assertRefused(body: $this->body(override: ['recipients' => []]), check: 'recipients');
+		$this->assertRefused(body: $this->body(override: ['recipients' => ['portal:fatima', '']]), check: 'recipients');
+		$this->assertRefused(body: $this->body(override: ['recipients' => ['portal:fatima', 7]]), check: 'recipients');
+	}//end testRecipientsMustBeNonEmptyStrings()
+
+	/**
+	 * A recipient named twice is kept once, in the order first given.
+	 *
+	 * @return void
+	 */
+	public function testARecipientNamedTwiceIsKeptOnce(): void {
+		$draft = new HandoverDraft(body: $this->body(override: ['recipients' => ['portal:joris', 'portal:fatima', 'portal:joris']]));
+		$this->assertSame(expected: ['portal:joris', 'portal:fatima'], actual: $draft->recipients);
+	}//end testARecipientNamedTwiceIsKeptOnce()
+
+	/**
+	 * Two items with the same id are refused, and so is an empty item list.
+	 *
+	 * @return void
+	 */
+	public function testItemIdsMustBeUniqueAndTheListNotEmpty(): void {
+		$item = $this->body()['items'][0];
+		$this->assertRefused(body: $this->body(override: ['items' => [$item, $item]]), check: 'items');
+		$this->assertRefused(body: $this->body(override: ['items' => []]), check: 'items');
+	}//end testItemIdsMustBeUniqueAndTheListNotEmpty()
+
+	/**
 	 * An environment login carries the named client admin, its username and url (REQ-ELH-001).
 	 *
 	 * @return void
