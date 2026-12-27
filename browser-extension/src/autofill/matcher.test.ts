@@ -302,7 +302,7 @@ describe('candidatesFor ranking', () => {
 
 	it('ranks the exact host, then the same site, then a name match', () => {
 		const secrets = [
-			row('name', 'My example account', 'https://other.test/'),
+			row('name', 'My example account', null),
 			row('site', 'Zeta', 'https://accounts.example.test/'),
 			row('host', 'Yankee', 'https://login.example.test/path'),
 		]
@@ -319,8 +319,8 @@ describe('candidatesFor ranking', () => {
 		expect(found.map((r) => r.id)).toEqual(['host', 'siteNew', 'siteOld'])
 	})
 
-	it('matches a name only on the page\'s domain label, never on an IP, and not under Never', () => {
-		const secrets = [row('a', 'example login', null), row('b', 'unrelated', null)]
+	it('matches a name only for a login without an address, on the page\'s domain label, never on an IP, and not under Never', () => {
+		const secrets = [row('a', 'example login', null), row('b', 'unrelated', null), row('d', 'example bank', 'https://other.test/')]
 		expect(candidatesFor(page, { secrets, types }, 'baseDomain', {}).map((r) => r.id)).toEqual(['a'])
 		expect(candidatesFor('http://192.168.1.10/', { secrets: [row('c', '192 server', null)], types }, 'baseDomain', {})).toEqual([])
 		expect(candidatesFor(page, { secrets, types }, 'never', {})).toEqual([])

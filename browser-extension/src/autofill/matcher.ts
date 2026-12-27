@@ -105,12 +105,15 @@ function rankOf(row: CandidateRow, page: string, rule: UriMatch, label: string |
 	const addresses = [row.url, ...(row.additionalUrls ?? [])]
 	if (host && addresses.some((url) => (webUrl(url?.trim() ?? '')?.host ?? null) === host && matches(url, page, rule))) return RANK_HOST
 	if (rowMatches(row, page, rule)) return RANK_SITE
-	return label !== null && rule !== 'never' && row.name.toLowerCase().includes(label) ? RANK_NAME : null
+	// A login with an address of its own never fits another site by name: that would fill credentials where the item says not to.
+	const hasAddress = addresses.some((url) => (url?.trim() ?? '') !== '')
+	return label !== null && !hasAddress && rule !== 'never' && row.name.toLowerCase().includes(label) ? RANK_NAME : null
 }
 
 /**
  * The `login` rows fitting the page, ranked exact host first, then same site, then name match; within a rank last used
- * first, then by name. `lastUsed` is item id to epoch ms. A name matches when it contains the page's domain label.
+ * first, then by name. `lastUsed` is item id to epoch ms. A login without any address matches by name when it contains
+ * the page's domain label; one with an address never fits another site that way.
  */
 export function candidatesFor<T extends CandidateRow>(
 	page: string | undefined,

@@ -157,8 +157,8 @@ describe('the Save view', () => {
 		const id = await start()
 		const view = await stateOf(id)
 		expect(view.targets).toEqual([
-			{ itemId: 'personal', name: 'Personal', username: 'alice2', replace: { userName: 'alice@example.test' } },
 			{ itemId: 'work', name: 'Work', username: 'alice', replace: null },
+			{ itemId: 'personal', name: 'Personal', username: 'alice2', replace: { userName: 'alice@example.test' } },
 		])
 		expect(view.folders).toEqual([{ id: 'f1', name: 'Work' }])
 		expect(view).toMatchObject({ locked: false, alreadySaved: false, failure: null, rows: [] })
@@ -314,7 +314,7 @@ describe('a failed save', () => {
 		await settle()
 		expect(results).toEqual([])
 		expect(removed).toEqual([])
-		expect(await stateOf(id)).toMatchObject({ failure: { code }, targets: [{ itemId: 'personal' }, { itemId: 'work' }] })
+		expect(await stateOf(id)).toMatchObject({ failure: { code }, targets: [{ itemId: 'work' }, { itemId: 'personal' }] })
 		server()
 		expect(await window(id, { kind: 'passkey.retry' })).toEqual({ ok: true })
 		expect(results.map((m) => m.result.type)).toEqual(['credential'])
