@@ -367,21 +367,37 @@ class HandoverListService {
 		return array_values(
 			array_filter(
 				$rows,
-				static function (array $row) use ($search, $client, $type): bool {
-					if ($client !== '' && $row['clientOrganisationId'] !== $client) {
-						return false;
-					}
-
-					if ($type !== '' && $row['type'] !== $type) {
-						return false;
-					}
-
-					$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
-					return $search === '' || str_contains($haystack, $search) === true;
-				}
+				static fn (array $row): bool => self::inClientAndType(row: $row, client: $client, type: $type)
+					&& self::matchesSearch(row: $row, search: $search)
 			)
 		);
 	}//end filter()
+
+	/**
+	 * Whether a row belongs to the filtered client and type; an empty filter passes every row.
+	 *
+	 * @param array<string, mixed> $row    The row
+	 * @param string               $client The client organisation id, or ''
+	 * @param string               $type   The item type, or ''
+	 *
+	 * @return bool
+	 */
+	private static function inClientAndType(array $row, string $client, string $type): bool {
+		return ($client === '' || $row['clientOrganisationId'] === $client) && ($type === '' || $row['type'] === $type);
+	}//end inClientAndType()
+
+	/**
+	 * Whether the lower-cased search text occurs in the row's label, client or environment.
+	 *
+	 * @param array<string, mixed> $row    The row
+	 * @param string               $search The lower-cased search text, or ''
+	 *
+	 * @return bool
+	 */
+	private static function matchesSearch(array $row, string $search): bool {
+		$haystack = mb_strtolower($row['label'] . ' ' . $row['clientOrganisationName'] . ' ' . $row['environmentLabel']);
+		return $search === '' || str_contains($haystack, $search) === true;
+	}//end matchesSearch()
 
 	/**
 	 * The distinct clients, for the filter.
