@@ -61,6 +61,7 @@ test('an administrator adds a Splunk HEC sink and test-fires it', async ({
 	expect(response.status()).toBe(201)
 	const sink = await response.json()
 	expect(sink.type).toBe('splunk_hec')
+	expect(sink.enabled, 'eligible for delivery').toBe(true)
 	expect(sink.hasCredential).toBe(true)
 	expect(JSON.stringify(sink)).not.toContain('e2e-hec-token-not-real')
 
