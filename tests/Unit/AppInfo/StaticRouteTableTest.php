@@ -67,6 +67,8 @@ class StaticRouteTableTest extends TestCase {
 	 * Nextcloud names a route by `name` plus its optional `postfix`
 	 * (RouteParser), so two URLs may reach one method with distinct postfixes.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-every-route-resolves-to-a-keepiq-controller
+	 *
 	 * @return void
 	 */
 	public function testNamesAreUniqueAndTheCatchAllIsLast(): void {
@@ -79,6 +81,8 @@ class StaticRouteTableTest extends TestCase {
 
 	/**
 	 * Every route resolves to a public method on a Keepiq controller.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-every-route-resolves-to-a-keepiq-controller
 	 *
 	 * @return void
 	 */
@@ -109,6 +113,8 @@ class StaticRouteTableTest extends TestCase {
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState  disabled
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-table-is-the-same-with-or-without-openregister
 	 *
 	 * @return void
 	 */
