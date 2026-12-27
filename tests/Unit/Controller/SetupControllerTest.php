@@ -187,4 +187,30 @@ class SetupControllerTest extends TestCase {
 		self::assertSame(['example_set' => 'zuiddrecht'], $response->getData()['config']);
 		self::assertSame('zuiddrecht', $this->config['example_set']);
 	}//end testSaveConfigStoresAKnownPick()
+
+	/**
+	 * Saving without a pick answers success and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testSaveConfigWithoutAPickStoresNothing(): void {
+		$response = $this->controller()->saveConfig();
+
+		self::assertSame(['success' => true, 'config' => []], $response->getData());
+		self::assertSame([], $this->config);
+	}//end testSaveConfigWithoutAPickStoresNothing()
+
+	/**
+	 * Loading a set the app does not ship is refused before anything is installed.
+	 *
+	 * @return void
+	 */
+	public function testLoadingAnUnknownSetIsRefused(): void {
+		$this->loader->expects($this->never())->method('load');
+		$response = $this->controller(['dataset' => 'nope'])->runAction('load-example-set');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame('Unknown example set.', $response->getData()['message']);
+		self::assertSame([], $this->config);
+	}//end testLoadingAnUnknownSetIsRefused()
 }//end class
