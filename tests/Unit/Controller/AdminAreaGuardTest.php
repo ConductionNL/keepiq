@@ -140,6 +140,7 @@ class AdminAreaGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.1
+	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-auditor-cannot-change-policies
 	 */
 	#[DataProvider('cases')]
 	public function testTheMiddlewareAdmitsOnlyTheArea(array $delegated, string $class, string $method, bool $expected): void {
