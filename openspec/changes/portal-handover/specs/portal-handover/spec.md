@@ -163,7 +163,6 @@ The system MUST let handover staff resend an item as a new handover sealed again
 - **THEN** a new handover is created from the vault and the old item stays `expired` in the log
 
 #### Scenario: A second reminder on the same day is refused (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** Sam sent a reminder for "API-sleutel koppeling GEO" this morning
 - **WHEN** Sam presses Herinner again
 - **THEN** the list says when the next reminder is possible and no notice is sent

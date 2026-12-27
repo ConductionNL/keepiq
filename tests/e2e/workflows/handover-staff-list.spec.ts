@@ -4,18 +4,20 @@ import type { Page, Route } from '@playwright/test'
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Revoking a handover item from the staff list (portal-handover REQ-PHO-007,
- * board conduction/CnKqHandovers), driven in a real browser.
+ * The staff handover list (portal-handover REQ-PHO-007 revoke and REQ-PHO-009
+ * remind, board conduction/CnKqHandovers), driven in a real browser.
  *
  * A test stack has no app that keeps clients, so no real handover can be
  * created to a client contact. This spec answers the context and the item
  * list in the browser with the rows from the scenarios, and records the
- * revoke request the list sends. The list, its one action per status, the
+ * revoke and remind requests the list sends. The list, its one action per status, the
  * revoke dialog and the reload after a revoke are the real app. That the
  * server deletes the ciphertext and answers a later reveal with 404 is
- * covered by the PHPUnit tests of the revoke service.
+ * covered by the PHPUnit tests of the revoke service, and that a refused
+ * reminder sends no notice by those of the reminder service.
  *
  * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-revoke-before-the-reveal-and-only-then-req-pho-007
+ * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#requirement-staff-resend-from-the-vault-and-remind-req-pho-009
  */
 import { expect, test } from '@playwright/test'
 import { gotoVaultRoute, unlockVault } from './_workflow-helpers.ts'
@@ -175,5 +177,42 @@ test.describe('Revoke a handover item (conduction/CnKqHandovers)', () => {
 		await expect(action).toBeVisible()
 		await expect(action).not.toHaveText(/revoke|intrekken/i)
 		expect(revokes).toEqual([])
+	})
+})
+
+test.describe('Remind a client (conduction/CnKqHandovers)', () => {
+	test('a second reminder on the same day is refused', async ({ page }) => {
+		await stubList(page)
+		const reminds: string[] = []
+		// Sam already sent a reminder this morning: the server refuses the
+		// next one until 24 hours later and says when.
+		await page.route(
+			'**/apps/keepiq/api/handovers/items/*/remind',
+			async (route) => {
+				reminds.push(route.request().url())
+				await route.fulfill({
+					status: 429,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						message: 'Too many reminders',
+						nextAt: '2027-01-03T08:15:00Z',
+					}),
+				})
+			},
+		)
+		await openList(page)
+
+		const row = page.locator('[data-testid="handovers-row-item-geo"]')
+		const action = row.locator('[data-testid="handovers-action-item-geo"]')
+		await expect(action).toHaveText(/remind|herinner/i)
+		await action.click()
+
+		const notice = page.locator('[data-testid="handovers-notice-item-geo"]')
+		await expect(notice).toBeVisible()
+		await expect(notice).toContainText(
+			/already sent|al een herinnering gestuurd/i,
+		)
+		await expect(notice).not.toContainText(/could not|niet verstuurd/i)
+		expect(reminds).toHaveLength(1)
 	})
 })
