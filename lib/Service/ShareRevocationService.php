@@ -376,11 +376,23 @@ class ShareRevocationService {
 			return false;
 		}
 
+		$this->removeCopy(copy: $copy);
+		return true;
+	}//end deleteSuiteCopy()
+
+	/**
+	 * Delete a copy after ending its partner shares, and the attachment grants it held.
+	 *
+	 * @param Secret $copy The copy to delete
+	 *
+	 * @return void
+	 */
+	private function removeCopy(Secret $copy): void {
+		$copyId = $copy->getId();
 		$this->endCopyPartnerShares(copyId: $copyId);
 		$this->secretMapper->delete($copy);
 		$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
-		return true;
-	}//end deleteSuiteCopy()
+	}//end removeCopy()
 
 	/**
 	 * Whether a suite revoke keeps a copy: its share target does not hold it, so it is logged and left alone.
