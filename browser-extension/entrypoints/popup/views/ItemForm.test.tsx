@@ -85,6 +85,17 @@ describe('adding', () => {
 		for (const label of ['Name', 'Username', 'Password', 'Notes']) expect(field(label).value).toBe('')
 	})
 
+	it('starts on the site\'s origin without its path or query, and cancelling it untouched asks nothing', async () => {
+		const { shell, onCancel, user } = renderForm({ tabUrl: 'https://example.com/login?next=/home' })
+		expect(field('Website URL').value).toBe('https://example.com')
+		const isDirty = shell.setLeaveGuard.mock.calls[0]![0] as () => boolean
+		expect(isDirty()).toBe(false)
+		await user.click(within(footer).getByRole('button', { name: 'Cancel' }))
+		expect(onCancel).toHaveBeenCalledOnce()
+		expect(screen.queryByRole('alertdialog')).toBeNull()
+		expect(screen.queryByRole('dialog')).toBeNull()
+	})
+
 	it('preselects the user\'s default type and leaves passkeys out', () => {
 		renderForm({ snapshot: snapshotReply({ defaultSecretType: 'note' }) })
 		const type = screen.getByLabelText('Type') as HTMLSelectElement
