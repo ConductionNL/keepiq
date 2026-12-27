@@ -404,6 +404,7 @@ A CXF TOTP with an algorithm or digit count the code generator cannot use MUST b
 - **WHEN** the user imports it
 - **THEN** the login is imported without a code
 - **AND** the TOTP appears in the rejected list with a reason
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'rejects a CXF TOTP with an unknown algorithm or digit count, not a wrong code' (the login has no totp and the TOTP row is rejected with a reason) (vitest, run green locally)
 
 ### Requirement: Bitwarden and KeePass codes go to the entry's login
 
@@ -424,6 +425,7 @@ In a CXF item, whatever the order of its credentials, a TOTP or passkey credenti
 - **GIVEN** a CXF item whose only credential is a TOTP
 - **WHEN** the user imports it
 - **THEN** a login with the item's title, an empty password and that seed in `totp` is created
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'turns an item with only a TOTP into a login carrying it' (vitest, run green locally)
 
 #### Scenario: A CXF note carrying a code
 
@@ -441,6 +443,7 @@ The first seed of an item MUST win: an identical one is the same code, and a dif
 - **WHEN** the user imports it
 - **THEN** the login holds the first seed
 - **AND** the second appears in the rejected list with a reason
+- @e2e exclude covered by tests/vitest/cxf.spec.js 'keeps the first TOTP, folds an identical one and rejects a different one' (vitest, run green locally)
 
 ### Requirement: An incomplete passkey entry is rejected
 
