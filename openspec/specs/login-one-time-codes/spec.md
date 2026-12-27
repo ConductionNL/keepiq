@@ -23,6 +23,7 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 - **WHEN** the user types text that is neither an `otpauth://totp/` URI nor a base32 secret
 - **THEN** the field shows that the key cannot be read
 - **AND** the dialog does not save it
+- @e2e exclude covered in part by tests/components/AuthenticatorKeyField.spec.js 'shows an inline error for a key it cannot use' (the field shows the error and marks the input invalid); no test shows the dialog refusing to save (vitest, run green locally)
 
 ### Requirement: A QR image is decoded in the browser only
 
@@ -34,6 +35,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image of the QR code a site showed for two-factor setup
 - **THEN** the image is decoded in the browser with no network request
 - **AND** the decoded `otpauth://totp/` URI is put in the Authenticator key field
+- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'returns the link a QR image holds' (decoded in the browser) and tests/components/AuthenticatorKeyField.spec.js 'puts the link a QR image holds in the field' (the link lands in the field) (vitest, run green locally; the decoder is a local library and no test asserts that no request is made)
 
 #### Scenario: A QR code that is not an authenticator key
 
@@ -41,6 +43,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image of a QR code holding a website address
 - **THEN** the field shows that the QR code holds no authenticator key
 - **AND** no seed is set
+- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'refuses a QR code that is not an authenticator key' and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (the reason is shown and nothing is emitted) (vitest, run green locally)
 
 #### Scenario: A QR image that is too large
 
@@ -48,6 +51,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image larger than 10 MB
 - **THEN** the field shows that the image is too large and is not decoded
 - **AND** no seed is set
+- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'caps an image at 10 MB, as the spec says', 'refuses an image over the size cap before reading it' and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (vitest, run green locally, mutation caught)
 
 ### Requirement: The seed is kept in the login's own encrypted totp field
 
@@ -160,6 +164,7 @@ The detail sidebar MUST list a secret's passkeys, for any type whose row holds a
 - **WHEN** the user opens it in the secret detail sidebar
 - **THEN** both passkeys are listed with relying party, user name and created date
 - **AND** no private key, masked or otherwise, and no copy action for one is shown
+- @e2e exclude covered by tests/components/PasskeyList.spec.js 'lists each passkey by site, account and date, never its private key' (a list of two shows site, account and date, no private key, no reveal and no copy) (vitest, run green locally)
 
 ### Requirement: A passkey can be deleted from a login
 
@@ -171,6 +176,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **WHEN** the owner chooses Delete on the first and confirms
 - **THEN** the login is saved with only the second passkey, byte for byte as before
 - **AND** cancelling the confirmation instead leaves both passkeys stored
+- @e2e exclude covered by tests/components/PasskeyList.spec.js 'asks first, then emits the others exactly as stored' (Delete asks first, then emits the other entry exactly as stored) and tests/components/PasskeyList.more.spec.js 'deletes nothing when the confirmation is cancelled' (vitest, run green locally)
 
 #### Scenario: A partner stops the passkey delete
 @e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
