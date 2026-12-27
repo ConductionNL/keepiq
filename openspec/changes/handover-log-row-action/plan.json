@@ -1,0 +1,13 @@
+{
+  "change": "handover-log-row-action",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2665,
+  "feature_branch": "feature/2665/handover-log-row-action",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1.1 credentialLog declares rowField itemId.", "status": "done"},
+    {"id": 2, "title": "1.2 Unit test for the four row actions.", "status": "done"}
+  ]
+}

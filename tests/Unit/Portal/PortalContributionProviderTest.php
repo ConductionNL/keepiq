@@ -57,7 +57,7 @@ class PortalContributionProviderTest extends TestCase {
 					'id'         => 'credentialHandovers',
 					'label'      => 'Credential handovers',
 					'source'     => ['action' => 'listCredentialHandovers'],
-					'rowActions' => ['revealCredential', 'confirmCredential', 'requestCredentialRotation'],
+					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
 			actual: $manifest['collections']
@@ -106,18 +106,19 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testEveryActionIsHandedOverAsAnEndpointForward()
 
 	/**
-	 * The list offers reveal, confirm and rotation on each row, and each forwards the row's item id.
+	 * The list offers reveal, log, confirm and rotation on each row, and each forwards the row's item id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-handover-row-actions/specs/integration-boundary/spec.md#requirement-the-handover-list-offers-its-row-actions-to-the-portal
+	 * @spec openspec/changes/handover-log-row-action/specs/integration-boundary/spec.md#requirement-the-handover-log-is-a-row-action
 	 */
 	public function testTheListOffersTheRowActionsAndForwardsTheRowItemId(): void {
 		$manifest = (new PortalContributionProvider())->getContribution(subject: ['audience' => 'client']);
 		$byId     = array_column(array: $manifest['actions'], column_key: null, index_key: 'id');
 
 		$this->assertSame(
-			expected: ['revealCredential', 'confirmCredential', 'requestCredentialRotation'],
+			expected: ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 			actual: $manifest['collections'][0]['rowActions']
 		);
 		foreach ($manifest['collections'][0]['rowActions'] as $id) {
@@ -126,7 +127,6 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$this->assertArrayNotHasKey(key: 'rowField', array: $byId['listCredentialHandovers']);
-		$this->assertArrayNotHasKey(key: 'rowField', array: $byId['credentialLog']);
 	}//end testTheListOffersTheRowActionsAndForwardsTheRowItemId()
 
 	/**
