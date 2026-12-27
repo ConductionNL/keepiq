@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Dijeljene timske mape: {n}",
         "Sharing as a team folder failed for: {names}": "Dijeljenje kao timske mape nije uspjelo za: {names}",
         "Ready since {date}": "Spremno od {date}",
-        "I did not expect this": "Ovo ne očekujem"
+        "I did not expect this": "Ovo ne očekujem",
+        "Credential handovers": "Predani pristupni podaci",
+        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
