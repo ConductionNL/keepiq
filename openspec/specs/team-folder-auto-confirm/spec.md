@@ -22,6 +22,7 @@ The system MUST offer an admin policy switch `team_folder_auto_confirm`, off by 
 `GET /api/v1/team-folders/pending-confirmations` MUST return, for the session user, each team folder where that user is the owner or has an effective `write` grade and where covered members still miss copies. Each entry MUST carry the missing pairs, the recipients' certificates and, for a member, the ids of their own copies. It MUST exclude disabled accounts and users without an active suite. It MUST return an empty list when the switch is off or the user is a `read` member or a non-member.
 
 #### Scenario: Write member sees a waiting colleague
+@e2e exclude Server-side listing; covered by TeamFolderConfirmationServiceTest::testWriteMemberSeesWaitingColleague (phpunit): hank gets Ops with kim's missing pair, his own copy id and kim's certificate.
 
 - **GIVEN** the switch is on, `hank` has a `write` grade on team folder `Ops`, and `kim` just joined group `ops-team`, a member of `Ops`
 - **WHEN** `hank`'s browser calls `GET /api/v1/team-folders/pending-confirmations`
@@ -39,6 +40,7 @@ The system MUST offer an admin policy switch `team_folder_auto_confirm`, off by 
 When the switch is on, the browser of an authorised confirmer MUST, after the vault unlocks and every 15 minutes while it stays unlocked, fetch pending confirmations, decrypt the needed secret (the owner's source, or the member's own copy) with the session key, encrypt it under each recipient's certificate, and post the rows to `POST /api/v1/team-folders/{id}/shares`. No request MUST carry plaintext. The run MUST stop when the vault locks.
 
 #### Scenario: New member gets access without the owner
+@e2e exclude Needs a second unlocked browser session for a write member; covered by tests/store/teamFolder.autoConfirm.spec.js 'runs on unlock, repeats every 15 minutes and stops on lock' and 'a member decrypts their OWN copy once and posts only ciphertext' (vitest), and TeamFolderConfirmationServiceTest::testWriteMemberRowIsAcceptedAndAnnounced (phpunit: kim's copy is stored, kim gets team_folder_shared and iris gets team_folder_member_confirmed naming hank and kim).
 
 - **GIVEN** the switch is on, owner `iris` of team folder `Ops` is away, and `kim` joined a member group of `Ops`
 - **WHEN** `write` member `hank` unlocks his vault on the lock screen at `/lock`
