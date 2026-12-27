@@ -53,6 +53,7 @@ class ApiPathAliasesTest extends TestCase {
 	 * @param string|null $successor The expected successor.
 	 *
 	 * @return void
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 */
 	#[DataProvider('successors')]
 	public function testTheSuccessorOfAPath(string $path, ?string $successor): void {
