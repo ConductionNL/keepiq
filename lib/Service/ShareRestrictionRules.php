@@ -103,13 +103,25 @@ class ShareRestrictionRules {
 		}
 
 		$useOnly = true;
-		$latest  = null;
-		$noEnd   = false;
 		foreach ($grants as $grant) {
 			$useOnly = ($useOnly && $grant->useOnly);
+		}
+
+		return new ShareRestriction(useOnly: $useOnly, expiresAt: $this->latestEnd(grants: $grants));
+	}//end combine()
+
+	/**
+	 * The latest end date of the grants, or null when any grant has none.
+	 *
+	 * @param ShareRestriction[] $grants The grants that reach one copy
+	 *
+	 * @return DateTime|null
+	 */
+	private function latestEnd(array $grants): ?DateTime {
+		$latest = null;
+		foreach ($grants as $grant) {
 			if ($grant->expiresAt === null) {
-				$noEnd = true;
-				continue;
+				return null;
 			}
 
 			if ($latest === null || $grant->expiresAt > $latest) {
@@ -117,11 +129,7 @@ class ShareRestrictionRules {
 			}
 		}
 
-		if ($noEnd === true) {
-			$latest = null;
-		}
-
-		return new ShareRestriction(useOnly: $useOnly, expiresAt: $latest);
-	}//end combine()
+		return $latest;
+	}//end latestEnd()
 
 }//end class
