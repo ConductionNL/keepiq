@@ -196,4 +196,55 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 		expect(item.nonce).toMatch(/^[A-Za-z0-9+/]+=*$/)
 		expect(atob(item.ciphertext)).not.toContain(plaintext)
 	})
+
+	test('a note that holds a secret of the handover is refused', async ({
+		page,
+	}) => {
+		// The seeded GitHub login (lib/Repair/SeedDevelopmentSecrets.php).
+		const plaintext = 'gh_dev_P@ssw0rd!2024'
+		let creates = 0
+		await page.route('**/apps/keepiq/api/handovers', async (route) => {
+			if (route.request().method() !== 'POST') {
+				return route.fallback()
+			}
+			creates++
+			return answer(route, { id: 'handover-1', items: [] })
+		})
+		await openFormForZuiddrecht(page)
+
+		await page
+			.locator('[data-testid="handover-environment"]')
+			.selectOption(ENVIRONMENT.ref)
+		await page
+			.locator(
+				'[data-testid="handover-recipients"] input[value="contact-fatima"]',
+			)
+			.check()
+		await page.locator('[data-testid="handover-secret-search"]').fill('GitHub')
+		const add = page
+			.locator(
+				'[data-testid="handover-secret-results"] [data-testid^="handover-add-"]',
+			)
+			.first()
+		await expect(add).toBeVisible({ timeout: 15_000 })
+		await add.click()
+		await expect(page.locator('[data-testid^="handover-item-"]')).toHaveCount(
+			1,
+			{
+				timeout: 15_000,
+			},
+		)
+
+		const note = page.locator('[data-testid="handover-note"]')
+		await note.fill(`Het wachtwoord is ${plaintext}, succes!`)
+		const warning = page.locator('[data-testid="handover-note-secret"]')
+		await expect(warning).toBeVisible()
+		await page.locator('[data-testid="handover-submit"]').click()
+		await expect(page.locator('[data-testid="handover-created"]')).toHaveCount(0)
+		expect(creates, 'a handover was sent with the secret in its note').toBe(0)
+
+		// Without the value the note is fine again.
+		await note.fill('Het wachtwoord staat in het portaal.')
+		await expect(warning).toHaveCount(0)
+	})
 })
