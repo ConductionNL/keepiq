@@ -356,32 +356,47 @@ class ShareRevocationService {
 	}//end deleteCopiesUnderSuite()
 
 	/**
-	 * Delete the copy one share row names, unless its target does not hold it.
+	 * Delete the copy one share row names, unless it is gone or its target does not hold it.
 	 *
 	 * @param ShareTarget $share The share row
 	 *
 	 * @return bool True when the copy was deleted
 	 */
 	private function deleteSuiteCopy(ShareTarget $share): bool {
-		$copyId = $share->getSecretId();
 		try {
-			$copy = $this->secretMapper->findById($copyId);
+			$copy = $this->secretMapper->findById($share->getSecretId());
 		} catch (DoesNotExistException) {
 			return false;
 		}
 
-		if ($share->isHeldByTarget(copy: $copy) === false) {
-			$this->logger->warning(
-				'Kept a secret its share target does not hold on a suite revoke',
-				['app' => 'keepiq', 'shareId' => $share->getId(), 'secretId' => $copyId]
-			);
+		if ($this->keepsSuiteCopy(share: $share, copy: $copy) === true) {
 			return false;
 		}
 
-		$this->endCopyPartnerShares(copyId: $copyId);
+		$this->endCopyPartnerShares(copyId: $share->getSecretId());
 		$this->secretMapper->delete($copy);
 		return true;
 	}//end deleteSuiteCopy()
+
+	/**
+	 * Whether a suite revoke keeps a copy: its share target does not hold it, so it is logged and left alone.
+	 *
+	 * @param ShareTarget $share The share row
+	 * @param Secret      $copy  The copy its `secret_id` names
+	 *
+	 * @return bool
+	 */
+	private function keepsSuiteCopy(ShareTarget $share, Secret $copy): bool {
+		if ($share->isHeldByTarget(copy: $copy) === true) {
+			return false;
+		}
+
+		$this->logger->warning(
+			'Kept a secret its share target does not hold on a suite revoke',
+			['app' => 'keepiq', 'shareId' => $share->getId(), 'secretId' => $share->getSecretId()]
+		);
+		return true;
+	}//end keepsSuiteCopy()
 
 	/**
 	 * End the partner shares a recipient made of their copy, before the copy is deleted for good, so no partner keeps a copy of it.
