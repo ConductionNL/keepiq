@@ -109,6 +109,10 @@ describe('decodeQrImage', () => {
 		).rejects.toThrow('This image could not be read.')
 	})
 
+	it('caps an image at 10 MB, as the spec says', () => {
+		expect(MAX_IMAGE_BYTES).toBe(10 * 1024 * 1024)
+	})
+
 	it('refuses an image over the size cap before reading it', async () => {
 		const readPixels = vi.fn()
 		await expect(

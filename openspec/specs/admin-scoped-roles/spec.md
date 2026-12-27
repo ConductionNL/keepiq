@@ -15,6 +15,7 @@ The system MUST register five named Keepiq admin settings areas that Nextcloud c
 - **WHEN** they delegate the Keepiq "Audit and compliance" area to group `keepiq-auditors`
 - **THEN** a member of `keepiq-auditors` MUST see the audit log, compliance and SIEM sections in the Keepiq admin settings
 - **AND** that member MUST NOT see the policy, application or offboarding sections
+- @e2e exclude covered by tests/views/AdminAreaSettings.spec.js 'shows an auditor the audit log, compliance and SIEM sections and no policy, application or offboarding one' (only the audit area flag served: the page mounts the audit area alone, which renders the audit log, compliance and SIEM sections and none of the policy, application or offboarding sections) (vitest); the delegation itself is Nextcloud's own Administration privileges page
 
 ### Requirement: Every Keepiq admin endpoint is guarded by exactly one area
 
@@ -27,6 +28,7 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/policies`
 - **THEN** Nextcloud MUST refuse the request and no setting MUST change
+- @e2e exclude covered by tests/Unit/Controller/AdminAreaGuardTest.php::testTheMiddlewareAdmitsOnlyTheArea with 'auditor cannot PUT policies' (Nextcloud's AuthorizedAdminSetting middleware refuses AdminAreaSettingsController::updatePolicySettings for a user delegated only AuditAdminSettings, so the controller and the setting are never reached) (phpunit)
 
 #### Scenario: An area write carries only its own keys
 @e2e exclude covered by tests/Unit/Service/AdminSettingsAreaTest.php::testAnAreaWriteRefusesAKeyOfAnotherArea (phpunit): an audit-area write carrying audit_retention_days and min_password_length is refused with 'min_password_length belongs to the policies area' and nothing is written, and tests/Unit/Controller/AdminAreaSettingsControllerTest.php::testAnInvalidWriteAnswers400 (that refusal answers 400 with its message).
@@ -35,6 +37,7 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/audit` with `audit_retention_days` and `min_password_length`
 - **THEN** the request MUST answer 400 and no setting MUST change
+- @e2e exclude covered by tests/Unit/Service/AdminSettingsAreaTest.php::testAnAreaWriteRefusesAKeyOfAnotherArea (audit_retention_days with min_password_length through the audit area is refused and nothing is written) and tests/Unit/Controller/AdminAreaSettingsControllerTest.php::testAnInvalidWriteAnswers400 (the refusal answers 400 with its message) (phpunit)
 
 #### Scenario: Applications holder approves an application
 
@@ -60,6 +63,7 @@ The admin handover panel in the secret sidebar and the team offboarding action M
 - **GIVEN** a member of a group delegated only "People and offboarding", holding a share of a secret owned by another user
 - **WHEN** they open that secret's sidebar at `/secrets/{id}`
 - **THEN** the admin handover panel MUST be shown
+- @e2e exclude covered by tests/Unit/Service/PeopleAreaAgreementTest.php::testTheFlagAndBothGuardsAgree with 'people delegate' (a user delegated only PeopleAdminSettings gets canHandover true, and the handover guard admits them) and tests/components/AdminHandoverPanel.spec.js 'shows the panel to a holder of the handover capability and nothing to anyone else' (the sidebar's handover panel renders for canHandover true) (phpunit and vitest)
 
 #### Scenario: A vault_admin member without a delegation is refused
 @e2e exclude Covered by tests/Unit/Service/VaultAdminWithoutDelegationTest.php::testHandoverAndOffboardingAreRefusedAndCanHandoverIsFalse (a vault_admin member with no delegated area: canHandover false, the admin handover refused, offboarding refused before any share or transfer work) and tests/Unit/Controller/DelegationHandoverControllerTest.php::testCapabilitiesReportsFalseForANonAdmin (GET /api/v1/delegations/capabilities reports canHandover false) (phpunit).
