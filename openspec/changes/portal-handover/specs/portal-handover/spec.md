@@ -196,7 +196,6 @@ The system MUST accept a handover item only of type `api_key`, `client_secret`, 
 - **THEN** it is refused with 422 and nothing is written
 
 #### Scenario: The form offers the four types (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** Noor adds a secret to a handover
 - **WHEN** she opens "Voeg een geheim toe"
 - **THEN** she can pick only secrets whose type is API-sleutel, Client secret, Wachtwoord or Inlog

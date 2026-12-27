@@ -247,4 +247,37 @@ test.describe('Portal handover form (conduction/CnKqHandover)', () => {
 		await note.fill('Het wachtwoord staat in het portaal.')
 		await expect(warning).toHaveCount(0)
 	})
+
+	test('the form offers only API keys, client secrets, passwords and logins', async ({
+		page,
+	}) => {
+		// The development seed (lib/Repair/SeedDevelopmentSecrets.php) holds
+		// a login (GitHub) and an API key (AWS Console), which may be handed
+		// over, and a database, an SSH key, a certificate and a note, which
+		// may not.
+		await openFormForZuiddrecht(page)
+		const search = page.locator('[data-testid="handover-secret-search"]')
+		const results = page.locator('[data-testid="handover-secret-results"]')
+
+		for (const name of ['GitHub', 'AWS Console']) {
+			await search.fill(name)
+			await expect(results, `${name} is offered`).toContainText(name, {
+				timeout: 15_000,
+			})
+		}
+
+		for (const name of [
+			'Production Database',
+			'SSH Deploy Key',
+			'TLS Wildcard Certificate',
+			'Server Room WiFi',
+		]) {
+			await search.fill(name)
+			await expect(
+				page.getByText(/No API keys, client secrets, passwords or logins match|Geen API-sleutels/i),
+				`${name} is not offered`,
+			).toBeVisible({ timeout: 15_000 })
+			await expect(results).toHaveCount(0)
+		}
+	})
 })
