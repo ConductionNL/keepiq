@@ -68,7 +68,7 @@ final class ShareSaveEntryParser {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
 	 */
 	public function entry(mixed $entry, array $required, array $optional): array {
-		if (is_array($entry) === false || ($entry !== [] && array_is_list($entry) === true)) {
+		if ($this->isObject(entry: $entry) === false) {
 			throw $this->invalidBody(what: 'an entry');
 		}
 
@@ -79,6 +79,21 @@ final class ShareSaveEntryParser {
 
 		return $entry;
 	}//end entry()
+
+	/**
+	 * Whether an entry is a JSON object (an empty one included), not a list or a scalar.
+	 *
+	 * @param mixed $entry The entry
+	 *
+	 * @return bool
+	 */
+	private function isObject(mixed $entry): bool {
+		if (is_array($entry) === false) {
+			return false;
+		}
+
+		return $entry === [] || array_is_list($entry) === false;
+	}//end isObject()
 
 	/**
 	 * Refuse an empty `key`: a row without ciphertext cannot be opened.
@@ -244,14 +259,25 @@ final class ShareSaveEntryParser {
 	 */
 	private function assertCiphertextTypes(array $entry, string $what): void {
 		foreach (Secret::VALUE_FIELDS as $field) {
-			if (array_key_exists($field, $entry) === false) {
-				continue;
-			}
-
-			$value = $entry[$field];
-			if (is_string($value) === false && ($field === 'key' || $value !== null)) {
+			if (array_key_exists($field, $entry) === true && $this->isValidCiphertext(field: $field, value: $entry[$field]) === false) {
 				throw $this->invalidBody(what: $what.'.'.$field);
 			}
 		}
 	}//end assertCiphertextTypes()
+
+	/**
+	 * Whether a value field holds an allowed type: `key` a string, the others a string or null.
+	 *
+	 * @param string $field The field
+	 * @param mixed $value Its value
+	 *
+	 * @return bool
+	 */
+	private function isValidCiphertext(string $field, mixed $value): bool {
+		if (is_string($value) === true) {
+			return true;
+		}
+
+		return $field !== 'key' && $value === null;
+	}//end isValidCiphertext()
 }//end class

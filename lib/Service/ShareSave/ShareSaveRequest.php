@@ -304,15 +304,29 @@ final class ShareSaveRequest {
 
 		$entry = $this->parser->entry(entry: $stage, required: ['final'], optional: ['id']);
 		$stageId = $entry['id'] ?? null;
-		$uuid = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
-		if (is_bool($entry['final']) === false
-			|| ($stageId !== null && (is_string($stageId) === false || preg_match($uuid, $stageId) !== 1))
-		) {
+		if (is_bool($entry['final']) === false || $this->isValidStageId(stageId: $stageId) === false) {
 			throw $this->parser->invalidBody(what: 'stage');
 		}
 
 		return [$stageId, $entry['final']];
 	}//end parseStage()
+
+	/**
+	 * Whether a stage id is absent or a lowercase uuid.
+	 *
+	 * @param mixed $stageId The `id` of the stage
+	 *
+	 * @return bool
+	 */
+	private function isValidStageId(mixed $stageId): bool {
+		if ($stageId === null) {
+			return true;
+		}
+
+		$uuid = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
+
+		return is_string($stageId) === true && preg_match($uuid, $stageId) === 1;
+	}//end isValidStageId()
 
 	/**
 	 * The patch: the fields `PUT /secrets/{id}` takes, with at least one value field.
