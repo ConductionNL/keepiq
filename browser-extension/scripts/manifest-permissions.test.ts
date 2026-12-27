@@ -43,6 +43,7 @@ describe('requested permissions', () => {
 		expect(unusedPermissions(manifest.permissions as string[], code)).toEqual([])
 	})
 
+	/** @spec openspec/specs/extension-store-release/spec.md#scenario-an-unused-permission-fails-the-build */
 	it('names `scripting` when a manifest lists it without a call site', () => {
 		expect(unusedPermissions(['storage', 'scripting'], code)).toEqual(['scripting'])
 	})
