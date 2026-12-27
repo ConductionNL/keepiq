@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Carpetes d'equip compartides: {n}",
         "Sharing as a team folder failed for: {names}": "No s'ha pogut compartir com a carpeta d'equip: {names}",
         "Ready since {date}": "Preparat des del {date}",
-        "I did not expect this": "No m'ho esperava"
+        "I did not expect this": "No m'ho esperava",
+        "Credential handovers": "Credencials lliurades",
+        "The administrator account of your environment is yours. We never had its password.": "El compte d'administrador del teu entorn és teu. Mai no n'hem tingut la contrasenya."
     },
     "nplurals=2; plural=(n != 1);"
 )
