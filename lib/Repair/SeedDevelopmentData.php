@@ -93,15 +93,28 @@ class SeedDevelopmentData implements IRepairStep {
 		// mismatched one together with everything encrypted under it.
 		if ($this->suiteGuard->ensureReusableSuite(
 			userId: self::DEV_USER_ID,
-			masterPassword: self::DEV_MASTER_PASSWORD,
+			masterPassword: self::devMasterPassword(),
 			output: $output
 		) === true
 		) {
 			return;
 		}
 
-		$this->mintSuite(userId: self::DEV_USER_ID, masterPassword: self::DEV_MASTER_PASSWORD, output: $output);
+		$this->mintSuite(userId: self::DEV_USER_ID, masterPassword: self::devMasterPassword(), output: $output);
 	}//end run()
+
+	/**
+	 * The dev seed's master password. It is public by design: the seed only runs
+	 * in debug mode, and the dev user must be able to unlock the app with it. The
+	 * taint escape tells psalm this literal is not a leaked secret.
+	 *
+	 * @return string The dev master password
+	 *
+	 * @psalm-taint-escape hardcoded_secret
+	 */
+	private static function devMasterPassword(): string {
+		return self::DEV_MASTER_PASSWORD;
+	}//end devMasterPassword()
 
 	/**
 	 * Create an active EncryptionSuite for a user: a fresh RSA key pair, the
