@@ -402,6 +402,7 @@ The share request flow:
 This keeps all shares flat (A→B, A→C, A→D, …), preserves owner control, and avoids sync and revocation complexity from re-share trees.
 
 #### Scenario: Recipient requests a share
+@e2e exclude the notifications are sent by the server and read from the Nextcloud notification feed, covered by tests/Unit/Service/ShareRequestServiceTest.php testSubmitShareRequestFiresOwnerNotification (the owner is notified), testApproveShareRequestNotifiesRequesterOnceShared and testDenyShareRequestNotifiesRequester (the requester is told the outcome) (phpunit, run green locally)
 - GIVEN user B holds a shared copy of A's secret
 - WHEN B submits a share request for user C
 - THEN a Nextcloud notification MUST be sent to A
@@ -413,6 +414,7 @@ This keeps all shares flat (A→B, A→C, A→D, …), preserves owner control, 
 - THEN the system MUST create a SecretShare from A to C as if A initiated it directly
 
 #### Scenario: Owner denies share request
+@e2e exclude the notifications are sent by the server and read from the Nextcloud notification feed, covered by tests/Unit/Service/ShareRequestServiceTest.php testDenyShareRequestNotifiesRequester (the requester is notified of the denial) and testDenyShareRequestRejectsNonOwner (only the owner can deny) (phpunit, run green locally)
 - GIVEN A receives a share request from B for user C
 - WHEN A denies it
 - THEN no share is created and B is notified of the denial
