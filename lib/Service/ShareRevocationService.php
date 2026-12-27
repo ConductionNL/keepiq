@@ -345,29 +345,43 @@ class ShareRevocationService {
 	public function deleteCopiesUnderSuite(string $targetUserId, string $suiteId): int {
 		$deleted = 0;
 		foreach ($this->mapper->findByTargetUserAndSuite(targetUserId: $targetUserId, suiteId: $suiteId) as $share) {
-			$copyId = $share->getSecretId();
-			try {
-				$copy = $this->secretMapper->findById($copyId);
-				if ($share->isHeldByTarget(copy: $copy) === false) {
-					$this->logger->warning(
-						'Kept a secret its share target does not hold on a suite revoke',
-						['app' => 'keepiq', 'shareId' => $share->getId(), 'secretId' => $copyId]
-					);
-					continue;
-				}
-
-				$this->endCopyPartnerShares(copyId: $copyId);
-				$this->secretMapper->delete($copy);
+			if ($this->deleteSuiteCopy(share: $share) === true) {
 				$deleted++;
-			} catch (DoesNotExistException) {
-				// Already gone; its leftover grants go with it below.
 			}
 
-			$this->copyCleanup->deleteAttachmentGrants(copyId: $copyId);
+			$this->copyCleanup->deleteAttachmentGrants(copyId: $share->getSecretId());
 		}
 
 		return $deleted;
 	}//end deleteCopiesUnderSuite()
+
+	/**
+	 * Delete the copy one share row names, unless its target does not hold it.
+	 *
+	 * @param ShareTarget $share The share row
+	 *
+	 * @return bool True when the copy was deleted
+	 */
+	private function deleteSuiteCopy(ShareTarget $share): bool {
+		$copyId = $share->getSecretId();
+		try {
+			$copy = $this->secretMapper->findById($copyId);
+		} catch (DoesNotExistException) {
+			return false;
+		}
+
+		if ($share->isHeldByTarget(copy: $copy) === false) {
+			$this->logger->warning(
+				'Kept a secret its share target does not hold on a suite revoke',
+				['app' => 'keepiq', 'shareId' => $share->getId(), 'secretId' => $copyId]
+			);
+			return false;
+		}
+
+		$this->endCopyPartnerShares(copyId: $copyId);
+		$this->secretMapper->delete($copy);
+		return true;
+	}//end deleteSuiteCopy()
 
 	/**
 	 * End the partner shares a recipient made of their copy, before the copy is deleted for good, so no partner keeps a copy of it.
