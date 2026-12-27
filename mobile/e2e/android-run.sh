@@ -192,6 +192,15 @@ enrol_finger() {
 	sleep 1
 	adb shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null 2>&1 \
 		|| adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null
+	sleep 2
+	# With a finger already enrolled, API 34 opens nothing for the enrol
+	# action: go through Security, Fingerprint, Add fingerprint instead.
+	local via_security=""
+	if ! adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | grep -q 'com.android.settings'; then
+		adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null 2>&1 || true
+		via_security=1
+		sleep 2
+	fi
 	for _ in $(seq 1 60); do
 		after="$(finger_count)"; after="${after:-0}"
 		[ "$after" -gt "$before" ] && break
@@ -202,6 +211,11 @@ enrol_finger() {
 			continue
 		fi
 		tap_text 'Add fingerprint|I agree|Agree|More|Next|Start|Got it|Continue' && { sleep 2; continue; }
+		if [ -n "$via_security" ] && tap_text 'Fingerprint Unlock|Fingerprint unlock|Fingerprint'; then
+			via_security=""
+			sleep 2
+			continue
+		fi
 		adb emu finger touch "$id" >/dev/null 2>&1 || true
 		sleep 1
 	done
