@@ -5,7 +5,6 @@
 The system MUST let handover staff create a handover for one client organisation and one environment, holding one item per secret, with recipients, an expiry of 24 hours, 7 days or 30 days (default 7 days), confirmation required as a choice, rotation allowed as a choice, and a note for the client. Reveals MUST be fixed at one per item and MUST NOT be configurable. Board: conduction/CnKqHandover.
 
 #### Scenario: Noor hands three secrets to Gemeente Zuiddrecht (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** Noor de Vries is handover staff and holds "API-sleutel OpenRegister", "Client secret Entra ID" and "SMTP-wachtwoord mail.zuiddrecht.nl" in the vault "Omgevingen klanten"
 - **WHEN** she chooses Gemeente Zuiddrecht, `zuiddrecht.conduction.cloud`, Fatima el Idrissi and Joris Smit, the three secrets, 7 days, confirmation and rotation on, writes a note and presses "Overdragen via het portaal"
 - **THEN** one handover with three items is created, each with status `sent` and an expiry 7 days out
@@ -196,7 +195,6 @@ The system MUST accept a handover item only of type `api_key`, `client_secret`, 
 - **THEN** it is refused with 422 and nothing is written
 
 #### Scenario: The form offers the four types (conduction/CnKqHandover)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** Noor adds a secret to a handover
 - **WHEN** she opens "Voeg een geheim toe"
 - **THEN** she can pick only secrets whose type is API-sleutel, Client secret, Wachtwoord or Inlog
