@@ -12,6 +12,7 @@
  * the confirm posts to the renew-root endpoint.
  *
  * @spec openspec/specs/encryption-suites/spec.md#requirement-ca-certificate-renewal
+ * @spec openspec/specs/admin-settings/spec.md#scenario-ca-healthy
  */
 
 import axios from '@nextcloud/axios'
@@ -59,6 +60,16 @@ describe('CaHealthSection renew root', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks()
 		vi.spyOn(axios, 'get').mockResolvedValue({ data: STATUS })
+	})
+
+	it('shows Healthy with the root and intermediate expiry dates', async () => {
+		const wrapper = mountSection()
+		await flush()
+
+		expect(wrapper.find('.ca-health__status').text()).toBe('Healthy')
+		expect(wrapper.find('.ca-health__indicator--green').exists()).toBe(true)
+		expect(wrapper.text()).toContain('Root expires: 2046-01-01')
+		expect(wrapper.text()).toContain('Intermediate expires: 2029-01-01')
 	})
 
 	it('offers a renew root action when a root exists', async () => {

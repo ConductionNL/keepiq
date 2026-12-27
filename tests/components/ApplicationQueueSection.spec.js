@@ -8,6 +8,8 @@
  * an unhandled promise rejection.
  *
  * @spec openspec/changes/implement-dashboard-settings/tasks.md#task-4.3
+ * @spec openspec/specs/admin-settings/spec.md#scenario-pending-applications-exist
+ * @spec openspec/specs/admin-settings/spec.md#scenario-no-pending-applications
  */
 
 import axios from '@nextcloud/axios'
@@ -45,6 +47,28 @@ describe('ApplicationQueueSection', () => {
 	afterEach(() => {
 		vi.restoreAllMocks()
 		showError.mockClear()
+	})
+
+	it('lists a pending application with approve and reject actions', async () => {
+		const wrapper = await mountQueue()
+
+		const rows = wrapper.findAll('.application-queue__row')
+		expect(rows).toHaveLength(1)
+		expect(rows[0].text()).toContain('Billing')
+		expect(rows[0].text()).toContain('Invoices')
+		const buttons = rows[0].findAll('.application-queue__actions button')
+		expect(buttons.map((button) => button.text())).toEqual(['Approve', 'Reject'])
+	})
+
+	it('shows an empty state when no application is pending', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({ data: [] })
+		const wrapper = mount(ApplicationQueueSection)
+		await flushPromises()
+
+		expect(wrapper.find('.application-queue--empty').text()).toBe(
+			'No pending applications',
+		)
+		expect(wrapper.findAll('.application-queue__row')).toHaveLength(0)
 	})
 
 	for (const [verb, index] of [

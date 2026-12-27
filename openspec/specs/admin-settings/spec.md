@@ -59,6 +59,7 @@ The admin MUST be able to configure the minimum master password strength require
 The admin settings MUST display the current CA status with health indicator.
 
 #### Scenario: CA healthy
+@e2e exclude the section renders what one settings endpoint returns, covered by tests/components/CaHealthSection.spec.js 'shows Healthy with the root and intermediate expiry dates' (vitest, run green locally)
 - GIVEN the CA is bootstrapped and no renewal is needed
 - WHEN admin views settings
 - THEN the CA section MUST show "Healthy" status with root and intermediate expiry dates
@@ -96,11 +97,13 @@ The admin MUST be able to perform CA management actions.
 The admin settings MUST provide access to the application approval queue.
 
 #### Scenario: Pending applications exist
+@e2e exclude the section renders what one settings endpoint returns, covered by tests/components/ApplicationQueueSection.spec.js 'lists a pending application with approve and reject actions' (vitest, run green locally)
 - GIVEN one or more applications have `status = pending`
 - WHEN admin views settings
 - THEN the applications section MUST list pending applications with approve/reject actions
 
 #### Scenario: No pending applications
+@e2e exclude the section renders what one settings endpoint returns, covered by tests/components/ApplicationQueueSection.spec.js 'shows an empty state when no application is pending' (vitest, run green locally)
 - GIVEN no applications are pending
 - WHEN admin views settings
 - THEN the applications section MUST show an empty state
