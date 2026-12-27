@@ -221,6 +221,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's server MUST NOT count it as a failed request against Alice's server
 
 #### Scenario: Bob's share follows the secret to a new owner
+@e2e exclude Ownership passes in the data layer with no screen of its own; covered in part by PartnerShareOwnerTransferTest::testATransferHandsThePartnerSharesToTheNewOwner (Bob's share becomes Dave's, and Dave can then suspend it) and SecretOwnerTransferServiceTest::testTheSecretAndItsSharesChangeOwnerInOneTransaction (phpunit). No test saves the secret again as Dave and reads Bob's share, or checks that Bob's server keeps pulling, so those two ANDs are not asserted.
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret passes to Dave, through Alice's delegation when her account is deleted or through team offboarding
