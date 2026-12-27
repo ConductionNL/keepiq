@@ -34,7 +34,10 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Keepiq\Controller\ExtensionController
  * @uses   \OCA\Keepiq\Db\Secret
+ * @uses   \OCA\Keepiq\Db\SecretRowWindow
  * @uses   \OCA\Keepiq\Service\AdminSettingsService
+ * @uses   \OCA\Keepiq\Service\ExtensionSettings
+ * @uses   \OCA\Keepiq\Service\StorageLimitSettings
  * @uses   \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
  * @uses   \OCA\Keepiq\Service\PasswordPolicyService
  * @uses   \OCA\Keepiq\Service\SiteImageSettings
