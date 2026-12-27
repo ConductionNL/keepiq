@@ -159,6 +159,12 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 			'findBySourceSecret' => [1, 'the judged layer itself'],
 			'findByTargetUser' => [1, 'the judged layer itself'],
 		],
+		'Service/ShareRevocationService.php' => [
+			'findByTargetUserAndSuite' => [
+				1,
+				'deleteCopiesUnderSuite(): a revoked suite deletes the recipient\'s copies sealed under it, held-back rows included; each copy is checked with isHeldByTarget()',
+			],
+		],
 		'Service/ShareQuarantineService.php' => [
 			'findBySourceSecretAndTargetUser' => [1, 'admin release: refuses while a live row for the pair exists'],
 			'findBySourceSecret' => [1, 'admin release: refuses when the copy is itself a live share source'],

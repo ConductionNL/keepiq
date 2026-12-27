@@ -62,6 +62,7 @@ class EncryptionSuiteRevokedListener implements IEventListener {
 	 * @param ShareTargetMapper $shareTargetMapper The share-target mapper
 	 * @param DelegationServiceInterface $delegationService The delegation service
 	 * @param LoggerInterface $logger The logger
+	 * @param ShareRevocationService|null $shareRevocation Deletes the recipient's share-derived copies
 	 *
 	 * @return void
 	 */
