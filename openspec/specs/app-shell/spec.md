@@ -218,7 +218,6 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **The AI companion** (`CnAiCompanion`, mounted by `CnAppRoot`'s `aiCompanion` prop) requires Hermiq, its chat backend. `aiCompanion` SHALL be `true` only when `hermiq` is enabled for the user (`OC.appswebroots`), so that without Hermiq the shell issues no request to `/apps/hermiq/`.
 
 #### Scenario: Flows are hidden without OpenRegister
-@e2e exclude covered by tests/vitest/navEntries.spec.js 'shows Flows only when OpenRegister is enabled (standalone-app-shell)' (vitest): the Flows menu entry is gated on appInstalled openregister and stays hidden when OC.appswebroots is missing or has no openregister, and shown once it has one.
 
 
 - **GIVEN** an instance without OpenRegister and a logged-in user with an unlocked vault
@@ -238,7 +237,6 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **THEN** the flow list and the flow canvas MUST render as before this change
 
 #### Scenario: The AI companion is absent without Hermiq
-@e2e exclude covered by tests/components/App.computedState.spec.js 'is true only when hermiq has a web root for this user' (vitest): App.vue binds the shell's aiCompanion prop to hermiqEnabled, which the test shows false without a hermiq web root (the binding itself is a template line, not asserted by a test); the shell then mounts no companion and so issues no /apps/hermiq/ request.
 
 
 - **GIVEN** an instance without Hermiq
