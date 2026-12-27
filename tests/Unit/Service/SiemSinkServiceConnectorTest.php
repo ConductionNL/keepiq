@@ -92,6 +92,8 @@ class SiemSinkServiceConnectorTest extends TestCase {
 	 * serialized sink reports hasCredential but no token.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/siem-vendor-connectors/spec.md#scenario-administrator-creates-a-splunk-connector
 	 */
 	public function testSplunkSinkIsAccepted(): void {
 		$sink = $this->service->createSink(adminUid: 'admin', params: [
@@ -101,6 +103,7 @@ class SiemSinkServiceConnectorTest extends TestCase {
 			'connectorOptions' => ['index' => 'security'],
 		]);
 		$this->assertSame('splunk_hec', $sink->getType());
+		$this->assertTrue($sink->getEnabled(), 'a new Splunk sink is enabled, so the drain delivers to it');
 		$this->assertSame('json', $sink->getFormat());
 		$this->assertSame('ENC(14)', $sink->getCredentialEnc());
 		$data = $sink->jsonSerialize();
