@@ -133,13 +133,11 @@ The system MUST NOT answer in the portal list a value, a field value, the vault 
 The system MUST let handover staff revoke an item while its status is `sent`, MUST then delete its ciphertext and wrapped key in the same statement that sets the status to `revoked`, and MUST refuse a revoke of an item in any other status with a message that only rotation helps now. Board: conduction/CnKqHandovers ("Intrekken kan tot het moment van tonen").
 
 #### Scenario: Noor revokes an item sent to the wrong environment (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** "API-sleutel OpenCatalogi" sent to Gemeente De Delta, not yet shown
 - **WHEN** Noor revokes it with the reason "verkeerde omgeving"
 - **THEN** its status is `revoked`, the reason shows in the list, and a reveal by the client answers 404
 
 #### Scenario: A shown item cannot be revoked (conduction/CnKqHandovers)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
 - **GIVEN** an item shown by Ruben Vermeulen yesterday at 17:05
 - **WHEN** staff look at its actions
 - **THEN** no revoke is offered and the list says that only rotation helps now
