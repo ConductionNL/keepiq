@@ -52,6 +52,20 @@ class ShareRestrictionRules {
 			return new ShareRestriction(useOnly: $flag, expiresAt: null);
 		}
 
+		return new ShareRestriction(useOnly: $flag, expiresAt: $this->futureEnd(expiresAt: $expiresAt, now: $now));
+	}//end fromRequest()
+
+	/**
+	 * Read an end date in UTC and check it lies in the future.
+	 *
+	 * @param mixed    $expiresAt The end date as sent
+	 * @param DateTime $now       The current time
+	 *
+	 * @return DateTime
+	 *
+	 * @throws InvalidArgumentException When the date cannot be read or is not in the future
+	 */
+	private function futureEnd(mixed $expiresAt, DateTime $now): DateTime {
 		if (is_string($expiresAt) === false) {
 			throw new InvalidArgumentException(message: 'expiresAt must be a date');
 		}
@@ -67,8 +81,8 @@ class ShareRestrictionRules {
 			throw new InvalidArgumentException(message: 'The end date must be in the future');
 		}
 
-		return new ShareRestriction(useOnly: $flag, expiresAt: $end);
-	}//end fromRequest()
+		return $end;
+	}//end futureEnd()
 
 	/**
 	 * Combine every grant that reaches one copy: the copy is use-only only
@@ -89,13 +103,25 @@ class ShareRestrictionRules {
 		}
 
 		$useOnly = true;
-		$latest  = null;
-		$noEnd   = false;
 		foreach ($grants as $grant) {
 			$useOnly = ($useOnly && $grant->useOnly);
+		}
+
+		return new ShareRestriction(useOnly: $useOnly, expiresAt: $this->latestEnd(grants: $grants));
+	}//end combine()
+
+	/**
+	 * The latest end date of the grants, or null when any grant has none.
+	 *
+	 * @param ShareRestriction[] $grants The grants that reach one copy
+	 *
+	 * @return DateTime|null
+	 */
+	private function latestEnd(array $grants): ?DateTime {
+		$latest = null;
+		foreach ($grants as $grant) {
 			if ($grant->expiresAt === null) {
-				$noEnd = true;
-				continue;
+				return null;
 			}
 
 			if ($latest === null || $grant->expiresAt > $latest) {
@@ -103,11 +129,7 @@ class ShareRestrictionRules {
 			}
 		}
 
-		if ($noEnd === true) {
-			$latest = null;
-		}
-
-		return new ShareRestriction(useOnly: $useOnly, expiresAt: $latest);
-	}//end combine()
+		return $latest;
+	}//end latestEnd()
 
 }//end class

@@ -31,8 +31,10 @@ Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client
 
 ## 4. portaliq (its own lane, from `portaliq-contract.md`)
 
-- [ ] 4.1 Endpoint-read collection, sensitive relay, one-time reveal block, tab count, notice listener, `ClientContactsRequestedEvent` listener.
-- [ ] 4.2 Manifest pages for both portals after the boards in §3 of the contract.
+- [x] 4.1 Endpoint-read collection, sensitive relay, one-time reveal block, tab count, notice listener, `ClientContactsRequestedEvent` listener.
+- [x] 4.2 Manifest pages for both portals after the boards in §3 of the contract.
+
+Built in portaliq under portaliq#5082 (closed 27 Dec 2026); the menu count came in keepiq#2527.
 
 ## 5. Elsewhere
 
@@ -45,3 +47,5 @@ Ruben accepted design D1 on 12 Dec 2026 (ADR-008). Building starts after `client
 ## Build notes (feat/client-credential-handover, 13 Dec 2026)
 
 Ticked tasks are built. Their tests are under `tests/Unit/Service/Handover`, `tests/Unit/Portal`, `tests/Unit/Controller/PortalHandoverControllerTest.php` and `tests/vitest/handover`; some test names differ from the names above. The Playwright tests that replace the `@e2e exclude` lines are not written yet: they need a running Nextcloud with listeners for the directory events.
+
+The Playwright test `tests/e2e/workflows/handover-form.spec.ts` (27 Dec 2026) drives the staff form in a real browser. It answers the three client-directory reads in the browser, because a test stack has no app that keeps clients. It covers the fixed reveal count, the admin-account line and the administrator-only recipients. The full create with a sealed secret, and the portal-side scenarios, still carry their `@e2e exclude` lines.
