@@ -12,6 +12,7 @@ The system MUST let the owner of a secret give each custom field a schema in the
 The schemas MUST be stored inside the same encrypted additional-fields blob as the values, under the reserved member `@schema`, as a map from field name to schema. A field without an entry in `@schema`, and every field of a blob saved before this change, MUST be read as `{"type": "string"}`. The web app MUST write every value as a string: an integer or number as its decimal text, a boolean as `"true"` or `"false"`, an object as JSON text; a reader MUST take a value stored as a JSON number by an older client as its text. A field that an unstable 0.3.14 build stored as `{"value": …, "kind": "hidden"}` or `"kind": "boolean"` MUST be read as its value with the schema that kind implies, hidden text or yes/no, unless `@schema` gives it one. The name `@schema` MUST be refused as a field name, and every reader that lists fields MUST leave it out; a field already called `@schema` whose value is not a map of schemas, from before the name was reserved or from an import, MUST be kept under the name "@schema (imported)". A custom field MUST NOT take the name of one of the type's own fields, which are stored under the same names.
 
 #### Scenario: An owner limits a port number
+@e2e exclude Covered by tests/vitest/field-schema.spec.js 'stores a schema under @schema and never lists it as a field' (Port '5432' with an integer schema, minimum 1 and maximum 65535, is written as the value plus the `@schema` entry, and the reserved member is never listed) (vitest, run green locally).
 
 - **GIVEN** an owner editing a Login secret with a custom field named Port
 - **WHEN** the owner sets its type to integer with a minimum of 1 and a maximum of 65535, and saves
@@ -19,12 +20,14 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - **AND** the detail sidebar lists Port but no field named `@schema`
 
 #### Scenario: An old secret still opens
+@e2e exclude Covered by tests/vitest/field-schema.spec.js 'reads a blob without schemas as plain text, exactly as before' (a blob of plain-text members reads as `{type: string}` fields and writes back with no `@schema` member) and tests/components/SecretDetailSidebar.additionalFields.spec.js 'renders the members a secret has' (the detail sidebar shows them as text) (vitest, run green locally).
 
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
 
 #### Scenario: A hidden field from an earlier build
+@e2e exclude Covered by tests/vitest/additional-fields.spec.js 'reads a `{ value, kind }` field as its value with the schema of its kind' and tests/components/SecretDetailSidebar.additionalFields.spec.js 'keeps a `{ value, kind }` hidden value out of the DOM text' (Recovery code is read as its value with a hidden string schema and does not appear in the sidebar text until revealed; the Copy action is not asserted by these tests) (vitest, run green locally).
 
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
