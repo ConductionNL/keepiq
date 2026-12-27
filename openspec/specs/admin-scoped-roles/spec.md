@@ -55,6 +55,7 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 The admin handover panel in the secret sidebar and the team offboarding action MUST be available exactly to instance administrators and holders of the "People and offboarding" area. `GET /api/v1/delegations/capabilities` MUST report `canHandover` from the same check the handover endpoint enforces. Membership of the `vault_admin` group MUST NOT count as holding that area or any other area: the alias was removed in #1043, and the admin settings show no notice about that group.
 
 #### Scenario: Helpdesk member sees the handover panel
+@e2e exclude Needs a second group delegated in Nextcloud's Administration privileges; covered by DelegationHelpdeskHandoverTest (phpunit: a member delegated only People and offboarding gets canHandover and passes the handover check through the real area authorizer, an audit-only member does not) and tests/components/AdminHandoverPanel.spec.js 'shows the panel to a holder of the handover capability and nothing to anyone else' (vitest).
 
 - **GIVEN** a member of a group delegated only "People and offboarding", holding a share of a secret owned by another user
 - **WHEN** they open that secret's sidebar at `/secrets/{id}`
