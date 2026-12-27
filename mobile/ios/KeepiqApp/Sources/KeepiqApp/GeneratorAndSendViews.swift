@@ -364,7 +364,9 @@ struct NewSendView: View {
                     // Without a password option there is no field to fill in, only the reason.
                     if passwordAvailable {
                         LabeledField(L("send_password_label")) {
-                            SecureField(L("send_password_label"), text: $sendPassword).textContentType(.oneTimeCode)
+                            // The label above already says the password is optional. The longer
+                            // "Password (optional)" as a placeholder was cut off at large text sizes.
+                            SecureField(L("detail_password"), text: $sendPassword).textContentType(.oneTimeCode)
                         }
                     } else {
                         Text(L("send_password_unavailable")).font(.footnote)
