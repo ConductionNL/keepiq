@@ -15,7 +15,6 @@ Named Splunk HEC, Microsoft Sentinel and CEF connectors on a SIEM sink, their cr
 The system MUST let an administrator create a SIEM sink with one of these connectors: `splunk_hec` (Splunk HTTP Event Collector), `sentinel` (Microsoft Sentinel through the Azure Monitor Logs Ingestion API), or a `syslog` sink with `format` `cef`. Existing `syslog` and `webhook` sinks with `format` `json` MUST behave exactly as before. A `format` of `cef` MUST be refused on any sink that is not `syslog`.
 
 #### Scenario: Administrator creates a Splunk connector
-@e2e exclude A real HEC endpoint is outside the test stack; covered by SiemSinkServiceConnectorTest::testSplunkSinkIsAccepted (phpunit: the splunk_hec sink is stored enabled, its token only encrypted, and the serialized sink reports hasCredential without the token).
 
 - **GIVEN** an administrator on the SIEM section of the Nextcloud admin settings
 - **WHEN** they call `POST /api/v1/siem/sinks` with `type` `splunk_hec`, an `https://` HEC endpoint and a HEC token
