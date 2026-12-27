@@ -21,6 +21,7 @@ The extension MUST sync an account when it unlocks, when the popup opens with a 
 - **GIVEN** a fresh snapshot and an unchanged vault
 - **WHEN** a scheduled sync runs
 - **THEN** only the latest-secret request is made
+- @e2e exclude covered by browser-extension/src/vault/sync.test.ts 'costs the probe and the suite list when nothing changed' (the probe asks for the latest secret and the total, plus the policy and suite checks, and no list or manifest is fetched; the stored snapshot stays as it was) (vitest, run green locally)
 
 #### Scenario: Unlock and lock
 - **GIVEN** a paired account
