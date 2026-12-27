@@ -23,7 +23,8 @@ import { webUrl } from '@/src/vault/url'
 import { framesOf, isWebUrl, type FrameRecord } from './frames'
 import { candidatesFor } from './matcher'
 import { rememberItem } from './tab-items'
-import { currentCode, seedOf } from './login-codes'
+import { rememberCodeIntent } from './code-intent'
+import { currentCode, hasCode, seedOf } from './login-codes'
 import { answered } from './form-answers'
 import { membersFor, parseConfirmation, planFrames, walletKind, type FramePlan, type ProbedFrame } from './wallet'
 
@@ -206,9 +207,17 @@ interface LoginFilled {
 async function afterLoginFill({ tabId, accountId, row, seed, settings }: LoginFilled): Promise<void> {
 	rememberItem(tabId, row.id)
 	await recordLastUsed(accountId, row.id)
+	await expectCodePage(tabId, accountId, row)
 	// Computed again, so a fill that crossed into the next period copies the code that works now.
 	const copied = settings.autoCopyTotp ? await codeOf(seed) : null
 	if (copied) await writeFromBackground(copied, settings.clearClipboardMs, { codeOf: accountId })
+}
+
+/** A login with a code leaves a one-shot intent, so the code page after the password page is filled too (`code-after-login.ts`). */
+async function expectCodePage(tabId: number, accountId: string, row: OpenSecretRow): Promise<void> {
+	if (!hasCode(row) || row.reprompt === true) return
+	const url = (await browser.tabs.get(tabId).catch(() => undefined))?.url
+	if (url && isWebUrl(url)) await rememberCodeIntent({ tabId, accountId, itemId: row.id, url })
 }
 
 /** The unlocked account's vault and the row a fill is for. */
