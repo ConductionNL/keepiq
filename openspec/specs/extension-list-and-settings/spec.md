@@ -31,3 +31,4 @@ Settings MUST be grouped: this account, autofill, new items, appearance, Keepiq 
 - **GIVEN** Settings
 - **WHEN** the user picks note as the type of a new item and the dark theme, quickly one after the other
 - **THEN** both are kept, the popup reopens dark, New starts as a note, and About names both versions
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/settings/Settings.test.tsx 'keeps a note type and the dark theme chosen in quick succession, and About names both versions' (vitest, run green locally, mutation caught)
