@@ -170,6 +170,8 @@ class DelegationHandoverControllerTest extends TestCase {
 	 * A non-admin is told so, rather than being left to guess.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-a-vaultadmin-member-without-a-delegation-is-refused
 	 */
 	public function testCapabilitiesReportsFalseForANonAdmin(): void {
 		$this->signIn('someuser');

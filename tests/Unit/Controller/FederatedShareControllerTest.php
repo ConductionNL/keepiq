@@ -161,6 +161,8 @@ class FederatedShareControllerTest extends TestCase {
 	 * A recipient host whose outbound sharing is off answers 403 with its reason, as the certificate lookup does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-new-share-to-a-partner-with-outbound-off
 	 */
 	public function testCreateAnswers403WhenOutboundSharingIsOff(): void {
 		$this->shares->method('create')->willThrowException(new InvalidArgumentException('outbound_disabled'));

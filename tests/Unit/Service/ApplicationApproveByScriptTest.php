@@ -43,6 +43,8 @@ class ApplicationApproveByScriptTest extends TestCase {
 	 * Scenario "Script approves a pending application".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-api/spec.md#scenario-script-approves-a-pending-application
 	 */
 	public function testTheServiceAccountIsTheRecordedAndAuditedApprover(): void {
 		$pending = new Application();

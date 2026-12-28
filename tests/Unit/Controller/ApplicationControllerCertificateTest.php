@@ -198,6 +198,7 @@ class ApplicationControllerCertificateTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#2.2
+	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-applications-holder-approves-an-application
 	 */
 	public function testAnApplicationsAreaHolderApprovesAndIsRecordedAsApprover(): void {
 		$this->delegatedAreas = [ApplicationAdminSettings::class];

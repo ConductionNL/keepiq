@@ -41,6 +41,9 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 	 * The containment runs over exactly the named suite's radius.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-de-authorises-a-departing-user-without-marking-compromise
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-marks-the-revocation-as-a-compromise
 	 */
 	public function testTheRevokedSuiteIsCollectedAndContained(): void {
 		$order = [];

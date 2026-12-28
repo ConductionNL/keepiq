@@ -2703,6 +2703,8 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-a-non-administrator-cannot-list-them
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-the-users-own-listing-is-unchanged
 	 */
 	public function testListByUserStillQueriesTheRawUid(): void {
 		$mine = new SecretRequest();

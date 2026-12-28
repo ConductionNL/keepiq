@@ -443,6 +443,9 @@ class CompromiseContainmentServiceTest extends TestCase {
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-de-authorises-a-departing-user-without-marking-compromise
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-marks-the-revocation-as-a-compromise
 	 */
 	public function testEverySealedSecretIsStampedFlaggedAndItsOwnerTold(): void {
 		$alice = $this->secret('secret-1', 'alice');

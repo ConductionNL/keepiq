@@ -155,6 +155,7 @@ class PartnerCertificateBatchServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-another-users-partner-share-is-not-looked-up
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-seventy-partner-shares-take-one-lookup
 	 */
 	public function testOtherSharesAreRefusedAlike(): void {
 		$this->row(id: 'mallory', owner: 'mallory', cloudId: 'bob@a.example');

@@ -35,6 +35,8 @@ class SettingsSectionTest extends TestCase {
 	 * The section is an icon section, so Nextcloud renders it with its icon.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-admin-section-renders-without-openregister
 	 */
 	public function testItIsAnIconSection(): void {
 		self::assertInstanceOf(IIconSection::class, new SettingsSection($this->createMock(IURLGenerator::class)));
