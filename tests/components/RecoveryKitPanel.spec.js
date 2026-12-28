@@ -217,6 +217,7 @@ describe('RecoveryKitUnlock', () => {
 		expect(wrapper.emitted('recovered')).toHaveLength(1)
 	})
 
+	// @spec openspec/specs/vault-recovery-kit/spec.md#scenario-a-wrong-code-opens-nothing
 	it('opens nothing on a wrong code, and says so', async () => {
 		service.recoveryKitStatus.mockResolvedValue({
 			suiteId: 's-1',
