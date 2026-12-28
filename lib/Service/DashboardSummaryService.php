@@ -40,6 +40,7 @@ use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -70,6 +71,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	 * @param CertificateAuthorityService|null $caService The CA service (admin CA-health card,
 	 *                                                    certificate-lifecycle §5.1)
 	 * @param HoneyAlertMapper|null $honeyAlertMapper Open honey-alert counter (honey-credentials)
+	 * @param IL10N|null $l10n Translates the CA card's status label; English without it
 	 *
 	 * @return void
 	 */
@@ -82,6 +84,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 		private ?RotationFlagMapper $rotationFlagMapper = null,
 		private ?CertificateAuthorityService $caService = null,
 		private ?HoneyAlertMapper $honeyAlertMapper = null,
+		private ?IL10N $l10n = null,
 	) {
 	}//end __construct()
 
@@ -234,6 +237,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 
 			return [
 				'status' => $status['status'],
+				'statusLabel' => $this->caStatusLabel(status: (string)$status['status']),
 				'rootExpiresAt' => $status['root']['expiresAt'] ?? null,
 				'intermediateExpiresAt' => $status['intermediate']['expiresAt'] ?? null,
 				'issued' => ($status['issued'] ?? null),
@@ -247,6 +251,29 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 			return null;
 		}
 	}//end caHealthCard()
+
+	/**
+	 * The words the dashboard's CA card shows for a CA status, translated when a translator is wired.
+	 *
+	 * @param string $status The CA status: healthy, expiring_soon, action_required or not_configured.
+	 *
+	 * @return string The label; an unknown status is shown as it is.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-ca-health-status-card-admin-v1
+	 */
+	private function caStatusLabel(string $status): string {
+		$labels = [
+			'healthy' => 'Healthy',
+			'expiring_soon' => 'Expiring soon',
+			'action_required' => 'Action required',
+			'not_configured' => 'Not configured',
+		];
+		if (isset($labels[$status]) === false) {
+			return $status;
+		}
+
+		return $this->l10n?->t($labels[$status]) ?? $labels[$status];
+	}//end caStatusLabel()
 
 	/**
 	 * Run a counter callback, logging+degrading to zero on failure.

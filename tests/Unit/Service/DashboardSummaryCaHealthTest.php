@@ -24,6 +24,7 @@ use OCA\Keepiq\Service\CertificateAuthorityService;
 use OCA\Keepiq\Service\DashboardSummaryService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -66,6 +67,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 		$this->assertSame(
 			[
 				'status' => 'healthy',
+				'statusLabel' => 'Healthy',
 				'rootExpiresAt' => '2040-01-01T00:00:00+00:00',
 				'intermediateExpiresAt' => '2030-01-01T00:00:00+00:00',
 				'issued' => 12,
@@ -73,6 +75,38 @@ class DashboardSummaryCaHealthTest extends TestCase {
 			$summary['ca_health']
 		);
 	}//end testAdminCardMirrorsTheCaStatus()
+
+	/**
+	 * Each status gets the words the card shows, translated, and an unknown status is shown as it is.
+	 *
+	 * @return void
+	 */
+	public function testTheCardNamesTheStatusInTheReadersLanguage(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
+		$labels = [];
+		foreach (['healthy', 'expiring_soon', 'action_required', 'not_configured', 'odd'] as $status) {
+			$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
+			$ca->method('getStatus')->willReturn(['status' => $status]);
+			$service = new DashboardSummaryService(
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				caService: $ca,
+				l10n: $l10n,
+			);
+			$labels[$status] = $service->fetchSummary(userId: 'root', isAdmin: true)['ca_health']['statusLabel'];
+		}
+
+		$this->assertSame(
+			[
+				'healthy' => 'nl:Healthy',
+				'expiring_soon' => 'nl:Expiring soon',
+				'action_required' => 'nl:Action required',
+				'not_configured' => 'nl:Not configured',
+				'odd' => 'odd',
+			],
+			$labels
+		);
+	}//end testTheCardNamesTheStatusInTheReadersLanguage()
 
 	/**
 	 * A CA without root, intermediate or issued count yields nulls for them.
@@ -88,6 +122,7 @@ class DashboardSummaryCaHealthTest extends TestCase {
 		$this->assertSame(
 			[
 				'status' => 'uninitialised',
+				'statusLabel' => 'uninitialised',
 				'rootExpiresAt' => null,
 				'intermediateExpiresAt' => null,
 				'issued' => null,
