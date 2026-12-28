@@ -80,9 +80,8 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 	 */
 	public function forUser(string $userId): array {
 		$rows = [];
-		$seen = [];
-		foreach ($this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW) as $entry) {
-			$secret = $this->firstHeldSecret(entry: $entry, userId: $userId, seen: $seen);
+		foreach ($this->firstEntries(entries: $this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW)) as $entry) {
+			$secret = $this->heldSecret(secretId: (string)$entry->getObjectId(), userId: $userId);
 			if ($secret === null) {
 				continue;
 			}
@@ -102,23 +101,24 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 	}//end forUser()
 
 	/**
-	 * The secret an audit entry names, the first time it is met, when the user still holds it.
+	 * The audit entries that name a secret, each secret only the first time it is met.
 	 *
-	 * @param AuditEntry         $entry  The audit entry
-	 * @param string             $userId The user
-	 * @param array<string,true> $seen   The secret ids met so far, updated here
+	 * @param iterable<AuditEntry> $entries The audit entries, newest first
 	 *
-	 * @return Secret|null
+	 * @return \Generator<int,AuditEntry>
 	 */
-	private function firstHeldSecret(AuditEntry $entry, string $userId, array &$seen): ?Secret {
-		$secretId = $entry->getObjectId();
-		if ($secretId === null || isset($seen[$secretId]) === true) {
-			return null;
-		}
+	private function firstEntries(iterable $entries): \Generator {
+		$seen = [];
+		foreach ($entries as $entry) {
+			$secretId = $entry->getObjectId();
+			if ($secretId === null || isset($seen[$secretId]) === true) {
+				continue;
+			}
 
-		$seen[$secretId] = true;
-		return $this->heldSecret(secretId: $secretId, userId: $userId);
-	}//end firstHeldSecret()
+			$seen[$secretId] = true;
+			yield $entry;
+		}
+	}//end firstEntries()
 
 	/**
 	 * The secret when it still exists, the user owns it and it is not
