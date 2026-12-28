@@ -130,6 +130,7 @@ describe('adding', () => {
 		expect(created(sent)).toEqual([])
 	})
 
+	// @spec openspec/specs/item-name-limit/spec.md#scenario-type-a-name-that-is-too-long-in-the-extension
 	it('refuses a name of 256 characters, saying at most 255, without a request', async () => {
 		const { sent, user } = renderForm()
 		await user.click(field('Name'))
