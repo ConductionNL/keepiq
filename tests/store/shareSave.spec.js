@@ -805,7 +805,7 @@ describe('saveShared on the copy-editor path', () => {
 		await expect(store.restore('v1', 'copy-me')).rejects.toThrow(
 			'No base version',
 		)
-		expect(log.saves.some((s) => 'federated' in s)).toBe(false)
+		expect(log.saves).toEqual([])
 	})
 })
 
