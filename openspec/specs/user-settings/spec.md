@@ -36,7 +36,6 @@ The app MUST provide user settings via `NcAppSettingsDialog` (NOT `NcDialog`), a
 - GIVEN a user clicks the gear icon in the Keepiq navigation
 - WHEN the dialog opens
 - THEN the system MUST display `NcAppSettingsDialog` with user preference sections
-- @e2e exclude covered by tests/components/App.userSettingsRender.spec.js 'renders every settings section into the dialog slot' (vitest)
 
 ### Requirement: Session Timeout Preference [MVP]
 The user MUST be able to configure how long their master password session stays active.
