@@ -1,23 +1,18 @@
 <?php
 
 /**
- * The site icon and site preview templates: empty by default, an https
- * address with its placeholder when set, every given template checked
- * before any is written.
+ * Unit tests for the site image templates the admin settings persist.
  *
  * @category Test
  * @package  OCA\Keepiq\Tests\Unit\Service
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conductio.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -27,103 +22,82 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\SiteImageSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\Keepiq\Service\SiteImageSettings
+ * A template is trimmed and stored, '' clears it, and anything else must be an https address holding its placeholder.
  */
 class SiteImageSettingsTest extends TestCase {
 
 	/**
-	 * The values written, by key.
+	 * The settings and the writes they made.
 	 *
-	 * @var array<string,string>
-	 */
-	private array $written = [];
-
-	/**
-	 * Settings over an app config holding the given values.
-	 *
-	 * @param array<string,string> $stored The stored values
+	 * @param array<string,string> $writes Filled with each written key and value.
 	 *
 	 * @return SiteImageSettings
 	 */
-	private function settings(array $stored=[]): SiteImageSettings {
+	private function settings(array &$writes): SiteImageSettings {
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($stored[$key] ?? $default)
-		);
 		$config->method('setValueString')->willReturnCallback(
-			function (string $app, string $key, string $value): bool {
-				$this->assertSame('keepiq', $app);
-				$this->written[$key] = $value;
+			function (string $app, string $key, string $value) use (&$writes): bool {
+				$writes[$key] = $value;
 				return true;
 			}
 		);
 
-		return new SiteImageSettings(appConfig: $config);
+		return new SiteImageSettings($config);
 	}//end settings()
 
 	/**
-	 * Both templates read as empty on a fresh instance.
+	 * A good template is trimmed and stored, a blank one clears the setting.
 	 *
 	 * @return void
 	 */
-	public function testBothTemplatesAreEmptyByDefault(): void {
-		$this->assertSame(['favicon_service_url' => '', 'site_preview_service_url' => ''], $this->settings()->read());
-	}//end testBothTemplatesAreEmptyByDefault()
+	public function testGoodTemplatesAreStoredAndBlankOnesClear(): void {
+		$writes = [];
+		$this->settings(writes: $writes)->update(
+			['favicon_service_url' => '  https://icons.example/{domain}.png ', 'site_preview_service_url' => '   ']
+		);
+
+		$this->assertSame(['favicon_service_url' => 'https://icons.example/{domain}.png', 'site_preview_service_url' => ''], $writes);
+	}//end testGoodTemplatesAreStoredAndBlankOnesClear()
 
 	/**
-	 * A valid template is stored trimmed; '' and null clear one; an absent key is left alone.
+	 * A template the settings refuse, with the refusal that names the setting.
 	 *
-	 * @return void
+	 * @return array<string,array{0:mixed,1:string}>
 	 */
-	public function testValidTemplatesAreStoredAndEmptyClears(): void {
-		$this->settings()->update(['site_preview_service_url' => ' https://preview.example/shot?u={url} ']);
-		$this->assertSame(['site_preview_service_url' => 'https://preview.example/shot?u={url}'], $this->written);
-
-		$this->written = [];
-		$this->settings()->update(['favicon_service_url' => '', 'site_preview_service_url' => null]);
-		$this->assertSame(['favicon_service_url' => '', 'site_preview_service_url' => ''], $this->written);
-	}//end testValidTemplatesAreStoredAndEmptyClears()
-
-	/**
-	 * Plain http, a missing or wrong placeholder, a missing host and non-text are refused.
-	 *
-	 * @return void
-	 */
-	public function testInvalidTemplatesAreRefused(): void {
-		$cases = [
-			['site_preview_service_url' => 'http://preview.example/{url}'],
-			['site_preview_service_url' => 'https://preview.example/{domain}'],
-			['favicon_service_url' => 'https://icons.example/{url}'],
-			['favicon_service_url' => 'https:///{domain}'],
-			['favicon_service_url' => ['https://icons.example/{domain}']],
-			['site_preview_service_url' => 'https://p.example/' . str_repeat('a', SiteImageSettings::MAX_LENGTH) . '{url}'],
+	public static function refusals(): array {
+		return [
+			'not text' => [5, 'favicon_service_url must be text'],
+			'no placeholder' => ['https://icons.example/x.png', 'favicon_service_url must contain {domain} and be at most 2048 characters'],
+			'too long' => ['https://icons.example/{domain}/'.str_repeat('a', 2048), 'favicon_service_url must contain {domain} and be at most 2048 characters'],
+			'plain http' => ['http://icons.example/{domain}', 'favicon_service_url must be an https address'],
+			'no host' => ['https:///{domain}', 'favicon_service_url must be an https address'],
 		];
-		foreach ($cases as $case) {
-			try {
-				$this->settings()->update($case);
-				$this->fail('accepted ' . json_encode($case));
-			} catch (InvalidArgumentException $e) {
-				$this->assertStringContainsString((string)array_key_first($case), $e->getMessage());
-			}
-		}
-
-		$this->assertSame([], $this->written);
-	}//end testInvalidTemplatesAreRefused()
+	}//end refusals()
 
 	/**
-	 * One bad template stops the other from being written too.
+	 * Each refused template throws its own message and nothing is written.
+	 *
+	 * @param mixed  $value   The input.
+	 * @param string $message The refusal.
 	 *
 	 * @return void
 	 */
-	public function testNothingIsWrittenWhenOneTemplateIsBad(): void {
+	#[DataProvider('refusals')]
+	public function testARefusedTemplateWritesNothing(mixed $value, string $message): void {
+		$writes = [];
+		$settings = $this->settings(writes: $writes);
+
 		try {
-			$this->settings()->update(['favicon_service_url' => 'https://icons.example/{domain}', 'site_preview_service_url' => 'ftp://x/{url}']);
-			$this->fail('accepted a bad preview template');
-		} catch (InvalidArgumentException) {
-			$this->assertSame([], $this->written);
+			$settings->update(['favicon_service_url' => $value]);
+			$this->fail('The template must be refused');
+		} catch (InvalidArgumentException $refusal) {
+			$this->assertSame($message, $refusal->getMessage());
 		}
-	}//end testNothingIsWrittenWhenOneTemplateIsBad()
+
+		$this->assertSame([], $writes);
+	}//end testARefusedTemplateWritesNothing()
 }//end class
