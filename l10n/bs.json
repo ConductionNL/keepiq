@@ -2574,7 +2574,8 @@
         "Ready since {date}": "Spremno od {date}",
         "I did not expect this": "Ovo ne očekujem",
         "Credential handovers": "Predani pristupni podaci",
-        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku."
+        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku.",
+        "Viewed, not yet confirmed": "Pregledano, još nije potvrđeno"
     },
     "plurals": {}
 }

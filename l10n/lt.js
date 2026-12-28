@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Paruošta nuo {date}",
         "I did not expect this": "Šito nesitikiu",
         "Credential handovers": "Perduoti prisijungimo duomenys",
-        "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio."
+        "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio.",
+        "Viewed, not yet confirmed": "Peržiūrėta, dar nepatvirtinta"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

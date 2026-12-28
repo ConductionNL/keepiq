@@ -53,7 +53,7 @@ The staff browser MUST encrypt the chosen fields of the vault item version with 
 The system MUST return an item's fields exactly once, to the first recipient who reveals it through a verified portal assertion, and MUST in the same database transaction record who revealed it and when, set the status to `shown`, and delete the ciphertext and the wrapped key. Every later reveal of that item MUST answer 404. The answer MUST carry `Cache-Control: no-store` and a hide-after time of 60 seconds. Board: conduction/PtCredentialReveal, commonground/PtCredentialReveal.
 
 #### Scenario: Fatima shows the API key once (conduction/PtCredentialReveal)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by ConductionNL/portaliq tests/e2e/keepiq-handover-reveal-once.spec.ts (Playwright, portaliq#5675): the reveal is drawn by the portal, so its browser test lives there and answers in the shapes keepiq sends; that the item turns `shown` and loses its ciphertext is covered in tests/Unit/Service/Handover/PortalHandoverServiceTest.php::testARevealClaimsTheItemAndTellsTheCreator (phpunit)
 - **GIVEN** Fatima el Idrissi, administrator of Gemeente Zuiddrecht, signed in on Mijn Conduction, and the item "API-sleutel OpenRegister" with status `sent`
 - **WHEN** she reads Noor's note and presses Tonen at 09:48:12
 - **THEN** she sees the key and its base URL in a monospace face with a copy button each and a countdown from 60 seconds

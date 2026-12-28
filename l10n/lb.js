@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Prett zënter {date}",
         "I did not expect this": "Ech hunn dat net erwaart",
         "Credential handovers": "Iwwerginn Zougangsdaten",
-        "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert."
+        "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert.",
+        "Viewed, not yet confirmed": "Gekuckt, nach net confirméiert"
     },
     "nplurals=2; plural=(n != 1);"
 )

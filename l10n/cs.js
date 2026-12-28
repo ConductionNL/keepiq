@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Připraveno od {date}",
         "I did not expect this": "Tohle nečekám",
         "Credential handovers": "Předané přístupové údaje",
-        "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli."
+        "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli.",
+        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
