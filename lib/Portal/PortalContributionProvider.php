@@ -152,9 +152,48 @@ class PortalContributionProvider {
 			'id'         => self::COLLECTION,
 			'label'      => $this->l10n->t('Credential handovers'),
 			'source'     => ['action' => self::LIST_ACTION],
+			'columns'    => $this->columns(),
 			'rowActions' => self::rowActions(),
 		];
 	}//end collection()
+
+	/**
+	 * The columns the portal list draws: the item's name, type, state and expiry, with the types and states as words.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/handover-list-columns/specs/portal-handover/spec.md#requirement-the-handover-list-declares-its-columns
+	 */
+	private function columns(): array {
+		return [
+			['field' => 'label', 'label' => $this->l10n->t('Name')],
+			[
+				'field'       => 'type',
+				'label'       => $this->l10n->t('Type'),
+				'valueLabels' => [
+					'api_key'           => $this->l10n->t('API key'),
+					'client_secret'     => $this->l10n->t('Client secret'),
+					'password'          => $this->l10n->t('Password'),
+					'login'             => $this->l10n->t('Login'),
+					'environment-login' => $this->l10n->t('Environment login'),
+				],
+			],
+			[
+				'field'       => 'status',
+				'label'       => $this->l10n->t('Status'),
+				'render'      => 'badge',
+				'valueLabels' => [
+					'sent'               => $this->l10n->t('Sent'),
+					'shown'              => $this->l10n->t('Shown'),
+					'confirmed'          => $this->l10n->t('Confirmed'),
+					'expired'            => $this->l10n->t('Expired'),
+					'rotation_requested' => $this->l10n->t('Rotation requested'),
+					'revoked'            => $this->l10n->t('Revoked'),
+				],
+			],
+			['field' => 'expiresAt', 'label' => $this->l10n->t('Expires'), 'render' => 'date'],
+		];
+	}//end columns()
 
 	/**
 	 * The ids of the actions a handover row offers: those that name a `rowField`.

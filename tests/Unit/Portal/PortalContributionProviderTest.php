@@ -50,7 +50,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCollectionReadsThroughTheListActionOnItsOwnPage(): void {
-		$manifest = ($this->provider())->getContribution(subject: ['audience' => 'client']);
+		$manifest    = ($this->provider())->getContribution(subject: ['audience' => 'client']);
+		$collections = array_map(static fn (array $collection): array => array_diff_key($collection, ['columns' => true]), $manifest['collections']);
 
 		$this->assertSame(
 			expected: [
@@ -61,12 +62,32 @@ class PortalContributionProviderTest extends TestCase {
 					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
-			actual: $manifest['collections']
+			actual: $collections
 		);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
 		$this->assertSame(expected: 'Toegangsgegevens', actual: $manifest['pages'][0]['label']);
 		$this->assertSame(expected: ['type' => 'collection', 'collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['blocks'][1]);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
+
+	/**
+	 * The list declares its columns, so the portal draws the name, type, state and expiry, with the types and states as words.
+	 *
+	 * @return void
+	 */
+	public function testTheListDeclaresItsColumnsWithTheTypesAndStatesAsWords(): void {
+		$columns = ($this->provider())->getContribution(subject: ['audience' => 'client'])['collections'][0]['columns'];
+
+		$this->assertSame(expected: ['label', 'type', 'status', 'expiresAt'], actual: array_column($columns, 'field'));
+		$this->assertSame(expected: ['Naam', 'Type', 'Status', 'Verloopt'], actual: array_column($columns, 'label'));
+		$this->assertSame(expected: 'API-sleutel', actual: $columns[1]['valueLabels']['api_key']);
+		$this->assertSame(
+			expected: ['sent', 'shown', 'confirmed', 'expired', 'rotation_requested', 'revoked'],
+			actual: array_keys($columns[2]['valueLabels'])
+		);
+		$this->assertSame(expected: 'Rotatie aangevraagd', actual: $columns[2]['valueLabels']['rotation_requested']);
+		$this->assertSame(expected: 'badge', actual: $columns[2]['render']);
+		$this->assertSame(expected: 'date', actual: $columns[3]['render']);
+	}//end testTheListDeclaresItsColumnsWithTheTypesAndStatesAsWords()
 
 	/**
 	 * The page's menu entry counts the items that wait to be viewed (status sent), not every handover.
@@ -167,6 +188,10 @@ class PortalContributionProviderTest extends TestCase {
 		$adminAccount = 'The administrator account of your environment is yours. We never had its password.';
 		$dutch        = [
 			'Credential handovers' => 'Toegangsgegevens',
+			'Name'                 => 'Naam',
+			'Expires'              => 'Verloopt',
+			'API key'              => 'API-sleutel',
+			'Rotation requested'   => 'Rotatie aangevraagd',
 			$adminAccount          => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
 		];
 		$l10n         = $this->createMock(originalClassName: IL10N::class);
