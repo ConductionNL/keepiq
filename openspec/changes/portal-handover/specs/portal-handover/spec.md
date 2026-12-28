@@ -106,10 +106,10 @@ The system MUST refuse a reveal, receipt confirmation or rotation request whose 
 The system MUST answer the portal list with, per item of the subject's client and environment where the subject is a recipient: the item id, the client-facing label, the type, the status, who sent it and when, the expiry, the recipients' names, and who revealed and confirmed it and when. Board: conduction/PtCredentials, commonground/PtCredentials, conduction/PtEnvironment and commonground/PtEnvironment (tab Toegangsgegevens with a count).
 
 #### Scenario: Fatima sees what waits (conduction/PtCredentials)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by ConductionNL/portaliq tests/conduction-access-details.spec.mjs "Mijn Conduction counts what waits, rotates and expired above the access details, nl and en" (node --test, portaliq#5232): the counts line is drawn by the portal, so its test lives there; the per-item line is covered by tests/Unit/Portal/PortalContributionProviderTest.php::testAWaitingItemSaysItsTypeSenderAndExpiry (phpunit), and the label and status by the rows display keepiq contributes
 - **GIVEN** two items `sent` on 12 December 09:12 by Noor, one with an open rotation request and one expired
 - **WHEN** Fatima opens Toegangsgegevens for `zuiddrecht.conduction.cloud`
-- **THEN** she reads "2 staan klaar, 1 rotatie loopt, 1 is verlopen" and each item with its label, type, sender, status and expiry
+- **THEN** she reads "Staat klaar: 2 · Rotatie loopt: 1 · Verlopen: 1" and each item with its label, type, sender, status and expiry
 
 #### Scenario: The environment tab counts what waits (commonground/PtEnvironment)
 @e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
