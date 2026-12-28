@@ -2405,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Bendrinami komandos aplankai: {n}",
         "Sharing as a team folder failed for: {names}": "Nepavyko bendrinti kaip komandos aplanko: {names}",
         "Ready since {date}": "Paruošta nuo {date}",
-        "I did not expect this": "Šito nesitikiu"
+        "I did not expect this": "Šito nesitikiu",
+        "Credential handovers": "Perduoti prisijungimo duomenys",
+        "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

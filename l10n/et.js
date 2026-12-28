@@ -2405,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Jagatud meeskonnakaustad: {n}",
         "Sharing as a team folder failed for: {names}": "Meeskonnakaustana jagamine ebaõnnestus: {names}",
         "Ready since {date}": "Valmis alates {date}",
-        "I did not expect this": "Ma ei oodanud seda"
+        "I did not expect this": "Ma ei oodanud seda",
+        "Credential handovers": "Üle antud juurdepääsuandmed",
+        "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2405,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Delade teammappar: {n}",
         "Sharing as a team folder failed for: {names}": "Delning som teammapp misslyckades för: {names}",
         "Ready since {date}": "Klar sedan {date}",
-        "I did not expect this": "Det här väntade jag mig inte"
+        "I did not expect this": "Det här väntade jag mig inte",
+        "Credential handovers": "Överlämnade inloggningsuppgifter",
+        "The administrator account of your environment is yours. We never had its password.": "Administratörskontot för din miljö är ditt. Vi har aldrig haft lösenordet till det."
     },
     "nplurals=2; plural=(n != 1);"
 )

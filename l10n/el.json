@@ -2527,7 +2527,9 @@
         "Team folders shared: {n}": "Κοινόχρηστοι φάκελοι ομάδας: {n}",
         "Sharing as a team folder failed for: {names}": "Η κοινή χρήση ως φακέλου ομάδας απέτυχε για: {names}",
         "Ready since {date}": "Έτοιμο από {date}",
-        "I did not expect this": "Δεν το περίμενα"
+        "I did not expect this": "Δεν το περίμενα",
+        "Credential handovers": "Παραδοθέντα διαπιστευτήρια",
+        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του."
     },
     "plurals": {}
 }

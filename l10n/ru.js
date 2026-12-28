@@ -2405,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Общие командные папки: {n}",
         "Sharing as a team folder failed for: {names}": "Не удалось открыть доступ как к командной папке: {names}",
         "Ready since {date}": "Готово с {date}",
-        "I did not expect this": "Я этого не ожидаю"
+        "I did not expect this": "Я этого не ожидаю",
+        "Credential handovers": "Переданные учётные данные",
+        "The administrator account of your environment is yours. We never had its password.": "Учётная запись администратора вашей среды принадлежит вам. У нас никогда не было её пароля."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -2405,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Folders tat-tim maqsuma: {n}",
         "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}",
         "Ready since {date}": "Lest minn {date}",
-        "I did not expect this": "Ma kontx nistenna dan"
+        "I did not expect this": "Ma kontx nistenna dan",
+        "Credential handovers": "Kredenzjali mgħoddija",
+        "The administrator account of your environment is yours. We never had its password.": "Il-kont tal-amministratur tal-ambjent tiegħek huwa tiegħek. Qatt ma kellna l-password tiegħu."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

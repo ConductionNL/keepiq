@@ -2396,7 +2396,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Ordinaturs da team cundivids: {n}",
         "Sharing as a team folder failed for: {names}": "Cundivider sco ordinatur da team n'è betg reussì per: {names}",
         "Ready since {date}": "Pront dapi {date}",
-        "I did not expect this": "Quai n'hai jau betg spetgà"
+        "I did not expect this": "Quai n'hai jau betg spetgà",
+        "Credential handovers": "Datas d'access surdadas",
+        "The administrator account of your environment is yours. We never had its password.": "Il conto d'administratur da tes ambient è tes. Nus n'avain mai gì ses pled-clav."
     },
     "nplurals=1; plural=0;"
 )

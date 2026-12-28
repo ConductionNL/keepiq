@@ -2415,7 +2415,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Geteilte Teamordner: {n}",
         "Sharing as a team folder failed for: {names}": "Teilen als Teamordner fehlgeschlagen für: {names}",
         "Ready since {date}": "Bereit seit {date}",
-        "I did not expect this": "Das habe ich nicht erwartet"
+        "I did not expect this": "Das habe ich nicht erwartet",
+        "Credential handovers": "Übergebene Zugangsdaten",
+        "The administrator account of your environment is yours. We never had its password.": "Das Administratorkonto Ihrer Umgebung gehört Ihnen. Wir hatten nie sein Passwort."
     },
     "nplurals=2; plural=(n != 1);"
 )

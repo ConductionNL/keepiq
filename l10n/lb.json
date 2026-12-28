@@ -2527,7 +2527,9 @@
         "Team folders shared: {n}": "Gedeelt Teamdossieren: {n}",
         "Sharing as a team folder failed for: {names}": "Deelen als Teamdossier ass feelgeschloen fir: {names}",
         "Ready since {date}": "Prett zënter {date}",
-        "I did not expect this": "Ech hunn dat net erwaart"
+        "I did not expect this": "Ech hunn dat net erwaart",
+        "Credential handovers": "Iwwerginn Zougangsdaten",
+        "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert."
     },
     "plurals": {}
 }

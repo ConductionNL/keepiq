@@ -2405,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Zdieľané tímové priečinky: {n}",
         "Sharing as a team folder failed for: {names}": "Zdieľanie ako tímový priečinok zlyhalo pre: {names}",
         "Ready since {date}": "Pripravené od {date}",
-        "I did not expect this": "Toto nečakám"
+        "I did not expect this": "Toto nečakám",
+        "Credential handovers": "Odovzdané prístupové údaje",
+        "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )
