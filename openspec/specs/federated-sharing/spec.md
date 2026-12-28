@@ -385,6 +385,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **WHEN** Alice saves a new password in the web app
 - **THEN** nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be asked to check her device's date and time
 - **AND** Alice MUST NOT be offered to save without Bob
+- @e2e exclude Needs a device clock outside the chain's validity, which a browser test cannot set; covered by tests/store/shareSave.spec.js "refuses the save and keeps the partner share when this device clock is past the certificate validity" (partner_clock, nothing saved for Bob, no save-without-Bob offer, mutation-checked) and tests/vitest/federatedCertificate.spec.js (not_valid_now) (vitest)
 
 #### Scenario: Bob's server cannot end a suspension
 @e2e exclude Server-to-server OCM with no UI surface; covered by FederatedCopyRestoreTest::testAnAcceptForASuspendedShareKeepsItSuspended (the accept is refused and the share stays suspended) and FederatedShareAcceptTest::testEveryRefusedPullGetsTheUnknownAnswer with its 'suspended share' case (the pull is refused) (phpunit).
