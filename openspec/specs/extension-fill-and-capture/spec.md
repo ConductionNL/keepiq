@@ -36,6 +36,8 @@ When a login was saved for an https address and the page is plain http, the work
 A submitted login MUST be held for the tab it was submitted in, with its site taken from the browser's sender record, never from the page's message. It MUST expire after five minutes and be dropped when its tab closes or its account locks. The popup's prompt and the in-page decision MUST act only on the capture of their own tab. The popup MUST NOT receive the captured password, and saving MUST store what the browser saw submitted, whatever the popup sends.
 
 #### Scenario: A page lies about its site
+
+@e2e exclude Covered by browser-extension/src/autofill/capture-queue.test.ts::keeps a new login and shows the save bar in the top frame only, with a fresh 128-bit key (the held site is the host of the submitting frame, and the capture.submitted message carries no site a page could set) and ::never gives the bar or the content script the password, and keeps it out of storage (the popup and the bar see no password) (vitest).
 - **GIVEN** a page on evil.example that reports bank.example
 - **WHEN** a login is submitted there
 - **THEN** the capture is held for evil.example and the popup sees no password
@@ -47,6 +49,8 @@ A submitted login MUST be held for the tab it was submitted in, with its site ta
 - @e2e exclude covered by browser-extension/src/autofill/capture-queue.test.ts 'answers nothing for the key of another tab' (another tab), 'expires after five minutes, hiding the bar and forgetting the credential' (five minutes) and 'drops the capture when the tab closes' (tab close) (vitest, run green locally, mutation caught)
 
 #### Scenario: Saving
+
+@e2e exclude Covered by browser-extension/src/autofill/capture-queue.test.ts::saves from it (a held capture is saved, and the stored key decrypts to the captured password) and browser-extension/src/background/background.test.ts::ignores a forged capture.save from page context, writing nothing (a save without a held capture writes nothing) (vitest).
 - **GIVEN** a held capture, or none
 - **WHEN** the popup asks to save with a password of its own
 - **THEN** the held capture is saved under its own site, and without one nothing is saved
