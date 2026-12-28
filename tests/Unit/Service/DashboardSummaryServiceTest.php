@@ -108,8 +108,6 @@ class DashboardSummaryServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/application-mgmt/spec.md#scenario-pending-registration-notifies-vault-administrators
-	 * @spec openspec/specs/dashboard/spec.md#scenario-migration-completed-with-errors
 	 */
 	public function testFetchSummaryOmitsPendingAppsForNonAdmin(): void {
 		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);

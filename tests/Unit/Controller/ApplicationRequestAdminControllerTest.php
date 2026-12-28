@@ -147,7 +147,6 @@ class ApplicationRequestAdminControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
-	 * @spec openspec/specs/application-mgmt/spec.md#scenario-an-administrator-revokes-a-circulating-fill-link
 	 * @spec openspec/specs/application-mgmt/spec.md#scenario-the-listing-does-not-leak-the-token-or-the-values
 	 */
 	public function testTheListingCarriesNoSubmittedValue(): void {

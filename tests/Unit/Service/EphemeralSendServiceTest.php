@@ -228,7 +228,6 @@ class EphemeralSendServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-send-burns-at-the-view-limit
 	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-brute-force-attempts-burn-the-send
 	 */
 	public function testFiveFailedPasswordsBurn(): void {

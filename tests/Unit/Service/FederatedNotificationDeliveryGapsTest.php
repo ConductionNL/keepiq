@@ -123,7 +123,6 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-delivery-that-fails-is-retried
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-failed-save-tells-the-partner-nothing
 	 */
 	public function testTheRetrySweepSendsAPendingUpdate(): void {
 		$row = $this->share(status: FederatedShare::STATUS_ACTIVE, pending: FederatedNotificationDelivery::SHARE_UPDATED, attempts: 1);

@@ -256,7 +256,6 @@ class AttachmentServiceWriteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/encrypted-attachments/spec.md#scenario-deleting-a-secret-removes-its-attachments
 	 * @spec openspec/specs/encrypted-attachments/spec.md#scenario-upload-dispatches-a-content-free-event
 	 */
 	public function testUploadWritesInOrder(): void {

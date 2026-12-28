@@ -314,7 +314,6 @@ class CertificateIssuanceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/encryption-suites/spec.md#scenario-reinstatement-not-available-for-compromised-suites
 	 * @spec openspec/specs/encryption-suites/spec.md#scenario-generated-key-meets-the-minimum-size
 	 */
 	public function testIssuedCertificatePreservesA4096BitBrowserKeyWithoutThePrivateHalf(): void {

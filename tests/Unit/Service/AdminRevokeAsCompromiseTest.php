@@ -42,7 +42,6 @@ class AdminRevokeAsCompromiseTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-de-authorises-a-departing-user-without-marking-compromise
 	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-marks-the-revocation-as-a-compromise
 	 */
 	public function testTheRevokedSuiteIsCollectedAndContained(): void {

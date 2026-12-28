@@ -47,7 +47,6 @@ class VaultAdminWithoutDelegationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/admin-scoped-roles/spec.md#scenario-a-vaultadmin-member-without-a-delegation-is-refused
 	 */
 	public function testHandoverAndOffboardingAreRefusedAndCanHandoverIsFalse(): void {
 		$groups = $this->createStub(IGroupManager::class);

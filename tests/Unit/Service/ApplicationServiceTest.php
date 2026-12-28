@@ -643,7 +643,6 @@ class ApplicationServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#scenario-register-without-csr
-	 * @spec openspec/specs/application-mgmt/spec.md#scenario-register-with-csr
 	 */
 	public function testApproveWithoutCsrActivatesWithoutASuiteOrKey(): void {
 		$suiteService = $this->createMock(EncryptionSuiteService::class);

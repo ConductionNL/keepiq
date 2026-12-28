@@ -75,7 +75,6 @@ class AdminAreaAuthorizerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-10-04-admin-scoped-roles/tasks.md#1.3
-	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-link-to-a-section-opens-its-area-tab
 	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-delegated-admin-sees-only-their-areas
 	 */
 	public function testADelegatedUserHoldsOnlyTheDelegatedArea(): void {

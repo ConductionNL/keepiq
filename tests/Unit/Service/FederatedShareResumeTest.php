@@ -161,7 +161,6 @@ class FederatedShareResumeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-removed-partner-suspends-the-share
 	 */
 	public function testASuspendedShareResumesWithTheValueEncryptedNow(): void {
 		$this->shares->expects($this->once())->method('resumeSuspended')->willReturnCallback(
@@ -190,7 +189,6 @@ class FederatedShareResumeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-save-that-lands-during-the-resume-wins
 	 */
 	public function testAValueFromAnOlderVersionIsRefused(): void {
@@ -263,7 +261,6 @@ class FederatedShareResumeTest extends TestCase {
 	 * @dataProvider notSuspended
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-certificate-that-no-longer-verifies-resumes-nothing
 	 */
 	public function testOnlyASuspendedShareResumes(string $status): void {
 		$this->row->setStatus($status);

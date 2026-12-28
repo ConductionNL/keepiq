@@ -1375,7 +1375,6 @@ class SecretServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/application-mgmt/spec.md#scenario-register-with-csr
 	 */
 	public function testCreateForApplicationRejectsMissingSuite(): void {
 		$this->suiteMapper->expects($this->once())

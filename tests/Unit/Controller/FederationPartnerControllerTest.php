@@ -286,7 +286,6 @@ class FederationPartnerControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-announcement-changes-before-it-is-accepted
 	 */
 	public function testRepinAnswersThePartnerAndWhetherItChanged(): void {
 		$admin = $this->createMock(IUser::class);
