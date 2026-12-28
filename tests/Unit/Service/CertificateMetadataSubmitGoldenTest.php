@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,30 +61,30 @@ final class CertificateMetadataSubmitGoldenTest extends TestCase {
 		$owner = 'Only the owner may submit certificate metadata';
 		$type = 'Secret is not a certificate-type secret';
 		return [
-			'application-owned'  => ['application', 'alice', 'type-cert', 'type-cert', [], $owner, [['findById', 's1']]],
-			'another owner'      => ['user', 'mallory', 'type-cert', 'type-cert', [], $owner, [['findById', 's1']]],
-			'type not seeded'    => ['user', 'alice', null, 'type-cert', [], $type, [['findById', 's1'], ['findByName', 'certificate']]],
-			'not a certificate'  => ['user', 'alice', 'type-cert', 'type-note', [], $type, [['findById', 's1'], ['findByName', 'certificate']]],
-			'bad notBefore'      => ['user', 'alice', 'type-cert', 'type-cert', ['notBefore' => 'soon'], 'Unparseable certificate date: soon', [['findById', 's1'], ['findByName', 'certificate']]],
-			'bad notAfter'       => ['user', 'alice', 'type-cert', 'type-cert', ['notAfter' => 'later'], 'Unparseable certificate date: later', [['findById', 's1'], ['findByName', 'certificate']]],
+			'application-owned' => ['application', 'alice', 'type-cert', 'type-cert', [], $owner, [['findById', 's1']]],
+			'another owner' => ['user', 'mallory', 'type-cert', 'type-cert', [], $owner, [['findById', 's1']]],
+			'type not seeded' => ['user', 'alice', null, 'type-cert', [], $type, [['findById', 's1'], ['findByName', 'certificate']]],
+			'not a certificate' => ['user', 'alice', 'type-cert', 'type-note', [], $type, [['findById', 's1'], ['findByName', 'certificate']]],
+			'bad notBefore' => ['user', 'alice', 'type-cert', 'type-cert', ['notBefore' => 'soon'], 'Unparseable certificate date: soon', [['findById', 's1'], ['findByName', 'certificate']]],
+			'bad notAfter' => ['user', 'alice', 'type-cert', 'type-cert', ['notAfter' => 'later'], 'Unparseable certificate date: later', [['findById', 's1'], ['findByName', 'certificate']]],
 		];
 	}//end refusals()
 
 	/**
 	 * A refused submission throws its message and writes nothing.
 	 *
-	 * @param string      $ownerType The secret's owner type
-	 * @param string      $ownerId   The secret's owner
-	 * @param string|null $certType  The seeded certificate type id, or null
-	 * @param string      $typeId    The secret's type id
-	 * @param array       $fields    The submitted fields
-	 * @param string      $message   The expected message
-	 * @param array       $calls     The expected calls
+	 * @param string $ownerType The secret's owner type
+	 * @param string $ownerId The secret's owner
+	 * @param string|null $certType The seeded certificate type id, or null
+	 * @param string $typeId The secret's type id
+	 * @param array $fields The submitted fields
+	 * @param string $message The expected message
+	 * @param array $calls The expected calls
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefuses(string $ownerType, string $ownerId, ?string $certType, string $typeId, array $fields, string $message, array $calls): void {
 		$service = $this->service(ownerType: $ownerType, ownerId: $ownerId, certType: $certType, typeId: $typeId, existing: false);
 
@@ -147,11 +148,11 @@ final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	/**
 	 * The service over recording mappers.
 	 *
-	 * @param string      $ownerType The secret's owner type
-	 * @param string      $ownerId   The secret's owner
-	 * @param string|null $certType  The seeded certificate type id, or null
-	 * @param string      $typeId    The secret's type id
-	 * @param bool        $existing  Whether a metadata row is stored already
+	 * @param string $ownerType The secret's owner type
+	 * @param string $ownerId The secret's owner
+	 * @param string|null $certType The seeded certificate type id, or null
+	 * @param string $typeId The secret's type id
+	 * @param bool $existing Whether a metadata row is stored already
 	 *
 	 * @return CertificateMetadataService
 	 */

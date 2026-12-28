@@ -61,7 +61,11 @@ class HandoverCheck {
 	 * @spec openspec/changes/client-organisation-scope/specs/client-organisation-scope/spec.md#requirement-only-named-staff-can-hand-over-req-cos-006
 	 */
 	public function check(HandoverDraft $draft, string $uid): array {
-		$this->assertAllowed(draft: $draft, uid: $uid);
+		if ($this->settings->isEnabled() === false) {
+			throw new HandoverException(message: 'Client handovers are switched off', status: 409, check: 'disabled');
+		}
+
+		$this->assertMayHandOverEveryItem(draft: $draft, uid: $uid);
 
 		$client = $this->directory->organisation(staffUid: $uid, clientOrganisationId: $draft->clientOrganisationId);
 		if ($client === null) {
@@ -81,26 +85,22 @@ class HandoverCheck {
 	}//end check()
 
 	/**
-	 * Refuse a handover while handovers are off or a named secret may not be handed over by this user.
+	 * Refuse a draft with an item the staff member may not hand over; the refusal does not say whether the secret exists.
 	 *
 	 * @param HandoverDraft $draft The draft
-	 * @param string        $uid   The staff user
+	 * @param string        $uid   The staff uid
 	 *
 	 * @return void
 	 *
-	 * @throws HandoverException 409 when handovers are off, 404 when a secret may not be handed over
+	 * @throws HandoverException 404 when a secret may not be handed over
 	 */
-	private function assertAllowed(HandoverDraft $draft, string $uid): void {
-		if ($this->settings->isEnabled() === false) {
-			throw new HandoverException(message: 'Client handovers are switched off', status: 409, check: 'disabled');
-		}
-
+	private function assertMayHandOverEveryItem(HandoverDraft $draft, string $uid): void {
 		foreach ($draft->items as $item) {
 			if ($this->permission->canHandOver(uid: $uid, secretId: (string)$item['secretId']) === false) {
 				throw new HandoverException(message: 'Secret not found', status: 404, check: 'permission');
 			}
 		}
-	}//end assertAllowed()
+	}//end assertMayHandOverEveryItem()
 
 	/**
 	 * The recipients, each an administrator of the client now.

@@ -77,13 +77,7 @@ class EnvironmentLoginRequest {
 	 * @spec openspec/changes/client-admin-handover/specs/environment-login-handover/spec.md#requirement-the-login-arrives-by-a-filled-secret-request-never-in-plaintext-req-elh-003
 	 */
 	public function create(string $staffUid, string $clientOrganisationId, string $environmentRef, ?DateTime $expiresAt = null): SecretRequest {
-		if ($this->permission->isHandoverStaff(uid: $staffUid) === false) {
-			throw new HandoverException(message: 'Not found', check: 'staff');
-		}
-
-		if ($this->directory->organisation(staffUid: $staffUid, clientOrganisationId: $clientOrganisationId) === null) {
-			throw new HandoverException(message: 'Not found', check: 'client');
-		}
+		$this->assertStaffOfClient(staffUid: $staffUid, clientOrganisationId: $clientOrganisationId);
 
 		$environment = $this->directory->environment(clientOrganisationId: $clientOrganisationId, environmentRef: $environmentRef);
 		if ($environment === null) {
@@ -107,4 +101,24 @@ class EnvironmentLoginRequest {
 			expiresAt: $expiresAt
 		);
 	}//end create()
+
+	/**
+	 * Refuse a user who is not handover staff, or whose client is out of reach.
+	 *
+	 * @param string $staffUid             The staff member
+	 * @param string $clientOrganisationId The client
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 404 for non-staff or a client out of reach
+	 */
+	private function assertStaffOfClient(string $staffUid, string $clientOrganisationId): void {
+		if ($this->permission->isHandoverStaff(uid: $staffUid) === false) {
+			throw new HandoverException(message: 'Not found', check: 'staff');
+		}
+
+		if ($this->directory->organisation(staffUid: $staffUid, clientOrganisationId: $clientOrganisationId) === null) {
+			throw new HandoverException(message: 'Not found', check: 'client');
+		}
+	}//end assertStaffOfClient()
 }//end class

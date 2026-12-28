@@ -145,6 +145,7 @@ class ShareSaveRequestTest extends TestCase {
 			'suspend and write' => ['duplicate_entry', $set('suspend', [['shareId' => 'fs-1', 'reason' => 'unverified']])],
 			'stage without final' => ['invalid_body', $set('stage', ['id' => '0f8fad5b-d9cb-469f-a165-70867728950e'])],
 			'stage id not a uuid' => ['invalid_body', $set('stage', ['id' => 'x', 'final' => true])],
+			'stage id not a string' => ['invalid_body', $set('stage', ['id' => 7, 'final' => true])],
 			'stage final a string' => ['invalid_body', $set('stage', ['final' => 'yes'])],
 			'empty chunk' => ['empty_chunk', static fn (array $body): array => [
 				'baseUpdatedAt' => self::BASE,

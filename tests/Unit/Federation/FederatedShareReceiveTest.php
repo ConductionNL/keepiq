@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Federation;
 
-use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
 use OCA\Keepiq\Federation\KeepiqSecretFederationProvider;
+use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Service\CloudIdHost;
 use OCA\Keepiq\Service\FederatedShareReceiver;
 use OCA\Keepiq\Service\FederationPartnerService;
@@ -41,6 +41,7 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\Exceptions\IncomingRequestException;
 use OCP\Security\Signature\IIncomingSignedRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -101,7 +102,7 @@ class FederatedShareReceiveTest extends TestCase {
 		$ocm = $this->createMock(IOCMDiscoveryService::class);
 		if ($signer === 'bad') {
 			$ocm->method('getIncomingSignedRequest')->willThrowException(new IncomingRequestException('Invalid signature'));
-		} else if ($signer === null) {
+		} elseif ($signer === null) {
 			$ocm->method('getIncomingSignedRequest')->willReturn(null);
 		} else {
 			$signed = $this->createMock(IIncomingSignedRequest::class);
@@ -209,9 +210,7 @@ class FederatedShareReceiveTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARefusedShareStoresNothingAndTellsNoOne(array $partners, ?string $signer, array $overrides): void {
 		$rows = array_map(fn (array $p) => $this->partner(...$p), $partners);
 		$provider = $this->provider($rows, $signer);

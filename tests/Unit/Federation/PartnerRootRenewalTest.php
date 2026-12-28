@@ -32,7 +32,6 @@ use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\DelegatedSettingsGroups;
 use OCA\Keepiq\Db\FederationPartner;
-use OCA\Keepiq\Db\FederationPartnerMapper;
 use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\PartnerUnreachableException;
@@ -61,6 +60,7 @@ use OCP\IUser;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -582,11 +582,11 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider failingChecks
 	 *
 	 * @param callable(self):mixed $document The partner's discovery document
 	 * @param string $reason The check that fails, as logged
 	 */
+	#[DataProvider('failingChecks')]
 	public function testANoticeFailingACheckStoresNothingAndNotifiesNoOne(callable $document, string $reason): void {
 		$this->document = $document($this);
 
@@ -598,11 +598,11 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider failingChecks
 	 *
 	 * @param callable(self):mixed $document The partner's discovery document
 	 * @param string $reason The check that fails, as logged
 	 */
+	#[DataProvider('failingChecks')]
 	public function testALookupAnnouncementFailingACheckStoresNothingAndNotifiesNoOne(callable $document, string $reason): void {
 		$this->document = $document($this);
 
@@ -649,11 +649,11 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider failingChecks
 	 *
 	 * @param callable(self):mixed $document The partner's discovery document
 	 * @param string $reason The check that fails, as logged
 	 */
+	#[DataProvider('failingChecks')]
 	public function testAFailingCheckWithdrawsAnOfferedRenewal(callable $document, string $reason): void {
 		$this->partner->offerRenewal(self::fingerprintOf(self::root('older-offer')['pem']), new DateTime('-5 days'), new DateTime('+20 days'));
 		$this->partner->setPendingRootReminded(7);
@@ -781,11 +781,11 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider malformedPems
 	 *
 	 * @param callable(string,string):string $mangle Builds the announced previous root
 	 * @param bool $readsTheDecoy Whether OpenSSL reads the decoy from it
 	 */
+	#[DataProvider('malformedPems')]
 	public function testAMalformedPreviousRootIsRefused(callable $mangle, bool $readsTheDecoy): void {
 		// Signed by the key OpenSSL would take from the text, so only the parsing stands in the way.
 		$signer = $readsTheDecoy === true ? 'attacker' : 'previous';
@@ -801,11 +801,11 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider malformedPems
 	 *
 	 * @param callable(string,string):string $mangle Builds the announced new root
 	 * @param bool $readsTheDecoy Whether OpenSSL reads the decoy from it
 	 */
+	#[DataProvider('malformedPems')]
 	public function testAMalformedNewRootIsRefused(callable $mangle, bool $readsTheDecoy): void {
 		// The real root is signed and published. Where OpenSSL reads the decoy, the real one is a leaf, so only the
 		// decoy in front of it would pass the CA check.
@@ -847,11 +847,11 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider strangerNotices
 	 *
 	 * @param string $sender The sender the notice names
 	 * @param string|null $signedBy Who signed it
 	 */
+	#[DataProvider('strangerNotices')]
 	public function testANoticeNoListedPartnerSignedIsIgnoredAndLogged(string $sender, ?string $signedBy): void {
 		$this->signedBy = $signedBy;
 		$this->document = $this->validDocument();
@@ -947,10 +947,10 @@ class PartnerRootRenewalTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider failedAnnouncements
 	 *
 	 * @param callable(self):mixed $document The partner's discovery document when the administrator accepts
 	 */
+	#[DataProvider('failedAnnouncements')]
 	public function testAcceptingAnAnnouncementThatNoLongerPassesIsRefusedAndWithdrawsTheOffer(callable $document): void {
 		$service = $this->offered();
 		$pinned = $this->partner->getRootFingerprint();

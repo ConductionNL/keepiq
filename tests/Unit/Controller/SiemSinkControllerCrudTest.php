@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -133,9 +134,9 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'   => [static fn (SiemSinkController $c) => $c->index()],
-			'create'  => [static fn (SiemSinkController $c) => $c->create()],
-			'update'  => [static fn (SiemSinkController $c) => $c->update(id: 'sink-1')],
+			'index' => [static fn (SiemSinkController $c) => $c->index()],
+			'create' => [static fn (SiemSinkController $c) => $c->create()],
+			'update' => [static fn (SiemSinkController $c) => $c->update(id: 'sink-1')],
 			'destroy' => [static fn (SiemSinkController $c) => $c->destroy(id: 'sink-1')],
 		];
 	}//end endpoints()
@@ -145,10 +146,10 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testANonAdminIsRefused(callable $call): void {
 		$this->signIn(isAdmin: false);
 		foreach (['listSinks', 'createSink', 'updateSink', 'deleteSink'] as $method) {
@@ -166,10 +167,10 @@ class SiemSinkControllerCrudTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		$this->areas->expects($this->never())->method('holds');

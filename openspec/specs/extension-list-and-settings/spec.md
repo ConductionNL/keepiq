@@ -6,12 +6,13 @@ What the Vault list says and offers, and the extension's browser-wide settings.
 ## Requirements
 
 ### Requirement: A list that says what it shows
-The Vault tab MUST say what the list shows: "Loading your vault…" until the first list arrives, "Your vault is empty. Add an item with New." for an empty vault, "Nothing matches." with a Clear filters button when the filters leave nothing, and that every item is blocked when none can be opened here. Each card MUST show the item's name, its type and its site, a blocked mark where it applies, Copy for the password of a login, and Open for a web address. The folder filter MUST offer "No folder". Items with the same name MUST keep a fixed order.
+The Vault tab MUST say what the list shows: "Loading your vault…" until the first list arrives, "Your vault is empty. Add an item with New." for an empty vault, "Nothing matches." with a Clear filters button when the filters leave nothing, and that every item is blocked when none can be opened here. Each card MUST show the item's name and a second line, a blocked mark where it applies, Copy for the password of a login, and Open for a web address. The folder filter MUST offer "No folder". Items with the same name MUST keep a fixed order.
 
 #### Scenario: Cards
 - **GIVEN** a login for https://example.com
 - **WHEN** the Vault tab lists it
-- **THEN** its card reads "login · example.com", Copy copies the password for the worker to clear, and Open opens the site
+- **THEN** its card's second line is the login's username, which tells two logins of one site apart (the type label stands in for an item without a login), Copy copies the password for the worker to clear, and Open opens the site
+- @e2e exclude covered by browser-extension/entrypoints/popup/views/VaultList.test.tsx "reads a login's username on the card's second line, never the type and site" and 'shows the decrypted login, decrypting only rows that have one' (vitest)
 
 #### Scenario: Empty and no match
 - **GIVEN** an empty vault, or a search that matches nothing

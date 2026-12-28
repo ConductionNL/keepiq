@@ -219,13 +219,26 @@ final class HandoverDraft {
 			throw new HandoverException(message: 'Choose at least one contact', status: 422, check: 'recipients');
 		}
 
+		return array_values(array_unique($this->recipientRefs(value: $value)));
+	}//end recipients()
+
+	/**
+	 * Every recipient ref, each a non-empty string.
+	 *
+	 * @param array<mixed> $value The recipients
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws HandoverException 422
+	 */
+	private function recipientRefs(array $value): array {
 		$refs = [];
 		foreach ($value as $ref) {
 			$refs[] = $this->recipientRef(ref: $ref);
 		}
 
-		return array_values(array_unique($refs));
-	}//end recipients()
+		return $refs;
+	}//end recipientRefs()
 
 	/**
 	 * One recipient subject ref.
