@@ -163,7 +163,7 @@ class BackupRestore extends Command {
 	 */
 	private function confirmAndRestore(array $opened, array $io): int {
 		$output = $io['output'];
-		foreach ($this->restore->warnings(zip: $opened['zip'], manifest: $opened['manifest']) as $warning) {
+		foreach ($this->restore->warnings(opened: $opened) as $warning) {
 			$output->writeln('<comment>' . $warning . '</comment>');
 		}
 
@@ -239,7 +239,7 @@ class BackupRestore extends Command {
 	private function runRestore(array $opened, string $archiveName, OutputInterface $output): int {
 		$output->writeln('Switching maintenance mode on for the restore.');
 		try {
-			$result = $this->restore->restore(zip: $opened['zip'], manifest: $opened['manifest'], archiveName: $archiveName);
+			$result = $this->restore->restore(opened: $opened, archiveName: $archiveName);
 		} catch (Throwable $exception) {
 			$output->writeln('<error>Restore failed: ' . $exception->getMessage() . '</error>');
 			$output->writeln('<error>Maintenance mode is off again.</error>');
