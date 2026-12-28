@@ -2053,9 +2053,10 @@ class SecretService implements SecretServiceInterface {
 			$candidates[] = mb_strtolower((string)$secret->getUrl());
 		}
 
+		$fuzzy = ['term' => $termLower, 'tolerance' => $tolerance];
 		foreach ($candidates as $candidate) {
 			if (levenshtein($termLower, $candidate) <= $tolerance
-				|| $this->anyWordWithin(candidate: $candidate, termLower: $termLower, tolerance: $tolerance) === true
+				|| $this->anyWordWithin(candidate: $candidate, fuzzy: $fuzzy) === true
 			) {
 				return true;
 			}
@@ -2067,20 +2068,19 @@ class SecretService implements SecretServiceInterface {
 	/**
 	 * Whether any word of the candidate is within the edit distance of the term.
 	 *
-	 * @param string $candidate The lowercased name or URL.
-	 * @param string $termLower The lowercased search term.
-	 * @param int    $tolerance The largest edit distance that still counts.
+	 * @param string                            $candidate The lowercased name or URL.
+	 * @param array{term:string,tolerance:int} $fuzzy     The lowercased search term and the largest edit distance that still counts.
 	 *
 	 * @return bool
 	 */
-	private function anyWordWithin(string $candidate, string $termLower, int $tolerance): bool {
+	private function anyWordWithin(string $candidate, array $fuzzy): bool {
 		$words = preg_split('/[\s\/\.\-_]+/', $candidate);
 		if ($words === false) {
 			return false;
 		}
 
 		foreach ($words as $word) {
-			if ($word !== '' && levenshtein($termLower, $word) <= $tolerance) {
+			if ($word !== '' && levenshtein($fuzzy['term'], $word) <= $fuzzy['tolerance']) {
 				return true;
 			}
 		}
