@@ -30,6 +30,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -100,10 +101,10 @@ class SettingsControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'              => [fn (SettingsController $c) => $c->index()],
-			'getUserSettings'    => [fn (SettingsController $c) => $c->getUserSettings()],
+			'index' => [fn (SettingsController $c) => $c->index()],
+			'getUserSettings' => [fn (SettingsController $c) => $c->getUserSettings()],
 			'updateUserSettings' => [fn (SettingsController $c) => $c->updateUserSettings()],
-			'getPolicy'          => [fn (SettingsController $c) => $c->getPolicy()],
+			'getPolicy' => [fn (SettingsController $c) => $c->getPolicy()],
 		];
 	}//end endpointProvider()
 
@@ -113,10 +114,10 @@ class SettingsControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEverySessionEndpointRefusesAnAnonymousCaller(callable $call): void {
 		$this->request->method('getParams')->willReturn(['theme' => 'dark']);
 		$this->settingsService->expects($this->never())->method($this->anything());

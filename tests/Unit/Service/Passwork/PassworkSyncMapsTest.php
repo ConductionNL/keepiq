@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCA\Keepiq\Service\Passwork\PassworkTeamFolderCheck;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,11 +51,11 @@ class PassworkSyncMapsTest extends TestCase {
 	private TeamFolderQueryService&MockObject $grades;
 
 	protected function setUp(): void {
-		$this->settings    = $this->createMock(PassworkSyncSettings::class);
-		$this->vaultMaps   = $this->createMock(PassworkVaultMapMapper::class);
-		$this->itemMaps    = $this->createMock(PassworkItemMapMapper::class);
+		$this->settings = $this->createMock(PassworkSyncSettings::class);
+		$this->vaultMaps = $this->createMock(PassworkVaultMapMapper::class);
+		$this->itemMaps = $this->createMock(PassworkItemMapMapper::class);
 		$this->teamFolders = $this->createMock(TeamFolderMapper::class);
-		$this->grades      = $this->createMock(TeamFolderQueryService::class);
+		$this->grades = $this->createMock(TeamFolderQueryService::class);
 		$this->vaultMaps->method('insert')->willReturnArgument(0);
 		$this->vaultMaps->method('update')->willReturnArgument(0);
 		$this->itemMaps->method('insert')->willReturnArgument(0);
@@ -108,7 +109,7 @@ class PassworkSyncMapsTest extends TestCase {
 		$map = $this->maps()->saveVaultMap(uid: 'ruben', passworkVaultId: 'v1', map: ['teamFolderId' => 'tf1']);
 
 		self::assertSame(['v1', 'tf1', 'ruben', true], [$map->getPassworkVaultId(), $map->getTeamFolderId(), $map->getSyncOwner(), $map->getEnabled()]);
-		self::assertNotSame('', (string) $map->getId());
+		self::assertNotSame('', (string)$map->getId());
 	}
 
 	public function testASecondSaveUpdatesAndCanLeaveTheVaultOut(): void {
@@ -188,18 +189,16 @@ class PassworkSyncMapsTest extends TestCase {
 	 */
 	public static function badItems(): array {
 		return [
-			'no secret'          => [['vaultMapId' => 'm1', 'fingerprint' => 'f'], 'secretId'],
-			'no fingerprint'     => [['vaultMapId' => 'm1', 'secretId' => 's'], 'fingerprint'],
-			'spaces in an id'    => [['vaultMapId' => 'm1', 'secretId' => 'a b', 'fingerprint' => 'f'], 'secretId'],
+			'no secret' => [['vaultMapId' => 'm1', 'fingerprint' => 'f'], 'secretId'],
+			'no fingerprint' => [['vaultMapId' => 'm1', 'secretId' => 's'], 'fingerprint'],
+			'spaces in an id' => [['vaultMapId' => 'm1', 'secretId' => 'a b', 'fingerprint' => 'f'], 'secretId'],
 			'attachments as map' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => ['pa1' => 'ka1']], 'attachments'],
-			'half a pair'        => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => [['passwork' => 'pa1']]], 'attachments'],
+			'half a pair' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => [['passwork' => 'pa1']]], 'attachments'],
 			'a pair that is no pair' => [['vaultMapId' => 'm1', 'secretId' => 's', 'fingerprint' => 'f', 'attachments' => ['pa1']], 'attachments'],
 		];
 	}
 
-	/**
-	 * @dataProvider badItems
-	 */
+	#[DataProvider('badItems')]
 	public function testABadItemIsRefusedWith400(array $item, string $field): void {
 		$this->owner();
 		$this->vaultMaps->method('findById')->willReturn(new PassworkVaultMap());

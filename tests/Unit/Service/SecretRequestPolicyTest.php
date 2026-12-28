@@ -414,10 +414,10 @@ class SecretRequestPolicyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider inactiveSuiteProvider
 	 *
 	 * @spec openspec/specs/secret-requests/spec.md#requirement-fill-in-via-link
 	 */
+	#[DataProvider('inactiveSuiteProvider')]
 	public function testARequestOnAnInactiveSuiteIsUnavailable(?string $suiteStatus): void {
 		$policy = $this->policyWithSuite(suiteStatus: $suiteStatus);
 

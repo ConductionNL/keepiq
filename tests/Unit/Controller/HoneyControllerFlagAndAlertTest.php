@@ -40,6 +40,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -136,10 +137,10 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'flag'        => [static fn (HoneyController $c) => $c->flag(id: 'secret-1')],
-			'status'      => [static fn (HoneyController $c) => $c->status(id: 'secret-1')],
+			'flag' => [static fn (HoneyController $c) => $c->flag(id: 'secret-1')],
+			'status' => [static fn (HoneyController $c) => $c->status(id: 'secret-1')],
 			'acknowledge' => [static fn (HoneyController $c) => $c->acknowledge(id: 'alert-1')],
-			'snooze'      => [static fn (HoneyController $c) => $c->snooze(id: 'alert-1')],
+			'snooze' => [static fn (HoneyController $c) => $c->snooze(id: 'alert-1')],
 		];
 	}//end endpoints()
 
@@ -148,10 +149,10 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnUnauthenticatedCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['flag', 'getFlag', 'acknowledge', 'snooze'] as $method) {
@@ -263,7 +264,7 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	public static function alertActions(): array {
 		return [
 			'acknowledge' => ['acknowledge'],
-			'snooze'      => ['snooze'],
+			'snooze' => ['snooze'],
 		];
 	}//end alertActions()
 
@@ -272,10 +273,10 @@ class HoneyControllerFlagAndAlertTest extends TestCase {
 	 *
 	 * @param string $action The controller and service method.
 	 *
-	 * @dataProvider alertActions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('alertActions')]
 	public function testAlertActionsMapAMissingAndAForeignAlert(string $action): void {
 		$this->signIn(isAdmin: false);
 		$this->service->method($action)->willReturnOnConsecutiveCalls(
