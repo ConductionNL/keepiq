@@ -1,0 +1,14 @@
+{
+  "change": "portal-handover-row-actions",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 2650,
+  "feature_branch": "feature/2650/portal-handover-row-actions",
+  "created": "2026-12-27",
+  "tasks": [
+    {"id": 1, "title": "1. Declare rowActions on the credentialHandovers collection.", "status": "done"},
+    {"id": 2, "title": "2. Add rowField itemId to the three per-item actions.", "status": "done"},
+    {"id": 3, "title": "3. Unit test for both.", "status": "done"}
+  ]
+}

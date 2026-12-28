@@ -74,6 +74,30 @@ describe('event options', () => {
 	})
 })
 
+describe('Each account locks on its own timer', () => {
+	it('locks the 5 minute account after 5 idle minutes, and both on an OS lock', async () => {
+		const a = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'a')
+		const b = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'b')
+		const now = Date.now()
+		await touch(now)
+		await enforce(now + 5 * MINUTE)
+		expect(await hasKey(a)).toBe(false)
+		expect(await hasKey(b)).toBe(true)
+		await onIdleStateChanged('locked')
+		expect(await hasKey(b)).toBe(false)
+	})
+
+	it('locks every unlocked account on an OS lock, whatever its delay', async () => {
+		const timed = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'a')
+		const onLock = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'b')
+		const never = await unlocked({ vaultTimeout: 'never', vaultTimeoutAction: 'lock' }, 'c')
+		await onIdleStateChanged('idle')
+		expect([await hasKey(timed), await hasKey(onLock), await hasKey(never)]).toEqual([true, true, true])
+		await onIdleStateChanged('locked')
+		expect([await hasKey(timed), await hasKey(onLock), await hasKey(never)]).toEqual([false, false, false])
+	})
+})
+
 describe('alarm', () => {
 	it('runs only while an account is unlocked', async () => {
 		await syncAlarm()

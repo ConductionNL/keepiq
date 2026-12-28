@@ -159,19 +159,37 @@ class PortalAssertionVerifier {
 	 * @return string|null
 	 */
 	private function timeRefusal(array $claims): ?string {
-		$now = ($this->now ?? time());
-		$exp = ($claims['exp'] ?? null);
-		$iat = ($claims['iat'] ?? null);
-		if (is_int($exp) === false || $exp <= $now) {
+		$now     = ($this->now ?? time());
+		$claims += ['exp' => null, 'iat' => null];
+		if (is_int($claims['exp']) === false || $claims['exp'] <= $now) {
 			return 'expired or missing exp';
 		}
 
-		if (is_int($iat) === false || $iat > ($now + self::IAT_LEEWAY) || $iat > $exp || ($exp - $iat) > self::MAX_LIFETIME) {
+		if ($this->isPlausibleIssue(claims: $claims, now: $now) === false) {
 			return 'implausible iat or lifetime';
 		}
 
 		return null;
 	}//end timeRefusal()
+
+	/**
+	 * Whether the issue time is plausible for an unexpired assertion: an integer,
+	 * not ahead of now beyond the leeway, not after the expiry, and at most
+	 * MAX_LIFETIME seconds before it.
+	 *
+	 * @param array{exp: int, iat: mixed} $claims The claims, with an integer expiry
+	 * @param int                         $now    The current time
+	 *
+	 * @return bool
+	 */
+	private function isPlausibleIssue(array $claims, int $now): bool {
+		$iat = $claims['iat'];
+
+		return is_int($iat) === true
+			&& $iat <= ($now + self::IAT_LEEWAY)
+			&& $iat <= $claims['exp']
+			&& ($claims['exp'] - $iat) <= self::MAX_LIFETIME;
+	}//end isPlausibleIssue()
 
 	/**
 	 * Portaliq's dedicated secret, or null when it is missing or short.

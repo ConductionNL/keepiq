@@ -95,6 +95,51 @@ function systemTypesFirst(types) {
 }
 
 /**
+ * The type id a row takes: its `typeName`'s type (created when it has a label
+ * and none exists), else its `type` as an id or a name; null when none fits.
+ *
+ * @param {object} row The row to commit.
+ * @param {{ids: Set<string>, idsByName: Map<string, string>}} index The vault's types.
+ * @param {function(object): Promise<(string|null)>} createFor Creates the row's named type.
+ * @return {Promise<(string|null)>} The type id.
+ */
+async function typeIdOf(row, { ids, idsByName }, createFor) {
+	let id = null
+	if (typeof row.typeName === 'string' && row.typeName !== '') {
+		id = idsByName.get(row.typeName) ?? null
+		if (id === null && hasLabel(row)) {
+			id = await createFor(row)
+		}
+	}
+	return id ?? refTypeId(row.type, ids, idsByName)
+}
+
+/**
+ * A row's `type` read as a type id the vault knows, else as a type name.
+ *
+ * @param {unknown} type The row's `type`.
+ * @param {Set<string>} ids The vault's type ids.
+ * @param {Map<string, string>} idsByName The vault's type ids by name.
+ * @return {(string|null)} The type id, or null.
+ */
+function refTypeId(type, ids, idsByName) {
+	if (typeof type !== 'string' || type === '') {
+		return null
+	}
+	return ids.has(type) ? type : (idsByName.get(type) ?? null)
+}
+
+/**
+ * Whether a row carries a type label, so its named type can be created.
+ *
+ * @param {object} row The row to commit.
+ * @return {boolean} True when `typeLabel` is a non-empty string.
+ */
+function hasLabel(row) {
+	return typeof row.typeLabel === 'string' && row.typeLabel !== ''
+}
+
+/**
  * Resolve the type of every restored row (portability-export-choice-and-restore-fidelity D3).
  *
  * A row carrying `typeName` (a backup written by the current serializer)
@@ -143,20 +188,7 @@ export async function resolveRowTypes(rows, typeStore) {
 	}
 
 	for (const row of rows) {
-		let id = null
-		if (typeof row.typeName === 'string' && row.typeName !== '') {
-			id = idsByName.get(row.typeName) ?? null
-			if (
-				id === null
-				&& typeof row.typeLabel === 'string'
-				&& row.typeLabel !== ''
-			) {
-				id = await createFor(row)
-			}
-		}
-		if (id === null && typeof row.type === 'string' && row.type !== '') {
-			id = ids.has(row.type) ? row.type : (idsByName.get(row.type) ?? null)
-		}
+		const id = await typeIdOf(row, { ids, idsByName }, createFor)
 		if (id === null && namesAnotherType(row)) {
 			fallbacks.push({
 				sourceRow: row.sourceRow,

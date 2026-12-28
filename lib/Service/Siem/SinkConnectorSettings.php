@@ -69,18 +69,11 @@ final class SinkConnectorSettings {
 	 * @spec openspec/specs/siem-vendor-connectors/spec.md#requirement-named-siem-connectors-on-a-sink
 	 */
 	public function forCreate(array $params): array {
-		$type = (string)($params['type'] ?? '');
-		if (in_array($type, self::TYPES, true) === false) {
-			throw new InvalidArgumentException('type must be one of: ' . implode(', ', self::TYPES));
-		}
-
-		$endpoint = (string)($params['endpoint'] ?? '');
-		if ($endpoint === '') {
-			throw new InvalidArgumentException('endpoint is required');
-		}
-
-		$this->assertEndpoint(type: $type, endpoint: $endpoint);
-		$this->assertCredential(type: $type, credential: ($params['credential'] ?? ''));
+		$params  += ['type' => '', 'endpoint' => '', 'credential' => ''];
+		$type     = (string)$params['type'];
+		$endpoint = (string)$params['endpoint'];
+		$this->assertTypeAndEndpoint(type: $type, endpoint: $endpoint);
+		$this->assertCredential(type: $type, credential: $params['credential']);
 
 		return [
 			'type' => $type,
@@ -89,6 +82,44 @@ final class SinkConnectorSettings {
 			'connectorOptions' => $this->encode(options: $this->options(type: $type, options: ($params['connectorOptions'] ?? []))),
 		];
 	}//end forCreate()
+
+	/**
+	 * Refuse an unknown type, then a missing endpoint, then an endpoint the type does not accept.
+	 *
+	 * @param string $type     The sink type
+	 * @param string $endpoint The endpoint URL
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On the first invalid field
+	 */
+	private function assertTypeAndEndpoint(string $type, string $endpoint): void {
+		if (in_array($type, self::TYPES, true) === false) {
+			throw new InvalidArgumentException('type must be one of: ' . implode(', ', self::TYPES));
+		}
+
+		if ($endpoint === '') {
+			throw new InvalidArgumentException('endpoint is required');
+		}
+
+		$this->assertEndpoint(type: $type, endpoint: $endpoint);
+	}//end assertTypeAndEndpoint()
+
+	/**
+	 * Refuse a create without a credential for a connector that needs one.
+	 *
+	 * @param string $type       The sink type
+	 * @param mixed  $credential The submitted credential (the HEC token or the client secret)
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the type needs a credential and none was given
+	 */
+	private function assertCredential(string $type, mixed $credential): void {
+		if (in_array($type, self::NEED_CREDENTIAL, true) === true && (is_string($credential) === false || $credential === '')) {
+			throw new InvalidArgumentException($type . ' needs a credential (the HEC token or the client secret)');
+		}
+	}//end assertCredential()
 
 	/**
 	 * Apply an update's endpoint, format and connector options to a sink,
@@ -120,22 +151,6 @@ final class SinkConnectorSettings {
 			$sink->setConnectorOptions($this->encode(options: $this->options(type: $type, options: $params['connectorOptions'])));
 		}
 	}//end applyUpdate()
-
-	/**
-	 * The vendor connectors that sign in need a non-empty credential.
-	 *
-	 * @param string $type The sink type
-	 * @param mixed $credential The credential from the create params
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the type needs a credential and none is given
-	 */
-	private function assertCredential(string $type, mixed $credential): void {
-		if (in_array($type, self::NEED_CREDENTIAL, true) === true && (is_string($credential) === false || $credential === '')) {
-			throw new InvalidArgumentException($type . ' needs a credential (the HEC token or the client secret)');
-		}
-	}//end assertCredential()
 
 	/**
 	 * Every HTTP transport (webhook, Splunk HEC, Sentinel) must be https://.

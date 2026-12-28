@@ -105,6 +105,64 @@ function segment(id) {
 }
 
 /**
+ * The error for a proxy request that failed before Passwork answered.
+ *
+ * @param {object} error What the transport threw.
+ * @param {string} method `GET` or `POST`.
+ * @param {string} path The Passwork API path.
+ * @return {PassworkClientError} The error to throw.
+ */
+function transportFailure(error, method, path) {
+	const status = error?.response?.status ?? null
+	const data = error?.response?.data ?? {}
+	const code =
+		data.code
+		?? data.error
+		?? (status === null ? 'network' : `proxy-${status}`)
+	return new PassworkClientError(
+		String(code),
+		status,
+		`Passwork proxy refused ${method} ${path}`,
+	)
+}
+
+/**
+ * Passwork's body from the proxy's answer; a refusal or an error status throws.
+ *
+ * @param {unknown} answer The proxy's answer.
+ * @param {string} method `GET` or `POST`.
+ * @param {string} path The Passwork API path.
+ * @return {unknown} Passwork's body.
+ */
+function checkedBody(answer, method, path) {
+	if (!answer || typeof answer !== 'object') {
+		throw new PassworkClientError(
+			'bad-answer',
+			null,
+			`Passwork proxy gave no answer for ${method} ${path}`,
+		)
+	}
+	if (answer.code !== undefined && answer.status === undefined) {
+		throw new PassworkClientError(
+			String(answer.code),
+			null,
+			`Passwork proxy refused ${method} ${path}`,
+		)
+	}
+	const status = Number(answer.status)
+	const passworkBody = unwrapBody(answer.body)
+	if (!Number.isInteger(status) || status >= 400) {
+		const code = passworkErrorCode(passworkBody)
+		throw new PassworkClientError(
+			code ?? `passwork-${answer.status}`,
+			Number.isInteger(status) ? status : null,
+			`Passwork answered ${answer.status} for ${method} ${path}`,
+		)
+	}
+	return passworkBody
+}
+
+/**
  * Create a Passwork reader on Keepiq's proxy.
  *
  * @param {object} [options] Options.
@@ -139,43 +197,9 @@ export function createPassworkClient({
 		try {
 			answer = await transport(payload)
 		} catch (error) {
-			const status = error?.response?.status ?? null
-			const data = error?.response?.data ?? {}
-			const code =
-				data.code
-				?? data.error
-				?? (status === null ? 'network' : `proxy-${status}`)
-			throw new PassworkClientError(
-				String(code),
-				status,
-				`Passwork proxy refused ${method} ${path}`,
-			)
+			throw transportFailure(error, method, path)
 		}
-		if (!answer || typeof answer !== 'object') {
-			throw new PassworkClientError(
-				'bad-answer',
-				null,
-				`Passwork proxy gave no answer for ${method} ${path}`,
-			)
-		}
-		if (answer.code !== undefined && answer.status === undefined) {
-			throw new PassworkClientError(
-				String(answer.code),
-				null,
-				`Passwork proxy refused ${method} ${path}`,
-			)
-		}
-		const status = Number(answer.status)
-		const passworkBody = unwrapBody(answer.body)
-		if (!Number.isInteger(status) || status >= 400) {
-			const code = passworkErrorCode(passworkBody)
-			throw new PassworkClientError(
-				code ?? `passwork-${answer.status}`,
-				Number.isInteger(status) ? status : null,
-				`Passwork answered ${answer.status} for ${method} ${path}`,
-			)
-		}
-		return passworkBody
+		return checkedBody(answer, method, path)
 	}
 
 	return {
