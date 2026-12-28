@@ -140,6 +140,8 @@ class SeedDemoVaultsTest extends TestCase {
 	/**
 	 * An administrator and an unknown account never get a demo vault.
 	 *
+	 * @spec openspec/specs/demo-vault/spec.md#scenario-an-administrator-is-refused
+	 *
 	 * @return void
 	 */
 	public function testAdministratorsAndUnknownAccountsAreRefused(): void {
@@ -151,6 +153,8 @@ class SeedDemoVaultsTest extends TestCase {
 
 	/**
 	 * An account that already has a suite, of any status, is left alone.
+	 *
+	 * @spec openspec/specs/demo-vault/spec.md#scenario-an-existing-vault-is-left-alone
 	 *
 	 * @return void
 	 */
@@ -168,6 +172,9 @@ class SeedDemoVaultsTest extends TestCase {
 	/**
 	 * A named account without a suite gets one with the configured password,
 	 * filled with the shipped demo folders and secrets.
+	 *
+	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-employee-gets-a-vault
+	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-vault-lists-the-demo-secrets
 	 *
 	 * @return void
 	 */
@@ -187,6 +194,8 @@ class SeedDemoVaultsTest extends TestCase {
 
 	/**
 	 * The demo vault holds only values marked as demo data, in its own folders.
+	 *
+	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-vault-lists-the-demo-secrets
 	 *
 	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-vault-lists-the-demo-secrets
 	 *
