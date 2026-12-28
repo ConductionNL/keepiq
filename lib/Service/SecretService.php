@@ -2054,28 +2054,39 @@ class SecretService implements SecretServiceInterface {
 		}
 
 		foreach ($candidates as $candidate) {
-			if (levenshtein($termLower, $candidate) <= $tolerance) {
+			if (levenshtein($termLower, $candidate) <= $tolerance
+				|| $this->closestWordDistance(candidate: $candidate, termLower: $termLower) <= $tolerance
+			) {
 				return true;
-			}
-
-			$words = preg_split('/[\s\/\.\-_]+/', $candidate);
-			if ($words === false) {
-				$words = [];
-			}
-
-			foreach ($words as $word) {
-				if ($word === '') {
-					continue;
-				}
-
-				if (levenshtein($termLower, $word) <= $tolerance) {
-					return true;
-				}
 			}
 		}
 
 		return false;
 	}//end isFuzzyHit()
+
+	/**
+	 * The smallest edit distance between the term and any word of the candidate.
+	 *
+	 * @param string $candidate The lowercased name or URL.
+	 * @param string $termLower The lowercased search term.
+	 *
+	 * @return int The distance, or PHP_INT_MAX when the candidate has no word.
+	 */
+	private function closestWordDistance(string $candidate, string $termLower): int {
+		$words = preg_split('/[\s\/\.\-_]+/', $candidate);
+		$closest = PHP_INT_MAX;
+		if ($words === false) {
+			return $closest;
+		}
+
+		foreach ($words as $word) {
+			if ($word !== '') {
+				$closest = min($closest, levenshtein($termLower, $word));
+			}
+		}
+
+		return $closest;
+	}//end closestWordDistance()
 
 	/**
 	 * Add the holder's tags to serialised secrets (vault-favourites-tags-and-last-used).

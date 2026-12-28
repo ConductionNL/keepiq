@@ -21,10 +21,13 @@ use OCA\Keepiq\Controller\ExtensionController;
 use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Service\AdminSettingsService;
+use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
 use OCA\Keepiq\Service\PasswordPolicyService;
 use OCA\Keepiq\Service\SiteImageSettings;
+use OCA\Keepiq\Service\StorageLimitSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
@@ -46,6 +49,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SiteImageSettings::class)]
 #[UsesClass(TrustedExtensionOrigins::class)]
 #[UsesClass(PendingAdditionalFields::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesClass(ExtensionSettings::class)]
+#[UsesClass(StorageLimitSettings::class)]
 class ExtensionControllerTest extends TestCase {
 	/**
 	 * Build the controller + collaborators.

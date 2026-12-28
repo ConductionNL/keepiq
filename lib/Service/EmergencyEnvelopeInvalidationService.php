@@ -370,11 +370,26 @@ class EmergencyEnvelopeInvalidationService implements EmergencyEnvelopeInvalidat
 		}
 
 		foreach (['encKey', 'iv', 'ct'] as $field) {
-			if (isset($decoded[$field]) === false || is_string($decoded[$field]) === false || $decoded[$field] === '') {
-				throw new InvalidArgumentException('Recovery envelope is missing its ' . $field . ' field');
-			}
+			$this->assertFieldPresent(decoded: $decoded, field: $field);
 		}
 	}//end assertWellFormedEnvelope()
+
+	/**
+	 * Refuse an envelope whose field is absent, not a string or empty.
+	 *
+	 * @param array<string,mixed> $decoded The decoded envelope
+	 * @param string $field The field that must be a non-empty string
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the field is missing
+	 */
+	private function assertFieldPresent(array $decoded, string $field): void {
+		$value = ($decoded[$field] ?? null);
+		if (is_string($value) === false || $value === '') {
+			throw new InvalidArgumentException('Recovery envelope is missing its ' . $field . ' field');
+		}
+	}//end assertFieldPresent()
 
 	/**
 	 * Mark a relationship invalidated: null the envelope, set the reason, and

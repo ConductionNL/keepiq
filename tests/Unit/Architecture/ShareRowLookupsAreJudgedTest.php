@@ -220,6 +220,7 @@ class ShareRowLookupsAreJudgedTest extends TestCase {
 			'findBySourceSecret' => [2, 'revoke-all and cascade: each row is judged (refuseUnjudged/heldBack) before its copy is deleted'],
 			'findById' => [1, 'revoke of one row: ShareQuarantineScanner::assertNotHeldBack() judges it first'],
 			'findQuarantinedById' => [1, 'refuseQuarantined(): tells the source\'s owner the row is held back (409); deletes nothing'],
+			'findByTargetUserAndSuite' => [1, 'deleteCopiesUnderSuite(): a revoked suite deletes the recipient\'s copies sealed under it, held-back rows included; each copy is checked with isHeldByTarget()'],
 		],
 		'Service/ShareRestrictionResolver.php' => [
 			'findBySourceSecret' => [1, 'resolveTargets() judges each row (heldBack) before its copy is written'],

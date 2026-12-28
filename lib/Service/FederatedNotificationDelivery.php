@@ -201,19 +201,31 @@ class FederatedNotificationDelivery implements FederatedNotificationDeliveryInte
 			return null;
 		}
 
-		$pending = $current->getPendingNotification();
-		$due = $current->getNextNotifyAt();
+		if ($this->isDeliverable(row: $current, now: $now) === true) {
+			return $current;
+		}
+
+		return null;
+	}//end stillDue()
+
+	/**
+	 * Whether a row's pending notification is due and may still be sent.
+	 *
+	 * @param FederatedShare $row The freshly read share
+	 * @param DateTime $now The current time
+	 *
+	 * @return bool Whether to attempt delivery
+	 */
+	private function isDeliverable(FederatedShare $row, DateTime $now): bool {
+		$pending = $row->getPendingNotification();
+		$due = $row->getNextNotifyAt();
 		if ($pending === null || $due === null || $due > $now) {
-			return null;
+			return false;
 		}
 
 		// Only its end is announced to a share that is no longer active.
-		if ($pending !== self::SHARE_UNSHARED && $current->getStatus() !== FederatedShare::STATUS_ACTIVE) {
-			return null;
-		}
-
-		return $current;
-	}//end stillDue()
+		return $pending === self::SHARE_UNSHARED || $row->getStatus() === FederatedShare::STATUS_ACTIVE;
+	}//end isDeliverable()
 
 	/**
 	 * One attempt at the row's pending notification.

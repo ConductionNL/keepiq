@@ -131,13 +131,24 @@ class PassworkItemMap extends Entity implements JsonSerializable {
 
 		$pairs = [];
 		foreach ($decoded as $pair) {
-			if (is_array($pair) === true && is_string($pair['passwork'] ?? null) === true && is_string($pair['keepiq'] ?? null) === true) {
+			if (self::isPair(pair: $pair) === true) {
 				$pairs[] = ['passwork' => $pair['passwork'], 'keepiq' => $pair['keepiq']];
 			}
 		}
 
 		return $pairs;
 	}//end attachmentPairs()
+
+	/**
+	 * Whether a decoded entry names both ids as strings.
+	 *
+	 * @param mixed $pair The decoded entry
+	 *
+	 * @return bool
+	 */
+	private static function isPair(mixed $pair): bool {
+		return is_array($pair) === true && is_string($pair['passwork'] ?? null) === true && is_string($pair['keepiq'] ?? null) === true;
+	}//end isPair()
 
 	/**
 	 * Serialize the entity to an array for the API.

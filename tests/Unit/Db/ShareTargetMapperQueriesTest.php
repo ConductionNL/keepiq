@@ -229,6 +229,22 @@ class ShareTargetMapperQueriesTest extends TestCase {
 	}//end testSuiteDeleteNarrowsThroughASubquery()
 
 	/**
+	 * The share rows under a suite are read through the same subquery, quarantined rows included.
+	 *
+	 * @return void
+	 */
+	public function testFindByTargetUserAndSuiteNarrowsThroughASubquery(): void {
+		$this->mapper()->findByTargetUserAndSuite(targetUserId: 'bob', suiteId: 'suite-2');
+
+		$this->assertSame(['select(id)', 'from(keepiq_secrets)', 'where(eq(encryption_suite_id, :p0))'], $this->opsOf(1));
+		$this->assertSame(
+			['select(*)', 'from(keepiq_share_targets)', 'where(eq(target_user_id, :p1))', 'andWhere(in(secret_id, SQL))'],
+			$this->opsOf(0)
+		);
+		$this->assertSame([':p0' => 'suite-2', ':p1' => 'bob'], $this->paramsOf(0));
+	}//end testFindByTargetUserAndSuiteNarrowsThroughASubquery()
+
+	/**
 	 * Grants ending in a window are bounded on both sides and hide quarantined rows.
 	 *
 	 * @return void

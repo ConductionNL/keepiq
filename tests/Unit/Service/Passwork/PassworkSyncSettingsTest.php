@@ -129,6 +129,31 @@ class PassworkSyncSettingsTest extends TestCase {
 	}//end testRefusesUnknownUsersAndWritesNothing()
 
 	/**
+	 * A blank or non-string entry says an owner is a user id; an unknown user is named in the refusal.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalSaysWhatIsWrongWithTheEntry(): void {
+		$settings = $this->settings();
+
+		foreach ([[''], ['  '], [7]] as $owners) {
+			try {
+				$settings->updateOwners(owners: $owners);
+				$this->fail('Saved '.json_encode($owners));
+			} catch (PassworkSyncException $exception) {
+				$this->assertSame('A sync owner is a user id', $exception->getMessage());
+			}
+		}
+
+		try {
+			$settings->updateOwners(owners: [' mallory ']);
+			$this->fail('Saved an unknown user');
+		} catch (PassworkSyncException $exception) {
+			$this->assertSame('Unknown user: mallory', $exception->getMessage());
+		}
+	}//end testTheRefusalSaysWhatIsWrongWithTheEntry()
+
+	/**
 	 * A broken stored value reads as nobody.
 	 *
 	 * @return void

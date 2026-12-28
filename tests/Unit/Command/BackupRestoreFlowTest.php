@@ -170,7 +170,7 @@ class BackupRestoreFlowTest extends TestCase {
 	public function testDecliningCancelsTheRestore(): void {
 		$this->restore->method('refusals')->willReturn([]);
 		$this->restore->method('compare')->willReturn([]);
-		$this->restore->expects($this->once())->method('warnings')->with('/tmp/work/a.zip', self::MANIFEST)
+		$this->restore->expects($this->once())->method('warnings')->with(['zip' => '/tmp/work/a.zip', 'manifest' => self::MANIFEST, 'file' => 'a.zip'])
 			->willReturn(['Users need their own key afterwards.']);
 		$this->restore->expects($this->never())->method('restore');
 
@@ -229,7 +229,7 @@ class BackupRestoreFlowTest extends TestCase {
 		$this->restore->method('refusals')->willReturn([]);
 		$this->restore->method('compare')->willReturn([]);
 		$this->restore->method('warnings')->willReturn([]);
-		$this->restore->expects($this->once())->method('restore')->with('/tmp/work/a.zip', self::MANIFEST, 'a.zip')
+		$this->restore->expects($this->once())->method('restore')->with(['zip' => '/tmp/work/a.zip', 'manifest' => self::MANIFEST, 'file' => '/backups/keepiq/a.zip'], 'a.zip')
 			->willReturn(['rows' => 43, 'blobs' => 7]);
 
 		$tester = $this->tester();

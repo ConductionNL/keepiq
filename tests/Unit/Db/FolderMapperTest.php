@@ -110,6 +110,21 @@ class FolderMapperTest extends TestCase {
 	}//end testGetSubtreeIdsIsBreadthFirstAndCycleSafe()
 
 	/**
+	 * The walk stops once it has met 10,000 children, without asking the next level.
+	 *
+	 * @return void
+	 */
+	public function testGetSubtreeIdsStopsAfterTenThousandChildren(): void {
+		$this->queueRows(array_map(static fn (int $i): array => ['id' => 'c'.$i], range(1, 10000)));
+
+		$ids = (new FolderMapper($this->recordingConnection()))->getSubtreeIds(folderId: 'root');
+
+		$this->assertCount(10001, $ids);
+		$this->assertSame(['root', 'c1'], array_slice($ids, 0, 2));
+		$this->assertCount(1, $this->queries);
+	}//end testGetSubtreeIdsStopsAfterTenThousandChildren()
+
+	/**
 	 * Owner and root listings are name-ordered and scoped to the owner.
 	 *
 	 * @return void

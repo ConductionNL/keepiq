@@ -2398,7 +2398,8 @@ OC.L10N.register(
         "Ready since {date}": "Pront dapi {date}",
         "I did not expect this": "Quai n'hai jau betg spetgà",
         "Credential handovers": "Datas d'access surdadas",
-        "The administrator account of your environment is yours. We never had its password.": "Il conto d'administratur da tes ambient è tes. Nus n'avain mai gì ses pled-clav."
+        "The administrator account of your environment is yours. We never had its password.": "Il conto d'administratur da tes ambient è tes. Nus n'avain mai gì ses pled-clav.",
+        "Viewed, not yet confirmed": "Vis, anc betg confermà"
     },
     "nplurals=1; plural=0;"
 )

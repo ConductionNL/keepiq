@@ -241,7 +241,7 @@ class BackupService {
 		$finalPath = $zipPath;
 		if ($encrypted === true) {
 			$finalPath = $this->store->tempFile(suffix: '.enc');
-			$this->cipher->encryptFile(plainPath: $zipPath, outPath: $finalPath, publicPem: $publicKey);
+			$this->cipher->encryptFile(paths: ['plainPath' => $zipPath, 'outPath' => $finalPath], publicPem: $publicKey);
 		}
 
 		$name = $this->archiveName(encrypted: $encrypted);

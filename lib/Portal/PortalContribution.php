@@ -47,6 +47,10 @@ final class PortalContribution {
 	 * (handover_min_trust); it never accepts less than substantial. The four
 	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
 	 * value the portal forwards as the item id, so keepiq proves the row itself.
+	 * Reveal, confirm and rotation also name `rowWhen`: the row offers the button only when the list
+	 * says it may (`canReveal`, `canConfirm`, `canRequestRotation`), so an item
+	 * someone else already revealed shows no reveal. keepiq still refuses the
+	 * action on a row that does not allow it.
 	 *
 	 * @var array<string, array{
 	 *   endpoint: string,
@@ -55,6 +59,7 @@ final class PortalContribution {
 	 *   minTrust: string,
 	 *   sensitive: bool,
 	 *   rowField?: string,
+	 *   rowWhen?: array{field: string, in: list<bool>},
 	 *   fieldConfigs?: array<string, array<string, mixed>>,
 	 *   optionsProviders?: array<string, array{type: string, options: list<array{value: string, label: string}>}>
 	 * }>
@@ -72,6 +77,7 @@ final class PortalContribution {
 			'method' => 'POST',
 			'fields' => ['itemId'],
 			'rowField' => 'itemId',
+			'rowWhen' => ['field' => 'canReveal', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => true,
 		],
@@ -88,6 +94,7 @@ final class PortalContribution {
 			'method' => 'POST',
 			'fields' => ['itemId', 'statement'],
 			'rowField' => 'itemId',
+			'rowWhen' => ['field' => 'canConfirm', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 		],
@@ -96,6 +103,7 @@ final class PortalContribution {
 			'method' => 'POST',
 			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
 			'rowField' => 'itemId',
+			'rowWhen' => ['field' => 'canRequestRotation', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 			'fieldConfigs' => [

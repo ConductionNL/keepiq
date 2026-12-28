@@ -238,11 +238,27 @@ class ShareQuarantine extends Command {
 	 *
 	 * @return string
 	 */
-	private function restrictions(ShareTarget $row, ?Secret $copy): string {
+	private function restrictions(ShareTarget $row, Secret|null $copy): string {
 		if ($copy === null) {
 			return 'copy gone';
 		}
 
+		$notes = $this->copyNotes(copy: $copy);
+		if ($row->getExpiresAt() !== null) {
+			$notes[] = 'share ends '.$row->getExpiresAt()->format('Y-m-d H:i:s');
+		}
+
+		return implode(', ', $notes);
+	}//end restrictions()
+
+	/**
+	 * The restrictions written onto the copy itself.
+	 *
+	 * @param Secret $copy The recipient's copy
+	 *
+	 * @return string[]
+	 */
+	private function copyNotes(Secret $copy): array {
 		$notes = [];
 		if ($copy->getUseOnly() === true) {
 			$notes[] = 'copy use-only';
@@ -252,10 +268,6 @@ class ShareQuarantine extends Command {
 			$notes[] = 'copy access ends '.$copy->getAccessExpiresAt()->format('Y-m-d H:i:s');
 		}
 
-		if ($row->getExpiresAt() !== null) {
-			$notes[] = 'share ends '.$row->getExpiresAt()->format('Y-m-d H:i:s');
-		}
-
-		return implode(', ', $notes);
-	}//end restrictions()
+		return $notes;
+	}//end copyNotes()
 }//end class

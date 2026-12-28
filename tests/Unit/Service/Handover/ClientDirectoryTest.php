@@ -141,4 +141,26 @@ class ClientDirectoryTest extends TestCase {
 		$this->assertNull($directory->administrator(clientOrganisationId: 'client-zuiddrecht', subjectRef: 'portal:bram'));
 		$this->assertCount(3, $directory->contacts(clientOrganisationId: 'client-zuiddrecht'));
 	}//end testOnlyAdministratorsCanReceive()
+
+	/**
+	 * A contact whose administrator flag is not a strict boolean is left out.
+	 *
+	 * @return void
+	 */
+	public function testAContactWithoutAStrictAdministratorFlagIsLeftOut(): void {
+		$directory = $this->directory(
+			listener: static function (Event $event): void {
+				if ($event instanceof ClientContactsRequestedEvent) {
+					$event->answer(
+						rows: [
+							['subjectRef' => 'portal:fatima', 'name' => 'Fatima el Idrissi', 'role' => 'beheer', 'isAdministrator' => true],
+							['subjectRef' => 'portal:joris', 'name' => 'Joris Smit', 'role' => 'beheer', 'isAdministrator' => 'true'],
+							['subjectRef' => 'portal:bram', 'name' => 'Bram Kok', 'role' => 'lezen', 'isAdministrator' => 1],
+						]
+					);
+				}
+			}
+		);
+		$this->assertSame(['portal:fatima'], array_column($directory->contacts(clientOrganisationId: 'client-zuiddrecht'), 'subjectRef'));
+	}//end testAContactWithoutAStrictAdministratorFlagIsLeftOut()
 }//end class
