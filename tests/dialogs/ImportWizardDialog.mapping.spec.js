@@ -93,6 +93,7 @@ describe('ImportWizardDialog column mapping', () => {
 		])
 	})
 
+	// @spec openspec/specs/portability-import-mapping/spec.md#scenario-a-required-field-is-unmapped
 	it('blocks Import until a column is mapped to the name', async () => {
 		const wrapper = await onMappingStep()
 		const store = useImportStore()
@@ -108,6 +109,8 @@ describe('ImportWizardDialog column mapping', () => {
 		)
 	})
 
+	// @spec openspec/specs/portability-import-mapping/spec.md#scenario-a-user-fixes-a-wrong-guess
+	// @spec openspec/specs/portability-import-mapping/spec.md#scenario-a-user-checks-a-password-cell
 	it('reveals only the cell that was asked for', async () => {
 		const wrapper = await onMappingStep()
 		const store = useImportStore()

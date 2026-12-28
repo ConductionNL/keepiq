@@ -21,8 +21,10 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use OCA\Keepiq\Db\MigrationFailure;
+use OCA\Keepiq\Db\MigrationFailureKey;
 use OCA\Keepiq\Db\MigrationFailureMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Keepiq\Db\MigrationFailureMapper
  * @uses   \OCA\Keepiq\Db\MigrationFailure
  */
+#[UsesClass(MigrationFailureKey::class)]
 class MigrationFailureMapperTest extends TestCase {
 	use RecordingDatabase;
 
@@ -43,7 +46,7 @@ class MigrationFailureMapperTest extends TestCase {
 		$this->queueRows([]);
 
 		$failure = (new MigrationFailureMapper($this->recordingConnection()))
-			->record(migrationId: 'm1', store: 'vault', recordId: 'r1', secretId: 's1', message: 'bad padding');
+			->record(key: new MigrationFailureKey(migrationId: 'm1', store: 'vault', recordId: 'r1'), secretId: 's1', message: 'bad padding');
 
 		$this->assertSame(42, $failure->getId());
 		$this->assertSame('bad padding', $failure->getMessage());
@@ -65,7 +68,7 @@ class MigrationFailureMapperTest extends TestCase {
 		$this->queueRows([['id' => 7, 'migration_id' => 'm1', 'store' => 'vault', 'record_id' => 'r1', 'secret_id' => 'old', 'message' => 'first']]);
 
 		$failure = (new MigrationFailureMapper($this->recordingConnection()))
-			->record(migrationId: 'm1', store: 'vault', recordId: 'r1', secretId: 's2', message: null);
+			->record(key: new MigrationFailureKey(migrationId: 'm1', store: 'vault', recordId: 'r1'), secretId: 's2', message: null);
 
 		$this->assertSame(7, $failure->getId());
 		$this->assertSame('s2', $failure->getSecretId());

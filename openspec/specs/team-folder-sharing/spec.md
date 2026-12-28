@@ -109,12 +109,13 @@ The system MUST dispatch typed events for share, unshare, member add, member rem
 The admin offboarding action (`POST /api/v1/team-folders/offboard`) MUST, after revoking derived shares and transferring owned team secrets, delete every direct `user` membership row of the leaving user in every team folder. It MUST NOT delete a group membership row. The response MUST report the number of removed rows as `membershipsRemoved` and MUST list each group row that still covers the leaver as `stillCoveredByGroups`. The `TEAM_FOLDER_OFFBOARDED` audit event MUST carry the removed row count, the covering group ids and the number of link shares handed to the successor, and no key material.
 
 #### Scenario: Direct membership rows are removed
-@e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRemovesEveryDirectRowAndCountsThem (phpunit).
+@e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRevokesAndTransfers (phpunit): both direct rows are deleted and membershipsRemoved is 2.
 
 - **GIVEN** leaving user `carol` is a direct member of team folders `Finance` and `Ops`, and successor `dave`
 - **WHEN** an administrator runs the offboarding action for `carol` with successor `dave`
 - **THEN** no `user` membership row for `carol` MUST remain in `keepiq_team_folder_members`
 - **AND** the response MUST report `membershipsRemoved` as 2
+- @e2e exclude covered by tests/Unit/Service/TeamFolderServiceTest.php::testOffboardRemovesEveryDirectRowAndCountsThem (carol's two direct rows in two team folders are deleted and membershipsRemoved is 2); the offboarding runs from an admin screen whose UI is covered by the OffboardingSection component specs (phpunit)
 
 #### Scenario: Group coverage is reported, not deleted
 @e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRemovesDirectRowsAndReportsCoveringGroups (phpunit).

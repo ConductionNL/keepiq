@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Jakson päivämääräkenttä",
+        "None: the widget does not follow the period": "Ei mitään: pienoisohjelma ei seuraa jaksoa",
+        "Report a bug": "Ilmoita virheestä",
+        "The administrator has not set a start date field.": "Ylläpitäjä ei ole määrittänyt aloituspäivän kenttää.",
+        "Starts {weekday}": "Aloittaa {weekday}",
+        "Selection": "Valinta",
+        "People by filter": "Henkilöt suodattimen mukaan",
+        "New colleagues": "Uudet kollegat",
+        "Started in the last (days, 1–90)": "Aloittaneet viimeisten (päivää, 1–90) aikana",
+        "Starts within (days, 0–30)": "Aloittavat seuraavien (päivää, 0–30) aikana",
+        "Must be between {min} and {max}": "On oltava välillä {min}–{max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Tämä salaisuus on jaettu monen kumppaniorganisaation kanssa, joten tallennus odottaa hakurajaa ja jatkuu sitten. Pidä tämä ikkuna auki.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Liian monta hakua kumppaniorganisaatioilta. Mitään ei tallennettu; yritä uudelleen minuutin kuluttua.",
         "This version cannot be restored to this secret. Nothing was saved.": "Tätä versiota ei voi palauttaa tähän salaisuuteen. Mitään ei tallennettu.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Salaisuus luotu",
         "Secret updated": "Salaisuus päivitetty",
         "Secret read": "Salaisuus luettu",
+        "Secret used": "Salaisuutta käytetty",
         "Secret deleted": "Salaisuus poistettu",
         "Folder deleted with contents": "Kansio poistettu sisältöineen",
         "Share granted": "Jako myönnetty",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Jaetut tiimikansiot: {n}",
         "Sharing as a team folder failed for: {names}": "Jakaminen tiimikansiona epäonnistui: {names}",
         "Ready since {date}": "Valmiina {date} alkaen",
-        "I did not expect this": "En odottanut tätä"
+        "I did not expect this": "En odottanut tätä",
+        "Credential handovers": "Luovutetut tunnukset",
+        "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa."
     },
     "nplurals=2; plural=(n != 1);"
 )

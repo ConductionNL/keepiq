@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\NewFolder;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretUrlMapper;
@@ -231,6 +232,7 @@ class ImportServiceTest extends TestCase {
 	 * item instead of failing at the database.
 	 *
 	 * @spec openspec/specs/item-name-limit/spec.md#requirement-a-name-has-at-most-255-characters
+	 * @spec openspec/specs/item-name-limit/spec.md#scenario-import-a-name-that-is-too-long
 	 *
 	 * @return void
 	 */
@@ -355,9 +357,9 @@ class ImportServiceTest extends TestCase {
 
 		$created = [];
 		$folderService->method('create')->willReturnCallback(
-			function (string $name, ?string $parentId, string $userId) use (&$created) {
-				$created[] = $name;
-				return $this->folder('c-' . $name, $name, $parentId);
+			function (NewFolder $folder, string $userId) use (&$created) {
+				$created[] = $folder->name;
+				return $this->folder('c-' . $folder->name, $folder->name, $folder->parentId);
 			}
 		);
 

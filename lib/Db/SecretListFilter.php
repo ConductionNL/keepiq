@@ -46,13 +46,33 @@ final class SecretListFilter {
 	public function __construct(
 		public readonly string $ownerType,
 		public readonly string $ownerId,
-		public readonly ?string $folderId,
-		public readonly ?string $typeId,
-		public readonly ?string $state,
-		public readonly ?bool $favourite,
-		public readonly ?string $tag,
+		public readonly ?string $folderId=null,
+		public readonly ?string $typeId=null,
+		public readonly ?string $state=null,
+		public readonly ?bool $favourite=null,
+		public readonly ?string $tag=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same filter for another state and tag.
+	 *
+	 * @param string|null $state The state to list
+	 * @param string|null $tag   The tag to list
+	 *
+	 * @return self
+	 */
+	public function inStateTagged(?string $state, ?string $tag): self {
+		return new self(
+			ownerType: $this->ownerType,
+			ownerId: $this->ownerId,
+			folderId: $this->folderId,
+			typeId: $this->typeId,
+			state: $state,
+			favourite: $this->favourite,
+			tag: $tag
+		);
+	}//end inStateTagged()
 
 	/**
 	 * Narrow a secrets query to the owner, then the folder and type when
@@ -74,14 +94,34 @@ final class SecretListFilter {
 			$qb->andWhere($qb->expr()->eq('folder_id', $qb->createNamedParameter($this->folderId)));
 		}
 
-		if ($this->typeId !== null && $types !== null) {
-			$types->narrow(qb: $qb, typeId: $this->typeId);
-		} else if ($this->typeId !== null) {
-			$qb->andWhere($qb->expr()->eq('type_id', $qb->createNamedParameter($this->typeId)));
-		}
+		$this->narrowType(qb: $qb, types: $types);
 
 		(new SecretStateFilter())->apply(qb: $qb, state: $this->state);
 	}//end narrow()
+
+	/**
+	 * Narrow a secrets query to the type when one is given: through the type
+	 * condition when there is one, else on the type id alone.
+	 *
+	 * @param IQueryBuilder        $qb    The query to narrow
+	 * @param SecretTypeMatch|null $types The type condition; null matches the type id alone
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/login-one-time-codes/spec.md#requirement-the-passkey-type-filter-also-finds-logins-with-passkeys
+	 */
+	private function narrowType(IQueryBuilder $qb, ?SecretTypeMatch $types): void {
+		if ($this->typeId === null) {
+			return;
+		}
+
+		if ($types !== null) {
+			$types->narrow(qb: $qb, typeId: $this->typeId);
+			return;
+		}
+
+		$qb->andWhere($qb->expr()->eq('type_id', $qb->createNamedParameter($this->typeId)));
+	}//end narrowType()
 
 	/**
 	 * Narrow a secrets query to the holder's favourite and tag, and answer

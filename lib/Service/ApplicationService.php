@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
  * (auto-approval), approve/reject and delete are gated behind the
  * caller-supplied `$isAdmin` flag. The controller resolves admin status
  * from the IUserSession + IGroupManager and forwards the flag.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The facade names every collaborator it delegates to, and the NewApplication it passes on.
  */
 class ApplicationService implements ApplicationServiceInterface {
 
@@ -114,10 +116,7 @@ class ApplicationService implements ApplicationServiceInterface {
 	 * is stored verbatim on pending rows and validated/processed when the
 	 * full build cycle ships EncryptionSuite provisioning.
 	 *
-	 * @param string $name The human-readable name
-	 * @param string|null $description Optional free-form description
-	 * @param string $type Application type (internal|external)
-	 * @param string|null $csr Optional PKCS#10 CSR (stored on pending rows)
+	 * @param NewApplication $application The name, description, type and CSR asked for
 	 * @param string|null $userId The Nextcloud user creating the row
 	 * @param bool $isAdmin Whether the caller is an admin
 	 *
@@ -127,22 +126,8 @@ class ApplicationService implements ApplicationServiceInterface {
 	 *
 	 * @spec openspec/changes/implement-application-mgmt/tasks.md#task-3.2
 	 */
-	public function register(
-		string $name,
-		?string $description,
-		string $type,
-		?string $csr,
-		?string $userId,
-		bool $isAdmin,
-	): Application {
-		return $this->lifecycle->register(
-			name: $name,
-			description: $description,
-			type: $type,
-			csr: $csr,
-			userId: $userId,
-			isAdmin: $isAdmin,
-		);
+	public function register(NewApplication $application, ?string $userId, bool $isAdmin): Application {
+		return $this->lifecycle->register(application: $application, userId: $userId, isAdmin: $isAdmin);
 	}//end register()
 
 	/**

@@ -485,13 +485,14 @@ class Secret extends Entity implements JsonSerializable {
 	 * @spec openspec/changes/request-first-secret-requests/specs/secrets/spec.md#requirement-unfilled-request-placeholder
 	 */
 	public function holdsNoValues(): bool {
-		return (string)$this->key === ''
-			&& (string)$this->login === ''
-			&& (string)$this->additionalFields === ''
-			&& (string)$this->totp === ''
-			&& (string)$this->passkeys === ''
-			&& (string)$this->url === ''
-			&& $this->pending()->isEmpty();
+		$values = [$this->key, $this->login, $this->additionalFields, $this->totp, $this->passkeys, $this->url];
+		foreach ($values as $value) {
+			if ((string)$value !== '') {
+				return false;
+			}
+		}
+
+		return $this->pending()->isEmpty();
 	}//end holdsNoValues()
 
 	/**
@@ -556,10 +557,7 @@ class Secret extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-files-his-copy-in-a-folder
 	 */
 	public function assertEditableByHolder(?array $fields = null): self {
-		$filingOnly = $fields !== null
-			&& in_array('folderId', $fields, true) === true
-			&& array_diff($fields, self::FILING_FIELDS) === [];
-		if ($filingOnly === false) {
+		if (self::isFilingOnly(fields: $fields) === false) {
 			$this->assertNotReadOnly();
 		}
 
@@ -569,6 +567,21 @@ class Secret extends Entity implements JsonSerializable {
 
 		return $this;
 	}//end assertEditableByHolder()
+
+	/**
+	 * Whether an edit only files the secret in a folder.
+	 *
+	 * @param string[]|null $fields The fields the edit changes; null for an unspecified edit
+	 *
+	 * @return bool True when the edit names the folder and nothing beyond the filing fields
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-bob-files-his-copy-in-a-folder
+	 */
+	private static function isFilingOnly(?array $fields): bool {
+		return $fields !== null
+			&& in_array('folderId', $fields, true) === true
+			&& array_diff($fields, self::FILING_FIELDS) === [];
+	}//end isFilingOnly()
 
 	/**
 	 * Serialize the entity to an array for the API, including encrypted blobs.

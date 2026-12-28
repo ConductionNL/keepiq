@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use DateTime;
 use Exception;
 use InvalidArgumentException;
@@ -206,10 +207,7 @@ class RotationController extends OCSController {
 		try {
 			$policy = $this->rotationService->upsertPolicy(
 				userId: $userId,
-				scope: $scope,
-				scopeId: $scopeId,
-				maxAgeDays: $maxAgeDays,
-				reminderDays: $reminderDays,
+				terms: new ExpiryPolicyTerms(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAgeDays, reminderDays: $reminderDays),
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new MessageResponse(error: $exception, status: Http::STATUS_BAD_REQUEST);

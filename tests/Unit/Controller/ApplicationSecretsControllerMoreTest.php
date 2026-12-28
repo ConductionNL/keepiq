@@ -30,12 +30,16 @@ use OCA\Keepiq\Controller\ApplicationSecretsController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
 use OCA\Keepiq\Service\MachineSecretResponseService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -50,6 +54,8 @@ use RuntimeException;
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
 class ApplicationSecretsControllerMoreTest extends TestCase {
 
 	/**
@@ -155,8 +161,8 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'  => [fn (ApplicationSecretsController $c) => $c->index()],
-			'show'   => [fn (ApplicationSecretsController $c) => $c->show('s-1')],
+			'index' => [fn (ApplicationSecretsController $c) => $c->index()],
+			'show' => [fn (ApplicationSecretsController $c) => $c->show('s-1')],
 			'byName' => [fn (ApplicationSecretsController $c) => $c->byName('db-password')],
 			'create' => [fn (ApplicationSecretsController $c) => $c->create()],
 			'update' => [fn (ApplicationSecretsController $c) => $c->update('s-1')],
@@ -169,10 +175,10 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesACallWithoutAnApplication(callable $call): void {
 		$this->params = ['updated_since' => '2026-01-01T00:00:00+00:00', 'folder' => 'ops', 'name' => 'x'];
 
@@ -196,7 +202,7 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	public static function noSinceProvider(): array {
 		return [
 			'absent' => [null],
-			'empty'  => [''],
+			'empty' => [''],
 		];
 	}//end noSinceProvider()
 
@@ -205,10 +211,10 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 *
 	 * @param string|null $since The raw updated_since parameter
 	 *
-	 * @dataProvider noSinceProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('noSinceProvider')]
 	public function testIndexWithoutUpdatedSinceListsTheWholeOwnedVault(?string $since): void {
 		$this->params = ['updated_since' => $since];
 
@@ -220,7 +226,7 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 		$this->secretMapper->expects($this->never())->method('findByOwnerUpdatedSince');
 		$this->secretMapper->expects($this->once())
 			->method('findByOwner')
-			->with('application', 'app-1')
+			->with(new SecretListFilter(ownerType: 'application', ownerId: 'app-1'))
 			->willReturn([$first, $second]);
 		$this->envelopeService->method('serialize')->willReturnCallback(
 			static fn (Secret $secret): array => ['id' => $secret->getId()]

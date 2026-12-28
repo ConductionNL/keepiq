@@ -116,20 +116,16 @@ class PrivilegedCopyGate {
 	 * A serialised row as it may be served: unchanged, or without any
 	 * ciphertext when it is a privileged copy outside its window.
 	 *
-	 * @param Secret              $secret  The row
-	 * @param array<string,mixed> $data    Its full serialisation
-	 * @param string              $userId  The user it is served to
-	 * @param string              $channel Which client path serves it
-	 * @param bool                $audit   Whether to audit a use or refusal (a value fetch), or not (a listing)
+	 * @param Secret              $secret The row
+	 * @param array<string,mixed> $data   Its full serialisation
+	 * @param ServedTo            $to     The user and client path, audited for a value fetch (not for a listing)
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A listing withholds as a fetch does, it only does not audit.
-	 *
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
-	public function servable(Secret $secret, array $data, string $userId, string $channel, bool $audit = false): array {
-		if ($this->allows(secret: $secret, userId: $userId, channel: $channel, audit: $audit) === true) {
+	public function servable(Secret $secret, array $data, ServedTo $to): array {
+		if ($this->allows(secret: $secret, userId: $to->userId, channel: $to->channel, audit: $to->isAudited()) === true) {
 			return $data;
 		}
 
@@ -153,7 +149,7 @@ class PrivilegedCopyGate {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function serialisedFor(Secret $secret, string $userId, string $channel = 'web'): array {
-		return $this->servable(secret: $secret, data: $secret->jsonSerialize(), userId: $userId, channel: $channel);
+		return $this->servable(secret: $secret, data: $secret->jsonSerialize(), to: new ServedTo(userId: $userId, channel: $channel));
 	}//end serialisedFor()
 
 	/**

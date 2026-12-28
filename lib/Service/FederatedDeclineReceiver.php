@@ -219,19 +219,11 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 
 		// A share declined while suspended holds no ciphertext: nothing to
 		// serve, and the owner never ended that suspension.
-		if ($row === null
-			|| $row->getStatus() !== FederatedShare::STATUS_DECLINED
-			|| $row->getKey() === null
-			|| $this->sentAgain(row: $row) === true
-		) {
+		if ($row === null || $this->resumable(row: $row) === false) {
 			throw new ShareNotFound();
 		}
 
-		$row->setStatus(FederatedShare::STATUS_ACTIVE);
-		$row->setPendingNotification(null);
-		$row->setNotifyAttempts(0);
-		$row->setNextNotifyAt(null);
-		$row->stamp(now: new DateTime());
+		$this->reactivate(row: $row);
 		if ($this->write(row: $row, read: FederatedShare::STATUS_DECLINED) === true) {
 			$this->audit->recordOutbound(eventType: AuditEventTypes::FEDERATED_SHARE_RECIPIENT_RESUMED, row: $row, actorId: null);
 			return;
@@ -243,6 +235,35 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 
 		$this->accept(row: $this->reread(row: $row), again: false);
 	}//end accept()
+
+	/**
+	 * Whether a declined share may be made live again: it holds ciphertext
+	 * and was not sent again since.
+	 *
+	 * @param FederatedShare $row The share as it was read
+	 *
+	 * @return bool
+	 */
+	private function resumable(FederatedShare $row): bool {
+		return $row->getStatus() === FederatedShare::STATUS_DECLINED
+			&& $row->getKey() !== null
+			&& $this->sentAgain(row: $row) === false;
+	}//end resumable()
+
+	/**
+	 * Put the share back to active with no pending notification (not saved).
+	 *
+	 * @param FederatedShare $row The declined share
+	 *
+	 * @return void
+	 */
+	private function reactivate(FederatedShare $row): void {
+		$row->setStatus(FederatedShare::STATUS_ACTIVE);
+		$row->setPendingNotification(null);
+		$row->setNotifyAttempts(0);
+		$row->setNextNotifyAt(null);
+		$row->stamp(now: new DateTime());
+	}//end reactivate()
 
 	/**
 	 * The share as the database holds it now, or null when it is gone.

@@ -158,33 +158,17 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 	 * Revoke an EncryptionSuite.
 	 *
 	 * @param string $id The suite ID
-	 * @param string $reason The reason for revocation
-	 * @param string $revokedBy The user who revoked the suite
-	 * @param bool $markCompromised Treat the suite's secrets as compromised (admin force-revoke)
-	 * @param int $emergencyContactsDestroyed Usable emergency contacts cleared by the revoke (audit only)
+	 * @param SuiteRevocation $revocation The reason, the revoking user, the emergency contacts
+	 *   it clears (audit only) and whether it is an administrator's compromise revoke (ADR-005)
 	 *
 	 * @return EncryptionSuite
 	 *
 	 * @throws DoesNotExistException
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $markCompromised is the
-	 *   administrator's explicit, transient compromise decision (ADR-005),
-	 *   threaded onto the dispatched event and the audit metadata; the owner
-	 *   path leaves it at its default and stays behaviourally unchanged.
-	 * @SuppressWarnings(PHPMD.LongVariable) $emergencyContactsDestroyed is the
-	 *   audit-metadata / response contract name (ADR-005 D5) it threads through;
-	 *   the descriptive name is deliberate and matches the surfaced field.
-	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-doriath-coverage/tasks.md#task-2
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 */
-	public function revokeSuite(
-		string $id,
-		string $reason,
-		string $revokedBy,
-		bool $markCompromised = false,
-		int $emergencyContactsDestroyed = 0,
-	): EncryptionSuite {
+	public function revokeSuite(string $id, SuiteRevocation $revocation): EncryptionSuite {
 		$suite = $this->mapper->findById($id);
 
 		if ($suite->getStatus() === 'compromised') {
@@ -193,6 +177,7 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 
 		$suite->setStatus('revoked');
 		$suite->setRevokedAt(new DateTime());
+		[$reason, $revokedBy] = [$revocation->reason, $revocation->revokedBy];
 		$suite->setRevokedReason($reason);
 		$suite->setRevokedBy($revokedBy);
 
@@ -200,41 +185,65 @@ class EncryptionSuiteService implements EncryptionSuiteServiceInterface {
 
 		$this->logger->info("Keepiq: EncryptionSuite {$id} revoked by {$revokedBy}: {$reason}");
 
-		// Implement-user-sharing §10.3 — dispatch a revocation event so
-		// EncryptionSuiteRevokedListener can cascade share-target
-		// cleanup and promote temporary delegations to permanent. The
-		// compromise flag is carried on the event for its listeners; the
-		// compromise cascade itself runs from CompromiseContainmentService,
-		// called by the administrator's force-revoke (keepiq#863). It stays
-		// false on the owner path, which never passes $markCompromised.
-		if ($this->eventDispatcher !== null) {
-			$this->eventDispatcher->dispatchTyped(
-				new EncryptionSuiteRevokedEvent(
-					suiteId: $id,
-					ownerType: $suite->getOwnerType(),
-					ownerId: $suite->getOwnerId(),
-					revokedBy: $revokedBy,
-					compromised: $markCompromised,
-				)
-			);
-		}
-
-		$this->eventDispatcher?->dispatchTyped(
-			$this->auditEvents->forUser(
-				actorId: $revokedBy,
-				eventType: AuditEventTypes::SUITE_REVOKED,
-				objectType: 'suite',
-				objectId: $id,
-				metadata: [
-					'reason' => $reason,
-					'markCompromised' => $markCompromised,
-					'emergencyContactsDestroyed' => $emergencyContactsDestroyed,
-				],
-			)
-		);
+		$this->dispatchRevoked(suite: $suite, revocation: $revocation);
+		$this->auditRevoked(suite: $suite, revocation: $revocation);
 
 		return $suite;
 	}//end revokeSuite()
+
+	/**
+	 * Dispatch the revocation event, so EncryptionSuiteRevokedListener can
+	 * cascade share-target cleanup and promote temporary delegations to
+	 * permanent (implement-user-sharing §10.3). The compromise flag is
+	 * carried on the event for its listeners; the compromise cascade itself
+	 * runs from CompromiseContainmentService, called by the administrator's
+	 * force-revoke (keepiq#863). It stays false on the owner path, which
+	 * never revokes asCompromise().
+	 *
+	 * @param EncryptionSuite $suite The suite as revoked
+	 * @param SuiteRevocation $revocation The revocation
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 */
+	private function dispatchRevoked(EncryptionSuite $suite, SuiteRevocation $revocation): void {
+		$this->eventDispatcher?->dispatchTyped(
+			new EncryptionSuiteRevokedEvent(
+				suiteId: $suite->getId(),
+				ownerType: $suite->getOwnerType(),
+				ownerId: $suite->getOwnerId(),
+				revokedBy: $revocation->revokedBy,
+				compromised: $revocation->isCompromise(),
+			)
+		);
+	}//end dispatchRevoked()
+
+	/**
+	 * Record the revocation in the audit trail.
+	 *
+	 * @param EncryptionSuite $suite The suite as revoked
+	 * @param SuiteRevocation $revocation The revocation
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 */
+	private function auditRevoked(EncryptionSuite $suite, SuiteRevocation $revocation): void {
+		$this->eventDispatcher?->dispatchTyped(
+			$this->auditEvents->forUser(
+				actorId: $revocation->revokedBy,
+				eventType: AuditEventTypes::SUITE_REVOKED,
+				objectType: 'suite',
+				objectId: $suite->getId(),
+				metadata: [
+					'reason' => $revocation->reason,
+					'markCompromised' => $revocation->isCompromise(),
+					'emergencyContactsDestroyed' => $revocation->contactsDestroyed,
+				],
+			)
+		);
+	}//end auditRevoked()
 
 	/**
 	 * Record a refused revocation in the audit trail (keepiq#870).

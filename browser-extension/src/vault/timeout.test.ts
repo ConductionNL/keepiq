@@ -74,20 +74,44 @@ describe('event options', () => {
 	})
 })
 
-describe('two accounts', () => {
-	/** @spec openspec/specs/extension-baseline/spec.md#scenario-idle-and-system-lock */
-	it('locks only the account whose timer expired first, then the other on a system lock, and keeps both paired', async () => {
-		const timed = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'a')
-		const onLock = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'b')
+describe('Each account locks on its own timer', () => {
+	it('locks the 5 minute account after 5 idle minutes, and both on an OS lock', async () => {
+		// @e2e extension-account-switching::each-account-locks-on-its-own-timer
+		const a = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'a')
+		const b = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'b')
+		const now = Date.now()
+		await touch(now)
+		await enforce(now + 5 * MINUTE)
+		expect(await hasKey(a)).toBe(false)
+		expect(await hasKey(b)).toBe(true)
+		await onIdleStateChanged('locked')
+		expect(await hasKey(b)).toBe(false)
+		expect((await getAccount(a))?.appPassword).toBe('pw')
+	})
+
+	it('locks the account on a timer first, then the one on system lock, and keeps both paired', async () => {
+		// @e2e extension-baseline::idle-and-system-lock
+		const timed = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'timed')
+		const onSystem = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'system')
 		const now = Date.now()
 		await touch(now)
 		await enforce(now + 6 * MINUTE)
 		expect(await hasKey(timed)).toBe(false)
-		expect(await hasKey(onLock)).toBe(true)
+		expect(await hasKey(onSystem)).toBe(true)
 		await onIdleStateChanged('locked')
-		expect(await hasKey(onLock)).toBe(false)
+		expect(await hasKey(onSystem)).toBe(false)
 		expect((await getAccount(timed))?.appPassword).toBe('pw')
-		expect((await getAccount(onLock))?.appPassword).toBe('pw')
+		expect((await getAccount(onSystem))?.appPassword).toBe('pw')
+	})
+
+	it('locks every unlocked account on an OS lock, whatever its delay', async () => {
+		const timed = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'a')
+		const onLock = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'b')
+		const never = await unlocked({ vaultTimeout: 'never', vaultTimeoutAction: 'lock' }, 'c')
+		await onIdleStateChanged('idle')
+		expect([await hasKey(timed), await hasKey(onLock), await hasKey(never)]).toEqual([true, true, true])
+		await onIdleStateChanged('locked')
+		expect([await hasKey(timed), await hasKey(onLock), await hasKey(never)]).toEqual([false, false, false])
 	})
 })
 

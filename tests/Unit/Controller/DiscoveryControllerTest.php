@@ -92,6 +92,29 @@ class DiscoveryControllerTest extends TestCase {
 	}//end testDocumentShape()
 
 	/**
+	 * The secret routes and the audience URL are the consumer's addresses: each is built from the generated route,
+	 * and the audience URL is the token endpoint as an absolute URL.
+	 *
+	 * @return void
+	 */
+	public function testDocumentPublishesTheSecretRoutesAndTheAudienceUrl(): void {
+		$data = $this->controller->document()->getData();
+		$index = '/apps/keepiq/api/v1/app/secrets';
+
+		$this->assertSame(
+			[
+				'list' => $index,
+				'byId' => $index . '/{id}',
+				'byName' => $index . '/by-name/{name}',
+				'create' => $index,
+				'update' => $index . '/{id}',
+			],
+			$data['secrets']
+		);
+		$this->assertSame('https://nc.test/apps/keepiq/api/v1/token', $data['assertion']['audienceUrl']);
+	}//end testDocumentPublishesTheSecretRoutesAndTheAudienceUrl()
+
+	/**
 	 * The document advertises conditional write-back and the expiry date in
 	 * the envelope, so a consumer can rely on both.
 	 *

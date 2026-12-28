@@ -25,11 +25,15 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use DateTimeZone;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -50,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  * @uses   \OCA\Keepiq\Db\SuiteOwnerRef
  */
+#[UsesClass(SecretRowWindow::class)]
 class SecretMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -252,12 +257,8 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [$this->row(id: 's1')]);
 
 		$found = $this->mapper()->findByOwner(
-			ownerType: 'user',
-			ownerId: 'alice',
-			sort: 'key; DROP TABLE',
-			direction: 'desc',
-			limit: 10,
-			offset: 20
+			filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice'),
+			window: new SecretRowWindow(sort: 'key; DROP TABLE', direction: 'desc', limit: 10, offset: 20)
 		);
 
 		$this->assertSame(expected: ['s1'], actual: $this->ids(secrets: $found));
@@ -274,13 +275,30 @@ class SecretMapperQueriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindByOwnerKeepsAnAllowedSortColumn(): void {
-		$this->mapper()->findByOwner(ownerType: 'user', ownerId: 'alice', sort: 'created_at', direction: 'asc');
+		$this->mapper()->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice'), window: new SecretRowWindow(sort: 'created_at'));
 
 		$this->assertSame(
 			expected: ['orderBy(created_at, ASC)', 'addOrderBy(name, ASC)', 'setMaxResults(1000)', 'setFirstResult(0)'],
 			actual: array_slice($this->opsOf(index: 0), -4)
 		);
 	}//end testFindByOwnerKeepsAnAllowedSortColumn()
+
+	/**
+	 * A whole-vault sweep reads up to ALL_ROWS rows, in name order.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByOwnerReadsTheWholeVault(): void {
+		$this->mapper()->findAllByOwner(ownerType: 'user', ownerId: 'alice');
+
+		$ops = $this->opsOf(index: 0);
+		$this->assertSame(
+			expected: ['orderBy(name, ASC)', 'setMaxResults(100000)', 'setFirstResult(0)'],
+			actual: array_slice($ops, -3)
+		);
+		$this->assertSame(expected: SecretMapper::ALL_ROWS, actual: 100000);
+		$this->assertContains(needle: 'alice', haystack: $this->paramsOf(index: 0));
+	}//end testFindAllByOwnerReadsTheWholeVault()
 
 	/**
 	 * A type filter looks the type up first; on Passkey the listing and its
@@ -295,7 +313,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [$this->row(id: 'pk-item'), $this->row(id: 'login-with-passkey')]);
 		$mapper = $this->mapper();
 
-		$found = $mapper->findByOwner(ownerType: 'user', ownerId: 'alice', typeId: 't-passkey');
+		$found = $mapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: 'alice', typeId: 't-passkey'));
 
 		$this->assertSame(expected: ['pk-item', 'login-with-passkey'], actual: $this->ids(secrets: $found));
 		$this->assertSame(
@@ -320,7 +338,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->queueRows(rows: [['name' => 'login']]);
 		$this->queueRows(rows: [['cnt' => 3]]);
 
-		$this->assertSame(expected: 3, actual: $this->mapper()->countByOwner(ownerType: 'user', ownerId: 'alice', typeId: 't-login'));
+		$this->assertSame(expected: 3, actual: $this->mapper()->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: 'alice', typeId: 't-login')));
 		$this->assertContains(needle: 'andWhere(eq(type_id, :p2))', haystack: $this->opsOf(index: 0));
 		$this->assertSame(expected: [], actual: preg_grep(pattern: '/passkeys/', array: $this->opsOf(index: 0)));
 	}//end testAnotherTypeFilterMatchesTheTypeOnly()
@@ -563,7 +581,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$mapper = $this->mapper();
 		$before = new DateTime('2026-06-01T00:00:00+00:00');
 
-		$this->assertSame(expected: 5, actual: $mapper->countByOwner(ownerType: 'user', ownerId: 'alice'));
+		$this->assertSame(expected: 5, actual: $mapper->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: 'alice')));
 		$this->assertSame(expected: 2, actual: $mapper->countByTypeId(typeId: 'cert', expiresBefore: $before));
 		$this->assertSame(expected: 0, actual: $mapper->countByFolder(folderId: 'f1'));
 		$this->assertSame(expected: 7, actual: $mapper->countByFolderIds(folderIds: ['f1', 'f2']));
@@ -662,7 +680,7 @@ class SecretMapperQueriesTest extends TestCase {
 		$this->assertSame(expected: 9, actual: $mapper->countBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'));
 		$this->assertSame(expected: 1, actual: $mapper->countUnaccountedBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'));
 		$failed = $mapper->findFailedBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice', limit: 0);
-		$paged = $mapper->findBySuiteForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice', limit: 10, offset: -5);
+		$paged = $mapper->findBySuiteForOwner(ref: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'), limit: 10, offset: -5);
 
 		$this->assertSame(expected: ['s1'], actual: $this->ids(secrets: $failed));
 		$this->assertSame(expected: ['s2'], actual: $this->ids(secrets: $paged));

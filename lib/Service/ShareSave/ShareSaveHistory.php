@@ -158,8 +158,7 @@ class ShareSaveHistory {
 
 		$this->auditTrail->recordTeamWriteSync(
 			userId: $userId,
-			secretId: $path->source->getId(),
-			secretName: $path->source->getName(),
+			source: $path->source,
 			changedFields: $changedFields,
 			skippedUserIds: array_values(array_unique($holders)),
 		);

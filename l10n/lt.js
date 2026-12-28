@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Laikotarpio datos laukas",
+        "None: the widget does not follow the period": "Nėra: valdiklis neseka laikotarpio",
+        "Report a bug": "Pranešti apie klaidą",
+        "The administrator has not set a start date field.": "Administratorius nenustatė pradžios datos lauko.",
+        "Starts {weekday}": "Pradeda {weekday}",
+        "Selection": "Pasirinkimas",
+        "People by filter": "Žmonės pagal filtrą",
+        "New colleagues": "Nauji kolegos",
+        "Started in the last (days, 1–90)": "Pradėjo per paskutines (dienos, 1–90)",
+        "Starts within (days, 0–30)": "Pradės per artimiausias (dienos, 0–30)",
+        "Must be between {min} and {max}": "Turi būti tarp {min} ir {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ši paslaptis bendrinama su daug partnerių organizacijų, todėl išsaugojimas laukia užklausų ribos ir tada tęsiamas. Neuždarykite šio lango.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Per daug užklausų partnerių organizacijoms. Niekas neišsaugota; bandykite dar kartą po minutės.",
         "This version cannot be restored to this secret. Nothing was saved.": "Šios versijos negalima atkurti šiai paslapčiai. Niekas neišsaugota.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Paslaptis sukurta",
         "Secret updated": "Paslaptis atnaujinta",
         "Secret read": "Paslaptis perskaityta",
+        "Secret used": "Paslaptis panaudota",
         "Secret deleted": "Paslaptis ištrinta",
         "Folder deleted with contents": "Aplankas ištrintas su turiniu",
         "Share granted": "Bendrinimas suteiktas",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Bendrinami komandos aplankai: {n}",
         "Sharing as a team folder failed for: {names}": "Nepavyko bendrinti kaip komandos aplanko: {names}",
         "Ready since {date}": "Paruošta nuo {date}",
-        "I did not expect this": "Šito nesitikiu"
+        "I did not expect this": "Šito nesitikiu",
+        "Credential handovers": "Perduoti prisijungimo duomenys",
+        "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

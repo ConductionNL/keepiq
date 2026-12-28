@@ -39,6 +39,7 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederatedShareSources;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\PartnerWrite;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -282,7 +283,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 			row: $this->read('fs-1'),
 			certFingerprint: strtoupper(self::FINGERPRINT),
 			ciphertext: ['key' => self::NEW_KEY, 'login' => null, 'additionalFields' => null],
-			savedAt: $at,
+			write: new PartnerWrite(savedAt: $at),
 		);
 
 		$this->assertSame(self::NEW_KEY, $row->getKey());
@@ -313,7 +314,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 			row: $row,
 			certFingerprint: self::FINGERPRINT,
 			ciphertext: ['key' => self::NEW_KEY, 'login' => null, 'additionalFields' => null],
-			savedAt: new DateTime(),
+			write: new PartnerWrite(savedAt: new DateTime()),
 		);
 	}
 
@@ -324,7 +325,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 			row: $this->read('fs-1'),
 			certFingerprint: 'nope',
 			ciphertext: ['key' => self::NEW_KEY, 'login' => null, 'additionalFields' => null],
-			savedAt: new DateTime(),
+			write: new PartnerWrite(savedAt: new DateTime()),
 		);
 	}
 
@@ -472,7 +473,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 				row: $this->read('fs-2'),
 				certFingerprint: self::FINGERPRINT,
 				ciphertext: ['key' => 'NEWER-CIPHER-KEY', 'login' => null, 'additionalFields' => null],
-				savedAt: new DateTime('2026-10-13T12:01:00Z'),
+				write: new PartnerWrite(savedAt: new DateTime('2026-10-13T12:01:00Z')),
 			);
 		};
 
@@ -500,7 +501,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 				row: $this->read($id),
 				certFingerprint: self::FINGERPRINT,
 				ciphertext: ['key' => self::NEW_KEY, 'login' => null, 'additionalFields' => null],
-				savedAt: new DateTime('2026-10-13T12:00:00Z'),
+				write: new PartnerWrite(savedAt: new DateTime('2026-10-13T12:00:00Z')),
 			);
 		}
 	}
@@ -513,7 +514,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 			row: $this->read('fs-1'),
 			certFingerprint: self::FINGERPRINT,
 			ciphertext: ['key' => self::NEW_KEY, 'login' => null, 'additionalFields' => null],
-			savedAt: new DateTime('2026-10-13T12:00:00Z'),
+			write: new PartnerWrite(savedAt: new DateTime('2026-10-13T12:00:00Z')),
 		);
 		$this->assertSame(['status' => FederatedShare::STATUS_ACTIVE, 'pending' => 'SHARE_UPDATED'], $this->stored('fs-1'));
 	}

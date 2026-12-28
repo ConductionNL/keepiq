@@ -27,6 +27,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use PHPUnit\Framework\TestCase;
@@ -146,7 +147,9 @@ class SecretListTypeFilterTest extends TestCase {
 	 * @return list<Secret>
 	 */
 	private function listed(string $typeId): array {
-		return $this->mapper->findByOwner(ownerType: 'user', ownerId: $this->owner, typeId: $typeId, state: SecretMapper::STATE_LIVE);
+		return $this->mapper->findByOwner(
+			filter: new SecretListFilter(ownerType: 'user', ownerId: $this->owner, typeId: $typeId, state: SecretMapper::STATE_LIVE)
+		);
 	}//end listed()
 
 	/**

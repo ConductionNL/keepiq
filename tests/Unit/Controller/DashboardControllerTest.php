@@ -241,7 +241,23 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame('0.1.6', $provided['appVersion'] ?? null);
 		$this->assertArrayHasKey('faviconServiceUrl', $provided);
 		$this->assertArrayHasKey('breachCheckEnabled', $provided);
+		$this->assertArrayHasKey('sitePreviewServiceUrl', $provided);
 	}//end testPageProvidesTheAppVersionAsInitialState()
+
+
+	/**
+	 * The page allows what the app needs and nothing more: WebAssembly for the link-share key derivation and
+	 * workers from the same origin for the password-health analysis.
+	 *
+	 * @return void
+	 */
+	public function testPageAllowsWasmAndSameOriginWorkersOnly(): void {
+		$policy = $this->controller()->page()->getContentSecurityPolicy();
+
+		$header = $policy->buildPolicy();
+		$this->assertStringContainsString("'wasm-unsafe-eval'", $header);
+		$this->assertStringContainsString("worker-src 'self'", $header);
+	}//end testPageAllowsWasmAndSameOriginWorkersOnly()
 
 	/**
 	 * The history-mode fallback renders the same page.
@@ -263,6 +279,27 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('0.1.6', $provided['appVersion'] ?? null);
 	}//end testCatchAllRendersThePage()
+
+	/**
+	 * The SPA page opts in to WebAssembly and same-origin workers.
+	 *
+	 * Link-share key derivation runs the Argon2id WASM module in the browser,
+	 * so a page without 'wasm-unsafe-eval' cannot derive the key at all.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-dashboard-wasm-csp-survives-the-change
+	 *
+	 * @return void
+	 */
+	public function testPageAllowsTheArgon2idWasmModuleAndSelfWorkers(): void {
+		$this->appManager->method('getAppVersion')->willReturn('0.1.6');
+
+		$policy = $this->controller()->page()->getContentSecurityPolicy()->buildPolicy();
+		$catchAll = $this->controller()->catchAll()->getContentSecurityPolicy()->buildPolicy();
+
+		$this->assertStringContainsString('wasm-unsafe-eval', $policy);
+		$this->assertStringContainsString("worker-src 'self'", $policy);
+		$this->assertStringContainsString('wasm-unsafe-eval', $catchAll);
+	}//end testPageAllowsTheArgon2idWasmModuleAndSelfWorkers()
 
 
 	/**

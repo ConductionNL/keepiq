@@ -288,6 +288,7 @@ Keepiq SHALL run a background job that transitions an emergency access request f
 Keepiq's secret-read authorization SHALL treat a `granted` emergency access request as an additional valid identity for the named owner's secrets, without introducing a parallel access-control mechanism.
 
 #### Scenario: Contact with granted view access can read the owner's secrets
+@e2e exclude not built: the secret list and read endpoints check no emergency grant; a granted contact fetches the grantor's recovery envelope instead (`emergencyAccess#envelope`) and the secret read path is unchanged
 
 - **GIVEN** a `granted` emergency access request naming a contact for a specific owner, level `view`
 - **WHEN** the contact calls the secret list/read endpoints
@@ -309,4 +310,5 @@ Keepiq SHALL dispatch typed events for request, rejection, and grant so the (sep
 
 - **GIVEN** an emergency access request transitions to `granted`
 - **WHEN** the transition occurs
-- **THEN** an `EmergencyAccessGrantedEvent` MUST be dispatched carrying only owner id, contact id, request id, and timestamps — never key material or secret content
+- **THEN** a typed audit event of type `emergency_access.granted` (`AuditEventTypes::EMERGENCY_ACCESS_GRANTED`, dispatched by `EmergencyAccessAuditTrail::recordGranted`) MUST be dispatched carrying only the grantor (owner) id, the grantee (contact) id, the relationship id as its object id, the access level and the wait period — never key material or secret content; the audit trail stamps the time when it persists the entry
+- @e2e exclude Event payload, not DOM-observable; covered by tests/Unit/Service/EmergencyAccessAuditTrailTest.php::testGrantedCarriesOnlyTheRelationAndNeverKeyMaterial and testGrantedIsByTheGrantorWithLevelAndWait, and the dispatch on designation by tests/Unit/Service/EmergencyAccessDesignateTest.php

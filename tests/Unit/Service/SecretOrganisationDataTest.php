@@ -87,7 +87,7 @@ class SecretOrganisationDataTest extends TestCase {
 		$plain = $this->row('s-2');
 
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([$starred, $plain]);
+		$secretMapper->method('findAllByOwner')->willReturn([$starred, $plain]);
 		$tagMapper = $this->createMock(SecretTagMapper::class);
 		$tagMapper->expects($this->once())->method('findTagsBySecretIds')->with('alice', ['s-1', 's-2'])
 			->willReturn(['s-1' => ['finance', 'on call']]);
@@ -129,7 +129,7 @@ class SecretOrganisationDataTest extends TestCase {
 	 */
 	public function testGdprPackageCarriesTheExtraAddresses(): void {
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([$this->row('s-1'), $this->row('s-2')]);
+		$secretMapper->method('findAllByOwner')->willReturn([$this->row('s-1'), $this->row('s-2')]);
 		$urlMapper = $this->createMock(SecretUrlMapper::class);
 		$urlMapper->expects($this->once())->method('findUrlsBySecretIds')->with(['s-1', 's-2'])
 			->willReturn(['s-2' => ['https://login.example.com', 'https://example.net']]);
@@ -171,7 +171,7 @@ class SecretOrganisationDataTest extends TestCase {
 	 */
 	public function testCascadesDropTags(): void {
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$tagMapper = $this->createMock(SecretTagMapper::class);
 		$tagMapper->expects($this->once())->method('deleteBySecret')->with('s-1');
 		$tagMapper->expects($this->once())->method('deleteByOwner')->with('alice');

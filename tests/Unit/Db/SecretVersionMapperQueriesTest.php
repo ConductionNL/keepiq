@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use DateTime;
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -363,14 +364,12 @@ class SecretVersionMapperQueriesTest extends TestCase {
 		$this->assertSame(
 			expected: ['s1', 's2'],
 			actual: $mapper->findSecretIdsWithSuiteVersionsForOwner(
-				encryptionSuiteId: 'suite-1',
-				ownerType: 'user',
-				ownerId: 'alice',
+				ref: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'),
 				limit: 0,
 				offset: -4
 			)
 		);
-		$second = $mapper->findSecretIdsWithSuiteVersionsForOwner(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice');
+		$second = $mapper->findSecretIdsWithSuiteVersionsForOwner(ref: new SuiteOwnerRef(encryptionSuiteId: 'suite-1', ownerType: 'user', ownerId: 'alice'));
 		$this->assertSame(expected: [], actual: $second);
 
 		$this->assertSame(

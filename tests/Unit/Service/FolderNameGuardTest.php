@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\DuplicateFolderNameException;
 use OCA\Keepiq\Service\FolderNameGuard;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FolderNameGuard::class)]
 #[UsesClass(DuplicateFolderNameException::class)]
 #[UsesClass(ConflictException::class)]
+#[UsesClass(FolderPlace::class)]
 class FolderNameGuardTest extends TestCase {
 	/**
 	 * A free name passes and the mapper is asked with every argument.
@@ -42,13 +44,11 @@ class FolderNameGuardTest extends TestCase {
 	public function testAFreeNamePasses(): void {
 		$mapper = $this->createMock(FolderMapper::class);
 		$mapper->expects($this->once())->method('existsInParent')
-			->with('user', 'alice', 'parent-1', 'Work', 'folder-9')
+			->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'), 'Work', 'folder-9')
 			->willReturn(false);
 
 		(new FolderNameGuard(mapper: $mapper))->assertNameUnique(
-			ownerType: 'user',
-			ownerId: 'alice',
-			parentId: 'parent-1',
+			place: new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'parent-1'),
 			name: 'Work',
 			excludeId: 'folder-9'
 		);
@@ -63,12 +63,12 @@ class FolderNameGuardTest extends TestCase {
 	public function testATakenNameIsRefused(): void {
 		$mapper = $this->createMock(FolderMapper::class);
 		$mapper->expects($this->once())->method('existsInParent')
-			->with('team', 'team-1', null, 'Shared', null)
+			->with(new FolderPlace(ownerType: 'team', ownerId: 'team-1', parentId: null), 'Shared', null)
 			->willReturn(true);
 
 		$this->expectException(DuplicateFolderNameException::class);
 		$this->expectExceptionMessage("A folder named 'Shared' already exists in this location");
 
-		(new FolderNameGuard(mapper: $mapper))->assertNameUnique(ownerType: 'team', ownerId: 'team-1', parentId: null, name: 'Shared');
+		(new FolderNameGuard(mapper: $mapper))->assertNameUnique(place: new FolderPlace(ownerType: 'team', ownerId: 'team-1', parentId: null), name: 'Shared');
 	}//end testATakenNameIsRefused()
 }//end class

@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Service;
 
 use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SuiteMigration;
+use OCA\Keepiq\Db\SuiteOwnerRef;
 
 /**
  * The bounds of one work page.
@@ -78,6 +79,17 @@ final class MigrationWorkPage {
 	public function oldSuiteId(): string {
 		return $this->migration->getOldSuiteId();
 	}//end oldSuiteId()
+
+	/**
+	 * The owning user's rows still bound to the old suite, as a query reference.
+	 *
+	 * @return SuiteOwnerRef
+	 *
+	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
+	 */
+	public function suiteOwner(): SuiteOwnerRef {
+		return new SuiteOwnerRef(encryptionSuiteId: $this->oldSuiteId(), ownerType: 'user', ownerId: $this->ownerId);
+	}//end suiteOwner()
 
 	/**
 	 * What the work page is: the migration, its suites, the clamped bounds and the version window.

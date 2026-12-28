@@ -165,27 +165,53 @@ class PassworkCallProxy {
 			throw new PassworkSyncException(message: 'Integriq did not answer the Passwork call', status: 503, check: 'not-available');
 		}
 
-		$refusal = null;
-		if (method_exists($event, 'getRefusal') === true) {
-			$refusal = $event->getRefusal();
-		}
-
+		$refusal = self::refusalOf(event: $event);
 		if (is_array($refusal) === true) {
 			$code = (string) ($refusal['code'] ?? 'refused');
 			$this->log(method: $method, template: $template, outcome: $code);
 			return ['code' => $code, 'reason' => (string) ($refusal['reason'] ?? '')];
 		}
 
-		$result = [];
-		if (method_exists($event, 'getResult') === true) {
-			$result = (array) $event->getResult();
-		}
-
+		$result = self::resultOf(event: $event);
 		$status = (int) ($result['status'] ?? 0);
 		$this->log(method: $method, template: $template, outcome: (string) $status);
 
 		return ['status' => $status, 'body' => ($result['body'] ?? null)];
 	}//end answer()
+
+	/**
+	 * Integriq's refusal on the event, null when it set none or the event cannot carry one.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return mixed The refusal, an array when integriq refused the call.
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+	 */
+	private static function refusalOf(Event $event): mixed {
+		if (method_exists($event, 'getRefusal') === false) {
+			return null;
+		}
+
+		return $event->getRefusal();
+	}//end refusalOf()
+
+	/**
+	 * Integriq's result on the event, empty when the event cannot carry one.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array<array-key, mixed> The result, with `status` and `body` when Passwork answered.
+	 *
+	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-only-sync-owners-reach-passwork-and-only-on-read-paths-req-pws-002
+	 */
+	private static function resultOf(Event $event): array {
+		if (method_exists($event, 'getResult') === false) {
+			return [];
+		}
+
+		return (array) $event->getResult();
+	}//end resultOf()
 
 	/**
 	 * Log one call: method, path template and outcome, never a body, header or id.

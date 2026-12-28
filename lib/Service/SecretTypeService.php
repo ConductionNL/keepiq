@@ -38,6 +38,8 @@ use Ramsey\Uuid\Uuid;
 
 /**
  * Business logic for SecretType lifecycle.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Creating a type joins the mappers, the refusals and the NewSecretType it is given.
  */
 class SecretTypeService implements SecretTypeServiceInterface {
 
@@ -134,12 +136,9 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	/**
 	 * Create a custom SecretType.
 	 *
-	 * @param string $name The unique type name
-	 * @param string $label The human-readable label
-	 * @param string $scope The scope (user or global)
+	 * @param NewSecretType $definition The name, label, scope and fields asked for
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The fields an item of this type carries (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -150,15 +149,10 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function createType(
-		string $name,
-		string $label,
-		string $scope,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType {
-		$name = trim($name);
+	public function createType(NewSecretType $definition, string $userId, bool $isAdmin): SecretType {
+		$name = trim($definition->name);
+		$label = $definition->label;
+		$scope = $definition->scope;
 		if ($name === '' || $label === '') {
 			throw new InvalidArgumentException('Type name and label are required');
 		}
@@ -177,7 +171,7 @@ class SecretTypeService implements SecretTypeServiceInterface {
 		$type->setLabel($label);
 		$type->setScope($scope);
 		$type->setOwnerId($ownerScopeId);
-		$type->setFieldList($this->normaliseFields(fields: $fields ?? []));
+		$type->setFieldList($this->normaliseFields(fields: $definition->fields ?? []));
 		$type->setCreatedAt(new DateTime());
 
 		$this->mapper->insert($type);
@@ -230,10 +224,9 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * Rename (relabel) a custom SecretType the requester is allowed to manage.
 	 *
 	 * @param string $id The type ID
-	 * @param string $label The new label
+	 * @param TypeEdit $edit The new label and the new field list, or null fields to keep it (admin-18)
 	 * @param string $userId The requesting Nextcloud user ID
 	 * @param bool $isAdmin Whether the requester is an administrator
-	 * @param array<mixed>|null $fields The new field list, or null to keep it (admin-18)
 	 *
 	 * @return SecretType
 	 *
@@ -244,14 +237,8 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/admin-secret-types/spec.md#requirement-item-type-definitions
 	 */
-	public function updateType(
-		string $id,
-		string $label,
-		string $userId,
-		bool $isAdmin,
-		?array $fields=null,
-	): SecretType {
-		$label = trim($label);
+	public function updateType(string $id, TypeEdit $edit, string $userId, bool $isAdmin): SecretType {
+		[$label, $fields] = [trim($edit->label), $edit->fields];
 		if ($label === '') {
 			throw new InvalidArgumentException('Label is required');
 		}

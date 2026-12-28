@@ -82,49 +82,108 @@ class WebManifestController extends Controller {
 	public function manifest(): DataDisplayResponse {
 		// A path, not the retired '#/secrets' hash form — the SPA's
 		// createWebHistory router never reads the fragment.
-		$vaultUrl = $this->urlGenerator->linkToRouteAbsolute('keepiq.dashboard.page') . 'secrets';
 		$startUrl = $this->urlGenerator->linkToRouteAbsolute('keepiq.dashboard.page');
-		$scope = $this->urlGenerator->linkToRoute('keepiq.dashboard.page');
-		$maskable = $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, 'pwa-icon-maskable.svg'));
-		$anyIcon = $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, 'pwa-icon.svg'));
-		// Raster copies: some mobile browsers only offer to install with PNG
-		// icons at 192 and 512 pixels.
-		$pngIcon = fn (string $name): string => $this->urlGenerator->getAbsoluteURL(
-			$this->urlGenerator->imagePath(AppIdentity::APP_ID, $name)
+
+		return $this->respond(
+			manifest: [
+				...$this->identity(),
+				'start_url' => $startUrl,
+				'scope' => $this->urlGenerator->linkToRoute('keepiq.dashboard.page'),
+				'orientation' => 'portrait-primary',
+				'icons' => [...$this->svgIcons(), ...$this->pngIcons()],
+				'shortcuts' => $this->shortcuts(vaultUrl: $startUrl . 'secrets'),
+			]
 		);
-		// The instance theme colour (nldesign or the admin's theming), so an
-		// organisation theme reaches the browser chrome too.
+	}//end manifest()
+
+	/**
+	 * The app name, description, display mode and colours.
+	 *
+	 * The colours are the instance theme colour (nldesign or the admin's theming), so an organisation theme
+	 * reaches the browser chrome too.
+	 *
+	 * @return array<string,string>
+	 */
+	private function identity(): array {
 		$themeColor = self::themeColor(defaults: $this->defaults);
 
-		$manifest = [
+		return [
 			'name' => 'Keepiq',
 			'short_name' => 'Keepiq',
 			'description' => 'Encrypted secrets manager and zero-knowledge vault.',
 			'display' => 'standalone',
 			'theme_color' => $themeColor,
 			'background_color' => $themeColor,
-			'start_url' => $startUrl,
-			'scope' => $scope,
-			'orientation' => 'portrait-primary',
-			'icons' => [
-				['src' => $anyIcon, 'sizes' => '192x192', 'type' => 'image/svg+xml', 'purpose' => 'any'],
-				['src' => $anyIcon, 'sizes' => '512x512', 'type' => 'image/svg+xml', 'purpose' => 'any'],
-				['src' => $maskable, 'sizes' => '192x192', 'type' => 'image/svg+xml', 'purpose' => 'maskable'],
-				['src' => $maskable, 'sizes' => '512x512', 'type' => 'image/svg+xml', 'purpose' => 'maskable'],
-				['src' => $pngIcon('pwa-icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
-				['src' => $pngIcon('pwa-icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
-				['src' => $pngIcon('pwa-icon-maskable-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
-				['src' => $pngIcon('pwa-icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
-			],
-			'shortcuts' => [
-				[
-					'name' => 'Open vault',
-					'url' => $vaultUrl,
-					'icons' => [['src' => $anyIcon, 'sizes' => '192x192', 'type' => 'image/svg+xml']],
-				],
+		];
+	}//end identity()
+
+	/**
+	 * The vector icons, any-purpose and maskable, at 192 and 512 pixels.
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	private function svgIcons(): array {
+		$any = $this->imageUrl(name: 'pwa-icon.svg');
+		$maskable = $this->imageUrl(name: 'pwa-icon-maskable.svg');
+
+		return [
+			['src' => $any, 'sizes' => '192x192', 'type' => 'image/svg+xml', 'purpose' => 'any'],
+			['src' => $any, 'sizes' => '512x512', 'type' => 'image/svg+xml', 'purpose' => 'any'],
+			['src' => $maskable, 'sizes' => '192x192', 'type' => 'image/svg+xml', 'purpose' => 'maskable'],
+			['src' => $maskable, 'sizes' => '512x512', 'type' => 'image/svg+xml', 'purpose' => 'maskable'],
+		];
+	}//end svgIcons()
+
+	/**
+	 * The raster copies: some mobile browsers only offer to install with PNG icons at 192 and 512 pixels.
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	private function pngIcons(): array {
+		return [
+			['src' => $this->imageUrl(name: 'pwa-icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+			['src' => $this->imageUrl(name: 'pwa-icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+			['src' => $this->imageUrl(name: 'pwa-icon-maskable-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable'],
+			['src' => $this->imageUrl(name: 'pwa-icon-maskable-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
+		];
+	}//end pngIcons()
+
+	/**
+	 * The launcher shortcuts: the vault.
+	 *
+	 * @param string $vaultUrl The vault's absolute URL
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function shortcuts(string $vaultUrl): array {
+		return [
+			[
+				'name' => 'Open vault',
+				'url' => $vaultUrl,
+				'icons' => [['src' => $this->imageUrl(name: 'pwa-icon.svg'), 'sizes' => '192x192', 'type' => 'image/svg+xml']],
 			],
 		];
+	}//end shortcuts()
 
+	/**
+	 * The absolute URL of one of the app's images.
+	 *
+	 * @param string $name The image file name
+	 *
+	 * @return string The absolute URL
+	 */
+	private function imageUrl(string $name): string {
+		return $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath(AppIdentity::APP_ID, $name));
+	}//end imageUrl()
+
+	/**
+	 * The manifest as a cacheable `application/manifest+json` response.
+	 *
+	 * @param array<string,mixed> $manifest The manifest
+	 *
+	 * @return DataDisplayResponse
+	 */
+	private function respond(array $manifest): DataDisplayResponse {
 		return new DataDisplayResponse(
 			data: (string)json_encode($manifest, JSON_UNESCAPED_SLASHES),
 			statusCode: Http::STATUS_OK,
@@ -133,7 +192,7 @@ class WebManifestController extends Controller {
 				'Cache-Control' => 'public, max-age=3600',
 			]
 		);
-	}//end manifest()
+	}//end respond()
 
 	/**
 	 * The browser chrome colour: the instance's primary theme colour, or the

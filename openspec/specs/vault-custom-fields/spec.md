@@ -19,13 +19,11 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - **AND** the detail sidebar lists Port but no field named `@schema`
 
 #### Scenario: An old secret still opens
-
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
 
 #### Scenario: A hidden field from an earlier build
-
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711

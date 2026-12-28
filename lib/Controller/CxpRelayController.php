@@ -251,8 +251,8 @@ class CxpRelayController extends Controller {
 	 *
 	 * @return JSONResponse|string The refusal, or the pairing id to use.
 	 */
-	private function resolvePairingForWrite(?string $pairingId): JSONResponse|string {
-		if ($pairingId === null || $pairingId === '') {
+	private function resolvePairingForWrite(string|null $pairingId): JSONResponse|string {
+		if ((string)$pairingId === '') {
 			return $this->mintPairing();
 		}
 

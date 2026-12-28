@@ -85,6 +85,9 @@ class ComplianceReportServiceTest extends TestCase {
 	 * labelling is present.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-reporting/spec.md#scenario-report-aggregates-the-metadata-sections
+	 * @spec openspec/specs/compliance-reporting/spec.md#scenario-no-strength-or-breach-statistics-appear
 	 */
 	public function testAggregateIsAllowlistedAndMetadataOnly(): void {
 		$aggregate = $this->service->aggregate();
@@ -224,4 +227,36 @@ class ComplianceReportServiceTest extends TestCase {
 			$this->closeDatabase();
 		}
 	}//end testUserSharesLeaveOutQuarantinedRows()
+	/**
+	 * The adoption and emergency-access sections count only live rows: an active suite of a user, and an emergency
+	 * contact that is granted, accepted or active.
+	 *
+	 * @return void
+	 */
+	public function testTheCountsAskForTheLiveStatesOnly(): void {
+		$queries = [];
+		$result  = $this->createMock(originalClassName: IResult::class);
+		$result->method('fetchOne')->willReturn(0);
+		$result->method('fetch')->willReturn(false);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('executeQuery')->willReturnCallback(
+			static function (string $sql) use (&$queries, $result) {
+				$queries[] = $sql;
+				return $result;
+			}
+		);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturn(365);
+		(new ComplianceReportService(
+			mapper: $this->mapper,
+			db: $db,
+			appConfig: $appConfig,
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+		))->aggregate();
+
+		$all = implode("\n", $queries);
+		$this->assertStringContainsString("status = 'active' AND owner_type = 'user'", $all);
+		$this->assertStringContainsString("state IN ('granted','accepted','active')", $all);
+		$this->assertStringContainsString("state IN ('requested','pending')", $all);
+	}//end testTheCountsAskForTheLiveStatesOnly()
 }//end class

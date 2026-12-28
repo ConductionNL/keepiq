@@ -82,14 +82,7 @@ class TeamFolderOffboardingService {
 	 */
 	public function offboard(string $leavingUserId, string $successorUserId, string $adminId): array {
 		$this->assertOffboardingAdmin(userId: $adminId);
-
-		if ($leavingUserId === '' || $successorUserId === '') {
-			throw new InvalidArgumentException(message: 'leavingUserId and successorUserId are required');
-		}
-
-		if ($leavingUserId === $successorUserId) {
-			throw new InvalidArgumentException(message: 'Successor must differ from the leaving user');
-		}
+		$this->assertDistinctUsers(leavingUserId: $leavingUserId, successorUserId: $successorUserId);
 
 		// Step 1 — revoke every team-folder-derived share held by the leaver.
 		$revoked = $this->shares->revokeTeamSharesForUser(targetUserId: $leavingUserId);
@@ -112,26 +105,20 @@ class TeamFolderOffboardingService {
 		$membershipsRemoved = $this->removeDirectMemberships(userId: $leavingUserId);
 		$stillCoveredByGroups = $this->coveringGroups(userId: $leavingUserId);
 
-		$this->logger->info(
-			'Offboarded ' . $leavingUserId . ': revoked ' . $revoked . ' team shares, transferred '
-			. $transferred . ' secrets and ' . $transfer['linksTransferred'] . ' link shares to '
-			. $successorUserId . ', removed '
-			. $membershipsRemoved . ' team-folder memberships, '
-			. count($stillCoveredByGroups) . ' group memberships still cover the user',
-			['app' => 'keepiq']
-		);
-
-		$this->audit->offboarded(
+		$this->report(
 			adminId: $adminId,
-			leavingUserId: $leavingUserId,
-			successorUserId: $successorUserId,
-			revoked: $revoked,
-			transferred: $transferred,
-			linksTransferred: $transfer['linksTransferred'],
-			membershipsRemoved: $membershipsRemoved,
-			coveringGroupIds: array_values(
-				array_unique(array_column($stillCoveredByGroups, 'groupId'))
-			),
+			summary: [
+				'outcome' => [
+					'leavingUserId' => $leavingUserId,
+					'successorUserId' => $successorUserId,
+					'revokedCount' => $revoked,
+					'transferredCount' => $transferred,
+					'linkSharesTransferredCount' => $transfer['linksTransferred'],
+					'membershipsRemovedCount' => $membershipsRemoved,
+					'coveringGroupIds' => array_values(array_unique(array_column($stillCoveredByGroups, 'groupId'))),
+				],
+				'stillCovered' => count($stillCoveredByGroups),
+			]
 		);
 
 		return [
@@ -142,6 +129,50 @@ class TeamFolderOffboardingService {
 			'stillCoveredByGroups' => $stillCoveredByGroups,
 		];
 	}//end offboard()
+
+	/**
+	 * Refuse an offboarding that names no distinct users.
+	 *
+	 * @param string $leavingUserId   The user being offboarded
+	 * @param string $successorUserId The user taking over owned team secrets
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On invalid input
+	 */
+	private function assertDistinctUsers(string $leavingUserId, string $successorUserId): void {
+		if ($leavingUserId === '' || $successorUserId === '') {
+			throw new InvalidArgumentException(message: 'leavingUserId and successorUserId are required');
+		}
+
+		if ($leavingUserId === $successorUserId) {
+			throw new InvalidArgumentException(message: 'Successor must differ from the leaving user');
+		}
+	}//end assertDistinctUsers()
+
+	/**
+	 * Log the offboarding and write its audit entry.
+	 *
+	 * @param string                                             $adminId The caller
+	 * @param array{outcome: array<string,mixed>, stillCovered: int} $summary The audited outcome, and how many group memberships still
+	 *        cover the user
+	 *
+	 * @return void
+	 */
+	private function report(string $adminId, array $summary): void {
+		$outcome = $summary['outcome'];
+		$stillCovered = $summary['stillCovered'];
+		$this->logger->info(
+			'Offboarded ' . $outcome['leavingUserId'] . ': revoked ' . $outcome['revokedCount'] . ' team shares, transferred '
+			. $outcome['transferredCount'] . ' secrets and ' . $outcome['linkSharesTransferredCount'] . ' link shares to '
+			. $outcome['successorUserId'] . ', removed '
+			. $outcome['membershipsRemovedCount'] . ' team-folder memberships, '
+			. $stillCovered . ' group memberships still cover the user',
+			['app' => 'keepiq']
+		);
+
+		$this->audit->offboarded(adminId: $adminId, outcome: $outcome);
+	}//end report()
 
 	/**
 	 * The group membership rows that still cover a user after offboarding.

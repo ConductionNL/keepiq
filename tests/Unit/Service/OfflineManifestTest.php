@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTarget;
@@ -104,8 +105,8 @@ class OfflineManifestTest extends TestCase {
 		$source->setUpdatedAt(new DateTime('2026-03-04T05:06:07+00:00'));
 		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->secrets->method('findByOwner')->willReturnCallback(
-			fn (string $ownerType, string $ownerId, ...$rest): array => $ownerType === 'user' && $ownerId === 'alice'
-				&& ($rest[6] ?? null) === SecretMapper::STATE_LIVE ? [$this->copy, $this->own] : []
+			fn (SecretListFilter $filter): array => $filter->ownerType === 'user' && $filter->ownerId === 'alice'
+				&& $filter->state === SecretMapper::STATE_LIVE ? [$this->copy, $this->own] : []
 		);
 		$this->secrets->method('findByIds')->willReturnCallback(
 			static fn (array $ids): array => $ids === ['s-source'] ? ['s-source' => $source] : []

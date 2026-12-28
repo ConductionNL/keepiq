@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use OCA\Keepiq\Db\UsedProofNonceMapper;
 use OCA\Keepiq\Exception\KeyProofRequiredException;
+use OCA\Keepiq\Service\KeyProof;
 use OCA\Keepiq\Service\VaultKeyProofService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\Exception as DbException;
@@ -84,7 +85,7 @@ class VaultKeyProofServiceTest extends TestCase {
 		$sig = $this->sign($this->service->signedMessage($nonce, ['pub', 'env']), $this->privateKeyPem);
 
 		$this->expectNotToPerformAssertions();
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['pub', 'env']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, ['pub', 'env']);
 	}//end testAValidProofVerifies()
 
 	public function testAProofSignedWithTheWrongKeyIsRefused(): void {
@@ -92,7 +93,7 @@ class VaultKeyProofServiceTest extends TestCase {
 		$sig = $this->sign($this->service->signedMessage($nonce, ['pub', 'env']), $this->privateKeyPem);
 
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($nonce, $sig, $this->otherPublicKeyPem, 'alice', self::PURPOSE, ['pub', 'env']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->otherPublicKeyPem), 'alice', self::PURPOSE, ['pub', 'env']);
 	}//end testAProofSignedWithTheWrongKeyIsRefused()
 
 	public function testAnAlteredBoundValueIsRefused(): void {
@@ -101,7 +102,7 @@ class VaultKeyProofServiceTest extends TestCase {
 
 		$this->expectException(KeyProofRequiredException::class);
 		// Same signature, but the server sees a different bound value.
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['pub', 'TAMPERED']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, ['pub', 'TAMPERED']);
 	}//end testAnAlteredBoundValueIsRefused()
 
 	public function testATamperedNonceIsRefused(): void {
@@ -110,7 +111,7 @@ class VaultKeyProofServiceTest extends TestCase {
 
 		$tampered = $nonce . 'x';
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($tampered, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($tampered, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testATamperedNonceIsRefused()
 
 	public function testAnExpiredChallengeIsRefused(): void {
@@ -121,7 +122,7 @@ class VaultKeyProofServiceTest extends TestCase {
 		$this->now += 10000;
 
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testAnExpiredChallengeIsRefused()
 
 	public function testAProofForAnotherPurposeIsRefused(): void {
@@ -129,7 +130,7 @@ class VaultKeyProofServiceTest extends TestCase {
 		$sig = $this->sign($this->service->signedMessage($nonce, []), $this->privateKeyPem);
 
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', 'update-private-key', []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', 'update-private-key', []);
 	}//end testAProofForAnotherPurposeIsRefused()
 
 	public function testAProofForAnotherUserIsRefused(): void {
@@ -137,12 +138,12 @@ class VaultKeyProofServiceTest extends TestCase {
 		$sig = $this->sign($this->service->signedMessage($nonce, []), $this->privateKeyPem);
 
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'mallory', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'mallory', self::PURPOSE, []);
 	}//end testAProofForAnotherUserIsRefused()
 
 	public function testAMissingProofIsRefused(): void {
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify('', '', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof('', '', $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testAMissingProofIsRefused()
 
 	/**
@@ -166,7 +167,7 @@ class VaultKeyProofServiceTest extends TestCase {
 	 */
 	private function refusalFor(string $nonce): string {
 		try {
-			$this->service->verify($nonce, 'sig', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+			$this->service->verify(new KeyProof($nonce, 'sig', $this->publicKeyPem), 'alice', self::PURPOSE, []);
 		} catch (KeyProofRequiredException $e) {
 			return $e->getMessage();
 		}
@@ -206,7 +207,7 @@ class VaultKeyProofServiceTest extends TestCase {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('instance secret is unset');
 
-		$service->verify('payload.mac', 'sig', $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$service->verify(new KeyProof('payload.mac', 'sig', $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testAnUnsetInstanceSecretRefusesToComputeAMac()
 
 	/**
@@ -247,10 +248,10 @@ class VaultKeyProofServiceTest extends TestCase {
 	 */
 	public function testAProofCanBeUsedOnlyOnce(): void {
 		[$nonce, $sig] = $this->prove(boundValues: ['pub', 'env']);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['pub', 'env']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, ['pub', 'env']);
 
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['pub', 'env']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, ['pub', 'env']);
 	}//end testAProofCanBeUsedOnlyOnce()
 
 	/**
@@ -262,7 +263,7 @@ class VaultKeyProofServiceTest extends TestCase {
 	public function testAUsedNonceIsKeptUntilItsChallengeExpires(): void {
 		[$nonce, $sig] = $this->prove(boundValues: []);
 		$this->now += 100;
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 
 		$this->assertSame([1300], array_values($this->store), 'a challenge issued at 1000 expires at 1300');
 		$this->assertSame([1100], $this->sweeps, 'expired claims are swept at the time of use');
@@ -283,11 +284,11 @@ class VaultKeyProofServiceTest extends TestCase {
 		$this->assertNotContains('OCP\\ICacheFactory', $types, 'single use must not hang on a cache');
 
 		[$nonce, $sig] = $this->prove(boundValues: []);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 
 		$this->expectException(KeyProofRequiredException::class);
 		$this->expectExceptionMessage('Proof already used');
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testAReplayIsRefusedWithoutAnyMemcache()
 
 	/**
@@ -306,7 +307,7 @@ class VaultKeyProofServiceTest extends TestCase {
 		[$nonce, $sig] = $this->prove(boundValues: []);
 
 		$this->expectException(KeyProofRequiredException::class);
-		$service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testAStoreFailureRefusesTheProof()
 
 	/**
@@ -319,14 +320,14 @@ class VaultKeyProofServiceTest extends TestCase {
 		[$nonce, $sig] = $this->prove(boundValues: []);
 
 		try {
-			$this->service->verify($nonce, $sig, $this->otherPublicKeyPem, 'alice', self::PURPOSE, []);
+			$this->service->verify(new KeyProof($nonce, $sig, $this->otherPublicKeyPem), 'alice', self::PURPOSE, []);
 			$this->fail('a proof checked against the wrong key must be refused');
 		} catch (KeyProofRequiredException) {
 			// Expected.
 		}
 
 		$this->assertSame([], $this->store, 'a refused proof must not consume its nonce');
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 		$this->assertCount(1, $this->store);
 	}//end testAFailedProofDoesNotConsumeItsNonce()
 
@@ -416,16 +417,16 @@ class VaultKeyProofServiceTest extends TestCase {
 				default => $pem,
 			};
 			try {
-				$this->service->verify($nonce, $signature ?? $sig, $pem, $user, $purpose, ['v']);
+				$this->service->verify(new KeyProof($nonce, $signature ?? $sig, $pem), $user, $purpose, ['v']);
 				$this->fail($name . ' verified');
 			} catch (KeyProofRequiredException $exception) {
 				$this->assertSame($message, $exception->getMessage(), $name);
 			}
 		}
 
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['v']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, ['v']);
 		$this->expectException(KeyProofRequiredException::class);
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, ['v']);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, ['v']);
 	}//end testEachRefusalNamesItsCheckAndKeepsTheNonce()
 
 	/**
@@ -439,6 +440,6 @@ class VaultKeyProofServiceTest extends TestCase {
 		$this->now += 10000;
 
 		$this->expectExceptionMessage('Challenge has expired');
-		$this->service->verify($nonce, $sig, $this->publicKeyPem, 'alice', self::PURPOSE, []);
+		$this->service->verify(new KeyProof($nonce, $sig, $this->publicKeyPem), 'alice', self::PURPOSE, []);
 	}//end testAnExpiredChallengeNamesTheExpiry()
 }//end class

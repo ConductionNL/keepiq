@@ -44,9 +44,20 @@ final class PortalContribution {
 	/**
 	 * Action id => endpoint, method, whitelisted fields, minimum trust, sensitive.
 	 * keepiq may require trust high for reveal, confirm and rotation
-	 * (handover_min_trust); it never accepts less than substantial.
+	 * (handover_min_trust); it never accepts less than substantial. The four
+	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
+	 * value the portal forwards as the item id, so keepiq proves the row itself.
 	 *
-	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool}>
+	 * @var array<string, array{
+	 *   endpoint: string,
+	 *   method: string,
+	 *   fields: array<int, string>,
+	 *   minTrust: string,
+	 *   sensitive: bool,
+	 *   rowField?: string,
+	 *   fieldConfigs?: array<string, array<string, mixed>>,
+	 *   optionsProviders?: array<string, array{type: string, options: list<array{value: string, label: string}>}>
+	 * }>
 	 */
 	public const ACTIONS = [
 		'listCredentialHandovers' => [
@@ -60,6 +71,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/handovers/reveal',
 			'method' => 'POST',
 			'fields' => ['itemId'],
+			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => true,
 		],
@@ -67,6 +79,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/handovers/log',
 			'method' => 'POST',
 			'fields' => ['itemId'],
+			'rowField' => 'itemId',
 			'minTrust' => 'low',
 			'sensitive' => false,
 		],
@@ -74,6 +87,7 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/handovers/confirm',
 			'method' => 'POST',
 			'fields' => ['itemId', 'statement'],
+			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 		],
@@ -81,8 +95,39 @@ final class PortalContribution {
 			'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
 			'method' => 'POST',
 			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+			'rowField' => 'itemId',
 			'minTrust' => 'substantial',
 			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => [
+					'optionsFrom' => [
+						'app' => 'keepiq',
+						'collection' => 'credentialHandovers',
+						'value' => 'itemId',
+						'label' => 'label',
+					],
+				],
+			],
+			'optionsProviders' => [
+				'reason' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'suspected_misuse', 'label' => 'Vermoeden van misbruik'],
+						['value' => 'person_left', 'label' => 'Iemand is vertrokken'],
+						['value' => 'lost', 'label' => 'Kwijt'],
+						['value' => 'periodic', 'label' => 'Periodieke rotatie'],
+						['value' => 'viewed_too_late', 'label' => 'Te laat bekeken of verlopen'],
+						['value' => 'other', 'label' => 'Anders'],
+					],
+				],
+				'urgency' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'today', 'label' => 'Vandaag, een korte onderbreking is goed'],
+						['value' => 'maintenance_window', 'label' => 'Bij de volgende update'],
+					],
+				],
+			],
 		],
 	];
 }//end class

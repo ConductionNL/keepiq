@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Câmp de dată pentru perioadă",
+        "None: the widget does not follow the period": "Niciunul: widgetul nu urmează perioada",
+        "Report a bug": "Raportează o eroare",
+        "The administrator has not set a start date field.": "Administratorul nu a setat un câmp pentru data angajării.",
+        "Starts {weekday}": "Începe {weekday}",
+        "Selection": "Selecție",
+        "People by filter": "Persoane după filtru",
+        "New colleagues": "Colegi noi",
+        "Started in the last (days, 1–90)": "Au început în ultimele (zile, 1–90)",
+        "Starts within (days, 0–30)": "Încep în următoarele (zile, 0–30)",
+        "Must be between {min} and {max}": "Trebuie să fie între {min} și {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Acest secret este partajat cu multe organizații partenere, așa că salvarea așteaptă limita de interogări și apoi continuă. Păstrați această fereastră deschisă.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Prea multe interogări către organizațiile partenere. Nu s-a salvat nimic; încercați din nou peste un minut.",
         "This version cannot be restored to this secret. Nothing was saved.": "Această versiune nu poate fi restaurată pentru acest secret. Nu s-a salvat nimic.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secret creat",
         "Secret updated": "Secret actualizat",
         "Secret read": "Secret citit",
+        "Secret used": "Secret utilizat",
         "Secret deleted": "Secret șters",
         "Folder deleted with contents": "Dosar șters împreună cu conținutul",
         "Share granted": "Partajare acordată",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Dosare de echipă partajate: {n}",
         "Sharing as a team folder failed for: {names}": "Partajarea ca dosar de echipă a eșuat pentru: {names}",
         "Ready since {date}": "Pregătit din {date}",
-        "I did not expect this": "Nu mă așteptam la asta"
+        "I did not expect this": "Nu mă așteptam la asta",
+        "Credential handovers": "Date de acces predate",
+        "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

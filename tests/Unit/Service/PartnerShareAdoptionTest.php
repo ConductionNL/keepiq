@@ -34,6 +34,7 @@ use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
+use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -108,6 +109,13 @@ class PartnerShareAdoptionTest extends TestCase {
 		return $row;
 	}
 
+	/**
+	 * Matches the row with this id that still names this partner.
+	 */
+	private function row(string $id, string $partnerId): Callback {
+		return $this->callback(static fn (FederatedShare|FederatedInbound $row): bool => $row->getId() === $id && $row->getPartnerId() === $partnerId);
+	}
+
 	private function inbound(string $id, string $partnerId, string $sender): FederatedInbound {
 		$row = new FederatedInbound();
 		$row->setId($id);
@@ -129,7 +137,7 @@ class PartnerShareAdoptionTest extends TestCase {
 				$this->share('s2', 'gone-id', 'carol@elsewhere.example'),
 			]);
 		$this->shareMapper->expects($this->once())->method('repointPartner')
-			->with('s1', 'old-id', 'new-id')->willReturn(1);
+			->with($this->row('s1', 'old-id'), 'new-id')->willReturn(1);
 
 		$this->inboundMapper->expects($this->once())->method('findWithoutPartner')
 			->willReturn([
@@ -137,7 +145,7 @@ class PartnerShareAdoptionTest extends TestCase {
 				$this->inbound('i2', 'old-id', 'alice@nc2.example'),
 			]);
 		$this->inboundMapper->expects($this->once())->method('repointPartner')
-			->with('i1', 'old-id', 'new-id')->willReturn(1);
+			->with($this->row('i1', 'old-id'), 'new-id')->willReturn(1);
 
 		$this->assertSame(2, $this->adoption->adopt(partner: $added));
 	}
@@ -153,9 +161,9 @@ class PartnerShareAdoptionTest extends TestCase {
 				$this->share('s3', 'old-id', 'carol@other.example/a@nc2.example'),
 			]);
 		$this->shareMapper->expects($this->exactly(2))->method('repointPartner')
-			->willReturnCallback(function (string $id, string $from, string $to): int {
-				$this->assertContains($id, ['s1', 's2']);
-				$this->assertSame(['old-id', 'new-id'], [$from, $to]);
+			->willReturnCallback(function (FederatedShare $row, string $to): int {
+				$this->assertContains($row->getId(), ['s1', 's2']);
+				$this->assertSame(['old-id', 'new-id'], [$row->getPartnerId(), $to]);
 
 				return 1;
 			});
@@ -167,7 +175,7 @@ class PartnerShareAdoptionTest extends TestCase {
 				$this->inbound('i3', 'old-id', 'nobody'),
 			]);
 		$this->inboundMapper->expects($this->once())->method('repointPartner')
-			->with('i1', 'old-id', 'new-id')->willReturn(1);
+			->with($this->row('i1', 'old-id'), 'new-id')->willReturn(1);
 
 		$this->assertSame(3, $this->adoption->adopt(partner: $added));
 	}

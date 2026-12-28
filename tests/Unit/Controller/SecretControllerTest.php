@@ -116,9 +116,28 @@ class SecretControllerTest extends TestCase {
 	}//end testShowReturnsCiphertext()
 
 	/**
+	 * show() returns the secret as the service tagged it for the viewing user.
+	 *
+	 * @return void
+	 */
+	public function testShowCarriesTheHoldersTags(): void {
+		$this->secretService->method('get')->willReturn($this->makeSecret());
+		$this->secretService->method('withTags')->willReturnCallback(
+			static fn (array $rows, string $userId): array => [array_merge($rows[0], ['tags' => ['work', $userId]])]
+		);
+
+		$data = $this->controller->show('s-1')->getData();
+
+		$this->assertSame(['work', 'alice'], $data['tags']);
+		$this->assertSame('ENCRYPTED', $data['key']);
+	}//end testShowCarriesTheHoldersTags()
+
+	/**
 	 * show() on another user's secret returns 403.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-contact-without-a-granted-request-cannot-read-another-owners-secrets
 	 */
 	public function testShowForeignSecretForbidden(): void {
 		$this->secretService->method('get')->willThrowException(new ForbiddenException('nope'));

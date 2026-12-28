@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Поле за дата за периода",
+        "None: the widget does not follow the period": "Няма: джаджата не следва периода",
+        "Report a bug": "Докладване на грешка",
+        "The administrator has not set a start date field.": "Администраторът не е задал поле за начална дата.",
+        "Starts {weekday}": "Започва {weekday}",
+        "Selection": "Избор",
+        "People by filter": "Хора по филтър",
+        "New colleagues": "Нови колеги",
+        "Started in the last (days, 1–90)": "Започнали през последните (дни, 1–90)",
+        "Starts within (days, 0–30)": "Започват през следващите (дни, 0–30)",
+        "Must be between {min} and {max}": "Трябва да е между {min} и {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Тази тайна е споделена с много партньорски организации, затова запазването изчаква лимита на заявките и след това продължава. Не затваряйте този прозорец.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Твърде много заявки към партньорски организации. Нищо не е запазено; опитайте отново след минута.",
         "This version cannot be restored to this secret. Nothing was saved.": "Тази версия не може да бъде възстановена за тази тайна. Нищо не е запазено.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Тайната е създадена",
         "Secret updated": "Тайната е обновена",
         "Secret read": "Тайната е прочетена",
+        "Secret used": "Тайната е използвана",
         "Secret deleted": "Тайната е изтрита",
         "Folder deleted with contents": "Папката е изтрита със съдържанието",
         "Share granted": "Споделянето е разрешено",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Споделени екипни папки: {n}",
         "Sharing as a team folder failed for: {names}": "Неуспешно споделяне като екипна папка за: {names}",
         "Ready since {date}": "Готово от {date}",
-        "I did not expect this": "Не очаквам това"
+        "I did not expect this": "Не очаквам това",
+        "Credential handovers": "Предадени достъпи",
+        "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му."
     },
     "nplurals=2; plural=(n != 1);"
 )

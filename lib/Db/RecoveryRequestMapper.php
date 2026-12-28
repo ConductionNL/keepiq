@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<RecoveryRequest>
  */
 class RecoveryRequestMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -103,12 +104,7 @@ class RecoveryRequestMapper extends QBMapper {
 	 * @return RecoveryRequest[]
 	 */
 	public function findBySuite(string $suiteId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('suite_id', $qb->createNamedParameter($suiteId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'suite_id', value: $suiteId));
 	}//end findBySuite()
 
 	/**

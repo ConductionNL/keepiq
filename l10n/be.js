@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Поле даты для перыяду",
+        "None: the widget does not follow the period": "Няма: віджэт не ідзе за перыядам",
+        "Report a bug": "Паведаміць пра памылку",
+        "The administrator has not set a start date field.": "Адміністратар не задаў поле даты пачатку працы.",
+        "Starts {weekday}": "Пачынае {weekday}",
+        "Selection": "Выбар",
+        "People by filter": "Людзі па фільтры",
+        "New colleagues": "Новыя калегі",
+        "Started in the last (days, 1–90)": "Пачалі за апошнія (дзён, 1–90)",
+        "Starts within (days, 0–30)": "Пачнуць у бліжэйшыя (дзён, 0–30)",
+        "Must be between {min} and {max}": "Павінна быць ад {min} да {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Гэты сакрэт абагулены з многімі партнёрскімі арганізацыямі, таму захаванне чакае ліміту запытаў і потым працягнецца. Не закрывайце гэта акно.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Занадта шмат запытаў да партнёрскіх арганізацый. Нічога не захавана; паспрабуйце яшчэ раз праз хвіліну.",
         "This version cannot be restored to this secret. Nothing was saved.": "Гэтую версію нельга аднавіць для гэтага сакрэту. Нічога не захавана.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Сакрэт створаны",
         "Secret updated": "Сакрэт абноўлены",
         "Secret read": "Сакрэт прачытаны",
+        "Secret used": "Сакрэт ужыты",
         "Secret deleted": "Сакрэт выдалены",
         "Folder deleted with contents": "Папка выдалена разам са змесцівам",
         "Share granted": "Супольны доступ дадзены",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Агульныя камандныя папкі: {n}",
         "Sharing as a team folder failed for: {names}": "Не ўдалося абагуліць як камандную папку: {names}",
         "Ready since {date}": "Гатова з {date}",
-        "I did not expect this": "Я гэтага не чакаю"
+        "I did not expect this": "Я гэтага не чакаю",
+        "Credential handovers": "Перададзеныя доступы",
+        "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

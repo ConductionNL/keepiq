@@ -285,9 +285,7 @@ class SecretVersionMapper extends QBMapper {
 	 * two pages, and the window would then be computed against a partial
 	 * group — re-encrypting the wrong versions and dropping survivors.
 	 *
-	 * @param string $encryptionSuiteId The suite ID
-	 * @param string $ownerType The owner type
-	 * @param string $ownerId The owner ID
+	 * @param SuiteOwnerRef $ref The suite and the owner
 	 * @param int $limit Maximum secret IDs
 	 * @param int $offset Row offset
 	 *
@@ -295,16 +293,10 @@ class SecretVersionMapper extends QBMapper {
 	 *
 	 * @spec openspec/changes/restore-suite-migration-loop/specs/encryption-suites/spec.md#requirement-migration-covers-every-suite-bound-store
 	 */
-	public function findSecretIdsWithSuiteVersionsForOwner(
-		string $encryptionSuiteId,
-		string $ownerType,
-		string $ownerId,
-		int $limit = 100,
-		int $offset = 0,
-	): array {
+	public function findSecretIdsWithSuiteVersionsForOwner(SuiteOwnerRef $ref, int $limit = 100, int $offset = 0): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('v.secret_id');
-		$this->fromSuiteForOwner(qb: $qb, ref: new SuiteOwnerRef(encryptionSuiteId: $encryptionSuiteId, ownerType: $ownerType, ownerId: $ownerId))
+		$this->fromSuiteForOwner(qb: $qb, ref: $ref)
 			->orderBy('v.secret_id', 'ASC')
 			->setMaxResults(max(1, $limit))
 			->setFirstResult(max(0, $offset));

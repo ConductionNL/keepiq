@@ -24,9 +24,12 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\EnrolmentProof;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Exception\PasskeyCounterException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCA\Keepiq\Service\ExtensionCeremonySteps;
+use OCA\Keepiq\Service\PasskeyCeremony;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -91,10 +94,7 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 		$this->verifier->verifyEnrolment(
 			uid: 'alice',
 			rpId: 'cloud.example.com',
-			challenge: 'c',
-			assertionChallenge: 'a',
-			attestation: [],
-			assertion: [],
+			proof: new EnrolmentProof(challenge: 'c', assertionChallenge: 'a', attestation: [], assertion: []),
 		);
 	}//end testEnrolmentIsRefusedWithoutTheLibrary()
 
@@ -108,14 +108,10 @@ class WebAuthnVerifierWithoutLibraryTest extends TestCase {
 		$this->requireNoLibrary();
 		try {
 			$this->verifier->verifyUnlock(
-				uid: 'alice',
-				rpId: 'cloud.example.com',
+				ceremony: new PasskeyCeremony(uid: 'alice', rpId: 'cloud.example.com', extension: true),
 				challenge: 'c',
 				assertion: [],
-				credentialId: 'Y3JlZA',
-				publicKey: 'UEs',
-				counter: 1,
-				extension: true,
+				enrolled: new EnrolledCredential(credentialId: 'Y3JlZA', publicKey: 'UEs', counter: 1),
 			);
 			$this->fail('An unlock without the WebAuthn library must be refused');
 		} catch (PasskeyVerificationException $exception) {

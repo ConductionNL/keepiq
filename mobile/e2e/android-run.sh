@@ -178,24 +178,49 @@ finger_count() {
 
 # Enrols fingerprint $1 through the Settings app: confirm the screen PIN,
 # click through the intro, and touch the finger until Settings says done.
+# After a test the screen can be off behind the PIN keyguard, and with one
+# finger enrolled Settings may open its fingerprint list instead of the
+# intro: wake and dismiss the keyguard first, and tap "Add fingerprint".
 enrol_finger() {
 	local id="$1" before after
 	before="$(finger_count)"; before="${before:-0}"
-	adb shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null 2>&1 \
-		|| adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null
+	adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+	adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+	# An earlier test's app (the passkey test app on API 34) can still be in
+	# front and keep Settings behind it: go home first.
+	adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+	sleep 1
+	# With a finger already enrolled, API 34 refuses or ignores the enrol
+	# action: go through Security, Device unlock, Fingerprint, Add fingerprint.
+	local via_security=""
+	if ! adb shell am start -W -a android.settings.FINGERPRINT_ENROLL >/dev/null 2>&1; then
+		adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null
+		via_security=1
+	fi
+	sleep 2
+	if [ -z "$via_security" ] && ! adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | grep -q 'com.android.settings'; then
+		adb shell am start -W -a android.settings.SECURITY_SETTINGS >/dev/null 2>&1 || true
+		via_security=1
+		sleep 2
+	fi
 	for _ in $(seq 1 60); do
 		after="$(finger_count)"; after="${after:-0}"
 		[ "$after" -gt "$before" ] && break
-		if adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'password_entry\|Re-enter your PIN\|Confirm your PIN\|Enter your PIN'; then
+		if adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'password_entry\|pinEntry\|Re-enter your PIN\|Confirm your PIN\|Enter your PIN'; then
 			adb shell input text "$SCREEN_PIN"
 			adb shell input keyevent KEYCODE_ENTER
 			sleep 2
 			continue
 		fi
-		tap_text 'I agree|Agree|More|Next|Start|Got it|Continue' && { sleep 2; continue; }
+		tap_text 'Add fingerprint|I agree|Agree|More|Next|Start|Got it|Continue' && { sleep 2; continue; }
+		if [ -n "$via_security" ]; then
+			tap_text 'Face &amp; Fingerprint Unlock|Face & Fingerprint Unlock|Fingerprint Unlock|Fingerprint unlock|Fingerprint|Device unlock' \
+				&& { sleep 2; continue; }
+		fi
 		adb emu finger touch "$id" >/dev/null 2>&1 || true
 		sleep 1
 	done
+	[ "$after" -gt "$before" ] || adb exec-out screencap -p > "$OUT/biometric-enrol-$id-stalled.png" || true
 	tap_text 'Done|DONE' || true
 	adb shell input keyevent KEYCODE_HOME
 	after="$(finger_count)"; after="${after:-0}"
@@ -225,9 +250,18 @@ if adb shell locksettings set-pin "$SCREEN_PIN" >/dev/null && enrol_finger 1; th
 	video_stop keepiq-android-biometric
 	kill "$FINGER_LOOP" 2>/dev/null || true
 	# A second finger: the AndroidKeyStore key of the first class is invalidated.
-	if enrol_finger 2; then
+	# Not below API 30: the API 28 emulator's fingerprint HAL keeps its
+	# authenticator id when a finger is enrolled, so the keystore never
+	# invalidates the key (cipher.init succeeds and a normal prompt opens,
+	# run 52054618070). A real Android 9 phone does invalidate it; that is
+	# the manual check of task 2.3.1.
+	if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 30 ]; then
+		echo "BiometricEnrolmentTest skipped below API 30: the emulator does not invalidate keys on enrolment"
+	elif enrol_finger 2; then
 		adb shell input keyevent KEYCODE_WAKEUP
+		video_start keepiq-android-biometric-enrolment
 		run_class BiometricEnrolmentTest -e keepiqAppPassword "$APP_PASSWORD" || status=1
+		video_stop keepiq-android-biometric-enrolment
 	else
 		adb exec-out screencap -p > "$OUT/biometric-enrol-2-failed.png" || true
 		echo "::error::the emulator did not enrol a second fingerprint; see biometric-enrol-2-failed.png"

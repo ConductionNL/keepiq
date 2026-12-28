@@ -117,10 +117,10 @@ class PasskeyEnrolmentCeremony {
 			$verified = $this->verifier->verifyEnrolment(
 				uid: $uid,
 				rpId: $clientRpId ?? $this->webRpId(),
-				challenge: $pending['challenge'],
-				assertionChallenge: $pending['assertionChallenge'],
-				attestation: $attestation,
-				assertion: $assertion,
+				proof: new EnrolmentProof(
+					challenge: $pending['challenge'], assertionChallenge: $pending['assertionChallenge'],
+					attestation: $attestation, assertion: $assertion
+				),
 			);
 		} catch (PasskeyVerificationException $exception) {
 			$this->refuse(uid: $uid, reason: $exception->getMessage());

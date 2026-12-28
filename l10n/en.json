@@ -47,6 +47,7 @@
         "Secret created": "Secret created",
         "Secret updated": "Secret updated",
         "Secret read": "Secret read",
+        "Secret used": "Secret used",
         "Secret deleted": "Secret deleted",
         "Folder deleted with contents": "Folder deleted with contents",
         "Share granted": "Share granted",
@@ -2526,7 +2527,9 @@
         "Team folders shared: {n}": "Team folders shared: {n}",
         "Sharing as a team folder failed for: {names}": "Sharing as a team folder failed for: {names}",
         "Ready since {date}": "Ready since {date}",
-        "I did not expect this": "I did not expect this"
+        "I did not expect this": "I did not expect this",
+        "Credential handovers": "Credential handovers",
+        "The administrator account of your environment is yours. We never had its password.": "The administrator account of your environment is yours. We never had its password."
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -312,22 +312,48 @@ class PassworkSyncMaps {
 			return null;
 		}
 
-		if (is_array($pairs) === false || array_is_list($pairs) === false) {
-			throw new PassworkSyncException(message: 'attachments must be a list of { passwork, keepiq } id pairs', status: 400, check: 'attachments');
-		}
+		$this->assertPairList(pairs: $pairs);
 
 		$clean = [];
 		foreach ($pairs as $pair) {
-			if (is_array($pair) === false) {
-				throw new PassworkSyncException(message: 'attachments must be a list of { passwork, keepiq } id pairs', status: 400, check: 'attachments');
-			}
-
-			$clean[] = [
-				'passwork' => $this->requiredId(value: (string) ($pair['passwork'] ?? ''), field: 'attachments'),
-				'keepiq'   => $this->requiredId(value: (string) ($pair['keepiq'] ?? ''), field: 'attachments'),
-			];
+			$clean[] = $this->attachmentPair(pair: $pair);
 		}
 
 		return (string) json_encode($clean);
 	}//end attachments()
+
+	/**
+	 * Refuse attachments that are not a list.
+	 *
+	 * @param mixed $pairs The pairs.
+	 *
+	 * @return void
+	 *
+	 * @throws PassworkSyncException 400 for anything but a list.
+	 */
+	private function assertPairList(mixed $pairs): void {
+		if (is_array($pairs) === false || array_is_list($pairs) === false) {
+			throw new PassworkSyncException(message: 'attachments must be a list of { passwork, keepiq } id pairs', status: 400, check: 'attachments');
+		}
+	}//end assertPairList()
+
+	/**
+	 * One attachment id pair, with both ids checked.
+	 *
+	 * @param mixed $pair The pair.
+	 *
+	 * @return array{passwork: string, keepiq: string} The checked pair.
+	 *
+	 * @throws PassworkSyncException 400 for anything but a pair of ids.
+	 */
+	private function attachmentPair(mixed $pair): array {
+		if (is_array($pair) === false) {
+			throw new PassworkSyncException(message: 'attachments must be a list of { passwork, keepiq } id pairs', status: 400, check: 'attachments');
+		}
+
+		return [
+			'passwork' => $this->requiredId(value: (string) ($pair['passwork'] ?? ''), field: 'attachments'),
+			'keepiq'   => $this->requiredId(value: (string) ($pair['keepiq'] ?? ''), field: 'attachments'),
+		];
+	}//end attachmentPair()
 }//end class

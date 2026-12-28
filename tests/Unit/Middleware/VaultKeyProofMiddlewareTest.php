@@ -35,6 +35,7 @@ use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\KeyProofRequiredException;
 use OCA\Keepiq\Middleware\VaultKeyProofMiddleware;
 use OCA\Keepiq\Service\EncryptionSuiteService;
+use OCA\Keepiq\Service\KeyProof;
 use OCA\Keepiq\Service\VaultKeyProofService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -137,9 +138,7 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 
 		$this->proofService->expects($this->once())->method('verify')
 			->with(
-				'the-nonce',
-				'the-sig',
-				'CERT-PEM',
+				new KeyProof('the-nonce', 'the-sig', 'CERT-PEM'),
 				'alice',
 				'compromise-recovery',
 				['ENVELOPE'],
@@ -163,7 +162,7 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 		$this->request->method('getParam')->willReturnMap([['id', '', 'migr-1']]);
 
 		$this->proofService->expects($this->once())->method('verify')
-			->with('the-nonce', 'the-sig', 'OLD-CERT', 'alice', 'complete-migration', ['migr-1']);
+			->with(new KeyProof('the-nonce', 'the-sig', 'OLD-CERT'), 'alice', 'complete-migration', ['migr-1']);
 
 		$this->middleware->beforeController($this->controller, 'guardedMigrationOldSuite');
 	}//end testMigrationOldSuiteSubjectVerifiesAgainstTheOldSuiteKey()
@@ -191,7 +190,7 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 		$this->request->method('getParam')->willReturnMap([['id', '', 'migr-1']]);
 
 		$this->proofService->expects($this->once())->method('verify')
-			->with('the-nonce', 'the-sig', 'NEW-CERT', 'alice', 'emergency-access-re-envelope', ['migr-1']);
+			->with(new KeyProof('the-nonce', 'the-sig', 'NEW-CERT'), 'alice', 'emergency-access-re-envelope', ['migr-1']);
 
 		$this->middleware->beforeController($this->controller, 'guardedMigrationNewSuite');
 	}//end testMigrationNewSuiteSubjectVerifiesAgainstTheNewSuiteKey()

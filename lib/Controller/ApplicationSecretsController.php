@@ -40,6 +40,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PreconditionFailedException;
@@ -128,7 +129,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 
 		$since = null;
 		$updatedSinceRaw = $this->request->getParam('updated_since');
-		if ($updatedSinceRaw !== null && $updatedSinceRaw !== '') {
+		if ((string)$updatedSinceRaw !== '') {
 			$since = $this->parseIso8601(value: (string)$updatedSinceRaw);
 			if ($since === null) {
 				return new JSONResponse(
@@ -170,10 +171,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 			);
 		}
 
-		return $this->secretMapper->findByOwner(
-			ownerType: 'application',
-			ownerId: $applicationId
-		);
+		return $this->secretMapper->findByOwner(filter: new SecretListFilter(ownerType: 'application', ownerId: $applicationId));
 	}//end fetchOwnedSecrets()
 
 	/**
@@ -188,7 +186,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 304 403 404
+	 * @openapi-status 304 403 404 409
 	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 */
@@ -222,7 +220,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 304 403 404
+	 * @openapi-status 304 403 404 409
 	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 */
@@ -235,45 +233,59 @@ class ApplicationSecretsController extends ApplicationApiController {
 			return $this->unauthorized();
 		}
 
-		$folderPath = $this->request->getParam('folder');
-		$folderId = null;
-		if ($folderPath !== null && $folderPath !== '') {
-			$folderId = $this->resolveFolderId(
-				path: (string)$folderPath,
-				applicationId: $application->getId()
-			);
-			if ($folderId === null) {
-				// Folder does not exist in this vault → no secret can match.
-				return $this->notFound();
-			}
-		}
-
-		$matches = $this->secretMapper->findByName(
-			ownerType: 'application',
-			ownerId: $application->getId(),
-			name: $name,
-			folderId: $folderId
-		);
-
-		if (count($matches) === 0) {
+		$matches = $this->matchesByName(name: $name, applicationId: $application->getId());
+		if ($matches === null || count($matches) === 0) {
 			return $this->notFound();
 		}
 
 		if (count($matches) > 1) {
-			return new JSONResponse(
-				data: [
-					'message' => 'Multiple secrets match this name; disambiguate by folder or rename',
-					'candidates' => array_map(
-						fn (Secret $secret) => $this->envelopeService->candidate($secret),
-						$matches
-					),
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->ambiguous(matches: $matches);
 		}
 
 		return $this->responseService->envelope(secret: $matches[0], applicationId: $application->getId());
 	}//end byName()
+
+	/**
+	 * Find the application's secrets with this name, honouring the optional folder filter.
+	 *
+	 * @param string $name          The secret name
+	 * @param string $applicationId The calling application id
+	 *
+	 * @return Secret[]|null The matches, or null when the named folder does not exist
+	 */
+	private function matchesByName(string $name, string $applicationId): ?array {
+		$folderPath = $this->request->getParam('folder');
+		$folderId = null;
+		if ((string)$folderPath !== '') {
+			$folderId = $this->resolveFolderId(path: (string)$folderPath, applicationId: $applicationId);
+			if ($folderId === null) {
+				// Folder does not exist in this vault, so no secret can match.
+				return null;
+			}
+		}
+
+		return $this->secretMapper->findByName(ownerType: 'application', ownerId: $applicationId, name: $name, folderId: $folderId);
+	}//end matchesByName()
+
+	/**
+	 * Build the 409 answer that lists the candidates sharing a name.
+	 *
+	 * @param Secret[] $matches The secrets that match
+	 *
+	 * @return JSONResponse The conflict response
+	 */
+	private function ambiguous(array $matches): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'message' => 'Multiple secrets match this name; disambiguate by folder or rename',
+				'candidates' => array_map(
+					fn (Secret $secret) => $this->envelopeService->candidate($secret),
+					$matches
+				),
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end ambiguous()
 
 	/**
 	 * Create a secret in the calling application's vault (write-back).
@@ -329,7 +341,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 304 403 404
+	 * @openapi-status 304 403 404 409
 	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 * @spec openspec/specs/secret-store-api/spec.md#requirement-conditional-machine-write-back

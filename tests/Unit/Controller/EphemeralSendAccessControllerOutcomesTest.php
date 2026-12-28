@@ -85,6 +85,8 @@ class EphemeralSendAccessControllerOutcomesTest extends TestCase {
 	 * Every action answers the same 404 for a send that does not exist.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-creator-revokes-a-send
 	 */
 	public function testEveryActionAnswersTheSame404ForAnUnknownSend(): void {
 		foreach (['peek', 'access', 'confirmView', 'reportFailure'] as $method) {

@@ -290,6 +290,49 @@ class RestoreService {
 			$this->quarantineScan->run();
 		}
 
+		$blobs = $this->replaceBlobs(zip: $zip);
+		$rows = array_sum($written);
+		$this->auditRestore(
+			archiveName: $archiveName,
+			details: [
+				'createdAt' => (string)($manifest['createdAt'] ?? ''),
+				'tables' => count($written),
+				'rows' => $rows,
+				'blobs' => $blobs,
+			]
+		);
+
+		return ['rows' => $rows, 'blobs' => $blobs];
+	}//end replace()
+
+	/**
+	 * Record the restore in the audit log.
+	 *
+	 * @param string                                                $archiveName The archive name
+	 * @param array{createdAt:string,tables:int,rows:int,blobs:int} $details     When the archive was written and what was restored
+	 *
+	 * @return void
+	 */
+	private function auditRestore(string $archiveName, array $details): void {
+		$this->audit->record(
+			(new AuditEventFactory())->forSystem(
+				eventType: AuditEventTypes::BACKUP_RESTORED,
+				objectType: 'backup',
+				objectId: $archiveName,
+				objectName: $archiveName,
+				metadata: (['archive' => $archiveName] + $details),
+			)
+		);
+	}//end auditRestore()
+
+	/**
+	 * Replace the stored blobs with the ones in the archive.
+	 *
+	 * @param string $zip The archive
+	 *
+	 * @return int The number of blobs restored
+	 */
+	private function replaceBlobs(string $zip): int {
 		$folder = $this->store->blobs();
 		foreach ($folder->getDirectoryListing() as $file) {
 			$file->delete();
@@ -301,25 +344,8 @@ class RestoreService {
 			$blobs++;
 		}
 
-		$rows = array_sum($written);
-		$this->audit->record(
-			(new AuditEventFactory())->forSystem(
-				eventType: AuditEventTypes::BACKUP_RESTORED,
-				objectType: 'backup',
-				objectId: $archiveName,
-				objectName: $archiveName,
-				metadata: [
-					'archive' => $archiveName,
-					'createdAt' => (string)($manifest['createdAt'] ?? ''),
-					'tables' => count($written),
-					'rows' => $rows,
-					'blobs' => $blobs,
-				],
-			)
-		);
-
-		return ['rows' => $rows, 'blobs' => $blobs];
-	}//end replace()
+		return $blobs;
+	}//end replaceBlobs()
 
 	/**
 	 * Whether this instance's secret opens the first CA key in the archive.

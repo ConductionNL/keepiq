@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Campo de data para o período",
+        "None: the widget does not follow the period": "Nenhum: o widget não segue o período",
+        "Report a bug": "Reportar um erro",
+        "The administrator has not set a start date field.": "O administrador não definiu um campo de data de entrada.",
+        "Starts {weekday}": "Começa {weekday}",
+        "Selection": "Seleção",
+        "People by filter": "Pessoas por filtro",
+        "New colleagues": "Novos colegas",
+        "Started in the last (days, 1–90)": "Começaram nos últimos (dias, 1–90)",
+        "Starts within (days, 0–30)": "Começam nos próximos (dias, 0–30)",
+        "Must be between {min} and {max}": "Deve estar entre {min} e {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Este segredo está partilhado com muitas organizações parceiras, por isso a gravação aguarda o limite de consultas e depois continua. Mantenha esta janela aberta.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Demasiadas consultas a organizações parceiras. Nada foi guardado; tente novamente dentro de um minuto.",
         "This version cannot be restored to this secret. Nothing was saved.": "Esta versão não pode ser restaurada para este segredo. Nada foi guardado.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Segredo criado",
         "Secret updated": "Segredo atualizado",
         "Secret read": "Segredo lido",
+        "Secret used": "Segredo usado",
         "Secret deleted": "Segredo eliminado",
         "Folder deleted with contents": "Pasta eliminada com o seu conteúdo",
         "Share granted": "Partilha concedida",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Pastas de equipa partilhadas: {n}",
         "Sharing as a team folder failed for: {names}": "A partilha como pasta de equipa falhou para: {names}",
         "Ready since {date}": "Preparado desde {date}",
-        "I did not expect this": "Não estava à espera disto"
+        "I did not expect this": "Não estava à espera disto",
+        "Credential handovers": "Credenciais entregues",
+        "The administrator account of your environment is yours. We never had its password.": "A conta de administrador do seu ambiente é sua. Nunca tivemos a palavra-passe dela."
     },
     "nplurals=2; plural=(n != 1);"
 )

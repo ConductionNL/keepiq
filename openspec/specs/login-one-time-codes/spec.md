@@ -23,7 +23,6 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 - **WHEN** the user types text that is neither an `otpauth://totp/` URI nor a base32 secret
 - **THEN** the field shows that the key cannot be read
 - **AND** the dialog does not save it
-- @e2e exclude covered in part by tests/components/AuthenticatorKeyField.spec.js 'shows an inline error for a key it cannot use' (the field shows the error and marks the input invalid); no test shows the dialog refusing to save (vitest, run green locally)
 
 ### Requirement: A QR image is decoded in the browser only
 
@@ -35,7 +34,6 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image of the QR code a site showed for two-factor setup
 - **THEN** the image is decoded in the browser with no network request
 - **AND** the decoded `otpauth://totp/` URI is put in the Authenticator key field
-- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'returns the link a QR image holds' (decoded in the browser) and tests/components/AuthenticatorKeyField.spec.js 'puts the link a QR image holds in the field' (the link lands in the field) (vitest, run green locally; the decoder is a local library and no test asserts that no request is made)
 
 #### Scenario: A QR code that is not an authenticator key
 
@@ -43,7 +41,6 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image of a QR code holding a website address
 - **THEN** the field shows that the QR code holds no authenticator key
 - **AND** no seed is set
-- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'refuses a QR code that is not an authenticator key' and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (the reason is shown and nothing is emitted) (vitest, run green locally)
 
 #### Scenario: A QR image that is too large
 
@@ -51,7 +48,6 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **WHEN** the user picks an image larger than 10 MB
 - **THEN** the field shows that the image is too large and is not decoded
 - **AND** no seed is set
-- @e2e exclude covered by tests/vitest/authenticator-key.spec.js 'caps an image at 10 MB, as the spec says', 'refuses an image over the size cap before reading it' and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (vitest, run green locally, mutation caught)
 
 ### Requirement: The seed is kept in the login's own encrypted totp field
 
@@ -62,7 +58,6 @@ The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the b
 - **GIVEN** a vault user creating a login
 - **WHEN** the user leaves the Authenticator key field empty and saves
 - **THEN** the request body carries no encrypted empty string in `totp`
-- @e2e exclude covered by tests/dialogs/SecretCreateDialog.totp.spec.js 'sends no totp when none was entered' (vitest, run green locally)
 
 ### Requirement: Additional fields are not read as the seed
 
@@ -74,7 +69,6 @@ The seed MUST NOT be stored in the additional fields, and an existing additional
 - **WHEN** the user opens the login
 - **THEN** the field is listed in the Additional fields box as any other field
 - **AND** no code row is derived from it
-- @e2e exclude covered by tests/components/SecretDetailSidebar.additionalFields.spec.js 'lists a member named totp, otp or otpauth as any other field, and derives no code row from it' (vitest, run green locally, mutation caught)
 
 ### Requirement: A saved seed is never shown again
 
@@ -127,6 +121,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **AND** the seed text is shown nowhere on the page
 
 #### Scenario: A malformed seed
+@e2e exclude Covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (the invalid-seed state shows and no code element exists) (vitest).
 
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login
@@ -159,12 +154,12 @@ The system MUST let a login hold passkeys in its own `passkeys` field, RSA-encry
 The detail sidebar MUST list a secret's passkeys, for any type whose row holds a value, with relying party, user name and created date, and MUST NOT show or offer to copy any passkey's private key, in any mode.
 
 #### Scenario: A vault user sees the passkeys of a login
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'lists the passkeys without a private key, with Delete for its owner' and "shows each passkey's site, user name and created date, read like a standalone passkey" (both passkeys are listed with site, user name and created date, and the private key text is nowhere in the page) (vitest).
 
 - **GIVEN** a login whose `passkeys` field holds two credentials
 - **WHEN** the user opens it in the secret detail sidebar
 - **THEN** both passkeys are listed with relying party, user name and created date
 - **AND** no private key, masked or otherwise, and no copy action for one is shown
-- @e2e exclude covered by tests/components/PasskeyList.spec.js 'lists each passkey by site, account and date, never its private key' (a list of two shows site, account and date, no private key, no reveal and no copy) (vitest, run green locally)
 
 ### Requirement: A passkey can be deleted from a login
 
@@ -176,7 +171,6 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 - **WHEN** the owner chooses Delete on the first and confirms
 - **THEN** the login is saved with only the second passkey, byte for byte as before
 - **AND** cancelling the confirmation instead leaves both passkeys stored
-- @e2e exclude covered by tests/components/PasskeyList.spec.js 'asks first, then emits the others exactly as stored' (Delete asks first, then emits the other entry exactly as stored) and tests/components/PasskeyList.more.spec.js 'deletes nothing when the confirmation is cancelled' (vitest, run green locally)
 
 #### Scenario: A partner stops the passkey delete
 @e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'names why it stopped for a partner with outbound_disabled, without offering to save without them' (the stopped save leaves the stored passkeys as they were, and the error reads 'An administrator turned off sharing with these partner organisations: bob@partner. The passkey was not deleted. Try again later.') (vitest).
@@ -191,6 +185,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 On a use-only copy, the web app MUST show and allow copying the current code and MUST list the passkeys by their metadata, and MUST NOT show the seed or any passkey private key. On view-only, read-only and federated read-only copies, the code and passkey rows MUST follow the login's existing rules: no Delete action on a passkey and no editing of the seed.
 
 #### Scenario: A use-only recipient copies the code
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'a use-only copy shows the code and lists the passkeys, without Delete' (the code row and both passkeys are shown, neither the seed nor the private key is in the page, and no Delete is offered) (vitest).
 
 - **GIVEN** Bob with a use-only copy of a login that holds a seed and a passkey
 - **WHEN** he opens it in the secret list at /secrets
@@ -223,12 +218,12 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreOfAVersionWithoutTotpOrPasskeysKeepsTheHeads (phpunit)
 
 #### Scenario: The version details hide the seed
+@e2e exclude Covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' ('Authenticator key set' shows and the seed text is not in the page) and 'lists the passkeys by metadata, without a private key or Delete' (vitest).
 
 - **GIVEN** a version of a login that holds a seed and a passkey
 - **WHEN** the owner opens its details
 - **THEN** "Authenticator key set" is shown and not the seed
 - **AND** the passkey is listed without its private key
-- @e2e exclude covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' and 'lists the passkeys by metadata, without a private key or Delete' (vitest, run green locally)
 
 ### Requirement: Every copy of a login carries the code and passkeys
 
@@ -298,6 +293,7 @@ The create dialog and the default item type setting MUST NOT offer the Authentic
 - **GIVEN** a vault with an Authenticator item made before this change
 - **WHEN** the user filters the vault by the Authenticator type and opens the item
 - **THEN** the item is listed, shows its code and can be edited and shared
+- @e2e exclude covered in part by tests/Unit/Db/SecretListTypeFilterTest.php::testAnAuthenticatorItemStaysInTheAuthenticatorFilter (an Authenticator item made before logins carried codes is listed by the Authenticator filter and a login is not) (phpunit). That such an older item shows its code and can be edited and shared is not asserted by a test of its own; it needs a vault seeded with a pre-change item and an unlocked browser.
 
 ### Requirement: The vault list marks logins with a code or passkeys
 
@@ -309,12 +305,14 @@ A vault row whose `totp` or `passkeys` field holds a value MUST carry a small ma
 - **WHEN** the user views the vault as a table
 - **THEN** the login's row shows the one-time code marker, announced as "Has a one-time code"
 - **AND** no passkeys marker
+- @e2e covered by tests/e2e/workflows/login-one-time-codes.spec.ts 'in the table view the login with a seed carries the one-time code marker only' (Playwright, not run in this session); unit tests tests/components/SecretListItem.spec.js (the marker carries aria-label 'Has a one-time code', no seed in the markup) and tests/views/SecretList.valueMarkers.spec.js 'marks the rows holding a code or passkeys, and only those' (vitest, run green locally)
 
 #### Scenario: A screen reader user in the list view
 
 - **GIVEN** a login named GitHub that holds a seed and no passkeys
 - **WHEN** a screen reader user moves to its row in the list view
 - **THEN** the row is announced as "Open GitHub, has a one-time code"
+- @e2e covered by tests/e2e/workflows/login-one-time-codes.spec.ts 'in the list view a login with a seed is announced as having a one-time code' (Playwright, not run in this session)
 
 ### Requirement: Password health ignores seeds and passkeys
 

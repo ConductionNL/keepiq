@@ -146,7 +146,11 @@ class RotationRequestServiceTest extends TestCase {
 			->willReturn(1);
 		$this->requests->expects($this->once())->method('insert');
 		$this->rotation->expects($this->once())->method('flag')->with('s-1', 'client_requested');
-		$this->audit->expects($this->once())->method('item')->with(AuditEventTypes::ROTATION_REQUEST_CREATED);
+		$audited = [];
+		$this->audit->expects($this->once())->method('item')
+			->willReturnCallback(function (string $eventType, $handed, array $actor, array $extra = []) use (&$audited): void {
+				$audited = [$eventType, $actor, $extra];
+			});
 		$this->alerts->expects($this->once())->method('requested');
 
 		$request = $service->create($this->subject(), 'i-1', ['reason' => 'suspected_misuse', 'urgency' => 'today', 'note' => ' hi ']);
@@ -156,6 +160,19 @@ class RotationRequestServiceTest extends TestCase {
 		$this->assertSame('hi', $request->getNote());
 		$this->assertSame('RV-' . date('Y') . '-007', $request->getReference());
 		$this->assertSame('[{"subjectRef":"portal:a","name":"Anna"}]', $request->getNotify());
+
+		$this->assertSame(AuditEventTypes::ROTATION_REQUEST_CREATED, $audited[0]);
+		$this->assertSame(
+			[
+				'requestId' => $request->getId(),
+				'reference' => $request->getReference(),
+				'reason' => 'suspected_misuse',
+				'urgency' => 'today',
+				'incident' => true,
+				'notifyNames' => ['Anna'],
+			],
+			$audited[2]
+		);
 	}//end testCreateOpensAnIncidentRequest()
 
 	/**
@@ -275,15 +292,30 @@ class RotationRequestServiceTest extends TestCase {
 		$request->setReason('lost');
 		$this->requests->method('findHandedOverByFollowUp')->willReturnOnConsecutiveCalls($request, null);
 		$this->requests->expects($this->once())->method('update');
-		$this->items->expects($this->once())->method('updateWhereStatus')->with('i-1', [HandoverStatus::ROTATION_REQUESTED]);
+		$now = new DateTime('2026-12-17 10:00:00');
+		$this->items->expects($this->once())->method('updateWhereStatus')
+			->with('i-1', [HandoverStatus::ROTATION_REQUESTED], ['status' => HandoverStatus::CONFIRMED, 'replaced_at' => $now, 'status_before' => null]);
 		$this->scope->method('load')->willReturn([new HandoverItem(), new Handover()]);
-		$this->audit->expects($this->exactly(2))->method('item');
+		$audited = [];
+		$this->audit->expects($this->exactly(2))->method('item')
+			->willReturnCallback(function (string $eventType, $handed, array $actor, array $extra = []) use (&$audited): void {
+				$audited[] = [$eventType, $actor, $extra];
+			});
 		$this->alerts->expects($this->once())->method('progress');
 
 		$followUp = new Handover();
 		$followUp->setId('h-2');
-		$closed = $service->closeOnFollowUpConfirmed($followUp, new DateTime());
+		$closed = $service->closeOnFollowUpConfirmed($followUp, $now);
 		$this->assertSame('closed', $closed->getState());
+		$this->assertSame($now, $closed->getClosedAt());
+		$system = ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''];
+		$this->assertSame(
+			[
+				[AuditEventTypes::ROTATION_REQUEST_CLOSED, $system, ['requestId' => 'r-1', 'reference' => 'RV-1', 'reason' => 'lost']],
+				[AuditEventTypes::HANDOVER_ITEM_REPLACED, $system, ['reference' => 'RV-1']],
+			],
+			$audited
+		);
 		$this->assertNull($service->closeOnFollowUpConfirmed($followUp, new DateTime()));
 	}//end testFollowUpConfirmationClosesTheRequest()
 }//end class

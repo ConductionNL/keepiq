@@ -31,6 +31,7 @@ use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\ApplicationServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\LeaseServiceInterface;
+use OCA\Keepiq\Service\NewApplication;
 use OCA\Keepiq\Settings\ApplicationAdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -148,12 +149,9 @@ class AdminApplicationController extends Controller {
 
 		try {
 			$entity = $this->applications->register(
-				name: $name,
-				description: $description,
-				type: $type,
-				csr: $csr,
+				application: new NewApplication(name: $name, description: $description, type: $type, csr: $csr),
 				userId: $this->actor(),
-				isAdmin: true
+				isAdmin: true,
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['message' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);

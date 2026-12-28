@@ -108,8 +108,9 @@ describe('vault.snapshot', () => {
 			secretRow({ id: 'note', name: 'Note', url: 'https://example.test/', typeId: 't-note' }),
 		])
 		const ids = async () => (await send({ kind: 'vault.snapshot', tabUrl: 'https://example.test/login' }) as { suggestionIds: string[] }).suggestionIds
-		expect(await ids()).toEqual(['personal', 'work'])
-		await browser.storage.local.set({ [`lastUsed.${accountId}`]: { work: 1 } })
+		// The exact host ranks first, whatever was used last; the same site follows.
+		expect(await ids()).toEqual(['work', 'personal'])
+		await browser.storage.local.set({ [`lastUsed.${accountId}`]: { personal: 1 } })
 		expect(await ids()).toEqual(['work', 'personal'])
 		await writeSettings(accountId, { uriMatch: 'host' })
 		expect(await ids()).toEqual(['work'])
@@ -393,6 +394,20 @@ describe('last tab', () => {
 		expect(await readLastTab()).toBe('settings')
 		await lock(accountId)
 		expect(await readLastTab()).toBe('vault')
+	})
+
+	it('keeps the last tab in the worker where the browser has no session storage', async () => {
+		// @e2e extension-small-items::no-session-storage
+		const session = browser.storage.session
+		Object.assign(browser.storage, { session: undefined })
+		try {
+			await send({ kind: 'popup.lastTab.set', tab: 'generator' })
+			expect(await readLastTab()).toBe('generator')
+			await lock(accountId)
+			expect(await readLastTab()).toBe('vault')
+		} finally {
+			Object.assign(browser.storage, { session })
+		}
 	})
 
 	it('ignores a tab that does not exist', async () => {

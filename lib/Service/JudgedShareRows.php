@@ -147,6 +147,26 @@ final class JudgedShareRows {
 	}//end verdict()
 
 	/**
+	 * The live row naming a secret as its copy, judged or not, or null when
+	 * none does. When several rows name it, the last one read answers.
+	 *
+	 * @param string $secretId The copy's secret id
+	 *
+	 * @return ShareTarget|null
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
+	 */
+	public function rowNaming(string $secretId): ?ShareTarget {
+		foreach (array_reverse($this->rows) as $row) {
+			if ((string)$row->getSecretId() === $secretId) {
+				return $row;
+			}
+		}
+
+		return null;
+	}//end rowNaming()
+
+	/**
 	 * The rows the pending scan does not hold back. This does not check that
 	 * a row's target holds the copy it names: unlike a TRUSTED
 	 * ShareRowVerdict, a row here may name someone else's secret, so a

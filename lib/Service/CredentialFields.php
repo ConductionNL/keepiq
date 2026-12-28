@@ -86,19 +86,48 @@ class CredentialFields {
 			return $keyAt !== null && ($frozen === null || $keyAt > $frozen);
 		}
 
+		return $this->allCredentialsChangedSince(secret: $secret, frozen: $frozen);
+	}//end provesRotation()
+
+	/**
+	 * Whether every credential the secret still holds changed after `$frozen`.
+	 *
+	 * @param Secret $secret The row
+	 * @param DateTime|null $frozen The snapshot taken when the flag was raised
+	 *
+	 * @return bool
+	 */
+	private function allCredentialsChangedSince(Secret $secret, ?DateTime $frozen): bool {
 		$credentials = [
 			[$secret->getKey(), $secret->getKeyUpdatedAt()],
 			[$secret->getTotp(), $secret->getTotpUpdatedAt()],
 			[$secret->getPasskeys(), $secret->getPasskeysUpdatedAt()],
 		];
 		foreach ($credentials as [$value, $changedAt]) {
-			if ((string)$value !== '' && ($changedAt === null || ($frozen !== null && $changedAt <= $frozen))) {
+			if ((string)$value !== '' && $this->changedSince(changedAt: $changedAt, frozen: $frozen) === false) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end provesRotation()
+	}//end allCredentialsChangedSince()
+
+	/**
+	 * Whether a credential changed after the freeze: it has a change time,
+	 * and that time is later than the freeze when there is one.
+	 *
+	 * @param DateTime|null $changedAt When the credential last changed
+	 * @param DateTime|null $frozen    When the secret was frozen, if ever
+	 *
+	 * @return bool
+	 */
+	private function changedSince(?DateTime $changedAt, ?DateTime $frozen): bool {
+		if ($changedAt === null) {
+			return false;
+		}
+
+		return $frozen === null || $changedAt > $frozen;
+	}//end changedSince()
 
 	/**
 	 * When a credential of the row last changed: the latest of `keyUpdatedAt`, `totpUpdatedAt` and `passkeysUpdatedAt`.
@@ -119,32 +148,6 @@ class CredentialFields {
 
 		return $latest;
 	}//end lastChangedAt()
-
-	/**
-	 * Stamp the change times of a write: those of a restore when it writes back `$restored` credentials, else those of
-	 * a change.
-	 *
-	 * @param Secret $after The row as it will be written
-	 * @param Secret $before The row as loaded
-	 * @param DateTime $now The time of the write
-	 * @param string[] $restored The credentials written back from a version, none for an ordinary write
-	 * @param bool $compromiseFlagOpen Whether the row has an open `suite_compromise` rotation flag
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $compromiseFlagOpen is state of the row read from its rotation
-	 *   flag, passed through to stampRestore(); it selects no second behaviour of this method.
-	 *
-	 * @spec openspec/specs/secrets/spec.md#requirement-possibly-compromised-flag-lifecycle
-	 */
-	public function stamp(Secret $after, Secret $before, DateTime $now, array $restored = [], bool $compromiseFlagOpen = false): void {
-		if ($restored !== []) {
-			$this->stampRestore(after: $after, before: $before, now: $now, compromiseFlagOpen: $compromiseFlagOpen);
-			return;
-		}
-
-		$this->stampChanges(after: $after, before: $before, now: $now);
-	}//end stamp()
 
 	/**
 	 * Stamp `totpUpdatedAt` or `passkeysUpdatedAt` for each of the two fields whose ciphertext differs from `$before`.

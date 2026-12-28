@@ -195,4 +195,30 @@ class ApplicationTokenControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('opaque-token', $response->getData()['access_token']);
 	}//end testValidAssertionReturnsTheTokenPayload()
+
+	/**
+	 * Every failure answer registers a brute-force attempt and carries the OAuth error.
+	 *
+	 * @return void
+	 */
+	public function testEveryFailureIsThrottledWithItsOauthError(): void {
+		$service = $this->createMock(JwtAuthService::class);
+		$service->method('exchangeAssertion')->willThrowException(new \RuntimeException('bad signature'));
+
+		$cases = [
+			'unsupported' => [$this->controllerFor(['grant_type' => 'password']), '', 'unsupported_grant_type', Http::STATUS_BAD_REQUEST],
+			'no assertion' => [$this->controllerFor(['grant_type' => self::JWT_BEARER]), '', 'invalid_request', Http::STATUS_BAD_REQUEST],
+			'bad assertion' => [$this->controllerFor(['grant_type' => self::JWT_BEARER], $service), 'a.b.c', 'invalid_grant', Http::STATUS_UNAUTHORIZED],
+		];
+
+		foreach ($cases as $label => [$controller, $assertion, $error, $status]) {
+			$response = $controller->exchange(assertion: $assertion);
+
+			$this->assertSame($status, $response->getStatus(), $label);
+			$this->assertSame($error, $response->getData()['error'], $label);
+			$this->assertTrue($response->isThrottled(), $label);
+		}
+
+		$this->assertSame('bad signature', $response->getData()['error_description']);
+	}//end testEveryFailureIsThrottledWithItsOauthError()
 }//end class

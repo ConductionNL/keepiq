@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<CertificateMetadata>
  */
 class CertificateMetadataMapper extends QBMapper {
+	use FindsByColumn;
 	/**
 	 * Constructor for CertificateMetadataMapper.
 	 *
@@ -53,12 +54,7 @@ class CertificateMetadataMapper extends QBMapper {
 	 * @throws DoesNotExistException When no row exists
 	 */
 	public function findBySecretId(string $secretId): CertificateMetadata {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'secret_id', value: $secretId));
 	}//end findBySecretId()
 
 	/**

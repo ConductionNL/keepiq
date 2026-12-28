@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\AppInfo;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -111,13 +113,13 @@ class StaticRouteTableTest extends TestCase {
 	 * does not. A stand-in is defined only when the real class is absent, in
 	 * its own process so it cannot leak into the tests above.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState  disabled
 	 *
 	 * @spec openspec/specs/app-shell/spec.md#scenario-the-table-is-the-same-with-or-without-openregister
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testTheTableIsTheSameWithOpenRegisterPresent(): void {
 		$before = $this->loadRoutes();
 		if (class_exists('OCA\\OpenRegister\\AppHost\\Routes') === true) {

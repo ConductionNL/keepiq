@@ -340,15 +340,11 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the system MUST return a 409 Conflict error: "Folder is not empty"
 
 #### Scenario: Delete folder without subfolders — cascade=delete
-@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeDelete and tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes ('leaf cascade delete') (phpunit) - a leaf folder deleted with cascade=delete removes its direct secrets and then the folder inside one transaction, and audits the deletion.
-
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=delete`
 - THEN the folder and all its direct secrets MUST be deleted
 
 #### Scenario: Delete folder without subfolders — cascade=move
-@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove and tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes ('leaf cascade move') (phpunit) - with cascade=move the direct secrets are re-parented to the folder's parent (testDeleteCascadeMove asserts the parent id, the golden run a parent of root) before the folder is deleted, inside one transaction.
-
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=move`
 - THEN all direct secrets MUST be moved to the folder's parent, or to root if the folder has no parent

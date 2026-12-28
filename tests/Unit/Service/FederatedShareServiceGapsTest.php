@@ -33,9 +33,11 @@ use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederatedShareSources;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\PartnerRecipient;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -47,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  * @uses   \OCA\Keepiq\Service\PartnerShareRevoker
  */
+#[UsesClass(PartnerRecipient::class)]
 class FederatedShareServiceGapsTest extends TestCase {
 	private const FINGERPRINT = 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
 
@@ -136,7 +139,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('federation_unavailable');
-		$service->create(secretId: 's-1', userId: 'alice', recipientCloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT, ciphertext: ['key' => 'K']);
+		$service->create(secretId: 's-1', userId: 'alice', recipient: new PartnerRecipient(cloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT), ciphertext: ['key' => 'K']);
 	}//end testCreateRefusesWhenFederationIsUnavailable()
 
 	/**
@@ -151,7 +154,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 
 		$this->expectException(NotFoundException::class);
 		$this->expectExceptionMessage('Secret not found');
-		$service->create(secretId: 's-404', userId: 'alice', recipientCloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT, ciphertext: ['key' => 'K']);
+		$service->create(secretId: 's-404', userId: 'alice', recipient: new PartnerRecipient(cloudId: 'bob@b.example', certFingerprint: self::FINGERPRINT), ciphertext: ['key' => 'K']);
 	}//end testCreateReportsAMissingSecretAsNotFound()
 
 	/**
@@ -168,7 +171,7 @@ class FederatedShareServiceGapsTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('unknown_recipient');
-		$service->create(secretId: 's-1', userId: 'alice', recipientCloudId: 'not a cloud id', certFingerprint: self::FINGERPRINT, ciphertext: ['key' => 'K']);
+		$service->create(secretId: 's-1', userId: 'alice', recipient: new PartnerRecipient(cloudId: 'not a cloud id', certFingerprint: self::FINGERPRINT), ciphertext: ['key' => 'K']);
 	}//end testCreateReportsAnUnresolvableRecipient()
 
 	/**

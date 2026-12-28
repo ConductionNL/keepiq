@@ -66,6 +66,7 @@ The add form MUST offer a type and the fields of that type: username and passwor
 - **GIVEN** an edit form with a changed name
 - **WHEN** the user switches tab and does not confirm
 - **THEN** the form stays with the change
+- @e2e exclude covered in part by browser-extension/entrypoints/popup/views/ItemForm.test.tsx::reports itself dirty to the leave guard once something is typed and browser-extension/entrypoints/popup/views/shellHooks.test.tsx::asks first when the form is dirty, and leaves only once the user agrees (a dirty form asks before leaving, and the leave only runs once the user agrees) (extension vitest, run with npm test in browser-extension). That declining keeps the form with its change is not asserted by a test of its own.
 
 ### Requirement: Clone and move
 Clone MUST open the add form filled from the item with " - Clone" after the name, and saving MUST create a new item and leave the original untouched. Move MUST offer the folders and change only the item's folder.

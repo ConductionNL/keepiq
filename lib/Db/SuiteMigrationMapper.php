@@ -134,18 +134,13 @@ class SuiteMigrationMapper extends QBMapper {
 			return 0;
 		}
 
-		$qb = $this->db->getQueryBuilder();
+		$qb    = $this->db->getQueryBuilder();
+		$param = $qb->createNamedParameter($suiteIds, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR_ARRAY);
 		$qb->delete($this->getTableName())
 			->where(
 				$qb->expr()->orX(
-					$qb->expr()->in(
-						'old_suite_id',
-						$qb->createNamedParameter($suiteIds, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR_ARRAY)
-					),
-					$qb->expr()->in(
-						'new_suite_id',
-						$qb->createNamedParameter($suiteIds, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_STR_ARRAY)
-					)
+					$qb->expr()->in('old_suite_id', $param),
+					$qb->expr()->in('new_suite_id', $param)
 				)
 			);
 

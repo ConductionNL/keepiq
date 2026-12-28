@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Polje datuma za period",
+        "None: the widget does not follow the period": "Nijedno: widget ne prati period",
+        "Report a bug": "Prijavi grešku",
+        "The administrator has not set a start date field.": "Administrator nije postavio polje za datum početka rada.",
+        "Starts {weekday}": "Počinje {weekday}",
+        "Selection": "Odabir",
+        "People by filter": "Osobe po filteru",
+        "New colleagues": "Nove kolege",
+        "Started in the last (days, 1–90)": "Počeli u posljednjih (dana, 1–90)",
+        "Starts within (days, 0–30)": "Počinju u narednih (dana, 0–30)",
+        "Must be between {min} and {max}": "Mora biti između {min} i {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ova tajna je podijeljena s mnogo partnerskih organizacija, pa čuvanje čeka na ograničenje upita i zatim se nastavlja. Ne zatvarajte ovaj prozor.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Previše upita partnerskim organizacijama. Ništa nije sačuvano; pokušajte ponovo za minutu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ova verzija se ne može vratiti za ovu tajnu. Ništa nije sačuvano.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajna stvorena",
         "Secret updated": "Tajna ažurirana",
         "Secret read": "Tajna pročitana",
+        "Secret used": "Tajna upotrijebljena",
         "Secret deleted": "Tajna izbrisana",
         "Folder deleted with contents": "Mapa izbrisana sa sadržajem",
         "Share granted": "Dijeljenje odobreno",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Dijeljeni timski folderi: {n}",
         "Sharing as a team folder failed for: {names}": "Dijeljenje kao timskog foldera nije uspjelo za: {names}",
         "Ready since {date}": "Spremno od {date}",
-        "I did not expect this": "Ovo ne očekujem"
+        "I did not expect this": "Ovo ne očekujem",
+        "Credential handovers": "Predani pristupni podaci",
+        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

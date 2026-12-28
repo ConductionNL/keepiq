@@ -84,6 +84,7 @@ describe('BulkRunPanel', () => {
 		)
 	})
 
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-nothing-is-dropped-silently
 	it('offers a retry of the failed items only, and emits it', async () => {
 		bulk.report = [
 			{ secretId: 's-1', status: 'failed', reason: 'forbidden' },

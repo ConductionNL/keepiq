@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Camp de data per al període",
+        "None: the widget does not follow the period": "Cap: el giny no segueix el període",
+        "Report a bug": "Informa d'un error",
+        "The administrator has not set a start date field.": "L'administrador no ha definit cap camp de data d'incorporació.",
+        "Starts {weekday}": "Comença {weekday}",
+        "Selection": "Selecció",
+        "People by filter": "Persones per filtre",
+        "New colleagues": "Companys nous",
+        "Started in the last (days, 1–90)": "Incorporats en els darrers (dies, 1–90)",
+        "Starts within (days, 0–30)": "S'incorporen en els propers (dies, 0–30)",
+        "Must be between {min} and {max}": "Ha d'estar entre {min} i {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Aquest secret es comparteix amb moltes organitzacions associades, així que el desament espera el límit de consultes i després continua. Mantén aquest diàleg obert.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Massa consultes a organitzacions associades. No s'ha desat res; torna-ho a provar d'aquí a un minut.",
         "This version cannot be restored to this secret. Nothing was saved.": "Aquesta versió no es pot restaurar en aquest secret. No s'ha desat res.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secret creat",
         "Secret updated": "Secret actualitzat",
         "Secret read": "Secret llegit",
+        "Secret used": "Secret utilitzat",
         "Secret deleted": "Secret suprimit",
         "Folder deleted with contents": "Carpeta suprimida amb el contingut",
         "Share granted": "Compartició concedida",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Carpetes d'equip compartides: {n}",
         "Sharing as a team folder failed for: {names}": "No s'ha pogut compartir com a carpeta d'equip: {names}",
         "Ready since {date}": "Preparat des del {date}",
-        "I did not expect this": "No m'ho esperava"
+        "I did not expect this": "No m'ho esperava",
+        "Credential handovers": "Credencials lliurades",
+        "The administrator account of your environment is yours. We never had its password.": "El compte d'administrador del teu entorn és teu. Mai no n'hem tingut la contrasenya."
     },
     "nplurals=2; plural=(n != 1);"
 )

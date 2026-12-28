@@ -29,6 +29,7 @@ export function auditEventLabel(eventType) {
 function secretAndShareEventLabels() {
 	return {
 		...secretEventLabels(),
+		...secretUseEventLabels(),
 		...shareEventLabels(),
 		...linkShareEventLabels(),
 	}
@@ -52,6 +53,17 @@ function secretEventLabels() {
 		'secret.unarchived': t('keepiq', 'Secret unarchived'),
 		'secret.rotation_flagged': t('keepiq', 'Secret flagged for rotation'),
 		'secret.rotation_dismissed': t('keepiq', 'Rotation flag dismissed'),
+	}
+}
+
+/**
+ * The label of the use of a use-only login.
+ *
+ * @return {object} Event type to localized label.
+ */
+function secretUseEventLabels() {
+	return {
+		'secret.used': t('keepiq', 'Secret used'),
 	}
 }
 

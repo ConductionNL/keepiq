@@ -265,10 +265,7 @@ class ShareWriteContext {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
 	 */
 	private function ownRowContext(Secret $row, string $userId, bool $unjudged): array {
-		$ends = $row->getAccessExpiresAt();
-		if ($row->getOwnerType() !== 'user' || $row->getOwnerId() !== $userId
-			|| ($ends !== null && $ends->getTimestamp() <= time())
-		) {
+		if ($this->isLiveOwnRow(row: $row, userId: $userId) === false) {
 			throw new InvalidArgumentException(message: 'Secret not found');
 		}
 
@@ -287,4 +284,21 @@ class ShareWriteContext {
 			'sourceUpdatedAt' => null,
 		];
 	}//end ownRowContext()
+
+	/**
+	 * Whether a row is the caller's own and its access has not ended.
+	 *
+	 * @param Secret $row The secret the caller asked about
+	 * @param string $userId The requesting user
+	 *
+	 * @return bool
+	 */
+	private function isLiveOwnRow(Secret $row, string $userId): bool {
+		$ends = $row->getAccessExpiresAt();
+		if ($row->getOwnerType() !== 'user' || $row->getOwnerId() !== $userId) {
+			return false;
+		}
+
+		return $ends === null || $ends->getTimestamp() > time();
+	}//end isLiveOwnRow()
 }//end class

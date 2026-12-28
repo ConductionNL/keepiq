@@ -230,6 +230,19 @@ class PasskeyCredential extends Entity implements JsonSerializable {
 	}//end __construct()
 
 	/**
+	 * The stored id, public key and counter an unlock assertion is checked against.
+	 *
+	 * @return EnrolledCredential
+	 */
+	public function enrolled(): EnrolledCredential {
+		return new EnrolledCredential(
+			credentialId: $this->getCredentialId(),
+			publicKey: (string)$this->getPublicKey(),
+			counter: $this->getSignCount()
+		);
+	}//end enrolled()
+
+	/**
 	 * Management serialization — never exposes the wrapped envelope or
 	 * PRF salt in the list view (only the unlock-options endpoint emits
 	 * those, to the owner).

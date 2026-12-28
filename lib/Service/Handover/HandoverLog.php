@@ -107,24 +107,15 @@ class HandoverLog {
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-the-item-log-is-built-from-the-audit-without-values-or-vault-structure-req-hst-005b
 	 */
 	public function lines(HandoverItem $item, Handover $handover): array {
-		$lines = [];
-		foreach ($this->audit->listForObject('handover', $handover->getId(), 50) as $entry) {
-			$line = $this->line(entry: $entry);
-			if ($line !== null) {
-				$lines[] = $line;
-			}
-		}
-
-		foreach ($this->audit->listForObject('secret', $item->getSecretId(), 500) as $entry) {
-			if (($entry->getMetadataArray()['itemId'] ?? null) !== $item->getId()) {
-				continue;
-			}
-
-			$line = $this->line(entry: $entry);
-			if ($line !== null) {
-				$lines[] = $line;
-			}
-		}
+		$lines = array_merge(
+			$this->auditLines(entries: $this->audit->listForObject('handover', $handover->getId(), 50)),
+			$this->auditLines(
+				entries: array_filter(
+					$this->audit->listForObject('secret', $item->getSecretId(), 500),
+					static fn (AuditEntry $entry): bool => ($entry->getMetadataArray()['itemId'] ?? null) === $item->getId()
+				)
+			)
+		);
 
 		$vault = $this->vaultLine(item: $item);
 		if ($vault !== null) {
@@ -134,6 +125,25 @@ class HandoverLog {
 		usort($lines, static fn (array $a, array $b): int => strcmp((string)$b['at'], (string)$a['at']));
 		return $lines;
 	}//end lines()
+
+	/**
+	 * The log lines of some audit entries, leaving out those the log does not show.
+	 *
+	 * @param iterable<AuditEntry> $entries The entries
+	 *
+	 * @return array<int, array<string, mixed>> The lines
+	 */
+	private function auditLines(iterable $entries): array {
+		$lines = [];
+		foreach ($entries as $entry) {
+			$line = $this->line(entry: $entry);
+			if ($line !== null) {
+				$lines[] = $line;
+			}
+		}
+
+		return $lines;
+	}//end auditLines()
 
 	/**
 	 * One audit entry as a log line, or null for entries the log leaves out.

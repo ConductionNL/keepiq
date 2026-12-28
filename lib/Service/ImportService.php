@@ -439,7 +439,7 @@ class ImportService implements ImportServiceInterface {
 			return $existing;
 		}
 
-		$folder = $this->folderService->create(name: $step->name, parentId: $step->parentId, userId: $run->userId);
+		$folder = $this->folderService->create(folder: new NewFolder(name: $step->name, parentId: $step->parentId), userId: $run->userId);
 		$run->remember(path: $step->path, folderId: $folder->getId());
 		$run->markCreated(path: $step->path);
 

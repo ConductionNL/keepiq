@@ -98,4 +98,16 @@ class SecretUrlMapperTest extends TestCase {
 		$this->assertSame(['delete(keepiq_secret_urls)', 'where(eq(owner_id, :p0))'], $this->opsOf(0));
 		$this->assertSame([':p0' => 'alice'], $this->paramsOf(0));
 	}//end testDeleteByOwnerIsScopedToTheHolder()
+
+	/**
+	 * Deleting a row for good removes only that row's addresses.
+	 *
+	 * @return void
+	 */
+	public function testDeleteBySecretIsScopedToTheRow(): void {
+		(new SecretUrlMapper($this->recordingConnection()))->deleteBySecret(secretId: 's1');
+
+		$this->assertSame(['delete(keepiq_secret_urls)', 'where(eq(secret_id, :p0))'], $this->opsOf(0));
+		$this->assertSame([':p0' => 's1'], $this->paramsOf(0));
+	}//end testDeleteBySecretIsScopedToTheRow()
 }//end class

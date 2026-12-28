@@ -21,7 +21,9 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Keepiq\Db\Folder
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[UsesClass(FolderPlace::class)]
 class FolderMapperTest extends TestCase {
 	use RecordingDatabase;
 
@@ -43,7 +46,7 @@ class FolderMapperTest extends TestCase {
 	public function testExistsInParentWithParentAndExclusion(): void {
 		$this->queueRows([['c' => '1']]);
 
-		$this->assertTrue((new FolderMapper($this->recordingConnection()))->existsInParent(ownerType: 'user', ownerId: 'alice', parentId: 'p1', name: 'Work', excludeId: 'f9'));
+		$this->assertTrue((new FolderMapper($this->recordingConnection()))->existsInParent(place: new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'p1'), name: 'Work', excludeId: 'f9'));
 		$this->assertSame(
 			[
 				'select(COUNT(*))', 'from(keepiq_folders)', 'where(eq(owner_type, :p0))', 'andWhere(eq(owner_id, :p1))',
@@ -62,7 +65,7 @@ class FolderMapperTest extends TestCase {
 	public function testExistsInParentAtRoot(): void {
 		$this->queueRows([['c' => '0']]);
 
-		$this->assertFalse((new FolderMapper($this->recordingConnection()))->existsInParent(ownerType: 'user', ownerId: 'alice', parentId: null, name: 'Work'));
+		$this->assertFalse((new FolderMapper($this->recordingConnection()))->existsInParent(place: new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: null), name: 'Work'));
 		$this->assertSame('andWhere(isNull(parent_id))', $this->opsOf(0)[5]);
 		$this->assertCount(6, $this->opsOf(0));
 	}//end testExistsInParentAtRoot()

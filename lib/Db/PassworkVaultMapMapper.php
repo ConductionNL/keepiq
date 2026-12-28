@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @spec openspec/changes/passwork-sync/tasks.md#task-3.2
  */
 class PassworkVaultMapMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -75,12 +76,7 @@ class PassworkVaultMapMapper extends QBMapper {
 	 * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#requirement-each-passwork-vault-lands-in-a-keepiq-team-folder-req-pws-005
 	 */
 	public function findByPassworkVault(string $passworkVaultId): PassworkVaultMap {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('passwork_vault_id', $qb->createNamedParameter($passworkVaultId)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'passwork_vault_id', value: $passworkVaultId));
 	}//end findByPassworkVault()
 
 	/**

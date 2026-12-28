@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
+use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCA\Keepiq\Service\Handover\RotationAlerts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -99,7 +100,7 @@ class RotationAlertsTest extends TestCase {
 		$alerts = $this->alerts();
 		[$item, $handover] = $this->target();
 		$this->notices->expects($this->once())->method('staff')
-			->with('alice', 'rotation_requested', $this->anything(), 'r-1', HandoverNotices::OBJECT_REQUEST);
+			->with('alice', 'rotation_requested', $this->anything(), new NoticeObject(id: 'r-1', type: HandoverNotices::OBJECT_REQUEST));
 		$this->notices->expects($this->once())->method('portal')
 			->with(PortalHandoverNoticeEvent::KIND_ROTATION_PROGRESS, $handover, 0, []);
 

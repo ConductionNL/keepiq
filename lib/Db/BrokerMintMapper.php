@@ -32,6 +32,7 @@ use OCP\IDBConnection;
  * @spec openspec/specs/integration-boundary/spec.md#requirement-integriq-may-learn-when-its-own-connection-certificate-expires
  */
 class BrokerMintMapper extends QBMapper {
+	use ChildRowWrites;
 	/**
 	 * Constructor.
 	 *
@@ -71,10 +72,6 @@ class BrokerMintMapper extends QBMapper {
 	 * @return int The rows removed
 	 */
 	public function deleteBySecret(string $secretId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'secret_id', value: $secretId);
 	}//end deleteBySecret()
 }//end class

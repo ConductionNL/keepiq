@@ -75,64 +75,209 @@ final class HandoverSubjects {
 			return false;
 		}
 
-		$label   = (string)($r->params['label'] ?? '');
-		$client  = (string)($r->params['client'] ?? '');
-		$contact = (string)($r->params['contact'] ?? '');
-		[$subject, $message, $path] = match ($r->subject) {
-			'handover_shown' => [
-				$r->l->t('A handover was shown'),
-				$r->l->t('%1$s of %2$s showed "%3$s".', [$contact, $client, $label]),
-				'handovers',
-			],
-			'handover_confirmed' => [
-				$r->l->t('A handover was confirmed'),
-				$r->l->t('%1$s of %2$s confirmed "%3$s".', [$contact, $client, $label]),
-				'handovers',
-			],
-			'handover_unconfirmed' => [
-				$r->l->t('A handover is not confirmed yet'),
-				$r->l->t('%1$s of %2$s showed "%3$s" 48 hours ago and has not confirmed it.', [$contact, $client, $label]),
-				'handovers',
-			],
-			'handover_reveal_throttled' => [
-				$r->l->t('Repeated reveal attempts'),
-				$r->l->t('"%1$s" for %2$s was tried too often. Check with the client and revoke it if needed.', [$label, $client]),
-				'handovers',
-			],
-			'handover_key_unavailable' => [
-				$r->l->t('A handover could not be opened'),
-				$r->l->t('"%1$s" for %2$s could not be opened and has expired. Send it again from the vault.', [$label, $client]),
-				'handovers',
-			],
-			'rotation_requested' => [
-				$r->l->t('Rotation requested'),
-				$r->l->t('%1$s of %2$s asks for a new "%3$s" (%4$s).', [$contact, $client, $label, (string)($r->params['reference'] ?? '')]),
-				'handovers/rotation/' . $r->notification->getObjectId(),
-			],
-			'rotation_incident' => [
-				$r->l->t('Suspected misuse reported'),
-				$r->l->t(
-					'%1$s of %2$s suspects misuse of "%3$s" (%4$s). Treat it as an incident.',
-					[$contact, $client, $label, (string)($r->params['reference'] ?? '')]
-				),
-				'handovers/rotation/' . $r->notification->getObjectId(),
-			],
-			'handover_audit_gap' => [
-				$r->l->t('Handover audit entries are missing'),
-				$r->l->t(
-					'%1$s handover item(s) changed without an audit entry: %2$s',
-					[(string)($r->params['count'] ?? ''), (string)($r->params['itemIds'] ?? '')]
-				),
-				'handovers',
-			],
-		};
-
+		[$subject, $message, $path] = $this->texts(r: $r);
 		$r->notification->setParsedSubject((string)$subject);
 		$r->notification->setParsedMessage((string)$message);
 		$this->link(r: $r, path: $path);
 
 		return true;
 	}//end render()
+
+	/**
+	 * The subject, the message and the SPA path of one subject.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function texts(SubjectRendering $r): array {
+		return match ($r->subject) {
+			'handover_shown' => $this->shown(r: $r),
+			'handover_confirmed' => $this->confirmed(r: $r),
+			'handover_unconfirmed' => $this->unconfirmed(r: $r),
+			'handover_reveal_throttled' => $this->revealThrottled(r: $r),
+			'handover_key_unavailable' => $this->keyUnavailable(r: $r),
+			'rotation_requested' => $this->rotationRequested(r: $r),
+			'rotation_incident' => $this->rotationIncident(r: $r),
+			default => $this->auditGap(r: $r),
+		};
+	}//end texts()
+
+	/**
+	 * One text parameter of the notification, as a string.
+	 *
+	 * @param SubjectRendering $r   The rendering
+	 * @param string           $key The parameter name
+	 *
+	 * @return string The parameter, or an empty string
+	 */
+	private function param(SubjectRendering $r, string $key): string {
+		return (string)($r->params[$key] ?? '');
+	}//end param()
+
+	/**
+	 * The contact, the client and the label of a handover, in message order.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array<int, string> The three parameters
+	 */
+	private function whoArgs(SubjectRendering $r): array {
+		return [$this->param(r: $r, key: 'contact'), $this->param(r: $r, key: 'client'), $this->param(r: $r, key: 'label')];
+	}//end whoArgs()
+
+	/**
+	 * The contact, the client, the label and the reference of a rotation, in message order.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array<int, string> The four parameters
+	 */
+	private function rotationArgs(SubjectRendering $r): array {
+		return [...$this->whoArgs(r: $r), $this->param(r: $r, key: 'reference')];
+	}//end rotationArgs()
+
+	/**
+	 * The label and the client of a handover, in message order.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array<int, string> The two parameters
+	 */
+	private function labelArgs(SubjectRendering $r): array {
+		return [$this->param(r: $r, key: 'label'), $this->param(r: $r, key: 'client')];
+	}//end labelArgs()
+
+	/**
+	 * The count and the item ids of an audit gap, in message order.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array<int, string> The two parameters
+	 */
+	private function gapArgs(SubjectRendering $r): array {
+		return [$this->param(r: $r, key: 'count'), $this->param(r: $r, key: 'itemIds')];
+	}//end gapArgs()
+
+	/**
+	 * A handover was shown.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function shown(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('A handover was shown'),
+			(string)$r->l->t('%1$s of %2$s showed "%3$s".', $this->whoArgs(r: $r)),
+			'handovers',
+		];
+	}//end shown()
+
+	/**
+	 * A handover was confirmed.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function confirmed(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('A handover was confirmed'),
+			(string)$r->l->t('%1$s of %2$s confirmed "%3$s".', $this->whoArgs(r: $r)),
+			'handovers',
+		];
+	}//end confirmed()
+
+	/**
+	 * A handover is not confirmed after 48 hours.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function unconfirmed(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('A handover is not confirmed yet'),
+			(string)$r->l->t('%1$s of %2$s showed "%3$s" 48 hours ago and has not confirmed it.', $this->whoArgs(r: $r)),
+			'handovers',
+		];
+	}//end unconfirmed()
+
+	/**
+	 * A handover was revealed too often.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function revealThrottled(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('Repeated reveal attempts'),
+			(string)$r->l->t('"%1$s" for %2$s was tried too often. Check with the client and revoke it if needed.', $this->labelArgs(r: $r)),
+			'handovers',
+		];
+	}//end revealThrottled()
+
+	/**
+	 * A handover could not be opened.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function keyUnavailable(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('A handover could not be opened'),
+			(string)$r->l->t('"%1$s" for %2$s could not be opened and has expired. Send it again from the vault.', $this->labelArgs(r: $r)),
+			'handovers',
+		];
+	}//end keyUnavailable()
+
+	/**
+	 * A client asks for a rotation.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function rotationRequested(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('Rotation requested'),
+			(string)$r->l->t('%1$s of %2$s asks for a new "%3$s" (%4$s).', $this->rotationArgs(r: $r)),
+			'handovers/rotation/' . $r->notification->getObjectId(),
+		];
+	}//end rotationRequested()
+
+	/**
+	 * A client reports suspected misuse.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function rotationIncident(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('Suspected misuse reported'),
+			(string)$r->l->t('%1$s of %2$s suspects misuse of "%3$s" (%4$s). Treat it as an incident.', $this->rotationArgs(r: $r)),
+			'handovers/rotation/' . $r->notification->getObjectId(),
+		];
+	}//end rotationIncident()
+
+	/**
+	 * Handover items changed without an audit entry.
+	 *
+	 * @param SubjectRendering $r The rendering
+	 *
+	 * @return array{0: string, 1: string, 2: string} The subject, the message and the path
+	 */
+	private function auditGap(SubjectRendering $r): array {
+		return [
+			(string)$r->l->t('Handover audit entries are missing'),
+			(string)$r->l->t('%1$s handover item(s) changed without an audit entry: %2$s', $this->gapArgs(r: $r)),
+			'handovers',
+		];
+	}//end auditGap()
 
 	/**
 	 * Link to the staff page in keepiq.
