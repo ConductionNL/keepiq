@@ -28,6 +28,7 @@ use OCP\Group\Events\UserAddedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\IGroup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -57,11 +58,11 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 */
 	public static function outcomes(): array {
 		return [
-			'both counted'          => [2, 3],
-			'nothing to do'         => [0, 0],
-			'share step throws'     => ['throw', 1],
-			'team step throws'      => [1, 'throw'],
-			'both throw'            => ['throw', 'throw'],
+			'both counted' => [2, 3],
+			'nothing to do' => [0, 0],
+			'share step throws' => ['throw', 1],
+			'team step throws' => [1, 'throw'],
+			'both throw' => ['throw', 'throw'],
 		];
 	}//end outcomes()
 
@@ -69,12 +70,12 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * A user joining a group.
 	 *
 	 * @param int|string $share The share step's result
-	 * @param int|string $team  The team-folder step's result
+	 * @param int|string $team The team-folder step's result
 	 *
-	 * @dataProvider outcomes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('outcomes')]
 	public function testUserAdded(int|string $share, int|string $team): void {
 		$listener = new UserAddedToGroupListener(
 			$this->groupShares('handleNewGroupMember', $share),
@@ -91,12 +92,12 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	 * A user leaving a group.
 	 *
 	 * @param int|string $share The share step's result
-	 * @param int|string $team  The team-folder step's result
+	 * @param int|string $team The team-folder step's result
 	 *
-	 * @dataProvider outcomes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('outcomes')]
 	public function testUserRemoved(int|string $share, int|string $team): void {
 		$listener = new UserRemovedFromGroupListener(
 			$this->groupShares('handleMemberLeave', $share),
@@ -133,9 +134,9 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * The expected calls for one listener and outcome.
 	 *
-	 * @param string     $kind  `added` or `removed`
+	 * @param string $kind `added` or `removed`
 	 * @param int|string $share The share step's result
-	 * @param int|string $team  The team-folder step's result
+	 * @param int|string $team The team-folder step's result
 	 *
 	 * @return array<int,array<int,mixed>>
 	 */
@@ -175,7 +176,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * A group-share service whose one method records and answers.
 	 *
-	 * @param string     $method The method the listener calls
+	 * @param string $method The method the listener calls
 	 * @param int|string $result A count, or 'throw'
 	 *
 	 * @return GroupShareService
@@ -189,7 +190,7 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * A team-folder service whose one method records and answers.
 	 *
-	 * @param string     $method The method the listener calls
+	 * @param string $method The method the listener calls
 	 * @param int|string $result A count, or 'throw'
 	 *
 	 * @return TeamFolderService
@@ -203,9 +204,9 @@ final class GroupMembershipListenersGoldenTest extends TestCase {
 	/**
 	 * A recording answer.
 	 *
-	 * @param string     $method  The method name
-	 * @param int|string $result  A count, or 'throw'
-	 * @param string     $failure The exception message on 'throw'
+	 * @param string $method The method name
+	 * @param int|string $result A count, or 'throw'
+	 * @param string $failure The exception message on 'throw'
 	 *
 	 * @return \Closure
 	 */

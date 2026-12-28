@@ -52,3 +52,4 @@ The extension MUST show the active account in the popup header and switch to ano
 - **WHEN** 5 idle minutes pass
 - **THEN** account A MUST be locked and account B MUST stay unlocked
 - **AND** an OS lock MUST lock both
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts 'Each account locks on its own timer' (an OS lock cannot be raised from a browser test; the idle-state listener is called directly, vitest, run green locally, fails on the old code)

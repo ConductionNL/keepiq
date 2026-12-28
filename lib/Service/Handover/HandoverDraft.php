@@ -219,6 +219,19 @@ final class HandoverDraft {
 			throw new HandoverException(message: 'Choose at least one contact', status: 422, check: 'recipients');
 		}
 
+		return array_values(array_unique($this->recipientRefs(value: $value)));
+	}//end recipients()
+
+	/**
+	 * Every recipient ref, each a non-empty string.
+	 *
+	 * @param array<mixed> $value The recipients
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws HandoverException 422
+	 */
+	private function recipientRefs(array $value): array {
 		$refs = [];
 		foreach ($value as $ref) {
 			if (is_string($ref) === false || $ref === '') {
@@ -228,8 +241,8 @@ final class HandoverDraft {
 			$refs[] = $ref;
 		}
 
-		return array_values(array_unique($refs));
-	}//end recipients()
+		return $refs;
+	}//end recipientRefs()
 
 	/**
 	 * One to MAX_ITEMS sealed items of a V1 type.
@@ -252,12 +265,25 @@ final class HandoverDraft {
 			$ids[]   = end($items)['id'];
 		}
 
-		if (count(array_unique($ids)) !== count($ids)) {
-			throw new HandoverException(message: 'Item ids must be unique', status: 422, check: 'items');
-		}
+		$this->assertUniqueIds(ids: $ids);
 
 		return $items;
 	}//end items()
+
+	/**
+	 * Refuse a draft that names one item id twice.
+	 *
+	 * @param array<int, mixed> $ids The item ids
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 422
+	 */
+	private function assertUniqueIds(array $ids): void {
+		if (count(array_unique($ids)) !== count($ids)) {
+			throw new HandoverException(message: 'Item ids must be unique', status: 422, check: 'items');
+		}
+	}//end assertUniqueIds()
 
 	/**
 	 * One sealed item.

@@ -104,17 +104,17 @@ final class AccessWindow {
 			return false;
 		}
 
-		return $this->ranges === [] || $this->anyRangeContains(address: $address);
+		return ($this->ranges === [] || $this->inAnyRange(address: $address) === true);
 	}//end allows()
 
 	/**
-	 * Whether one of the ranges holds the address.
+	 * Whether the address falls in at least one of the window's ranges.
 	 *
 	 * @param string $address The client address.
 	 *
 	 * @return bool
 	 */
-	private function anyRangeContains(string $address): bool {
+	private function inAnyRange(string $address): bool {
 		foreach ($this->ranges as $range) {
 			if ($range->contains(address: $address) === true) {
 				return true;
@@ -122,7 +122,7 @@ final class AccessWindow {
 		}
 
 		return false;
-	}//end anyRangeContains()
+	}//end inAnyRange()
 
 	/**
 	 * The ranges in canonical CIDR form, for storage and the audit trail.

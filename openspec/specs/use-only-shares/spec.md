@@ -99,6 +99,7 @@ The system MUST refuse any share whose source is a use-only copy (direct, batch,
 The system MUST provide `POST /api/v1/secrets/{id}/used` for the recipient of a use-only copy, MUST record a `secret.used` audit event with identifiers only, and MUST show it in the owner's activity for the source secret.
 
 #### Scenario: The owner sees who used the login
+@e2e exclude Covered by tests/components/SecretActivityTab.spec.js 'lists the use of a use-only login under its own label, with who and when' (the activity tab shows a `secret.used` entry as "Secret used" with its actor and time) (vitest).
 
 - **GIVEN** Bob filled a use-only copy through the extension
 - **WHEN** the owner opens the activity tab of "Supplier portal"

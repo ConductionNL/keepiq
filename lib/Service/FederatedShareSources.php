@@ -81,7 +81,7 @@ class FederatedShareSources {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-new-owner-shares-their-own-copy-with-a-partner
 	 */
-	public function ownedSourceOf(Secret $copy, string $userId): ?Secret {
+	public function ownedSourceOf(Secret $copy, string $userId): Secret|null {
 		$row = $this->rowJudge->forCopy(copy: $copy)->trustedRow();
 		if ($row === null) {
 			return null;

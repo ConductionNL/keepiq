@@ -46,11 +46,11 @@ final class SecretListFilter {
 	public function __construct(
 		public readonly string $ownerType,
 		public readonly string $ownerId,
-		public readonly ?string $folderId=null,
-		public readonly ?string $typeId=null,
-		public readonly ?string $state=null,
-		public readonly ?bool $favourite=null,
-		public readonly ?string $tag=null,
+		public readonly string|null $folderId=null,
+		public readonly string|null $typeId=null,
+		public readonly string|null $state=null,
+		public readonly bool|null $favourite=null,
+		public readonly string|null $tag=null,
 	) {
 	}//end __construct()
 

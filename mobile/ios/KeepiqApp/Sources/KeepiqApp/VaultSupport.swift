@@ -216,7 +216,8 @@ struct LabeledField<Field: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.footnote).accessibilityHidden(true)
+            // Wraps instead of truncating at large text sizes ("Password (optional)").
+            Text(title).font(.footnote).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
             field.accessibilityLabel(title)
         }
     }

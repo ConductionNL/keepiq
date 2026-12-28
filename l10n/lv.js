@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Noslēpums izveidots",
         "Secret updated": "Noslēpums atjaunināts",
         "Secret read": "Noslēpums nolasīts",
+        "Secret used": "Noslēpums izmantots",
         "Secret deleted": "Noslēpums izdzēsts",
         "Folder deleted with contents": "Mape izdzēsta kopā ar saturu",
         "Share granted": "Kopīgošana piešķirta",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Kopīgotās komandas mapes: {n}",
         "Sharing as a team folder failed for: {names}": "Kopīgošana kā komandas mape neizdevās: {names}",
         "Ready since {date}": "Sagatavots kopš {date}",
-        "I did not expect this": "Es to negaidīju"
+        "I did not expect this": "Es to negaidīju",
+        "Credential handovers": "Nodotie piekļuves dati",
+        "The administrator account of your environment is yours. We never had its password.": "Jūsu vides administratora konts pieder jums. Mums nekad nav bijusi tā parole."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

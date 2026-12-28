@@ -204,7 +204,7 @@ class PrivilegedCopyGate {
 	 */
 	private function grantingRequest(string $sourceId, string $userId, DateTimeImmutable $now, string $address): ?AccessRequest {
 		foreach ($this->requests->findApproved(secretId: $sourceId, requesterId: $userId) as $approved) {
-			$window = $this->readWindow(approved: $approved);
+			$window = $this->windowOf(approved: $approved);
 			if ($window !== null && $window->allows(now: $now, address: $address) === true) {
 				return $approved;
 			}
@@ -214,13 +214,13 @@ class PrivilegedCopyGate {
 	}//end grantingRequest()
 
 	/**
-	 * The window of an approved request, or null when it has none or no longer parses.
+	 * The window of an approved request, or null when it has none or cannot be read.
 	 *
 	 * @param AccessRequest $approved The approved request
 	 *
 	 * @return AccessWindow|null
 	 */
-	private function readWindow(AccessRequest $approved): ?AccessWindow {
+	private function windowOf(AccessRequest $approved): ?AccessWindow {
 		try {
 			return $approved->approvedWindow();
 		} catch (Throwable $exception) {
@@ -229,10 +229,9 @@ class PrivilegedCopyGate {
 				'Keepiq: an approved access window could not be read: ' . $exception->getMessage(),
 				['app' => 'keepiq', 'requestId' => $approved->getId()]
 			);
-
 			return null;
 		}
-	}//end readWindow()
+	}//end windowOf()
 
 	/**
 	 * The user's copies whose source is privileged, keyed by copy id. Every

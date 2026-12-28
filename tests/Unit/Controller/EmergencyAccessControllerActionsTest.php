@@ -42,6 +42,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -122,14 +123,14 @@ class EmergencyAccessControllerActionsTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'              => [static fn (EmergencyAccessController $c) => $c->index()],
-			'incoming'           => [static fn (EmergencyAccessController $c) => $c->incoming()],
+			'index' => [static fn (EmergencyAccessController $c) => $c->index()],
+			'incoming' => [static fn (EmergencyAccessController $c) => $c->incoming()],
 			'granteeCertificate' => [static fn (EmergencyAccessController $c) => $c->granteeCertificate(granteeUserId: 'bob')],
-			'create'             => [static fn (EmergencyAccessController $c) => $c->create(granteeUserId: 'bob', waitPeriodDays: 7, recoveryEnvelope: 'x')],
-			'destroy'            => [static fn (EmergencyAccessController $c) => $c->destroy(id: 'ec-1')],
-			'request'            => [static fn (EmergencyAccessController $c) => $c->request(id: 'ec-1')],
-			'decline'            => [static fn (EmergencyAccessController $c) => $c->decline(id: 'ec-1')],
-			'envelope'           => [static fn (EmergencyAccessController $c) => $c->envelope(id: 'ec-1')],
+			'create' => [static fn (EmergencyAccessController $c) => $c->create(granteeUserId: 'bob', waitPeriodDays: 7, recoveryEnvelope: 'x')],
+			'destroy' => [static fn (EmergencyAccessController $c) => $c->destroy(id: 'ec-1')],
+			'request' => [static fn (EmergencyAccessController $c) => $c->request(id: 'ec-1')],
+			'decline' => [static fn (EmergencyAccessController $c) => $c->decline(id: 'ec-1')],
+			'envelope' => [static fn (EmergencyAccessController $c) => $c->envelope(id: 'ec-1')],
 		];
 	}//end endpoints()
 
@@ -138,10 +139,10 @@ class EmergencyAccessControllerActionsTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		$methods = ['listForGrantor', 'listForGrantee', 'getGranteeCertificate', 'designate', 'revoke', 'request', 'decline', 'fetchEnvelope'];
@@ -299,13 +300,13 @@ class EmergencyAccessControllerActionsTest extends TestCase {
 	/**
 	 * A missing contact answers 404 and a foreign one 403.
 	 *
-	 * @param string $endpoint      The controller method.
+	 * @param string $endpoint The controller method.
 	 * @param string $serviceMethod The service method it calls.
 	 *
-	 * @dataProvider contactActions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('contactActions')]
 	public function testMissingAndForeignContactsAreRefused(string $endpoint, string $serviceMethod): void {
 		$this->signIn(uid: 'mallory');
 		$this->service->method($serviceMethod)->willReturnOnConsecutiveCalls(

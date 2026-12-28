@@ -214,24 +214,39 @@ class ArchiveCipher {
 	 * @throws InvalidArgumentException When the key does not open the archive
 	 */
 	private function unwrapKey(array $header, string $privatePem): string {
-		try {
-			$private = PublicKeyLoader::load($privatePem);
-			$wrapped = base64_decode((string)($header['wrappedKey'] ?? ''), true);
-			$contentKey = null;
-			if ($private instanceof RSA\PrivateKey && $wrapped !== false) {
-				$contentKey = $private->withPadding(RSA::ENCRYPTION_OAEP)->withHash('sha256')->withMGFHash('sha256')
-					->decrypt($wrapped);
-			}
-		} catch (Throwable) {
-			$contentKey = null;
-		}
-
+		$contentKey = $this->decryptWrappedKey(header: $header, privatePem: $privatePem);
 		if (is_string($contentKey) === false || strlen($contentKey) !== 32) {
 			throw new InvalidArgumentException('The key does not open this backup');
 		}
 
 		return $contentKey;
 	}//end unwrapKey()
+
+	/**
+	 * Decrypt the wrapped content key, or null when the key or the header
+	 * cannot be used. The caller checks the type and length.
+	 *
+	 * @param array<string,mixed> $header The archive header
+	 * @param string $privatePem The private key
+	 *
+	 * @return mixed The decrypted key, of any length, or null
+	 */
+	private function decryptWrappedKey(array $header, string $privatePem): mixed {
+		try {
+			$private = PublicKeyLoader::load($privatePem);
+			$wrapped = base64_decode((string)($header['wrappedKey'] ?? ''), true);
+			if (($private instanceof RSA\PrivateKey) === false || $wrapped === false) {
+				return null;
+			}
+
+			$contentKey = $private->withPadding(RSA::ENCRYPTION_OAEP)->withHash('sha256')->withMGFHash('sha256')
+				->decrypt($wrapped);
+		} catch (Throwable) {
+			return null;
+		}
+
+		return $contentKey;
+	}//end decryptWrappedKey()
 
 	/**
 	 * Decrypt every segment into the output file, refusing any change,

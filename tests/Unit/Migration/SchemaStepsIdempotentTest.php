@@ -41,6 +41,7 @@ use OCA\Keepiq\Migration\Version001025Date20261213200000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -149,10 +150,10 @@ class SchemaStepsIdempotentTest extends TestCase {
 	 *
 	 * @param class-string<SimpleMigrationStep> $class The step under test
 	 *
-	 * @dataProvider steps
 	 *
 	 * @return void
 	 */
+	#[DataProvider('steps')]
 	public function testAnExistingTableIsExtendedOnceThenLeftAlone(string $class): void {
 		$tables = [];
 		$wrapper = $this->wrapper(tables: $tables, seeded: true);
@@ -172,10 +173,10 @@ class SchemaStepsIdempotentTest extends TestCase {
 	 *
 	 * @param class-string<SimpleMigrationStep> $class The step under test
 	 *
-	 * @dataProvider steps
 	 *
 	 * @return void
 	 */
+	#[DataProvider('steps')]
 	public function testAnEmptySchemaIsBuiltOrSkippedAndThenStable(string $class): void {
 		$tables = [];
 		$wrapper = $this->wrapper(tables: $tables, seeded: false);
@@ -235,7 +236,7 @@ class SchemaStepsIdempotentTest extends TestCase {
 	 * A schema wrapper over an in-memory set of tables.
 	 *
 	 * @param array<string,object> $tables Receives the tables by name
-	 * @param bool                           $seeded Whether every named table already exists
+	 * @param bool $seeded Whether every named table already exists
 	 *
 	 * @return ISchemaWrapper
 	 */
