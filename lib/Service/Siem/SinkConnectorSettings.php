@@ -206,6 +206,25 @@ final class SinkConnectorSettings {
 			throw new InvalidArgumentException('connectorOptions must be an object');
 		}
 
+		$clean = $this->cleanOptions(type: $type, options: $options);
+		if ($type === 'sentinel') {
+			return $this->sentinel(options: $clean);
+		}
+
+		return $clean;
+	}//end options()
+
+	/**
+	 * The options of a connector type as strings, blanks dropped.
+	 *
+	 * @param string $type The connector type
+	 * @param array<int|string,mixed> $options The requested options
+	 *
+	 * @return array<string,string>
+	 *
+	 * @throws InvalidArgumentException On an option the type does not have
+	 */
+	private function cleanOptions(string $type, array $options): array {
 		$allowed = (self::CONNECTOR_OPTIONS[$type] ?? []);
 		$clean = [];
 		foreach ($options as $key => $value) {
@@ -218,12 +237,8 @@ final class SinkConnectorSettings {
 			}
 		}
 
-		if ($type === 'sentinel') {
-			return $this->sentinel(options: $clean);
-		}
-
 		return $clean;
-	}//end options()
+	}//end cleanOptions()
 
 	/**
 	 * The Sentinel settings: tenant, client, endpoint and rule required; the

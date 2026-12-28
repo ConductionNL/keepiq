@@ -124,20 +124,46 @@ class ExtensionSettings {
 	 */
 	private function updatePasskeys(array $data): void {
 		if (array_key_exists('extension_passkey_origins', $data) === true) {
-			$origins = $this->origins->validate(entries: $data['extension_passkey_origins']);
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				TrustedExtensionOrigins::ORIGINS_KEY,
-				(string)json_encode($origins)
-			);
+			$this->storeOrigins(entries: $data['extension_passkey_origins']);
 		}
 
 		if (array_key_exists('extension_passkeys_enabled', $data) === true) {
-			if (is_bool($data['extension_passkeys_enabled']) === false) {
-				throw new InvalidArgumentException('extension_passkeys_enabled must be true or false');
-			}
-
-			$this->appConfig->setValueBool(AppIdentity::APP_ID, TrustedExtensionOrigins::ENABLED_KEY, $data['extension_passkeys_enabled']);
+			$this->storePasskeysEnabled(enabled: $data['extension_passkeys_enabled']);
 		}
 	}//end updatePasskeys()
+
+	/**
+	 * Validate and persist the trusted extension origins.
+	 *
+	 * @param mixed $entries The submitted origin entries
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an invalid origin entry.
+	 */
+	private function storeOrigins(mixed $entries): void {
+		$origins = $this->origins->validate(entries: $entries);
+		$this->appConfig->setValueString(
+			AppIdentity::APP_ID,
+			TrustedExtensionOrigins::ORIGINS_KEY,
+			(string)json_encode($origins)
+		);
+	}//end storeOrigins()
+
+	/**
+	 * Persist the extension passkeys switch.
+	 *
+	 * @param mixed $enabled The submitted switch
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the switch is not a boolean.
+	 */
+	private function storePasskeysEnabled(mixed $enabled): void {
+		if (is_bool($enabled) === false) {
+			throw new InvalidArgumentException('extension_passkeys_enabled must be true or false');
+		}
+
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, TrustedExtensionOrigins::ENABLED_KEY, $enabled);
+	}//end storePasskeysEnabled()
 }//end class

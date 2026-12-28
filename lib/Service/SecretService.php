@@ -2055,7 +2055,7 @@ class SecretService implements SecretServiceInterface {
 
 		foreach ($candidates as $candidate) {
 			if (levenshtein($termLower, $candidate) <= $tolerance
-				|| $this->nearestWordDistance(candidate: $candidate, termLower: $termLower) <= $tolerance
+				|| $this->closestWordDistance(candidate: $candidate, termLower: $termLower) <= $tolerance
 			) {
 				return true;
 			}
@@ -2072,21 +2072,21 @@ class SecretService implements SecretServiceInterface {
 	 *
 	 * @return int The distance, or PHP_INT_MAX when the candidate has no word.
 	 */
-	private function nearestWordDistance(string $candidate, string $termLower): int {
+	private function closestWordDistance(string $candidate, string $termLower): int {
 		$words = preg_split('/[\s\/\.\-_]+/', $candidate);
+		$closest = PHP_INT_MAX;
 		if ($words === false) {
-			return PHP_INT_MAX;
+			return $closest;
 		}
 
-		$nearest = PHP_INT_MAX;
 		foreach ($words as $word) {
 			if ($word !== '') {
-				$nearest = min($nearest, levenshtein($termLower, $word));
+				$closest = min($closest, levenshtein($termLower, $word));
 			}
 		}
 
-		return $nearest;
-	}//end nearestWordDistance()
+		return $closest;
+	}//end closestWordDistance()
 
 	/**
 	 * Add the holder's tags to serialised secrets (vault-favourites-tags-and-last-used).
