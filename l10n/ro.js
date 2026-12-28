@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Dosare de echipă partajate: {n}",
         "Sharing as a team folder failed for: {names}": "Partajarea ca dosar de echipă a eșuat pentru: {names}",
         "Ready since {date}": "Pregătit din {date}",
-        "I did not expect this": "Nu mă așteptam la asta"
+        "I did not expect this": "Nu mă așteptam la asta",
+        "Credential handovers": "Date de acces predate",
+        "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )
