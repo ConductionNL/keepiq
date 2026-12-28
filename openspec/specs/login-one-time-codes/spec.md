@@ -289,6 +289,7 @@ The create dialog and the default item type setting MUST NOT offer the Authentic
 - **GIVEN** a vault with an Authenticator item made before this change
 - **WHEN** the user filters the vault by the Authenticator type and opens the item
 - **THEN** the item is listed, shows its code and can be edited and shared
+- @e2e exclude covered in part by tests/Unit/Db/SecretListTypeFilterTest.php::testAnAuthenticatorItemStaysInTheAuthenticatorFilter (an Authenticator item made before logins carried codes is listed by the Authenticator filter and a login is not) (phpunit). That such an older item shows its code and can be edited and shared is not asserted by a test of its own; it needs a vault seeded with a pre-change item and an unlocked browser.
 
 ### Requirement: The vault list marks logins with a code or passkeys
 
