@@ -439,6 +439,7 @@ When a recipient's EncryptionSuite is **revoked** (deliberate decommissioning), 
 - THEN all SecretShare records where B is the recipient MUST be deleted
 - AND all encrypted copies in B's vault originating from a share MUST be deleted
 - AND the original secrets owned by their respective owners remain intact
+- @e2e exclude covered in part by tests/Unit/Listener/EncryptionSuiteRevokedListenerTest.php::testHandleSweepsAndPromotesForUserSuite (revoking a user's suite deletes that user's share targets sealed under it, once, with the user and the suite named) and ::testHandleSkipsApplicationSuites (an application suite sweeps nothing) (phpunit). The listener sweeps ShareTarget rows through ShareTargetMapper::deleteByTargetUserAndSuite; no test asserts that the SecretShare records and the copies in the recipient's vault go with them, or that the owners' secrets are left alone, so those two clauses are not covered.
 
 ### Requirement: EncryptionSuite Compromise — Shared Copy Migration and Owner Notification
 When a recipient's EncryptionSuite is **replaced due to compromise**, the suite migration process (see encryption-suites spec) MUST cover all `Secret` rows encrypted with the old suite — including shared copies held by the recipient. Those copies MUST be re-encrypted with the new suite and flagged `possibly_compromised_at` as part of the standard migration.
