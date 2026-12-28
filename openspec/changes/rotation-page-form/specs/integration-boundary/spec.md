@@ -7,6 +7,7 @@ The portal contribution MUST declare, on the rotation actions, `fieldConfigs` fo
 - **GIVEN** keepiq's portal contribution
 - **WHEN** the portal reads the rotation actions
 - **THEN** the reason and urgency options carry the values `RotationRequestService` accepts, and no others
+- @e2e exclude declaration only; pinned by PortalContributionTest::testRotationFormOffersWhatTheServiceAccepts
 
 #### Scenario: The page picks the value from the client's own handovers
 - **GIVEN** the same contribution
