@@ -86,7 +86,7 @@ The system MUST serve the portal endpoints only to a request carrying an `X-Port
 The system MUST answer a portal request only for items of a handover to the client organisation in the `clientOrganisation` claim that name the subject as recipient, and MUST answer any other item with the same 404 as an id that does not exist. Board: conduction/PtCredentials ("Alleen contactpersonen met de rol beheer").
 
 #### Scenario: Another client's item is not found (conduction/PtCredentials)
-@e2e exclude spec first: an API-level guess; covered in PortalHandoverControllerTest
+@e2e exclude spec first: an API-level guess; covered in PortalForeignItemIsNotFoundTest (the refusal equals a missing id's and names nothing) and PortalHandoverControllerTest
 - **GIVEN** Fatima acts for Gemeente Zuiddrecht
 - **WHEN** a forward asks to reveal an item of Gemeente Westerhaven by its id
 - **THEN** the answer is the same 404 as for an id that does not exist, and nothing is logged that names Westerhaven to her
