@@ -9,6 +9,7 @@ What a browser extension package carries besides code: icons, Firefox's data col
 Every package MUST carry icons of 16, 32, 48 and 128 pixels, rendered from the app's own icon (`img/pwa-icon.svg`), named in the manifest for the store and for the toolbar button.
 
 #### Scenario: A built package
+@e2e exclude Build output, no browser surface. Covered by browser-extension/scripts/package-icons.test.ts ("ships a %i px icon for the store, and the file has that size" for 16, 32, 48 and 128, and the toolbar icon cases that read each PNG header against the size in its name) (vitest).
 - **GIVEN** the Chromium and Firefox packages
 - **WHEN** they are built
 - **THEN** each names icons of 16, 32, 48 and 128 pixels for the store and the toolbar, and each file has that size
