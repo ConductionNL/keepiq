@@ -60,7 +60,7 @@ The system MUST return an item's fields exactly once, to the first recipient who
 - **AND** the item's status is `shown` by Fatima at 09:48:12 and its ciphertext is gone
 
 #### Scenario: Joris opens it after Fatima (conduction/PtCredentials)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered in part by tests/Unit/Portal/PortalContributionProviderTest.php::testEachRowActionIsOfferedOnlyWhereTheListAllowsIt (phpunit: reveal carries `rowWhen` canReveal, so a revealed row offers no reveal); the "Bekeken, nog niet bevestigd" line with name and time waits on the portal's handover page, which adds the e2e test and drops this line
 - **GIVEN** Fatima revealed "API-sleutel OpenRegister"
 - **WHEN** Joris Smit opens Toegangsgegevens
 - **THEN** the item reads "Bekeken, nog niet bevestigd" with Fatima's name and time, and offers no reveal
