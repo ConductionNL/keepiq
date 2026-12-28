@@ -329,7 +329,6 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - AND all secrets and subfolders within it MUST move with it implicitly
 
 #### Scenario: Delete empty folder
-@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteEmptyFolder (phpunit)
 - GIVEN a folder contains no secrets and no subfolders
 - WHEN the user deletes it
 - THEN the folder MUST be removed
@@ -344,14 +343,12 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=delete`
 - THEN the folder and all its direct secrets MUST be deleted
-- @e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeDelete (the direct secrets and the folder are deleted) and the 'leaf cascade delete' case of tests/Unit/Service/FolderDeletionGoldenTest.php (the exact write sequence, audit and commit) (phpunit)
 
 #### Scenario: Delete folder without subfolders — cascade=move
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=move`
 - THEN all direct secrets MUST be moved to the folder's parent, or to root if the folder has no parent
 - AND the folder MUST be deleted
-- @e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove (secrets move to the folder's parent, then the folder is deleted) and the 'leaf cascade move' case of tests/Unit/Service/FolderDeletionGoldenTest.php (a folder without a parent moves them to root) (phpunit)
 
 #### Scenario: Delete folder with subfolders — user-directed resolution
 - GIVEN a folder contains subfolders (with or without direct secrets)
@@ -394,7 +391,6 @@ The three subfolder actions have recursive semantics:
 - AND the writes of an accepted delete MUST commit in one transaction, so a failed write leaves the folder, its secrets and its subfolders as they were, except attachment files already purged, which a rollback cannot restore
 
 #### Scenario: Keep a subfolder named like the deleted folder
-@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteKeepSubfolderNamedLikeDeletedFolder (phpunit)
 - GIVEN a folder "Work" with a subfolder also named "Work"
 - WHEN the user deletes the outer "Work" and keeps the subfolder
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted

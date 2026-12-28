@@ -170,7 +170,6 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice revokes it
 - **THEN** Bob's server MUST delete the copy from Bob's vault
-- @e2e exclude Server-to-server OCM with no UI surface; covered by FederatedShareOwnerChangesTest::testARevocationThatArrivesRemovesTheShare (Alice's server ends the share and sends SHARE_UNSHARED), FederatedRemoteChangeTest::testARevocationDeletesTheCopy (Bob's server deletes the copy) and FederatedShareOwnerChangesTest::testOnlyTheOwnerRevokes (phpunit)
 
 #### Scenario: Deleting the secret for good removes Bob's copy
 
@@ -178,7 +177,6 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **WHEN** Alice's secret is deleted for good, because she purges it from the trash, the retention job purges it or her account is deleted
 - **THEN** Alice's server MUST send `SHARE_UNSHARED` for Bob's share, and retry it for at least 30 days while Bob's server cannot be reached
 - **AND** Bob's server MUST delete the copy from Bob's vault
-- @e2e exclude Background retry with no UI surface; covered by FederatedSourceDeletedTest::testDeletingTheSecretForGoodEndsEachPartnerShare (every way of deleting for good ends each partner share) and ::testAnUnreachablePartnerIsRetriedForThirtyDaysThenTheShareIsDropped (the retry window), with FederatedRemoteChangeTest::testARevocationDeletesTheCopy for Bob's side (phpunit)
 
 #### Scenario: A removed partner is not told
 @e2e exclude Background retry with no UI surface; covered by FederatedSourceDeletedTest::testTheRetryJobSendsNoUnshareToARemovedPartner (phpunit).
@@ -259,7 +257,6 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **THEN** the system MUST refuse the request with a forbidden response
 
 #### Scenario: Bob files his copy in a folder
-@e2e exclude covered by tests/Unit/Federation/ReadOnlyCopyFilingTest.php::testBobFilesHisCopyInAFolder (phpunit)
 
 - **GIVEN** a read-only federated copy in Bob's vault and a folder of Bob's
 - **WHEN** Bob moves the copy to that folder
@@ -296,7 +293,6 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Bob's copy MUST show the value the share last received, and Alice's next save MUST reach it
 
 #### Scenario: The owner revoked the share meanwhile
-@e2e exclude covered by tests/Unit/Federation/FederatedCopyRestoreTest.php::testAShareTheOwnerRevokedMeanwhileStaysEnded (phpunit)
 
 - **GIVEN** a copy Bob moved to the trash, and Alice revoked the share afterwards
 - **WHEN** Bob restores the copy from the trash
@@ -368,7 +364,6 @@ When the partner certificate lookup for an active partner share answers that the
 - **WHEN** Alice saves a new password, in the web app or in the browser extension
 - **THEN** nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be told that the partner's certificate no longer matches the one pinned here, that this can mean the partner renewed it, and that an administrator has to check it with the partner
 - **AND** when an administrator has re-pinned the partner, Alice's next save MUST go through with Bob's share updated
-- @e2e exclude Needs a second Nextcloud with a renewed root; covered by tests/store/shareSave.spec.js "stops for a partner root that is not the pinned one, and suspends its share only when the user saves without it" (nothing saved, the share stays active, reason untrusted_root) and "looks up and verifies the partner certificates the server requires and sends their ciphertext" (a pinned partner's next save goes through) (vitest)
 
 #### Scenario: Sharing to Bob's partner is turned off
 
@@ -376,7 +371,6 @@ When the partner certificate lookup for an active partner share answers that the
 - **WHEN** an administrator turns outbound sharing off for that partner and Alice then saves a new password
 - **THEN** the lookup MUST answer `outbound_disabled` with 403, nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be told that sharing to that organisation is turned off
 - **AND** when the administrator turns outbound sharing on again, Alice's next save MUST go through with Bob's share updated
-- @e2e exclude Covered by tests/Unit/Controller/FederationControllerLookupTest.php::testOutboundDisabledIsForbidden (403 outbound_disabled) and tests/components/FederatedShareForm.spec.js "says when sharing with the organisation is turned off" (nothing is saved and the user is told) (phpunit, vitest)
 
 #### Scenario: A new share to a partner with outbound off
 
@@ -391,7 +385,6 @@ When the partner certificate lookup for an active partner share answers that the
 - **WHEN** Alice saves a new password in the web app
 - **THEN** nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be asked to check her device's date and time
 - **AND** Alice MUST NOT be offered to save without Bob
-- @e2e exclude Needs a device clock outside the chain's validity, which a browser test cannot set; covered by tests/store/shareSave.spec.js "refuses the save and keeps the partner share when this device clock is past the certificate validity" (partner_clock, nothing saved for Bob, no save-without-Bob offer, mutation-checked) and tests/vitest/federatedCertificate.spec.js (not_valid_now) (vitest)
 
 #### Scenario: Bob's server cannot end a suspension
 @e2e exclude Server-to-server OCM with no UI surface; covered by FederatedCopyRestoreTest::testAnAcceptForASuspendedShareKeepsItSuspended (the accept is refused and the share stays suspended) and FederatedShareAcceptTest::testEveryRefusedPullGetsTheUnknownAnswer with its 'suspended share' case (the pull is refused) (phpunit).
@@ -438,7 +431,6 @@ The owner MUST be able to resume their own suspended partner share from the shar
 - **WHEN** Alice chooses Resume on Bob's share
 - **THEN** her browser MUST verify Bob's certificate again and encrypt the current value for it
 - **AND** Bob's share MUST be active with that value, and Bob's server MUST be told to pull it
-- @e2e exclude Covered by tests/Unit/Service/FederatedShareServiceResumeTest.php::testASuspendedShareGoesLiveWithTheNewValue (the suspended share goes live with the current value) and tests/components/FederatedShareForm.resume.spec.js "verifies the certificate again and sends only ciphertext with its version" (phpunit, vitest)
 
 #### Scenario: A save that lands during the resume wins
 @e2e exclude Covered by tests/Unit/Service/FederatedShareResumeTest.php::testAValueFromAnOlderVersionIsRefused (409 stale_source naming the current version, rolled back with nothing changed) (phpunit) and tests/components/FederatedShareForm.resume.spec.js 'reads and encrypts the secret again when it changed meanwhile' (the web app reads the secret again and resumes with the newer version) (vitest).
@@ -455,7 +447,6 @@ The owner MUST be able to resume their own suspended partner share from the shar
 - **THEN** nothing MUST be encrypted or sent, and Alice MUST be told why
 
 #### Scenario: Only a suspended share resumes
-@e2e exclude covered by tests/Unit/Service/FederatedShareResumeTest.php::testOnlyASuspendedShareResumes (phpunit)
 
 - **GIVEN** a partner share that is active, declined, failed or revoked
 - **THEN** the sharing sidebar MUST offer no Resume for it
