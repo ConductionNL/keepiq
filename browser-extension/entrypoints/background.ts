@@ -134,17 +134,6 @@ function onPopupMessage(m: PopupMessage, sender: Sender, respond: (reply: unknow
 	return true
 }
 
-/** A tab starts loading (its frames are forgotten) or finishes (a pending one-time code may follow the login). */
-function onTabUpdated(tabId: number, status: string | undefined): void {
-	if (status === 'loading') forgetTab(tabId)
-	if (status === 'complete') void onPageComplete(tabId).catch((error: unknown) => console.error('[keepiq] code after login', error))
-}
-
-function onTabRemoved(tabId: number): void {
-	forgetTab(tabId)
-	void forgetCodeIntent(tabId)
-}
-
 export default defineBackground(() => {
 	setUnauthorizedHandler((accountId) => markLoggedOut(accountId, true))
 
@@ -198,3 +187,14 @@ export default defineBackground(() => {
 		port.onDisconnect.addListener(() => void onPopupClosed())
 	})
 })
+
+/** A tab starts loading (its frames are forgotten) or finishes (a pending one-time code may follow the login). */
+function onTabUpdated(tabId: number, status: string | undefined): void {
+	if (status === 'loading') forgetTab(tabId)
+	if (status === 'complete') void onPageComplete(tabId).catch((error: unknown) => console.error('[keepiq] code after login', error))
+}
+
+function onTabRemoved(tabId: number): void {
+	forgetTab(tabId)
+	void forgetCodeIntent(tabId)
+}
