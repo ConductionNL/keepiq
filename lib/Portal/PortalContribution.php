@@ -42,6 +42,18 @@ final class PortalContribution {
 	public const SCOPE_CLAIM = 'clientOrganisation';
 
 	/**
+	 * Where a rotation form takes the value to rotate from: the client's own handovers.
+	 *
+	 * @var array<string, string>
+	 */
+	public const HANDOVER_ITEMS = [
+		'app' => 'keepiq',
+		'collection' => 'credentialHandovers',
+		'value' => 'itemId',
+		'label' => 'label',
+	];
+
+	/**
 	 * The questions of the rotation form: the same whether it opens from a row or from the page.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -136,14 +148,7 @@ final class PortalContribution {
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 			'fieldConfigs' => [
-				'itemId' => [
-					'optionsFrom' => [
-						'app' => 'keepiq',
-						'collection' => 'credentialHandovers',
-						'value' => 'itemId',
-						'label' => 'label',
-					],
-				],
+				'itemId' => ['optionsFrom' => self::HANDOVER_ITEMS],
 			] + self::ROTATION_FIELD_CONFIGS,
 			'optionsProviders' => self::ROTATION_OPTIONS,
 		],
@@ -154,16 +159,7 @@ final class PortalContribution {
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 			'fieldConfigs' => [
-				'itemId' => [
-					'label' => 'Which value',
-					'required' => true,
-					'optionsFrom' => [
-						'app' => 'keepiq',
-						'collection' => 'credentialHandovers',
-						'value' => 'itemId',
-						'label' => 'label',
-					],
-				],
+				'itemId' => ['label' => 'Which value', 'required' => true, 'optionsFrom' => self::HANDOVER_ITEMS],
 			] + self::ROTATION_FIELD_CONFIGS,
 			'optionsProviders' => self::ROTATION_OPTIONS,
 		],
