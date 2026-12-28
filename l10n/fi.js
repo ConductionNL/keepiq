@@ -2406,7 +2406,8 @@ OC.L10N.register(
         "Ready since {date}": "Valmiina {date} alkaen",
         "I did not expect this": "En odottanut tätä",
         "Credential handovers": "Luovutetut tunnukset",
-        "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa."
+        "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa.",
+        "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu"
     },
     "nplurals=2; plural=(n != 1);"
 )

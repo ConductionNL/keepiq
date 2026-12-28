@@ -2406,7 +2406,8 @@ OC.L10N.register(
         "Ready since {date}": "Elkészítve: {date}",
         "I did not expect this": "Nem számítottam erre",
         "Credential handovers": "Átadott hozzáférési adatok",
-        "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük."
+        "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük.",
+        "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve"
     },
     "nplurals=2; plural=(n != 1);"
 )

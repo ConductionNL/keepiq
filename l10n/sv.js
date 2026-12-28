@@ -2406,7 +2406,8 @@ OC.L10N.register(
         "Ready since {date}": "Klar sedan {date}",
         "I did not expect this": "Det här väntade jag mig inte",
         "Credential handovers": "Överlämnade inloggningsuppgifter",
-        "The administrator account of your environment is yours. We never had its password.": "Administratörskontot för din miljö är ditt. Vi har aldrig haft lösenordet till det."
+        "The administrator account of your environment is yours. We never had its password.": "Administratörskontot för din miljö är ditt. Vi har aldrig haft lösenordet till det.",
+        "Viewed, not yet confirmed": "Visad, ännu inte bekräftad"
     },
     "nplurals=2; plural=(n != 1);"
 )

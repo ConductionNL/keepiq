@@ -65,8 +65,43 @@ class PortalContributionProviderTest extends TestCase {
 		);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
 		$this->assertSame(expected: 'Toegangsgegevens', actual: $manifest['pages'][0]['label']);
-		$this->assertSame(expected: ['type' => 'collection', 'collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['blocks'][1]);
+		$this->assertSame(expected: 'collection', actual: $manifest['pages'][0]['blocks'][1]['type']);
+		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['blocks'][1]['collection']);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
+
+	/**
+	 * An item someone revealed reads "Bekeken, nog niet bevestigd" with who revealed it and when,
+	 * titled by its label; a waiting item keeps the plain row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-joris-opens-it-after-fatima-conductionptcredentials
+	 */
+	public function testARevealedItemSaysWhoViewedItAndWhen(): void {
+		$block = ($this->provider())->getContribution(subject: ['audience' => 'client'])['pages'][0]['blocks'][1];
+
+		$this->assertSame(expected: 'rows', actual: $block['display']);
+		$this->assertSame(expected: '{label}', actual: $block['titleTemplate']);
+		$this->assertSame(expected: 'status', actual: $block['statusField']);
+		$this->assertSame(expected: ['shown' => 'Bekeken, nog niet bevestigd'], actual: $block['statusLabels']);
+		$this->assertSame(expected: ['shown' => '{revealedByName} · {revealedAt}'], actual: $block['subtitleTemplates']);
+
+		// Every place in the sentences is a field the list answers on each row.
+		$row = [
+			'itemId'         => 'i1',
+			'label'          => 'API-sleutel OpenRegister',
+			'status'         => 'shown',
+			'revealedByName' => 'Fatima el Idrissi',
+			'revealedAt'     => '2026-12-12T09:48:12+00:00',
+		];
+		preg_match_all('/\\{([A-Za-z]+)\\}/', $block['titleTemplate'].' '.$block['subtitleTemplates']['shown'], $places);
+		$this->assertSame(expected: ['label', 'revealedByName', 'revealedAt'], actual: $places[1]);
+		foreach ($places[1] as $field) {
+			$this->assertArrayHasKey(key: $field, array: $row, message: $field);
+		}
+
+		$this->assertArrayNotHasKey(key: 'sent', array: $block['statusLabels']);
+	}//end testARevealedItemSaysWhoViewedItAndWhen()
 
 	/**
 	 * The page's menu entry counts the items that wait to be viewed (status sent), not every handover.
@@ -168,6 +203,7 @@ class PortalContributionProviderTest extends TestCase {
 		$dutch        = [
 			'Credential handovers' => 'Toegangsgegevens',
 			$adminAccount          => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
+			'Viewed, not yet confirmed' => 'Bekeken, nog niet bevestigd',
 		];
 		$l10n         = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));

@@ -2406,7 +2406,8 @@ OC.L10N.register(
         "Ready since {date}": "Prêt depuis le {date}",
         "I did not expect this": "Je ne m'attendais pas à ceci",
         "Credential handovers": "Identifiants transmis",
-        "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe."
+        "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe.",
+        "Viewed, not yet confirmed": "Consulté, pas encore confirmé"
     },
     "nplurals=2; plural=(n > 1);"
 )
