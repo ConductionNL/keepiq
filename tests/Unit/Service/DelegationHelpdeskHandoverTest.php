@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\AdminAreaAuthorizer;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\ShareRowJudge;
+use OCA\Keepiq\Settings\AdminAreaSettings;
 use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCA\Keepiq\Settings\PeopleAdminSettings;
 use OCA\Keepiq\Tests\Support\AdminAreaFixture;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(DelegationAuthorizer::class)]
 #[UsesClass(AdminAreaAuthorizer::class)]
+#[UsesClass(AdminAreaSettings::class)]
 class DelegationHelpdeskHandoverTest extends TestCase {
 	use AdminAreaFixture;
 

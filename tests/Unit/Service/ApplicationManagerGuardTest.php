@@ -25,6 +25,8 @@ use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Service\ApplicationManagerGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +34,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Service\ApplicationManagerGuard
  */
+#[CoversClass(ApplicationManagerGuard::class)]
+#[UsesClass(Application::class)]
 class ApplicationManagerGuardTest extends TestCase {
 
 	/**

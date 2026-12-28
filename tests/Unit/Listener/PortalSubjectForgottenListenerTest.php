@@ -24,6 +24,8 @@ use OCA\Keepiq\Event\Handover\PortalSubjectForgottenEvent;
 use OCA\Keepiq\Listener\PortalSubjectForgottenListener;
 use OCA\Keepiq\Service\Handover\HandoverRetention;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,6 +35,8 @@ use RuntimeException;
  *
  * @covers \OCA\Keepiq\Listener\PortalSubjectForgottenListener
  */
+#[CoversClass(PortalSubjectForgottenListener::class)]
+#[UsesClass(PortalSubjectForgottenEvent::class)]
 class PortalSubjectForgottenListenerTest extends TestCase {
 
 	/**

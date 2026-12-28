@@ -20,6 +20,9 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\Siem;
 
 use OCA\Keepiq\Service\Siem\JsonFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use OCA\Keepiq\Service\Siem\PayloadView;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Keepiq\Service\Siem\JsonFormatter
  */
+#[CoversClass(JsonFormatter::class)]
+#[UsesClass(PayloadView::class)]
 class JsonFormatterTest extends TestCase {
 	/**
 	 * An event is sent as one JSON object with the eight audit fields and nothing else.
