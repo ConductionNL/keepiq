@@ -10,6 +10,7 @@ Let a login hold its own one-time code seed and passkeys, encrypted in the brows
 The system MUST let a vault user store a TOTP seed on a login-type secret, entered in the Authenticator key field of the create and edit dialogs as an `otpauth://totp/` URI or a base32 secret, or read from a QR image that is decoded in the browser. A key that the TOTP generator cannot parse MUST be refused in the field before saving. Entering a key MUST be offered only for the Login type.
 
 #### Scenario: A vault user adds a seed to a login
+@e2e tests/e2e/workflows/login-one-time-codes.spec.ts
 
 - **GIVEN** a vault user editing their login for `example.com` in the edit dialog
 - **WHEN** the user pastes an `otpauth://totp/` URI into the Authenticator key field and saves
@@ -18,6 +19,7 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 - **AND** reopening the edit dialog shows "Authenticator key saved" with Replace and Remove, and not the seed
 
 #### Scenario: A key the generator cannot read
+@e2e tests/e2e/workflows/login-one-time-codes.spec.ts
 
 - **GIVEN** a vault user in the Authenticator key field of a login
 - **WHEN** the user types text that is neither an `otpauth://totp/` URI nor a base32 secret
@@ -29,6 +31,7 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 A QR image MUST NOT be uploaded or requested over the network, an image over 10 MB MUST be refused with a readable message before it is decoded, and only QR content that is a parseable `otpauth://totp/` URI MUST be accepted as a seed.
 
 #### Scenario: A vault user reads the seed from a QR image
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a vault user in the create dialog for a login
 - **WHEN** the user picks an image of the QR code a site showed for two-factor setup
@@ -36,6 +39,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **AND** the decoded `otpauth://totp/` URI is put in the Authenticator key field
 
 #### Scenario: A QR code that is not an authenticator key
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a vault user in the Authenticator key field
 - **WHEN** the user picks an image of a QR code holding a website address
@@ -43,6 +47,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **AND** no seed is set
 
 #### Scenario: A QR image that is too large
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a vault user in the Authenticator key field
 - **WHEN** the user picks an image larger than 10 MB
@@ -54,6 +59,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the browser with the holder's public key like `key`, `login` and `additionalFields` (chunked by the existing RSA encryption, so length is not capped by one RSA block). On the wire and at rest the field is null when it holds no value, the literal `''` when it is explicitly not set, and ciphertext otherwise; the web app MUST NOT send an encrypted empty string.
 
 #### Scenario: A login saved without a seed
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a vault user creating a login
 - **WHEN** the user leaves the Authenticator key field empty and saves
@@ -64,6 +70,7 @@ The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the b
 The seed MUST NOT be stored in the additional fields, and an existing additional field named `totp`, `otp` or `otpauth` MUST be left as it is and MUST NOT be read as the seed.
 
 #### Scenario: A custom field that happens to be named totp
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a login whose additional fields hold a field named `totp` from an earlier import
 - **WHEN** the user opens the login
@@ -75,6 +82,7 @@ The seed MUST NOT be stored in the additional fields, and an existing additional
 After saving, the seed MUST NOT be shown again: not in the detail sidebar, the Additional fields box, the version details view, nor as a prefilled value in the edit dialog. The edit dialog MUST show that a key is saved and offer Replace and Remove; Replace sends the new encrypted seed, Remove sends `''`, and leaving the field untouched MUST send no `totp` value at all.
 
 #### Scenario: Editing a login without touching the key
+@e2e tests/e2e/workflows/login-one-time-codes.spec.ts
 
 - **GIVEN** a login that holds a seed
 - **WHEN** the user changes only its name in the edit dialog and saves
@@ -82,6 +90,7 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 - **AND** the stored seed is unchanged
 
 #### Scenario: Removing the key
+@e2e tests/e2e/workflows/login-one-time-codes.spec.ts
 
 - **GIVEN** a login that holds a seed
 - **WHEN** the user chooses Remove in the edit dialog and saves
@@ -93,6 +102,7 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 On a row of a type other than Login whose `totp` holds a value, the edit dialog MUST show that a key is saved and offer Remove only.
 
 #### Scenario: A saved key on an item that is not a login
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** an Authenticator item, made before this change, whose `totp` field holds a value
 - **WHEN** the owner opens it in the edit dialog
@@ -103,6 +113,7 @@ On a row of a type other than Login whose `totp` holds a value, the edit dialog 
 After choosing Replace, Remove or keeping the saved key, keyboard focus MUST move to the control that replaced the one chosen, never fall back to the page.
 
 #### Scenario: Choosing Replace with the keyboard
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a keyboard user in the edit dialog of a login that holds a seed
 - **WHEN** the user chooses Replace
@@ -114,6 +125,7 @@ After choosing Replace, Remove or keeping the saved key, keyboard focus MUST mov
 When a secret's decrypted `totp` field holds a seed, the secret detail sidebar MUST show the current code with its countdown and a copy button, computed in the browser by the existing TOTP generator, and MUST NOT show the seed. This read-only row MUST show for any secret type whose row holds a value, not only for logins. A seed that cannot be parsed MUST show the invalid-seed state and no code.
 
 #### Scenario: A vault user reads the code of a login
+@e2e tests/e2e/workflows/login-one-time-codes.spec.ts
 
 - **GIVEN** a vault user whose login for `example.com` holds a seed in its `totp` field
 - **WHEN** the user opens that login in the secret detail sidebar on /secrets
@@ -132,6 +144,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 The seed, any key derived from it and the code MUST NOT be sent to the server or kept in browser storage, and MUST be discarded on lock, as for the Authenticator item.
 
 #### Scenario: Locking the vault while a code is shown
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a vault user viewing the live code of a login
 - **WHEN** the vault locks
@@ -143,6 +156,7 @@ The seed, any key derived from it and the code MUST NOT be sent to the server or
 The system MUST let a login hold passkeys in its own `passkeys` field, RSA-encrypted in the browser like the other value fields, with the same null, `''` and ciphertext states as `totp`. The plaintext MUST be a JSON array of credential objects, each in the canonical credential schema a standalone passkey item holds in its `key`. Passkeys MUST NOT be typed into the web app; they are created by a passkey provider or an import.
 
 #### Scenario: The passkeys field of a login
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a login whose `passkeys` field holds one credential
 - **WHEN** the web app decrypts the field
@@ -166,6 +180,7 @@ The detail sidebar MUST list a secret's passkeys, for any type whose row holds a
 Where the holder may edit the login, each passkey MUST have a Delete action behind a confirmation; confirming MUST save every other entry exactly as stored, or `''` when none remain. After a delete, keyboard focus MUST move to the passkey list when passkeys remain, and otherwise to the Edit button or the detail itself. When a partner organisation the login is shared with stops the save (federated-sharing, "An unreachable partner stops the save unless the user saves without them"), nothing MUST be deleted, and the error MUST name each such partner with its own reason and ask the user to try again later.
 
 #### Scenario: A vault user deletes one passkey
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** the owner of a login with two passkeys
 - **WHEN** the owner chooses Delete on the first and confirms
@@ -198,12 +213,14 @@ On a use-only copy, the web app MUST show and allow copying the current code and
 Each version of a secret MUST carry its `totp` and `passkeys` values, and restoring a version MUST restore both. The version details view MUST show only "Authenticator key set" for a version that holds a seed, never the seed, and MUST list a version's passkeys by their metadata only.
 
 #### Scenario: Restoring a version restores the seed
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a login whose seed was removed after version 3 was saved
 - **WHEN** the owner restores version 3
 - **THEN** the login holds version 3's seed again and shows a code
 
 #### Scenario: Restoring a version without a seed takes the seed away
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 
 - **GIVEN** a login that had no seed when version 3 was saved, and gained one after
 - **WHEN** the owner restores version 3
@@ -507,11 +524,13 @@ Cloning a login MUST NOT copy its `totp` seed or its `passkeys` into the new sec
 When the vault list is filtered on the built-in Passkey type, the list and its total MUST also hold the logins whose `passkeys` field holds ciphertext. The server MUST decide this from the presence of ciphertext only, as the vault list marker does, without decrypting it and without storing a new plaintext flag. Every other type filter keeps matching on the type alone.
 
 #### Scenario: Filtering on Passkey
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 - **GIVEN** a standalone Passkey item and a login with one passkey
 - **WHEN** the user filters the vault on Passkey
 - **THEN** both are listed and the total is 2
 
 #### Scenario: Filtering on another type
+@e2e tests/e2e/workflows/login-one-time-codes-more.spec.ts
 - **GIVEN** a login with one passkey
 - **WHEN** the user filters the vault on Login
 - **THEN** the login is listed because of its type, and no other row is added for holding passkeys
