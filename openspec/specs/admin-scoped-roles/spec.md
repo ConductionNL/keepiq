@@ -23,6 +23,8 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 
 #### Scenario: Auditor cannot change policies
 
+@e2e exclude covered by tests/Unit/Controller/AdminAreaGuardTest.php::testTheMiddlewareAdmitsOnlyTheArea (the data set "auditor cannot PUT policies" holds only the audit area and is refused before the controller body runs) (phpunit)
+
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/policies`
 - **THEN** Nextcloud MUST refuse the request and no setting MUST change
