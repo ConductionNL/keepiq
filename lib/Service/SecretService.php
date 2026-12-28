@@ -2053,10 +2053,9 @@ class SecretService implements SecretServiceInterface {
 			$candidates[] = mb_strtolower((string)$secret->getUrl());
 		}
 
-		$fuzzy = ['term' => $termLower, 'tolerance' => $tolerance];
 		foreach ($candidates as $candidate) {
 			if (levenshtein($termLower, $candidate) <= $tolerance
-				|| $this->anyWordWithin(candidate: $candidate, fuzzy: $fuzzy) === true
+				|| $this->closestWordDistance(candidate: $candidate, termLower: $termLower) <= $tolerance
 			) {
 				return true;
 			}
@@ -2066,27 +2065,28 @@ class SecretService implements SecretServiceInterface {
 	}//end isFuzzyHit()
 
 	/**
-	 * Whether any word of the candidate is within the edit distance of the term.
+	 * The smallest edit distance between the term and any word of the candidate.
 	 *
-	 * @param string                            $candidate The lowercased name or URL.
-	 * @param array{term:string,tolerance:int} $fuzzy     The lowercased search term and the largest edit distance that still counts.
+	 * @param string $candidate The lowercased name or URL.
+	 * @param string $termLower The lowercased search term.
 	 *
-	 * @return bool
+	 * @return int The distance, or PHP_INT_MAX when the candidate has no word.
 	 */
-	private function anyWordWithin(string $candidate, array $fuzzy): bool {
+	private function closestWordDistance(string $candidate, string $termLower): int {
 		$words = preg_split('/[\s\/\.\-_]+/', $candidate);
+		$closest = PHP_INT_MAX;
 		if ($words === false) {
-			return false;
+			return $closest;
 		}
 
 		foreach ($words as $word) {
-			if ($word !== '' && levenshtein($fuzzy['term'], $word) <= $fuzzy['tolerance']) {
-				return true;
+			if ($word !== '') {
+				$closest = min($closest, levenshtein($termLower, $word));
 			}
 		}
 
-		return false;
-	}//end anyWordWithin()
+		return $closest;
+	}//end closestWordDistance()
 
 	/**
 	 * Add the holder's tags to serialised secrets (vault-favourites-tags-and-last-used).

@@ -271,13 +271,13 @@ class FolderDeletionService {
 			throw new InvalidArgumentException('Invalid resolution body');
 		}
 
-		$this->assertPlanCoversChildren(plan: $plan, children: $children);
+		$this->assertPlanCovers(plan: $plan, children: $children);
 
 		return $plan;
 	}//end requiredPlan()
 
 	/**
-	 * Every direct subfolder must be accounted for in the plan.
+	 * Refuse a plan that does not account for every direct subfolder.
 	 *
 	 * @param array<mixed> $plan     The plan keyed by subfolder ID
 	 * @param Folder[]     $children The direct subfolders
@@ -286,13 +286,13 @@ class FolderDeletionService {
 	 *
 	 * @throws InvalidArgumentException When a subfolder has no entry in the plan
 	 */
-	private function assertPlanCoversChildren(array $plan, array $children): void {
+	private function assertPlanCovers(array $plan, array $children): void {
 		foreach ($children as $child) {
 			if (array_key_exists($child->getId(), $plan) === false) {
 				throw new InvalidArgumentException('Resolution body is missing one or more subfolders');
 			}
 		}
-	}//end assertPlanCoversChildren()
+	}//end assertPlanCovers()
 
 	/**
 	 * Delete a folder that contains subfolders, using a checked resolution plan.

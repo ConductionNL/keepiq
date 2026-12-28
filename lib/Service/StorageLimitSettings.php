@@ -55,26 +55,32 @@ class StorageLimitSettings {
 	 * @throws InvalidArgumentException On a non-positive byte count.
 	 */
 	public function updateAttachments(array $data): void {
-		$appId = AppIdentity::APP_ID;
-
-		if (isset($data['attachment_max_bytes']) === true) {
-			$maxBytes = (int)$data['attachment_max_bytes'];
-			if ($maxBytes < 1) {
-				throw new InvalidArgumentException('attachment_max_bytes must be a positive byte count');
-			}
-
-			$this->appConfig->setValueInt($appId, 'attachment_max_bytes', $maxBytes);
-		}
-
-		if (isset($data['attachment_user_quota_bytes']) === true) {
-			$quota = (int)$data['attachment_user_quota_bytes'];
-			if ($quota < 1) {
-				throw new InvalidArgumentException('attachment_user_quota_bytes must be a positive byte count');
-			}
-
-			$this->appConfig->setValueInt($appId, 'attachment_user_quota_bytes', $quota);
-		}
+		$this->storePositiveBytes(data: $data, key: 'attachment_max_bytes');
+		$this->storePositiveBytes(data: $data, key: 'attachment_user_quota_bytes');
 	}//end updateAttachments()
+
+	/**
+	 * Persist one byte count of the input when it is present.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 * @param string              $key  The setting key
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On a non-positive byte count.
+	 */
+	private function storePositiveBytes(array $data, string $key): void {
+		if (isset($data[$key]) === false) {
+			return;
+		}
+
+		$bytes = (int)$data[$key];
+		if ($bytes < 1) {
+			throw new InvalidArgumentException($key.' must be a positive byte count');
+		}
+
+		$this->appConfig->setValueInt(AppIdentity::APP_ID, $key, $bytes);
+	}//end storePositiveBytes()
 
 	/**
 	 * Validate and persist the trash retention (vault-trash-and-archive D4).

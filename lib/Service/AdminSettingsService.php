@@ -218,11 +218,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		$this->extensionOrigins = ($extensionOrigins ?? new TrustedExtensionOrigins(appConfig: $appConfig));
 		$this->extensionSettings = new ExtensionSettings(appConfig: $appConfig, origins: $this->extensionOrigins);
 		$this->storageLimits = new StorageLimitSettings(appConfig: $appConfig);
-		$this->policyService = ($policyService ?? new PasswordPolicyService(
-			appConfig: $appConfig,
-			userSession: $userSession,
-			eventDispatcher: $eventDispatcher,
-		));
+		$this->policyService = ($policyService
+			?? new PasswordPolicyService(appConfig: $appConfig, userSession: $userSession, eventDispatcher: $eventDispatcher));
 	}//end __construct()
 
 	/**
