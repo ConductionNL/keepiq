@@ -21,6 +21,7 @@ Each send in the list MUST show its kind and time, how often it was opened of ho
 - **GIVEN** a text send opened once of twice, expiring in three hours, with a password
 - **WHEN** the Send tab lists it
 - **THEN** it reads "1 of 2 opened, expires in 3 hours, password", and End asks first
+- @e2e exclude covered in part by browser-extension/entrypoints/popup/views/send/SendList.test.tsx::lists the server's sends in its order, for the shown account (each row shows its kind, how many views are left, whether it never expires or expired, and a Password mark) and ::removes a send after the confirm, and says so (removing asks first) (extension vitest, run with npm test in browser-extension). The words differ from this scenario: the row reads "2 of 5 views left", not "1 of 2 opened", and the button is Remove, not End. No test covers an expiry in hours. The scenario or the list needs to change.
 
 #### Scenario: Errors
 - **GIVEN** a server that refuses a send with a message, a send already gone, or a browser without WebAssembly
