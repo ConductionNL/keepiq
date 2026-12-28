@@ -140,12 +140,14 @@ Keepiq's admin section (`OCA\Keepiq\Sections\SettingsSection`) SHALL implement `
 - **GIVEN** an instance without OpenRegister
 - **WHEN** an admin opens Administration settings → Keepiq
 - **THEN** the Keepiq section MUST be listed with its icon, the General area MUST render, and the domain settings (password policy, session timeout, CA auto-renew) MUST be readable and writable
+- @e2e exclude admin settings shell — covered by tests/Unit/Sections/SettingsSectionTest.php::testItIsAnIconSection and ::testIdNameAndPriority (the section is listed with its icon and reads no foreign class) and tests/views/AdminRoot.spec.js "gives the shell the fleet admin pattern and a tab per held area" (phpunit, vitest)
 
 #### Scenario: The version card is up to date after install
 
 - **GIVEN** a fresh install where `occ app:enable keepiq` has run its repair steps
 - **WHEN** an admin opens the General admin area
 - **THEN** the version card MUST show the installed version as up to date, and no "Re-import configuration" button MUST be shown
+- @e2e exclude install-time state — covered by tests/Unit/Repair/InitializeSettingsTest.php::testAFreshInstallGetsEveryDefaultAndTheVersion (the repair step writes config_version), tests/Unit/Settings/AdminSettingsVersionStateTest.php::testTheVersionCardState (equal versions mean up to date) and tests/views/AdminRoot.spec.js (showReimport is false) (phpunit, vitest)
 
 ### Requirement: Legacy OpenRegister Rows Are Removed When Empty
 
