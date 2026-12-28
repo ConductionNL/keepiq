@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
+use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
@@ -65,7 +67,7 @@ class PartnerAndUnservedLookupsQueriesTest extends TestCase {
 		$mapper = new FederatedInboundMapper($this->recordingConnection());
 		$this->affected = [1];
 
-		$this->assertSame(1, $mapper->repointPartner('f-1', 'old', 'new'));
+		$this->assertSame(1, $mapper->repointPartner(FederatedInbound::fromRow(['id' => 'f-1', 'partner_id' => 'old']), 'new'));
 		$this->assertContains('update(keepiq_federated_inbound)', $this->opsOf(0));
 		$this->assertSame(['new', 'f-1', 'old'], array_values($this->paramsOf(0)));
 		$this->assertSame('statement', $this->ranOf(0));
@@ -85,7 +87,7 @@ class PartnerAndUnservedLookupsQueriesTest extends TestCase {
 		$this->assertSame('s-1', $mapper->findWithoutPartner([])[0]->getId());
 		$this->assertSame('s-2', $mapper->findWithoutPartner(['p-1'])[0]->getId());
 		$this->assertContains('where(notIn(partner_id, :p0))', $this->opsOf(1));
-		$this->assertSame(0, $mapper->repointPartner('s-1', 'old', 'new'));
+		$this->assertSame(0, $mapper->repointPartner(FederatedShare::fromRow(['id' => 's-1', 'partner_id' => 'old']), 'new'));
 		$this->assertContains('update(keepiq_federated_shares)', $this->opsOf(2));
 	}//end testOutboundWithoutPartnerAndRepoint()
 

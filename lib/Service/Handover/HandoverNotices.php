@@ -101,14 +101,13 @@ class HandoverNotices {
 	 * @param string               $uid      The staff uid
 	 * @param string               $subject  The subject (rendered by HandoverNotifier)
 	 * @param array<string, mixed> $params   Names, label and time; never a value
-	 * @param string               $objectId The item or request id
-	 * @param string               $object   self::OBJECT_ITEM or self::OBJECT_REQUEST
+	 * @param NoticeObject         $object   The item or request it is about
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-staff-are-told-when-an-item-is-shown-and-when-it-is-confirmed-req-hst-003
 	 */
-	public function staff(string $uid, string $subject, array $params, string $objectId, string $object = self::OBJECT_ITEM): void {
+	public function staff(string $uid, string $subject, array $params, NoticeObject $object): void {
 		if ($uid === '') {
 			return;
 		}
@@ -118,7 +117,7 @@ class HandoverNotices {
 			$notification->setApp(AppIdentity::APP_ID)
 				->setUser($uid)
 				->setDateTime(new DateTime())
-				->setObject($object, $objectId)
+				->setObject($object->type, $object->id)
 				->setSubject($subject, $params);
 			$this->notifications->notify($notification);
 		} catch (Throwable $exception) {

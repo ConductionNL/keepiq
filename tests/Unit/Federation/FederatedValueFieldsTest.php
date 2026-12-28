@@ -52,6 +52,7 @@ use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
+use OCA\Keepiq\Service\PartnerWrite;
 use OCA\Keepiq\Service\SecretTypeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -403,7 +404,7 @@ class FederatedValueFieldsTest extends TestCase {
 				row: clone $this->rows[self::SHARE_ID],
 				certFingerprint: self::FINGERPRINT,
 				ciphertext: ['key' => 'NEW-KEY', 'login' => null, 'additionalFields' => null, 'totp' => null, 'passkeys' => self::PASSKEYS],
-				savedAt: new DateTime(),
+				write: new PartnerWrite(savedAt: new DateTime()),
 			);
 			$this->fail('A partner that cannot hold passkeys was written to');
 		} catch (PartnerUpgradeRequiredException $exception) {
@@ -453,7 +454,7 @@ class FederatedValueFieldsTest extends TestCase {
 			row: clone $this->rows[self::SHARE_ID],
 			certFingerprint: $fingerprint,
 			ciphertext: $ciphertext,
-			savedAt: new DateTime(),
+			write: new PartnerWrite(savedAt: new DateTime()),
 		);
 	}
 
@@ -470,8 +471,7 @@ class FederatedValueFieldsTest extends TestCase {
 			row: clone $this->rows[self::SHARE_ID],
 			certFingerprint: self::FINGERPRINT,
 			ciphertext: ['key' => 'NEW-KEY', 'login' => null, 'additionalFields' => null] + $fields,
-			savedAt: new DateTime(),
-			patch: ['key' => 'K-ALICE'] + $patch,
+			write: new PartnerWrite(savedAt: new DateTime(), patch: ['key' => 'K-ALICE'] + $patch),
 		);
 	}
 
@@ -551,9 +551,7 @@ class FederatedValueFieldsTest extends TestCase {
 			row: clone $this->rows[self::SHARE_ID],
 			certFingerprint: self::NEW_FINGERPRINT,
 			ciphertext: $ciphertext,
-			savedAt: new DateTime(),
-			patch: $patch,
-			kept: $kept,
+			write: new PartnerWrite(savedAt: new DateTime(), patch: $patch, kept: $kept),
 		);
 
 		$this->alice(valueFields: '["totp","passkeys"]');
@@ -599,9 +597,7 @@ class FederatedValueFieldsTest extends TestCase {
 			row: clone $this->rows[self::SHARE_ID],
 			certFingerprint: self::NEW_FINGERPRINT,
 			ciphertext: array_intersect_key($entries->federated[0], array_flip(Secret::VALUE_FIELDS)),
-			savedAt: new DateTime(),
-			patch: $patch,
-			kept: $kept,
+			write: new PartnerWrite(savedAt: new DateTime(), patch: $patch, kept: $kept),
 		);
 
 		$this->assertArrayNotHasKey('totp', $patch);
@@ -632,9 +628,7 @@ class FederatedValueFieldsTest extends TestCase {
 			row: clone $this->rows[self::SHARE_ID],
 			certFingerprint: self::NEW_FINGERPRINT,
 			ciphertext: array_intersect_key($entries->federated[0], array_flip(Secret::VALUE_FIELDS)),
-			savedAt: new DateTime(),
-			patch: $patch,
-			kept: $kept,
+			write: new PartnerWrite(savedAt: new DateTime(), patch: $patch, kept: $kept),
 		);
 
 		$this->assertSame('', $patch['totp']);
@@ -664,9 +658,7 @@ class FederatedValueFieldsTest extends TestCase {
 				row: clone $this->rows[self::SHARE_ID],
 				certFingerprint: self::NEW_FINGERPRINT,
 				ciphertext: array_intersect_key($entries->federated[0], $entry),
-				savedAt: new DateTime(),
-				patch: $patch,
-				kept: $kept,
+				write: new PartnerWrite(savedAt: new DateTime(), patch: $patch, kept: $kept),
 			);
 		};
 		$legacy = ['key' => 'NEW-KEY', 'login' => null, 'additionalFields' => null];
@@ -703,9 +695,7 @@ class FederatedValueFieldsTest extends TestCase {
 				row: clone $this->rows[self::SHARE_ID],
 				certFingerprint: self::FINGERPRINT,
 				ciphertext: $ciphertext,
-				savedAt: new DateTime(),
-				patch: ['key' => 'K', 'login' => null, 'additionalFields' => null],
-				kept: ['totp' => 'HEAD-TOTP', 'passkeys' => null],
+				write: new PartnerWrite(savedAt: new DateTime(), patch: ['key' => 'K', 'login' => null, 'additionalFields' => null], kept: ['totp' => 'HEAD-TOTP', 'passkeys' => null]),
 			);
 
 			$this->assertSame('NEW-KEY', $this->rows[self::SHARE_ID]->getKey());

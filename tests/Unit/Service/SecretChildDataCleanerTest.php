@@ -67,7 +67,7 @@ final class SecretChildDataCleanerTest extends TestCase {
 	public function testNoCascadeListsNothing(): void {
 		$secrets = $this->createMock(originalClassName: SecretMapper::class);
 		$secrets->expects($this->never())->method('findByFolderId');
-		$secrets->expects($this->never())->method('findByOwner');
+		$secrets->expects($this->never())->method('findAllByOwner');
 
 		$cleaner = new SecretChildDataCleaner(secretMapper: $secrets);
 		$cleaner->purgeForFolder(folderId: 'fol-1');
@@ -83,8 +83,8 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 */
 	public function testADepartingOwnersSecretsArePurged(): void {
 		$secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$secrets->expects($this->once())->method('findByOwner')
-			->with('user', 'alice', null, null, 'asc', 100000, 0)
+		$secrets->expects($this->once())->method('findAllByOwner')
+			->with('user', 'alice')
 			->willReturn([$this->secret('s-9')]);
 		$tags = $this->createMock(originalClassName: SecretTagMapper::class);
 		$tags->expects($this->once())->method('deleteByOwner')->with('alice');

@@ -34,6 +34,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<FederationPartner>
  */
 class FederationPartnerMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -75,12 +76,7 @@ class FederationPartnerMapper extends QBMapper {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-certificate-lookup-is-signed-allowlisted-and-verified-in-the-browser
 	 */
 	public function findByHost(string $host): FederationPartner {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('host', $qb->createNamedParameter($host)));
-
-		return $this->findEntity(query: $qb);
+		return $this->findEntity(query: $this->columnQuery(column: 'host', value: $host));
 	}//end findByHost()
 
 	/**

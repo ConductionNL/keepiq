@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Exception\PolicyViolationException;
 use OCA\Keepiq\Kernel\Contracts\OrgOwnershipGuardInterface;
@@ -138,7 +140,7 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 
 		$types = $this->policies->ownershipTypes();
 		$findings = [];
-		foreach ($this->secretMapper->findByOwner(ownerType: 'user', ownerId: $userId, limit: 100000, state: SecretMapper::STATE_LIVE) as $secret) {
+		foreach ($this->liveSecretsOf(userId: $userId) as $secret) {
 			$typeId = (string)$secret->getTypeId();
 			if (in_array($this->typeName(typeId: $typeId), $types, true) === false
 				|| $this->inOwnTeamFolder(userId: $userId, folderId: $secret->getFolderId()) === true
@@ -157,6 +159,19 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 
 		return $findings;
 	}//end findings()
+
+	/**
+	 * Every live secret of the user, the whole vault (up to SecretMapper::ALL_ROWS).
+	 *
+	 * @param string $userId The owner
+	 *
+	 * @return Secret[]
+	 */
+	private function liveSecretsOf(string $userId): array {
+		$filter = new SecretListFilter(ownerType: 'user', ownerId: $userId, state: SecretMapper::STATE_LIVE);
+
+		return $this->secretMapper->findByOwner(filter: $filter, window: new SecretRowWindow(limit: SecretMapper::ALL_ROWS));
+	}//end liveSecretsOf()
 
 	/**
 	 * Whether a folder sits in a team folder the user owns.

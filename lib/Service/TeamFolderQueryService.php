@@ -304,32 +304,48 @@ class TeamFolderQueryService {
 		$hops = 0;
 		while ($folderId !== null && $folderId !== '' && $hops < 50) {
 			++$hops;
-			try {
-				$teamFolder = $this->mapper->findByFolder($folderId);
-				foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
-					if ($this->membershipCovers(membership: $membership, userId: $userId) === false) {
-						continue;
-					}
-
-					$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
-					if ($best === 'manage') {
-						// Nothing ranks higher.
-						return $best;
-					}
-				}
-			} catch (DoesNotExistException) {
-				// Not a team folder — keep climbing.
+			$best = $this->gradeAtFolder(folderId: $folderId, running: ['userId' => $userId, 'best' => $best]);
+			if ($best === 'manage') {
+				// Nothing ranks higher.
+				return $best;
 			}
 
 			try {
 				$folderId = $this->folderMapper->findById($folderId)->getParentId();
 			} catch (DoesNotExistException) {
-				break;
+				$folderId = null;
 			}
-		}//end while
+		}
 
 		return $best;
 	}//end resolveGrade()
+
+	/**
+	 * Raise the running best grade by the memberships of one folder.
+	 *
+	 * @param string                                  $folderId The folder to inspect
+	 * @param array{userId: string, best: string|null} $running  The candidate user and the best grade found so far
+	 *
+	 * @return string|null The best grade after this folder
+	 */
+	private function gradeAtFolder(string $folderId, array $running): ?string {
+		$userId = $running['userId'];
+		$best = $running['best'];
+		try {
+			$teamFolder = $this->mapper->findByFolder($folderId);
+			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
+				if ($this->membershipCovers(membership: $membership, userId: $userId) === false) {
+					continue;
+				}
+
+				$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
+			}
+		} catch (DoesNotExistException) {
+			// Not a team folder — keep climbing.
+		}
+
+		return $best;
+	}//end gradeAtFolder()
 
 	/**
 	 * The higher of two grades (`read` < `write` < `manage`).
@@ -364,13 +380,11 @@ class TeamFolderQueryService {
 		$best = null;
 		foreach ($this->ancestorTeamFolders(folderId: $teamFolder->getFolderId()) as $ancestor) {
 			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $ancestor->getId()) as $membership) {
-				if ($this->hasEnded(membership: $membership) === true) {
-					// Past its end date: it grants nothing, even before
-					// ExpireSharesJob removes it.
-					continue;
-				}
-
-				if ($this->membershipCovers(membership: $membership, userId: $userId) === true) {
+				// Past its end date: it grants nothing, even before
+				// ExpireSharesJob removes it.
+				if ($this->hasExpired(membership: $membership) === false
+					&& $this->membershipCovers(membership: $membership, userId: $userId) === true
+				) {
 					$best = $this->higherGrade(current: $best, candidate: $membership->effectiveGrade());
 				}
 			}
@@ -380,19 +394,15 @@ class TeamFolderQueryService {
 	}//end gradeOnTeamFolder()
 
 	/**
-	 * Whether a membership's end date has passed.
+	 * Whether a membership row is past its end date.
 	 *
 	 * @param TeamFolderMember $membership The membership row
 	 *
 	 * @return bool
-	 *
-	 * @spec openspec/specs/expiring-shares/spec.md#requirement-a-background-job-removes-expired-access
 	 */
-	private function hasEnded(TeamFolderMember $membership): bool {
-		$expiresAt = $membership->getExpiresAt();
-
-		return $expiresAt !== null && $expiresAt <= new DateTime();
-	}//end hasEnded()
+	private function hasExpired(TeamFolderMember $membership): bool {
+		return $membership->getExpiresAt() !== null && $membership->getExpiresAt() <= new DateTime();
+	}//end hasExpired()
 
 	/**
 	 * The `manage` membership rows whose managers a membership of this team
@@ -464,7 +474,7 @@ class TeamFolderQueryService {
 		return array_values(
 			array_filter(
 				array_map('strval', $managers),
-				static fn (string $managerId): bool => self::sameUser(left: $managerId, right: $ownerId) === false
+				static fn (string $managerId): bool => mb_strtolower($managerId) !== mb_strtolower($ownerId)
 			)
 		);
 	}//end managersFrom()
@@ -485,21 +495,6 @@ class TeamFolderQueryService {
 	}//end managersOf()
 
 	/**
-	 * Whether two Nextcloud user IDs name the same user; user lookups ignore
-	 * case, so the comparison does too.
-	 *
-	 * @param string $left  One user ID
-	 * @param string $right The other user ID
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
-	 */
-	private static function sameUser(string $left, string $right): bool {
-		return mb_strtolower($left) === mb_strtolower($right);
-	}//end sameUser()
-
-	/**
 	 * Whether a membership covers one of the given users, or may come to cover
 	 * them without the owner: a user membership of one of them, or a group one
 	 * of them is in or is a subadmin of (a subadmin can add themselves to the
@@ -516,7 +511,7 @@ class TeamFolderQueryService {
 	public function mayCoverAnyOf(string $memberType, string $memberId, array $userIds): bool {
 		if ($memberType === 'user') {
 			foreach ($userIds as $userId) {
-				if (self::sameUser(left: $memberId, right: $userId) === true) {
+				if (mb_strtolower($memberId) === mb_strtolower($userId)) {
 					return true;
 				}
 			}
@@ -556,7 +551,7 @@ class TeamFolderQueryService {
 
 		foreach ($this->subAdmin->getGroupsSubAdmins($group) as $subAdmin) {
 			foreach ($userIds as $userId) {
-				if (self::sameUser(left: $subAdmin->getUID(), right: $userId) === true) {
+				if (mb_strtolower($subAdmin->getUID()) === mb_strtolower($userId)) {
 					return true;
 				}
 			}
@@ -617,44 +612,37 @@ class TeamFolderQueryService {
 			// One user: ask each `manage` row whether it covers them, so no
 			// group is expanded. The owner is never a member row (see
 			// TeamFolderMembershipResolver::assertMemberAddable()).
-			return $this->anyRowCovers(manageRows: $manageRows, userId: $memberId);
+			foreach ($manageRows as $membership) {
+				if ($this->rowNamesUser(membership: $membership, userId: $memberId) === true) {
+					return true;
+				}
+			}
+
+			return false;
 		}
 
-		return $this->mayCoverAnyOf(
-			memberType: $memberType,
-			memberId: $memberId,
-			userIds: $this->managersFrom(manageRows: $manageRows, ownerId: $teamFolder->getOwnerId())
-		);
+		$managers = $this->managersFrom(manageRows: $manageRows, ownerId: $teamFolder->getOwnerId());
+
+		return $this->mayCoverAnyOf(memberType: $memberType, memberId: $memberId, userIds: $managers);
 	}//end coversAManager()
 
 	/**
-	 * Whether any of the given rows covers a user: a user row of theirs, or a
-	 * group row of a group they are in.
+	 * Whether a membership row names this user directly or through one of
+	 * the user's groups.
 	 *
-	 * @param TeamFolderMember[] $manageRows The rows
-	 * @param string             $userId     The user
+	 * @param TeamFolderMember $membership The membership row
+	 * @param string           $userId     The user ID
 	 *
 	 * @return bool
-	 *
-	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
 	 */
-	private function anyRowCovers(array $manageRows, string $userId): bool {
-		foreach ($manageRows as $membership) {
-			if ($membership->getMemberType() === 'user'
-				&& self::sameUser(left: $membership->getMemberId(), right: $userId) === true
-			) {
-				return true;
-			}
-
-			if ($membership->getMemberType() === 'group'
-				&& $this->groupManager->isInGroup($userId, $membership->getMemberId()) === true
-			) {
-				return true;
-			}
+	private function rowNamesUser(TeamFolderMember $membership, string $userId): bool {
+		if ($membership->getMemberType() === 'user') {
+			return mb_strtolower($membership->getMemberId()) === mb_strtolower($userId);
 		}
 
-		return false;
-	}//end anyRowCovers()
+		return $membership->getMemberType() === 'group'
+			&& $this->groupManager->isInGroup($userId, $membership->getMemberId()) === true;
+	}//end rowNamesUser()
 
 	/**
 	 * The ids of the membership rows a caller who is not the owner may not

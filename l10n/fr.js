@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Champ de date pour la période",
+        "None: the widget does not follow the period": "Aucun : le widget ne suit pas la période",
+        "Report a bug": "Signaler un bug",
+        "The administrator has not set a start date field.": "L'administrateur n'a pas défini de champ de date d'entrée.",
+        "Starts {weekday}": "Commence {weekday}",
+        "Selection": "Sélection",
+        "People by filter": "Personnes par filtre",
+        "New colleagues": "Nouveaux collègues",
+        "Started in the last (days, 1–90)": "Arrivés au cours des derniers (jours, 1–90)",
+        "Starts within (days, 0–30)": "Arrivent dans les prochains (jours, 0–30)",
+        "Must be between {min} and {max}": "Doit être compris entre {min} et {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ce secret est partagé avec de nombreuses organisations partenaires, l'enregistrement attend donc la limite de recherches puis reprend. Gardez cette fenêtre ouverte.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Trop de recherches auprès des organisations partenaires. Rien n'a été enregistré ; veuillez réessayer dans une minute.",
         "This version cannot be restored to this secret. Nothing was saved.": "Cette version ne peut pas être restaurée pour ce secret. Rien n'a été enregistré.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secret créé",
         "Secret updated": "Secret mis à jour",
         "Secret read": "Secret lu",
+        "Secret used": "Secret utilisé",
         "Secret deleted": "Secret supprimé",
         "Folder deleted with contents": "Dossier supprimé avec son contenu",
         "Share granted": "Partage accordé",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Dossiers d'équipe partagés : {n}",
         "Sharing as a team folder failed for: {names}": "Échec du partage comme dossier d'équipe pour : {names}",
         "Ready since {date}": "Prêt depuis le {date}",
-        "I did not expect this": "Je ne m'attendais pas à ceci"
+        "I did not expect this": "Je ne m'attendais pas à ceci",
+        "Credential handovers": "Identifiants transmis",
+        "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe."
     },
     "nplurals=2; plural=(n > 1);"
 )

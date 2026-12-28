@@ -27,6 +27,7 @@ namespace OCA\Keepiq\Service\Handover;
 use DateInterval;
 use DateTime;
 use OCA\Keepiq\Db\Handover;
+use OCA\Keepiq\Db\HandoverItem;
 use OCA\Keepiq\Db\HandoverItemMapper;
 use OCA\Keepiq\Db\HandoverMapper;
 use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
@@ -75,22 +76,7 @@ class HandoverReminders {
 	 * @spec openspec/changes/handover-receipt-and-status/specs/handover-status/spec.md#requirement-unconfirmed-and-unseen-items-are-reminded-once-req-hst-004
 	 */
 	public function remindClients(DateTime $now): int {
-		$until   = (clone $now)->add(new DateInterval('PT' . self::CLIENT_LEAD_HOURS . 'H'));
-		$waiting = [];
-		foreach ($this->items->findExpiringBetween(statuses: [HandoverStatus::SENT], from: $now, until: $until) as $item) {
-			if ($item->getClientRemindedAt() !== null) {
-				continue;
-			}
-
-			$handover = $this->handover(id: $item->getHandoverId());
-			if ($handover === null || $this->lifetimeHours(handover: $handover) <= self::CLIENT_LEAD_HOURS) {
-				continue;
-			}
-
-			$waiting[$handover->getId()]['handover'] = $handover;
-			$waiting[$handover->getId()]['items'][]  = $item;
-		}
-
+		$waiting = $this->waitingByHandover(now: $now);
 		$reminded = 0;
 		foreach ($waiting as $entry) {
 			foreach ($entry['items'] as $item) {
@@ -104,6 +90,51 @@ class HandoverReminders {
 
 		return $reminded;
 	}//end remindClients()
+
+	/**
+	 * The sent items about to expire that were not reminded yet, grouped by their handover.
+	 *
+	 * Handovers whose whole lifetime is no longer than the client lead time are left out.
+	 *
+	 * @param DateTime $now The current time
+	 *
+	 * @return array<string, array{handover: Handover, items: array<int, HandoverItem>}> By handover id
+	 */
+	private function waitingByHandover(DateTime $now): array {
+		$until   = (clone $now)->add(new DateInterval('PT' . self::CLIENT_LEAD_HOURS . 'H'));
+		$waiting = [];
+		foreach ($this->items->findExpiringBetween(statuses: [HandoverStatus::SENT], from: $now, until: $until) as $item) {
+			$handover = $this->waitingHandover(item: $item);
+			if ($handover === null) {
+				continue;
+			}
+
+			$waiting[$handover->getId()]['handover'] = $handover;
+			$waiting[$handover->getId()]['items'][]  = $item;
+		}
+
+		return $waiting;
+	}//end waitingByHandover()
+
+	/**
+	 * The handover of an item that still waits for its client reminder, or null when it needs none.
+	 *
+	 * @param HandoverItem $item An item about to expire
+	 *
+	 * @return Handover|null Null when the item was reminded, has no handover, or its handover is too short-lived
+	 */
+	private function waitingHandover(HandoverItem $item): ?Handover {
+		if ($item->getClientRemindedAt() !== null) {
+			return null;
+		}
+
+		$handover = $this->handover(id: $item->getHandoverId());
+		if ($handover === null || $this->lifetimeHours(handover: $handover) <= self::CLIENT_LEAD_HOURS) {
+			return null;
+		}
+
+		return $handover;
+	}//end waitingHandover()
 
 	/**
 	 * Remind the creator of items shown 48 hours ago and still not confirmed.
@@ -134,7 +165,7 @@ class HandoverReminders {
 					'contact' => (string)$item->getRevealedByName(),
 					'at' => $item->getRevealedAt()?->format(DATE_ATOM),
 				],
-				objectId: $item->getId()
+				object: new NoticeObject(id: $item->getId())
 			);
 			$reminded++;
 		}

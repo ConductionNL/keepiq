@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\ExpiryPolicy;
@@ -110,7 +111,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$this->policyMapper->expects($this->never())->method('update');
 		$this->policyMapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$policy = $this->service->upsertPolicy(userId: 'alice', scope: 'type', scopeId: 't-1', maxAgeDays: 90, reminderDays: ['7', 0, -3, 30]);
+		$policy = $this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'type', scopeId: 't-1', maxAgeDays: 90, reminderDays: ['7', 0, -3, 30]));
 
 		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $policy->getId());
 		$this->assertSame(
@@ -149,7 +150,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$this->policyMapper->expects($this->never())->method('insert');
 		$this->policyMapper->expects($this->once())->method('update')->with($existing)->willReturnArgument(0);
 
-		$policy = $this->service->upsertPolicy(userId: 'alice', scope: 'type', scopeId: 't-1', maxAgeDays: null);
+		$policy = $this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'type', scopeId: 't-1', maxAgeDays: null));
 
 		$this->assertSame($existing, $policy);
 		$this->assertSame(['p-1', null, null], [$policy->getId(), $policy->getMaxAgeDays(), $policy->getReminderDays()]);
@@ -172,7 +173,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		];
 		foreach ($cases as [$scope, $scopeId, $maxAge, $message]) {
 			try {
-				$this->service->upsertPolicy(userId: 'alice', scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAge);
+				$this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAge));
 				$this->fail('accepted ' . $scope);
 			} catch (InvalidArgumentException $exception) {
 				$this->assertSame($message, $exception->getMessage());
@@ -207,7 +208,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 
 		foreach (['f-missing', 'f-bob'] as $folderId) {
 			try {
-				$this->service->upsertPolicy(userId: 'alice', scope: 'folder', scopeId: $folderId, maxAgeDays: 30);
+				$this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'folder', scopeId: $folderId, maxAgeDays: 30));
 				$this->fail('stored a policy on ' . $folderId);
 			} catch (NotFoundException $exception) {
 				$this->assertSame('Folder not found', $exception->getMessage());
@@ -230,7 +231,7 @@ class ExpiryPolicyUpsertTest extends TestCase {
 		$this->policyMapper->method('findByOwner')->willReturn([]);
 		$this->policyMapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$policy = $this->service->upsertPolicy(userId: 'alice', scope: 'folder', scopeId: 'f-alice', maxAgeDays: 30);
+		$policy = $this->service->upsertPolicy(userId: 'alice', terms: new ExpiryPolicyTerms(scope: 'folder', scopeId: 'f-alice', maxAgeDays: 30));
 
 		$this->assertSame(['folder', 'f-alice'], [$policy->getScope(), $policy->getScopeId()]);
 	}//end testAFolderPolicyOnTheCallersOwnFolderIsStored()

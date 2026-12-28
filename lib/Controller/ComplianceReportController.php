@@ -27,7 +27,6 @@ use OCA\Keepiq\Db\ComplianceReport;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\ComplianceReportServiceInterface;
-use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -40,6 +39,8 @@ use OCP\IUserSession;
  * Admin endpoints for compliance reporting.
  */
 class ComplianceReportController extends OCSController {
+	use AuditAdminCaller;
+
 	/**
 	 * Constructor for ComplianceReportController.
 	 *
@@ -58,21 +59,6 @@ class ComplianceReportController extends OCSController {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
-
-	/**
-	 * The admin uid, or null for any non-admin caller (§7.3 — the gate
-	 * runs before any report logic).
-	 *
-	 * @return string|null
-	 */
-	private function adminUid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->areas->holds(userId: $user->getUID(), areaClass: AuditAdminSettings::class) === false) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end adminUid()
 
 	/**
 	 * 403 for non-admin callers.

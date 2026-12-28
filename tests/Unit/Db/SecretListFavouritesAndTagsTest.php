@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +78,7 @@ class SecretListFavouritesAndTagsTest extends TestCase {
 		}
 
 		$this->assertSame($this->ids(rows: $starred), $this->listed(favourite: true, tag: null));
-		$this->assertSame(2, $this->mapper->countByOwner('user', $this->owner, null, null, SecretMapper::STATE_LIVE, true, null));
+		$this->assertSame(2, $this->mapper->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: $this->owner, state: SecretMapper::STATE_LIVE, favourite: true)));
 		$this->assertCount(12, $this->listed(favourite: null, tag: null));
 	}//end testFavouritesListsExactlyTheStarredSecrets()
 
@@ -103,7 +104,7 @@ class SecretListFavouritesAndTagsTest extends TestCase {
 		$this->tag(secretId: $elsewhere->getId(), ownerId: $this->user('bob'), tag: 'on call');
 
 		$this->assertSame($this->ids(rows: $tagged), $this->listed(favourite: null, tag: 'on call'));
-		$this->assertSame(3, $this->mapper->countByOwner('user', $this->owner, null, null, SecretMapper::STATE_LIVE, null, 'on call'));
+		$this->assertSame(3, $this->mapper->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: $this->owner, state: SecretMapper::STATE_LIVE, tag: 'on call')));
 	}//end testATagListsItsSecretsAcrossFolders()
 
 	/**
@@ -154,11 +155,13 @@ class SecretListFavouritesAndTagsTest extends TestCase {
 	private function listed(?bool $favourite, ?string $tag): array {
 		return $this->ids(
 			rows: $this->mapper->findByOwner(
-				ownerType: 'user',
-				ownerId: $this->owner,
-				state: SecretMapper::STATE_LIVE,
-				favourite: $favourite,
-				tag: $tag
+				filter: new SecretListFilter(
+					ownerType: 'user',
+					ownerId: $this->owner,
+					state: SecretMapper::STATE_LIVE,
+					favourite: $favourite,
+					tag: $tag
+				)
 			)
 		);
 	}//end listed()

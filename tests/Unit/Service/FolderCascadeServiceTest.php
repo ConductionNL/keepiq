@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\FolderCascadeService;
 use OCA\Keepiq\Service\FolderNameGuard;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(FolderCascadeService::class)]
 #[UsesClass(Folder::class)]
+#[UsesClass(FolderPlace::class)]
 class FolderCascadeServiceTest extends TestCase {
 	private FolderMapper&MockObject $mapper;
 
@@ -175,13 +177,7 @@ class FolderCascadeServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepChecksTheNameInTheNewParent(): void {
-		$this->nameGuard->expects($this->once())->method('assertNameUnique')->with(
-			'user',
-			'alice',
-			'root',
-			'sub-name',
-			'sub',
-		);
+		$this->nameGuard->expects($this->once())->method('assertNameUnique')->with(new FolderPlace(ownerType: 'user', ownerId: 'alice', parentId: 'root'), 'sub-name', 'sub');
 
 		$this->service->assertSubfolderAction(
 			subfolder: $this->folder(id: 'sub', name: 'sub-name'),

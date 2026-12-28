@@ -59,46 +59,27 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  */
 final class SuiteLifecycleEventRegistrar {
 	/**
-	 * Bind the suite-lifecycle listeners to their events.
+	 * Each event and the listener bound to it, in registration order.
 	 *
-	 * @param IRegistrationContext $context The registration context
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/encryption-suites/spec.md
+	 * @var list<array{0: class-string, 1: class-string}>
 	 */
-	public function register(IRegistrationContext $context): void {
+	private const BINDINGS = [
 		// Compromise-recovery: lock SecretRequests when migration starts and
 		// unlock + re-suite them when it completes
 		// (implement-secret-requests §6.1-6.3).
-		$context->registerEventListener(
-			event: SuiteMigrationStartedEvent::class,
-			listener: SuiteMigrationStartedListener::class
-		);
-		$context->registerEventListener(
-			event: SuiteMigrationCompletedEvent::class,
-			listener: SuiteMigrationCompletedListener::class
-		);
+		[SuiteMigrationStartedEvent::class, SuiteMigrationStartedListener::class],
+		[SuiteMigrationCompletedEvent::class, SuiteMigrationCompletedListener::class],
 
 		// Abort: release the SecretRequests locked at start, keeping them on the
 		// old suite. Deliberately bound ONLY to this listener — none of the
 		// terminal-cascade listeners above may react to an abort, since nothing
 		// migrated and the old suite stays active.
-		$context->registerEventListener(
-			event: SuiteMigrationAbortedEvent::class,
-			listener: SuiteMigrationAbortedListener::class
-		);
+		[SuiteMigrationAbortedEvent::class, SuiteMigrationAbortedListener::class],
 
 		// Implement-user-sharing §8 — sharing-graph reactions to suite
 		// revocation and post-migration possibly-compromised flagging.
-		$context->registerEventListener(
-			event: EncryptionSuiteRevokedEvent::class,
-			listener: EncryptionSuiteRevokedListener::class
-		);
-		$context->registerEventListener(
-			event: SuiteMigrationCompletedEvent::class,
-			listener: SuiteCompromiseListener::class
-		);
+		[EncryptionSuiteRevokedEvent::class, EncryptionSuiteRevokedListener::class],
+		[SuiteMigrationCompletedEvent::class, SuiteCompromiseListener::class],
 
 		// The administrator's compromise cascade is NOT a listener here. It
 		// runs from CompromiseContainmentService, called by the force-revoke
@@ -108,25 +89,27 @@ final class SuiteLifecycleEventRegistrar {
 		// Emergency access — invalidate/clear recovery envelopes on a grantor's
 		// suite rotation (compromise recovery) or revocation, and invalidate
 		// envelopes to a grantee whose suite is revoked (add-emergency-access §3).
-		$context->registerEventListener(
-			event: SuiteMigrationCompletedEvent::class,
-			listener: EmergencyAccessSuiteRotationListener::class
-		);
-		$context->registerEventListener(
-			event: EncryptionSuiteRevokedEvent::class,
-			listener: EmergencyAccessSuiteRevocationListener::class
-		);
+		[SuiteMigrationCompletedEvent::class, EmergencyAccessSuiteRotationListener::class],
+		[EncryptionSuiteRevokedEvent::class, EmergencyAccessSuiteRevocationListener::class],
 
 		// Organisation account recovery: enrolments and open requests follow
 		// the suite (crypto-organisation-account-recovery D7).
-		$context->registerEventListener(
-			event: SuiteMigrationCompletedEvent::class,
-			listener: RecoverySuiteListener::class
-		);
-		$context->registerEventListener(
-			event: EncryptionSuiteRevokedEvent::class,
-			listener: RecoverySuiteListener::class
-		);
+		[SuiteMigrationCompletedEvent::class, RecoverySuiteListener::class],
+		[EncryptionSuiteRevokedEvent::class, RecoverySuiteListener::class],
+	];
 
+	/**
+	 * Bind the suite-lifecycle listeners to their events.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md
+	 */
+	public function register(IRegistrationContext $context): void {
+		foreach (self::BINDINGS as [$event, $listener]) {
+			$context->registerEventListener(event: $event, listener: $listener);
+		}
 	}//end register()
 }//end class

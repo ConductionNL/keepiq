@@ -31,6 +31,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<Attachment>
  */
 class AttachmentMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -66,12 +67,7 @@ class AttachmentMapper extends QBMapper {
 	 * @return Attachment[]
 	 */
 	public function findBySourceSecret(string $sourceSecretId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('source_secret_id', $qb->createNamedParameter($sourceSecretId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'source_secret_id', value: $sourceSecretId));
 	}//end findBySourceSecret()
 
 	/**

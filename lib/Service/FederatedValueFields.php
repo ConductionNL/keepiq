@@ -155,8 +155,8 @@ class FederatedValueFields {
 	 * @param FederatedShare $row The share
 	 * @param array<string,mixed> $ciphertext The ciphertext
 	 * @param FederationPartnerService $partners The partner allowlist
-	 * @param array<string,mixed>|null $patch The share-save's patch of the owner's row, null outside a share-save
-	 * @param array<string,?string> $kept The head's value of each field a restore leaves out of the patch
+	 * @param PartnerWrite $write The share-save's patch of the owner's row (null outside a share-save) and the head's
+	 *                            value of each field a restore leaves out of the patch
 	 *
 	 * @return void
 	 *
@@ -166,13 +166,8 @@ class FederatedValueFields {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-federated-shares-carry-only-browser-made-ciphertext
 	 */
-	public function assertShareStores(
-		FederatedShare $row,
-		array $ciphertext,
-		FederationPartnerService $partners,
-		?array $patch = null,
-		array $kept = [],
-	): void {
+	public function assertShareStores(FederatedShare $row, array $ciphertext, FederationPartnerService $partners, PartnerWrite $write): void {
+		[$patch, $kept] = [$write->patch, $write->kept];
 		$mirrors = array_intersect(self::VALUE_FIELDS, array_keys($patch ?? [])) !== [];
 		$needed = $mirrors === true || $this->carriesAny(ciphertext: $ciphertext) === true;
 		// A kept field matters only when the entry carries it.

@@ -70,6 +70,45 @@ class HandoverListService {
 	];
 
 	private const WINDOW_DAYS = 365;
+
+	/**
+	 * The header of the handover log CSV.
+	 *
+	 * @var array<int, string>
+	 */
+	private const CSV_COLUMNS = [
+		'item',
+		'type',
+		'client',
+		'environment',
+		'recipients',
+		'sent_at',
+		'sent_by',
+		'status',
+		'shown_by',
+		'shown_at',
+		'confirmed_by',
+		'confirmed_at',
+		'expires_at',
+	];
+	/**
+	 * The row key behind each CSV column, in the order of CSV_COLUMNS, and whether its text is escaped against formula injection.
+	 */
+	private const CSV_FIELDS = [
+		'label' => true,
+		'type' => false,
+		'clientOrganisationName' => true,
+		'environmentLabel' => true,
+		'recipients' => true,
+		'sentAt' => false,
+		'sentByName' => true,
+		'status' => false,
+		'revealedByName' => true,
+		'revealedAt' => false,
+		'confirmedByName' => true,
+		'confirmedAt' => false,
+		'expiresAt' => false,
+	];
 	private const FIGURE_DAYS = 90;
 
 	/**
@@ -168,46 +207,9 @@ class HandoverListService {
 	 */
 	public function csv(): string {
 		$out = fopen('php://temp', 'r+');
-		fputcsv(
-			$out,
-			[
-				'item',
-				'type',
-				'client',
-				'environment',
-				'recipients',
-				'sent_at',
-				'sent_by',
-				'status',
-				'shown_by',
-				'shown_at',
-				'confirmed_by',
-				'confirmed_at',
-				'expires_at'
-			],
-			',',
-			'"',
-			'\\'
-		);
+		fputcsv($out, self::CSV_COLUMNS, ',', '"', '\\');
 		foreach ($this->rows(now: new DateTime()) as $row) {
-			fputcsv(
-				$out,
-				[
-					$this->safe(value: $row['label']),
-					$row['type'],
-					$this->safe(value: $row['clientOrganisationName']),
-					$this->safe(value: $row['environmentLabel']),
-					$this->safe(value: implode(', ', $row['recipients'])), $row['sentAt'], $this->safe(value: $row['sentByName']), $row['status'],
-					$this->safe(value: (string)$row['revealedByName']),
-					$row['revealedAt'],
-					$this->safe(value: (string)$row['confirmedByName']),
-					$row['confirmedAt'],
-					$row['expiresAt'],
-				],
-				',',
-				'"',
-				'\\'
-			);
+			fputcsv($out, $this->csvRow(row: $row), ',', '"', '\\');
 		}
 
 		rewind($out);
@@ -216,6 +218,31 @@ class HandoverListService {
 
 		return $csv;
 	}//end csv()
+
+	/**
+	 * One handover item as the fields of a CSV row, in the order of CSV_COLUMNS.
+	 *
+	 * @param array<string, mixed> $row The item row.
+	 *
+	 * @return array<int, mixed> The fields.
+	 */
+	private function csvRow(array $row): array {
+		$fields = [];
+		foreach (self::CSV_FIELDS as $key => $escape) {
+			$value = $row[$key];
+			if (is_array($value) === true) {
+				$value = implode(', ', $value);
+			}
+
+			if ($escape === true) {
+				$value = $this->safe(value: (string)$value);
+			}
+
+			$fields[] = $value;
+		}
+
+		return $fields;
+	}//end csvRow()
 
 	/**
 	 * Every item row in the window, newest first.
@@ -256,6 +283,23 @@ class HandoverListService {
 	 * @return array<string, mixed>
 	 */
 	private function row(HandoverItem $item, Handover $handover, ?string $requestId): array {
+		return ($this->rowIdentity(item: $item, handover: $handover) + $this->rowTimeline(item: $item) + [
+			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
+			'sentByName' => $handover->getCreatedByName(),
+			'confirmationRequired' => $handover->getConfirmationRequired(),
+			'rotationRequestId' => $requestId,
+		]);
+	}//end row()
+
+	/**
+	 * The ids, labels and client of a staff row.
+	 *
+	 * @param HandoverItem $item     The item
+	 * @param Handover     $handover Its handover
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowIdentity(HandoverItem $item, Handover $handover): array {
 		return [
 			'itemId' => $item->getId(),
 			'handoverId' => $handover->getId(),
@@ -264,13 +308,35 @@ class HandoverListService {
 			'type' => $item->getType(),
 			'status' => $item->getStatus(),
 			'action' => self::ACTIONS[$item->getStatus()],
+		] + $this->handoverIdentity(handover: $handover);
+	}//end rowIdentity()
+
+	/**
+	 * The client, environment and recipients of a staff row's handover.
+	 *
+	 * @param Handover $handover The handover
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function handoverIdentity(Handover $handover): array {
+		return [
 			'clientOrganisationId' => $handover->getClientOrganisationId(),
 			'clientOrganisationName' => $handover->getClientOrganisationName(),
 			'environmentRef' => $handover->getEnvironmentRef(),
 			'environmentLabel' => $handover->getEnvironmentLabel(),
 			'recipients' => array_map(static fn (mixed $r): string => (string)($r['name'] ?? ''), $handover->getRecipientsList()),
-			'sentAt' => $this->iso(moment: $handover->getCreatedAt()),
-			'sentByName' => $handover->getCreatedByName(),
+		];
+	}//end handoverIdentity()
+
+	/**
+	 * The dates and reasons of a staff row's item.
+	 *
+	 * @param HandoverItem $item The item
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function rowTimeline(HandoverItem $item): array {
+		return [
 			'expiresAt' => $this->iso(moment: $item->getExpiresAt()),
 			'revealedByName' => $item->getRevealedByName(),
 			'revealedAt' => $this->iso(moment: $item->getRevealedAt()),
@@ -282,10 +348,8 @@ class HandoverListService {
 			'remindedAt' => $this->iso(moment: $item->getRemindedAt()),
 			'staffRemindedAt' => $this->iso(moment: $item->getStaffRemindedAt()),
 			'replacedAt' => $this->iso(moment: $item->getReplacedAt()),
-			'confirmationRequired' => $handover->getConfirmationRequired(),
-			'rotationRequestId' => $requestId,
 		];
-	}//end row()
+	}//end rowTimeline()
 
 	/**
 	 * Search and the client and type filters.

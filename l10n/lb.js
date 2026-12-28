@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Datumsfeld fir d'Period",
+        "None: the widget does not follow the period": "Keent: de Widget follegt der Period net",
+        "Report a bug": "E Feeler mellen",
+        "The administrator has not set a start date field.": "D'Administratioun huet kee Feld fir den Ufanksdatum festgeluecht.",
+        "Starts {weekday}": "Fänkt {weekday} un",
+        "Selection": "Auswiel",
+        "People by filter": "Leit no Filter",
+        "New colleagues": "Nei Kolleegen",
+        "Started in the last (days, 1–90)": "Ugefaang an de leschten (Deeg, 1–90)",
+        "Starts within (days, 0–30)": "Fänken an den nächsten (Deeg, 0–30) un",
+        "Must be between {min} and {max}": "Muss tëscht {min} an {max} leien",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Dëst Geheimnis ass mat ville Partnerorganisatiounen gedeelt, dofir waart d'Späicheren op d'Ufrolimit a geet duerno weider. Loosst dës Fënster op.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Ze vill Ufroe bei Partnerorganisatiounen. Et gouf näischt gespäichert; probéiert an enger Minutt nach eng Kéier.",
         "This version cannot be restored to this secret. Nothing was saved.": "Dës Versioun kann net fir dëst Geheimnis restauréiert ginn. Et gouf näischt gespäichert.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Geheimnis ugeluecht",
         "Secret updated": "Geheimnis aktualiséiert",
         "Secret read": "Geheimnis gelies",
+        "Secret used": "Geheimnis benotzt",
         "Secret deleted": "Geheimnis geläscht",
         "Folder deleted with contents": "Dossier mat Inhalt geläscht",
         "Share granted": "Deelen accordéiert",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Gedeelt Teamdossieren: {n}",
         "Sharing as a team folder failed for: {names}": "Deelen als Teamdossier ass feelgeschloen fir: {names}",
         "Ready since {date}": "Prett zënter {date}",
-        "I did not expect this": "Ech hunn dat net erwaart"
+        "I did not expect this": "Ech hunn dat net erwaart",
+        "Credential handovers": "Iwwerginn Zougangsdaten",
+        "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert."
     },
     "nplurals=2; plural=(n != 1);"
 )

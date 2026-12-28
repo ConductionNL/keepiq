@@ -146,10 +146,12 @@ class AuditServiceTest extends TestCase {
 		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(fn (AuditEvent $event) => $this->service->record($event));
 
+		$routerSecret = new \OCA\Keepiq\Db\Secret();
+		$routerSecret->setId('src');
+		$routerSecret->setName('Router');
 		(new \OCA\Keepiq\Service\ShareAuditTrail(eventDispatcher: $dispatcher))->recordTeamWriteSync(
 			userId: 'bob',
-			secretId: 'src',
-			secretName: 'Router',
+			source: $routerSecret,
 			changedFields: 'delegate sync',
 			skippedUserIds: ['carol'],
 		);

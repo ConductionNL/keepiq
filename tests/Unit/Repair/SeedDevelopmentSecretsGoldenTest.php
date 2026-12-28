@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTagMapper;
 use OCA\Keepiq\Db\SecretType;
@@ -39,6 +40,7 @@ use OCA\Keepiq\Service\EncryptService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -51,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Keepiq\Db\Secret
  * @uses   \OCA\Keepiq\Db\SecretType
  */
+#[UsesClass(SecretListFilter::class)]
 class SeedDevelopmentSecretsGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__.'/golden/seed-development-secrets.json';
 
@@ -97,7 +100,7 @@ class SeedDevelopmentSecretsGoldenTest extends TestCase {
 		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willReturnCallback(
 			function (...$args) use ($scenario): int {
-				$this->log[] = array_merge(['countByOwner'], $args);
+				$this->log[] = ['countByOwner', $args[0]->ownerType, $args[0]->ownerId, $args[0]->folderId, $args[0]->typeId, $args[0]->state, $args[0]->favourite, $args[0]->tag];
 				return $scenario['existing'];
 			}
 		);

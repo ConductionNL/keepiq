@@ -64,6 +64,7 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -679,10 +680,10 @@ class FederatedCopyDeclineTest extends TestCase {
 	 * Alice's Resume can serve it again. The trail tells Alice that Bob's
 	 * copy is gone and that the share was suspended.
 	 *
-	 * @dataProvider suspensions
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
 	 */
+	#[DataProvider('suspensions')]
 	public function testADeclineEndsASuspendedShareForGood(bool $meanwhile): void {
 		$this->signer = 'cloud.partner.example';
 		$suspend = function (): void {
@@ -758,9 +759,7 @@ class FederatedCopyDeclineTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedDeclines
-	 */
+	#[DataProvider('refusedDeclines')]
 	public function testARefusedDeclineChangesNothing(?string $signer, string $secret, string $shareId): void {
 		$this->signer = $signer;
 

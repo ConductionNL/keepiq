@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\RotationController;
@@ -550,7 +551,7 @@ class RotationControllerTest extends TestCase {
 
 		$this->rotationService->expects($this->once())
 			->method('upsertPolicy')
-			->with('alice', 'type', 'api-key', 180, [30, 7, 1])
+			->with('alice', new ExpiryPolicyTerms(scope: 'type', scopeId: 'api-key', maxAgeDays: 180, reminderDays: [30, 7, 1]))
 			->willReturn($policy);
 
 		$response = $controller->upsertPolicy(
@@ -589,7 +590,7 @@ class RotationControllerTest extends TestCase {
 
 		$this->rotationService->expects($this->once())
 			->method('upsertPolicy')
-			->with('alice', 'folder', 'b4000000-0000-4000-8000-0000000000b4', null, [])
+			->with('alice', new ExpiryPolicyTerms(scope: 'folder', scopeId: 'b4000000-0000-4000-8000-0000000000b4'))
 			->willReturn($policy);
 
 		$data = $controller->upsertPolicy(

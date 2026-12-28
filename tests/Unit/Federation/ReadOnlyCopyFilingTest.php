@@ -45,6 +45,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -165,10 +166,10 @@ class ReadOnlyCopyFilingTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider changesBesidesTheFolder
 	 *
 	 * @param array<string,mixed> $params The request body
 	 */
+	#[DataProvider('changesBesidesTheFolder')]
 	public function testAnythingBesidesTheFolderIsStillRefused(array $params): void {
 		$response = $this->put($params);
 

@@ -156,6 +156,25 @@ class CertificateLifecycleGapsTest extends TestCase {
 		$this->assertSame(expected: 256, actual: $parsed['keyBits']);
 	}//end testUnnamedKeyTypeHasNoKeyType()
 
+	/**
+	 * A parsed certificate carries its serial, SHA-256 fingerprint and validity window.
+	 *
+	 * @return void
+	 */
+	public function testParsedCertificateCarriesSerialFingerprintAndValidity(): void {
+		$key = openssl_pkey_new(options: ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+		$csr = openssl_csr_new(distinguished_names: ['commonName' => 'serial-check'], private_key: $key);
+		$cert = openssl_csr_sign(csr: $csr, ca_certificate: null, private_key: $key, days: 10, options: [], serial: 4242);
+		openssl_x509_export(certificate: $cert, output: $pem);
+
+		$parsed = $this->service()->parseCaCertificate(pem: $pem);
+
+		$this->assertIsArray(actual: $parsed);
+		$this->assertSame(expected: '1092', actual: ltrim(string: $parsed['serial'], characters: '0'));
+		$this->assertSame(expected: 'sha256:' . openssl_x509_fingerprint(certificate: $pem, digest_algo: 'sha256'), actual: $parsed['fingerprintSha256']);
+		$this->assertSame(expected: 10 * 86400, actual: strtotime(datetime: $parsed['notAfter']) - strtotime(datetime: $parsed['notBefore']));
+	}//end testParsedCertificateCarriesSerialFingerprintAndValidity()
+
 	protected function tearDown(): void {
 		FunctionShadow::reset();
 		parent::tearDown();

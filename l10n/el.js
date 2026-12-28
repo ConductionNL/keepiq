@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Πεδίο ημερομηνίας για την περίοδο",
+        "None: the widget does not follow the period": "Κανένα: το γραφικό στοιχείο δεν ακολουθεί την περίοδο",
+        "Report a bug": "Αναφορά σφάλματος",
+        "The administrator has not set a start date field.": "Ο διαχειριστής δεν έχει ορίσει πεδίο ημερομηνίας έναρξης.",
+        "Starts {weekday}": "Ξεκινά {weekday}",
+        "Selection": "Επιλογή",
+        "People by filter": "Άτομα κατά φίλτρο",
+        "New colleagues": "Νέοι συνάδελφοι",
+        "Started in the last (days, 1–90)": "Ξεκίνησαν τις τελευταίες (ημέρες, 1–90)",
+        "Starts within (days, 0–30)": "Ξεκινούν τις επόμενες (ημέρες, 0–30)",
+        "Must be between {min} and {max}": "Πρέπει να είναι μεταξύ {min} και {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Αυτό το μυστικό είναι κοινόχρηστο με πολλούς συνεργαζόμενους οργανισμούς, οπότε η αποθήκευση περιμένει το όριο αναζητήσεων και μετά συνεχίζει. Κρατήστε αυτό το παράθυρο ανοιχτό.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Πάρα πολλές αναζητήσεις σε συνεργαζόμενους οργανισμούς. Δεν αποθηκεύτηκε τίποτα· δοκιμάστε ξανά σε ένα λεπτό.",
         "This version cannot be restored to this secret. Nothing was saved.": "Αυτή η έκδοση δεν μπορεί να επαναφερθεί σε αυτό το μυστικό. Δεν αποθηκεύτηκε τίποτα.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Το μυστικό δημιουργήθηκε",
         "Secret updated": "Το μυστικό ενημερώθηκε",
         "Secret read": "Το μυστικό αναγνώστηκε",
+        "Secret used": "Το μυστικό χρησιμοποιήθηκε",
         "Secret deleted": "Το μυστικό διαγράφηκε",
         "Folder deleted with contents": "Ο φάκελος διαγράφηκε μαζί με τα περιεχόμενά του",
         "Share granted": "Η κοινοποίηση χορηγήθηκε",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Κοινόχρηστοι φάκελοι ομάδας: {n}",
         "Sharing as a team folder failed for: {names}": "Η κοινή χρήση ως φακέλου ομάδας απέτυχε για: {names}",
         "Ready since {date}": "Έτοιμο από {date}",
-        "I did not expect this": "Δεν το περίμενα"
+        "I did not expect this": "Δεν το περίμενα",
+        "Credential handovers": "Παραδοθέντα διαπιστευτήρια",
+        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του."
     },
     "nplurals=2; plural=(n != 1);"
 )

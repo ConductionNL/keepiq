@@ -33,6 +33,7 @@ use Throwable;
  * @extends QBMapper<SecretUrl>
  */
 class SecretUrlMapper extends QBMapper {
+	use ChildRowWrites;
 	/**
 	 * The table.
 	 */
@@ -95,23 +96,19 @@ class SecretUrlMapper extends QBMapper {
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
 	public function replaceForSecret(string $secretId, string $ownerId, array $urls): void {
-		$this->db->beginTransaction();
-		try {
-			$this->deleteBySecret(secretId: $secretId);
-			foreach (array_values($urls) as $position => $url) {
-				$row = new SecretUrl();
-				$row->setSecretId($secretId);
-				$row->setOwnerId($ownerId);
-				$row->setUrl($url);
-				$row->setPosition($position);
-				$this->insert(entity: $row);
+		$this->replaceSecretRows(
+			secretId: $secretId,
+			insertNew: function () use ($secretId, $ownerId, $urls): void {
+				foreach (array_values($urls) as $position => $url) {
+					$row = new SecretUrl();
+					$row->setSecretId($secretId);
+					$row->setOwnerId($ownerId);
+					$row->setUrl($url);
+					$row->setPosition($position);
+					$this->insert(entity: $row);
+				}
 			}
-
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
+		);
 	}//end replaceForSecret()
 
 	/**
@@ -124,11 +121,7 @@ class SecretUrlMapper extends QBMapper {
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
 	public function deleteBySecret(string $secretId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'secret_id', value: $secretId);
 	}//end deleteBySecret()
 
 	/**
@@ -141,10 +134,6 @@ class SecretUrlMapper extends QBMapper {
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
 	public function deleteByOwner(string $ownerId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($ownerId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'owner_id', value: $ownerId);
 	}//end deleteByOwner()
 }//end class

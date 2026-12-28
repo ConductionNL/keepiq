@@ -74,16 +74,18 @@ describe('event options', () => {
 	})
 })
 
-describe('two accounts', () => {
-	it('locks each account on its own idle timer and leaves it paired', async () => {
+describe('Each account locks on its own timer', () => {
+	it('locks the 5 minute account after 5 idle minutes, and both on an OS lock', async () => {
 		// @e2e extension-account-switching::each-account-locks-on-its-own-timer
 		const a = await unlocked({ vaultTimeout: 5, vaultTimeoutAction: 'lock' }, 'a')
 		const b = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'b')
 		const now = Date.now()
 		await touch(now)
-		await enforce(now + 6 * MINUTE)
+		await enforce(now + 5 * MINUTE)
 		expect(await hasKey(a)).toBe(false)
 		expect(await hasKey(b)).toBe(true)
+		await onIdleStateChanged('locked')
+		expect(await hasKey(b)).toBe(false)
 		expect((await getAccount(a))?.appPassword).toBe('pw')
 	})
 
@@ -100,6 +102,16 @@ describe('two accounts', () => {
 		expect(await hasKey(onSystem)).toBe(false)
 		expect((await getAccount(timed))?.appPassword).toBe('pw')
 		expect((await getAccount(onSystem))?.appPassword).toBe('pw')
+	})
+
+	it('locks every unlocked account on an OS lock, whatever its delay', async () => {
+		const timed = await unlocked({ vaultTimeout: 60, vaultTimeoutAction: 'lock' }, 'a')
+		const onLock = await unlocked({ vaultTimeout: 'onSystemLock', vaultTimeoutAction: 'lock' }, 'b')
+		const never = await unlocked({ vaultTimeout: 'never', vaultTimeoutAction: 'lock' }, 'c')
+		await onIdleStateChanged('idle')
+		expect([await hasKey(timed), await hasKey(onLock), await hasKey(never)]).toEqual([true, true, true])
+		await onIdleStateChanged('locked')
+		expect([await hasKey(timed), await hasKey(onLock), await hasKey(never)]).toEqual([false, false, false])
 	})
 })
 

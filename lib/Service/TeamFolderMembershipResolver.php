@@ -31,6 +31,7 @@ namespace OCA\Keepiq\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMemberMapper;
@@ -264,11 +265,8 @@ class TeamFolderMembershipResolver {
 		$refs = [];
 		$folderIds = $this->folderMapper->getSubtreeIds(folderId: $teamFolder->getFolderId());
 		foreach ($folderIds as $folderId) {
-			foreach ($this->secretMapper->findByOwner(
-				ownerType: 'user',
-				ownerId: $teamFolder->getOwnerId(),
-				folderId: (string)$folderId
-			) as $secret) {
+			$filter = new SecretListFilter(ownerType: 'user', ownerId: $teamFolder->getOwnerId(), folderId: (string)$folderId);
+			foreach ($this->secretMapper->findByOwner(filter: $filter) as $secret) {
 				// A use-only or expiring copy is never fanned out (D4).
 				if ($secret->isRestrictedCopy() === true) {
 					continue;

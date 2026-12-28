@@ -29,6 +29,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Tests\Support\ShareTargetDatabase;
 use PHPUnit\Framework\TestCase;
@@ -81,7 +82,7 @@ class SecretListOwnAndReceivedTest extends TestCase {
 		$mapper = new SecretMapper(db: $this->db);
 		$listed = array_map(
 			static fn (Secret $secret): string => $secret->getId(),
-			$mapper->findByOwner(ownerType: 'user', ownerId: $bob, state: SecretMapper::STATE_LIVE)
+			$mapper->findByOwner(filter: new SecretListFilter(ownerType: 'user', ownerId: $bob, state: SecretMapper::STATE_LIVE))
 		);
 		sort($listed);
 		$expected = [$own->getId(), $copy->getId()];
@@ -89,6 +90,6 @@ class SecretListOwnAndReceivedTest extends TestCase {
 
 		$this->assertSame($expected, $listed);
 		$this->assertNotContains($source->getId(), $listed);
-		$this->assertSame(2, $mapper->countByOwner('user', $bob, null, null, SecretMapper::STATE_LIVE));
+		$this->assertSame(2, $mapper->countByOwner(new SecretListFilter(ownerType: 'user', ownerId: $bob, state: SecretMapper::STATE_LIVE)));
 	}//end testTheListHoldsOwnAndReceivedSecrets()
 }//end class

@@ -27,7 +27,6 @@ namespace OCA\Keepiq\Kernel\Contracts;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
-use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PreconditionFailedException;
@@ -36,6 +35,8 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\SuiteBlockedException;
 use OCA\Keepiq\Exception\WriteLockedException;
+use OCA\Keepiq\Service\SecretEdit;
+use OCA\Keepiq\Service\SecretListQuery;
 
 /**
  * Contract of SecretService.
@@ -218,64 +219,28 @@ interface SecretServiceInterface {
 	 * Blocked secrets (revoked/compromised suite) are included with metadata
 	 * only — their encrypted blobs are omitted.
 	 *
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param string|null $folderId The folder filter (null = no filter)
-	 * @param string|null $sort The sort column
-	 * @param string $direction The sort direction
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $typeId The secret-type filter (null = all types)
-	 * @param string $state The trash/archive state (SecretMapper::STATE_*), live by default
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param string          $userId The requesting Nextcloud user ID
+	 * @param SecretListQuery $query  The filters, state, sort and page window
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/specs/vault-trash-and-archive/spec.md#requirement-archiving-a-secret
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) The parameters are the
-	 *   list route's query string, which SecretController passes on one by one.
 	 */
-	public function list(
-		string $userId,
-		?string $folderId,
-		?string $sort,
-		string $direction,
-		int $page,
-		int $limit,
-		?string $typeId = null,
-		string $state = SecretMapper::STATE_LIVE,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array;
+	public function list(string $userId, SecretListQuery $query): array;
 
 	/**
 	 * Search a user's secrets with two-stage fuzzy matching.
 	 *
-	 * @param string $userId The requesting Nextcloud user ID
-	 * @param string $term The search term
-	 * @param int $page The 1-based page number
-	 * @param int $limit The page size
-	 * @param string|null $folderId Only this folder (null = any)
-	 * @param string|null $typeId Only this secret type (null = any)
-	 * @param bool|null $favourite Only the user's starred secrets when true
-	 * @param string|null $tag Only secrets the user tagged with this tag
+	 * @param string          $userId The requesting Nextcloud user ID
+	 * @param string          $term   The search term
+	 * @param SecretListQuery $query  The page window and the folder, type, star and tag filters (sort and state are not used)
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 *
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
-	public function search(
-		string $userId,
-		string $term,
-		int $page,
-		int $limit,
-		?string $folderId = null,
-		?string $typeId = null,
-		?bool $favourite = null,
-		?string $tag = null,
-	): array;
+	public function search(string $userId, string $term, SecretListQuery $query): array;
 
 	/**
 	 * Set or clear a secret's per-secret expiry (rotation-expiry-policies
@@ -307,8 +272,6 @@ interface SecretServiceInterface {
 	 * @param string $id The secret ID
 	 * @param array<string,mixed> $data The fields to update
 	 * @param string $userId The requesting Nextcloud user ID
-	 * @param DateTime|null $savedAt The new version; a share-save passes the one it already locked in
-	 * @param bool $restoring Whether the data is a version being restored (a share-save restore)
 	 *
 	 * @return Secret
 	 *
@@ -322,11 +285,29 @@ interface SecretServiceInterface {
 	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
 	 * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `$restoring` only tells the
-	 *   compromise rule that the totp and passkeys written are old values; the
-	 *   write itself is the same.
 	 */
-	public function update(string $id, array $data, string $userId, ?DateTime $savedAt = null, bool $restoring = false): Secret;
+	public function update(string $id, array $data, string $userId): Secret;
+
+	/**
+	 * Update a secret owned by the user.
+	 *
+	 * @param string     $id   The secret ID
+	 * @param SecretEdit $edit The fields, caller, version and restore flag of the edit
+	 *
+	 * @return Secret
+	 *
+	 * @throws NotFoundException When the secret does not exist
+	 * @throws ForbiddenException When the secret belongs to another user, or its value changes on a copy its holder may only view
+	 * @throws WriteLockedException When a compromise-recovery migration is in progress
+	 * @throws InvalidArgumentException When a provided field is invalid
+	 * @throws StaleWriteException When `baseUpdatedAt` names an older version, or the row moved on after it was read
+	 * @throws ShareScanPendingException When the secret is a copy whose share row waits for the share quarantine scan
+	 *
+	 * @spec openspec/changes/add-secret-audit-trail/tasks.md#task-3.1
+	 * @spec openspec/specs/use-only-shares/spec.md#requirement-the-server-refuses-what-it-can-enforce
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-shared-secret-and-every-copy-save-in-one-transaction
+	 */
+	public function updateEdit(string $id, SecretEdit $edit): Secret;
 
 	/**
 	 * Update a secret through the plain `PUT /api/v1/secrets/{id}`: as

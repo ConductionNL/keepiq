@@ -44,6 +44,7 @@ use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -118,23 +119,23 @@ class RecoveryAdminControllerTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'show'      => ['show', false],
-			'update'    => ['update', true],
+			'show' => ['show', false],
+			'update' => ['update', true],
 			'retireKey' => ['retireKey', true],
-			'enrolled'  => ['enrolled', false],
+			'enrolled' => ['enrolled', false],
 		];
 	}//end endpoints()
 
 	/**
 	 * Each endpoint is admin-gated; the writes also need the password again.
 	 *
-	 * @param string $method    The controller method.
-	 * @param bool   $isWriting Whether it changes the recovery set-up.
+	 * @param string $method The controller method.
+	 * @param bool $isWriting Whether it changes the recovery set-up.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testEndpointsAreAdminGatedAndWritesNeedThePassword(string $method, bool $isWriting): void {
 		$reflection = new ReflectionMethod(RecoveryAdminController::class, $method);
 		$gate = $reflection->getAttributes(AuthorizedAdminSetting::class);

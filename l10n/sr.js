@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Поље датума за период",
+        "None: the widget does not follow the period": "Ниједно: виџет не прати период",
+        "Report a bug": "Пријави грешку",
+        "The administrator has not set a start date field.": "Администратор није поставио поље за датум почетка рада.",
+        "Starts {weekday}": "Почиње {weekday}",
+        "Selection": "Избор",
+        "People by filter": "Особе по филтеру",
+        "New colleagues": "Нове колеге",
+        "Started in the last (days, 1–90)": "Почели у последњих (дана, 1–90)",
+        "Starts within (days, 0–30)": "Почињу у наредних (дана, 0–30)",
+        "Must be between {min} and {max}": "Мора бити између {min} и {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ова тајна је дељена са много партнерских организација, па чување чека ограничење упита и затим се наставља. Не затварајте овај прозор.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Превише упита партнерским организацијама. Ништа није сачувано; покушајте поново за минут.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ова верзија не може да се врати за ову тајну. Ништа није сачувано.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Тајна створена",
         "Secret updated": "Тајна ажурирана",
         "Secret read": "Тајна прочитана",
+        "Secret used": "Тајна употребљена",
         "Secret deleted": "Тајна избрисана",
         "Folder deleted with contents": "Фасцикла избрисана са садржајем",
         "Share granted": "Дељење одобрено",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Дељене тимске фасцикле: {n}",
         "Sharing as a team folder failed for: {names}": "Дељење као тимске фасцикле није успело за: {names}",
         "Ready since {date}": "Спремно од {date}",
-        "I did not expect this": "Ово не очекујем"
+        "I did not expect this": "Ово не очекујем",
+        "Credential handovers": "Предати приступни подаци",
+        "The administrator account of your environment is yours. We never had its password.": "Администраторски налог вашег окружења је ваш. Никада нисмо имали његову лозинку."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

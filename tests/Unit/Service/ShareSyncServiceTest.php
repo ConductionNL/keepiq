@@ -9,17 +9,18 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\JudgedShareRows;
+use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
-use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -303,8 +304,7 @@ class ShareSyncServiceTest extends TestCase {
 				['secretId' => 'victim', 'key' => 'EVIL'],
 			],
 			allowedIds: ['src-1' => true, 'copy-held' => true, 'victim' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(2, $count);
@@ -334,8 +334,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'orphan', 'key' => 'EVIL']],
 			allowedIds: ['orphan' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(0, $count);
@@ -372,8 +371,7 @@ class ShareSyncServiceTest extends TestCase {
 				['secretId' => 'copy-moved', 'key' => 'NEW-K', 'login' => 'NEW-L', 'additionalFields' => null],
 			],
 			allowedIds: ['copy-kept' => true, 'copy-moved' => true],
-			savedAt: $savedAt,
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: $savedAt, writerId: 'alice')
 		);
 
 		$this->assertSame(['SAME', null, 'OLD-A'], [$kept->getKey(), $kept->getLogin(), $kept->getAdditionalFields()]);
@@ -405,8 +403,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-1', 'key' => 'NEW-K']],
 			allowedIds: ['copy-1' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame('NEW-K', $copy->getKey());
@@ -437,8 +434,7 @@ class ShareSyncServiceTest extends TestCase {
 				['secretId' => 'copy-held', 'totp' => 'T-BOB', 'passkeys' => null],
 			],
 			allowedIds: ['src-1' => true, 'copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(['OLD-T', 'OLD-P'], [$source->getTotp(), $source->getPasskeys()]);
@@ -464,8 +460,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-held', 'key' => 'K', 'totp' => '', 'passkeys' => '']],
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertNull($copy->getTotp());
@@ -498,8 +493,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: $updates,
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 		$this->assertNull($copy->getTotp());
 
@@ -529,8 +523,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-held'] + $update],
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime($at),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime($at), writerId: 'alice')
 		);
 
 		$write(['key' => 'NEW-K'], '2026-10-21T00:00:00+00:00');
@@ -561,8 +554,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'copy-held'] + $update],
 			allowedIds: ['copy-held' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$write(['key' => 'NEW-K', 'login' => 'L']);
@@ -595,8 +587,7 @@ class ShareSyncServiceTest extends TestCase {
 			source: $source,
 			updates: [['secretId' => 'gone', 'key' => 'X']],
 			allowedIds: ['gone' => true],
-			savedAt: new DateTime('2026-10-21T00:00:00+00:00'),
-			writerId: 'alice'
+			write: new CopyBlobWrite(savedAt: new DateTime('2026-10-21T00:00:00+00:00'), writerId: 'alice')
 		);
 
 		$this->assertSame(0, $count);

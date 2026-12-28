@@ -52,4 +52,4 @@ The extension MUST show the active account in the popup header and switch to ano
 - **WHEN** 5 idle minutes pass
 - **THEN** account A MUST be locked and account B MUST stay unlocked
 - **AND** an OS lock MUST lock both
-- @e2e exclude covered in part by browser-extension/src/vault/timeout.test.ts::locks each account on its own idle timer and leaves it paired (account A at 5 minutes locks, account B at 60 minutes stays unlocked, A stays paired) (extension vitest, run with npm test in browser-extension). That an OS lock locks both is covered only in part: ::locks the account on a timer first, then the one on system lock, and keeps both paired shows an OS lock locking the account set to lock on system lock, after the timed account already locked; no test asserts that an OS lock also locks an account whose own timer has not run out yet.
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts 'Each account locks on its own timer' (an OS lock cannot be raised from a browser test; the idle-state listener is called directly, vitest, run green locally, fails on the old code)

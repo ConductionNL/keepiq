@@ -95,28 +95,49 @@ class CredentialExpiryRequestedListener implements IEventListener {
 	 *
 	 * @return Secret|null
 	 */
-	private function answerableSecret(CredentialExpiryRequestedEvent $event): ?Secret {
-		$organisation = trim($event->getActingOrganisationId());
-		if ($organisation === '' || $event->getCredentialId() === '') {
+	private function answerableSecret(CredentialExpiryRequestedEvent $event): Secret|null {
+		if ($this->askedByItsReceiver(event: $event) === false) {
 			return null;
 		}
 
-		if ($this->mintedForReceiver(credentialId: $event->getCredentialId(), organisation: $organisation) === false) {
-			return null;
-		}
-
-		try {
-			$secret = $this->secrets->findById($event->getCredentialId());
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($this->isLiveApplicationSecret(secret: $secret) === false) {
+		$secret = $this->secretById(id: $event->getCredentialId());
+		if ($secret === null || $this->isLiveApplicationSecret(secret: $secret) === false) {
 			return null;
 		}
 
 		return $secret;
 	}//end answerableSecret()
+
+	/**
+	 * Whether the request names a credential and comes from the organisation it was minted for.
+	 *
+	 * @param CredentialExpiryRequestedEvent $event The request
+	 *
+	 * @return bool True when an acting organisation asks about a credential minted for it
+	 */
+	private function askedByItsReceiver(CredentialExpiryRequestedEvent $event): bool {
+		$organisation = trim($event->getActingOrganisationId());
+		if ($organisation === '' || $event->getCredentialId() === '') {
+			return false;
+		}
+
+		return $this->mintedForReceiver(credentialId: $event->getCredentialId(), organisation: $organisation);
+	}//end askedByItsReceiver()
+
+	/**
+	 * The secret with this id, or null when it cannot be read.
+	 *
+	 * @param string $id The credential id
+	 *
+	 * @return Secret|null The secret, or null
+	 */
+	private function secretById(string $id): Secret|null {
+		try {
+			return $this->secrets->findById($id);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end secretById()
 
 	/**
 	 * Whether the credential was minted for integriq and this organisation.

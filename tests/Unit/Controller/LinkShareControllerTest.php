@@ -370,6 +370,27 @@ class LinkShareControllerTest extends TestCase {
 	}//end testCreateRejectsInvalidExpiry()
 
 	/**
+	 * Test create returns 400 with its own message when the expiry choice is unknown.
+	 *
+	 * @return void
+	 */
+	public function testCreateRejectsUnknownExpiryChoice(): void {
+		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
+		$this->linkShareService->expects($this->never())->method('create');
+
+		$response = $this->controller->create(
+			secretId: 'secret-1',
+			encryptedSecretSnapshot: 'blob',
+			argon2idSalt: 'salt',
+			usageLimit: 1,
+			expiry: '99y'
+		);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('Unknown expiry choice', $response->getData()['message']);
+	}//end testCreateRejectsUnknownExpiryChoice()
+
+	/**
 	 * Test destroy returns 200 on a successful revoke.
 	 *
 	 * @return void

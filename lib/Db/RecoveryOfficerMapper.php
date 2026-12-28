@@ -30,6 +30,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<RecoveryOfficer>
  */
 class RecoveryOfficerMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -67,12 +68,7 @@ class RecoveryOfficerMapper extends QBMapper {
 	 * @return RecoveryOfficer[]
 	 */
 	public function findByKey(string $recoveryKeyId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('recovery_key_id', $qb->createNamedParameter($recoveryKeyId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'recovery_key_id', value: $recoveryKeyId));
 	}//end findByKey()
 
 	/**
@@ -104,12 +100,7 @@ class RecoveryOfficerMapper extends QBMapper {
 	 * @return RecoveryOfficer[]
 	 */
 	public function findByOfficer(string $officerUid): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('officer_uid', $qb->createNamedParameter($officerUid)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'officer_uid', value: $officerUid));
 	}//end findByOfficer()
 
 	/**

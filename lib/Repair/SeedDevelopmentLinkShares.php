@@ -30,12 +30,10 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Repair;
 
-use DateInterval;
 use DateTime;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
-use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
@@ -70,6 +68,18 @@ class SeedDevelopmentLinkShares implements IRepairStep {
 	 * @var string
 	 */
 	private const SEED_VERSION_KEY = 'dev_seed_link_shares_version';
+
+	/**
+	 * The development link shares: seed, index of the secret, usage limit,
+	 * usage count, and the expiry relative to now.
+	 *
+	 * @var array<int,array{string,int,int,int,string}>
+	 */
+	private const DEV_LINK_SHARES = [
+		['dev_link_single_01', 0, 1, 0, '+7 days'],
+		['dev_link_multi_01', 1, 5, 1, '+30 days'],
+		['dev_link_expired_01', 2, 1, 0, '-1 day'],
+	];
 
 	/**
 	 * Constructor.
@@ -136,44 +146,14 @@ class SeedDevelopmentLinkShares implements IRepairStep {
 	 * @return int Number of rows seeded
 	 */
 	private function seedLinkShares(DevVault $vault): int {
-		$secrets = $vault->secrets;
-		$first = $secrets[0];
-		$suiteId = $vault->suiteId;
 		$seeded = 0;
-		$now = new DateTime();
-
-		// Single-use link, expires in 7 days.
-		$seeded += $this->seedLinkShare(
-			id: $this->deterministicId(seed: 'dev_link_single_01'),
-			secret: $first,
-			suiteId: $suiteId,
-			usageLimit: 1,
-			usageCount: 0,
-			expiresAt: (clone $now)->add(new DateInterval('P7D')),
-		);
-
-		// Multi-use link with one access already recorded.
-		if (count($secrets) >= 2) {
-			$seeded += $this->seedLinkShare(
-				id: $this->deterministicId(seed: 'dev_link_multi_01'),
-				secret: $secrets[1],
-				suiteId: $suiteId,
-				usageLimit: 5,
-				usageCount: 1,
-				expiresAt: (clone $now)->add(new DateInterval('P30D')),
-			);
-		}
-
-		// Expired single-use link — should render the expired badge.
-		if (count($secrets) >= 3) {
-			$seeded += $this->seedLinkShare(
-				id: $this->deterministicId(seed: 'dev_link_expired_01'),
-				secret: $secrets[2],
-				suiteId: $suiteId,
-				usageLimit: 1,
-				usageCount: 0,
-				expiresAt: (clone $now)->sub(new DateInterval('P1D')),
-			);
+		// A single-use link, a multi-use link with one access already
+		// recorded, and an expired single-use link that renders the expired
+		// badge; each needs its secret.
+		foreach (self::DEV_LINK_SHARES as $row) {
+			if (isset($vault->secrets[$row[1]]) === true) {
+				$seeded += $this->seedLinkShare(vault: $vault, row: $row);
+			}
 		}
 
 		return $seeded;
@@ -199,25 +179,16 @@ class SeedDevelopmentLinkShares implements IRepairStep {
 	 * page will reject the placeholder blob with a generic 404 (which is
 	 * the documented brute-force-resistant failure path).
 	 *
-	 * @param string $id The deterministic ID
-	 * @param Secret $secret The target secret
-	 * @param string $suiteId The encryption suite ID
-	 * @param int $usageLimit The usage limit (1-10)
-	 * @param int $usageCount The current usage count
-	 * @param DateTime $expiresAt The expiry timestamp
+	 * @param DevVault                       $vault The dev user's suite and secrets
+	 * @param array{string,int,int,int,string} $row  Seed, secret index, usage limit, usage count, expiry offset (one of DEV_LINK_SHARES)
 	 *
 	 * @return int Number of rows seeded (0 or 1).
 	 *
 	 * @spec exclude idempotency fix — dev-only seed guard, no spec scenario
 	 */
-	private function seedLinkShare(
-		string $id,
-		Secret $secret,
-		string $suiteId,
-		int $usageLimit,
-		int $usageCount,
-		DateTime $expiresAt,
-	): int {
+	private function seedLinkShare(DevVault $vault, array $row): int {
+		[$seed, $index, $usageLimit, $usageCount, $offset] = $row;
+		$id = $this->deterministicId(seed: $seed);
 		// Idempotency: the ID is a deterministic UUIDv5, so a pre-existing
 		// row means this seed already ran — skip quietly instead of
 		// hitting the primary-key constraint.
@@ -231,17 +202,17 @@ class SeedDevelopmentLinkShares implements IRepairStep {
 
 		$linkShare = new LinkShare();
 		$linkShare->setId($id);
-		$linkShare->setSecretId($secret->getId());
+		$linkShare->setSecretId($vault->secrets[$index]->getId());
 		$linkShare->setToken(bin2hex(random_bytes(16)));
 		$linkShare->setEncryptedSecretSnapshot(base64_encode(random_bytes(96)));
 		$linkShare->setArgon2idSalt(base64_encode(random_bytes(16)));
-		$linkShare->setEncryptionSuiteId($suiteId);
+		$linkShare->setEncryptionSuiteId($vault->suiteId);
 		$linkShare->setUsageLimit($usageLimit);
 		$linkShare->setUsageCount($usageCount);
 		$linkShare->setFailedAttempts(0);
 		$linkShare->setCreatedBy(self::DEV_USER_ID);
 		$linkShare->setCreatedAt(new DateTime());
-		$linkShare->setExpiresAt($expiresAt);
+		$linkShare->setExpiresAt(new DateTime($offset));
 
 		$this->linkShareMapper->insert($linkShare);
 

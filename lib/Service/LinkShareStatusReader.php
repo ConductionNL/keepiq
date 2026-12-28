@@ -41,6 +41,16 @@ use Throwable;
  * @spec openspec/specs/link-sharing/spec.md
  */
 class LinkShareStatusReader {
+	/**
+	 * The step each audit event marks, at its first occurrence.
+	 */
+	private const FIRST_OF = [
+		AuditEventTypes::LINK_SHARE_OPENED   => 'geopend',
+		AuditEventTypes::LINK_SHARE_ACCESSED => 'getoond',
+		AuditEventTypes::LINK_SHARE_CONFIRMED => 'bevestigd',
+		AuditEventTypes::LINK_SHARE_REVOKED  => 'ingetrokken',
+	];
+
 
 	/**
 	 * Constructor.
@@ -158,32 +168,8 @@ class LinkShareStatusReader {
 			'bevestigd'   => null,
 			'ingetrokken' => null,
 		];
-		$firstOf = [
-			AuditEventTypes::LINK_SHARE_OPENED   => 'geopend',
-			AuditEventTypes::LINK_SHARE_ACCESSED => 'getoond',
-			AuditEventTypes::LINK_SHARE_CONFIRMED => 'bevestigd',
-			AuditEventTypes::LINK_SHARE_REVOKED  => 'ingetrokken',
-		];
-
-		// Newest first, so the last write per step is its earliest moment.
-		$log = [];
-		foreach ($this->auditTrail->findByObject(objectType: 'link_share', objectId: $id, limit: 100) as $entry) {
-			// The share's log panel: what happened, who, when; never metadata.
-			$actor = null;
-			if ((string)$entry->getActorType() === AuditEvent::ACTOR_USER) {
-				$actor = $entry->getActorId();
-			}
-
-			$log[] = [
-				'type'  => (string)$entry->getEventType(),
-				'actor' => $actor,
-				'at'    => $this->iso(date: $entry->getOccurredAt()),
-			];
-			$step = ($firstOf[(string)$entry->getEventType()] ?? null);
-			if ($step !== null) {
-				$steps[$step] = $this->iso(date: $entry->getOccurredAt());
-			}
-		}
+		[$reached, $log] = $this->auditChain(id: $id);
+		$steps = array_merge($steps, $reached);
 
 		$expiresAt = $row?->getExpiresAt();
 		if ($expiresAt === null && $created !== null) {
@@ -204,6 +190,48 @@ class LinkShareStatusReader {
 			'log'                => $log,
 		];
 	}//end status()
+
+	/**
+	 * A share's audit entries as its log panel, and the earliest moment of each step they mark.
+	 *
+	 * @param string $id The link share id
+	 *
+	 * @return array{0: array<string, string|null>, 1: array<int, array<string, mixed>>} The steps reached and the log
+	 */
+	private function auditChain(string $id): array {
+		$reached = [];
+		$log     = [];
+		// Newest first, so the last write per step is its earliest moment.
+		foreach ($this->auditTrail->findByObject(objectType: 'link_share', objectId: $id, limit: 100) as $entry) {
+			$log[] = $this->logLine(entry: $entry);
+			$step  = (self::FIRST_OF[(string)$entry->getEventType()] ?? null);
+			if ($step !== null) {
+				$reached[$step] = $this->iso(date: $entry->getOccurredAt());
+			}
+		}
+
+		return [$reached, $log];
+	}//end auditChain()
+
+	/**
+	 * One line of the share's log panel: what happened, who, when; never metadata.
+	 *
+	 * @param AuditEntry $entry The audit entry
+	 *
+	 * @return array{type: string, actor: string|null, at: string|null}
+	 */
+	private function logLine(AuditEntry $entry): array {
+		$actor = null;
+		if ((string)$entry->getActorType() === AuditEvent::ACTOR_USER) {
+			$actor = $entry->getActorId();
+		}
+
+		return [
+			'type'  => (string)$entry->getEventType(),
+			'actor' => $actor,
+			'at'    => $this->iso(date: $entry->getOccurredAt()),
+		];
+	}//end logLine()
 
 	/**
 	 * The share's state: `ingetrokken` and `verlopen` end it, `afgerond` is a

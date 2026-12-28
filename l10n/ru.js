@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Поле даты для периода",
+        "None: the widget does not follow the period": "Нет: виджет не следует периоду",
+        "Report a bug": "Сообщить об ошибке",
+        "The administrator has not set a start date field.": "Администратор не задал поле даты начала работы.",
+        "Starts {weekday}": "Начинает: {weekday}",
+        "Selection": "Выбор",
+        "People by filter": "Люди по фильтру",
+        "New colleagues": "Новые коллеги",
+        "Started in the last (days, 1–90)": "Начали за последние (дней, 1–90)",
+        "Starts within (days, 0–30)": "Начнут в ближайшие (дней, 0–30)",
+        "Must be between {min} and {max}": "Должно быть от {min} до {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Этот секрет доступен многим партнёрским организациям, поэтому сохранение ждёт снятия лимита запросов и затем продолжится. Не закрывайте это окно.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Слишком много запросов к партнёрским организациям. Ничего не сохранено; попробуйте ещё раз через минуту.",
         "This version cannot be restored to this secret. Nothing was saved.": "Эту версию нельзя восстановить для этого секрета. Ничего не сохранено.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Секрет создан",
         "Secret updated": "Секрет обновлён",
         "Secret read": "Секрет прочитан",
+        "Secret used": "Секрет использован",
         "Secret deleted": "Секрет удалён",
         "Folder deleted with contents": "Папка удалена вместе с содержимым",
         "Share granted": "Общий доступ предоставлен",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Общие командные папки: {n}",
         "Sharing as a team folder failed for: {names}": "Не удалось открыть доступ как к командной папке: {names}",
         "Ready since {date}": "Готово с {date}",
-        "I did not expect this": "Я этого не ожидаю"
+        "I did not expect this": "Я этого не ожидаю",
+        "Credential handovers": "Переданные учётные данные",
+        "The administrator account of your environment is yours. We never had its password.": "Учётная запись администратора вашей среды принадлежит вам. У нас никогда не было её пароля."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Qasam tad-data għall-perjodu",
+        "None: the widget does not follow the period": "Xejn: il-widget ma jsegwix il-perjodu",
+        "Report a bug": "Irrapporta bug",
+        "The administrator has not set a start date field.": "L-amministratur ma ssettjax qasam għad-data tal-bidu.",
+        "Starts {weekday}": "Jibda {weekday}",
+        "Selection": "Għażla",
+        "People by filter": "Nies skont il-filtru",
+        "New colleagues": "Kollegi ġodda",
+        "Started in the last (days, 1–90)": "Bdew fl-aħħar (jiem, 1–90)",
+        "Starts within (days, 0–30)": "Jibdew fil-(jiem, 0–30) li ġejjin",
+        "Must be between {min} and {max}": "Għandu jkun bejn {min} u {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Dan is-sigriet huwa kondiviż ma' ħafna organizzazzjonijiet sħab, għalhekk is-salvataġġ qed jistenna l-limitu tat-tfittxijiet u mbagħad ikompli. Żomm din it-tieqa miftuħa.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Wisq tfittxijiet għand organizzazzjonijiet sħab. Ma ġie ssejvjat xejn; erġa' pprova wara minuta.",
         "This version cannot be restored to this secret. Nothing was saved.": "Din il-verżjoni ma tistax terġa' tiġi restawrata għal dan is-sigriet. Ma ġie ssejvjat xejn.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Sigriet maħluq",
         "Secret updated": "Sigriet aġġornat",
         "Secret read": "Sigriet moqri",
+        "Secret used": "Sigriet użat",
         "Secret deleted": "Sigriet imħassar",
         "Folder deleted with contents": "Folder imħassar bil-kontenut tiegħu",
         "Share granted": "Qsim mogħti",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Folders tat-tim maqsuma: {n}",
         "Sharing as a team folder failed for: {names}": "Il-qsim bħala folder tat-tim falla għal: {names}",
         "Ready since {date}": "Lest minn {date}",
-        "I did not expect this": "Ma kontx nistenna dan"
+        "I did not expect this": "Ma kontx nistenna dan",
+        "Credential handovers": "Kredenzjali mgħoddija",
+        "The administrator account of your environment is yours. We never had its password.": "Il-kont tal-amministratur tal-ambjent tiegħek huwa tiegħek. Qatt ma kellna l-password tiegħu."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

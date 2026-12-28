@@ -29,6 +29,7 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<PrivilegedLogin>
  */
 class PrivilegedLoginMapper extends QBMapper {
+	use ChildRowWrites;
 	/**
 	 * Constructor.
 	 *
@@ -81,11 +82,7 @@ class PrivilegedLoginMapper extends QBMapper {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function deleteBySecret(string $secretId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('secret_id', $qb->createNamedParameter($secretId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'secret_id', value: $secretId);
 	}//end deleteBySecret()
 
 	/**
@@ -98,10 +95,6 @@ class PrivilegedLoginMapper extends QBMapper {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
 	 */
 	public function deleteByUser(string $userId): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($userId)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(column: 'owner_id', value: $userId);
 	}//end deleteByUser()
 }//end class

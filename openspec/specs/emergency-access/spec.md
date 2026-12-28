@@ -310,4 +310,5 @@ Keepiq SHALL dispatch typed events for request, rejection, and grant so the (sep
 
 - **GIVEN** an emergency access request transitions to `granted`
 - **WHEN** the transition occurs
-- **THEN** an `EmergencyAccessGrantedEvent` MUST be dispatched carrying only owner id, contact id, request id, and timestamps — never key material or secret content
+- **THEN** a typed audit event of type `emergency_access.granted` (`AuditEventTypes::EMERGENCY_ACCESS_GRANTED`, dispatched by `EmergencyAccessAuditTrail::recordGranted`) MUST be dispatched carrying only the grantor (owner) id, the grantee (contact) id, the relationship id as its object id, the access level and the wait period — never key material or secret content; the audit trail stamps the time when it persists the entry
+- @e2e exclude Event payload, not DOM-observable; covered by tests/Unit/Service/EmergencyAccessAuditTrailTest.php::testGrantedCarriesOnlyTheRelationAndNeverKeyMaterial and testGrantedIsByTheGrantorWithLevelAndWait, and the dispatch on designation by tests/Unit/Service/EmergencyAccessDesignateTest.php

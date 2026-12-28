@@ -78,7 +78,7 @@ class EmergencyAccessSuiteRevocationListenerTest extends TestCase {
 		$mapper->expects($this->once())->method('findByGranteeSuite')->with('suite-1')->willReturn([]);
 
 		$trail = $this->createMock(EmergencyAccessAuditTrail::class);
-		$trail->expects($this->once())->method('recordInvalidated')->with('alice', 'bob', 7, 'grantor_revocation');
+		$trail->expects($this->once())->method('recordInvalidated')->with($granted, 'grantor_revocation');
 
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');

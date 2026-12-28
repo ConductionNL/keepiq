@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Fusha e datës për periudhën",
+        "None: the widget does not follow the period": "Asnjë: widget-i nuk ndjek periudhën",
+        "Report a bug": "Raporto një gabim",
+        "The administrator has not set a start date field.": "Administratori nuk ka caktuar një fushë për datën e fillimit.",
+        "Starts {weekday}": "Fillon {weekday}",
+        "Selection": "Përzgjedhja",
+        "People by filter": "Njerëz sipas filtrit",
+        "New colleagues": "Kolegë të rinj",
+        "Started in the last (days, 1–90)": "Filluan gjatë (ditëve, 1–90) të fundit",
+        "Starts within (days, 0–30)": "Fillojnë gjatë (ditëve, 0–30) të ardhshme",
+        "Must be between {min} and {max}": "Duhet të jetë ndërmjet {min} dhe {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Ky sekret është ndarë me shumë organizata partnere, prandaj ruajtja po pret kufirin e kërkimeve dhe pastaj vazhdon. Mbajeni këtë dritare të hapur.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Shumë kërkime te organizatat partnere. Asgjë nuk u ruajt; provoni përsëri pas një minute.",
         "This version cannot be restored to this secret. Nothing was saved.": "Ky version nuk mund të rikthehet për këtë sekret. Asgjë nuk u ruajt.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Sekreti u krijua",
         "Secret updated": "Sekreti u përditësua",
         "Secret read": "Sekreti u lexua",
+        "Secret used": "Sekreti u përdor",
         "Secret deleted": "Sekreti u fshi",
         "Folder deleted with contents": "Dosja u fshi bashkë me përmbajtjen",
         "Share granted": "Ndarja u dha",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Dosje ekipi të ndara: {n}",
         "Sharing as a team folder failed for: {names}": "Ndarja si dosje ekipi dështoi për: {names}",
         "Ready since {date}": "Gati që nga {date}",
-        "I did not expect this": "Nuk e prisja këtë"
+        "I did not expect this": "Nuk e prisja këtë",
+        "Credential handovers": "Kredenciale të dorëzuara",
+        "The administrator account of your environment is yours. We never had its password.": "Llogaria e administratorit të mjedisit tënd është jotja. Nuk e kemi pasur kurrë fjalëkalimin e saj."
     },
     "nplurals=2; plural=(n != 1);"
 )

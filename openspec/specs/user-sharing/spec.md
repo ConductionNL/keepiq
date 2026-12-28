@@ -434,6 +434,7 @@ Only the original owner of a secret MUST be able to see the full list of users t
 When a recipient's EncryptionSuite is **revoked** (deliberate decommissioning), all SecretShare records targeting that suite MUST be automatically cascade-deleted, including the encrypted copies in the recipient's vault. The original owner's copy is unaffected.
 
 #### Scenario: Recipient's suite is revoked
+@e2e exclude A suite revocation has no browser check; the share-record sweep is covered by EncryptionSuiteRevokedListenerTest::testHandleSweepsAndPromotesForUserSuite and ShareTargetMapperQueriesTest::testSuiteDeleteNarrowsThroughASubquery (phpunit): the delete touches only keepiq_share_targets, so the owners' secrets stay. Deleting the recipient's encrypted copies is not covered yet.
 - GIVEN user B holds shared copies of one or more secrets
 - WHEN B's EncryptionSuite is revoked
 - THEN all SecretShare records where B is the recipient MUST be deleted

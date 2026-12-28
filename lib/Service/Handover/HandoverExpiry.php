@@ -95,43 +95,63 @@ class HandoverExpiry {
 	 * @spec openspec/changes/handover-hardening/specs/handover-hardening/spec.md#requirement-the-content-key-is-handled-so-no-copy-outlives-the-item-req-hhd-004
 	 */
 	public function expire(HandoverItem $item, Handover $handover, string $reason, DateTime $now): bool {
-		$changed = $this->items->updateWhereStatus(
-			id: $item->getId(),
-			from: [HandoverStatus::SENT],
-			set: [
-				'status' => HandoverStatus::EXPIRED,
-				'ciphertext' => null,
-				'wrapped_key' => null,
-				'nonce' => null,
-				'expired_at' => $now,
-				'expire_reason' => $reason,
-			]
-		);
+		$set     = [
+			'status' => HandoverStatus::EXPIRED,
+			'ciphertext' => null,
+			'wrapped_key' => null,
+			'nonce' => null,
+			'expired_at' => $now,
+			'expire_reason' => $reason,
+		];
+		$changed = $this->items->updateWhereStatus(id: $item->getId(), from: [HandoverStatus::SENT], set: $set);
 		if ($changed !== 1) {
 			return false;
 		}
 
-		$item->setStatus(HandoverStatus::EXPIRED);
-		$item->setCiphertext(null);
-		$item->setWrappedKey(null);
-		$item->setExpiredAt($now);
-		$item->setExpireReason($reason);
+		$this->mirrorExpiry(item: $item, set: $set);
 		$this->audit->item(
 			eventType: AuditEventTypes::HANDOVER_ITEM_EXPIRED,
-			item: $item,
-			handover: $handover,
+			handed: new HandedItem(item: $item, handover: $handover),
 			actor: ['kind' => HandoverAudit::ACTOR_SYSTEM, 'name' => ''],
 			extra: ['reason' => $reason]
 		);
 		if ($reason === self::REASON_KEY_UNAVAILABLE) {
-			$this->notices->staff(
-				uid: $handover->getCreatedBy(),
-				subject: 'handover_key_unavailable',
-				params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
-				objectId: $item->getId()
-			);
+			$this->noticeKeyUnavailable(item: $item, handover: $handover);
 		}
 
 		return true;
 	}//end expire()
+
+	/**
+	 * Show the in-memory item as the statement left it: expired, the sealed material gone.
+	 *
+	 * @param HandoverItem         $item The item
+	 * @param array<string, mixed> $set  The columns the statement set
+	 *
+	 * @return void
+	 */
+	private function mirrorExpiry(HandoverItem $item, array $set): void {
+		$item->setStatus($set['status']);
+		$item->setCiphertext($set['ciphertext']);
+		$item->setWrappedKey($set['wrapped_key']);
+		$item->setExpiredAt($set['expired_at']);
+		$item->setExpireReason($set['expire_reason']);
+	}//end mirrorExpiry()
+
+	/**
+	 * Tell the staff member who sent the handover that its key was unavailable.
+	 *
+	 * @param HandoverItem $item     The expired item
+	 * @param Handover     $handover Its handover
+	 *
+	 * @return void
+	 */
+	private function noticeKeyUnavailable(HandoverItem $item, Handover $handover): void {
+		$this->notices->staff(
+			uid: $handover->getCreatedBy(),
+			subject: 'handover_key_unavailable',
+			params: ['label' => $item->getLabel(), 'client' => $handover->getClientOrganisationName()],
+			object: new NoticeObject(id: $item->getId())
+		);
+	}//end noticeKeyUnavailable()
 }//end class

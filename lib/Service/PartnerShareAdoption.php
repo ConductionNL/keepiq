@@ -74,13 +74,13 @@ class PartnerShareAdoption {
 		$count = 0;
 		foreach ($this->shareMapper->findWithoutPartner(partnerIds: $live) as $row) {
 			if ($this->cloudIdHost->hostOf(cloudId: (string)$row->getRecipientCloudId()) === $host) {
-				$count += $this->shareMapper->repointPartner(id: (string)$row->getId(), from: (string)$row->getPartnerId(), to: (string)$partner->getId());
+				$count += $this->shareMapper->repointPartner(row: $row, to: (string)$partner->getId());
 			}
 		}
 
 		foreach ($this->inboundMapper->findWithoutPartner(partnerIds: $live) as $row) {
 			if ($this->cloudIdHost->hostOf(cloudId: (string)$row->getSenderCloudId()) === $host) {
-				$count += $this->inboundMapper->repointPartner(id: (string)$row->getId(), from: (string)$row->getPartnerId(), to: (string)$partner->getId());
+				$count += $this->inboundMapper->repointPartner(row: $row, to: (string)$partner->getId());
 			}
 		}
 

@@ -236,10 +236,7 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 * Create or update a type/folder policy for the caller.
 	 *
 	 * @param string $userId The caller
-	 * @param string $scope The scope (`type`|`folder`)
-	 * @param string $scopeId The scoped type/folder id
-	 * @param int|null $maxAgeDays Max credential age in days (null = reminder-only)
-	 * @param int[] $reminderDays Reminder thresholds in days
+	 * @param ExpiryPolicyTerms $terms The scope, the scoped type/folder id, the max age in days (null = reminder-only) and the reminder thresholds
 	 *
 	 * @return ExpiryPolicy
 	 *
@@ -248,13 +245,8 @@ class RotationPolicyService implements RotationPolicyServiceInterface {
 	 *
 	 * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md#requirement-expiry-policies
 	 */
-	public function upsertPolicy(
-		string $userId,
-		string $scope,
-		string $scopeId,
-		?int $maxAgeDays,
-		array $reminderDays = [],
-	): ExpiryPolicy {
+	public function upsertPolicy(string $userId, ExpiryPolicyTerms $terms): ExpiryPolicy {
+		[$scope, $scopeId, $maxAgeDays, $reminderDays] = [$terms->scope, $terms->scopeId, $terms->maxAgeDays, $terms->reminderDays];
 		$this->policyInput->assertValid(scope: $scope, scopeId: $scopeId, maxAgeDays: $maxAgeDays);
 		if ($scope === 'folder') {
 			$this->assertOwnFolder(folderId: $scopeId, userId: $userId);

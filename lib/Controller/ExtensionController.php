@@ -30,6 +30,7 @@ namespace OCA\Keepiq\Controller;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
 use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Kernel\Contracts\AdminSettingsServiceInterface;
 use OCP\App\IAppManager;
@@ -241,7 +242,7 @@ class ExtensionController extends Controller {
 		foreach ($secrets as $secret) {
 			$item = $secret->jsonSerialize();
 			if ($this->privilegedGate !== null) {
-				$item = $this->privilegedGate->servable(secret: $secret, data: $item, userId: $uid, channel: 'extension', audit: true);
+				$item = $this->privilegedGate->servable(secret: $secret, data: $item, to: (new ServedTo(userId: $uid, channel: 'extension'))->audited());
 			}
 
 			$items[] = $item;

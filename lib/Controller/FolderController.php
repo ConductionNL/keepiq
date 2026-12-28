@@ -23,7 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Controller;
 
+use OCA\Keepiq\Service\FolderEdit;
+use OCA\Keepiq\Service\FolderUpdate;
+use OCA\Keepiq\Service\NewFolder;
 use InvalidArgumentException;
+use Throwable;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ForbiddenException;
@@ -39,6 +43,10 @@ use OCP\IUserSession;
 
 /**
  * Authenticated API controller for Folder CRUD.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The create and update
+ *   inputs travel as NewFolder and FolderUpdate value objects, which add
+ *   couplings but no dependency.
  */
 class FolderController extends OCSController {
 	/**
@@ -109,12 +117,7 @@ class FolderController extends OCSController {
 	 * nothing mutated, the owned folder is loaded so the response still
 	 * carries its current state.
 	 *
-	 * @param string $id The folder ID
-	 * @param string|null $name The new name (null = no rename)
-	 * @param string|null $parentId The new parent (when moving)
-	 * @param bool $move Whether parentId is a move instruction
-	 * @param array<string,string|null> $attributeChanges The presentation attributes to apply
-	 * @param string $userId The requesting Nextcloud user ID
+	 * @param FolderUpdate $update The folder, the user and the requested changes
 	 *
 	 * @return Folder
 	 *
@@ -124,33 +127,23 @@ class FolderController extends OCSController {
 	 * @throws InvalidArgumentException When a name or attribute key is invalid
 	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The move flag carries the
-	 *   same re-parent-to-root distinction the endpoint itself makes.
 	 */
-	private function applyUpdates(
-		string $id,
-		?string $name,
-		?string $parentId,
-		bool $move,
-		array $attributeChanges,
-		string $userId,
-	): Folder {
+	private function applyUpdates(FolderUpdate $update): Folder {
 		$folder = null;
-		if ($name !== null) {
-			$folder = $this->folderService->rename($id, $name, $userId);
+		if ($update->edit->name !== null) {
+			$folder = $this->folderService->rename($update->folderId, $update->edit->name, $update->userId);
 		}
 
-		if ($move === true) {
-			$folder = $this->folderService->move($id, $parentId, $userId);
+		if ($update->edit->move === true) {
+			$folder = $this->folderService->move($update->folderId, $update->edit->parentId, $update->userId);
 		}
 
-		if ($attributeChanges !== []) {
-			$folder = $this->folderService->updateAttributes($id, $attributeChanges, $userId);
+		if ($update->edit->attributeChanges !== []) {
+			$folder = $this->folderService->updateAttributes($update->folderId, $update->edit->attributeChanges, $update->userId);
 		}
 
 		if ($folder === null) {
-			return $this->folderService->getOwned($id, $userId);
+			return $this->folderService->getOwned($update->folderId, $update->userId);
 		}
 
 		return $folder;
@@ -191,30 +184,24 @@ class FolderController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 */
 	#[NoAdminRequired]
-	public function create(
-		string $name,
-		?string $parentId = null,
-		?string $customIcon = null,
-		?string $customColor = null,
-	): JSONResponse {
+	public function create(string $name, ?string $parentId = null, ?string $customIcon = null, ?string $customColor = null): JSONResponse {
 		$userId = $this->uid();
 		if ($userId === null) {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
 		try {
-			$folder = $this->folderService->create($name, $parentId, $userId, $customIcon, $customColor);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ConflictException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			$folder = $this->folderService->create(
+				folder: new NewFolder(name: $name, parentId: $parentId, customIcon: $customIcon, customColor: $customColor),
+				userId: $userId
+			);
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
 		}
 
 		return new JSONResponse(data: $folder->jsonSerialize(), statusCode: Http::STATUS_CREATED);
@@ -239,6 +226,8 @@ class FolderController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The move flag distinguishes a
@@ -261,24 +250,17 @@ class FolderController extends OCSController {
 
 		try {
 			$folder = $this->applyUpdates(
-				id: $id,
-				name: $name,
-				parentId: $parentId,
-				move: $move,
-				attributeChanges: $this->attributeChanges(
-					customIcon: $customIcon,
-					customColor: $customColor
-				),
-				userId: $userId
+				update: new FolderUpdate(
+					folderId: $id,
+					userId: $userId,
+					edit: new FolderEdit(
+						name: $name, parentId: $parentId, move: $move,
+						attributeChanges: $this->attributeChanges(customIcon: $customIcon, customColor: $customColor)
+					)
+				)
 			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ConflictException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
 		}//end try
 
 		return new JSONResponse(data: $folder->jsonSerialize());
@@ -323,6 +305,8 @@ class FolderController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 400 403 404 409
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.3
 	 */
 	#[NoAdminRequired]
@@ -344,16 +328,28 @@ class FolderController extends OCSController {
 
 		try {
 			$this->folderService->delete($id, $cascade, $resolution, $userId);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (ConflictException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_CONFLICT);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException | ForbiddenException | ConflictException | InvalidArgumentException $e) {
+			return $this->refusal(error: $e);
 		}
 
 		return new JSONResponse(data: ['status' => 'deleted']);
 	}//end destroy()
-}//end class
+
+	/**
+	 * Map a folder refusal to its status: not found, forbidden, conflict or bad request.
+	 *
+	 * @param Throwable $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusal(Throwable $error): JSONResponse {
+		$status = match (true) {
+			$error instanceof NotFoundException => Http::STATUS_NOT_FOUND,
+			$error instanceof ForbiddenException => Http::STATUS_FORBIDDEN,
+			$error instanceof ConflictException => Http::STATUS_CONFLICT,
+			default => Http::STATUS_BAD_REQUEST,
+		};
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
+	}//end refusal()
+}

@@ -137,85 +137,143 @@ class DiscoveryController extends Controller {
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function document(): JSONResponse {
 		$tokenEndpoint = $this->urlGenerator->linkToRoute('keepiq.applicationToken.exchange');
-		$tokenAbsolute = $this->urlGenerator->getAbsoluteURL($tokenEndpoint);
 
 		return new JSONResponse(
 			data: [
-				'apiVersion' => self::API_VERSION,
-				// The path to fetch this document from. A consumer configured
-				// with the pre-rename path can re-point itself from here
-				// before that path is retired.
-				'discoveryPath' => self::CANONICAL_DISCOVERY_PATH,
-				'deprecatedDiscoveryPaths' => [
-					[
-						'value' => self::DEPRECATED_DISCOVERY_PATH,
-						'removedInAppVersion' => self::DEPRECATED_PATH_REMOVED_IN,
-					],
-				],
-				'tokenEndpoint' => $tokenEndpoint,
-				'grantType' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-				'assertion' => [
-					'alg' => 'RS256',
-					'maxLifetime' => JwtAuthServiceInterface::ACCESS_TOKEN_TTL,
-					// `audience` is the value to SEND; `acceptedAudiences` is
-					// what this instance will honour. Both are additive within
-					// the current apiVersion: a consumer reading `audience`
-					// converges on the canonical name, and one still sending a
-					// deprecated value keeps working until the version named in
-					// `deprecatedAudiences[].removedInAppVersion`.
-					'audience' => AudiencePolicyInterface::CANONICAL_AUDIENCE,
-					'acceptedAudiences' => AudiencePolicyInterface::ACCEPTED_AUDIENCES,
-					'deprecatedAudiences' => [
-						[
-							'value' => AudiencePolicyInterface::DEPRECATED_AUDIENCE,
-							'removedInAppVersion' => AudiencePolicyInterface::DEPRECATED_AUDIENCE_REMOVED_IN,
-						],
-					],
-					'audienceUrl' => $tokenAbsolute,
-				],
-				'secrets' => [
-					'list' => $this->urlGenerator->linkToRoute('keepiq.applicationSecrets.index'),
-					'byId' => $this->urlGenerator->linkToRoute('keepiq.applicationSecrets.index') . '/{id}',
-					'byName' => $this->urlGenerator->linkToRoute('keepiq.applicationSecrets.index') . '/by-name/{name}',
-					'create' => $this->urlGenerator->linkToRoute('keepiq.applicationSecrets.index'),
-					'update' => $this->urlGenerator->linkToRoute('keepiq.applicationSecrets.index') . '/{id}',
-				],
+				...$this->heading(tokenEndpoint: $tokenEndpoint),
+				'assertion' => $this->assertion(audienceUrl: $this->urlGenerator->getAbsoluteURL($tokenEndpoint)),
+				'secrets' => $this->secretRoutes(),
 				// Federated recipients (sharing-federated-recipients D1): a
 				// partner's administrator reads this root fingerprint and
 				// compares it out of band before pinning this instance.
 				'federation' => $this->federation(),
-				// Additive capabilities of this apiVersion: PUT honours
-				// If-Match (412 on a stale ETag), and the envelope carries
-				// secret.expiresAt.
-				'conditionalWrite' => true,
-				'expiresAt' => true,
-				// What this instance actually emits today. The successor is
-				// announced separately rather than listed here, because
-				// listing a format nothing writes would be a lie a consumer
-				// could reasonably act on.
-				// The calling application's own certificate and fingerprint
-				// (app-own-certificate); Bearer-authenticated.
-				'certificate' => $this->urlGenerator->linkToRoute('keepiq.applicationCertificate.show'),
-				'envelopeFormats' => [MachineSecretEnvelopeServiceInterface::FORMAT],
-				'upcomingEnvelopeFormats' => [
-					[
-						'value' => MachineSecretEnvelopeServiceInterface::UPCOMING_FORMAT,
-						'replaces' => MachineSecretEnvelopeServiceInterface::FORMAT,
-						'emittedFromAppVersion' => MachineSecretEnvelopeServiceInterface::UPCOMING_FORMAT_APP_VERSION,
-					],
-				],
+				...$this->capabilities(),
 				// Machine leases (machine-secret-leases §3.3): additive
 				// advert of the instance lease policy — no envelope or
 				// addressing change.
-				'lease' => [
-					'supported' => true,
-					'defaultTtl' => $this->appConfig?->getValueInt(AppIdentity::APP_ID, 'lease_default_ttl_seconds', 900) ?? 900,
-					'maxTtl' => $this->appConfig?->getValueInt(AppIdentity::APP_ID, 'lease_max_ttl_seconds', 86400) ?? 86400,
-					'renewable' => $this->appConfig?->getValueBool(AppIdentity::APP_ID, 'lease_renewable', true) ?? true,
-				],
+				'lease' => $this->leasePolicy(),
 			]
 		);
 	}//end document()
+
+	/**
+	 * The version, the discovery paths and the token grant of the document.
+	 *
+	 * @param string $tokenEndpoint The token endpoint's route
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function heading(string $tokenEndpoint): array {
+		return [
+			'apiVersion' => self::API_VERSION,
+			// The path to fetch this document from. A consumer configured
+			// with the pre-rename path can re-point itself from here
+			// before that path is retired.
+			'discoveryPath' => self::CANONICAL_DISCOVERY_PATH,
+			'deprecatedDiscoveryPaths' => $this->deprecatedPaths(),
+			'tokenEndpoint' => $tokenEndpoint,
+			'grantType' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+		];
+	}//end heading()
+
+	/**
+	 * The pre-rename discovery path and the version that retires it.
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	private function deprecatedPaths(): array {
+		return [
+			[
+				'value' => self::DEPRECATED_DISCOVERY_PATH,
+				'removedInAppVersion' => self::DEPRECATED_PATH_REMOVED_IN,
+			],
+		];
+	}//end deprecatedPaths()
+
+	/**
+	 * The assertion contract: algorithm, lifetime and audiences.
+	 *
+	 * `audience` is the value to SEND; `acceptedAudiences` is what this instance will honour. Both are additive
+	 * within the current apiVersion: a consumer reading `audience` converges on the canonical name, and one still
+	 * sending a deprecated value keeps working until the version named in `deprecatedAudiences[].removedInAppVersion`.
+	 *
+	 * @param string $audienceUrl The token endpoint as an absolute URL
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function assertion(string $audienceUrl): array {
+		return [
+			'alg' => 'RS256',
+			'maxLifetime' => JwtAuthServiceInterface::ACCESS_TOKEN_TTL,
+			'audience' => AudiencePolicyInterface::CANONICAL_AUDIENCE,
+			'acceptedAudiences' => AudiencePolicyInterface::ACCEPTED_AUDIENCES,
+			'deprecatedAudiences' => [
+				[
+					'value' => AudiencePolicyInterface::DEPRECATED_AUDIENCE,
+					'removedInAppVersion' => AudiencePolicyInterface::DEPRECATED_AUDIENCE_REMOVED_IN,
+				],
+			],
+			'audienceUrl' => $audienceUrl,
+		];
+	}//end assertion()
+
+	/**
+	 * The secret routes an application calls.
+	 *
+	 * @return array<string,string>
+	 */
+	private function secretRoutes(): array {
+		$index = $this->urlGenerator->linkToRoute('keepiq.applicationSecrets.index');
+
+		return [
+			'list' => $index,
+			'byId' => $index . '/{id}',
+			'byName' => $index . '/by-name/{name}',
+			'create' => $index,
+			'update' => $index . '/{id}',
+		];
+	}//end secretRoutes()
+
+	/**
+	 * Additive capabilities of this apiVersion: PUT honours If-Match (412 on a stale ETag), the envelope carries
+	 * secret.expiresAt, the calling application can read its own certificate, and the envelope formats in use.
+	 *
+	 * What this instance actually emits today is listed; the successor is announced separately, because listing a
+	 * format nothing writes would be a lie a consumer could reasonably act on.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function capabilities(): array {
+		return [
+			'conditionalWrite' => true,
+			'expiresAt' => true,
+			// The calling application's own certificate and fingerprint
+			// (app-own-certificate); Bearer-authenticated.
+			'certificate' => $this->urlGenerator->linkToRoute('keepiq.applicationCertificate.show'),
+			'envelopeFormats' => [MachineSecretEnvelopeServiceInterface::FORMAT],
+			'upcomingEnvelopeFormats' => [
+				[
+					'value' => MachineSecretEnvelopeServiceInterface::UPCOMING_FORMAT,
+					'replaces' => MachineSecretEnvelopeServiceInterface::FORMAT,
+					'emittedFromAppVersion' => MachineSecretEnvelopeServiceInterface::UPCOMING_FORMAT_APP_VERSION,
+				],
+			],
+		];
+	}//end capabilities()
+
+	/**
+	 * The instance lease policy.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function leasePolicy(): array {
+		return [
+			'supported' => true,
+			'defaultTtl' => $this->appConfig?->getValueInt(AppIdentity::APP_ID, 'lease_default_ttl_seconds', 900) ?? 900,
+			'maxTtl' => $this->appConfig?->getValueInt(AppIdentity::APP_ID, 'lease_max_ttl_seconds', 86400) ?? 86400,
+			'renewable' => $this->appConfig?->getValueBool(AppIdentity::APP_ID, 'lease_renewable', true) ?? true,
+		];
+	}//end leasePolicy()
 
 	/**
 	 * The federation block: whether this instance federates, its root fingerprint, and after a root renewal the

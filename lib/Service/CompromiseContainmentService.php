@@ -76,6 +76,8 @@ class CompromiseContainmentService {
 		private MigrationService $migrationService,
 		private IProvider $tokenProvider,
 		private LoggerInterface $logger,
+		// Read in MarksCompromisedSecrets::stampAndFlag(); phpstan does not follow the trait read into this class.
+		// @phpstan-ignore property.onlyWritten
 		private ?RotationPolicyService $rotationService = null,
 	) {
 	}//end __construct()
@@ -335,14 +337,8 @@ class CompromiseContainmentService {
 		}
 
 		foreach ($byOwner as $ownerId => $group) {
-			$this->send(
-				subject: 'secret_compromised',
-				recipientId: (string)$ownerId,
-				first: $group['first'],
-				count: count($group['ids']),
-				extra: ['suiteId' => $suite->getId(), 'revokedBy' => $revokedBy],
-				tally: $tally
-			);
+			$notice = ['subject' => 'secret_compromised', 'recipientId' => (string)$ownerId, 'first' => $group['first'], 'count' => count($group['ids'])];
+			$this->send(notice: $notice + ['extra' => ['suiteId' => $suite->getId(), 'revokedBy' => $revokedBy]], tally: $tally);
 		}
 	}//end warnOwners()
 
@@ -362,14 +358,9 @@ class CompromiseContainmentService {
 		}
 
 		foreach ($byRecipient as $recipientId => $group) {
-			$this->send(
-				subject: 'shared_secret_compromised',
-				recipientId: (string)$recipientId,
-				first: $group['first'],
-				count: count($group['ids']),
-				extra: [],
-				tally: $tally
-			);
+			$notice = ['recipientId' => (string)$recipientId, 'first' => $group['first'], 'count' => count($group['ids'])];
+			$notice['subject'] = 'shared_secret_compromised';
+			$this->send(notice: $notice + ['extra' => []], tally: $tally);
 		}
 	}//end warnRecipients()
 
@@ -411,25 +402,22 @@ class CompromiseContainmentService {
 	/**
 	 * Send one aggregated secret warning, containing its own failure.
 	 *
-	 * @param string                                        $subject     The notification subject
-	 * @param string                                        $recipientId Who is warned
-	 * @param Secret                                        $first       The secret the notice names and links
-	 * @param int                                           $count       How many secrets the notice covers
-	 * @param array<string,string>                          $extra       Extra subject parameters
-	 * @param array{stamped: int, notified: int, failed: int} $tally       Running counts
+	 * The notice names its subject, who is warned, the secret it names and
+	 * links, how many secrets it covers, and extra subject parameters.
+	 *
+	 * @param array{subject: string, recipientId: string, first: Secret, count: int, extra: array<string,string>} $notice The notice
+	 * @param array{stamped: int, notified: int, failed: int}                                                    $tally  Running counts
 	 *
 	 * @return void
 	 */
-	private function send(string $subject, string $recipientId, Secret $first, int $count, array $extra, array &$tally): void {
+	private function send(array $notice, array &$tally): void {
+		['subject' => $subject, 'recipientId' => $recipientId, 'first' => $first, 'count' => $count, 'extra' => $extra] = $notice;
 		try {
+			$params = $extra + ['secret_id' => $first->getId(), 'secret_name' => $first->getName(), 'other_count' => $count - 1];
 			$sent = $this->notificationService->notify(
 				subject: $subject,
 				recipientId: $recipientId,
-				params: $extra + [
-					'secret_id' => $first->getId(),
-					'secret_name' => $first->getName(),
-					'other_count' => $count - 1,
-				],
+				params: $params,
 				objectType: 'secret',
 				objectId: $first->getId(),
 			);

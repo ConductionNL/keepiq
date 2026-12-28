@@ -22,6 +22,7 @@ namespace OCA\Keepiq\Tests\Unit\Service\Handover;
 use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
+use OCA\Keepiq\Service\Handover\NoticeObject;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
@@ -115,8 +116,8 @@ class HandoverNoticesTest extends TestCase {
 		$manager->expects($this->once())->method('notify')->with($notification);
 		$notices = new HandoverNotices($this->createMock(IEventDispatcher::class), $manager, $this->createMock(LoggerInterface::class));
 
-		$notices->staff(uid: '', subject: 'shown', params: [], objectId: 'i-1');
-		$notices->staff(uid: 'alice', subject: 'shown', params: ['label' => 'x'], objectId: 'i-1');
+		$notices->staff(uid: '', subject: 'shown', params: [], object: new NoticeObject(id: 'i-1'));
+		$notices->staff(uid: 'alice', subject: 'shown', params: ['label' => 'x'], object: new NoticeObject(id: 'i-1'));
 	}//end testStaffNotifiesAndSkipsEmptyUid()
 
 	/**
@@ -131,7 +132,7 @@ class HandoverNoticesTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 		$notices = new HandoverNotices($this->createMock(IEventDispatcher::class), $manager, $logger);
 
-		$notices->staff(uid: 'alice', subject: 'shown', params: [], objectId: 'i-1');
+		$notices->staff(uid: 'alice', subject: 'shown', params: [], object: new NoticeObject(id: 'i-1'));
 		$this->assertTrue(true);
 	}//end testStaffIsFailSoft()
 }//end class

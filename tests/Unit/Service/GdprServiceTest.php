@@ -74,7 +74,7 @@ class GdprServiceTest extends TestCase {
 	 */
 	public function testCollectMetadataHasAllSections(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$suiteMapper->method('findByOwner')->willReturn([]);
 		$settingsService->method('getUserPreferences')->willReturn(['default_view' => 'list']);
 
@@ -83,9 +83,13 @@ class GdprServiceTest extends TestCase {
 		$this->assertSame('keepiq-gdpr-metadata', $doc['format']);
 		$this->assertSame(1, $doc['version']);
 		$this->assertSame('alice', $doc['subject']);
-		foreach (['suites', 'sharesGiven', 'sharesReceived', 'delegations', 'linkShares', 'requests', 'settings'] as $section) {
+		foreach (['suites', 'sharesGiven', 'sharesReceived', 'delegations', 'linkShares', 'requests', 'settings', 'attachments', 'organisation'] as $section) {
 			$this->assertArrayHasKey($section, $doc);
 		}
+		// The two notes say what the document leaves out, and why.
+		$this->assertSame(['privateKeyExcluded', 'vaultHalf'], array_keys($doc['notes']));
+		$this->assertStringContainsString('private-key blobs are excluded', $doc['notes']['privateKeyExcluded']);
+		$this->assertStringContainsString('never produced server-side (ADR-003)', $doc['notes']['vaultHalf']);
 
 		$this->assertSame(['default_view' => 'list'], $doc['settings']);
 	}//end testCollectMetadataHasAllSections()
@@ -98,7 +102,7 @@ class GdprServiceTest extends TestCase {
 	 */
 	public function testSuitePrivateKeyExcludedWithNote(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$settingsService->method('getUserPreferences')->willReturn([]);
 
 		$suite = new EncryptionSuite();
@@ -138,7 +142,7 @@ class GdprServiceTest extends TestCase {
 		$link->setOriginalCreatedBy('alice');
 
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$secretMapper->method('findByOwner')->willReturn([]);
+		$secretMapper->method('findAllByOwner')->willReturn([]);
 		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findByOwner')->willReturn([]);
 		$settingsService = $this->createMock(SettingsService::class);
@@ -184,8 +188,8 @@ class GdprServiceTest extends TestCase {
 	public function testStrictlySelfScoped(): void {
 		[$service, $secretMapper, $suiteMapper, $settingsService] = $this->build();
 		$secretMapper->expects($this->once())
-			->method('findByOwner')
-			->with('user', 'alice', null, null, 'asc', 100000, 0)
+			->method('findAllByOwner')
+			->with('user', 'alice')
 			->willReturn([]);
 		$suiteMapper->expects($this->once())
 			->method('findByOwner')

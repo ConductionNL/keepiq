@@ -356,28 +356,32 @@ class ShareController extends OCSController {
 
 		$certificates = $this->shareService->recipientCertificates(targetUserIds: $requested);
 
+		return new JSONResponse(data: ['recipients' => $this->recipientRows(requested: $requested, certificates: $certificates)]);
+	}//end recipientCertificates()
+
+	/**
+	 * One shareability row per requested recipient, in request order.
+	 *
+	 * @param string[] $requested The distinct user ids asked about
+	 * @param array<string, mixed> $certificates The certificate per shareable user id
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function recipientRows(array $requested, array $certificates): array {
 		$recipients = [];
 		foreach ($requested as $userId) {
 			$certificate = ($certificates[$userId] ?? null);
 
 			if ($certificate === null) {
-				$recipients[] = [
-					'userId' => $userId,
-					'shareable' => false,
-					'reason' => 'no_active_suite',
-				];
+				$recipients[] = ['userId' => $userId, 'shareable' => false, 'reason' => 'no_active_suite'];
 				continue;
 			}
 
-			$recipients[] = [
-				'userId' => $userId,
-				'shareable' => true,
-				'certificate' => $certificate,
-			];
+			$recipients[] = ['userId' => $userId, 'shareable' => true, 'certificate' => $certificate];
 		}
 
-		return new JSONResponse(data: ['recipients' => $recipients]);
-	}//end recipientCertificates()
+		return $recipients;
+	}//end recipientRows()
 
 	/**
 	 * The write context of a secret for the current user

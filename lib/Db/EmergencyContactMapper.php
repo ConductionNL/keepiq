@@ -37,6 +37,7 @@ use OCP\IDBConnection;
  * @extends QBMapper<EmergencyContact>
  */
 class EmergencyContactMapper extends QBMapper {
+	use FindsByColumn;
 
 	use FindsByStringId;
 
@@ -167,12 +168,7 @@ class EmergencyContactMapper extends QBMapper {
 	 * @return EmergencyContact[]
 	 */
 	public function findByGrantorSuite(string $grantorSuiteId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('grantor_suite_id', $qb->createNamedParameter($grantorSuiteId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'grantor_suite_id', value: $grantorSuiteId));
 	}//end findByGrantorSuite()
 
 	/**
@@ -184,12 +180,7 @@ class EmergencyContactMapper extends QBMapper {
 	 * @return EmergencyContact[]
 	 */
 	public function findByGranteeSuite(string $granteeSuiteId): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('grantee_suite_id', $qb->createNamedParameter($granteeSuiteId)));
-
-		return $this->findEntities(query: $qb);
+		return $this->findEntities(query: $this->columnQuery(column: 'grantee_suite_id', value: $granteeSuiteId));
 	}//end findByGranteeSuite()
 
 	/**

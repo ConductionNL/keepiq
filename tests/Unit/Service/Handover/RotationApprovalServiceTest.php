@@ -209,6 +209,8 @@ class RotationApprovalServiceTest extends TestCase {
 		$this->assertTrue($detail['canSkipSteps']);
 		$this->assertTrue($detail['secret']['rotatedSinceRequest']);
 		$this->assertSame(3, $detail['secret']['version']);
+		$this->assertSame('bob', $detail['secret']['ownerId']);
+		$this->assertSame('s-1', $detail['secret']['id']);
 		$this->assertSame([['text' => 'x']], $detail['timeline']);
 	}//end testDetailShowsVaultStateAndTimeline()
 

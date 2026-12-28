@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -133,9 +134,8 @@ class RecoveryOfficerControllerTest extends TestCase {
 	 * @param callable $call The route call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeAnyService(callable $call): void {
 		$this->policy->expects($this->never())->method($this->anything());
 		$this->keys->expects($this->never())->method($this->anything());

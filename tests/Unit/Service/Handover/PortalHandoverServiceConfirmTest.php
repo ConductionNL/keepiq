@@ -26,6 +26,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Handover\PortalHandoverNoticeEvent;
 use OCA\Keepiq\Exception\HandoverException;
 use OCA\Keepiq\Portal\PortalSubject;
+use OCA\Keepiq\Service\Handover\HandedItem;
 use OCA\Keepiq\Service\Handover\HandoverAudit;
 use OCA\Keepiq\Service\Handover\HandoverExpiry;
 use OCA\Keepiq\Service\Handover\HandoverNotices;
@@ -130,16 +131,58 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 	 */
 	public function testConfirmRecordsAndNotifies(): void {
 		$service = $this->service();
-		$this->scope->method('find')->willReturn($this->pair());
-		$this->items->method('updateWhereStatus')->willReturn(1);
-		$this->audit->expects($this->once())->method('item')->with(AuditEventTypes::HANDOVER_ITEM_CONFIRMED);
-		$this->notices->expects($this->once())->method('staff')->with('alice', 'handover_confirmed');
-		$this->notices->expects($this->once())->method('portal')->with(PortalHandoverNoticeEvent::KIND_CONFIRMED);
-		$this->rotation->expects($this->once())->method('closeOnFollowUpConfirmed');
+		$pair = $this->pair();
+		$this->scope->method('find')->willReturn($pair);
+		$stored = [];
+		$this->items->expects($this->once())->method('updateWhereStatus')
+			->willReturnCallback(function (string $id, array $from, array $set) use (&$stored): int {
+				$stored = [$id, $from, $set];
+				return 1;
+			});
+		$audited = [];
+		$this->audit->expects($this->once())->method('item')
+			->willReturnCallback(function (string $eventType, $handed, array $actor, array $extra = []) use (&$audited): void {
+				$audited = [$eventType, $handed->item, $handed->handover, $actor, $extra];
+			});
+		$staffed = [];
+		$this->notices->expects($this->once())->method('staff')
+			->willReturnCallback(function (string $uid, string $subject, array $params, $object) use (&$staffed): void {
+				$staffed = [$uid, $subject, $params, $object->id];
+			});
+		$this->notices->expects($this->once())->method('portal')->with(PortalHandoverNoticeEvent::KIND_CONFIRMED, $pair[1], 0);
+		$closed = [];
+		$this->rotation->expects($this->once())->method('closeOnFollowUpConfirmed')
+			->willReturnCallback(function (Handover $followUp, \DateTime $now) use (&$closed) {
+				$closed = [$followUp, $now];
+				return null;
+			});
 
 		$answer = $service->confirm($this->subject(), 'i-1', true);
 		$this->assertSame(HandoverStatus::CONFIRMED, $answer['status']);
 		$this->assertSame('Anna', $answer['confirmedByName']);
+		$this->assertSame('i-1', $answer['itemId']);
+
+		$set = $stored[2];
+		$this->assertSame('i-1', $stored[0]);
+		$this->assertSame([HandoverStatus::SHOWN], $stored[1]);
+		$this->assertSame(HandoverStatus::CONFIRMED, $set['status']);
+		$this->assertSame('portal:a', $set['confirmed_by']);
+		$this->assertSame('Anna', $set['confirmed_by_name']);
+		$this->assertInstanceOf(\DateTime::class, $set['confirmed_at']);
+		$this->assertSame($set['confirmed_at']->format(DATE_ATOM), $answer['confirmedAt']);
+		$this->assertSame($set['confirmed_at'], $closed[1]);
+		$this->assertSame($pair[1], $closed[0]);
+
+		$this->assertSame(AuditEventTypes::HANDOVER_ITEM_CONFIRMED, $audited[0]);
+		$this->assertSame($pair[0], $audited[1]);
+		$this->assertSame($pair[1], $audited[2]);
+		$this->assertSame(['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'], $audited[3]);
+		$this->assertSame(['statement' => true], $audited[4]);
+
+		$this->assertSame(
+			['alice', 'handover_confirmed', ['label' => 'API key', 'client' => 'Acme', 'contact' => 'Anna', 'at' => $answer['confirmedAt']], 'i-1'],
+			$staffed
+		);
 	}//end testConfirmRecordsAndNotifies()
 
 	/**
@@ -179,8 +222,7 @@ class PortalHandoverServiceConfirmTest extends TestCase {
 		$this->scope->method('names')->willReturnOnConsecutiveCalls(true, false);
 		$this->audit->expects($this->once())->method('item')->with(
 			AuditEventTypes::HANDOVER_ITEM_REVEAL_FAILED,
-			$this->anything(),
-			$this->anything(),
+			$this->callback(static fn (HandedItem $handed): bool => $handed->item->getId() === 'i-1'),
 			['kind' => HandoverAudit::ACTOR_PORTAL, 'id' => 'portal:a', 'name' => 'Anna'],
 			['check' => 'expired']
 		);

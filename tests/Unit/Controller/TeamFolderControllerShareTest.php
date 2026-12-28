@@ -38,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -99,9 +100,9 @@ class TeamFolderControllerShareTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'    => [static fn (TeamFolderController $c) => $c->index()],
-			'create'   => [static fn (TeamFolderController $c) => $c->create(folderId: 'f-1')],
-			'destroy'  => [static fn (TeamFolderController $c) => $c->destroy(id: 'tf-1')],
+			'index' => [static fn (TeamFolderController $c) => $c->index()],
+			'create' => [static fn (TeamFolderController $c) => $c->create(folderId: 'f-1')],
+			'destroy' => [static fn (TeamFolderController $c) => $c->destroy(id: 'tf-1')],
 			'offboard' => [static fn (TeamFolderController $c) => $c->offboard(leavingUserId: 'bob', successorUserId: 'carol')],
 		];
 	}//end endpoints()
@@ -111,10 +112,10 @@ class TeamFolderControllerShareTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['listForUser', 'shareFolder', 'unshareFolder', 'offboard'] as $method) {

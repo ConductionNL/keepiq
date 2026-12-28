@@ -24,7 +24,9 @@ use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
@@ -36,10 +38,14 @@ use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\OfflineEditGuard;
 use OCA\Keepiq\Service\OfflineManifestService;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
+use OCA\Keepiq\Service\PrivilegedAccess\ServedTo;
+use OCA\Keepiq\Service\SecretListFilters;
+use OCA\Keepiq\Service\SecretListQuery;
+use OCA\Keepiq\Service\SecretListWindow;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
-use OCA\Keepiq\Service\TwoFactorGate;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
+use OCA\Keepiq\Service\TwoFactorGate;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
@@ -65,6 +71,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(PrivilegedAccessRequiredException::class)]
 #[UsesClass(\OCA\Keepiq\Db\PendingAdditionalFields::class)]
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesClass(ServedTo::class)]
+#[UsesClass(SecretListFilters::class)]
+#[UsesClass(SecretListQuery::class)]
+#[UsesClass(SecretListWindow::class)]
 class PrivilegedCopyReadPathsTest extends TestCase {
 
 	/**
@@ -171,10 +183,10 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 	 */
 	public function testTheListServesWhatTheGateLeaves(): void {
 		$this->gate->expects($this->once())->method('servable')
-			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'web')
+			->with($this->copy, $this->copy->jsonSerialize(), new ServedTo(userId: 'bob', channel: 'web'))
 			->willReturn(['id' => 'c1', 'blocked' => true, 'privilegedAccess' => 'privileged_access_required']);
 
-		$result = $this->secretService()->list(userId: 'bob', folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50);
+		$result = $this->secretService()->list(userId: 'bob', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$this->assertSame([['id' => 'c1', 'blocked' => true, 'privilegedAccess' => 'privileged_access_required', 'tags' => []]], $result['items']);
 	}//end testTheListServesWhatTheGateLeaves()
@@ -192,7 +204,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$this->suites->method('findById')->willReturn($revoked);
 		$this->gate->expects($this->never())->method('servable');
 
-		$result = $this->secretService()->list(userId: 'bob', folderId: null, sort: 'name', direction: 'asc', page: 1, limit: 50);
+		$result = $this->secretService()->list(userId: 'bob', query: new SecretListQuery(window: new SecretListWindow(sort: 'name', page: 1, limit: 50)));
 
 		$this->assertTrue($result['items'][0]['blocked']);
 	}//end testASuiteBlockedRowSkipsTheGate()
@@ -208,7 +220,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$this->gate->expects($this->once())->method('servable')
-			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'extension', true)
+			->with($this->copy, $this->copy->jsonSerialize(), (new ServedTo(userId: 'bob', channel: 'extension'))->audited())
 			->willReturn(['id' => 'c1', 'blocked' => true]);
 
 		$controller = new ExtensionController(
@@ -232,7 +244,7 @@ class PrivilegedCopyReadPathsTest extends TestCase {
 		$shareTargets = $this->createMock(ShareTargetMapper::class);
 		$shareTargets->method('findByTargetUser')->willReturn([]);
 		$this->gate->expects($this->once())->method('servable')
-			->with($this->copy, $this->copy->jsonSerialize(), 'bob', 'offline')
+			->with($this->copy, $this->copy->jsonSerialize(), new ServedTo(userId: 'bob', channel: 'offline'))
 			->willReturn(['id' => 'c1', 'blocked' => true]);
 
 		$service = new OfflineManifestService(

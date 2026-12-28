@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Db\ShareTarget;
@@ -147,7 +148,7 @@ class OfflineControllerTest extends TestCase {
 		$secret->setTotp('TOTP-CIPHERTEXT');
 		$secret->setPasskeys('PASSKEYS-CIPHERTEXT');
 		$this->secretMapper->expects($this->once())->method('findByOwner')
-			->with('user', 'alice')->willReturn([$secret]);
+			->with(new SecretListFilter(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE))->willReturn([$secret]);
 
 		$folder = new Folder();
 		$folder->setId('f-1');

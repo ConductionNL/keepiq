@@ -404,6 +404,7 @@
   "secret.trashed": "[keepiq] Secret moved to the trash",
   "secret.unarchived": "[keepiq] Secret unarchived",
   "secret.updated": "[keepiq] Secret updated",
+  "secret.used": "[keepiq] Secret used",
   "share.delegated": "[keepiq] Ownership delegated",
   "share.delegation_reclaimed": "[keepiq] Delegation reclaimed",
   "share.granted": "[keepiq] Share granted",

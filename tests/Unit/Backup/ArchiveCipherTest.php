@@ -197,6 +197,22 @@ class ArchiveCipherTest extends TestCase {
 	}//end testAnEmptyArchiveRoundTrips()
 
 	/**
+	 * A multi-segment archive decrypts to the exact bytes it was made from.
+	 *
+	 * @return void
+	 */
+	public function testAMultiSegmentArchiveRoundTrips(): void {
+		[$public, $private] = $this->rsaPair();
+		$plain = random_bytes((1048576 * 2) + 123);
+		$enc = $this->encrypted(publicPem: $public, plain: $plain);
+		$cipher = new ArchiveCipher();
+
+		$this->assertNotSame($plain, (string)file_get_contents($enc));
+		$cipher->decryptFile(encPath: $enc, outPath: $this->dir . '/out.zip', privatePem: $private);
+		$this->assertSame($plain, file_get_contents($this->dir . '/out.zip'));
+	}//end testAMultiSegmentArchiveRoundTrips()
+
+	/**
 	 * The header names the format, cipher and key wrap it was written with.
 	 *
 	 * @return void

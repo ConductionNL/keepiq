@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Dátumové pole pre obdobie",
+        "None: the widget does not follow the period": "Žiadne: widget nesleduje obdobie",
+        "Report a bug": "Nahlásiť chybu",
+        "The administrator has not set a start date field.": "Správca nenastavil pole s dátumom nástupu.",
+        "Starts {weekday}": "Nastupuje {weekday}",
+        "Selection": "Výber",
+        "People by filter": "Ľudia podľa filtra",
+        "New colleagues": "Noví kolegovia",
+        "Started in the last (days, 1–90)": "Nastúpili za posledných (dní, 1–90)",
+        "Starts within (days, 0–30)": "Nastúpia počas nasledujúcich (dní, 0–30)",
+        "Must be between {min} and {max}": "Musí byť medzi {min} a {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Toto tajomstvo je zdieľané s mnohými partnerskými organizáciami, preto ukladanie čaká na limit dopytov a potom pokračuje. Nechajte toto okno otvorené.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "Príliš veľa dopytov na partnerské organizácie. Nič sa neuložilo; skúste to znova o minútu.",
         "This version cannot be restored to this secret. Nothing was saved.": "Túto verziu nemožno obnoviť pre toto tajomstvo. Nič sa neuložilo.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajomstvo vytvorené",
         "Secret updated": "Tajomstvo aktualizované",
         "Secret read": "Tajomstvo prečítané",
+        "Secret used": "Tajomstvo použité",
         "Secret deleted": "Tajomstvo odstránené",
         "Folder deleted with contents": "Zložka odstránená vrátane obsahu",
         "Share granted": "Zdieľanie udelené",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Zdieľané tímové priečinky: {n}",
         "Sharing as a team folder failed for: {names}": "Zdieľanie ako tímový priečinok zlyhalo pre: {names}",
         "Ready since {date}": "Pripravené od {date}",
-        "I did not expect this": "Toto nečakám"
+        "I did not expect this": "Toto nečakám",
+        "Credential handovers": "Odovzdané prístupové údaje",
+        "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

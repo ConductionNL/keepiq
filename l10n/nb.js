@@ -1,6 +1,18 @@
 OC.L10N.register(
     "keepiq",
     {
+        "Date field for the period": "Datofelt for perioden",
+        "None: the widget does not follow the period": "Ingen: modulen følger ikke perioden",
+        "Report a bug": "Rapporter en feil",
+        "The administrator has not set a start date field.": "Administratoren har ikke angitt et felt for startdato.",
+        "Starts {weekday}": "Starter {weekday}",
+        "Selection": "Utvalg",
+        "People by filter": "Personer etter filter",
+        "New colleagues": "Nye kolleger",
+        "Started in the last (days, 1–90)": "Startet i løpet av de siste (dager, 1–90)",
+        "Starts within (days, 0–30)": "Starter i løpet av de neste (dager, 0–30)",
+        "Must be between {min} and {max}": "Må være mellom {min} og {max}",
+        "__nextcloud-vue-l10n__": "1",
         "This secret is shared with many partner organisations, so the save is waiting for the lookup limit and then continues. Keep this dialog open.": "Denne hemmeligheten er delt med mange partnerorganisasjoner, så lagringen venter på oppslagsgrensen og fortsetter deretter. Hold denne dialogen åpen.",
         "Too many partner lookups. Nothing was saved; try again in a minute.": "For mange oppslag hos partnerorganisasjoner. Ingenting ble lagret; prøv igjen om et minutt.",
         "This version cannot be restored to this secret. Nothing was saved.": "Denne versjonen kan ikke gjenopprettes for denne hemmeligheten. Ingenting ble lagret.",
@@ -67,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Hemmelighet opprettet",
         "Secret updated": "Hemmelighet oppdatert",
         "Secret read": "Hemmelighet lest",
+        "Secret used": "Hemmelighet brukt",
         "Secret deleted": "Hemmelighet slettet",
         "Folder deleted with contents": "Mappe slettet med innhold",
         "Share granted": "Deling innvilget",
@@ -2392,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Delte teammapper: {n}",
         "Sharing as a team folder failed for: {names}": "Deling som teammappe mislyktes for: {names}",
         "Ready since {date}": "Klar siden {date}",
-        "I did not expect this": "Dette ventet jeg ikke"
+        "I did not expect this": "Dette ventet jeg ikke",
+        "Credential handovers": "Overleverte tilgangsopplysninger",
+        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den."
     },
     "nplurals=2; plural=(n != 1);"
 )
