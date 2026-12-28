@@ -80,6 +80,8 @@ A tag `tf-v<version>` MUST publish a GPG-signed provider release that the Terraf
 
 #### Scenario: Engineer installs the provider
 
+@e2e exclude A release step with no browser surface: the signed provider exists only after a pushed `tf-v*` tag, which .github/workflows/integrations-terraform.yml copies to ConductionNL/terraform-provider-keepiq, where GoReleaser signs and publishes it to the Terraform and OpenTofu registries; `terraform init` against a registry is Terraform's own behaviour. The same workflow's end-to-end test drives Terraform against the provider on every pull request (CI workflow).
+
 - **GIVEN** release `tf-v0.1.0` is published
 - **WHEN** an engineer runs `terraform init` with `source = "conductionnl/keepiq"` and version `0.1.0`
 - **THEN** Terraform MUST download and verify the signed provider
