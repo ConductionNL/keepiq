@@ -28,6 +28,7 @@ Every Keepiq endpoint that requires administration MUST be guarded by `#[Authori
 - **THEN** Nextcloud MUST refuse the request and no setting MUST change
 
 #### Scenario: An area write carries only its own keys
+@e2e exclude covered by tests/Unit/Service/AdminSettingsAreaTest.php::testAnAreaWriteRefusesAKeyOfAnotherArea (a policy key sent through the audit area is refused and nothing is written) and tests/Unit/Controller/AdminAreaSettingsControllerTest.php::testAnInvalidWriteAnswers400 (a refused write answers 400) (phpunit)
 
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/audit` with `audit_retention_days` and `min_password_length`

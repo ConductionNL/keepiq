@@ -54,6 +54,7 @@ The admin settings MUST show the member overview in a "Members" section with a s
 - **THEN** the "Encryption suites" section MUST show `alice`'s active suite id in its suite id field
 
 #### Scenario: Start offboarding from the list
+@e2e exclude covered by tests/components/MemberOverviewSection.spec.js::hands the row to the offboarding and encryption suite sections (choosing Offboard on the bob row makes bob the leaving user of the offboarding section) (vitest)
 
 - **GIVEN** an administrator on the Keepiq admin settings page
 - **WHEN** they choose "Offboard" on the `bob` row of the "Members" section
