@@ -68,17 +68,41 @@ final class ShareSaveEntryParser {
 	 * @spec openspec/specs/user-sharing/spec.md#requirement-a-share-save-names-every-copy-or-is-refused
 	 */
 	public function entry(mixed $entry, array $required, array $optional): array {
-		if (is_array($entry) === false || ($entry !== [] && array_is_list($entry) === true)) {
+		if ($this->isObject(entry: $entry) === false) {
 			throw $this->invalidBody(what: 'an entry');
 		}
 
 		$keys = array_map('strval', array_keys($entry));
-		if (array_diff($required, $keys) !== [] || array_diff($keys, $required, $optional) !== []) {
+		if ($this->hasOnlyTheseKeys(keys: $keys, required: $required, optional: $optional) === false) {
 			throw $this->invalidBody(what: 'the keys of an entry');
 		}
 
 		return $entry;
 	}//end entry()
+
+	/**
+	 * Whether a value is an object: an array that is not a list, or empty.
+	 *
+	 * @param mixed $entry The value
+	 *
+	 * @return bool
+	 */
+	private function isObject(mixed $entry): bool {
+		return is_array($entry) === true && ($entry === [] || array_is_list($entry) === false);
+	}//end isObject()
+
+	/**
+	 * Whether the keys hold every required key and nothing beyond the optional ones.
+	 *
+	 * @param string[] $keys The keys of the entry
+	 * @param string[] $required Keys it must have
+	 * @param string[] $optional Keys it may have
+	 *
+	 * @return bool
+	 */
+	private function hasOnlyTheseKeys(array $keys, array $required, array $optional): bool {
+		return array_diff($required, $keys) === [] && array_diff($keys, $required, $optional) === [];
+	}//end hasOnlyTheseKeys()
 
 	/**
 	 * Refuse an empty `key`: a row without ciphertext cannot be opened.
@@ -244,14 +268,21 @@ final class ShareSaveEntryParser {
 	 */
 	private function assertCiphertextTypes(array $entry, string $what): void {
 		foreach (Secret::VALUE_FIELDS as $field) {
-			if (array_key_exists($field, $entry) === false) {
-				continue;
-			}
-
-			$value = $entry[$field];
-			if (is_string($value) === false && ($field === 'key' || $value !== null)) {
+			if (array_key_exists($field, $entry) === true && $this->isCiphertextType(field: $field, value: $entry[$field]) === false) {
 				throw $this->invalidBody(what: $what.'.'.$field);
 			}
 		}
 	}//end assertCiphertextTypes()
+
+	/**
+	 * Whether a value field holds an allowed type: `key` a string, the others a string or null.
+	 *
+	 * @param string $field The value field
+	 * @param mixed $value Its value
+	 *
+	 * @return bool
+	 */
+	private function isCiphertextType(string $field, mixed $value): bool {
+		return is_string($value) === true || ($field !== 'key' && $value === null);
+	}//end isCiphertextType()
 }//end class

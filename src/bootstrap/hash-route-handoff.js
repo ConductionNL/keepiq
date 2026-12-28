@@ -57,6 +57,35 @@ export function matchRouterBase(pathname) {
 }
 
 /**
+ * Split a hash route into its path and its query string.
+ *
+ * @param {string} raw The hash without its leading `#`.
+ * @return {{routePath: string, routeQuery: string}} The path and the query.
+ */
+function splitHashRoute(raw) {
+	const queryIndex = raw.indexOf('?')
+	return {
+		routePath: queryIndex === -1 ? raw : raw.slice(0, queryIndex),
+		routeQuery: queryIndex === -1 ? '' : raw.slice(queryIndex + 1),
+	}
+}
+
+/**
+ * Remove the content key `k` from the params and return it as a fragment.
+ *
+ * @param {URLSearchParams} params The merged query; `k` is deleted in place.
+ * @return {string} `#k=<key>`, or '' when there is no key.
+ */
+function takeContentKey(params) {
+	const contentKey = params.get('k')
+	if (contentKey === null) {
+		return ''
+	}
+	params.delete('k')
+	return `#k=${encodeURIComponent(contentKey)}`
+}
+
+/**
  * The rewritten URL for a legacy hash-routed location, or null when the
  * location needs no handoff.
  *
@@ -83,10 +112,7 @@ export function hashRouteHandoffTarget(location = {}) {
 		return null
 	}
 
-	const raw = hash.slice(1)
-	const queryIndex = raw.indexOf('?')
-	const routePath = queryIndex === -1 ? raw : raw.slice(0, queryIndex)
-	const routeQuery = queryIndex === -1 ? '' : raw.slice(queryIndex + 1)
+	const { routePath, routeQuery } = splitHashRoute(hash.slice(1))
 
 	// Merge the (normally empty) real query with the hash route's own query.
 	const params = new URLSearchParams(location.search || '')
@@ -95,12 +121,7 @@ export function hashRouteHandoffTarget(location = {}) {
 	}
 
 	// The content key stays in the fragment — see the module docblock.
-	let fragment = ''
-	const contentKey = params.get('k')
-	if (contentKey !== null) {
-		params.delete('k')
-		fragment = `#k=${encodeURIComponent(contentKey)}`
-	}
+	const fragment = takeContentKey(params)
 
 	const query = params.toString()
 	return base + routePath + (query ? `?${query}` : '') + fragment

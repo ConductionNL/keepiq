@@ -29,6 +29,44 @@ import {
 import { missingRequired } from '../utils/typedFields.js'
 
 /**
+ * Why a typed SSH public key is refused next to its private key, or null.
+ *
+ * @param {string} typed The public key as typed, trimmed; empty when none.
+ * @param {string|null} derived The public key the private key yields, null when its format gives none.
+ * @return {string|null} The reason shown on the public key field.
+ */
+function sshPublicKeyRefusal(typed, derived) {
+	if (typed === '') {
+		return null
+	}
+	if (!isPublicKey(typed)) {
+		return t('keepiq', 'This is not an OpenSSH public key.')
+	}
+	if (derived !== null && !samePublicKey(typed, derived)) {
+		return t('keepiq', 'This public key does not belong to the private key.')
+	}
+	return null
+}
+
+/**
+ * The members an SSH key adds to the blob: its public key and the fingerprint
+ * derived from it. A typed key keeps its comment; otherwise the derived one is used.
+ *
+ * @param {string} typed The public key as typed, trimmed; empty when none.
+ * @param {string|null} derived The public key the private key yields.
+ * @return {object} The members, none when there is no public key.
+ */
+function sshKeyMembers(typed, derived) {
+	const publicKey = typed !== '' ? typed : (derived ?? '')
+	if (publicKey === '') {
+		return {}
+	}
+	return withDerivedFingerprint(SSH_KEY_TYPE_NAME, {
+		[SSH_PUBLIC_KEY_MEMBER]: publicKey,
+	})
+}
+
+/**
  * The form state the create and edit secret dialogs share: the value, the
  * card, identity and SSH key fields, the typed fields of the chosen type and
  * the key generator. The host provides `typeId`, `saving` and an `open` flag.
@@ -285,31 +323,12 @@ export const secretPayloadForm = {
 				return null
 			}
 			const typed = (this.sshKey.publicKey || '').trim()
-			if (typed !== '' && !isPublicKey(typed)) {
-				this.sshErrors = {
-					...this.sshErrors,
-					publicKey: t('keepiq', 'This is not an OpenSSH public key.'),
-				}
+			const refusal = sshPublicKeyRefusal(typed, derived)
+			if (refusal !== null) {
+				this.sshErrors = { ...this.sshErrors, publicKey: refusal }
 				return null
 			}
-			if (derived !== null && typed !== '' && !samePublicKey(typed, derived)) {
-				this.sshErrors = {
-					...this.sshErrors,
-					publicKey: t(
-						'keepiq',
-						'This public key does not belong to the private key.',
-					),
-				}
-				return null
-			}
-			// A typed key keeps its comment; otherwise the derived one is used.
-			const publicKey = typed !== '' ? typed : (derived ?? '')
-			if (publicKey === '') {
-				return {}
-			}
-			return withDerivedFingerprint(SSH_KEY_TYPE_NAME, {
-				[SSH_PUBLIC_KEY_MEMBER]: publicKey,
-			})
+			return sshKeyMembers(typed, derived)
 		},
 
 		/**

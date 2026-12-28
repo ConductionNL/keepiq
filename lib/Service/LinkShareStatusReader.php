@@ -243,7 +243,7 @@ class LinkShareStatusReader {
 	 *
 	 * @return string The state
 	 */
-	private function state(?LinkShare $row, array $steps, ?DateTimeInterface $expiresAt): string {
+	private function state(LinkShare|null $row, array $steps, DateTimeInterface|null $expiresAt): string {
 		if ($steps['ingetrokken'] !== null) {
 			return 'ingetrokken';
 		}
@@ -282,13 +282,9 @@ class LinkShareStatusReader {
 	 *
 	 * @return DateTimeInterface|null The expiry, null when none was set
 	 */
-	private function expiryFrom(AuditEntry $created): ?DateTimeInterface {
-		$metadata = json_decode((string)$created->getMetadata(), true);
-		$value    = null;
-		if (is_array($metadata) === true) {
-			$value = ($metadata['expiresAt'] ?? null);
-		}
-		if (is_string($value) === false || $value === '') {
+	private function expiryFrom(AuditEntry $created): DateTimeInterface|null {
+		$value = $this->recordedExpiry(created: $created);
+		if ($value === null) {
 			return null;
 		}
 
@@ -298,6 +294,27 @@ class LinkShareStatusReader {
 			return null;
 		}
 	}//end expiryFrom()
+
+	/**
+	 * The expiry text a creation entry carries in its metadata, if any.
+	 *
+	 * @param AuditEntry $created The creation entry
+	 *
+	 * @return string|null The text, null when absent, blank or not a string
+	 */
+	private function recordedExpiry(AuditEntry $created): string|null {
+		$metadata = json_decode((string)$created->getMetadata(), true);
+		if (is_array($metadata) === false) {
+			return null;
+		}
+
+		$value = ($metadata['expiresAt'] ?? null);
+		if (is_string($value) === false || $value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end recordedExpiry()
 
 	/**
 	 * A date as ISO-8601, or null.

@@ -35,7 +35,6 @@ use OCA\Keepiq\Listener\FederationOcmRequestListener;
 use OCA\Keepiq\Service\FederatedCertificateService;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -44,6 +43,7 @@ use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\OCM\Events\OCMEndpointRequestEvent;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -246,12 +246,12 @@ class FederationOcmRequestListenerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusals
 	 *
 	 * @param string|null $signer The signer
 	 * @param string $cloudId The cloud id
 	 * @param array $partners Partner specs
 	 */
+	#[DataProvider('refusals')]
 	public function testEveryRefusalLooksLikeAnUnknownUser(?string $signer, string $cloudId, array $partners): void {
 		$rows = array_map(fn (array $p) => $this->partner(...$p), $partners);
 		$listener = $this->listener($rows);

@@ -122,11 +122,11 @@ class PassworkSyncSettings {
 	}//end updateOwners()
 
 	/**
-	 * The trimmed user id of a sync owner, which must be a string naming an existing user.
+	 * A sync owner as a trimmed user id that exists.
 	 *
-	 * @param mixed $owner The requested owner
+	 * @param mixed $owner One entry of the owners list
 	 *
-	 * @return string
+	 * @return string The trimmed user id
 	 *
 	 * @throws PassworkSyncException 400 for a non-string, a blank id or an unknown user
 	 */

@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -152,9 +153,8 @@ class FederatedShareResumeControllerTest extends TestCase {
 	 * @param array<string,mixed> $body The expected body
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalKeepsItsStatus(Throwable $refusal, int $status, array $body): void {
 		$this->resumes->method('resume')->willThrowException(exception: $refusal);
 
