@@ -329,6 +329,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - AND all secrets and subfolders within it MUST move with it implicitly
 
 #### Scenario: Delete empty folder
+@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteEmptyFolder (phpunit)
 - GIVEN a folder contains no secrets and no subfolders
 - WHEN the user deletes it
 - THEN the folder MUST be removed
@@ -393,6 +394,7 @@ The three subfolder actions have recursive semantics:
 - AND the writes of an accepted delete MUST commit in one transaction, so a failed write leaves the folder, its secrets and its subfolders as they were, except attachment files already purged, which a rollback cannot restore
 
 #### Scenario: Keep a subfolder named like the deleted folder
+@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteKeepSubfolderNamedLikeDeletedFolder (phpunit)
 - GIVEN a folder "Work" with a subfolder also named "Work"
 - WHEN the user deletes the outer "Work" and keeps the subfolder
 - THEN the subfolder MUST move to the deleted folder's parent without a 409, because the only folder there with its name is the one being deleted

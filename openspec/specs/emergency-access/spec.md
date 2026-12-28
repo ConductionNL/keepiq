@@ -92,6 +92,7 @@ Revocation MUST require a verified key proof (see the `vault-key-proof` capabili
 The requirement is on the grantor-initiated revocation of a designated contact. Envelope clearing that follows from suite revocation or rotation is a consequence of those operations, is governed by *Envelope Invalidation on Key Change*, and is not separately gated here.
 
 #### Scenario: Revoked contact cannot break glass
+@e2e exclude covered by tests/Unit/Service/EmergencyAccessServiceTest.php::testRevokedContactCannotBreakGlass (phpunit)
 - **GIVEN** A has designated B as an emergency contact
 - **WHEN** A revokes B
 - **THEN** the recovery envelope MUST be deleted and any pending request cancelled
