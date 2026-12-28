@@ -158,14 +158,23 @@ class FederatedCertificateService implements FederatedCertificateServiceInterfac
 			'chain' => $chain,
 			'valueFields' => FederatedValueFields::VALUE_FIELDS,
 		];
-		// After a root renewal, the announcement goes next to the chain, so a partner that missed the notice finds it.
+
+		return $answer + $this->renewalAnnouncement();
+	}//end certificateAnswer()
+
+	/**
+	 * After a root renewal, the announcement that goes next to the chain, so a partner that missed the notice finds it.
+	 *
+	 * @return array{rootRenewal?:array<string,string>} The announcement, or nothing without a renewal.
+	 */
+	private function renewalAnnouncement(): array {
 		$renewal = $this->root->localRootRenewal();
-		if ($renewal !== null) {
-			$answer['rootRenewal'] = $renewal;
+		if ($renewal === null) {
+			return [];
 		}
 
-		return $answer;
-	}//end certificateAnswer()
+		return ['rootRenewal' => $renewal];
+	}//end renewalAnnouncement()
 
 	/**
 	 * Whether users here can share with another organisation at all: this
