@@ -125,19 +125,30 @@ class ExtensionSettings {
 	private function updatePasskeys(array $data): void {
 		if (array_key_exists('extension_passkey_origins', $data) === true) {
 			$origins = $this->origins->validate(entries: $data['extension_passkey_origins']);
-			$this->appConfig->setValueString(
-				AppIdentity::APP_ID,
-				TrustedExtensionOrigins::ORIGINS_KEY,
-				(string)json_encode($origins)
-			);
+			$this->appConfig->setValueString(AppIdentity::APP_ID, TrustedExtensionOrigins::ORIGINS_KEY, (string)json_encode($origins));
 		}
 
-		if (array_key_exists('extension_passkeys_enabled', $data) === true) {
-			if (is_bool($data['extension_passkeys_enabled']) === false) {
-				throw new InvalidArgumentException('extension_passkeys_enabled must be true or false');
-			}
-
-			$this->appConfig->setValueBool(AppIdentity::APP_ID, TrustedExtensionOrigins::ENABLED_KEY, $data['extension_passkeys_enabled']);
-		}
+		$this->updatePasskeySwitch(data: $data);
 	}//end updatePasskeys()
+
+	/**
+	 * Persist the extension passkey switch, when the input carries it.
+	 *
+	 * @param array<string,mixed> $data The input data
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the switch is not a boolean.
+	 */
+	private function updatePasskeySwitch(array $data): void {
+		if (array_key_exists('extension_passkeys_enabled', $data) === false) {
+			return;
+		}
+
+		if (is_bool($data['extension_passkeys_enabled']) === false) {
+			throw new InvalidArgumentException('extension_passkeys_enabled must be true or false');
+		}
+
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, TrustedExtensionOrigins::ENABLED_KEY, $data['extension_passkeys_enabled']);
+	}//end updatePasskeySwitch()
 }//end class
