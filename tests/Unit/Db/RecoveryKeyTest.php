@@ -44,7 +44,7 @@ class RecoveryKeyTest extends TestCase {
 	}//end testANewKeyStartsEmpty()
 
 	/**
-	 * The threshold is kept as a number, also when it is set from text.
+	 * The threshold is kept as a number.
 	 *
 	 * @return void
 	 */
