@@ -28,7 +28,7 @@ namespace OCA\Keepiq\Listener;
 
 use DateTime;
 use OCA\Keepiq\Db\Secret;
-use OCA\Keepiq\Kernel\Contracts\ShareRowVerdictInterface;
+use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use Throwable;
@@ -102,7 +102,7 @@ trait MarksCompromisedSecrets {
 	private function resolveTarget(Secret $secret, bool|null &$failed = null, bool|null &$unjudged = null): Secret {
 		try {
 			$verdict = $this->rowJudge->forCopy(copy: $secret);
-			$unjudged = ($verdict->state === ShareRowVerdictInterface::UNJUDGED);
+			$unjudged = ($verdict->state === ShareRowVerdict::UNJUDGED);
 			return $this->followVerdict(secret: $secret, verdict: $verdict);
 		} catch (DoesNotExistException) {
 			return $secret;
@@ -120,16 +120,16 @@ trait MarksCompromisedSecrets {
 	 * The source a judged share row points at, or the Secret itself when it is
 	 * not a copy.
 	 *
-	 * @param Secret                   $secret  The Secret sealed under the affected suite
-	 * @param ShareRowVerdictInterface $verdict The judge's verdict on its share row
+	 * @param Secret          $secret  The Secret sealed under the affected suite
+	 * @param ShareRowVerdict $verdict The judge's verdict on its share row
 	 *
 	 * @return Secret
 	 *
 	 * @throws RuntimeException When the share row is ambiguous or unjudged
 	 * @throws DoesNotExistException When the source is gone
 	 */
-	private function followVerdict(Secret $secret, ShareRowVerdictInterface $verdict): Secret {
-		if ($verdict->state === ShareRowVerdictInterface::AMBIGUOUS || $verdict->state === ShareRowVerdictInterface::UNJUDGED) {
+	private function followVerdict(Secret $secret, ShareRowVerdict $verdict): Secret {
+		if ($verdict->state === ShareRowVerdict::AMBIGUOUS || $verdict->state === ShareRowVerdict::UNJUDGED) {
 			throw new RuntimeException(message: 'its share row cannot be followed ('.$verdict->state.')');
 		}
 
