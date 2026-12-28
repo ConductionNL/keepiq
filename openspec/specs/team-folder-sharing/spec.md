@@ -114,6 +114,7 @@ The admin offboarding action (`POST /api/v1/team-folders/offboard`) MUST, after 
 - **WHEN** an administrator runs the offboarding action for `carol` with successor `dave`
 - **THEN** no `user` membership row for `carol` MUST remain in `keepiq_team_folder_members`
 - **AND** the response MUST report `membershipsRemoved` as 2
+- @e2e exclude covered by tests/Unit/Service/TeamFolderServiceTest.php::testOffboardRemovesEveryDirectRowAndCountsThem (carol's two direct rows in two team folders are deleted and membershipsRemoved is 2); the offboarding runs from an admin screen whose UI is covered by the OffboardingSection component specs (phpunit)
 
 #### Scenario: Group coverage is reported, not deleted
 @e2e exclude An admin operation with no browser check; covered by TeamFolderServiceTest::testOffboardRemovesDirectRowsAndReportsCoveringGroups (phpunit).
