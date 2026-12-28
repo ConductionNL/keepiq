@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secret creat",
         "Secret updated": "Secret actualitzat",
         "Secret read": "Secret llegit",
+        "Secret used": "Secret utilitzat",
         "Secret deleted": "Secret suprimit",
         "Folder deleted with contents": "Carpeta suprimida amb el contingut",
         "Share granted": "Compartició concedida",

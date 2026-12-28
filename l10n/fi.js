@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Salaisuus luotu",
         "Secret updated": "Salaisuus päivitetty",
         "Secret read": "Salaisuus luettu",
+        "Secret used": "Salaisuutta käytetty",
         "Secret deleted": "Salaisuus poistettu",
         "Folder deleted with contents": "Kansio poistettu sisältöineen",
         "Share granted": "Jako myönnetty",

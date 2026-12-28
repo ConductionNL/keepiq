@@ -69,6 +69,7 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -597,9 +598,7 @@ class FederatedCopyRestoreTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedAccepts
-	 */
+	#[DataProvider('refusedAccepts')]
 	public function testARefusedAcceptChangesNothing(?string $signer, string $secret): void {
 		$this->signer = $signer;
 

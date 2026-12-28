@@ -14,7 +14,7 @@ keepiq ships a `PortalContributionProvider` (audience `client`) with endpoint ac
 | `revealCredential` | `/apps/keepiq/api/portal/handovers/reveal` | POST | `clientOrganisation` | none | `itemId` | `substantial` (keepiq may require `high`) | **yes** |
 | `credentialLog` | `/apps/keepiq/api/portal/handovers/log` | POST | `clientOrganisation` | none | `itemId` | `low` | no |
 | `confirmCredential` | `/apps/keepiq/api/portal/handovers/confirm` | POST | `clientOrganisation` | none | `itemId`, `statement` | as reveal | no |
-| `requestCredentialRotation` | `/apps/keepiq/api/portal/rotation-requests` | POST | `clientOrganisation` | none | `itemId`, `reason`, `urgency`, `note`, `notify` | as reveal | no |
+| `requestCredentialRotation` | `/apps/keepiq/api/portal/rotation-requests` | POST | `clientOrganisation` | none | `itemId`, `reason`, `urgency`, `note`, `notify` (reason and urgency declare their choices as static `optionsProviders`) | as reveal | no |
 
 The assertion keepiq verifies is the frozen nine claims plus `clientOrganisation`. keepiq takes the subject from `sub`, never from the body. `clientOrganisation` is the pipelinq `client` uuid that portaliq stamps on the portal account of each of that client's contacts (client-organisation-scope D7); both portals share this one client list. A password plus second-step sign-in must reach trust `substantial`, or no client can reveal.
 

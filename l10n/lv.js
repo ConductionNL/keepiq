@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Noslēpums izveidots",
         "Secret updated": "Noslēpums atjaunināts",
         "Secret read": "Noslēpums nolasīts",
+        "Secret used": "Noslēpums izmantots",
         "Secret deleted": "Noslēpums izdzēsts",
         "Folder deleted with contents": "Mape izdzēsta kopā ar saturu",
         "Share granted": "Kopīgošana piešķirta",

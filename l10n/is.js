@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Leyndarmál búið til",
         "Secret updated": "Leyndarmál uppfært",
         "Secret read": "Leyndarmál lesið",
+        "Secret used": "Leyndarmál notað",
         "Secret deleted": "Leyndarmáli eytt",
         "Folder deleted with contents": "Möppu eytt með innihaldi",
         "Share granted": "Sameign veitt",

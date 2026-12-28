@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajomstvo vytvorené",
         "Secret updated": "Tajomstvo aktualizované",
         "Secret read": "Tajomstvo prečítané",
+        "Secret used": "Tajomstvo použité",
         "Secret deleted": "Tajomstvo odstránené",
         "Folder deleted with contents": "Zložka odstránená vrátane obsahu",
         "Share granted": "Zdieľanie udelené",

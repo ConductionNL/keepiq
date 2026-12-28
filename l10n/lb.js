@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Geheimnis ugeluecht",
         "Secret updated": "Geheimnis aktualiséiert",
         "Secret read": "Geheimnis gelies",
+        "Secret used": "Geheimnis benotzt",
         "Secret deleted": "Geheimnis geläscht",
         "Folder deleted with contents": "Dossier mat Inhalt geläscht",
         "Share granted": "Deelen accordéiert",

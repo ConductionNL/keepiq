@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Sigriet maħluq",
         "Secret updated": "Sigriet aġġornat",
         "Secret read": "Sigriet moqri",
+        "Secret used": "Sigriet użat",
         "Secret deleted": "Sigriet imħassar",
         "Folder deleted with contents": "Folder imħassar bil-kontenut tiegħu",
         "Share granted": "Qsim mogħti",

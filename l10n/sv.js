@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Hemlighet skapad",
         "Secret updated": "Hemlighet uppdaterad",
         "Secret read": "Hemlighet läst",
+        "Secret used": "Hemlighet använd",
         "Secret deleted": "Hemlighet borttagen",
         "Folder deleted with contents": "Mapp borttagen med innehåll",
         "Share granted": "Delning beviljad",
