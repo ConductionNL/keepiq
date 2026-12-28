@@ -259,6 +259,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **THEN** the system MUST refuse the request with a forbidden response
 
 #### Scenario: Bob files his copy in a folder
+@e2e exclude covered by tests/Unit/Federation/ReadOnlyCopyFilingTest.php::testBobFilesHisCopyInAFolder (phpunit)
 
 - **GIVEN** a read-only federated copy in Bob's vault and a folder of Bob's
 - **WHEN** Bob moves the copy to that folder
@@ -295,6 +296,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Bob's copy MUST show the value the share last received, and Alice's next save MUST reach it
 
 #### Scenario: The owner revoked the share meanwhile
+@e2e exclude covered by tests/Unit/Federation/FederatedCopyRestoreTest.php::testAShareTheOwnerRevokedMeanwhileStaysEnded (phpunit)
 
 - **GIVEN** a copy Bob moved to the trash, and Alice revoked the share afterwards
 - **WHEN** Bob restores the copy from the trash
@@ -453,6 +455,7 @@ The owner MUST be able to resume their own suspended partner share from the shar
 - **THEN** nothing MUST be encrypted or sent, and Alice MUST be told why
 
 #### Scenario: Only a suspended share resumes
+@e2e exclude covered by tests/Unit/Service/FederatedShareResumeTest.php::testOnlyASuspendedShareResumes (phpunit)
 
 - **GIVEN** a partner share that is active, declined, failed or revoked
 - **THEN** the sharing sidebar MUST offer no Resume for it

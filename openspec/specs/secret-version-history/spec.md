@@ -22,6 +22,7 @@ A read-only copy from another organisation (federated-sharing, "Remote copies ar
 - THEN a version row MUST retain `C0` with the actor and prior encryption_suite_id, and the head MUST hold `C1`
 
 #### Scenario: A read-only copy keeps no version
+@e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testAChangeOfAReadOnlyCopyKeepsNoVersion (phpunit)
 - GIVEN a read-only copy from another organisation in Bob's vault
 - WHEN Bob moves it to one of his folders
 - THEN the system MUST store the new folder and MUST NOT add a version row
