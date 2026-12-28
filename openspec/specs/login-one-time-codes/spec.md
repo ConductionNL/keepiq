@@ -215,6 +215,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreOfAVersionWithoutTotpOrPasskeysKeepsTheHeads (phpunit)
 
 #### Scenario: The version details hide the seed
+@e2e exclude Covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' ('Authenticator key set' shows and the seed text is not in the page) and 'lists the passkeys by metadata, without a private key or Delete' (vitest).
 
 - **GIVEN** a version of a login that holds a seed and a passkey
 - **WHEN** the owner opens its details
