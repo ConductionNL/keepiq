@@ -197,8 +197,6 @@ class SeedDemoVaultsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-vault-lists-the-demo-secrets
 	 *
-	 * @spec openspec/specs/demo-vault/spec.md#scenario-the-demo-vault-lists-the-demo-secrets
-	 *
 	 * @return void
 	 */
 	public function testTheDemoVaultHoldsOnlyDemoValues(): void {
