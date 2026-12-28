@@ -37,6 +37,7 @@ The system MUST cache the unlocked key in an OS-keyring-backed or memory-only se
 - GIVEN an unlocked session inside its timeout
 - WHEN the user runs another read command
 - THEN the system MUST NOT re-prompt for the master password
+- @e2e exclude not built, so no test can prove it: every `keepiq` read command (`cli/main.go`, `openHumanSession`) prompts for the master password and keeps the derived key in its own process only, and the config file holds the instance URL, the user and an app password but never the key. Only `keepiq ssh-agent` holds an unlocked session for an idle window (`--idle`). The cached session is the keyring-backed follow-up named in `cli/config.go`.
 
 ### Requirement: CI mode authenticates as an application via RFC 7523
 The system MUST authenticate CI mode via the RFC 7523 JWT-bearer flow, decrypt the machine envelope locally with the operator-supplied application private key, and never store that key or embed it in shareable config.
