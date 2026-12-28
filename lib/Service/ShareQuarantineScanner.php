@@ -604,7 +604,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		$gap = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
 
-		$reason = $this->quarantineReason(row: $row, timing: ['rowCreatedAt' => $rowCreatedAt, 'gap' => $gap]);
+		$reason = $this->quarantineReason(row: $row, rowCreatedAt: $rowCreatedAt) ?? $this->gapReason(gap: $gap);
 		if ($reason === null) {
 			return false;
 		}
@@ -625,15 +625,15 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	}//end judge()
 
 	/**
-	 * The first signal that holds for a candidate row, or null when none does.
+	 * The first signal about the share rows that holds for a candidate row, or null when none does.
 	 *
-	 * @param array<string,string>              $row    The candidate, as candidatePage() reads it
-	 * @param array{rowCreatedAt:DateTime,gap:int} $timing When the share row was written, and the seconds the copy predates it by
+	 * @param array<string,string> $row          The candidate, as candidatePage() reads it
+	 * @param DateTime             $rowCreatedAt When the share row was written
 	 *
 	 * @return string|null One of the REASON_ constants
 	 */
-	private function quarantineReason(array $row, array $timing): ?string {
-		if ($this->sharedBefore(copyId: $row['secretId'], before: $timing['rowCreatedAt']) === true) {
+	private function quarantineReason(array $row, DateTime $rowCreatedAt): ?string {
+		if ($this->sharedBefore(copyId: $row['secretId'], before: $rowCreatedAt) === true) {
 			return self::REASON_COPY_SHARED_BEFORE_ROW;
 		}
 
@@ -641,12 +641,23 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 			return self::REASON_COPY_CREATED_AS_SECRET;
 		}
 
-		if ($timing['gap'] > self::MINT_WINDOW_SECONDS) {
+		return null;
+	}//end quarantineReason()
+
+	/**
+	 * The reason when the copy predates its share row by more than the mint window, else null.
+	 *
+	 * @param int $gap Seconds the copy predates the row by
+	 *
+	 * @return string|null REASON_COPY_PREDATES_ROW, or null
+	 */
+	private function gapReason(int $gap): ?string {
+		if ($gap > self::MINT_WINDOW_SECONDS) {
 			return self::REASON_COPY_PREDATES_ROW;
 		}
 
 		return null;
-	}//end quarantineReason()
+	}//end gapReason()
 
 	/**
 	 * Whether the copy was shared, with anyone, no later than the given
