@@ -460,26 +460,48 @@ class ShareAuthorizationService {
 	 * @spec openspec/specs/sharing-group/spec.md#requirement-a-group-member-saves-for-everyone-it-is-shared-with
 	 */
 	public function copyGrade(Secret $source, string $userId): ?string {
+		$copy = $this->trustedLiveCopy(source: $source, userId: $userId);
+		if ($copy === null) {
+			return null;
+		}
+
+		return $this->gradeOfLiveCopy(source: $source, userId: $userId, copy: $copy);
+	}//end copyGrade()
+
+	/**
+	 * The caller's copy of a source secret, when their share row of it is trusted and its access has not ended.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $userId The candidate user
+	 *
+	 * @return Secret|null
+	 */
+	private function trustedLiveCopy(Secret $source, string $userId): ?Secret {
 		$target = $this->rowJudge->forPair(sourceId: $source->getId(), targetUserId: $userId)->trustedRow();
 		if ($target === null) {
 			return null;
 		}
 
-		$copy = $this->liveCopyOfRow(row: $target);
-		if ($copy === null) {
-			return null;
+		return $this->liveCopyOfRow(row: $target);
+	}//end trustedLiveCopy()
+
+	/**
+	 * `write` for an unrestricted copy held by a member of a group the source is shared with, `none` otherwise.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $userId The copy's holder
+	 * @param Secret $copy   The live copy
+	 *
+	 * @return string
+	 */
+	private function gradeOfLiveCopy(Secret $source, string $userId, Secret $copy): string {
+		$restricted = $this->isRestrictedCopy(copy: $copy) === true;
+		if ($restricted === false && $this->isInSharedGroup(source: $source, userId: $userId) === true) {
+			return 'write';
 		}
 
-		if ($this->isRestrictedCopy(copy: $copy) === true) {
-			return 'none';
-		}
-
-		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
-			return 'none';
-		}
-
-		return 'write';
-	}//end copyGrade()
+		return 'none';
+	}//end gradeOfLiveCopy()
 
 	/**
 	 * The secret a trusted share row points at, unless its access has ended.
