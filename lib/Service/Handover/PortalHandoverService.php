@@ -109,39 +109,39 @@ class PortalHandoverService {
 		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, handed: $handed, actor: $actor);
 		$this->noticeStaff(handed: $handed, notice: ['subject' => 'handover_shown', 'contact' => $subject->name, 'at' => $now]);
 
-		$answer = ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
-		return array_merge($answer, self::revealContext(item: $item, handover: $handover));
+		return self::revealAnswer(fields: $fields, handed: $handed) + ['shownAt' => $now->format(DATE_ATOM)];
 	}//end reveal()
 
 	/**
-	 * What the portal shows around the revealed values: the sender's note and the breadcrumb.
+	 * The revealed values with what the portal shows around them: how long they stay on screen,
+	 * the sender's note and the breadcrumb.
 	 *
 	 * The note is the handover's own note, signed with its creator's name, and is left out when the
 	 * handover has none. The trail names the environment and the item, the last being the page the
 	 * client is on, and leaves out an empty label. Both are plain text; neither holds a secret.
 	 *
-	 * @param HandoverItem $item     The revealed item
-	 * @param Handover     $handover Its handover
+	 * @param array<int, array{label: string, value: string}> $fields The opened fields
+	 * @param HandedItem                                      $handed The item and its handover
 	 *
-	 * @return array{note?: array{author: string, text: string}, trail?: list<string>} The parts that have content
+	 * @return array<string, mixed> `fields` and `hideAfterSeconds`, plus `note` and `trail` when they have content
 	 *
 	 * @spec openspec/changes/reveal-note-trail/specs/portal-handover/spec.md#requirement-a-reveal-answer-carries-the-senders-note-and-the-trail
 	 */
-	private static function revealContext(HandoverItem $item, Handover $handover): array {
-		$context = [];
-		$note    = trim($handover->getNote());
+	private static function revealAnswer(array $fields, HandedItem $handed): array {
+		$answer = ['fields' => $fields, 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
+		$note   = trim($handed->handover->getNote());
 		if ($note !== '') {
-			$context['note'] = ['author' => trim($handover->getCreatedByName()), 'text' => $note];
+			$answer['note'] = ['author' => trim($handed->handover->getCreatedByName()), 'text' => $note];
 		}
 
-		$labels = [trim($handover->getEnvironmentLabel()), trim($item->getLabel())];
+		$labels = [trim($handed->handover->getEnvironmentLabel()), trim($handed->item->getLabel())];
 		$trail  = array_values(array_filter($labels, static fn (string $label): bool => $label !== ''));
 		if ($trail !== []) {
-			$context['trail'] = $trail;
+			$answer['trail'] = $trail;
 		}
 
-		return $context;
-	}//end revealContext()
+		return $answer;
+	}//end revealAnswer()
 
 	/**
 	 * The columns a reveal sets: shown, the sealed material wiped, and who revealed it when.
