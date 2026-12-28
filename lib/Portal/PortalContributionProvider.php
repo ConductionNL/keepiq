@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Portal;
 
+use OCP\IL10N;
+
 /**
  * Keepiq's contribution to the client portal.
  *
@@ -69,6 +71,16 @@ class PortalContributionProvider {
 	 * (boards PtCredentialDone: confirming shows the done step).
 	 */
 	public const THEN_OPEN_RECORD = ['confirmCredential'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IL10N $l10n Keepiq's translator; portaliq sets the portal's language before it asks for the contribution.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
 
 	/**
 	 * The portal account claim whose value the portal signs into every
@@ -115,26 +127,33 @@ class PortalContributionProvider {
 
 		return [
 			'label'         => 'Keepiq',
-			'collections'   => [self::collection()],
+			'collections'   => [$this->collection()],
 			'actions'       => self::actions(),
-			'pages'         => [self::page()],
+			'pages'         => [$this->page()],
 			'notifications' => [],
 		];
 	}//end getContribution()
 
 	/**
-	 * The handover page: the collection, a menu count of the items that wait (portaliq-contract.md section 2.4),
-	 * and the collection as its record, so one handover opens on its own page.
+	 * The handover page: a line that the environment's administrator account is the client's, the collection,
+	 * a menu count of the items that wait (portaliq-contract.md section 2.4), and the collection as its record,
+	 * so one handover opens on its own page.
 	 *
 	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-the-client-reads-that-the-admin-account-is-theirs-commongroundptcredentials
 	 */
-	private static function page(): array {
-		$blocks = [['type' => 'collection', 'collection' => self::COLLECTION]];
-		$badge  = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
+	private function page(): array {
+		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
+		$blocks       = [
+			['type' => 'richText', 'markdown' => $adminAccount],
+			['type' => 'collection', 'collection' => self::COLLECTION],
+		];
+		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 
 		return [
 			'id'     => self::COLLECTION,
-			'label'  => 'Credential handovers',
+			'label'  => $this->l10n->t('Credential handovers'),
 			'blocks' => $blocks,
 			'badge'  => $badge,
 			'record' => ['collection' => self::COLLECTION],
@@ -146,10 +165,10 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The collection.
 	 */
-	private static function collection(): array {
+	private function collection(): array {
 		return [
 			'id'         => self::COLLECTION,
-			'label'      => 'Credential handovers',
+			'label'      => $this->l10n->t('Credential handovers'),
 			'source'     => ['action' => self::LIST_ACTION, 'idField' => self::ID_FIELD],
 			'rowActions' => self::rowActions(),
 		];
