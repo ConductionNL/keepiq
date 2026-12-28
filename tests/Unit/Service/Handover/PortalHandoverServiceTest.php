@@ -208,6 +208,43 @@ class PortalHandoverServiceTest extends TestCase {
 	}//end testTheFirstRevealGetsTheFields()
 
 	/**
+	 * A reveal answer carries the handover's note, signed by its sender, and the environment and item as the trail.
+	 *
+	 * @return void
+	 */
+	public function testARevealCarriesTheSendersNoteAndTheTrail(): void {
+		$this->handover->setNote('  Alleen lezen op het register Zaken.  ');
+		$this->handover->setCreatedByName('Noor de Vries');
+		$this->handover->setEnvironmentLabel('Productie');
+		$answer = $this->service()->reveal(subject: $this->subject(), itemId: self::ITEM);
+		$this->assertSame(['author' => 'Noor de Vries', 'text' => 'Alleen lezen op het register Zaken.'], $answer['note']);
+		$this->assertSame(['Productie', 'API-sleutel OpenRegister'], $answer['trail']);
+	}//end testARevealCarriesTheSendersNoteAndTheTrail()
+
+	/**
+	 * Without a note there is no note, and an empty environment label drops out of the trail.
+	 *
+	 * @return void
+	 */
+	public function testARevealWithoutANoteOrEnvironmentLeavesThemOut(): void {
+		$this->handover->setNote('   ');
+		$answer = $this->service()->reveal(subject: $this->subject(), itemId: self::ITEM);
+		$this->assertArrayNotHasKey('note', $answer);
+		$this->assertSame(['API-sleutel OpenRegister'], $answer['trail']);
+	}//end testARevealWithoutANoteOrEnvironmentLeavesThemOut()
+
+	/**
+	 * Without any label there is no trail at all.
+	 *
+	 * @return void
+	 */
+	public function testARevealWithoutLabelsHasNoTrail(): void {
+		$this->item->setLabel('');
+		$answer = $this->service()->reveal(subject: $this->subject(), itemId: self::ITEM);
+		$this->assertArrayNotHasKey('trail', $answer);
+	}//end testARevealWithoutLabelsHasNoTrail()
+
+	/**
 	 * A reveal claims the sent item for the subject, wipes the sealed material and tells the creator.
 	 *
 	 * @return void
