@@ -193,20 +193,35 @@ class SecretUpdateController extends OCSController {
 	 *
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
-	private function extraUrls(string $id, string $userId): ?array {
+	private function extraUrls(string $id, string $userId): array|null {
 		$urls = $this->request->getParam('additionalUrls');
 		if ($urls === null || $this->urls === null) {
 			return null;
 		}
 
 		$list = $this->urls->normalise(urls: $urls);
+		$this->assertOwnLogin(id: $id, userId: $userId);
+
+		return $list;
+	}//end extraUrls()
+
+	/**
+	 * Refuse unless the secret is a login the caller owns as a user.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The requesting user
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When the login is not the caller's own
+	 * @throws NotFoundException When the secret does not exist
+	 */
+	private function assertOwnLogin(string $id, string $userId): void {
 		$secret = $this->secretService->get($id, $userId);
 		if ($secret->getOwnerType() !== 'user' || $secret->getOwnerId() !== $userId) {
 			throw new ForbiddenException(message: 'Only the owner of a login changes its addresses');
 		}
-
-		return $list;
-	}//end extraUrls()
+	}//end assertOwnLogin()
 
 	/**
 	 * Store the extra addresses the request carries and add them to the

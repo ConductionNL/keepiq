@@ -165,33 +165,73 @@ export function rowDetail(row) {
 		case 'sent':
 			return t('keepiq', 'not opened yet')
 		case 'shown':
-			return t('keepiq', 'shown {when} by {name}', {
-				when: when(row.revealedAt),
-				name: row.revealedByName || '',
-			})
+			return shownDetail(row)
 		case 'confirmed':
-			if (row.replacedAt) {
-				return t('keepiq', 'replaced on {day}', { day: day(row.replacedAt) })
-			}
-			return t('keepiq', 'confirmed {when} by {name}', {
-				when: when(row.confirmedAt),
-				name: row.confirmedByName || '',
-			})
+			return confirmedDetail(row)
 		case 'expired':
-			if (row.expireReason === 'key_unavailable') {
-				return t('keepiq', 'the key could not be opened, send it again')
-			}
-			return t('keepiq', 'not opened in time')
+			return expiredDetail(row)
 		case 'rotation_requested':
 			return t('keepiq', 'the client asked for a new one')
 		case 'revoked':
-			return t('keepiq', 'revoked {day}: {reason}', {
-				day: day(row.revokedAt),
-				reason: row.revokeReason || '',
-			})
+			return revokedDetail(row)
 		default:
 			return ''
 	}
+}
+
+/**
+ * The detail line of a shown row.
+ *
+ * @param {object} row The list row.
+ * @return {string}
+ */
+function shownDetail(row) {
+	return t('keepiq', 'shown {when} by {name}', {
+		when: when(row.revealedAt),
+		name: row.revealedByName || '',
+	})
+}
+
+/**
+ * The detail line of a confirmed row; a replaced one says so instead.
+ *
+ * @param {object} row The list row.
+ * @return {string}
+ */
+function confirmedDetail(row) {
+	if (row.replacedAt) {
+		return t('keepiq', 'replaced on {day}', { day: day(row.replacedAt) })
+	}
+	return t('keepiq', 'confirmed {when} by {name}', {
+		when: when(row.confirmedAt),
+		name: row.confirmedByName || '',
+	})
+}
+
+/**
+ * The detail line of an expired row.
+ *
+ * @param {object} row The list row.
+ * @return {string}
+ */
+function expiredDetail(row) {
+	if (row.expireReason === 'key_unavailable') {
+		return t('keepiq', 'the key could not be opened, send it again')
+	}
+	return t('keepiq', 'not opened in time')
+}
+
+/**
+ * The detail line of a revoked row.
+ *
+ * @param {object} row The list row.
+ * @return {string}
+ */
+function revokedDetail(row) {
+	return t('keepiq', 'revoked {day}: {reason}', {
+		day: day(row.revokedAt),
+		reason: row.revokeReason || '',
+	})
 }
 
 /**

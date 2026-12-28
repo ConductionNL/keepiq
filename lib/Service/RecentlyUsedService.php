@@ -82,12 +82,17 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 		$rows = [];
 		$seen = [];
 		foreach ($this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW) as $entry) {
-			$row = $this->rowFor(entry: $entry, userId: $userId, seen: $seen);
-			if ($row === null) {
+			$secret = $this->firstHeldSecret(entry: $entry, userId: $userId, seen: $seen);
+			if ($secret === null) {
 				continue;
 			}
 
-			$rows[] = $row;
+			$rows[] = [
+				'id' => (string)$entry->getObjectId(),
+				'name' => $secret->getName(),
+				'typeId' => $secret->getTypeId(),
+				'lastUsedAt' => $entry->getOccurredAt()->format(DateTimeInterface::ATOM),
+			];
 			if (count($rows) === self::SHOWN) {
 				break;
 			}
@@ -97,33 +102,23 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 	}//end forUser()
 
 	/**
-	 * The row for an audit entry, or null when its secret was already listed, is gone or is not the user's.
+	 * The secret an audit entry names, the first time it is met, when the user still holds it.
 	 *
-	 * @param AuditEntry $entry The audit entry
-	 * @param string $userId The user
-	 * @param array<bool> $seen The secret ids listed so far, which this adds to
+	 * @param AuditEntry         $entry  The audit entry
+	 * @param string             $userId The user
+	 * @param array<string,true> $seen   The secret ids met so far, updated here
 	 *
-	 * @return array{id: string, name: string, typeId: string, lastUsedAt: string}|null
+	 * @return Secret|null
 	 */
-	private function rowFor(AuditEntry $entry, string $userId, array &$seen): ?array {
+	private function firstHeldSecret(AuditEntry $entry, string $userId, array &$seen): ?Secret {
 		$secretId = $entry->getObjectId();
 		if ($secretId === null || isset($seen[$secretId]) === true) {
 			return null;
 		}
 
 		$seen[$secretId] = true;
-		$secret = $this->heldSecret(secretId: $secretId, userId: $userId);
-		if ($secret === null) {
-			return null;
-		}
-
-		return [
-			'id' => $secretId,
-			'name' => $secret->getName(),
-			'typeId' => $secret->getTypeId(),
-			'lastUsedAt' => $entry->getOccurredAt()->format(DateTimeInterface::ATOM),
-		];
-	}//end rowFor()
+		return $this->heldSecret(secretId: $secretId, userId: $userId);
+	}//end firstHeldSecret()
 
 	/**
 	 * The secret when it still exists, the user owns it and it is not

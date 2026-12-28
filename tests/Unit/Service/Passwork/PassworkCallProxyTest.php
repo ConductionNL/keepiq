@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\Passwork\PassworkReadPaths;
 use OCA\Keepiq\Service\Passwork\PassworkSyncSettings;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -76,9 +77,9 @@ class PassworkCallProxyTest extends TestCase {
 	private array $logged = [];
 
 	protected function setUp(): void {
-		$this->settings   = $this->createMock(PassworkSyncSettings::class);
+		$this->settings = $this->createMock(PassworkSyncSettings::class);
 		$this->dispatcher = $this->createMock(IEventDispatcher::class);
-		$this->logger     = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->logger->method('info')->willReturnCallback(function (string $message, array $context = []): void {
 			$this->logged[] = ['message' => $message] + $context;
 		});
@@ -167,17 +168,15 @@ class PassworkCallProxyTest extends TestCase {
 	 */
 	public static function refusedReads(): array {
 		return [
-			'unknown path'         => ['GET', '/api/v1/users'],
-			'dot segment'          => ['GET', '/api/v1/items/../users/keys'],
-			'item sub-resource'    => ['GET', '/api/v1/items/a1/history'],
-			'POST on a read path'  => ['POST', '/api/v1/vaults'],
-			'query in the path'    => ['GET', '/api/v1/vaults?x=1'],
+			'unknown path' => ['GET', '/api/v1/users'],
+			'dot segment' => ['GET', '/api/v1/items/../users/keys'],
+			'item sub-resource' => ['GET', '/api/v1/items/a1/history'],
+			'POST on a read path' => ['POST', '/api/v1/vaults'],
+			'query in the path' => ['GET', '/api/v1/vaults?x=1'],
 		];
 	}
 
-	/**
-	 * @dataProvider refusedReads
-	 */
+	#[DataProvider('refusedReads')]
 	public function testOnlyTheDesignedReadPathsPass(string $method, string $path): void {
 		$this->expectException(PassworkSyncException::class);
 		(new PassworkReadPaths())->templateFor(method: $method, path: $path);
@@ -204,7 +203,7 @@ class PassworkCallProxyTest extends TestCase {
 		$this->dispatcher->expects(self::once())->method('dispatchTyped')->willReturnCallback(function (object $event) use (&$sent): void {
 			$sent = $event;
 			$event->handled = true;
-			$event->result  = ['status' => 200, 'body' => ['data' => [['name' => 'pw-canary-7f3a']]], 'sourceSlug' => 'passwork'];
+			$event->result = ['status' => 200, 'body' => ['data' => [['name' => 'pw-canary-7f3a']]], 'sourceSlug' => 'passwork'];
 		});
 
 		$answer = $this->proxy()->call(uid: 'ruben', request: [
@@ -221,7 +220,7 @@ class PassworkCallProxyTest extends TestCase {
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event) use (&$sent): void {
 			$sent = $event;
 			$event->handled = true;
-			$event->result  = ['status' => 200, 'body' => [], 'sourceSlug' => 'passwork'];
+			$event->result = ['status' => 200, 'body' => [], 'sourceSlug' => 'passwork'];
 		});
 		$body = ['requests' => [['method' => 'GET', 'relativeUrl' => '/api/v1/items/a1'], ['method' => 'get', 'relativeUrl' => '/api/v1/items/a2/attachment/b9']]];
 
@@ -255,7 +254,7 @@ class PassworkCallProxyTest extends TestCase {
 		$this->owner();
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$event->handled = true;
-			$event->result  = ['status' => 200, 'body' => ['name' => 'pw-canary-7f3a', 'login' => 'canary@example.org'], 'sourceSlug' => 'passwork'];
+			$event->result = ['status' => 200, 'body' => ['name' => 'pw-canary-7f3a', 'login' => 'canary@example.org'], 'sourceSlug' => 'passwork'];
 		});
 
 		$this->proxy()->call(uid: 'ruben', request: [
@@ -265,7 +264,7 @@ class PassworkCallProxyTest extends TestCase {
 		self::assertSame([['message' => 'Keepiq Passwork sync call', 'method' => 'GET', 'path' => '/api/v1/items/{id}/attachment/{attachmentId}', 'outcome' => '200']], $this->logged);
 		$text = json_encode($this->logged);
 		foreach (['pw-canary-7f3a', 'canary@example.org', 'secret-hash', 'i42', 'att7'] as $leak) {
-			self::assertStringNotContainsString($leak, (string) $text);
+			self::assertStringNotContainsString($leak, (string)$text);
 		}
 	}
 }

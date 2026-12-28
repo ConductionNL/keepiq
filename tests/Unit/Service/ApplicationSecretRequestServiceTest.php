@@ -48,6 +48,7 @@ use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -396,10 +397,10 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider provideVerificationFailures
 	 *
 	 * @spec openspec/changes/application-secret-request-creation/specs/secret-requests/spec.md#requirement-session-less-application-initiated-request-creation
 	 */
+	#[DataProvider('provideVerificationFailures')]
 	public function testVerificationFailuresRefuseCreation(string $reason): void {
 		$jwt = $this->createMock(JwtAuthService::class);
 		$jwt->method('verifyAssertion')

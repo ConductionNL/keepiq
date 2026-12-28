@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Backup;
 
-
 use OCA\Keepiq\Backup\BackupTableRegistry;
 use OCA\Keepiq\Backup\TableStore;
 use OCP\DB\IResult;
@@ -28,6 +27,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -113,9 +113,8 @@ class TableStoreQueryTest extends TestCase {
 	 * @param string|null $expected The expected newest entry
 	 *
 	 * @return void
-	 *
-	 * @dataProvider newestAuditEntryProvider
 	 */
+	#[DataProvider('newestAuditEntryProvider')]
 	public function testNewestAuditEntry(mixed $stored, ?string $expected): void {
 		$result = $this->createMock(originalClassName: IResult::class);
 		$result->method('fetchOne')->willReturn($stored);

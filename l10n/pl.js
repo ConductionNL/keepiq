@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Sekret utworzony",
         "Secret updated": "Sekret zaktualizowany",
         "Secret read": "Sekret odczytany",
+        "Secret used": "Sekret użyty",
         "Secret deleted": "Sekret usunięty",
         "Folder deleted with contents": "Folder usunięty wraz z zawartością",
         "Share granted": "Udostępnienie przyznane",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Udostępnione foldery zespołu: {n}",
         "Sharing as a team folder failed for: {names}": "Nie udało się udostępnić jako folder zespołu: {names}",
         "Ready since {date}": "Gotowe od {date}",
-        "I did not expect this": "Nie spodziewam się tego"
+        "I did not expect this": "Nie spodziewam się tego",
+        "Credential handovers": "Przekazane dane dostępowe",
+        "The administrator account of your environment is yours. We never had its password.": "Konto administratora Twojego środowiska należy do Ciebie. Nigdy nie mieliśmy jego hasła."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

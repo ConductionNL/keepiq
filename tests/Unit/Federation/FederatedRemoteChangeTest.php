@@ -49,6 +49,7 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use OCP\Security\Signature\IIncomingSignedRequest;
 use OCP\Share\Exceptions\ShareNotFound;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -317,9 +318,7 @@ class FederatedRemoteChangeTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARefusedNotificationChangesNothing(?string $signer, string $secret, string $remoteId): void {
 		foreach (['SHARE_UPDATED', 'SHARE_UNSHARED'] as $type) {
 			try {
@@ -349,9 +348,8 @@ class FederatedRemoteChangeTest extends TestCase {
 
 	/**
 	 * A first unshare ends a pending or declined share too: the share is revoked and unlinked, and there is no accepted copy to remove.
-	 *
-	 * @dataProvider otherStatuses
 	 */
+	#[DataProvider('otherStatuses')]
 	public function testAFirstUnshareEndsAPendingOrDeclinedShare(string $status): void {
 		$this->row->setStatus($status);
 
@@ -432,9 +430,8 @@ class FederatedRemoteChangeTest extends TestCase {
 	/**
 	 * A share that already ended, unlinked by an unshare or still linked to its copy by a refused restore,
 	 * is refused everything but a verified unshare, and a refusal changes nothing.
-	 *
-	 * @dataProvider refusalsOfAnEndedShare
 	 */
+	#[DataProvider('refusalsOfAnEndedShare')]
 	public function testAnEndedShareRefusesEverythingButAVerifiedUnshare(bool $linked, string $type, ?string $signer, string $secret, string $remoteId): void {
 		$this->row->setStatus(FederatedInbound::STATUS_REVOKED);
 		$this->row->setUpdatedAt(new DateTime('2026-10-02T00:00:00Z'));
