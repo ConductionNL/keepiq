@@ -653,15 +653,17 @@ class DirectShareRegistrarTest extends TestCase {
 		$this->mapper->method('findBySourceSecretAndTargetUser')
 			->willThrowException(new DoesNotExistException('none'));
 		$this->mapper->method('insert')->willReturnArgument(0);
-		$this->copyFactory->expects($this->once())->method('create')
+		$this->copyFactory->expects($this->once())->method('createCopy')
 			->with(
 				$card,
-				'bob',
-				$cardKey,
-				null,
-				$cardExtras,
-				null,
-				null,
+				$this->callback(
+					static fn (RecipientCiphertext $ciphertext): bool => $ciphertext->recipientId === 'bob'
+						&& $ciphertext->key === $cardKey
+						&& $ciphertext->login === null
+						&& $ciphertext->additionalFields === $cardExtras
+						&& $ciphertext->totp === null
+						&& $ciphertext->passkeys === null
+				)
 			)
 			->willReturn($this->recipientCopy('copy-1', 'bob'));
 		$events = [];
