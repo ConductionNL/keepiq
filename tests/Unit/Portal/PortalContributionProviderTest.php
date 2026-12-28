@@ -105,6 +105,29 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testARevealedItemSaysWhoViewedItAndWhen()
 
 	/**
+	 * A waiting item keeps its type, sender and expiry on its line: the rows display draws no columns,
+	 * so without this line Fatima would read only the label and the status (conduction/PtCredentials).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-fatima-sees-what-waits-conductionptcredentials
+	 */
+	public function testAWaitingItemSaysItsTypeSenderAndExpiry(): void {
+		$block = ($this->provider())->getContribution(subject: ['audience' => 'client'])['pages'][0]['blocks'][1];
+
+		$this->assertSame(expected: '{type} · Van {sentByName} · Verloopt {expiresAt}', actual: $block['subtitleTemplate']);
+		$this->assertArrayNotHasKey(key: 'sent', array: $block['subtitleTemplates']);
+
+		// Every place is a field the portal list answers on each row.
+		preg_match_all('/\\{([A-Za-z]+)\\}/', $block['subtitleTemplate'], $places);
+		$this->assertSame(expected: ['type', 'sentByName', 'expiresAt'], actual: $places[1]);
+		// The type reads as a word through the value labels its column declares.
+		$fields = array_column(($this->provider())->getContribution(subject: ['audience' => 'client'])['collections'][0]['columns'], 'field');
+		$this->assertContains(needle: 'type', haystack: $fields);
+		$this->assertContains(needle: 'expiresAt', haystack: $fields);
+	}//end testAWaitingItemSaysItsTypeSenderAndExpiry()
+
+	/**
 	 * The list declares its columns, so the portal draws the name, type, state and expiry, with the types and states as words.
 	 *
 	 * @return void
@@ -229,6 +252,7 @@ class PortalContributionProviderTest extends TestCase {
 			'Rotation requested'   => 'Rotatie aangevraagd',
 			$adminAccount          => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
 			'Viewed, not yet confirmed' => 'Bekeken, nog niet bevestigd',
+			'From'                 => 'Van',
 		];
 		$l10n         = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));

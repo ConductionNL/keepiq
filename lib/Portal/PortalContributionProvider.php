@@ -146,7 +146,8 @@ class PortalContributionProvider {
 	/**
 	 * The page's collection block: one row per item, titled by its label. An item someone revealed
 	 * reads "Viewed, not yet confirmed" with who revealed it and when, so a second recipient sees it
-	 * was opened (conduction/PtCredentials).
+	 * was opened (conduction/PtCredentials). Every other item reads its type, who sent it and when it
+	 * expires, which the rows display would otherwise drop with the columns.
 	 *
 	 * @return array<string, mixed> The block.
 	 *
@@ -160,6 +161,7 @@ class PortalContributionProvider {
 			'titleTemplate'     => '{label}',
 			'statusField'       => 'status',
 			'statusLabels'      => [HandoverStatus::SHOWN => $this->l10n->t('Viewed, not yet confirmed')],
+			'subtitleTemplate'  => '{type} · '.$this->l10n->t('From').' {sentByName} · '.$this->l10n->t('Expires').' {expiresAt}',
 			'subtitleTemplates' => [HandoverStatus::SHOWN => '{revealedByName} · {revealedAt}'],
 		];
 	}//end collectionBlock()
