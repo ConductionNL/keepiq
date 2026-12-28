@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Gizli oluşturuldu",
         "Secret updated": "Gizli güncellendi",
         "Secret read": "Gizli okundu",
+        "Secret used": "Gizli kullanıldı",
         "Secret deleted": "Gizli silindi",
         "Folder deleted with contents": "Klasör içeriğiyle birlikte silindi",
         "Share granted": "Paylaşım verildi",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Paylaşılan ekip klasörleri: {n}",
         "Sharing as a team folder failed for: {names}": "Ekip klasörü olarak paylaşma başarısız oldu: {names}",
         "Ready since {date}": "Hazırlanma tarihi: {date}",
-        "I did not expect this": "Bunu beklemiyordum"
+        "I did not expect this": "Bunu beklemiyordum",
+        "Credential handovers": "Teslim edilen erişim bilgileri",
+        "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık."
     },
     "nplurals=1; plural=0;"
 )

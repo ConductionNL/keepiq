@@ -108,8 +108,9 @@ describe('vault.snapshot', () => {
 			secretRow({ id: 'note', name: 'Note', url: 'https://example.test/', typeId: 't-note' }),
 		])
 		const ids = async () => (await send({ kind: 'vault.snapshot', tabUrl: 'https://example.test/login' }) as { suggestionIds: string[] }).suggestionIds
-		expect(await ids()).toEqual(['personal', 'work'])
-		await browser.storage.local.set({ [`lastUsed.${accountId}`]: { work: 1 } })
+		// The exact host ranks first, whatever was used last; the same site follows.
+		expect(await ids()).toEqual(['work', 'personal'])
+		await browser.storage.local.set({ [`lastUsed.${accountId}`]: { personal: 1 } })
 		expect(await ids()).toEqual(['work', 'personal'])
 		await writeSettings(accountId, { uriMatch: 'host' })
 		expect(await ids()).toEqual(['work'])

@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use OCA\Keepiq\Controller\PublicShellController;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -103,9 +104,9 @@ class PublicShellControllerTest extends TestCase {
 	 */
 	public static function recipientPathProvider(): array {
 		return [
-			'link share'     => ['share/link/abc123'],
+			'link share' => ['share/link/abc123'],
 			'ephemeral send' => ['send/def456'],
-			'fill request'   => ['share/request/ghi789'],
+			'fill request' => ['share/request/ghi789'],
 			'nested refresh' => ['send/def456/confirm'],
 		];
 	}//end recipientPathProvider()
@@ -116,13 +117,12 @@ class PublicShellControllerTest extends TestCase {
 	 * @param string $path The SPA subpath the recipient opened.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider recipientPathProvider
 	 */
+	#[DataProvider('recipientPathProvider')]
 	public function testPageCatchAllServesTheSameShellForEveryRecipientPath(string $path): void {
 		$controller = $this->controller();
-		$expected   = $controller->page();
-		$actual     = $controller->pageCatchAll(path: $path);
+		$expected = $controller->page();
+		$actual = $controller->pageCatchAll(path: $path);
 
 		$this->assertInstanceOf(TemplateResponse::class, $actual);
 		$this->assertSame(expected: $expected->getApp(), actual: $actual->getApp());

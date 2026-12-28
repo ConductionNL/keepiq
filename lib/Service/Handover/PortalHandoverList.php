@@ -75,7 +75,7 @@ class PortalHandoverList {
 	 */
 	public function list(PortalSubject $subject, string $environmentRef): array {
 		$this->expiry->expireDue(now: new DateTime());
-		$byId = $this->namedHandovers(subject: $subject, environmentRef: $environmentRef);
+		$byId = $this->handoversNaming(subject: $subject, environmentRef: $environmentRef);
 
 		$items    = $this->items->findByHandoverIds(handoverIds: array_keys($byId));
 		$requests = $this->requestsByItem(items: $items);
@@ -95,24 +95,25 @@ class PortalHandoverList {
 	}//end list()
 
 	/**
-	 * The client's handovers in this environment that name the subject, keyed by id.
+	 * The client's handovers that name the subject, optionally for one environment, keyed by id.
 	 *
 	 * @param PortalSubject $subject        The verified subject
 	 * @param string        $environmentRef The environment ref, or '' for all
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, Handover>
 	 */
-	private function namedHandovers(PortalSubject $subject, string $environmentRef): array {
+	private function handoversNaming(PortalSubject $subject, string $environmentRef): array {
 		$byId = [];
 		foreach ($this->handovers->findByClient(clientOrganisationId: $subject->clientOrganisationId) as $handover) {
-			$inScope = $environmentRef === '' || $handover->getEnvironmentRef() === $environmentRef;
-			if ($inScope === true && $this->scope->names(handover: $handover, subjectRef: $subject->subjectRef) === true) {
+			if (($environmentRef === '' || $handover->getEnvironmentRef() === $environmentRef)
+				&& $this->scope->names(handover: $handover, subjectRef: $subject->subjectRef) === true
+			) {
 				$byId[$handover->getId()] = $handover;
 			}
 		}
 
 		return $byId;
-	}//end namedHandovers()
+	}//end handoversNaming()
 
 	/**
 	 * One item's log, the same lines staff read.

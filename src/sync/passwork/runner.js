@@ -157,6 +157,100 @@ async function writeItem(context, item, fingerprint) {
 }
 
 /**
+ * Split the listed items into the ones to write and the ones already in sync.
+ *
+ * @param {object} options The listing.
+ * @param {Array<object>} options.listed The vault's items.
+ * @param {Map<string, object>} options.maps The item rows by Passwork id.
+ * @param {object} options.report The run report; `unchanged` is counted here.
+ * @return {Promise<{changed: Array<{id: string, fingerprint: string}>, seen: Set<string>}>} The items to write and every id the vault still lists.
+ */
+async function findChanged({ listed, maps, report }) {
+	const changed = []
+	const seen = new Set()
+	for (const item of listed) {
+		const id = String(item.id)
+		seen.add(id)
+		const fingerprint = await fingerprintItem(item)
+		const known = maps.get(id)
+		if (known && known.fingerprint === fingerprint) {
+			report.unchanged += 1
+			continue
+		}
+		changed.push({ id, fingerprint })
+	}
+	return { changed, seen }
+}
+
+/**
+ * Fetch and write each changed item, recording a failure per item.
+ *
+ * @param {object} options The run.
+ * @param {object} options.context The sync context `writeItem` takes.
+ * @param {Array<{id: string, fingerprint: string}>} options.changed The items to write.
+ * @param {(report: object) => void} options.onProgress Called after each item.
+ * @return {Promise<void>}
+ */
+async function writeChanged({ context, changed, onProgress }) {
+	const { client, report } = context
+	const fetched =
+		changed.length > 0
+			? await client.getItems(changed.map((entry) => entry.id))
+			: []
+	for (const [index, entry] of changed.entries()) {
+		const result = fetched[index]
+		if (!result || !result.item) {
+			report.failed.push({
+				passworkItemId: entry.id,
+				reason: `fetch: ${result?.status ?? 'missing'}`,
+			})
+			continue
+		}
+		try {
+			report[await writeItem(context, result.item, entry.fingerprint)] += 1
+		} catch (error) {
+			report.failed.push({
+				passworkItemId: entry.id,
+				reason: reasonOf(error, 'item'),
+			})
+		}
+		onProgress({ ...report, failed: report.failed.slice() })
+	}
+}
+
+/**
+ * Trash the secrets whose Passwork item the vault no longer lists.
+ *
+ * @param {object} options The run.
+ * @param {object} options.context The sync context.
+ * @param {Set<string>} options.seen The ids the vault still lists.
+ * @return {Promise<void>}
+ */
+async function trashVanished({ context, seen }) {
+	const { vaultMap, maps, writer, report } = context
+	for (const [id, row] of maps) {
+		if (seen.has(id) || row.fingerprint === TRASHED_FINGERPRINT) {
+			continue
+		}
+		try {
+			await writer.trashSecret(row.secretId)
+			await writer.saveItemMap(id, {
+				vaultMapId: vaultMap.id,
+				secretId: row.secretId,
+				fingerprint: TRASHED_FINGERPRINT,
+				attachments: Array.isArray(row.attachments) ? row.attachments : [],
+			})
+			report.trashed += 1
+		} catch (error) {
+			report.failed.push({
+				passworkItemId: id,
+				reason: reasonOf(error, 'trash'),
+			})
+		}
+	}
+}
+
+/**
  * Sync one mapped vault.
  *
  * @param {object} options The run.
@@ -192,66 +286,12 @@ export async function runVaultSync({
 	const folders = ofVault(await client.listFolders({ vaultId }), vaultId)
 	const listed = ofVault(await client.searchItems({ vaultId }), vaultId)
 
-	const changed = []
-	const seen = new Set()
-	for (const item of listed) {
-		const id = String(item.id)
-		seen.add(id)
-		const fingerprint = await fingerprintItem(item)
-		const known = maps.get(id)
-		if (known && known.fingerprint === fingerprint) {
-			report.unchanged += 1
-			continue
-		}
-		changed.push({ id, fingerprint })
-	}
+	const { changed, seen } = await findChanged({ listed, maps, report })
 	onProgress({ ...report, failed: report.failed.slice() })
 
 	const context = { client, privateKey, vaultMap, folders, maps, writer, report }
-	const fetched =
-		changed.length > 0
-			? await client.getItems(changed.map((entry) => entry.id))
-			: []
-	for (const [index, entry] of changed.entries()) {
-		const result = fetched[index]
-		if (!result || !result.item) {
-			report.failed.push({
-				passworkItemId: entry.id,
-				reason: `fetch: ${result?.status ?? 'missing'}`,
-			})
-			continue
-		}
-		try {
-			report[await writeItem(context, result.item, entry.fingerprint)] += 1
-		} catch (error) {
-			report.failed.push({
-				passworkItemId: entry.id,
-				reason: reasonOf(error, 'item'),
-			})
-		}
-		onProgress({ ...report, failed: report.failed.slice() })
-	}
-
-	for (const [id, row] of maps) {
-		if (seen.has(id) || row.fingerprint === TRASHED_FINGERPRINT) {
-			continue
-		}
-		try {
-			await writer.trashSecret(row.secretId)
-			await writer.saveItemMap(id, {
-				vaultMapId: vaultMap.id,
-				secretId: row.secretId,
-				fingerprint: TRASHED_FINGERPRINT,
-				attachments: Array.isArray(row.attachments) ? row.attachments : [],
-			})
-			report.trashed += 1
-		} catch (error) {
-			report.failed.push({
-				passworkItemId: id,
-				reason: reasonOf(error, 'trash'),
-			})
-		}
-	}
+	await writeChanged({ context, changed, onProgress })
+	await trashVanished({ context, seen })
 	onProgress({ ...report, failed: report.failed.slice() })
 
 	return report

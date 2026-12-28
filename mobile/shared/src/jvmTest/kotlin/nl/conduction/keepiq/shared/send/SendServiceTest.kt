@@ -40,20 +40,37 @@ class SendServiceTest {
     private var created: JsonObject? = null
     private var offline = false
     private var failures = 0
+    private var views = 0
+    private var attempts = 0
+    private var gone = false
+    private var offlineAfterAccess = false
 
     private val engine = MockEngine { request ->
         val path = request.url.encodedPath
         requests += request.method.value to path
         if (offline) throw IOException("no network")
+        if (offlineAfterAccess && path.endsWith("/confirm")) throw IOException("no network")
         (request.body as? TextContent)?.let { created = Json.parseToJsonElement(it.text).jsonObject }
         val c = created
         val body = when {
             path.endsWith("/api/v1/sends") && request.method == HttpMethod.Post -> """{"id":"send-1","token":"Tok_en-42"}"""
             path.endsWith("/api/v1/sends") -> """[{"id":"send-1","payloadType":"credential","createdAt":"2026-10-04T10:00:00+00:00","expiresAt":"2026-10-05T10:00:00+00:00","viewCount":0,"maxViews":1,"hasPassword":true,"status":"active"}]"""
             path.endsWith("/public/sends/Tok_en-42") -> """{"payloadType":"text","hasPassword":${c?.get("hasPassword")},"remainingViews":1}"""
-            path.endsWith("/public/sends/Tok_en-42/access") ->
-                """{"encryptedPayload":${c!!["encryptedPayload"]},"payloadType":"text","hasPassword":${c["hasPassword"]},"wrappedKey":${c["wrappedKey"] ?: "null"},"argon2idSalt":${c["argon2idSalt"] ?: "null"}}"""
-            path.endsWith("/confirm") -> """{"burned":true,"remainingViews":0}"""
+            // As EphemeralSendService: a serve counts the view (and the attempt
+            // with a password) and deletes the Send once either limit is reached.
+            gone && path.contains("/public/sends/Tok_en-42") ->
+                return@MockEngine respond("""{"message":"Send not found"}""", HttpStatusCode.NotFound)
+            path.endsWith("/public/sends/Tok_en-42/access") -> {
+                val maxViews = c!!["maxViews"]!!.jsonPrimitive.content.toInt()
+                val withPassword = c["hasPassword"]!!.jsonPrimitive.content == "true"
+                views++
+                if (withPassword) attempts++
+                val left = 5 - attempts
+                val burned = views >= maxViews || left == 0
+                gone = burned
+                """{"encryptedPayload":${c["encryptedPayload"]},"payloadType":"text","hasPassword":${c["hasPassword"]},"wrappedKey":${c["wrappedKey"] ?: "null"},"argon2idSalt":${c["argon2idSalt"] ?: "null"},"burned":$burned,"remainingViews":${maxViews - views},"attemptsLeft":$left}"""
+            }
+            path.endsWith("/confirm") -> { attempts = 0; """{"burned":false,"remainingViews":${created!!["maxViews"]!!.jsonPrimitive.content.toInt() - views}}""" }
             path.endsWith("/failure") -> { failures++; """{"burned":false,"attemptsLeft":${5 - failures}}""" }
             path.endsWith("/public/sends/gone") -> return@MockEngine respond("""{"message":"Send not found"}""", HttpStatusCode.NotFound)
             else -> "{}"
@@ -90,8 +107,26 @@ class SendServiceTest {
         assertEquals("https://cloud.example.nl/index.php/apps/keepiq/api/v1/public/sends/Tok_en-42", parsed.apiBase)
         assertIs<OpenSendResult.Ready>(opener.peek(parsed))
         assertEquals(OpenSendResult.Opened("eenmalig", "text", burned = true), opener.open(parsed, ""))
-        assertEquals(listOf("GET", "POST", "POST"), requests.filter { it.second.contains("/public/") }.map { it.first })
+        // The serve burned the one-view Send, so there is nothing left to confirm.
+        assertEquals(listOf("GET" to "", "POST" to "/access"), publicCalls())
+        assertEquals(OpenSendResult.Gone, opener.open(parsed, ""))
     }
+
+    /** @spec openspec/changes/clients-mobile-apps/tasks.md#3.6 */
+    @Test
+    fun aSendWithViewsLeftIsConfirmedAndAFailedConfirmKeepsTheText() = runTest {
+        val link = assertIs<SendResult.Done<CreatedSend>>(
+            sends.create(SendPayloadType.TEXT, "twee keer", "3", SendExpiry.HOUR, null, "", passwordAvailable = true),
+        ).value.link
+        val parsed = SendLink.parse(link)!!
+        assertEquals(OpenSendResult.Opened("twee keer", "text", burned = false), opener.open(parsed, ""))
+        assertEquals(listOf("POST" to "/access", "POST" to "/confirm"), publicCalls())
+        offlineAfterAccess = true
+        assertEquals(OpenSendResult.Opened("twee keer", "text", burned = false), opener.open(parsed, ""))
+    }
+
+    private fun publicCalls() = requests.filter { it.second.contains("/public/") }
+        .map { it.first to it.second.substringAfter("/Tok_en-42") }
 
     @Test
     fun aPasswordSendHasNoKeyInTheLinkAndCountsWrongPasswords() = runTest {
@@ -108,7 +143,22 @@ class SendServiceTest {
         assertNull(parsed.fragmentKey)
         assertIs<OpenSendResult.NeedsPassword>(opener.peek(parsed))
         assertEquals(OpenSendResult.WrongPassword(4, false), opener.open(parsed, "fout"))
-        assertEquals(OpenSendResult.Opened("Username: alice\nPassword: geheim", "text", true), opener.open(parsed, "lang wachtwoord"))
+        // The serve counted the attempt: the app never reports it a second time.
+        assertEquals(0, failures)
+        assertEquals(OpenSendResult.Opened("Username: alice\nPassword: geheim", "text", false), opener.open(parsed, "lang wachtwoord"))
+        assertEquals(0, attempts, "the confirm resets the attempts")
+    }
+
+    /** @spec openspec/changes/clients-mobile-apps/tasks.md#3.6 */
+    @Test
+    fun theFifthWrongPasswordBurnsTheSend() = runTest {
+        val made = assertIs<SendResult.Done<CreatedSend>>(
+            sends.create(SendPayloadType.TEXT, "geheim", "10", SendExpiry.HOUR, null, "lang wachtwoord", passwordAvailable = true),
+        ).value
+        val parsed = SendLink.parse(made.link)!!
+        repeat(4) { assertEquals(OpenSendResult.WrongPassword(4L - it, false), opener.open(parsed, "fout")) }
+        assertEquals(OpenSendResult.WrongPassword(0, true), opener.open(parsed, "fout"))
+        assertEquals(OpenSendResult.Gone, opener.open(parsed, "lang wachtwoord"))
     }
 
     /** @spec openspec/changes/clients-mobile-apps/tasks.md#3.6 */

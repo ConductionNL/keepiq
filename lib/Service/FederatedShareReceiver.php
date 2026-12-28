@@ -185,7 +185,29 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 	 *
 	 * @return FederationPartner|null
 	 */
-	private function senderPartner(string $owner): ?FederationPartner {
+	private function senderPartner(string $owner): FederationPartner|null {
+		$read = $this->readSignedOwner(owner: $owner);
+		if ($read === null) {
+			return null;
+		}
+
+		// A partner's host is a non-null string, so an owner without a host (null) never matches.
+		$partner = $this->partners->inboundPartnerForSigner(signer: $read['signed']->getOrigin());
+		if ($partner === null || $read['host'] !== $partner->getHost()) {
+			return null;
+		}
+
+		return $partner;
+	}//end senderPartner()
+
+	/**
+	 * The verified signature of this request and the owner's host, or null for an unsigned or unreadable one.
+	 *
+	 * @param string $owner The owner's cloud id from the share
+	 *
+	 * @return array{signed:object,host:string|null}|null
+	 */
+	private function readSignedOwner(string $owner): ?array {
 		try {
 			// The owner's address names whose signature this is; Nextcloud 35
 			// cannot verify an RFC 9421 signature without it.
@@ -199,14 +221,8 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 			return null;
 		}
 
-		// A partner's host is a non-null string, so an owner without a host (null) never matches.
-		$partner = $this->partners->inboundPartnerForSigner(signer: $signed->getOrigin());
-		if ($partner === null || $ownerHost !== $partner->getHost()) {
-			return null;
-		}
-
-		return $partner;
-	}//end senderPartner()
+		return ['signed' => $signed, 'host' => $ownerHost];
+	}//end readSignedOwner()
 
 	/**
 	 * Whether a local user exists and opted in to receiving.

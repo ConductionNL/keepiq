@@ -150,42 +150,33 @@ function isTaken(name, taken) {
 }
 
 /**
- * Map a Passwork item and its decrypted values to Keepiq secret fields (D6).
+ * The item's tag names, trimmed and without empty ones.
  *
- * The result's `secret` is what `secret.createSecret` and `updateSecret`
- * take; `folderPath` is below the vault's team folder; `attachments` go
- * through `attachment.upload` under their own names.
- *
- * @param {object} item The Passwork item (plain fields).
- * @param {{password: string, customs: Array<{name: string, type: string, value: string}>}} decrypted The decrypted values (crypto.decryptItem).
- * @param {object} [context] Context.
- * @param {Array<object>} [context.folders] The vault's folders.
- * @param {Array<{id?: string, name: string, bytes: Uint8Array}>} [context.attachments] The decrypted attachments.
- * @return {{secret: object, folderPath: string, attachments: Array<object>}} The Keepiq fields.
- * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-006
+ * @param {object} item The Passwork item.
+ * @return {string[]} The tag names.
  */
-export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}) {
-	const members = []
-	const taken = new Set()
-	let totp = ''
-
-	const description =
-		String(item.description ?? '').trim() === '' ? '' : String(item.description)
-	if (description !== '') {
-		members.push({ name: freeName(NOTES_FIELD, taken), value: description })
-	}
-	const tags = (Array.isArray(item.tags) ? item.tags : [])
+function tagNames(item) {
+	return (Array.isArray(item.tags) ? item.tags : [])
 		.map((tag) =>
 			String(
 				typeof tag === 'object' && tag !== null ? (tag.name ?? '') : tag,
 			).trim(),
 		)
 		.filter((tag) => tag !== '')
-	if (tags.length > 0) {
-		members.push({ name: freeName(TAGS_FIELD, taken), value: tags.join(', ') })
-	}
+}
 
-	for (const custom of decrypted.customs || []) {
+/**
+ * Add the item's custom fields to the members; the first non-empty TOTP
+ * custom field becomes the secret's TOTP seed instead of a member.
+ *
+ * @param {Array<{name: string, type: string, value: string}>} customs The decrypted custom fields.
+ * @param {Array<object>} members The members so far; extended in place.
+ * @param {Set<string>} taken Names already used (lower case).
+ * @return {string} The TOTP seed, or an empty string.
+ */
+function addCustomMembers(customs, members, taken) {
+	let totp = ''
+	for (const custom of customs) {
 		const type = String(custom.type ?? '').toLowerCase()
 		if (
 			type === 'totp'
@@ -204,22 +195,111 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 		}
 		members.push(member)
 	}
+	return totp
+}
 
-	const url = String(item.url ?? '')
-	const additionalUrls = (Array.isArray(item.urls) ? item.urls : [])
+/**
+ * The item's extra addresses: trimmed, unique, and not the main one.
+ *
+ * @param {object} item The Passwork item.
+ * @param {string} url The item's main address.
+ * @return {string[]} The extra addresses.
+ */
+function extraUrls(item, url) {
+	return (Array.isArray(item.urls) ? item.urls : [])
 		.map((entry) => String(entry ?? '').trim())
 		.filter(
 			(entry, index, list) =>
 				entry !== '' && entry !== url && list.indexOf(entry) === index,
 		)
+}
+
+/**
+ * The item's description, or an empty string when it is blank.
+ *
+ * @param {object} item The Passwork item.
+ * @return {string} The description.
+ */
+function descriptionOf(item) {
+	return String(item.description ?? '').trim() === ''
+		? ''
+		: String(item.description)
+}
+
+/**
+ * The item's login, or null when it has none.
+ *
+ * @param {object} item The Passwork item.
+ * @return {string|null} The login.
+ */
+function loginOf(item) {
+	return item.login === null || item.login === undefined || item.login === ''
+		? null
+		: String(item.login)
+}
+
+/**
+ * One decrypted attachment in the shape the sync uploads.
+ *
+ * @param {{id?: string, name: string, bytes: Uint8Array}} attachment The decrypted attachment.
+ * @return {{passworkId: string|null, name: string, bytes: Uint8Array}} The upload.
+ */
+function attachmentOf(attachment) {
+	return {
+		passworkId: attachment.id ?? null,
+		name: attachment.name,
+		bytes: attachment.bytes,
+	}
+}
+
+/**
+ * Add the description and the tags as members, when the item has them.
+ *
+ * @param {object} item The Passwork item.
+ * @param {Array<object>} members The members so far; extended in place.
+ * @param {Set<string>} taken Names already used (lower case).
+ * @return {void}
+ */
+function addNoteMembers(item, members, taken) {
+	const description = descriptionOf(item)
+	if (description !== '') {
+		members.push({ name: freeName(NOTES_FIELD, taken), value: description })
+	}
+	const tags = tagNames(item)
+	if (tags.length > 0) {
+		members.push({ name: freeName(TAGS_FIELD, taken), value: tags.join(', ') })
+	}
+}
+
+/**
+ * Map a Passwork item and its decrypted values to Keepiq secret fields (D6).
+ *
+ * The result's `secret` is what `secret.createSecret` and `updateSecret`
+ * take; `folderPath` is below the vault's team folder; `attachments` go
+ * through `attachment.upload` under their own names.
+ *
+ * @param {object} item The Passwork item (plain fields).
+ * @param {{password: string, customs: Array<{name: string, type: string, value: string}>}} decrypted The decrypted values (crypto.decryptItem).
+ * @param {object} [context] Context.
+ * @param {Array<object>} [context.folders] The vault's folders.
+ * @param {Array<{id?: string, name: string, bytes: Uint8Array}>} [context.attachments] The decrypted attachments.
+ * @return {{secret: object, folderPath: string, attachments: Array<object>}} The Keepiq fields.
+ * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-006
+ */
+export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}) {
+	const members = []
+	const taken = new Set()
+
+	addNoteMembers(item, members, taken)
+	const totp = addCustomMembers(decrypted.customs || [], members, taken)
+
+	const url = String(item.url ?? '')
+	const additionalUrls = extraUrls(item, url)
 
 	const secret = {
 		name: String(item.name ?? ''),
 		url: url === '' ? null : url,
-		login:
-			item.login === null || item.login === undefined || item.login === ''
-				? null
-				: String(item.login),
+		login: loginOf(item),
 		key: String(decrypted.password ?? ''),
 		totp,
 		additionalFields: membersToObject(members),
@@ -231,10 +311,6 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 	return {
 		secret,
 		folderPath: folderPath(item.folderId ?? null, folders),
-		attachments: attachments.map((attachment) => ({
-			passworkId: attachment.id ?? null,
-			name: attachment.name,
-			bytes: attachment.bytes,
-		})),
+		attachments: attachments.map(attachmentOf),
 	}
 }

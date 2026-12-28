@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Geheimnis ugeluecht",
         "Secret updated": "Geheimnis aktualiséiert",
         "Secret read": "Geheimnis gelies",
+        "Secret used": "Geheimnis benotzt",
         "Secret deleted": "Geheimnis geläscht",
         "Folder deleted with contents": "Dossier mat Inhalt geläscht",
         "Share granted": "Deelen accordéiert",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Gedeelt Teamdossieren: {n}",
         "Sharing as a team folder failed for: {names}": "Deelen als Teamdossier ass feelgeschloen fir: {names}",
         "Ready since {date}": "Prett zënter {date}",
-        "I did not expect this": "Ech hunn dat net erwaart"
+        "I did not expect this": "Ech hunn dat net erwaart",
+        "Credential handovers": "Iwwerginn Zougangsdaten",
+        "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert."
     },
     "nplurals=2; plural=(n != 1);"
 )

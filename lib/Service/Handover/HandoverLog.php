@@ -153,36 +153,57 @@ class HandoverLog {
 	 * @return array<string, mixed>|null
 	 */
 	private function line(AuditEntry $entry): ?array {
-		$template = (self::LINES[$entry->getEventType()] ?? null);
+		$meta     = $entry->getMetadataArray() + ['actorName' => '', 'reason' => '', 'recipientNames' => [], 'reference' => ''];
+		$template = $this->template(eventType: $entry->getEventType(), meta: $meta);
 		if ($template === null) {
 			return null;
 		}
-
-		$meta = $entry->getMetadataArray();
-		if ($entry->getEventType() === AuditEventTypes::HANDOVER_ITEM_EXPIRED && ($meta['reason'] ?? '') === HandoverExpiry::REASON_KEY_UNAVAILABLE) {
-			$template = self::KEY_UNAVAILABLE_LINE;
-		}
-
-		$name   = (string)($meta['actorName'] ?? '');
-		$reason = (string)($meta['reason'] ?? '');
-		$text   = strtr(
-			$template,
-			[
-				'{name}' => $name,
-				'{recipients}' => implode(' en ', array_map('strval', (array)($meta['recipientNames'] ?? []))),
-				'{reason}' => (self::REASONS[$reason] ?? $reason),
-				'{reference}' => (string)($meta['reference'] ?? ''),
-			]
-		);
 
 		return [
 			'event' => $entry->getEventType(),
 			'at' => $entry->getOccurredAt()?->format(DateTimeInterface::ATOM),
 			'actorKind' => $this->kind(actorType: (string)$entry->getActorType()),
-			'actorName' => $name,
-			'text' => $text,
+			'actorName' => (string)$meta['actorName'],
+			'text' => strtr($template, $this->placeholders(meta: $meta)),
 		];
 	}//end line()
+
+	/**
+	 * The line template of an event, or null for events the log leaves out. An
+	 * expiry because the key could no longer be opened has its own line.
+	 *
+	 * @param string               $eventType The audit event type
+	 * @param array<string, mixed> $meta      The entry's metadata
+	 *
+	 * @return string|null
+	 */
+	private function template(string $eventType, array $meta): ?string {
+		$template = (self::LINES[$eventType] ?? null);
+		if ($template !== null && $eventType === AuditEventTypes::HANDOVER_ITEM_EXPIRED && $meta['reason'] === HandoverExpiry::REASON_KEY_UNAVAILABLE) {
+			return self::KEY_UNAVAILABLE_LINE;
+		}
+
+		return $template;
+	}//end template()
+
+	/**
+	 * The values a line template's placeholders stand for: the actor, the
+	 * recipients joined with "en", the reason in words and the reference.
+	 *
+	 * @param array<string, mixed> $meta The entry's metadata, with every key present
+	 *
+	 * @return array<string, string>
+	 */
+	private function placeholders(array $meta): array {
+		$reason = (string)$meta['reason'];
+
+		return [
+			'{name}' => (string)$meta['actorName'],
+			'{recipients}' => implode(' en ', array_map('strval', (array)$meta['recipientNames'])),
+			'{reason}' => (self::REASONS[$reason] ?? $reason),
+			'{reference}' => (string)$meta['reference'],
+		];
+	}//end placeholders()
 
 	/**
 	 * The actor kind of an audit actor type.

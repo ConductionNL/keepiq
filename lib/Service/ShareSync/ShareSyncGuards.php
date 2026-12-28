@@ -423,14 +423,13 @@ class ShareSyncGuards {
 				continue;
 			}
 
-			if (array_key_exists($field, $update) === false) {
-				if ($sourceHolds === false) {
-					$updates[$index][$field] = null;
-				}
+			$action = $this->leftOutAction(left: array_key_exists($field, $update) === false, sourceHolds: $sourceHolds, carried: $carried);
+			if ($action === 'clear') {
+				$updates[$index][$field] = null;
+			}
 
-				if ($sourceHolds === false || $carried === false) {
-					continue;
-				}
+			if ($action !== 'check') {
+				continue;
 			}
 
 			$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
@@ -438,6 +437,31 @@ class ShareSyncGuards {
 
 		return $updates;
 	}//end mirrorField()
+
+	/**
+	 * What to do with a row that carries a value, given whether it leaves a field out.
+	 *
+	 * @param bool $left Whether the row leaves the field out
+	 * @param bool $sourceHolds Whether the source holds a value for the field after this sync
+	 * @param bool $carried Whether any row of the sync carries the field
+	 *
+	 * @return string `clear` (blank the field, then move on), `skip` (leave it) or `check` (it must mirror the source)
+	 */
+	private function leftOutAction(bool $left, bool $sourceHolds, bool $carried): string {
+		if ($left === false) {
+			return 'check';
+		}
+
+		if ($sourceHolds === false) {
+			return 'clear';
+		}
+
+		if ($carried === true) {
+			return 'check';
+		}
+
+		return 'skip';
+	}//end leftOutAction()
 
 	/**
 	 * Whether an update row carries a value blob for a field.

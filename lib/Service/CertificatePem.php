@@ -140,13 +140,34 @@ final class CertificatePem {
 			return false;
 		}
 
-		$constraints = (string)($parsed['extensions']['basicConstraints'] ?? '');
-		$keyUsage = $parsed['extensions']['keyUsage'] ?? null;
-		$from = (int)($parsed['validFrom_time_t'] ?? PHP_INT_MAX);
-		$until = (int)($parsed['validTo_time_t'] ?? 0);
-
-		return preg_match('/\bCA:TRUE\b/i', $constraints) === 1
-			&& ($keyUsage === null || str_contains((string)$keyUsage, 'Certificate Sign') === true)
-			&& $from <= $now && $now <= $until;
+		return $this->isCa(extensions: (array)($parsed['extensions'] ?? [])) === true
+			&& $this->isValidAt(parsed: $parsed, now: $now) === true;
 	}//end isCaValidAt()
+
+	/**
+	 * Whether the extensions make a CA certificate: basicConstraints CA:TRUE, and a
+	 * keyUsage, when there is one, that allows signing certificates (RFC 5280 4.2.1.3).
+	 *
+	 * @param array<string,mixed> $extensions The parsed extensions
+	 *
+	 * @return bool
+	 */
+	private function isCa(array $extensions): bool {
+		$keyUsage = ($extensions['keyUsage'] ?? null);
+
+		return preg_match('/\bCA:TRUE\b/i', (string)($extensions['basicConstraints'] ?? '')) === 1
+			&& ($keyUsage === null || str_contains((string)$keyUsage, 'Certificate Sign') === true);
+	}//end isCa()
+
+	/**
+	 * Whether the time lies within the certificate's validity; a missing bound never holds.
+	 *
+	 * @param array<string,mixed> $parsed The parsed certificate
+	 * @param int                 $now    The time, as a Unix timestamp
+	 *
+	 * @return bool
+	 */
+	private function isValidAt(array $parsed, int $now): bool {
+		return (int)($parsed['validFrom_time_t'] ?? PHP_INT_MAX) <= $now && $now <= (int)($parsed['validTo_time_t'] ?? 0);
+	}//end isValidAt()
 }//end class

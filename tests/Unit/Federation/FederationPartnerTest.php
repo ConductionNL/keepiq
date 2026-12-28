@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Federation;
 
-use OCA\Keepiq\Service\NewPartner;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\DiscoveryController;
 use OCA\Keepiq\Controller\FederationPartnerController;
@@ -41,6 +40,7 @@ use OCA\Keepiq\Exception\PartnerUnreachableException;
 use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCA\Keepiq\Service\FederationPartnerService;
 use OCA\Keepiq\Service\FederationRootService;
+use OCA\Keepiq\Service\NewPartner;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -55,6 +55,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -193,14 +194,17 @@ class FederationPartnerTest extends TestCase {
 			'federation off' => [['federation' => ['enabled' => false, 'rootFingerprint' => str_repeat('cd', 32)]]],
 			'malformed fingerprint' => [['federation' => ['enabled' => true, 'rootFingerprint' => 'cd:cd']]],
 			'not json' => ['<html>'],
+			'federation is not an object' => [['federation' => 'yes']],
+			'enabled is not true' => [['federation' => ['enabled' => '1', 'rootFingerprint' => str_repeat('cd', 32)]]],
+			'fingerprint is not text' => [['federation' => ['enabled' => true, 'rootFingerprint' => 42]]],
 		];
 	}
 
 	/**
-	 * @dataProvider noFederation
 	 *
 	 * @param mixed $document The partner document
 	 */
+	#[DataProvider('noFederation')]
 	public function testPreviewRefusesAPartnerWithoutFederation(mixed $document): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -235,14 +239,16 @@ class FederationPartnerTest extends TestCase {
 			'credentials' => ['https://user:pass@cloud.partner.example'],
 			'query' => ['https://cloud.partner.example/?x=1'],
 			'other scheme' => ['ftp://cloud.partner.example'],
+			'fragment' => ['https://cloud.partner.example/#top'],
+			'unparseable' => ['https://:443'],
 		];
 	}
 
 	/**
-	 * @dataProvider badAddresses
 	 *
 	 * @param string $url The address
 	 */
+	#[DataProvider('badAddresses')]
 	public function testRefusesAnAddressThatIsNotPlainHttps(string $url): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -484,7 +490,6 @@ class FederationPartnerTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedRepins
 	 *
 	 * @param string $baseUrl The stored partner address
 	 * @param mixed $document The partner's discovery document now
@@ -492,6 +497,7 @@ class FederationPartnerTest extends TestCase {
 	 * @param string $refusal Part of the refusal's message
 	 * @param int $status The status the discovery answers with
 	 */
+	#[DataProvider('refusedRepins')]
 	public function testARefusedRepinKeepsThePin(
 		string $baseUrl,
 		mixed $document,
