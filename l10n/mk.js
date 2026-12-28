@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Споделени тимски папки: {n}",
         "Sharing as a team folder failed for: {names}": "Споделувањето како тимска папка не успеа за: {names}",
         "Ready since {date}": "Подготвено од {date}",
-        "I did not expect this": "Не го очекував ова"
+        "I did not expect this": "Не го очекував ова",
+        "Credential handovers": "Предадени пристапни податоци",
+        "The administrator account of your environment is yours. We never had its password.": "Администраторската сметка на вашата околина е ваша. Никогаш не сме ја имале нејзината лозинка."
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )
