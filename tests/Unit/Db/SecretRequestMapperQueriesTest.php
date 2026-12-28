@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -47,7 +48,7 @@ use PHPUnit\Framework\TestCase;
  * SecretRequestMapperTest; this asserts the guard is part of the statement.
  */
 #[CoversClass(SecretRequestMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(SecretRequest::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class SecretRequestMapperQueriesTest extends TestCase {

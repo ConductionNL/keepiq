@@ -27,6 +27,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * EmergencyContactMapper against a recording connection.
  */
 #[CoversClass(EmergencyContactMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(EmergencyContact::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class EmergencyContactMapperTest extends TestCase {

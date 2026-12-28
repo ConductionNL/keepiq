@@ -30,6 +30,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -39,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * the enabled sinks, filtered on a boolean parameter.
  */
 #[CoversClass(SiemSinkMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(SiemSink::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class SiemSinkMapperQueriesTest extends TestCase {

@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * the attempt when asked. Purging takes expired or used-up sends, bounded.
  */
 #[CoversClass(EphemeralSendMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(EphemeralSend::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class EphemeralSendMapperQueriesTest extends TestCase {

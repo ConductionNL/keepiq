@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * capped at 100 by default or at the limit given.
  */
 #[CoversClass(ComplianceReportMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(ComplianceReport::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class ComplianceReportMapperQueriesTest extends TestCase {

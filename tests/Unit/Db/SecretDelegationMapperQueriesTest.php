@@ -30,6 +30,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * UPDATE when the original owner loses access for good.
  */
 #[CoversClass(SecretDelegationMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(SecretDelegation::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class SecretDelegationMapperQueriesTest extends TestCase {

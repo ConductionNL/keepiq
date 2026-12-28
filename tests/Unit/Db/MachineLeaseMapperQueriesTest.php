@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\MachineLeaseMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * bounded, and the expiry sweep takes active leases past their end.
  */
 #[CoversClass(MachineLeaseMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(MachineLease::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class MachineLeaseMapperQueriesTest extends TestCase {

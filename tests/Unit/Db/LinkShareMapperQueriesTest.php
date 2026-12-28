@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * conditional usage counters that brake link guessing.
  */
 #[CoversClass(LinkShareMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(LinkShare::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class LinkShareMapperQueriesTest extends TestCase {

@@ -30,6 +30,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * match on IS NULL) and the unacknowledged count.
  */
 #[CoversClass(HoneyAlertMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(HoneyAlert::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class HoneyAlertMapperQueriesTest extends TestCase {

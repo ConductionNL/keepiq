@@ -32,6 +32,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -44,8 +45,8 @@ use PHPUnit\Framework\TestCase;
  * expiring-grant window.
  */
 #[CoversClass(TeamFolderMemberMapper::class)]
-#[CoversClass(FindsByStringId::class)]
-#[CoversClass(ExpiringGrantQueries::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[CoversTrait(ExpiringGrantQueries::class)]
 #[UsesClass(TeamFolderMember::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class TeamFolderMemberMapperQueriesTest extends TestCase {

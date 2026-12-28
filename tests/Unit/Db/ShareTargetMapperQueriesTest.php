@@ -31,6 +31,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ use PHPUnit\Framework\TestCase;
  * delete narrows to the suite's secrets through a subquery.
  */
 #[CoversClass(ShareTargetMapper::class)]
-#[CoversClass(ExpiringGrantQueries::class)]
+#[CoversTrait(ExpiringGrantQueries::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class ShareTargetMapperQueriesTest extends TestCase {

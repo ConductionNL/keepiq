@@ -30,6 +30,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * delete that removes all of an officer's seats.
  */
 #[CoversClass(RecoveryOfficerMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(RecoveryOfficer::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class RecoveryOfficerMapperQueriesTest extends TestCase {

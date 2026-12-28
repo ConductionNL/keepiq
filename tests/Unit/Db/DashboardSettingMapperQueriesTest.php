@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * by key, all of a user's settings, and the per-user cascade.
  */
 #[CoversClass(DashboardSettingMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(DashboardSetting::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class DashboardSettingMapperQueriesTest extends TestCase {

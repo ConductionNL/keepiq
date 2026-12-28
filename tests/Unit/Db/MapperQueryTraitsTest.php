@@ -18,7 +18,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -28,8 +28,8 @@ use PHPUnit\Framework\TestCase;
  * The shared single-column lookup and the partner repoint, run against a
  * recording query builder.
  */
-#[CoversClass(FindsByColumn::class)]
-#[CoversClass(RepointsPartners::class)]
+#[CoversTrait(FindsByColumn::class)]
+#[CoversTrait(RepointsPartners::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class MapperQueryTraitsTest extends TestCase {

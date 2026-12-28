@@ -30,6 +30,7 @@ use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
  * stable, bounded page of a recipient's grants on a suite.
  */
 #[CoversClass(AttachmentGrantMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(AttachmentGrant::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteOwnerRef::class)]

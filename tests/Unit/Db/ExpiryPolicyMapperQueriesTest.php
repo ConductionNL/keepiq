@@ -30,6 +30,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * policies that apply to a user, which are theirs plus the global ones.
  */
 #[CoversClass(ExpiryPolicyMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(ExpiryPolicy::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class ExpiryPolicyMapperQueriesTest extends TestCase {

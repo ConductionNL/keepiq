@@ -31,6 +31,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -43,7 +44,7 @@ use PHPUnit\Framework\TestCase;
  * columns and only while the row still has the state the caller read.
  */
 #[CoversClass(FederatedShareMapper::class)]
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class FederatedShareMapperQueriesTest extends TestCase {

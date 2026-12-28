@@ -99,6 +99,7 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -108,7 +109,7 @@ use Throwable;
 /**
  * Tests for findById of the mappers of string-keyed tables.
  */
-#[CoversClass(FindsByStringId::class)]
+#[CoversTrait(FindsByStringId::class)]
 #[CoversClass(DashboardSettingMapper::class)]
 #[CoversClass(SecretDelegationMapper::class)]
 #[CoversClass(TeamFolderMapper::class)]
