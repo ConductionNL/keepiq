@@ -147,6 +147,7 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - AND choosing Audit and compliance MUST change the address to #audit
 
 #### Scenario: A link to a section opens its area tab
+@e2e exclude covered by tests/views/AdminAreaSettings.spec.js::rewrites a link to a section to the tab of its area (a #section-siem link is rewritten to #audit and names the section to scroll to) (vitest)
 - GIVEN the address /settings/admin/keepiq#section-siem
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/keepiq#audit
