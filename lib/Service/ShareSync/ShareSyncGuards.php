@@ -417,41 +417,35 @@ class ShareSyncGuards {
 	 * @throws InvalidArgumentException When a row does not mirror the source
 	 */
 	private function mirrorField(string $field, bool $sourceHolds, array $rows, array $updates): array {
-		$carried = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
+		$carried     = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
+		$whenLeftOut = $this->leftOutAction(sourceHolds: $sourceHolds, carried: $carried);
 		foreach ($rows as $index => $update) {
 			if ($this->carriesValue(update: $update) === false) {
 				continue;
 			}
 
-			$action = $this->leftOutAction(left: array_key_exists($field, $update) === false, sourceHolds: $sourceHolds, carried: $carried);
+			$action = (array_key_exists($field, $update) === false) ? $whenLeftOut : 'check';
 			if ($action === 'clear') {
 				$updates[$index][$field] = null;
 			}
 
-			if ($action !== 'check') {
-				continue;
+			if ($action === 'check') {
+				$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
 			}
-
-			$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
 		}
 
 		return $updates;
 	}//end mirrorField()
 
 	/**
-	 * What to do with a row that carries a value, given whether it leaves a field out.
+	 * What to do with a row that carries a value but leaves a field out.
 	 *
-	 * @param bool $left Whether the row leaves the field out
 	 * @param bool $sourceHolds Whether the source holds a value for the field after this sync
 	 * @param bool $carried Whether any row of the sync carries the field
 	 *
 	 * @return string `clear` (blank the field, then move on), `skip` (leave it) or `check` (it must mirror the source)
 	 */
-	private function leftOutAction(bool $left, bool $sourceHolds, bool $carried): string {
-		if ($left === false) {
-			return 'check';
-		}
-
+	private function leftOutAction(bool $sourceHolds, bool $carried): string {
 		if ($sourceHolds === false) {
 			return 'clear';
 		}
