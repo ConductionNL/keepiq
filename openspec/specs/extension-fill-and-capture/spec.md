@@ -50,7 +50,7 @@ A submitted login MUST be held for the tab it was submitted in, with its site ta
 
 #### Scenario: Saving
 
-@e2e exclude Covered by browser-extension/src/autofill/capture-queue.test.ts::saves from it (a held capture is saved, and the stored key decrypts to the captured password) and browser-extension/src/background/background.test.ts::ignores a forged capture.save from page context, writing nothing (a save without a held capture writes nothing) (vitest).
+@e2e exclude Covered by browser-extension/src/autofill/capture-queue.test.ts::saves from it (a held capture is saved, and the stored key decrypts to the captured password) and browser-extension/src/autofill/capture-queue.test.ts::saves nothing once the capture has expired, writing nothing (a save without a held capture writes nothing), while browser-extension/src/background/background.test.ts::ignores a forged capture.save from page context, writing nothing shows that no other sender can save a held capture. The save message carries no password, so the popup cannot send one of its own (vitest).
 - **GIVEN** a held capture, or none
 - **WHEN** the popup asks to save with a password of its own
 - **THEN** the held capture is saved under its own site, and without one nothing is saved
