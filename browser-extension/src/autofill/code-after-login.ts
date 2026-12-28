@@ -35,6 +35,12 @@ export async function onPageComplete(tabId: number): Promise<void> {
 	await fillPendingCode({ tabId, url })
 }
 
+/** The top frame reported a code field that appeared without a page load: the same check as after a page load, on the frame's own URL. */
+export async function onCodeFieldAppeared(tabId: number, url: string | undefined): Promise<void> {
+	if (!(await codeIntentOf(tabId))) return
+	await fillPendingCode({ tabId, url })
+}
+
 /** Fills the pending code when this is the page it was waiting for; whether a field took it. */
 export async function fillPendingCode(page: LoadedPage, now = Date.now()): Promise<boolean> {
 	const target = await pendingTarget(page, now)
