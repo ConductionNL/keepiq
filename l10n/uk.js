@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Спільні командні теки: {n}",
         "Sharing as a team folder failed for: {names}": "Не вдалося надати доступ як командній теці: {names}",
         "Ready since {date}": "Готово з {date}",
-        "I did not expect this": "Я цього не очікую"
+        "I did not expect this": "Я цього не очікую",
+        "Credential handovers": "Передані облікові дані",
+        "The administrator account of your environment is yours. We never had its password.": "Обліковий запис адміністратора вашого середовища належить вам. Ми ніколи не мали його пароля."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
