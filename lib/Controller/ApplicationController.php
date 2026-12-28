@@ -199,9 +199,33 @@ class ApplicationController extends OCSController {
 		string $type = Application::TYPE_EXTERNAL,
 		?string $csr = null,
 	): JSONResponse {
-		// A missing/blank name is a client validation error, not a 500. Without
-		// a nullable default, NC's dispatcher passes null for an omitted `name`
-		// and PHP raises a TypeError before the method body runs.
+		$user = $this->session->getUser();
+
+		$refusal = $this->registrationRefusal(name: $name, user: $user);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->registered(
+			application: new NewApplication(name: (string)$name, description: $description, type: $type, csr: $csr),
+			user: $user
+		);
+	}//end create()
+
+	/**
+	 * Why a registration is refused, or null when it may go ahead. A missing or
+	 * blank name is a client validation error (400), checked first: without a
+	 * nullable default, NC's dispatcher passes null for an omitted `name` and
+	 * PHP raises a TypeError before the method body runs. Then an anonymous
+	 * caller is refused unless the admin opted in (401).
+	 *
+	 * @param string|null $name The requested application name
+	 * @param IUser|null  $user The signed-in user, null when anonymous
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function registrationRefusal(?string $name, ?IUser $user): ?JSONResponse
+	{
 		if ($name === null || trim($name) === '') {
 			return new JSONResponse(
 				data: ['message' => 'name is required'],
@@ -209,29 +233,32 @@ class ApplicationController extends OCSController {
 			);
 		}
 
-		$user = $this->session->getUser();
+		return $this->anonymousRefusal(user: $user);
+	}//end registrationRefusal()
 
-		$refusal = $this->anonymousRefusal(user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		// Anonymous registrations carry no uid and are never admin.
-		$uid = $user?->getUID();
+	/**
+	 * Register the application and answer 201, or 400 when the service refuses it.
+	 * An administrator's registration is approved at once; anonymous registrations
+	 * carry no uid and are never admin.
+	 *
+	 * @param NewApplication $application The application to register
+	 * @param IUser|null     $user        The signed-in user, null when anonymous
+	 *
+	 * @return JSONResponse
+	 */
+	private function registered(NewApplication $application, ?IUser $user): JSONResponse
+	{
+		$uid     = $user?->getUID();
 		$isAdmin = $uid !== null && $this->areas->holds(userId: $uid, areaClass: ApplicationAdminSettings::class);
 
 		try {
-			$entity = $this->service->register(
-				application: new NewApplication(name: $name, description: $description, type: $type, csr: $csr),
-				userId: $uid,
-				isAdmin: $isAdmin,
-			);
+			$entity = $this->service->register(application: $application, userId: $uid, isAdmin: $isAdmin);
 		} catch (InvalidArgumentException $e) {
 			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(data: $entity->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-	}//end create()
+	}//end registered()
 
 	/**
 	 * Refuse an anonymous caller unless the admin opted in via app-config.

@@ -193,6 +193,9 @@ class FederationPartnerTest extends TestCase {
 			'federation off' => [['federation' => ['enabled' => false, 'rootFingerprint' => str_repeat('cd', 32)]]],
 			'malformed fingerprint' => [['federation' => ['enabled' => true, 'rootFingerprint' => 'cd:cd']]],
 			'not json' => ['<html>'],
+			'federation is not an object' => [['federation' => 'yes']],
+			'enabled is not true' => [['federation' => ['enabled' => '1', 'rootFingerprint' => str_repeat('cd', 32)]]],
+			'fingerprint is not text' => [['federation' => ['enabled' => true, 'rootFingerprint' => 42]]],
 		];
 	}
 
@@ -235,6 +238,8 @@ class FederationPartnerTest extends TestCase {
 			'credentials' => ['https://user:pass@cloud.partner.example'],
 			'query' => ['https://cloud.partner.example/?x=1'],
 			'other scheme' => ['ftp://cloud.partner.example'],
+			'fragment' => ['https://cloud.partner.example/#top'],
+			'unparseable' => ['https://:443'],
 		];
 	}
 

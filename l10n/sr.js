@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Дељене тимске фасцикле: {n}",
         "Sharing as a team folder failed for: {names}": "Дељење као тимске фасцикле није успело за: {names}",
         "Ready since {date}": "Спремно од {date}",
-        "I did not expect this": "Ово не очекујем"
+        "I did not expect this": "Ово не очекујем",
+        "Credential handovers": "Предати приступни подаци",
+        "The administrator account of your environment is yours. We never had its password.": "Администраторски налог вашег окружења је ваш. Никада нисмо имали његову лозинку."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

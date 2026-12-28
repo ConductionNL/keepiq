@@ -185,7 +185,7 @@ class FederatedShareReceiver implements FederatedShareReceiverInterface {
 	 *
 	 * @return FederationPartner|null
 	 */
-	private function senderPartner(string $owner): ?FederationPartner {
+	private function senderPartner(string $owner): FederationPartner|null {
 		$read = $this->readSignedOwner(owner: $owner);
 		if ($read === null) {
 			return null;

@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Portal;
 
+use OCP\IL10N;
+
 /**
  * Keepiq's contribution to the client portal.
  *
@@ -53,6 +55,21 @@ class PortalContributionProvider {
 	 * Seconds a revealed value stays on screen (portaliq-contract.md §2).
 	 */
 	public const HIDE_AFTER_SECONDS = 60;
+
+	/**
+	 * The status of an item that waits for the client: the menu entry counts these (portaliq-contract.md section 2.4).
+	 */
+	public const WAITING_STATUS = 'sent';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IL10N $l10n Keepiq's translator; portaliq sets the portal's language before it asks for the contribution.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
 
 	/**
 	 * The portal account claim whose value the portal signs into every
@@ -97,18 +114,63 @@ class PortalContributionProvider {
 			return null;
 		}
 
-		$collection = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'source' => ['action' => self::LIST_ACTION]];
-		$blocks     = [['type' => 'collection', 'collection' => self::COLLECTION]];
-		$page       = ['id' => self::COLLECTION, 'label' => 'Credential handovers', 'blocks' => $blocks];
-
 		return [
 			'label'         => 'Keepiq',
-			'collections'   => [$collection],
+			'collections'   => [$this->collection()],
 			'actions'       => self::actions(),
-			'pages'         => [$page],
+			'pages'         => [$this->page()],
 			'notifications' => [],
 		];
 	}//end getContribution()
+
+	/**
+	 * The handover page: a line that the environment's administrator account is the client's, the collection,
+	 * and a menu count of the items that wait (portaliq-contract.md section 2.4).
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-the-client-reads-that-the-admin-account-is-theirs-commongroundptcredentials
+	 */
+	private function page(): array {
+		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
+		$blocks       = [
+			['type' => 'richText', 'markdown' => $adminAccount],
+			['type' => 'collection', 'collection' => self::COLLECTION],
+		];
+		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
+
+		return ['id' => self::COLLECTION, 'label' => $this->l10n->t('Credential handovers'), 'blocks' => $blocks, 'badge' => $badge];
+	}//end page()
+
+	/**
+	 * The handover collection: read through the list action, with the actions each row offers.
+	 *
+	 * @return array<string, mixed> The collection.
+	 */
+	private function collection(): array {
+		return [
+			'id'         => self::COLLECTION,
+			'label'      => $this->l10n->t('Credential handovers'),
+			'source'     => ['action' => self::LIST_ACTION],
+			'rowActions' => self::rowActions(),
+		];
+	}//end collection()
+
+	/**
+	 * The ids of the actions a handover row offers: those that name a `rowField`.
+	 *
+	 * @return list<string> The action ids, in the order the actions are declared.
+	 */
+	private static function rowActions(): array {
+		$ids = [];
+		foreach (PortalContribution::ACTIONS as $id => $action) {
+			if (isset($action['rowField']) === true) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}//end rowActions()
 
 	/**
 	 * PortalContribution::ACTIONS as endpoint-forward action declarations.
