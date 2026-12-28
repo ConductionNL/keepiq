@@ -17,16 +17,19 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - **WHEN** the owner sets its type to integer with a minimum of 1 and a maximum of 65535, and saves
 - **THEN** the blob holds `"Port": "5432"` and `"@schema": {"Port": {"type": "integer", "minimum": 1, "maximum": 65535}}`
 - **AND** the detail sidebar lists Port but no field named `@schema`
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::stores a schema under @schema and never lists it as a field (vitest: the blob holds Port as "5432" with the integer schema under @schema, and the field list leaves @schema out)
 
 #### Scenario: An old secret still opens
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::reads a blob without schemas as plain text, exactly as before (vitest: every member reads as a string schema and saving writes no @schema member)
 
 #### Scenario: A hidden field from an earlier build
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711
+- @e2e exclude covered by tests/vitest/additional-fields.spec.js::reads a `{ value, kind }` field as its value with the schema of its kind (vitest: a hidden-kind field reads as its value with a hidden string schema, which is what the sidebar masks; the masking itself is not covered here)
 
 ### Requirement: Presets pick a schema, Advanced shows it
 
@@ -70,12 +73,14 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 - **GIVEN** an owner editing a Port field whose schema has a maximum of 65535
 - **WHEN** the owner enters 70000 and saves
 - **THEN** saving is blocked with a message that Port must be at most 65535
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::checks %j against %s (vitest: 70000 against an integer schema with maximum 65535 is refused, 5432 fits)
 
 #### Scenario: Tightening a schema
 
 - **GIVEN** a text field holding a 40-character value
 - **WHEN** the owner sets its maximum length to 32 and saves without changing the value
 - **THEN** saving is blocked until the value is 32 characters or shorter, or the limit is raised
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::checks %j against %s (vitest: a 40-character value does not fit a string schema with maxLength 32) and ::blocks a form while a value or a built-in field does not fit
 
 #### Scenario: An import with a value that does not fit
 @e2e exclude Import-side field fitting; covered by tests/vitest/field-schema.spec.js 'drops the schema of an imported value that does not fit, and keeps the value' (vitest).
