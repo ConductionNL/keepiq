@@ -160,6 +160,7 @@ class FederatedShareResumeTest extends TestCase {
 	 * source's lock, and Bob is told after the commit.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testASuspendedShareResumesWithTheValueEncryptedNow(): void {
 		$this->shares->expects($this->once())->method('resumeSuspended')->willReturnCallback(
@@ -187,6 +188,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * and the answer names the current version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-save-that-lands-during-the-resume-wins
 	 */
 	public function testAValueFromAnOlderVersionIsRefused(): void {
 		$this->shares->expects($this->never())->method('resumeSuspended');

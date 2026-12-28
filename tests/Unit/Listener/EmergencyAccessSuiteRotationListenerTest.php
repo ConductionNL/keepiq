@@ -68,6 +68,9 @@ class EmergencyAccessSuiteRotationListenerTest extends TestCase {
 	 * an already-invalidated contact is left alone.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-names-the-contacts-it-removed
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-a-resumed-rotation-finished-by-accepting-a-loss-names-the-contacts-it-removed
 	 */
 	public function testSweepsContactsOfTheOldSuite(): void {
 		$done = new EmergencyContact();

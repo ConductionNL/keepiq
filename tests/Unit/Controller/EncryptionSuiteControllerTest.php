@@ -1112,6 +1112,8 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 * never the contacts' identities, and never as a gate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-marks-the-revocation-as-a-compromise
 	 */
 	public function testForceRevokeReadsEmergencyCountBeforeCascadeAndSurfacesIt(): void {
 		$revoked = new EncryptionSuite();
