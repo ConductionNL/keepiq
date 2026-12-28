@@ -121,6 +121,7 @@ The strength meter MUST provide live feedback while the user types. The submit b
 Score meaning: 3 = strong (resists online attacks); 4 = very strong (resists offline attacks).
 
 #### Scenario: Weak password rejected
+@e2e exclude Covered by tests/components/MasterPasswordForm.spec.js 'keeps submit disabled when the new password is too weak' (a password the strength check refuses leaves submit disabled and no error text) and tests/components/PasswordStrengthMeter.feedback.spec.js "names the length floor while the password is shorter" and "shows zxcvbn's own warning before the strength label" (the meter says why, with the danger style and an invalid strength-change). Not asserted: the server-side floor.
 - GIVEN a user is setting a master password
 - WHEN they submit a password with zxcvbn score below the configured floor
 - THEN the system MUST reject it with feedback explaining why
@@ -450,12 +451,14 @@ When a user declares their master password compromised, the system MUST tell the
 The system MUST NOT report success in terms that imply the vault is secure again. Migration progress and the terminal outcome MUST be presented inside the recovery dialog, alongside this warning and the count of records still awaiting rotation.
 
 #### Scenario: Warning shown before the user confirms
+@e2e exclude Covered by tests/components/CompromiseRecoveryForm.spec.js 'warns before confirming that values must be changed at their source' (the form says the secrets must be assumed exposed and changed at their source, that key rotation restores access and does not make the old values safe).
 
 - **GIVEN** a user has opened the compromise-recovery form
 - **WHEN** the form is displayed
 - **THEN** it MUST state that every secret value should be rotated, and that key rotation restores access so the user can change those values — not that the secrets are safe
 
 #### Scenario: Terminal message is not an all-clear
+@e2e exclude Covered in part by tests/components/CompromiseRecoveryForm.spec.js 'never claims the vault is now secure' (a terminal outcome of 12 migrated secrets says so, repeats that the values are still to be considered exposed, and never says the vault is now secure). Not asserted: the failed count in the same message.
 
 - **GIVEN** a compromise-recovery migration that has terminated
 - **WHEN** the outcome is presented in the recovery dialog
@@ -464,6 +467,7 @@ The system MUST NOT report success in terms that imply the vault is secure again
 - **AND** it MUST NOT claim the vault is now secure
 
 #### Scenario: Progress is visible inside the recovery dialog
+@e2e exclude Covered by tests/components/CompromiseRecoveryForm.spec.js 'shows live progress across all stores while running' (4 of 10 records re-encrypted, 40 percent and a progress bar) and 'does not present an outcome while an acknowledgement is pending' (no terminal wording while the migration runs), and tests/components/CompromiseRecoveryForm.paths.spec.js 'words the progress without ever reporting an outcome'.
 
 - **GIVEN** a compromise-recovery migration is running
 - **WHEN** the user watches the recovery dialog
