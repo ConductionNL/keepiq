@@ -6547,7 +6547,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Gedeelde teammappen: {n}",
         "Sharing as a team folder failed for: {names}": "Delen als teammap mislukt voor: {names}",
         "Ready since {date}": "Klaargezet {date}",
-        "I did not expect this": "Ik verwacht dit niet"
+        "I did not expect this": "Ik verwacht dit niet",
+        "Credential handovers": "Toegangsgegevens",
+        "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Jaetut tiimikansiot: {n}",
         "Sharing as a team folder failed for: {names}": "Jakaminen tiimikansiona epäonnistui: {names}",
         "Ready since {date}": "Valmiina {date} alkaen",
-        "I did not expect this": "En odottanut tätä"
+        "I did not expect this": "En odottanut tätä",
+        "Credential handovers": "Luovutetut tunnukset",
+        "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa."
     },
     "nplurals=2; plural=(n != 1);"
 )
