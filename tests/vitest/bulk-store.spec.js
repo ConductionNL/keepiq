@@ -55,6 +55,7 @@ describe('bulk store: chunked runner', () => {
 		setActivePinia(createPinia())
 	})
 
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-nothing-is-dropped-silently
 	it('reports every selected item exactly once, nothing dropped', async () => {
 		const bulk = useBulkStore()
 		const ids = Array.from({ length: 60 }, (_, i) => `sec-${i}`)
@@ -103,6 +104,7 @@ describe('bulk store: chunked runner', () => {
 		).toHaveLength(35)
 	})
 
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-mixed-selection-skips-the-non-permitted
 	it('keeps what each item answered, ok for no answer, and why a failure failed', async () => {
 		const bulk = useBulkStore()
 		const answers = {
@@ -152,6 +154,7 @@ describe('bulk store: chunked runner', () => {
 		})
 	})
 
+	// @spec openspec/specs/bulk-actions/spec.md#scenario-nothing-is-dropped-silently
 	it('retryFailed re-runs ONLY the failed subset and merges the report', async () => {
 		const bulk = useBulkStore()
 		let failOnce = true
