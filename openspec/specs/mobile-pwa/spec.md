@@ -28,6 +28,7 @@ The system MUST provide a maskable icon with an adequate safe zone, an any-purpo
 - GIVEN the app is installed to the home screen
 - WHEN the launcher applies an adaptive-icon mask
 - THEN the Keepiq glyph MUST remain fully visible within the safe zone
+- @e2e exclude covered by tests/vitest/pwaMaskableIcon.spec.js (the icon is a full-bleed square, every corner of the glyph box sits inside the safe-zone circle, the glyph is centred, and the raster copies are 192 and 512 pixels) and tests/Unit/Controller/WebManifestControllerTest.php::testManifestShape (the manifest offers a maskable icon at both sizes); a real launcher mask cannot be driven headless (vitest, phpunit)
 
 ### Requirement: Mobile-First Responsive Core Flows
 The vault list, secret detail with reveal/copy, search, TOTP display, and lock/unlock MUST be usable on a narrow mobile viewport — single-column, no horizontal overflow, and a minimum 44×44 CSS-px touch target for reveal, copy, and primary actions — using the NL Design System double-fallback CSS pattern.
@@ -55,6 +56,7 @@ The feature MUST NOT introduce offline caching, offline vault access, an app-she
 - GIVEN the installed PWA without connectivity
 - WHEN the user opens it
 - THEN it MUST behave like the live-fetch web app with no cached secrets, offline caching remaining with `offline-readonly-cache`
+- @e2e exclude superseded: the clause that nothing is cached no longer holds, because the offline-readonly-cache feature registers an app-shell service worker from App.vue and caches the vault read-only. The boundary this scenario drew (no offline caching in mobile-pwa itself) is kept by that feature owning it; its behaviour is tested by tests/vitest/offline-service-worker.spec.js and tests/vitest/offline-cache.spec.js (vitest)
 
 ## User Stories
 
