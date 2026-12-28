@@ -153,6 +153,7 @@ The system MUST let a login hold passkeys in its own `passkeys` field, RSA-encry
 The detail sidebar MUST list a secret's passkeys, for any type whose row holds a value, with relying party, user name and created date, and MUST NOT show or offer to copy any passkey's private key, in any mode.
 
 #### Scenario: A vault user sees the passkeys of a login
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'lists the passkeys without a private key, with Delete for its owner' and "shows each passkey's site, user name and created date, read like a standalone passkey" (both passkeys are listed with site, user name and created date, and the private key text is nowhere in the page) (vitest).
 
 - **GIVEN** a login whose `passkeys` field holds two credentials
 - **WHEN** the user opens it in the secret detail sidebar
@@ -183,6 +184,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 On a use-only copy, the web app MUST show and allow copying the current code and MUST list the passkeys by their metadata, and MUST NOT show the seed or any passkey private key. On view-only, read-only and federated read-only copies, the code and passkey rows MUST follow the login's existing rules: no Delete action on a passkey and no editing of the seed.
 
 #### Scenario: A use-only recipient copies the code
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'a use-only copy shows the code and lists the passkeys, without Delete' (the code row and both passkeys are shown, neither the seed nor the private key is in the page, and no Delete is offered) (vitest).
 
 - **GIVEN** Bob with a use-only copy of a login that holds a seed and a passkey
 - **WHEN** he opens it in the secret list at /secrets
