@@ -132,7 +132,8 @@ class FanOutShareRowTest extends TestCase {
 	public function testSkippedReportsTheRowAndTheReason(): void {
 		$row = new FanOutShareRow(row: self::fullRow());
 
-		$this->assertSame(expected: ['sourceSecretId' => 'src-1', 'targetUserId' => 'alice', 'reason' => 'not shared'], actual: $row->skipped(reason: 'not shared'));
+		$expected = ['sourceSecretId' => 'src-1', 'targetUserId' => 'alice', 'reason' => 'not shared'];
+		$this->assertSame(expected: $expected, actual: $row->skipped(reason: 'not shared'));
 	}//end testSkippedReportsTheRowAndTheReason()
 
 	/**
@@ -143,6 +144,7 @@ class FanOutShareRowTest extends TestCase {
 	public function testCreatedReportsTheRowAndTheCopy(): void {
 		$row = new FanOutShareRow(row: self::fullRow());
 
-		$this->assertSame(expected: ['sourceSecretId' => 'src-1', 'targetUserId' => 'alice', 'recipientSecretId' => 'copy-9'], actual: $row->created(copyId: 'copy-9'));
+		$expected = ['sourceSecretId' => 'src-1', 'targetUserId' => 'alice', 'recipientSecretId' => 'copy-9'];
+		$this->assertSame(expected: $expected, actual: $row->created(copyId: 'copy-9'));
 	}//end testCreatedReportsTheRowAndTheCopy()
 }//end class
