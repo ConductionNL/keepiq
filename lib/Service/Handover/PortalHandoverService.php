@@ -83,7 +83,7 @@ class PortalHandoverService {
 	 * @param PortalSubject $subject The verified subject
 	 * @param string        $itemId  The item
 	 *
-	 * @return array{fields: array<int, array{label: string, value: string}>, shownAt: string, hideAfterSeconds: int}
+	 * @return array<string, mixed> The fields, shownAt and hideAfterSeconds, and the note and trail when they have content
 	 *
 	 * @throws HandoverException 404 on any failure
 	 *
@@ -109,8 +109,39 @@ class PortalHandoverService {
 		$this->audit->item(eventType: AuditEventTypes::HANDOVER_ITEM_REVEALED, handed: $handed, actor: $actor);
 		$this->noticeStaff(handed: $handed, notice: ['subject' => 'handover_shown', 'contact' => $subject->name, 'at' => $now]);
 
-		return ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
+		$answer = ['fields' => $fields, 'shownAt' => $now->format(DATE_ATOM), 'hideAfterSeconds' => self::HIDE_AFTER_SECONDS];
+		return array_merge($answer, self::revealContext(item: $item, handover: $handover));
 	}//end reveal()
+
+	/**
+	 * What the portal shows around the revealed values: the sender's note and the breadcrumb.
+	 *
+	 * The note is the handover's own note, signed with its creator's name, and is left out when the
+	 * handover has none. The trail names the environment and the item, the last being the page the
+	 * client is on, and leaves out an empty label. Both are plain text; neither holds a secret.
+	 *
+	 * @param HandoverItem $item     The revealed item
+	 * @param Handover     $handover Its handover
+	 *
+	 * @return array{note?: array{author: string, text: string}, trail?: list<string>} The parts that have content
+	 *
+	 * @spec openspec/changes/reveal-note-trail/specs/portal-handover/spec.md#requirement-a-reveal-answer-carries-the-senders-note-and-the-trail
+	 */
+	private static function revealContext(HandoverItem $item, Handover $handover): array {
+		$context = [];
+		$note    = trim($handover->getNote());
+		if ($note !== '') {
+			$context['note'] = ['author' => trim($handover->getCreatedByName()), 'text' => $note];
+		}
+
+		$labels = [trim($handover->getEnvironmentLabel()), trim($item->getLabel())];
+		$trail  = array_values(array_filter($labels, static fn (string $label): bool => $label !== ''));
+		if ($trail !== []) {
+			$context['trail'] = $trail;
+		}
+
+		return $context;
+	}//end revealContext()
 
 	/**
 	 * The columns a reveal sets: shown, the sealed material wiped, and who revealed it when.
