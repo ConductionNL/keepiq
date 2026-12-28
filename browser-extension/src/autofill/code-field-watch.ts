@@ -10,15 +10,15 @@ import { composedAncestors } from './visibility'
 /** Mutations of one burst are looked at once. */
 export const WATCH_DEBOUNCE_MS = 150
 
-/** The field takes up room on the page: no ancestor hides it, and its own style does not. */
-function isShown(field: Element): boolean {
-	for (const element of composedAncestors(field)) {
-		if (element.hasAttribute('hidden')) return false
-		const style = getComputedStyle(element)
-		if (style.display === 'none' || (element === field && style.visibility === 'hidden')) return false
-	}
-	return true
+/** This element, as an ancestor or the field itself, hides what it holds. */
+const hides = (element: Element, own: boolean): boolean => {
+	if (element.hasAttribute('hidden')) return true
+	const style = getComputedStyle(element)
+	return style.display === 'none' || (own && style.visibility === 'hidden')
 }
+
+/** The field takes up room on the page: no ancestor hides it, and its own style does not. */
+const isShown = (field: Element): boolean => ![...composedAncestors(field)].some((element) => hides(element, element === field))
 
 /** A visible code group is on the page now. */
 const codeFieldShown = (): boolean => findCodeGroups(document).some((group) => group.some(isShown))

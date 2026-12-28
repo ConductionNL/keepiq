@@ -65,9 +65,14 @@ function contentReply(m: ContentToBackground, sender: Sender): Promise<unknown> 
 	return null
 }
 
-function onContentEvent(m: ContentToBackground, sender: Sender): void {
+/** The page-level kinds: a page announced itself, or a code field appeared on it. */
+function onPageEvent(m: Extract<ContentToBackground, { kind: 'page_ready' | 'code_field' }>, sender: Sender): void {
 	if (m.kind === 'page_ready') onPageReady(m, sender)
-	else if (m.kind === 'code_field') onCodeField(sender)
+	else onCodeField(sender)
+}
+
+function onContentEvent(m: ContentToBackground, sender: Sender): void {
+	if (m.kind === 'page_ready' || m.kind === 'code_field') onPageEvent(m, sender)
 	else if (m.kind === 'inline.closed') void closedByHost(m, sender).catch(() => {})
 	else if (m.kind === 'capture.submitted') void captureSubmitted(m, sender).catch((error: unknown) => console.error('[keepiq] capture', error))
 	else if (m.kind === 'capture.reshow') void reshow(sender).catch(() => {})
