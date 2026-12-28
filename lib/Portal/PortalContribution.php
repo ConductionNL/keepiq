@@ -85,62 +85,87 @@ final class PortalContribution {
 	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
 	 * value the portal forwards as the item id, so keepiq proves the row itself.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<string, array{
+	 *   endpoint: string,
+	 *   method: string,
+	 *   fields: array<int, string>,
+	 *   minTrust: string,
+	 *   sensitive: bool,
+	 *   rowField?: string,
+	 *   fieldConfigs?: array<string, array<string, mixed>>,
+	 *   optionsProviders?: array<string, array{type: string, options: list<array{value: string, label: string}>}>
+	 * }>
 	 */
 	public const ACTIONS = [
-	'listCredentialHandovers' => [
-		'endpoint' => '/apps/keepiq/api/portal/handovers',
-		'method' => 'POST',
-		'fields' => ['environmentRef'],
-		'minTrust' => 'low',
-		'sensitive' => false,
-	],
-	'revealCredential' => [
-		'endpoint' => '/apps/keepiq/api/portal/handovers/reveal',
-		'method' => 'POST',
-		'fields' => ['itemId'],
-		'rowField' => 'itemId',
-		'minTrust' => 'substantial',
-		'sensitive' => true,
-	],
-	'credentialLog' => [
-		'endpoint' => '/apps/keepiq/api/portal/handovers/log',
-		'method' => 'POST',
-		'fields' => ['itemId'],
-		'rowField' => 'itemId',
-		'minTrust' => 'low',
-		'sensitive' => false,
-	],
-	'confirmCredential' => [
-		'endpoint' => '/apps/keepiq/api/portal/handovers/confirm',
-		'method' => 'POST',
-		'fields' => ['itemId', 'statement'],
-		'rowField' => 'itemId',
-		'minTrust' => 'substantial',
-		'sensitive' => false,
-	],
-	'requestCredentialRotation' => [
-		'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
-		'method' => 'POST',
-		'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
-		'rowField' => 'itemId',
-		'minTrust' => 'substantial',
-		'sensitive' => false,
-		'fieldConfigs' => self::ROTATION_FIELD_CONFIGS,
-		'optionsProviders' => self::ROTATION_OPTIONS,
-	],
-	'rotateCredential' => [
-		'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
-		'method' => 'POST',
-		'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
-		'minTrust' => 'substantial',
-		'sensitive' => false,
-		'fieldConfigs' => ['itemId' => [
-			'label' => 'Which value',
-			'required' => true,
-			'optionsFrom' => ['app' => 'keepiq', 'collection' => 'credentialHandovers', 'value' => 'itemId', 'label' => 'label'],
-		]] + self::ROTATION_FIELD_CONFIGS,
-		'optionsProviders' => self::ROTATION_OPTIONS,
-	],
+		'listCredentialHandovers' => [
+			'endpoint' => '/apps/keepiq/api/portal/handovers',
+			'method' => 'POST',
+			'fields' => ['environmentRef'],
+			'minTrust' => 'low',
+			'sensitive' => false,
+		],
+		'revealCredential' => [
+			'endpoint' => '/apps/keepiq/api/portal/handovers/reveal',
+			'method' => 'POST',
+			'fields' => ['itemId'],
+			'rowField' => 'itemId',
+			'minTrust' => 'substantial',
+			'sensitive' => true,
+		],
+		'credentialLog' => [
+			'endpoint' => '/apps/keepiq/api/portal/handovers/log',
+			'method' => 'POST',
+			'fields' => ['itemId'],
+			'rowField' => 'itemId',
+			'minTrust' => 'low',
+			'sensitive' => false,
+		],
+		'confirmCredential' => [
+			'endpoint' => '/apps/keepiq/api/portal/handovers/confirm',
+			'method' => 'POST',
+			'fields' => ['itemId', 'statement'],
+			'rowField' => 'itemId',
+			'minTrust' => 'substantial',
+			'sensitive' => false,
+		],
+		'requestCredentialRotation' => [
+			'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
+			'method' => 'POST',
+			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+			'rowField' => 'itemId',
+			'minTrust' => 'substantial',
+			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => [
+					'optionsFrom' => [
+						'app' => 'keepiq',
+						'collection' => 'credentialHandovers',
+						'value' => 'itemId',
+						'label' => 'label',
+					],
+				],
+			] + self::ROTATION_FIELD_CONFIGS,
+			'optionsProviders' => self::ROTATION_OPTIONS,
+		],
+		'rotateCredential' => [
+			'endpoint' => '/apps/keepiq/api/portal/rotation-requests',
+			'method' => 'POST',
+			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
+			'minTrust' => 'substantial',
+			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => [
+					'label' => 'Which value',
+					'required' => true,
+					'optionsFrom' => [
+						'app' => 'keepiq',
+						'collection' => 'credentialHandovers',
+						'value' => 'itemId',
+						'label' => 'label',
+					],
+				],
+			] + self::ROTATION_FIELD_CONFIGS,
+			'optionsProviders' => self::ROTATION_OPTIONS,
+		],
 	];
 }//end class
