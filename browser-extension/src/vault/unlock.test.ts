@@ -367,6 +367,7 @@ describe('PIN', () => {
 	}
 
 	describe('setting', () => {
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-set-and-use-a-pin
 		it('needs the master password, keeps the wrapped key in session only and seals the PIN to the private key', async () => {
 			const account = await newAccount()
 			await unlock(account.id, password)
@@ -404,6 +405,7 @@ describe('PIN', () => {
 			expect(await enablePin(account.id, '😀a😀b😀c', envelope.password)).toEqual({ ok: true })
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-set-and-use-a-pin
 		it('refuses a wrong master password', async () => {
 			const account = await newAccount()
 			await unlock(account.id, password)
@@ -476,6 +478,7 @@ describe('PIN', () => {
 			expect(await readProvenCertificate(id)).toBe(suiteRow.certificate)
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-five-wrong-pins
 		it('says how many attempts are left after a wrong PIN', async () => {
 			const id = await withPin()
 			await lock(id)
@@ -483,6 +486,7 @@ describe('PIN', () => {
 			expect(await hasKey(id)).toBe(false)
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-five-wrong-pins
 		it('forgets the PIN on the fifth wrong one in a row', async () => {
 			const id = await withPin()
 			await lock(id)
@@ -586,6 +590,7 @@ describe('PIN', () => {
 			expect(counted).toBe(1)
 		})
 
+		// @spec openspec/specs/extension-pin-unlock/spec.md#scenario-the-master-password-changed
 		it('forgets a PIN made for another vault key', async () => {
 			const id = await withPin()
 			await lock(id)
