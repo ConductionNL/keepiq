@@ -341,7 +341,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @openapi-status 304 403 404 409
+	 * @openapi-status 304 400 403 404 409 412
 	 *
 	 * @spec openspec/changes/openconnector-secret-store-api/specs/secret-store-api/spec.md
 	 * @spec openspec/specs/secret-store-api/spec.md#requirement-conditional-machine-write-back
@@ -362,23 +362,40 @@ class ApplicationSecretsController extends ApplicationApiController {
 				applicationId: $application->getId(),
 				precondition: $this->ifMatch()
 			);
-		} catch (NotFoundException) {
-			return $this->notFound();
-		} catch (PreconditionFailedException $e) {
-			$response = new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_PRECONDITION_FAILED);
-			$response->addHeader('ETag', $this->envelopeService->etag($e->getCurrent()));
-			return $response;
-		} catch (StaleWriteException) {
-			return new JSONResponse(
-				data: ['message' => 'The secret changed while it was written; read it again and retry'],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		} catch (InvalidArgumentException $e) {
-			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException | PreconditionFailedException | StaleWriteException | InvalidArgumentException $e) {
+			return $this->writeBackRefusal(error: $e);
 		}
 
 		return $this->responseService->envelope(secret: $secret, applicationId: $application->getId());
 	}//end update()
+
+	/**
+	 * The answer to a refused write-back: 404 for an unknown secret, 412 with
+	 * the current ETag for a failed precondition, 409 for a write that raced
+	 * twice, and 400 for an invalid payload.
+	 *
+	 * @param NotFoundException|PreconditionFailedException|StaleWriteException|InvalidArgumentException $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function writeBackRefusal(NotFoundException|PreconditionFailedException|StaleWriteException|InvalidArgumentException $error): JSONResponse {
+		if ($error instanceof NotFoundException) {
+			return $this->notFound();
+		}
+
+		if ($error instanceof PreconditionFailedException) {
+			$response = new JSONResponse(data: ['message' => $error->getMessage()], statusCode: Http::STATUS_PRECONDITION_FAILED);
+			$response->addHeader('ETag', $this->envelopeService->etag($error->getCurrent()));
+			return $response;
+		}
+
+		if ($error instanceof StaleWriteException) {
+			$message = 'The secret changed while it was written; read it again and retry';
+			return new JSONResponse(data: ['message' => $message], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		return new MessageResponse(error: $error, status: Http::STATUS_BAD_REQUEST);
+	}//end writeBackRefusal()
 
 	/**
 	 * The If-Match precondition of a write-back, checked by the service on
@@ -438,7 +455,7 @@ class ApplicationSecretsController extends ApplicationApiController {
 	 *
 	 * @return string|null
 	 */
-	private function resolveFolderId(string $path, string $applicationId): ?string {
+	private function resolveFolderId(string $path, string $applicationId): string|null {
 		$normalized = trim($path, '/');
 		if ($normalized === '') {
 			return null;

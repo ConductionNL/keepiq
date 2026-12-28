@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Έτοιμο από {date}",
         "I did not expect this": "Δεν το περίμενα",
         "Credential handovers": "Παραδοθέντα διαπιστευτήρια",
-        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του."
+        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του.",
+        "Viewed, not yet confirmed": "Προβλήθηκε, δεν έχει επιβεβαιωθεί ακόμη"
     },
     "nplurals=2; plural=(n != 1);"
 )

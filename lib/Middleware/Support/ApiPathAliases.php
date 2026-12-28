@@ -150,39 +150,89 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
 	public static function withVersionedAliases(array $routes): array {
-		$declared = [];
-		$insertAt = 0;
-		foreach (array_values($routes['routes'] ?? []) as $index => $route) {
-			$declared[self::key(route: $route)] = true;
-			if (str_starts_with('/'.ltrim((string) ($route['url'] ?? ''), '/'), self::VERSION_PREFIX.'/') === true) {
-				$insertAt = ($index + 1);
-			}
-		}
+		$original         = array_values($routes['routes'] ?? []);
+		$insertAt         = self::afterLastVersioned(routes: $original);
+		$routes['routes'] = array_merge(
+			array_slice($original, 0, $insertAt),
+			self::aliasesOf(routes: $original),
+			array_slice($original, $insertAt)
+		);
 
-		$aliases = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			$url = '/'.ltrim((string) ($route['url'] ?? ''), '/');
-			if (self::isDeprecated(path: $url) === false || self::isApiFallback(route: $route) === true) {
-				continue;
-			}
+		return $routes;
+	}//end withVersionedAliases()
 
-			$alias = array_merge(
-				$route,
-				[
-					'url'     => self::versioned(path: self::renamed(path: $url)),
-					'postfix' => ($route['postfix'] ?? '').self::ALIAS_POSTFIX,
-				]
-			);
-			if (isset($declared[self::key(route: $alias)]) === false) {
+	/**
+	 * The aliases of the declared routes, in their order, leaving out any whose
+	 * verb and path a declared route already registers.
+	 *
+	 * @param list<array<array-key,mixed>> $routes The declared routes, in order.
+	 *
+	 * @return list<array<array-key,mixed>> The aliases.
+	 */
+	private static function aliasesOf(array $routes): array {
+		$declared = array_fill_keys(array_map(self::key(...), $routes), true);
+		$aliases  = [];
+		foreach ($routes as $route) {
+			$alias = self::aliasOf(route: $route);
+			if ($alias !== null && isset($declared[self::key(route: $alias)]) === false) {
 				$aliases[] = $alias;
 			}
 		}
 
-		$original         = array_values($routes['routes'] ?? []);
-		$routes['routes'] = array_merge(array_slice($original, 0, $insertAt), $aliases, array_slice($original, $insertAt));
+		return $aliases;
+	}//end aliasesOf()
 
-		return $routes;
-	}//end withVersionedAliases()
+	/**
+	 * The position right after the last route already declared under `/api/v1/`, or 0 when there is none.
+	 *
+	 * @param list<array<array-key,mixed>> $routes The declared routes, in order.
+	 *
+	 * @return int Where the aliases go.
+	 */
+	private static function afterLastVersioned(array $routes): int {
+		$insertAt = 0;
+		foreach ($routes as $index => $route) {
+			if (str_starts_with(self::path(route: $route), self::VERSION_PREFIX.'/') === true) {
+				$insertAt = ($index + 1);
+			}
+		}
+
+		return $insertAt;
+	}//end afterLastVersioned()
+
+	/**
+	 * The `/api/v1/` alias of an unversioned API route, under its current name,
+	 * or null when the route needs none (not an unversioned API path, or the API fallback).
+	 *
+	 * @param array<array-key,mixed> $route The route.
+	 *
+	 * @return array<array-key,mixed>|null The alias.
+	 */
+	private static function aliasOf(array $route): ?array {
+		$url = self::path(route: $route);
+		if (self::isDeprecated(path: $url) === false || self::isApiFallback(route: $route) === true) {
+			return null;
+		}
+
+		return array_merge(
+			$route,
+			[
+				'url'     => self::versioned(path: self::renamed(path: $url)),
+				'postfix' => ($route['postfix'] ?? '').self::ALIAS_POSTFIX,
+			]
+		);
+	}//end aliasOf()
+
+	/**
+	 * The path a route registers, with one leading slash.
+	 *
+	 * @param array<array-key,mixed> $route The route.
+	 *
+	 * @return string The path.
+	 */
+	private static function path(array $route): string {
+		return '/'.ltrim((string) ($route['url'] ?? ''), '/');
+	}//end path()
 
 	/**
 	 * Whether a route is the API fallback, a single placeholder after `/api/` that spans segments.

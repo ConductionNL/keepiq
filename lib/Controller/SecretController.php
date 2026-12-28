@@ -207,6 +207,8 @@ class SecretController extends OCSController {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @openapi-status 403 404
+	 *
 	 * @spec openspec/changes/implement-secrets/tasks.md#task-4.1
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
@@ -217,6 +219,18 @@ class SecretController extends OCSController {
 			return new JSONResponse(data: ['message' => 'Unauthorized'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		return $this->shownResponse(id: $id, userId: $userId);
+	}//end show()
+
+	/**
+	 * The secret a signed-in user reads, or the refusal: 404 when it does not exist, 403 when it is not theirs to read.
+	 *
+	 * @param string $id     The secret ID
+	 * @param string $userId The reading user
+	 *
+	 * @return JSONResponse
+	 */
+	private function shownResponse(string $id, string $userId): JSONResponse {
 		try {
 			$secret = $this->secretService->get($id, $userId);
 		} catch (NotFoundException $e) {
@@ -224,16 +238,11 @@ class SecretController extends OCSController {
 		} catch (ForbiddenException|SuiteBlockedException $e) {
 			// A privileged copy outside its window carries a code, so the
 			// client offers to ask for access (capability-requirements-from-the-matrix 3.1).
-			$body = ['message' => $e->getMessage()];
-			if ($e instanceof ForbiddenException && $e->policyCode() !== null) {
-				$body['code'] = $e->policyCode();
-			}
-
-			return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
+			return $this->forbidden(exception: $e);
 		}
 
 		return new JSONResponse(data: $this->shownData(secret: $secret, userId: $userId));
-	}//end show()
+	}//end shownResponse()
 
 	/**
 	 * The secret as the edit dialog reads it: its holder's tags and website addresses ride along.
@@ -414,7 +423,7 @@ class SecretController extends OCSController {
 	 *
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
-	private function extraUrls(mixed $urls, ?string $ownerType): ?array {
+	private function extraUrls(mixed $urls, string|null $ownerType): array|null {
 		if ($urls === null || $this->urls === null) {
 			return null;
 		}
