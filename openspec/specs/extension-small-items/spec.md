@@ -42,6 +42,7 @@ Going back from an item MUST return to the same place in the list. The popup MUS
 - **GIVEN** a browser without session storage
 - **WHEN** the popup closes on Generator and opens again
 - **THEN** it opens on Generator
+- @e2e exclude covered by browser-extension/src/background/requests.test.ts::keeps the last tab in the worker where the browser has no session storage (the tab is remembered and forgotten on lock with `storage.session` removed) (extension vitest, run with npm test in browser-extension)
 
 #### Scenario: Offline folders, blocked items
 - **GIVEN** no server, or a blocked item
