@@ -64,7 +64,7 @@ class SecretControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
+		$this->secretService = $this->createMock(SecretService::class);
 	}//end setUp()
 
 	/**
@@ -77,15 +77,15 @@ class SecretControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): SecretController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SecretController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			secretService: $this->secretService,
 			userSession: $session,
 		);

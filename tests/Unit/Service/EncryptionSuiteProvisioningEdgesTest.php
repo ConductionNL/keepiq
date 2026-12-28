@@ -65,8 +65,8 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->ca = $this->createMock(CertificateAuthorityService::class);
+		$this->users = $this->createMock(IUserManager::class);
 	}//end setUp()
 
 	/**
@@ -115,7 +115,7 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 		$suite->setCertificate($certificate);
 		$suite->setOwnerType('user');
 		$suite->setOwnerId('alice');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getCloudId')->willReturn('alice@cloud.example.test');
 		$this->users->method('get')->with('alice')->willReturn($user);
 		$this->ca->expects($this->once())->method('signPublicKey')
@@ -132,11 +132,11 @@ final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	 */
 	private function service(): EncryptionSuiteProvisioningService {
 		return new EncryptionSuiteProvisioningService(
-			mapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			mapper: $this->createMock(EncryptionSuiteMapper::class),
 			caService: $this->ca,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			userManager: $this->users,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 }//end class

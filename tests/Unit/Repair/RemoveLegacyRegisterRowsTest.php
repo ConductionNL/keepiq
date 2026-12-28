@@ -254,7 +254,7 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 		$this->configurationsTable = false;
 		$configurations = $this->configurations;
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects(self::once())->method('info')->with(self::stringContains(string: '1 schema(s), 2 register(s) and 0 configuration(s) removed'));
 		$this->step()->run($output);
 

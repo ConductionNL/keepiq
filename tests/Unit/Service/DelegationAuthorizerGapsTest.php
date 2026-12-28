@@ -41,8 +41,8 @@ class DelegationAuthorizerGapsTest extends TestCase {
 	 */
 	private function authorizer(?SecretMapper $secrets = null): DelegationAuthorizer {
 		return new DelegationAuthorizer(
-			secretMapper: ($secrets ?? $this->createMock(originalClassName: SecretMapper::class)),
-			rowJudge: $this->createMock(originalClassName: ShareRowJudge::class),
+			secretMapper: ($secrets ?? $this->createMock(SecretMapper::class)),
+			rowJudge: $this->createMock(ShareRowJudge::class),
 		);
 	}//end authorizer()
 
@@ -52,7 +52,7 @@ class DelegationAuthorizerGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDelegableSecretRequiresADelegate(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findById')->with('s-1')->willReturn(new Secret());
 
 		$this->expectException(InvalidArgumentException::class);

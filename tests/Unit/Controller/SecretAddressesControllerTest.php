@@ -248,7 +248,7 @@ class SecretAddressesControllerTest extends TestCase {
 	public function testTheListMarksTheRowsFromPasswork(): void {
 		$this->secretService->method('list')->willReturn(['items' => [['id' => 's1'], ['id' => 's2']], 'total' => 2]);
 		$this->urlMapper->method('findUrlsBySecretIds')->willReturn([]);
-		$maps = $this->createMock(originalClassName: PassworkSyncMaps::class);
+		$maps = $this->createMock(PassworkSyncMaps::class);
 		$maps->expects($this->once())->method('withOrigin')->with([['id' => 's1', 'additionalUrls' => []], ['id' => 's2', 'additionalUrls' => []]])
 			->willReturn([['id' => 's1', 'passworkSyncedAt' => '2026-12-19T14:02:00+00:00'], ['id' => 's2']]);
 		$controller = new SecretController(

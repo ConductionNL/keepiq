@@ -54,9 +54,9 @@ class ScheduledVaultBackupJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->backups = $this->createMock(originalClassName: BackupService::class);
+		$this->backups = $this->createMock(BackupService::class);
 		$this->job = new ScheduledVaultBackupJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			backups: $this->backups,
 		);
 	}//end setUp()

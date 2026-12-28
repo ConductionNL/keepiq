@@ -60,7 +60,7 @@ class PasskeyControllerManageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: PasskeyService::class);
+		$this->service = $this->createMock(PasskeyService::class);
 	}//end setUp()
 
 	/**
@@ -73,18 +73,18 @@ class PasskeyControllerManageTest extends TestCase {
 	private function controller(?string $uid = 'alice'): PasskeyController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new PasskeyController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			userSession: $session,
-			throttler: $this->createMock(originalClassName: IThrottler::class),
+			throttler: $this->createMock(IThrottler::class),
 		);
 	}//end controller()
 

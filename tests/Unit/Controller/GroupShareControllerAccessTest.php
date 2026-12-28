@@ -62,7 +62,7 @@ class GroupShareControllerAccessTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: GroupShareService::class);
+		$this->service = $this->createMock(GroupShareService::class);
 	}//end setUp()
 
 	/**
@@ -75,15 +75,15 @@ class GroupShareControllerAccessTest extends TestCase {
 	private function controller(?string $uid = 'alice'): GroupShareController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new GroupShareController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			groupShareService: $this->service,
 			userSession: $session
 		);

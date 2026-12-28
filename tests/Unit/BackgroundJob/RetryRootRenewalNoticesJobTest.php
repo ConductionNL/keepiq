@@ -55,9 +55,9 @@ class RetryRootRenewalNoticesJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->notices = $this->createMock(originalClassName: RootRenewalNoticeDelivery::class);
+		$this->notices = $this->createMock(RootRenewalNoticeDelivery::class);
 		$this->job = new RetryRootRenewalNoticesJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			notices: $this->notices,
 		);
 	}//end setUp()

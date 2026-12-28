@@ -82,10 +82,10 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->shareMapper = $this->createMock(originalClassName: FederatedShareMapper::class);
-		$this->messenger = $this->createMock(originalClassName: FederatedShareMessenger::class);
-		$this->audit = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
+		$this->messenger = $this->createMock(FederatedShareMessenger::class);
+		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->delivery = new FederatedNotificationDelivery(
 			shareMapper: $this->shareMapper,
 			messenger: $this->messenger,
@@ -224,6 +224,6 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 		$now = new DateTime();
 		$this->assertSame(expected: 0, actual: $this->delivery->retryDue(now: $now));
 		$this->assertNotNull(actual: $row->getNextNotifyAt());
-		$this->assertGreaterThan(expected: $now, actual: $row->getNextNotifyAt());
+		$this->assertGreaterThan($now, $row->getNextNotifyAt());
 	}//end testADeletedSecretsUnshareWithoutAVersionKeepsRetrying()
 }//end class

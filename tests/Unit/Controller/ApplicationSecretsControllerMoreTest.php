@@ -118,12 +118,12 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->folderMapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
-		$this->envelopeService = $this->createMock(originalClassName: MachineSecretEnvelopeService::class);
-		$this->responseService = $this->createMock(originalClassName: MachineSecretResponseService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->folderMapper = $this->createMock(FolderMapper::class);
+		$this->secretService = $this->createMock(SecretService::class);
+		$this->envelopeService = $this->createMock(MachineSecretEnvelopeService::class);
+		$this->responseService = $this->createMock(MachineSecretResponseService::class);
 
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)

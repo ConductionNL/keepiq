@@ -62,7 +62,7 @@ class ShareControllerMoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->shareService = $this->createMock(originalClassName: ShareService::class);
+		$this->shareService = $this->createMock(ShareService::class);
 	}//end setUp()
 
 	/**
@@ -75,15 +75,15 @@ class ShareControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'alice'): ShareController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new ShareController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			shareService: $this->shareService,
 			userSession: $session,
 		);
@@ -97,7 +97,7 @@ class ShareControllerMoreTest extends TestCase {
 	 * @return ShareTarget&MockObject
 	 */
 	private function shareTarget(array $row): ShareTarget&MockObject {
-		$entity = $this->createMock(originalClassName: ShareTarget::class);
+		$entity = $this->createMock(ShareTarget::class);
 		$entity->method('jsonSerialize')->willReturn($row);
 
 		return $entity;

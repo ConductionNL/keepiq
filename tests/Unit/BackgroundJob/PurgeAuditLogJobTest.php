@@ -71,11 +71,11 @@ class PurgeAuditLogJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->auditService = $this->createMock(originalClassName: AuditService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->auditService = $this->createMock(AuditService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->job = new PurgeAuditLogJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			auditService: $this->auditService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,

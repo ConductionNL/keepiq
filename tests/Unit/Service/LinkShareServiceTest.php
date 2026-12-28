@@ -21,9 +21,9 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\GroupShare;
 use OCA\Keepiq\Db\GroupShareMapper;
+use OCA\Keepiq\Db\LinkShare;
 use OCA\Keepiq\Db\LinkShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegation;
@@ -37,10 +37,10 @@ use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareGrantReader;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\WriteLockService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IGroupManager;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -71,8 +71,8 @@ class LinkShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: LinkShareMapper::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(LinkShareMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		// The REAL authorization service over mocked mappers (keepiq#214):
 		// every secret is alice's own unless a test says otherwise.
@@ -195,7 +195,7 @@ class LinkShareServiceTest extends TestCase {
 	/**
 	 * Build a user-owned secret row.
 	 *
-	 * @param string $id      The secret id
+	 * @param string $id The secret id
 	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
@@ -212,7 +212,7 @@ class LinkShareServiceTest extends TestCase {
 	 * Create a link share as $userId for $secretId with valid fields.
 	 *
 	 * @param string $secretId The secret id
-	 * @param string $userId   The acting user
+	 * @param string $userId The acting user
 	 *
 	 * @return LinkShare
 	 */

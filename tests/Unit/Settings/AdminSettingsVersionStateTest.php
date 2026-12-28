@@ -54,18 +54,18 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 * @return AdminSettings
 	 */
 	private function general(string $running, string $configured): AdminSettings {
-		$l10n = $this->createStub(originalClassName: IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$state = $this->createStub(originalClassName: IInitialState::class);
+		$state = $this->createStub(IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->provided[] = [$key, $value];
 		});
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($this->once())->method('getAppVersion')->with('keepiq')->willReturn($running);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->once())
 			->method('getValueString')
 			->with('keepiq', 'config_version', '')
@@ -123,16 +123,16 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testDescribingTheAreaReadsNoVersion(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($this->never())->method('getAppVersion');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->never())->method('getValueString');
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())->method('t')->with('General')->willReturn('Algemeen');
 
 		$area = new AdminSettings(
 			l10n: $l10n,
-			initialState: $this->createStub(originalClassName: IInitialState::class),
+			initialState: $this->createStub(IInitialState::class),
 			appManager: $apps,
 			appConfig: $config
 		);

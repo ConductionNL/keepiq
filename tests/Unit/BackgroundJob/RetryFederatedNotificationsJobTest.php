@@ -63,10 +63,10 @@ class RetryFederatedNotificationsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->delivery = $this->createMock(originalClassName: FederatedNotificationDelivery::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->delivery = $this->createMock(FederatedNotificationDelivery::class);
 		$this->job = new RetryFederatedNotificationsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			delivery: $this->delivery,
 			logger: $this->logger,
 			partnerShares: $this->createStub(PartnerShareRevoker::class),

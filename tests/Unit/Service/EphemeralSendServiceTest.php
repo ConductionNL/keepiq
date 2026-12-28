@@ -43,7 +43,7 @@ class EphemeralSendServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: EphemeralSendMapper::class);
+		$this->mapper = $this->createMock(EphemeralSendMapper::class);
 		$this->service = new EphemeralSendService(mapper: $this->mapper);
 	}//end setUp()
 

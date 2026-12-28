@@ -99,9 +99,9 @@ class SiemConnectionReportCallersTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->sent = [];
-		$this->sinkMapper = $this->createMock(originalClassName: SiemSinkMapper::class);
-		$this->queueMapper = $this->createMock(originalClassName: SiemQueueItemMapper::class);
-		$this->transport = $this->createMock(originalClassName: SiemTransport::class);
+		$this->sinkMapper = $this->createMock(SiemSinkMapper::class);
+		$this->queueMapper = $this->createMock(SiemQueueItemMapper::class);
+		$this->transport = $this->createMock(SiemTransport::class);
 
 		$this->sinkMapper->method('insert')->willReturnArgument(0);
 		$this->sinkMapper->method('update')->willReturnArgument(0);
@@ -113,7 +113,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 	 * @return ConnectionReporter
 	 */
 	private function recordingReporter(): ConnectionReporter {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				$this->sent[] = $event;
@@ -121,7 +121,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 		);
 
 		$store = [];
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$store): string {
 				return ($store[$key] ?? $default);
@@ -134,7 +134,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1_760_000_000);
 
 		return new ConnectionReporter(
@@ -156,7 +156,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 		return new SiemSinkService(
 			sinkMapper: $this->sinkMapper,
 			queueMapper: $this->queueMapper,
-			crypto: $this->createMock(originalClassName: ICrypto::class),
+			crypto: $this->createMock(ICrypto::class),
 			transport: $this->transport,
 			connectionReporter: $reporter,
 		);
@@ -175,7 +175,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 			queueMapper: $this->queueMapper,
 			transport: $this->transport,
 			sinkService: $this->sinkService(reporter: null),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			notificationService: null,
 			logger: new NullLogger(),
 			connectionReporter: $reporter,
@@ -308,7 +308,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedSinkCreateAsksForNothing(): void {
-		$reporter = $this->createMock(originalClassName: ConnectionReporter::class);
+		$reporter = $this->createMock(ConnectionReporter::class);
 		$reporter->expects($this->never())->method('siemSinksChanged');
 
 		try {
@@ -339,7 +339,7 @@ class SiemConnectionReportCallersTest extends TestCase {
 		);
 		$this->transport->method('deliver')->willThrowException(new RuntimeException('down'));
 
-		$reporter = $this->createMock(originalClassName: ConnectionReporter::class);
+		$reporter = $this->createMock(ConnectionReporter::class);
 		$reporter->expects($this->once())->method('reportSiemDrain')->with(
 			2,
 			$this->callback(

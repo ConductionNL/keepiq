@@ -66,8 +66,8 @@ class RotationControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->rotationService = $this->createMock(originalClassName: RotationPolicyService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->rotationService = $this->createMock(RotationPolicyService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -80,16 +80,16 @@ class RotationControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): RotationController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
 		$this->userSession->method('getUser')->willReturn($user);
 
 		return new RotationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			rotationService: $this->rotationService,
-			secretService: $this->createMock(originalClassName: SecretService::class),
+			secretService: $this->createMock(SecretService::class),
 			userSession: $this->userSession,
 		);
 	}//end controller()

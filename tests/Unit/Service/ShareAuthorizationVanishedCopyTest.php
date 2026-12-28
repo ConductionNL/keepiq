@@ -71,8 +71,8 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$this->judge = $this->createMock(originalClassName: ShareRowJudge::class);
+		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->judge = $this->createMock(ShareRowJudge::class);
 		$this->source = $this->secret(id: 'src-1', ownerId: 'alice');
 
 		$row = new ShareTarget();
@@ -159,7 +159,7 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	private function service(): ShareAuthorizationService {
 		return new ShareAuthorizationService(
 			secretMapper: $this->secrets,
-			delegationMapper: $this->createMock(originalClassName: SecretDelegationMapper::class),
+			delegationMapper: $this->createMock(SecretDelegationMapper::class),
 			rowJudge: $this->judge,
 		);
 	}//end service()

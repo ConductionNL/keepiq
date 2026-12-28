@@ -58,7 +58,7 @@ final class AdminSettingsValidationTest extends TestCase {
 	 * @return AdminSettingsService
 	 */
 	private function service(): AdminSettingsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnArgument(2);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 		$appConfig->method('getValueBool')->willReturnArgument(2);
@@ -73,9 +73,9 @@ final class AdminSettingsValidationTest extends TestCase {
 
 		return new AdminSettingsService(
 			appConfig: $appConfig,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 

@@ -80,9 +80,9 @@ class RecoveryOfficerControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->policy = $this->createMock(originalClassName: RecoveryPolicyService::class);
-		$this->keys = $this->createMock(originalClassName: RecoveryKeyService::class);
-		$this->requests = $this->createMock(originalClassName: RecoveryRequestService::class);
+		$this->policy = $this->createMock(RecoveryPolicyService::class);
+		$this->keys = $this->createMock(RecoveryKeyService::class);
+		$this->requests = $this->createMock(RecoveryRequestService::class);
 	}//end setUp()
 
 	/**
@@ -95,15 +95,15 @@ class RecoveryOfficerControllerTest extends TestCase {
 	private function controller(?string $uid = 'olga'): RecoveryOfficerController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryOfficerController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			policy: $this->policy,
 			keys: $this->keys,
 			requests: $this->requests,

@@ -48,15 +48,15 @@ class ComplianceReportServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: ComplianceReportMapper::class);
+		$this->mapper = $this->createMock(ComplianceReportMapper::class);
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturn($result);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
@@ -67,7 +67,7 @@ class ComplianceReportServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('0.2.99-test');
 
 		$this->service = new ComplianceReportService(
@@ -139,10 +139,10 @@ class ComplianceReportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRotationPostureDegradesGracefully(): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use ($result) {
 				if (str_contains($sql, 'rotation_flags') === true || str_contains($sql, 'expiry_policies') === true) {
@@ -153,10 +153,10 @@ class ComplianceReportServiceTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		$appConfig->method('getValueBool')->willReturn(false);
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('x');
 
 		$service = new ComplianceReportService(
@@ -180,32 +180,32 @@ class ComplianceReportServiceTest extends TestCase {
 	 */
 	public function testUserSharesLeaveOutQuarantinedRows(): void {
 		$queries = [];
-		$result  = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use (&$queries, $result) {
 				$queries[] = $sql;
 				return $result;
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		(new ComplianceReportService(
 			mapper: $this->mapper,
 			db: $db,
 			appConfig: $appConfig,
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(IAppManager::class),
 		))->aggregate();
 		$shareQueries = array_values(array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'keepiq_share_targets')));
 		$this->assertCount(1, $shareQueries);
 
 		$this->openDatabase();
 		try {
-			$count  = fn (): int => (int)$this->db->executeQuery($shareQueries[0])->fetchOne();
+			$count = fn (): int => (int)$this->db->executeQuery($shareQueries[0])->fetchOne();
 			$before = $count();
-			$owner  = $this->user('owner');
+			$owner = $this->user('owner');
 			$source = $this->insertSecret(ownerId: $owner, createdAt: new DateTime())->getId();
 			foreach ([false, true] as $quarantined) {
 				$recipient = $this->user('recipient');
@@ -232,23 +232,23 @@ class ComplianceReportServiceTest extends TestCase {
 	 */
 	public function testTheCountsAskForTheLiveStatesOnly(): void {
 		$queries = [];
-		$result  = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchOne')->willReturn(0);
 		$result->method('fetch')->willReturn(false);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeQuery')->willReturnCallback(
 			static function (string $sql) use (&$queries, $result) {
 				$queries[] = $sql;
 				return $result;
 			}
 		);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(365);
 		(new ComplianceReportService(
 			mapper: $this->mapper,
 			db: $db,
 			appConfig: $appConfig,
-			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appManager: $this->createMock(IAppManager::class),
 		))->aggregate();
 
 		$all = implode("\n", $queries);

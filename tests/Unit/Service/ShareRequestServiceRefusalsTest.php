@@ -55,8 +55,8 @@ final class ShareRequestServiceRefusalsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$this->notifications = $this->createMock(originalClassName: NotificationService::class);
+		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->notifications = $this->createMock(NotificationService::class);
 	}//end setUp()
 
 	/**
@@ -98,10 +98,10 @@ final class ShareRequestServiceRefusalsTest extends TestCase {
 	 */
 	private function service(): ShareRequestService {
 		return new ShareRequestService(
-			shareTargetMapper: $this->createMock(originalClassName: ShareTargetMapper::class),
+			shareTargetMapper: $this->createMock(ShareTargetMapper::class),
 			secretMapper: $this->secrets,
 			notificationService: $this->notifications,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 }//end class

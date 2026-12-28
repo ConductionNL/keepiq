@@ -42,10 +42,10 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFoldersSecretsArePurged(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findByFolderId')->with('fol-1')
 			->willReturn([$this->secret('s-1'), $this->secret('s-2')]);
-		$tags = $this->createMock(originalClassName: SecretTagMapper::class);
+		$tags = $this->createMock(SecretTagMapper::class);
 		$purged = [];
 		$tags->expects($this->exactly(2))->method('deleteBySecret')->willReturnCallback(
 			static function (string $id) use (&$purged): int {
@@ -53,7 +53,7 @@ final class SecretChildDataCleanerTest extends TestCase {
 				return 1;
 			}
 		);
-		$urls = $this->createMock(originalClassName: SecretUrlMapper::class);
+		$urls = $this->createMock(SecretUrlMapper::class);
 		$urls->expects($this->exactly(2))->method('deleteBySecret');
 
 		(new SecretChildDataCleaner(secretMapper: $secrets, tagMapper: $tags, urlMapper: $urls))->purgeForFolder(folderId: 'fol-1');
@@ -67,7 +67,7 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCascadeListsNothing(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->never())->method('findByFolderId');
 		$secrets->expects($this->never())->method('findAllByOwner');
 
@@ -84,11 +84,11 @@ final class SecretChildDataCleanerTest extends TestCase {
 	 * @return void
 	 */
 	public function testADepartingOwnersSecretsArePurged(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findAllByOwner')
 			->with('user', 'alice')
 			->willReturn([$this->secret('s-9')]);
-		$tags = $this->createMock(originalClassName: SecretTagMapper::class);
+		$tags = $this->createMock(SecretTagMapper::class);
 		$tags->expects($this->once())->method('deleteByOwner')->with('alice');
 		$tags->expects($this->once())->method('deleteBySecret')->with('s-9');
 

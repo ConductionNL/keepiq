@@ -40,7 +40,6 @@ use RuntimeException;
  * An archive that is missing after the write fails the run and stores nothing.
  */
 #[CoversClass(BackupService::class)]
-#[CoversClass(BackupService::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(AuditEvent::class)]
 class BackupServiceGapsTest extends TestCase {
@@ -52,16 +51,16 @@ class BackupServiceGapsTest extends TestCase {
 	 */
 	public function testUnreadableArchiveFailsTheRun(): void {
 		$missing = sys_get_temp_dir() . '/keepiq-missing-' . bin2hex(random_bytes(6)) . '/archive.zip';
-		$store = $this->createMock(originalClassName: ArchiveStore::class);
+		$store = $this->createMock(ArchiveStore::class);
 		$store->method('tempFolder')->willReturn(sys_get_temp_dir());
 		$store->method('tempFile')->willReturn($missing);
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->expects($this->never())->method('newFile');
 		$store->method('archives')->willReturn($folder);
 
-		$settings = $this->createMock(originalClassName: BackupSettings::class);
+		$settings = $this->createMock(BackupSettings::class);
 		$settings->method('read')->willReturn([BackupSettings::PUBLIC_KEY => '', BackupSettings::RETENTION => 7]);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$statuses = [];
 		$appConfig->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use (&$statuses): bool {
@@ -71,14 +70,14 @@ class BackupServiceGapsTest extends TestCase {
 		);
 
 		$service = new BackupService(
-			writer: $this->createMock(originalClassName: ArchiveWriter::class),
-			cipher: $this->createMock(originalClassName: ArchiveCipher::class),
+			writer: $this->createMock(ArchiveWriter::class),
+			cipher: $this->createMock(ArchiveCipher::class),
 			settings: $settings,
 			store: $store,
 			appConfig: $appConfig,
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			audit: $this->createMock(originalClassName: AuditService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			time: $this->createMock(ITimeFactory::class),
+			audit: $this->createMock(AuditService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		// The fopen() call warns on the missing file before returning false; that warning is not under test.

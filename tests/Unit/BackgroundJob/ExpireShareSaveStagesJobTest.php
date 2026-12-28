@@ -63,10 +63,10 @@ class ExpireShareSaveStagesJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->stages = $this->createMock(originalClassName: ShareSaveStages::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->stages = $this->createMock(ShareSaveStages::class);
 		$this->job = new ExpireShareSaveStagesJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			stages: $this->stages,
 			logger: $this->logger,
 		);

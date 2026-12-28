@@ -125,7 +125,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 	 * @return AttachmentService
 	 */
 	private function service(int $grantsLeft = 0, bool $blobMissing = false, bool $folderMissing = false): AttachmentService {
-		$mapper = $this->createMock(originalClassName: AttachmentMapper::class);
+		$mapper = $this->createMock(AttachmentMapper::class);
 		$mapper->method('findById')->willReturnCallback(
 			fn (string $id): Attachment => $id === 'att-1' ? $this->attachment : throw new DoesNotExistException('none')
 		);
@@ -137,7 +137,7 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		);
 		$mapper->method('findBySourceSecret')->with('sec-1')->willReturn([$this->attachment, self::attachment(id: 'att-2'), self::attachment(id: 'att-3')]);
 
-		$grants = $this->createMock(originalClassName: AttachmentGrantMapper::class);
+		$grants = $this->createMock(AttachmentGrantMapper::class);
 		$grants->method('findByAttachment')->willReturn([self::grant(id: 'g-1', attachmentId: 'att-1'), self::grant(id: 'g-2', attachmentId: 'att-1')]);
 		$grants->method('delete')->willReturnCallback(
 			function (AttachmentGrant $grant): AttachmentGrant {
@@ -157,26 +157,26 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		$secret->setName('Wiki');
 		$secret->setOwnerType('user');
 		$secret->setOwnerId('alice');
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			fn (string $id): Secret => $id === 'sec-1' ? $secret : throw new DoesNotExistException('none')
 		);
 
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(ISimpleFile::class);
 		$file->method('getContent')->willReturn('ciphertext');
 		$file->method('delete')->willReturnCallback(
 			function (): void {
 				$this->trace[] = 'blob';
 			}
 		);
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(ISimpleFolder::class);
 		if ($blobMissing === true) {
 			$folder->method('getFile')->willThrowException(new NotFoundException('gone'));
 		} else {
 			$folder->method('getFile')->willReturn($file);
 		}
 
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		if ($folderMissing === true) {
 			$appData->method('getFolder')->willThrowException(new NotFoundException('no folder yet'));
 			$appData->method('newFolder')->willReturnCallback(
@@ -188,10 +188,10 @@ final class AttachmentDeleteAndListTest extends TestCase {
 		} else {
 			$appData->method('getFolder')->willReturn($folder);
 		}
-		$appDataFactory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$appDataFactory = $this->createMock(IAppDataFactory::class);
 		$appDataFactory->method('get')->willReturn($appData);
 
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->trace[] = [$event->getEventType(), $event->getActorId(), $event->getObjectId(), $event->getMetadata()];
@@ -202,10 +202,10 @@ final class AttachmentDeleteAndListTest extends TestCase {
 			mapper: $mapper,
 			grantMapper: $grants,
 			secretMapper: $secrets,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
 			appDataFactory: $appDataFactory,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			writeLockService: $this->createMock(originalClassName: WriteLockService::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			writeLockService: $this->createMock(WriteLockService::class),
 			eventDispatcher: $events,
 		);
 	}//end service()

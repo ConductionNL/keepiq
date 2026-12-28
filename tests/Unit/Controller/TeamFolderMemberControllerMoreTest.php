@@ -69,7 +69,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: TeamFolderService::class);
+		$this->service = $this->createMock(TeamFolderService::class);
 	}//end setUp()
 
 	/**
@@ -82,15 +82,15 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'olga'): TeamFolderMemberController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new TeamFolderMemberController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			teamFolderService: $this->service,
 			userSession: $session,
 		);

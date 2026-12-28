@@ -60,7 +60,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->approvals = $this->createMock(originalClassName: DeviceApprovalService::class);
+		$this->approvals = $this->createMock(DeviceApprovalService::class);
 	}//end setUp()
 
 	/**
@@ -73,15 +73,15 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): DeviceApprovalController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DeviceApprovalController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			approvals: $this->approvals,
 			userSession: $session,
 		);

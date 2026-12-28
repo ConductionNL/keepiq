@@ -58,11 +58,11 @@ class FederatedPullAnswerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$cloudId = $this->createMock(originalClassName: ICloudId::class);
+		$cloudId = $this->createMock(ICloudId::class);
 		$cloudId->method('getId')->willReturn('alice@home.example');
-		$this->cloudIds = $this->createMock(originalClassName: ICloudIdManager::class);
+		$this->cloudIds = $this->createMock(ICloudIdManager::class);
 		$this->cloudIds->method('getCloudId')->willReturn($cloudId);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->answer = new FederatedPullAnswer(cloudIdManager: $this->cloudIds, valueFields: new FederatedValueFields(), logger: $this->logger);
 	}//end setUp()
 
@@ -91,7 +91,7 @@ class FederatedPullAnswerTest extends TestCase {
 	 * The pull of the recipient's own partner holding the shared secret and declaring totp.
 	 *
 	 * @param array<string,mixed> $payload The pull request
-	 * @param string              $partnerId The pulling partner's id
+	 * @param string $partnerId The pulling partner's id
 	 *
 	 * @return array{source: Secret, partner: FederationPartner, payload: array<string,mixed>}
 	 */
@@ -136,7 +136,7 @@ class FederatedPullAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusesAPullWithoutAPartner(): void {
-		$pull            = $this->pull();
+		$pull = $this->pull();
 		$pull['partner'] = null;
 
 		$this->assertNull(actual: $this->answer->answer(row: $this->share(), pull: $pull));
@@ -158,7 +158,7 @@ class FederatedPullAnswerTest extends TestCase {
 	 */
 	public function testRefusesAWrongOrMissingSharedSecret(): void {
 		$wrong = $this->pull(payload: ['sharedSecret' => 'guess', 'valueFields' => ['totp']]);
-		$none  = $this->pull(payload: ['valueFields' => ['totp']]);
+		$none = $this->pull(payload: ['valueFields' => ['totp']]);
 
 		$this->assertNull(actual: $this->answer->answer(row: $this->share(), pull: $wrong));
 		$this->assertNull(actual: $this->answer->answer(row: $this->share(), pull: $none));

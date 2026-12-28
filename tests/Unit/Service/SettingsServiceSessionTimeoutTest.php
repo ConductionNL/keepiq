@@ -58,7 +58,7 @@ class SettingsServiceSessionTimeoutTest extends TestCase {
 	 * @return SettingsService
 	 */
 	private function service(): SettingsService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->appValues[$key] ?? $default)
 		);
@@ -69,7 +69,7 @@ class SettingsServiceSessionTimeoutTest extends TestCase {
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $userId, string $app, string $key, mixed $default = ''): mixed => ($this->userValues[$key] ?? $default)
 		);
@@ -77,11 +77,11 @@ class SettingsServiceSessionTimeoutTest extends TestCase {
 		return new SettingsService(
 			appConfig: $appConfig,
 			config: $config,
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			container: $this->createMock(ContainerInterface::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
 		);
 	}//end service()
 

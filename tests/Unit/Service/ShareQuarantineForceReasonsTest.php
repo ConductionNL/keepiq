@@ -132,7 +132,7 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 	 * @return ShareQuarantineService
 	 */
 	private function service(): ShareQuarantineService {
-		$quarantined = $this->createMock(originalClassName: QuarantinedShareTargetMapper::class);
+		$quarantined = $this->createMock(QuarantinedShareTargetMapper::class);
 		$quarantined->method('findQuarantinedById')->willReturnCallback(fn (): ShareTarget => $this->row);
 		$quarantined->method('findQuarantined')->willReturnCallback(fn (): array => [$this->row]);
 		$quarantined->method('update')->willReturnCallback(
@@ -148,11 +148,11 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 			}
 		);
 
-		$live = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$live = $this->createMock(ShareTargetMapper::class);
 		$live->method('findBySourceSecretAndTargetUser')->willThrowException(new DoesNotExistException('none'));
 		$live->method('findBySourceSecret')->willReturnCallback(fn (): array => $this->sharesOfTheCopy);
 
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			fn (): Secret => $this->copy ?? throw new DoesNotExistException('gone')
 		);
@@ -163,12 +163,12 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 			}
 		);
 
-		$groupShares = $this->createMock(originalClassName: GroupShareMapper::class);
+		$groupShares = $this->createMock(GroupShareMapper::class);
 		$groupShares->method('findById')->willReturnCallback(
 			fn (): GroupShare => $this->groupShare ?? throw new DoesNotExistException('gone')
 		);
 
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->trace[] = [$event->getEventType(), $event->getMetadata()];
@@ -181,8 +181,8 @@ final class ShareQuarantineForceReasonsTest extends TestCase {
 			secretMapper: $secrets,
 			groupShareMapper: $groupShares,
 			eventDispatcher: $events,
-			teamFolders: $this->createMock(originalClassName: TeamFolderMapper::class),
-			memberships: $this->createMock(originalClassName: TeamFolderMembershipResolver::class),
+			teamFolders: $this->createMock(TeamFolderMapper::class),
+			memberships: $this->createMock(TeamFolderMembershipResolver::class),
 		);
 	}//end service()
 

@@ -63,7 +63,7 @@ class SettingsServiceMasterPasswordTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = [];
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
@@ -80,17 +80,17 @@ class SettingsServiceMasterPasswordTest extends TestCase {
 			}
 		);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(true);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			config: $this->createMock(IConfig::class),
+			container: $this->createMock(ContainerInterface::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
 		);
 	}//end setUp()
 

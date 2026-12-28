@@ -48,14 +48,14 @@ class DelegateCopyKeeperGapsTest extends TestCase {
 		$row = new ShareTarget();
 		$row->setId('st-1');
 		$row->setSecretId('copy-gone');
-		$judge = $this->createMock(originalClassName: ShareRowJudge::class);
+		$judge = $this->createMock(ShareRowJudge::class);
 		$judge->method('forPair')->with(sourceId: 'src-1', targetUserId: 'bob')
 			->willReturn(new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row));
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findById')->with('copy-gone')->willThrowException(new DoesNotExistException('gone'));
-		$shares = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$shares = $this->createMock(ShareTargetMapper::class);
 		$shares->expects($this->never())->method('update');
-		$grants = $this->createMock(originalClassName: ShareGrantReader::class);
+		$grants = $this->createMock(ShareGrantReader::class);
 		$grants->expects($this->never())->method('grantsFor');
 
 		$keeper = new DelegateCopyKeeper(rowJudge: $judge, grants: $grants, secretMapper: $secrets, shareMapper: $shares);

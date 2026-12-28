@@ -70,12 +70,12 @@ class SuiteReinstateGuardTest extends TestCase {
 	 *
 	 * @return string|null
 	 */
-	private function refusal(?array $entries, int $active=0): ?string {
-		$suites = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+	private function refusal(?array $entries, int $active = 0): ?string {
+		$suites = $this->createMock(EncryptionSuiteMapper::class);
 		$suites->method('countActiveByOwner')->with('user', 'anne')->willReturn($active);
 		$audit = null;
 		if ($entries !== null) {
-			$audit = $this->createMock(originalClassName: AuditEntryMapper::class);
+			$audit = $this->createMock(AuditEntryMapper::class);
 			$audit->method('findByObject')->with('suite', 'suite-1')->willReturn($entries);
 		}
 

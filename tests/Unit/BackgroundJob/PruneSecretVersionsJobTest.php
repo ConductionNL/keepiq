@@ -71,11 +71,11 @@ class PruneSecretVersionsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->mapper = $this->createMock(originalClassName: SecretVersionMapper::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->mapper = $this->createMock(SecretVersionMapper::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->job = new PruneSecretVersionsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			mapper: $this->mapper,
 			appConfig: $this->appConfig,
 			logger: $this->logger,

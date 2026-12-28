@@ -62,10 +62,10 @@ class PurgeExtensionChallengesJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->challenges = $this->createMock(originalClassName: ExtensionChallengeStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->challenges = $this->createMock(ExtensionChallengeStore::class);
 		$this->job = new PurgeExtensionChallengesJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			challenges: $this->challenges,
 			logger: $this->logger,
 		);

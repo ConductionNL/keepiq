@@ -63,16 +63,16 @@ class ScanExpiringSecretsJobTest extends TestCase {
 		parent::setUp();
 		$this->now = new DateTime('2026-07-18T12:00:00Z');
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn($this->now);
 		$time->method('getTime')->willReturn($this->now->getTimestamp());
 
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->flagMapper = $this->createMock(originalClassName: RotationFlagMapper::class);
-		$this->rotationService = $this->createMock(originalClassName: RotationPolicyService::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->flagMapper = $this->createMock(RotationFlagMapper::class);
+		$this->rotationService = $this->createMock(RotationPolicyService::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -84,7 +84,7 @@ class ScanExpiringSecretsJobTest extends TestCase {
 			rotationService: $this->rotationService,
 			notificationService: $this->notificationService,
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 

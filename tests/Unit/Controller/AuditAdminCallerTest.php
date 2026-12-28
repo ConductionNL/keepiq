@@ -45,10 +45,10 @@ class AuditAdminCallerTest extends TestCase {
 	 * @return object
 	 */
 	private function caller(?IUser $user, bool $holds): object {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$areas = $this->createMock(originalClassName: AdminAreaAuthorizerInterface::class);
+		$areas = $this->createMock(AdminAreaAuthorizerInterface::class);
 		$areas->method('holds')->willReturnCallback(
 			static fn (string $userId, string $areaClass): bool => $holds === true && $userId === 'alice' && $areaClass === AuditAdminSettings::class
 		);
@@ -85,7 +85,7 @@ class AuditAdminCallerTest extends TestCase {
 	 * @return IUser
 	 */
 	private function alice(): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		return $user;
 	}//end alice()

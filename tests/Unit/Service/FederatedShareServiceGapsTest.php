@@ -95,21 +95,21 @@ class FederatedShareServiceGapsTest extends TestCase {
 	 * @return FederatedShareService
 	 */
 	private function service(): FederatedShareService {
-		$this->mapper = $this->createMock(originalClassName: FederatedShareMapper::class);
-		$this->sources = $this->createMock(originalClassName: FederatedShareSources::class);
-		$this->root = $this->createMock(originalClassName: FederationRootService::class);
-		$this->cloudIds = $this->createMock(originalClassName: ICloudIdManager::class);
-		$this->audit = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
+		$this->mapper = $this->createMock(FederatedShareMapper::class);
+		$this->sources = $this->createMock(FederatedShareSources::class);
+		$this->root = $this->createMock(FederationRootService::class);
+		$this->cloudIds = $this->createMock(ICloudIdManager::class);
+		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
 
 		return new FederatedShareService(
 			shareMapper: $this->mapper,
 			sources: $this->sources,
-			partners: $this->createMock(originalClassName: FederationPartnerService::class),
+			partners: $this->createMock(FederationPartnerService::class),
 			root: $this->root,
 			cloudIdManager: $this->cloudIds,
-			messenger: $this->createMock(originalClassName: FederatedShareMessenger::class),
-			random: $this->createMock(originalClassName: ISecureRandom::class),
-			delivery: $this->createMock(originalClassName: FederatedNotificationDelivery::class),
+			messenger: $this->createMock(FederatedShareMessenger::class),
+			random: $this->createMock(ISecureRandom::class),
+			delivery: $this->createMock(FederatedNotificationDelivery::class),
 			audit: $this->audit,
 		);
 	}//end service()

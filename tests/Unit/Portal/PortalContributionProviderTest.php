@@ -55,9 +55,9 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				[
-					'id'         => 'credentialHandovers',
-					'label'      => 'Toegangsgegevens',
-					'source'     => ['action' => 'listCredentialHandovers'],
+					'id' => 'credentialHandovers',
+					'label' => 'Toegangsgegevens',
+					'source' => ['action' => 'listCredentialHandovers'],
 					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
@@ -117,7 +117,7 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	public function testTheListOffersTheRowActionsAndForwardsTheRowItemId(): void {
 		$manifest = ($this->provider())->getContribution(subject: ['audience' => 'client']);
-		$byId     = array_column(array: $manifest['actions'], column_key: null, index_key: 'id');
+		$byId = array_column(array: $manifest['actions'], column_key: null, index_key: 'id');
 
 		$this->assertSame(
 			expected: ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
@@ -150,7 +150,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				'type'     => 'richText',
+				'type' => 'richText',
 				'markdown' => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
 			],
 			actual: $manifest['pages'][0]['blocks'][0]
@@ -165,11 +165,11 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	private function provider(): PortalContributionProvider {
 		$adminAccount = 'The administrator account of your environment is yours. We never had its password.';
-		$dutch        = [
+		$dutch = [
 			'Credential handovers' => 'Toegangsgegevens',
-			$adminAccount          => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
+			$adminAccount => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
 		];
-		$l10n         = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));
 
 		return new PortalContributionProvider(l10n: $l10n);

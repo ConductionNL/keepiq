@@ -66,23 +66,23 @@ class TeamFolderConfirmationGapsTest extends TestCase {
 	 * @return TeamFolderConfirmationService
 	 */
 	private function service(): TeamFolderConfirmationService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
-		$this->mapper = $this->createMock(originalClassName: TeamFolderMapper::class);
-		$this->memberships = $this->createMock(originalClassName: TeamFolderMembershipResolver::class);
-		$shares = $this->createMock(originalClassName: TeamFolderShareService::class);
+		$this->mapper = $this->createMock(TeamFolderMapper::class);
+		$this->memberships = $this->createMock(TeamFolderMembershipResolver::class);
+		$shares = $this->createMock(TeamFolderShareService::class);
 		$shares->method('missingPairs')->willReturn([]);
 
 		return new TeamFolderConfirmationService(
 			appConfig: $appConfig,
 			mapper: $this->mapper,
-			teamFolders: $this->createMock(originalClassName: TeamFolderService::class),
+			teamFolders: $this->createMock(TeamFolderService::class),
 			memberships: $this->memberships,
 			shares: $shares,
-			copies: $this->createMock(originalClassName: ConfirmerCopyResolver::class),
-			notificationService: $this->createMock(originalClassName: NotificationService::class),
-			audit: $this->createMock(originalClassName: TeamFolderAuditor::class),
-			queries: $this->createMock(originalClassName: TeamFolderQueryService::class),
+			copies: $this->createMock(ConfirmerCopyResolver::class),
+			notificationService: $this->createMock(NotificationService::class),
+			audit: $this->createMock(TeamFolderAuditor::class),
+			queries: $this->createMock(TeamFolderQueryService::class),
 		);
 	}//end service()
 

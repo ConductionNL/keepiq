@@ -65,10 +65,10 @@ class DeliverSiemEventsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->siem = $this->createMock(originalClassName: SiemService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->siem = $this->createMock(SiemService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->job = new DeliverSiemEventsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			siemService: $this->siem,
 			logger: $this->logger,
 		);

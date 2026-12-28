@@ -70,11 +70,11 @@ class ShareQuarantineScanJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->scanner = $this->createMock(originalClassName: ShareQuarantineScanner::class);
-		$this->restrictions = $this->createMock(originalClassName: ShareRestrictionResolver::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->scanner = $this->createMock(ShareQuarantineScanner::class);
+		$this->restrictions = $this->createMock(ShareRestrictionResolver::class);
 		$this->job = new ShareQuarantineScanJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			scanner: $this->scanner,
 			restrictions: $this->restrictions,
 			logger: $this->logger,

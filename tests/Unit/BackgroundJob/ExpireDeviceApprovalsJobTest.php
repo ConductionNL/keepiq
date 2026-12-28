@@ -63,10 +63,10 @@ class ExpireDeviceApprovalsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->approvals = $this->createMock(originalClassName: DeviceApprovalService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->approvals = $this->createMock(DeviceApprovalService::class);
 		$this->job = new ExpireDeviceApprovalsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			approvals: $this->approvals,
 			logger: $this->logger,
 		);

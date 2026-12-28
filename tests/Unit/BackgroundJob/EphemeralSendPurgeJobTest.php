@@ -62,10 +62,10 @@ class EphemeralSendPurgeJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->service = $this->createMock(originalClassName: EphemeralSendService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->service = $this->createMock(EphemeralSendService::class);
 		$this->job = new EphemeralSendPurgeJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			service: $this->service,
 			logger: $this->logger,
 		);

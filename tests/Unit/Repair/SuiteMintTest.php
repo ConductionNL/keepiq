@@ -35,7 +35,7 @@ class SuiteMintTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartsWithItsOwnerAndNoKeys(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 
 		$mint = new SuiteMint(userId: 'pieter', masterPassword: 'demo', output: $output);
 

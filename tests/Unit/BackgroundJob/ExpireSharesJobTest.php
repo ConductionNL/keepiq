@@ -71,11 +71,11 @@ class ExpireSharesJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->expiry = $this->createMock(originalClassName: ShareExpiryService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->expiry = $this->createMock(ShareExpiryService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->job = new ExpireSharesJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			expiry: $this->expiry,
 			appConfig: $this->appConfig,
 			logger: $this->logger,

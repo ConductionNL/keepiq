@@ -40,7 +40,6 @@ use RuntimeException;
  * signPublicKey when openssl cannot issue, or the issued key cannot be compared.
  */
 #[CoversClass(CertificateIssuanceService::class)]
-#[CoversClass(CertificateIssuanceService::class)]
 #[UsesClass(CACertificate::class)]
 #[UsesClass(LeafIssuance::class)]
 #[UsesClass(SigningIntermediate::class)]
@@ -79,7 +78,7 @@ class CertificateIssuanceGapsTest extends TestCase {
 		openssl_pkey_export($key, $this->caKey);
 		$csr = openssl_csr_new(['commonName' => 'Test CA'], $key, ['digest_alg' => 'sha256']);
 		openssl_x509_export(openssl_csr_sign($csr, null, $key, 3650, ['digest_alg' => 'sha256'], 1), $this->caCert);
-		$this->assembler = $this->createMock(originalClassName: X509CertificateAssembler::class);
+		$this->assembler = $this->createMock(X509CertificateAssembler::class);
 	}//end setUp()
 
 	/**
@@ -91,16 +90,16 @@ class CertificateIssuanceGapsTest extends TestCase {
 		$intermediate = new CACertificate();
 		$intermediate->setCertificate($this->caCert);
 		$intermediate->setPrivateKey('sealed');
-		$mapper = $this->createMock(originalClassName: CACertificateMapper::class);
+		$mapper = $this->createMock(CACertificateMapper::class);
 		$mapper->method('findActiveIntermediate')->willReturn($intermediate);
-		$crypto = $this->createMock(originalClassName: ICrypto::class);
+		$crypto = $this->createMock(ICrypto::class);
 		$crypto->method('decrypt')->willReturn($this->caKey);
 
 		return new CertificateIssuanceService(
 			caCertificateMapper: $mapper,
-			suiteMapper: $this->createMock(originalClassName: EncryptionSuiteMapper::class),
+			suiteMapper: $this->createMock(EncryptionSuiteMapper::class),
 			crypto: $crypto,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			assembler: $this->assembler,
 		);
 	}//end service()

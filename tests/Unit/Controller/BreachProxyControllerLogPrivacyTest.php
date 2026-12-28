@@ -89,7 +89,7 @@ class BreachProxyControllerLogPrivacyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->logged = [];
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
+		$this->clientService = $this->createMock(IClientService::class);
 	}//end setUp()
 
 	/**
@@ -191,41 +191,41 @@ class BreachProxyControllerLogPrivacyTest extends TestCase {
 	 * @return BreachProxyController
 	 */
 	private function controller(bool $withReporter = true): BreachProxyController {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 		$appConfig->method('getValueString')->willReturn('');
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
-		$userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($this->createMock(IUser::class));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
 				$this->logged[] = [(string)$message, $context];
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1_760_000_000);
 
 		$reporter = null;
 		if ($withReporter === true) {
 			$reporter = new ConnectionReporter(
-				eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				appConfig: $appConfig,
 				timeFactory: $time,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 			);
 		}
 
 		return new BreachProxyController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			appConfig: $appConfig,
 			clientService: $this->clientService,
 			cacheFactory: $cacheFactory,
@@ -243,7 +243,7 @@ class BreachProxyControllerLogPrivacyTest extends TestCase {
 	 * @return void
 	 */
 	private function upstreamThrows(Throwable $exception): void {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException($exception);
 		$this->clientService->method('newClient')->willReturn($client);
 	}//end upstreamThrows()
@@ -256,7 +256,7 @@ class BreachProxyControllerLogPrivacyTest extends TestCase {
 	 * @return RuntimeException
 	 */
 	private function answeredException(int $status): RuntimeException {
-		$answer = $this->createMock(originalClassName: IResponse::class);
+		$answer = $this->createMock(IResponse::class);
 		$answer->method('getStatusCode')->willReturn($status);
 
 		$message = 'Client error: `GET https://api.pwnedpasswords.com/range/' . self::PREFIX . '` resulted in a `' . $status . '` response';

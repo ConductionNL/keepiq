@@ -78,7 +78,7 @@ class AuditListenerVaultEventsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->auditService = $this->createMock(originalClassName: AuditService::class);
+		$this->auditService = $this->createMock(AuditService::class);
 		$this->auditService->method('record')->willReturnCallback(
 			function (AuditEvent $event): AuditEntry {
 				$this->recorded[] = $event;
@@ -86,7 +86,7 @@ class AuditListenerVaultEventsTest extends TestCase {
 				return new AuditEntry();
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$this->listener = new AuditListener(auditService: $this->auditService, logger: $logger);
 	}//end setUp()

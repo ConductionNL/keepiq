@@ -62,10 +62,10 @@ class ApproveElapsedEmergencyRequestsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->service = $this->createMock(originalClassName: EmergencyAccessService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->service = $this->createMock(EmergencyAccessService::class);
 		$this->job = new ApproveElapsedEmergencyRequests(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			service: $this->service,
 			logger: $this->logger,
 		);

@@ -40,8 +40,8 @@ class SiemTransportGapsTest extends TestCase {
 	 */
 	public function testAFrameTheSocketDoesNotTakeFailsTheDelivery(): void {
 		$transport = new SiemTransport(
-			crypto: $this->createMock(originalClassName: ICrypto::class),
-			clientService: $this->createMock(originalClassName: IClientService::class),
+			crypto: $this->createMock(ICrypto::class),
+			clientService: $this->createMock(IClientService::class),
 		);
 		$socket = fopen('php://memory', 'r');
 		$write = new ReflectionMethod(SiemTransport::class, 'writeSyslogFrame');

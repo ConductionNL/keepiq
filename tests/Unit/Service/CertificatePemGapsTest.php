@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
  * The public key of a certificate that parses but carries a malformed key.
  */
 #[CoversClass(CertificatePem::class)]
-#[CoversClass(CertificatePem::class)]
 class CertificatePemGapsTest extends TestCase {
 
 	/**

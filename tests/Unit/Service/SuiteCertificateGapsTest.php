@@ -120,7 +120,7 @@ class SuiteCertificateGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testActiveCertificateIsNullWithoutASuiteService(): void {
-		$provisioner = new ApplicationSuiteProvisioner(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$provisioner = new ApplicationSuiteProvisioner(logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertNull($provisioner->activeCertificate(applicationId: 'app-1'));
 	}//end testActiveCertificateIsNullWithoutASuiteService()
@@ -131,10 +131,10 @@ class SuiteCertificateGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testActiveCertificateIsNullWithoutAnActiveSuite(): void {
-		$suites = $this->createMock(originalClassName: EncryptionSuiteService::class);
+		$suites = $this->createMock(EncryptionSuiteService::class);
 		$suites->expects($this->once())->method('getActiveSuite')->with('application', 'app-1')
 			->willThrowException(new SuiteBlockedException('none'));
-		$provisioner = new ApplicationSuiteProvisioner(logger: $this->createMock(originalClassName: LoggerInterface::class), suiteService: $suites);
+		$provisioner = new ApplicationSuiteProvisioner(logger: $this->createMock(LoggerInterface::class), suiteService: $suites);
 
 		$this->assertNull($provisioner->activeCertificate(applicationId: 'app-1'));
 	}//end testActiveCertificateIsNullWithoutAnActiveSuite()
