@@ -13,7 +13,9 @@ Group sharing expands statically to individual shares at share time. When new me
 
 ## Data Model
 
-### SecretShare (user-to-user)
+### ShareTarget (user-to-user)
+
+Stored in `keepiq_share_targets` and carried by the `ShareTarget` entity. The first drafts of this spec called it `SecretShare`; no class has carried that name since.
 
 | Field | Type | Encrypted | Notes |
 |-------|------|-----------|-------|
@@ -24,7 +26,7 @@ Group sharing expands statically to individual shares at share time. When new me
 | `group_share_id` | FK | No | Nullable — set if this share was created from a GroupShare; null for direct shares |
 | `created_at` | datetime | No | |
 
-The recipient's copy is itself a full `Secret` row, encrypted with the recipient's EncryptionSuite. The `SecretShare` links the two. The copy is minted by the server when the share is registered — its owner is always the recipient — so `secret_id` is never a client-supplied value, and a unique index on the column keeps any two shares from pointing at the same copy.
+The recipient's copy is itself a full `Secret` row, encrypted with the recipient's EncryptionSuite. The `ShareTarget` links the two. The copy is minted by the server when the share is registered — its owner is always the recipient — so `secret_id` is never a client-supplied value, and a unique index on the column keeps any two shares from pointing at the same copy.
 
 A `group_share_id` allows the system to identify which shares originated from a group share, enabling automatic revocation when a user leaves the group and targeted notifications when a new member joins.
 
@@ -66,7 +68,7 @@ Both paths share only an ORIGINAL secret as the source. A received copy — a se
 - GIVEN user A owns a secret and user B has an active EncryptionSuite
 - WHEN user A shares the secret with user B
 - THEN the system MUST create an encrypted copy of the secret in user B's vault using user B's public certificate
-- AND create a SecretShare linking the original to the copy
+- AND create a ShareTarget linking the original to the copy
 
 #### Scenario: Active delegate creates a share
 @e2e exclude Server-side registration; covered by DirectShareRegistrarTest::testAnActiveDelegateMayRegisterAShare and GroupShareServiceTest::testCreateGroupShareAllowsAnActiveDelegate (phpunit).
@@ -299,14 +301,14 @@ The plain update `PUT /api/v1/secrets/{id}` and the version restore `POST /api/v
 - THEN the system MUST answer 409 with `share_scan_pending` and change nothing
 
 ### Requirement: Share with Group (Static Expansion)
-The system MUST allow a secret owner to share a secret with a Nextcloud user group. At the moment of sharing, the system MUST create an individual SecretShare (with `group_share_id` set) for each current member of the group who has an active EncryptionSuite. A GroupShare record MUST be created to track the relationship.
+The system MUST allow a secret owner to share a secret with a Nextcloud user group. At the moment of sharing, the system MUST create an individual ShareTarget (with `group_share_id` set) for each current member of the group who has an active EncryptionSuite. A GroupShare record MUST be created to track the relationship.
 
 Members without an active EncryptionSuite are skipped at expansion time. No error is returned for skipped members.
 
 #### Scenario: Share with group
 - GIVEN a user owns a secret and a Nextcloud group G has N members with active EncryptionSuites
 - WHEN the owner shares the secret with group G
-- THEN N SecretShares MUST be created (one per eligible member), each with `group_share_id` referencing the GroupShare
+- THEN N ShareTargets MUST be created (one per eligible member), each with `group_share_id` referencing the GroupShare
 - AND a GroupShare record MUST be created for the secret-group pair
 
 ### Requirement: New Group Member — Owner Notification
@@ -318,7 +320,7 @@ Notification content:
 - Body: "User *{X}* joined group *{G}* — share *{secret}* with them?"
 - Actions: Approve / Deny
 
-On approval: a new SecretShare is created for X (with `group_share_id` set), and X is notified of the new share.
+On approval: a new ShareTarget is created for X (with `group_share_id` set), and X is notified of the new share.
 On denial: no share is created. The GroupShare remains active for future members.
 
 A user who already holds a copy of the secret when they join, for example through a direct share, gets no second share and the owner is not asked to approve anything. When joining lets their copy save for everyone, as `sharing-group` requires from the moment they are in the group, the owner MUST instead get the `group_member_gained_write` notification, without Approve or Deny: "*{X}* joined the group *{G}* and can now change *{secret}* for everyone it is shared with. Revoke their share to stop this." It follows the owner's `notify_security` setting, not `notify_group_shares`. When joining gives them nothing, for example because the group share or their copy is use-only, or when they already save for everyone as a delegate or through a team-folder write grade, the owner MUST NOT be notified. A team-folder write grade that comes through the group just joined counts as already granting too. Another group's share MUST NOT count as already granting, even a full, live one, so when one directory sync or a nested group adds the holder to several shared groups at once, the owner MUST be notified for each of them unless an exemption above applies.
@@ -330,7 +332,7 @@ A user who already holds a copy of the secret when they join, for example throug
 - GIVEN group G has a full GroupShare for a secret owned by A, and A shared the secret directly with X
 - WHEN user X joins group G
 - THEN A MUST receive a `group_member_gained_write` notification saying X can now change the secret for everyone, with no actions
-- AND no second SecretShare MUST be created for X
+- AND no second ShareTarget MUST be created for X
 
 #### Scenario: A copy holder who already saves through another group joins a second shared group
 @e2e exclude Notification with no screen of its own; covered by GroupMemberWritesForEveryoneTest::testACopyHolderWhoAlreadySavesThroughAnotherGroupTellsTheOwner (phpunit).
@@ -353,27 +355,27 @@ A user who already holds a copy of the secret when they join, for example throug
 - GIVEN group G has a GroupShare for a secret owned by A
 - WHEN user X joins group G
 - THEN A MUST receive a Nextcloud notification for each affected secret asking to approve the share
-- AND on approval, a SecretShare MUST be created for X referencing the GroupShare
+- AND on approval, a ShareTarget MUST be created for X referencing the GroupShare
 - AND X MUST receive a notification that the secret was shared with them
 
 ### Requirement: Member Leaves Group — Auto-Revocation
-When a user leaves a Nextcloud group, all SecretShares for that user originating from a GroupShare for that group MUST be automatically revoked (deleted), along with the encrypted copies in the user's vault.
+When a user leaves a Nextcloud group, all ShareTargets for that user originating from a GroupShare for that group MUST be automatically revoked (deleted), along with the encrypted copies in the user's vault.
 
 Direct shares (where `group_share_id` is null) are not removed: leaving a group does not remove access granted independently of the group, though the holder loses the right to save for everyone that the group gave them (see `sharing-group`).
 
 #### Scenario: Member leaves group
-- GIVEN user Y has a SecretShare for secret S with `group_share_id` referencing GroupShare for group G
+- GIVEN user Y has a ShareTarget for secret S with `group_share_id` referencing GroupShare for group G
 - WHEN Y leaves group G
-- THEN Y's SecretShare and encrypted copy MUST be automatically deleted
-- AND if Y also has a direct SecretShare for S (group_share_id = null), that share MUST remain intact
+- THEN Y's ShareTarget and encrypted copy MUST be automatically deleted
+- AND if Y also has a direct ShareTarget for S (group_share_id = null), that share MUST remain intact
 
 ### Requirement: Revoke Group Share
-The secret owner MUST be able to revoke a GroupShare. On revocation, all SecretShares originating from that GroupShare MUST be cascade-deleted.
+The secret owner MUST be able to revoke a GroupShare. On revocation, all ShareTargets originating from that GroupShare MUST be cascade-deleted.
 
 #### Scenario: Owner revokes group share
-- GIVEN a GroupShare exists for group G and secret S, with M derived SecretShares
+- GIVEN a GroupShare exists for group G and secret S, with M derived ShareTargets
 - WHEN the owner revokes the GroupShare
-- THEN all M SecretShares with that `group_share_id` MUST be deleted
+- THEN all M ShareTargets with that `group_share_id` MUST be deleted
 - AND the GroupShare record MUST be removed
 - AND direct shares for the same secret (group_share_id = null) are unaffected
 
@@ -395,7 +397,7 @@ Recipients MUST NOT be able to share a secret directly with a third party. Inste
 The share request flow:
 1. Recipient B submits a request: "Please share *{secret}* with user C"
 2. The original owner A receives a Nextcloud notification
-3. A approves → the system creates a new `SecretShare` directly from A to C (identical to A having shared it themselves)
+3. A approves → the system creates a new `ShareTarget` directly from A to C (identical to A having shared it themselves)
 4. A denies → the request is dropped
 5. B receives a Nextcloud notification of the outcome (accepted or denied) — no further detail
 
@@ -410,7 +412,7 @@ This keeps all shares flat (A→B, A→C, A→D, …), preserves owner control, 
 #### Scenario: Owner approves share request
 - GIVEN A receives a share request from B for user C
 - WHEN A approves it
-- THEN the system MUST create a SecretShare from A to C as if A initiated it directly
+- THEN the system MUST create a ShareTarget from A to C as if A initiated it directly
 
 #### Scenario: Owner denies share request
 - GIVEN A receives a share request from B for user C
@@ -431,14 +433,14 @@ Only the original owner of a secret MUST be able to see the full list of users t
 - THEN B MUST NOT see the list of other recipients
 
 ### Requirement: EncryptionSuite Revocation — Share Cleanup
-When a recipient's EncryptionSuite is **revoked** (deliberate decommissioning), all SecretShare records targeting that suite MUST be automatically cascade-deleted, including the encrypted copies in the recipient's vault. The original owner's copy is unaffected.
+When a recipient's EncryptionSuite is **revoked** (deliberate decommissioning), all ShareTarget records targeting that suite MUST be automatically cascade-deleted, including the encrypted copies in the recipient's vault. The original owner's copy is unaffected.
 
 #### Scenario: Recipient's suite is revoked
 @e2e exclude A suite revocation has no browser check; the share-record sweep is covered by EncryptionSuiteRevokedListenerTest::testHandleSweepsAndPromotesForUserSuite and ShareTargetMapperQueriesTest::testSuiteDeleteNarrowsThroughASubquery (phpunit): the delete touches only keepiq_share_targets, so the owners' secrets stay. The recipient's encrypted copies are deleted and the owners' secrets stay, covered by ShareRevocationServiceSuiteCopiesTest::testTheRecipientsCopiesUnderTheSuiteAreDeleted and EncryptionSuiteRevokedListenerTest::testTheRecipientsSharedCopiesAreDeletedForAUserSuite.
 - GIVEN user B holds shared copies of one or more secrets
 - WHEN B's EncryptionSuite is revoked
-- THEN all SecretShare records where B is the recipient MUST be deleted
-- AND all encrypted copies in B's vault originating from a share MUST be deleted
+- THEN all ShareTarget records where B is the recipient and whose copy is sealed under that suite MUST be deleted
+- AND all encrypted `Secret` copies in B's vault that those ShareTarget records name MUST be deleted, and never a `Secret` that a record does not name
 - AND the original secrets owned by their respective owners remain intact
 
 ### Requirement: EncryptionSuite Compromise — Shared Copy Migration and Owner Notification
@@ -565,7 +567,7 @@ The system MUST allow the original owner to revoke a share, removing the recipie
 - WHEN user A revokes the share
 - THEN the recipient's Secret copy MUST be deleted when it is owned by the share's target
 - AND a linked copy that is not owned by the target MUST be left untouched, as a defence-in-depth guard against a mis-linked share
-- AND the SecretShare record MUST be removed in either case
+- AND the ShareTarget record MUST be removed in either case
 
 #### Scenario: Revoking a quarantined share is an explicit error
 @e2e exclude API-only refusal; covered by ShareRevocationServiceTest::testRevokingAQuarantinedRowIsAnExplicitError and ShareControllerTest::testRevokingAQuarantinedShareAnswers409 (phpunit).
@@ -1013,7 +1015,7 @@ A share row sent to `POST /api/v1/shares/register-batch` or `POST /api/v1/team-f
 - [ ] The original owner can revoke a share at any time
 - [ ] Revoking a share deletes the recipient's copy
 - [ ] Sharing fails with a clear error if the recipient has no EncryptionSuite
-- [ ] Revoking a recipient's EncryptionSuite cascade-deletes all their SecretShare records and encrypted copies
+- [ ] Revoking a recipient's EncryptionSuite cascade-deletes all their ShareTarget records and encrypted copies
 - [ ] When a shared copy is flagged `possibly_compromised_at` during suite migration, the original owner receives a Nextcloud notification
 - [ ] When the owner updates a possibly-compromised secret, sync-on-update propagates the new value to all copies and unsets the flag
 - [ ] Recipients cannot share directly — they can only submit a share request to the original owner
@@ -1021,13 +1023,13 @@ A share row sent to `POST /api/v1/shares/register-batch` or `POST /api/v1/team-f
 - [ ] Approving a share request creates a new direct share from owner to the requested user
 - [ ] The requester (B) is notified of the outcome (accepted or denied), with no further detail
 - [ ] Only the original owner can see the full list of recipients; recipients cannot see who else has access
-- [ ] A secret can be shared with a Nextcloud user group, creating individual SecretShares for all current eligible members
+- [ ] A secret can be shared with a Nextcloud user group, creating individual ShareTargets for all current eligible members
 - [ ] A GroupShare record tracks each secret-group relationship
-- [ ] Each group-derived SecretShare references its GroupShare via `group_share_id`
+- [ ] Each group-derived ShareTarget references its GroupShare via `group_share_id`
 - [ ] When a new user joins a group, the secret owner receives a notification and must approve before the share is created
-- [ ] When a user leaves a group, all their group-derived SecretShares are automatically revoked
+- [ ] When a user leaves a group, all their group-derived ShareTargets are automatically revoked
 - [ ] Direct shares (group_share_id = null) are not removed by group membership changes
-- [ ] The owner can revoke a GroupShare, cascade-deleting all derived SecretShares
+- [ ] The owner can revoke a GroupShare, cascade-deleting all derived ShareTargets
 - [ ] A vault administrator can create a delegation for any secret already shared with them (no owner consent required)
 - [ ] A secret owner can create a delegation for their own secret to any user who already holds a share
 - [ ] Delegation fails if the delegatee does not already hold a share
