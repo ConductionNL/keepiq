@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\FederatedShareResume;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -255,10 +256,10 @@ class FederatedShareResumeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider notSuspended
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
 	 */
+	#[DataProvider('notSuspended')]
 	public function testOnlyASuspendedShareResumes(string $status): void {
 		$this->row->setStatus($status);
 
@@ -305,9 +306,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * @param mixed $version What the browser sent
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badVersions
 	 */
+	#[DataProvider('badVersions')]
 	public function testAResumeWithoutAVersionIsInvalid(mixed $version): void {
 		try {
 			$this->resumes()->resume(row: $this->row, body: ['sourceUpdatedAt' => $version, 'key' => 'k']);

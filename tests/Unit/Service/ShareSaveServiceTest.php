@@ -29,27 +29,27 @@ use OCA\Keepiq\Db\GroupShareMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\ShareSaveStage;
 use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Exception\ForbiddenException;
+use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\FederatedShareService;
-use OCA\Keepiq\Db\SecretVersion;
-use OCA\Keepiq\Exception\NotFoundException;
-use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Service\PartnerWrite;
 use OCA\Keepiq\Service\SecretEdit;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCA\Keepiq\Service\ShareAuditTrail;
-use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareSave\IncompleteShareSaveException;
+use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
 use OCA\Keepiq\Service\ShareSave\ShareSavePartners;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCA\Keepiq\Service\ShareSave\ShareSaveRequest;
@@ -59,11 +59,12 @@ use OCA\Keepiq\Service\ShareSaveService;
 use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSync\ShareWriteContext;
 use OCA\Keepiq\Service\ShareSyncService;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -176,7 +177,7 @@ class ShareSaveServiceTest extends TestCase {
 		$row->setName('Router');
 		$row->setOwnerType('user');
 		$row->setOwnerId($owner);
-		$row->setKey('OLD-'.$id);
+		$row->setKey('OLD-' . $id);
 		$row->setUpdatedAt(new DateTime($updatedAt));
 		$this->rows[$id] = $row;
 		$this->versions[$id] = (new DateTime($updatedAt))->getTimestamp();
@@ -186,7 +187,7 @@ class ShareSaveServiceTest extends TestCase {
 
 	private function target(string $copyId, string $userId): ShareTarget {
 		$target = new ShareTarget();
-		$target->setId('st-'.$copyId);
+		$target->setId('st-' . $copyId);
 		$target->setSourceSecretId('src');
 		$target->setSecretId($copyId);
 		$target->setTargetUserId($userId);
@@ -208,7 +209,7 @@ class ShareSaveServiceTest extends TestCase {
 	private function wireMappers(): void {
 		$this->secretMapper->method('findById')->willReturnCallback(
 			function (string $id): Secret {
-				if ($id === $this->goneAfterLock && in_array('lock '.$id, $this->log, true) === true) {
+				if ($id === $this->goneAfterLock && in_array('lock ' . $id, $this->log, true) === true) {
 					throw new DoesNotExistException('deleted meanwhile');
 				}
 
@@ -225,7 +226,7 @@ class ShareSaveServiceTest extends TestCase {
 		);
 		$this->secretMapper->method('advanceVersion')->willReturnCallback(
 			function (string $id, DateTime $base, DateTime $savedAt): int {
-				$this->log[] = 'lock '.$id;
+				$this->log[] = 'lock ' . $id;
 				if (($this->versions[$id] ?? null) !== $base->getTimestamp()) {
 					return 0;
 				}
@@ -308,7 +309,7 @@ class ShareSaveServiceTest extends TestCase {
 	private function wireWrites(): void {
 		$this->secretMapper->method('update')->willReturnCallback(
 			function (Secret $copy): Secret {
-				$this->log[] = 'copy '.$copy->getId();
+				$this->log[] = 'copy ' . $copy->getId();
 				$this->copyWrites[] = [
 					'id' => $copy->getId(),
 					'key' => $copy->getKey(),
@@ -322,7 +323,7 @@ class ShareSaveServiceTest extends TestCase {
 		);
 		$this->secrets->method('updateEdit')->willReturnCallback(
 			function (string $id, SecretEdit $edit): Secret {
-				$this->log[] = 'row '.$id;
+				$this->log[] = 'row ' . $id;
 				$this->rowSaves[] = ['id' => $id, 'data' => $edit->data, 'savedAt' => $edit->savedAt, 'restoring' => $edit->restoring];
 				$row = clone $this->rows[$id];
 				$row->setUpdatedAt($edit->savedAt ?? new DateTime());
@@ -331,7 +332,7 @@ class ShareSaveServiceTest extends TestCase {
 		);
 		$this->federated->method('writeCiphertext')->willReturnCallback(
 			function (FederatedShare $row, string $certFingerprint, array $ciphertext, PartnerWrite $write): FederatedShare {
-				$this->log[] = 'partner '.$row->getId();
+				$this->log[] = 'partner ' . $row->getId();
 				return $row;
 			}
 		);
@@ -1015,7 +1016,7 @@ class ShareSaveServiceTest extends TestCase {
 	private function logSnapshots(): void {
 		$this->versionHistory->method('snapshot')->willReturnCallback(
 			function (Secret $preUpdate, string $actorType, string $actorId): SecretVersion {
-				$this->log[] = 'snapshot '.$preUpdate->getId().' '.$preUpdate->getKey().' '.$actorType.':'.$actorId;
+				$this->log[] = 'snapshot ' . $preUpdate->getId() . ' ' . $preUpdate->getKey() . ' ' . $actorType . ':' . $actorId;
 				return new SecretVersion();
 			}
 		);
@@ -1510,12 +1511,12 @@ class ShareSaveServiceTest extends TestCase {
 			function (Secret $secret, SecretVersion $version, string $userId, ?string $via = null): void {
 				// The client re-encrypted the value: the version is its claim.
 				$this->assertSame('share-save', $via);
-				$this->log[] = 'restored v'.$version->getVersionNumber();
+				$this->log[] = 'restored v' . $version->getVersionNumber();
 			}
 		);
 		$this->versionHistory->expects($this->once())->method('logRestored')->willReturnCallback(
 			function (Secret $secret, SecretVersion $version, string $userId): void {
-				$this->log[] = 'logged v'.$version->getVersionNumber();
+				$this->log[] = 'logged v' . $version->getVersionNumber();
 			}
 		);
 
@@ -1888,17 +1889,17 @@ class ShareSaveServiceTest extends TestCase {
 	/**
 	 * @param string $caller `delegate`, `grade` or `former`
 	 *
-	 * @dataProvider copyEditorsWhoDoNotOwnTheSource
 	 *
 	 * @spec openspec/specs/user-sharing/spec.md#scenario-the-owner-saving-through-a-copy-must-name-the-partner-shares
 	 */
+	#[DataProvider('copyEditorsWhoDoNotOwnTheSource')]
 	public function testACopyEditorWhoDoesNotOwnTheSourceNamingPartnerSharesGetsTheIncompleteAnswer(string $caller): void {
 		$this->bobDoesNotOwnTheSource(caller: $caller);
 		$service = $this->service();
 
 		foreach ($this->bobsPartnerLists() as $list => $entries) {
 			$saved = $this->refusal(fn () => $service->save(id: 'c-bob', request: $this->bobRequest([$list => $entries]), userId: 'bob'));
-			$this->assertIncompleteNamingNoPartnerShare(refusal: $saved, label: 'save with '.$list);
+			$this->assertIncompleteNamingNoPartnerShare(refusal: $saved, label: 'save with ' . $list);
 
 			$chunk = new ShareSaveRequest([
 				'baseUpdatedAt' => self::BOB_BASE,
@@ -1908,7 +1909,7 @@ class ShareSaveServiceTest extends TestCase {
 				$list => $entries,
 			]);
 			$staged = $this->refusal(fn () => $service->stage(id: 'c-bob', request: $chunk, userId: 'bob'));
-			$this->assertIncompleteNamingNoPartnerShare(refusal: $staged, label: 'chunk with '.$list);
+			$this->assertIncompleteNamingNoPartnerShare(refusal: $staged, label: 'chunk with ' . $list);
 		}
 
 		$this->assertSame([], $this->log);
@@ -2055,10 +2056,10 @@ class ShareSaveServiceTest extends TestCase {
 	/**
 	 * @param string $path Which save
 	 *
-	 * @dataProvider savesThatWritePartners
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-partner-share-left-with-the-previous-owner
 	 */
+	#[DataProvider('savesThatWritePartners')]
 	public function testAPartnerShareThePreviousOwnerKeptStopsTheSave(string $path): void {
 		$this->delivery->expects($this->never())->method('deliver');
 		$this->federated->expects($this->never())->method('writeCiphertext');
@@ -2109,9 +2110,9 @@ class ShareSaveServiceTest extends TestCase {
 	 */
 	private function partnerSharesOfTheCopies(): void {
 		foreach (['c-bob', 'c-carol'] as $copy) {
-			$this->partnerShares[] = $this->partnerShare(id: 'fs-'.$copy, status: FederatedShare::STATUS_ACTIVE, owner: substr($copy, 2), sourceId: $copy);
-			$this->partnerShares[] = $this->partnerShare(id: 'fs-r-'.$copy, status: FederatedShare::STATUS_REVOKED, owner: substr($copy, 2), sourceId: $copy);
-			$this->partnerShares[] = $this->partnerShare(id: 'fs-s-'.$copy, status: FederatedShare::STATUS_SUSPENDED, owner: substr($copy, 2), sourceId: $copy);
+			$this->partnerShares[] = $this->partnerShare(id: 'fs-' . $copy, status: FederatedShare::STATUS_ACTIVE, owner: substr($copy, 2), sourceId: $copy);
+			$this->partnerShares[] = $this->partnerShare(id: 'fs-r-' . $copy, status: FederatedShare::STATUS_REVOKED, owner: substr($copy, 2), sourceId: $copy);
+			$this->partnerShares[] = $this->partnerShare(id: 'fs-s-' . $copy, status: FederatedShare::STATUS_SUSPENDED, owner: substr($copy, 2), sourceId: $copy);
 		}
 	}
 

@@ -36,7 +36,6 @@ use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCA\Keepiq\Service\FederatedShareService;
 use OCA\Keepiq\Service\FederatedShareSources;
 use OCA\Keepiq\Service\FederationPartnerService;
-use OCA\Keepiq\Service\FederationRootService;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
@@ -53,6 +52,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -262,7 +262,7 @@ class FederatedShareSendTest extends TestCase {
 	 */
 	private function copyRow(string $holder = 'alice', ?string $groupShareId = null, ?string $teamFolderId = null): ShareTarget {
 		$row = new ShareTarget();
-		$row->setId('st-'.count($this->copyRows));
+		$row->setId('st-' . count($this->copyRows));
 		$row->setSourceSecretId('orig');
 		$row->setSecretId('src');
 		$row->setTargetUserId($holder);
@@ -483,8 +483,8 @@ class FederatedShareSendTest extends TestCase {
 	 * Every way a share row can name Alice's `src` as a copy she received.
 	 *
 	 * @return array<string,array{0:list<array{0:string,1:?string,2:?string}>,1:?string,2:int,3:string,4?:bool}>
-	 *   The rows (holder, group share, team folder), the scan's verdict, the status, the answer's code,
-	 *   and whether Alice holds an active delegation of the source
+	 *                                                                                                           The rows (holder, group share, team folder), the scan's verdict, the status, the answer's code,
+	 *                                                                                                           and whether Alice holds an active delegation of the source
 	 */
 	public static function receivedCopies(): array {
 		return [
@@ -507,10 +507,10 @@ class FederatedShareSendTest extends TestCase {
 	 * @param string $code The refusal's code
 	 * @param bool $delegated Whether Alice holds an active delegation of the source
 	 *
-	 * @dataProvider receivedCopies
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-a-received-copy-is-not-shared-with-a-partner
 	 */
+	#[DataProvider('receivedCopies')]
 	public function testAReceivedCopyIsNotSharedWithAPartner(array $rows, ?string $verdict, int $status, string $code, bool $delegated = false): void {
 		foreach ($rows as [$holder, $groupShareId, $teamFolderId]) {
 			$this->copyRows[] = $this->copyRow(holder: $holder, groupShareId: $groupShareId, teamFolderId: $teamFolderId);
@@ -726,10 +726,10 @@ class FederatedShareSendTest extends TestCase {
 	/**
 	 * @param bool $quarantined Whether a quarantined row names `src`
 	 *
-	 * @dataProvider originals
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-owners-original-is-still-shared
 	 */
+	#[DataProvider('originals')]
 	public function testTheOwnersOriginalIsStillShared(bool $quarantined): void {
 		if ($quarantined === true) {
 			$this->copyRows[] = $this->copyRow();
