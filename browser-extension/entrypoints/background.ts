@@ -150,12 +150,7 @@ export default defineBackground(() => {
 	// Closing a tab drops its frames and any pending one-time code.
 	browser.tabs.onRemoved.addListener(onTabRemoved)
 
-	registerMenus()
-	registerInlineSessions()
-	registerCaptureQueue()
-	registerDefaultManager()
-	registerPasskeyCeremonies()
-	registerToolbarListeners()
+	registerFeatureListeners()
 	onBroadcast((message) => {
 		if (message.kind !== 'vault.locked') return
 		const isUnlocked = async (accountId: string) => {
@@ -197,4 +192,14 @@ function onTabUpdated(tabId: number, status: string | undefined): void {
 function onTabRemoved(tabId: number): void {
 	forgetTab(tabId)
 	void forgetCodeIntent(tabId)
+}
+
+/** Every feature registers its listeners synchronously, so an MV3 wake registers them again. */
+function registerFeatureListeners(): void {
+	registerMenus()
+	registerInlineSessions()
+	registerCaptureQueue()
+	registerDefaultManager()
+	registerPasskeyCeremonies()
+	registerToolbarListeners()
 }
