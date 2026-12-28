@@ -52,8 +52,17 @@ final class PortalContribution {
 	 * someone else already revealed shows no reveal. keepiq still refuses the
 	 * action on a row that does not allow it.
 	 *
-	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool,
-	 *     rowField?: string, rowWhen?: array{field: string, in: list<bool>}}>
+	 * @var array<string, array{
+	 *   endpoint: string,
+	 *   method: string,
+	 *   fields: array<int, string>,
+	 *   minTrust: string,
+	 *   sensitive: bool,
+	 *   rowField?: string,
+	 *   rowWhen?: array{field: string, in: list<bool>},
+	 *   fieldConfigs?: array<string, array<string, mixed>>,
+	 *   optionsProviders?: array<string, array{type: string, options: list<array{value: string, label: string}>}>
+	 * }>
 	 */
 	public const ACTIONS = [
 		'listCredentialHandovers' => [
@@ -97,6 +106,36 @@ final class PortalContribution {
 			'rowWhen' => ['field' => 'canRequestRotation', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => [
+					'optionsFrom' => [
+						'app' => 'keepiq',
+						'collection' => 'credentialHandovers',
+						'value' => 'itemId',
+						'label' => 'label',
+					],
+				],
+			],
+			'optionsProviders' => [
+				'reason' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'suspected_misuse', 'label' => 'Vermoeden van misbruik'],
+						['value' => 'person_left', 'label' => 'Iemand is vertrokken'],
+						['value' => 'lost', 'label' => 'Kwijt'],
+						['value' => 'periodic', 'label' => 'Periodieke rotatie'],
+						['value' => 'viewed_too_late', 'label' => 'Te laat bekeken of verlopen'],
+						['value' => 'other', 'label' => 'Anders'],
+					],
+				],
+				'urgency' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'today', 'label' => 'Vandaag, een korte onderbreking is goed'],
+						['value' => 'maintenance_window', 'label' => 'Bij de volgende update'],
+					],
+				],
+			],
 		],
 	];
 }//end class

@@ -39,6 +39,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -112,10 +113,10 @@ class AttachmentControllerWriteTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'create'   => [static fn (AttachmentController $c) => $c->create(secretId: 's-1', blob: 'AAAA')],
-			'index'    => [static fn (AttachmentController $c) => $c->index(secretId: 's-1')],
+			'create' => [static fn (AttachmentController $c) => $c->create(secretId: 's-1', blob: 'AAAA')],
+			'index' => [static fn (AttachmentController $c) => $c->index(secretId: 's-1')],
 			'addGrant' => [static fn (AttachmentController $c) => $c->addGrant(id: 'att-1')],
-			'destroy'  => [static fn (AttachmentController $c) => $c->destroy(id: 'att-1')],
+			'destroy' => [static fn (AttachmentController $c) => $c->destroy(id: 'att-1')],
 		];
 	}//end endpoints()
 
@@ -124,10 +125,10 @@ class AttachmentControllerWriteTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['upload', 'listForSecret', 'addGrant', 'delete'] as $method) {

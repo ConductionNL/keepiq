@@ -24,6 +24,7 @@ use OCA\Keepiq\Event\EncryptionSuiteRevokedEvent;
 use OCA\Keepiq\Listener\EncryptionSuiteRevokedListener;
 use OCA\Keepiq\Service\DelegationService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -54,12 +55,12 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 		$sweep = ['sweep', 'alice', 'suite-1'];
 		return [
 			'application suite' => ['application', false, 'ok', 1, []],
-			'promotes'          => ['user', false, 'ok', 2, [
+			'promotes' => ['user', false, 'ok', 2, [
 				$sweep, ['makePermanent', 'alice'],
 				['info', 'Keepiq: promoted 2 delegations to permanent after revoking suite-1 (owner=alice)', $app],
 			]],
 			'nothing to promote' => ['user', false, 'ok', 0, [$sweep, ['makePermanent', 'alice']]],
-			'promote fails'      => ['user', false, 'ok', 'throw', [
+			'promote fails' => ['user', false, 'ok', 'throw', [
 				$sweep, ['makePermanent', 'alice'],
 				['warning', 'Keepiq: EncryptionSuiteRevokedListener delegation-promote failed for alice: delegations down', $app],
 			]],
@@ -86,16 +87,16 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	/**
 	 * A revocation is handled exactly as pinned.
 	 *
-	 * @param string     $ownerType   The suite's owner type
-	 * @param bool       $compromised Whether it is a compromise force-revoke
-	 * @param string     $sweep       'ok' or 'throw'
+	 * @param string $ownerType The suite's owner type
+	 * @param bool $compromised Whether it is a compromise force-revoke
+	 * @param string $sweep 'ok' or 'throw'
 	 * @param int|string $delegations A count, or 'throw'
-	 * @param array      $expected    The expected calls
+	 * @param array $expected The expected calls
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testHandles(string $ownerType, bool $compromised, string $sweep, int|string $delegations, array $expected): void {
 		$this->listener(sweep: $sweep, delegations: $delegations)->handle(
 			new EncryptionSuiteRevokedEvent(suiteId: 'suite-1', ownerType: $ownerType, ownerId: 'alice', revokedBy: 'admin', compromised: $compromised)
@@ -118,7 +119,7 @@ final class EncryptionSuiteRevokedListenerGoldenTest extends TestCase {
 	/**
 	 * The listener over recording collaborators.
 	 *
-	 * @param string     $sweep       'ok' or 'throw'
+	 * @param string $sweep 'ok' or 'throw'
 	 * @param int|string $delegations A count, or 'throw'
 	 *
 	 * @return EncryptionSuiteRevokedListener
