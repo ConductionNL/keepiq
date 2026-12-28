@@ -35,8 +35,8 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Listener\SuiteMigrationAbortedListener;
-use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\NewSecretRequest;
+use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretPlaceholderCleaner;
 use OCA\Keepiq\Service\SecretRequestOutbox;
@@ -658,9 +658,9 @@ class SecretRequestServiceTest extends TestCase {
 	 */
 	public static function misplacedFills(): array {
 		return [
-			'url as ciphertext'      => [['key'], ['key' => 'C', 'url' => 'C'], [], 'Field "url" is plaintext metadata and must be sent in plainFields'],
-			'a member on its own'    => [['key'], ['key' => 'C', 'api-key' => 'C'], [], 'Field "api-key" cannot be stored on a secret. Additional members belong inside the "additionalFields" blob, keyed by their own names.'],
-			'the key in plain'       => [['url'], [], ['url' => 'P', 'key' => 'P'], 'Field "key" is not plaintext metadata and must be encrypted'],
+			'url as ciphertext' => [['key'], ['key' => 'C', 'url' => 'C'], [], 'Field "url" is plaintext metadata and must be sent in plainFields'],
+			'a member on its own' => [['key'], ['key' => 'C', 'api-key' => 'C'], [], 'Field "api-key" cannot be stored on a secret. Additional members belong inside the "additionalFields" blob, keyed by their own names.'],
+			'the key in plain' => [['url'], [], ['url' => 'P', 'key' => 'P'], 'Field "key" is not plaintext metadata and must be encrypted'],
 		];
 	}//end misplacedFills()
 
@@ -668,10 +668,10 @@ class SecretRequestServiceTest extends TestCase {
 	 * A value in the wrong bucket is refused with 400 and its reason, before
 	 * the secret is read or the request moves.
 	 *
-	 * @param list<string>          $requested The requested fields
+	 * @param list<string> $requested The requested fields
 	 * @param array<string,string> $encrypted The encrypted bucket
-	 * @param array<string,string> $plain     The plaintext bucket
-	 * @param string               $message   The refusal
+	 * @param array<string,string> $plain The plaintext bucket
+	 * @param string $message The refusal
 	 *
 	 * @return void
 	 */
@@ -2781,10 +2781,10 @@ class SecretRequestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider compromisedSuiteProvider
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 */
+	#[DataProvider('compromisedSuiteProvider')]
 	public function testACompromiseTerminationUnlocksButKeepsTheFillLinkClosed(string $suiteStatus): void {
 		$request = $this->buildPending();
 		$request->setEncryptionSuiteId('old-suite');

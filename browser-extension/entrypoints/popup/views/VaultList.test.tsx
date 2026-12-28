@@ -630,6 +630,13 @@ describe('item cards', () => {
 		expect(sent).toHaveBeenCalledWith({ kind: 'item.decrypt', ids: ['1'], fields: ['login'], passive: true })
 	})
 
+	it("reads a login's username on the card's second line, never the type and site", async () => {
+		renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Example', url: 'https://example.com' })] }), { decrypted: { 1: { login: 'alice' } } })
+		const card = within(screen.getByRole('region', { name: 'Items' }))
+		expect(await card.findByText('alice')).toBeTruthy()
+		expect(card.queryByText('login · example.com')).toBeNull()
+	})
+
 	it('launches with https added and hides Launch without a url', async () => {
 		const { launch } = renderList(snapshotReply({ items: [itemMeta({ id: '1', name: 'Hub', url: 'github.com' }), itemMeta({ id: '2', name: 'Plain', url: null })] }))
 		await userEvent.setup().click(screen.getByRole('button', { name: 'Launch Hub' }))

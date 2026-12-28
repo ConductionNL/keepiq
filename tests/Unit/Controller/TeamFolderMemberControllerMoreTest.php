@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -98,7 +99,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 * A membership row with a known serialization.
 	 *
 	 * @param string $memberId The member's uid.
-	 * @param string $grade    The grade.
+	 * @param string $grade The grade.
 	 *
 	 * @return TeamFolderMember
 	 */
@@ -133,9 +134,8 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	 * @param callable $call The endpoint call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeTheService(callable $call): void {
 		foreach (['listMembers', 'addMember', 'removeMember', 'approveJoin', 'setMemberGrade'] as $method) {
 			$this->service->expects($this->never())->method($method);
