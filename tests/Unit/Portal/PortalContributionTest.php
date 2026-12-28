@@ -68,7 +68,7 @@ class PortalContributionTest extends TestCase {
 	}//end testTheRotationActionOffersTheValuesTheServiceAccepts()
 
 	/**
-	 * A choice is declared only for a field the action takes.
+	 * The rotation action's item picker takes its options from the client's own handover rows.
 	 *
 	 * @return void
 	 */
@@ -79,8 +79,13 @@ class PortalContributionTest extends TestCase {
 		$this->assertSame('credentialHandovers', $from['collection']);
 		$this->assertSame('itemId', $from['value']);
 		$this->assertSame('label', $from['label']);
-	}
+	}//end testTheRotationItemPickerReadsTheClientsHandovers()
 
+	/**
+	 * A choice is declared only for a field the action takes.
+	 *
+	 * @return void
+	 */
 	public function testChoicesAreDeclaredOnlyForDeclaredFields(): void {
 		foreach (PortalContribution::ACTIONS as $id => $action) {
 			foreach (array_keys($action['optionsProviders'] ?? []) as $field) {
