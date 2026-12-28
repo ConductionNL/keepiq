@@ -158,6 +158,33 @@ class PortalContributionProvider {
 	}//end collection()
 
 	/**
+	 * The words a handover item's type shows as, by its stored code.
+	 *
+	 * @var array<string, string>
+	 */
+	private const TYPE_WORDS = [
+		'api_key'           => 'API key',
+		'client_secret'     => 'Client secret',
+		'password'          => 'Password',
+		'login'             => 'Login',
+		'environment-login' => 'Environment login',
+	];
+
+	/**
+	 * The words a handover item's status shows as, by its stored code.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STATUS_WORDS = [
+		'sent'               => 'Sent',
+		'shown'              => 'Shown',
+		'confirmed'          => 'Confirmed',
+		'expired'            => 'Expired',
+		'rotation_requested' => 'Rotation requested',
+		'revoked'            => 'Revoked',
+	];
+
+	/**
 	 * The columns the portal list draws: the item's name, type, state and expiry, with the types and states as words.
 	 *
 	 * @return list<array<string, mixed>>
@@ -167,33 +194,22 @@ class PortalContributionProvider {
 	private function columns(): array {
 		return [
 			['field' => 'label', 'label' => $this->l10n->t('Name')],
-			[
-				'field'       => 'type',
-				'label'       => $this->l10n->t('Type'),
-				'valueLabels' => [
-					'api_key'           => $this->l10n->t('API key'),
-					'client_secret'     => $this->l10n->t('Client secret'),
-					'password'          => $this->l10n->t('Password'),
-					'login'             => $this->l10n->t('Login'),
-					'environment-login' => $this->l10n->t('Environment login'),
-				],
-			],
-			[
-				'field'       => 'status',
-				'label'       => $this->l10n->t('Status'),
-				'render'      => 'badge',
-				'valueLabels' => [
-					'sent'               => $this->l10n->t('Sent'),
-					'shown'              => $this->l10n->t('Shown'),
-					'confirmed'          => $this->l10n->t('Confirmed'),
-					'expired'            => $this->l10n->t('Expired'),
-					'rotation_requested' => $this->l10n->t('Rotation requested'),
-					'revoked'            => $this->l10n->t('Revoked'),
-				],
-			],
+			['field' => 'type', 'label' => $this->l10n->t('Type'), 'valueLabels' => $this->words(words: self::TYPE_WORDS)],
+			['field' => 'status', 'label' => $this->l10n->t('Status'), 'render' => 'badge', 'valueLabels' => $this->words(words: self::STATUS_WORDS)],
 			['field' => 'expiresAt', 'label' => $this->l10n->t('Expires'), 'render' => 'date'],
 		];
 	}//end columns()
+
+	/**
+	 * Each code's word in the language the portal asked in.
+	 *
+	 * @param array<string, string> $words The English word by code.
+	 *
+	 * @return array<string, string>
+	 */
+	private function words(array $words): array {
+		return array_map(fn (string $word): string => $this->l10n->t($word), $words);
+	}//end words()
 
 	/**
 	 * The ids of the actions a handover row offers: those that name a `rowField`.
