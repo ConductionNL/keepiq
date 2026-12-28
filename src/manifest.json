@@ -348,6 +348,32 @@
 						}
 					},
 					{
+						"id": "kpi-ca-health",
+						"type": "stat",
+						"showTitle": false,
+						"visibleWhen": {
+							"endpoint": "/apps/keepiq/api/dashboard/summary",
+							"field": "ca_health.status",
+							"op": "notEmpty"
+						},
+						"_note": "The admin CA card (dashboard spec, CA Health Status Card). The summary sends ca_health only to an admin, so visibleWhen collapses the cell for everyone else. The tile counts down to the intermediate certificate's expiry and turns warning at 29 days left, the same moment the CA reports expiring_soon (fewer than 30 days); the caption is the CA status in the reader's language (statusLabel, translated server side, because overrides need a detail-page record and variantWhen tests the shown value). The tile links to the Keepiq admin settings, where the CA is managed.",
+						"content": {
+							"label": "Certificate authority",
+							"icon": "CertificateOutline",
+							"display": "countdown",
+							"endpointSource": {
+								"url": "/apps/keepiq/api/dashboard/summary"
+							},
+							"valueField": "ca_health.intermediateExpiresAt",
+							"countdown": {
+								"unit": "days",
+								"warnAt": 29
+							},
+							"caption": "{ca_health.statusLabel}",
+							"link": "/index.php/settings/admin/keepiq"
+						}
+					},
+					{
 						"id": "recent-activity-feed",
 						"type": "object-table",
 						"title": "Recent activity",
@@ -516,6 +542,14 @@
 						"gridY": 10,
 						"gridWidth": 6,
 						"gridHeight": 4
+					},
+					{
+						"id": 11,
+						"widgetId": "kpi-ca-health",
+						"gridX": 6,
+						"gridY": 10,
+						"gridWidth": 3,
+						"gridHeight": 2
 					}
 				]
 			}

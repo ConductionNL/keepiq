@@ -262,17 +262,15 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-ca-health-status-card-admin-v1
 	 */
 	private function caStatusLabel(string $status): string {
-		$labels = [
-			'healthy' => 'Healthy',
-			'expiring_soon' => 'Expiring soon',
-			'action_required' => 'Action required',
-			'not_configured' => 'Not configured',
-		];
-		if (isset($labels[$status]) === false) {
-			return $status;
-		}
-
-		return $this->l10n?->t($labels[$status]) ?? $labels[$status];
+		// Literal t() calls, so the backend key scan finds each label.
+		$l10n = $this->l10n;
+		return match ($status) {
+			'healthy' => ($l10n?->t('Healthy') ?? 'Healthy'),
+			'expiring_soon' => ($l10n?->t('Expiring soon') ?? 'Expiring soon'),
+			'action_required' => ($l10n?->t('Action required') ?? 'Action required'),
+			'not_configured' => ($l10n?->t('Not configured') ?? 'Not configured'),
+			default => $status,
+		};
 	}//end caStatusLabel()
 
 	/**
