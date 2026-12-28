@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Hemmelighet opprettet",
         "Secret updated": "Hemmelighet oppdatert",
         "Secret read": "Hemmelighet lest",
+        "Secret used": "Hemmelighet brukt",
         "Secret deleted": "Hemmelighet slettet",
         "Folder deleted with contents": "Mappe slettet med innhold",
         "Share granted": "Deling innvilget",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Delte teammapper: {n}",
         "Sharing as a team folder failed for: {names}": "Deling som teammappe mislyktes for: {names}",
         "Ready since {date}": "Klar siden {date}",
-        "I did not expect this": "Dette ventet jeg ikke"
+        "I did not expect this": "Dette ventet jeg ikke",
+        "Credential handovers": "Overleverte tilgangsopplysninger",
+        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den."
     },
     "nplurals=2; plural=(n != 1);"
 )

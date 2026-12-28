@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Leyndarmál búið til",
         "Secret updated": "Leyndarmál uppfært",
         "Secret read": "Leyndarmál lesið",
+        "Secret used": "Leyndarmál notað",
         "Secret deleted": "Leyndarmáli eytt",
         "Folder deleted with contents": "Möppu eytt með innihaldi",
         "Share granted": "Sameign veitt",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Deildar teymismöppur: {n}",
         "Sharing as a team folder failed for: {names}": "Deiling sem teymismappa mistókst fyrir: {names}",
         "Ready since {date}": "Tilbúið síðan {date}",
-        "I did not expect this": "Ég átti ekki von á þessu"
+        "I did not expect this": "Ég átti ekki von á þessu",
+        "Credential handovers": "Afhent aðgangsgögn",
+        "The administrator account of your environment is yours. We never had its password.": "Stjórnandaaðgangur umhverfis þíns er þinn. Við höfðum aldrei lykilorðið að honum."
     },
     "nplurals=2; plural=(n != 1);"
 )

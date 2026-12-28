@@ -39,6 +39,7 @@ use OCA\Keepiq\Controller\ApplicationTokenController;
 use OCA\Keepiq\Controller\LinkShareAccessController;
 use OCA\Keepiq\Controller\SecretRequestFillController;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -74,9 +75,8 @@ class RateLimitAttributesTest extends TestCase {
 	 * @param int $expectedPeriod The expected `period` value
 	 *
 	 * @return void
-	 *
-	 * @dataProvider publicEndpointsProvider
 	 */
+	#[DataProvider('publicEndpointsProvider')]
 	public function testEndpointCarriesAnonRateLimit(
 		string $controllerClass,
 		string $method,

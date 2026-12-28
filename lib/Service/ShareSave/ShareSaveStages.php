@@ -69,14 +69,7 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 		$chunks = $this->liveChunks(stageId: (string)$key->staged->stageId);
 		$entries = new ShareSaveEntries();
 		foreach ($chunks as $chunk) {
-			if ($this->matches(chunk: $chunk, key: $key) === false) {
-				throw new ShareSaveRefusal(
-					error: 'stage_mismatch',
-					message: 'The stage was made for another user, row or version',
-					status: Http::STATUS_CONFLICT
-				);
-			}
-
+			$this->assertMadeFor(chunk: $chunk, key: $key);
 			$entries = $entries->merge($this->chunkEntries(chunk: $chunk));
 		}
 
@@ -88,21 +81,27 @@ class ShareSaveStages implements ShareSaveStagesInterface {
 	}//end load()
 
 	/**
-	 * Whether a chunk was staged by this user for this row and these base versions.
+	 * Refuse a chunk made by another user, for another row or for other base versions.
 	 *
-	 * @param ShareSaveStage $chunk The staged chunk
-	 * @param StageKey $key The stage, the caller, the row and its base versions
+	 * @param ShareSaveStage $chunk The chunk
+	 * @param StageKey       $key   The stage, the caller, the row and the base versions
 	 *
-	 * @return bool
+	 * @return void
+	 *
+	 * @throws ShareSaveRefusal `stage_mismatch`
 	 */
-	private function matches(ShareSaveStage $chunk, StageKey $key): bool {
-		if ($chunk->getUserId() !== $key->userId || $chunk->getSecretId() !== $key->secretId) {
-			return false;
+	private function assertMadeFor(ShareSaveStage $chunk, StageKey $key): void {
+		if ($chunk->getUserId() !== $key->userId || $chunk->getSecretId() !== $key->secretId
+			|| $chunk->getBaseUpdatedAt()?->getTimestamp() !== $key->staged->base->getTimestamp()
+			|| $chunk->getSourceBaseUpdatedAt()?->getTimestamp() !== $key->staged->sourceBase?->getTimestamp()
+		) {
+			throw new ShareSaveRefusal(
+				error: 'stage_mismatch',
+				message: 'The stage was made for another user, row or version',
+				status: Http::STATUS_CONFLICT
+			);
 		}
-
-		return $chunk->getBaseUpdatedAt()?->getTimestamp() === $key->staged->base->getTimestamp()
-			&& $chunk->getSourceBaseUpdatedAt()?->getTimestamp() === $key->staged->sourceBase?->getTimestamp();
-	}//end matches()
+	}//end assertMadeFor()
 
 	/**
 	 * The live chunks of a stage, or a refusal when it does not exist or expired.

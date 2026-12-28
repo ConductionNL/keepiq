@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use DateTimeInterface;
+use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\RecentlyUsedServiceInterface;
@@ -81,19 +82,13 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 		$rows = [];
 		$seen = [];
 		foreach ($this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW) as $entry) {
-			$secretId = $entry->getObjectId();
-			if ($secretId === null || isset($seen[$secretId]) === true) {
-				continue;
-			}
-
-			$seen[$secretId] = true;
-			$secret = $this->heldSecret(secretId: $secretId, userId: $userId);
+			$secret = $this->firstHeldSecret(entry: $entry, userId: $userId, seen: $seen);
 			if ($secret === null) {
 				continue;
 			}
 
 			$rows[] = [
-				'id' => $secretId,
+				'id' => (string)$entry->getObjectId(),
 				'name' => $secret->getName(),
 				'typeId' => $secret->getTypeId(),
 				'lastUsedAt' => $entry->getOccurredAt()->format(DateTimeInterface::ATOM),
@@ -105,6 +100,25 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 
 		return $rows;
 	}//end forUser()
+
+	/**
+	 * The secret an audit entry names, the first time it is met, when the user still holds it.
+	 *
+	 * @param AuditEntry         $entry  The audit entry
+	 * @param string             $userId The user
+	 * @param array<string,true> $seen   The secret ids met so far, updated here
+	 *
+	 * @return Secret|null
+	 */
+	private function firstHeldSecret(AuditEntry $entry, string $userId, array &$seen): ?Secret {
+		$secretId = $entry->getObjectId();
+		if ($secretId === null || isset($seen[$secretId]) === true) {
+			return null;
+		}
+
+		$seen[$secretId] = true;
+		return $this->heldSecret(secretId: $secretId, userId: $userId);
+	}//end firstHeldSecret()
 
 	/**
 	 * The secret when it still exists, the user owns it and it is not

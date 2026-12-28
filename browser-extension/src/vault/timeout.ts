@@ -96,11 +96,11 @@ export async function onPopupClosed(): Promise<void> {
 	await syncAlarm()
 }
 
-/** "On system lock". */
+/** A system lock locks every unlocked account, whatever its delay: "On system lock" and the timed options alike. */
 export async function onIdleStateChanged(state: string): Promise<void> {
 	if (state !== 'locked') return
 	for (const { account, settings } of await unlockedAccounts()) {
-		if (settings.vaultTimeout === 'onSystemLock') await expire(account.id, settings.vaultTimeoutAction)
+		await expire(account.id, settings.vaultTimeoutAction)
 	}
 	await syncAlarm()
 }

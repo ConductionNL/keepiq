@@ -8,6 +8,7 @@ import { importPrivateKey } from '@/src/crypto'
 import { fromBase64 } from '@/src/crypto/base64'
 import { effectiveSettings } from '@/src/accounts/settings'
 import { createKeyedQueue } from '@/src/queue'
+import { forgetCodeIntentsOf } from '@/src/autofill/code-intent'
 import { forgetVerifiedPartners } from './verified-partners'
 
 const sessionKey = (accountId: string) => `privateKeyPkcs8.${accountId}`
@@ -105,6 +106,8 @@ export async function clearKey(accountId: string, { sealed }: { sealed?: 'drop' 
 			.then(([bytes, onDisk]) => bytes !== undefined || onDisk[neverLockKey(accountId)] !== undefined),
 		session.remove([sessionKey(accountId), unlockedAtKey(accountId), editOpenedKey(accountId), generatorHistoryKey(accountId)]),
 		browser.storage.local.remove(neverLockKey(accountId)),
+		// A pending code fill must not outlive the key that would compute it.
+		forgetCodeIntentsOf(accountId),
 	])
 	if ((sealed ?? (held ? 'drop' : 'keep')) === 'drop') await session.remove([generatorSealedKey(accountId)])
 }

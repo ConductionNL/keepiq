@@ -36,6 +36,7 @@ use OCA\Keepiq\Service\JwtAuthService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -472,10 +473,10 @@ class JwtAuthServiceTest extends TestCase {
 	 *
 	 * @param mixed $aud The malformed claim value.
 	 *
-	 * @dataProvider malformedAudiences
 	 *
 	 * @return void
 	 */
+	#[DataProvider('malformedAudiences')]
 	public function testNonStringAudienceIsRejected(mixed $aud): void {
 		$this->stubActiveApp('app-1');
 

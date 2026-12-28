@@ -278,7 +278,7 @@ class ShareSaveScope {
 
 		$federated = $this->federatedLists(required: $required['federated'], entries: $entries);
 
-		if ($this->isIncomplete(copies: $copies, federated: $federated) === true) {
+		if ($this->namesEverything(copies: $copies, federated: $federated) === false) {
 			throw new IncompleteShareSaveException(
 				path: $path->getName(),
 				sourceUpdatedAt: $path->source->getUpdatedAt()?->format(DATE_ATOM),
@@ -291,18 +291,17 @@ class ShareSaveScope {
 	}//end assertComplete()
 
 	/**
-	 * Whether the lists leave a copy or partner share missing, unexpected or refused for a skip.
+	 * Whether the save names every copy and partner share it must, and nothing else.
 	 *
-	 * @param array<string,mixed> $copies The copy lists
-	 * @param array<string,mixed> $federated The partner share lists
+	 * @param array<string,array<mixed>> $copies    The copy lists, with what is missing, unexpected or refused
+	 * @param array<string,array<mixed>> $federated The partner share lists, with what is missing or unexpected
 	 *
 	 * @return bool
 	 */
-	private function isIncomplete(array $copies, array $federated): bool {
-		$lists = [$copies['missing'], $copies['unexpected'], $copies['skipRefused'], $federated['missing'], $federated['unexpected']];
-
-		return array_filter($lists, static fn (array $list): bool => $list !== []) !== [];
-	}//end isIncomplete()
+	private function namesEverything(array $copies, array $federated): bool {
+		return $copies['missing'] === [] && $copies['unexpected'] === [] && $copies['skipRefused'] === []
+			&& $federated['missing'] === [] && $federated['unexpected'] === [];
+	}//end namesEverything()
 
 	/**
 	 * The partner shares a save must name, and those it left out or added.

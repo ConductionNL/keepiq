@@ -73,7 +73,7 @@ final class ShareSaveEntryParser {
 		}
 
 		$keys = array_map('strval', array_keys($entry));
-		if (array_diff($required, $keys) !== [] || array_diff($keys, $required, $optional) !== []) {
+		if ($this->hasOnlyTheseKeys(keys: $keys, required: $required, optional: $optional) === false) {
 			throw $this->invalidBody(what: 'the keys of an entry');
 		}
 
@@ -81,19 +81,28 @@ final class ShareSaveEntryParser {
 	}//end entry()
 
 	/**
-	 * Whether an entry is a JSON object (an empty one included), not a list or a scalar.
+	 * Whether a value is an object: an array that is not a list, or empty.
 	 *
-	 * @param mixed $entry The entry
+	 * @param mixed $entry The value
 	 *
 	 * @return bool
 	 */
 	private function isObject(mixed $entry): bool {
-		if (is_array($entry) === false) {
-			return false;
-		}
-
-		return $entry === [] || array_is_list($entry) === false;
+		return is_array($entry) === true && ($entry === [] || array_is_list($entry) === false);
 	}//end isObject()
+
+	/**
+	 * Whether the keys hold every required key and nothing beyond the optional ones.
+	 *
+	 * @param string[] $keys The keys of the entry
+	 * @param string[] $required Keys it must have
+	 * @param string[] $optional Keys it may have
+	 *
+	 * @return bool
+	 */
+	private function hasOnlyTheseKeys(array $keys, array $required, array $optional): bool {
+		return array_diff($required, $keys) === [] && array_diff($keys, $required, $optional) === [];
+	}//end hasOnlyTheseKeys()
 
 	/**
 	 * Refuse an empty `key`: a row without ciphertext cannot be opened.
@@ -259,7 +268,7 @@ final class ShareSaveEntryParser {
 	 */
 	private function assertCiphertextTypes(array $entry, string $what): void {
 		foreach (Secret::VALUE_FIELDS as $field) {
-			if (array_key_exists($field, $entry) === true && $this->isValidCiphertext(field: $field, value: $entry[$field]) === false) {
+			if (array_key_exists($field, $entry) === true && $this->isCiphertextType(field: $field, value: $entry[$field]) === false) {
 				throw $this->invalidBody(what: $what.'.'.$field);
 			}
 		}
@@ -268,16 +277,12 @@ final class ShareSaveEntryParser {
 	/**
 	 * Whether a value field holds an allowed type: `key` a string, the others a string or null.
 	 *
-	 * @param string $field The field
+	 * @param string $field The value field
 	 * @param mixed $value Its value
 	 *
 	 * @return bool
 	 */
-	private function isValidCiphertext(string $field, mixed $value): bool {
-		if (is_string($value) === true) {
-			return true;
-		}
-
-		return $field !== 'key' && $value === null;
-	}//end isValidCiphertext()
+	private function isCiphertextType(string $field, mixed $value): bool {
+		return is_string($value) === true || ($field !== 'key' && $value === null);
+	}//end isCiphertextType()
 }//end class

@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Το μυστικό δημιουργήθηκε",
         "Secret updated": "Το μυστικό ενημερώθηκε",
         "Secret read": "Το μυστικό αναγνώστηκε",
+        "Secret used": "Το μυστικό χρησιμοποιήθηκε",
         "Secret deleted": "Το μυστικό διαγράφηκε",
         "Folder deleted with contents": "Ο φάκελος διαγράφηκε μαζί με τα περιεχόμενά του",
         "Share granted": "Η κοινοποίηση χορηγήθηκε",
@@ -2404,7 +2405,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Κοινόχρηστοι φάκελοι ομάδας: {n}",
         "Sharing as a team folder failed for: {names}": "Η κοινή χρήση ως φακέλου ομάδας απέτυχε για: {names}",
         "Ready since {date}": "Έτοιμο από {date}",
-        "I did not expect this": "Δεν το περίμενα"
+        "I did not expect this": "Δεν το περίμενα",
+        "Credential handovers": "Παραδοθέντα διαπιστευτήρια",
+        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του."
     },
     "nplurals=2; plural=(n != 1);"
 )

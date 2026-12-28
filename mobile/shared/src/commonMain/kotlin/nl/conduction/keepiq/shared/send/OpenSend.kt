@@ -104,9 +104,16 @@ sealed class OpenSendResult {
 /**
  * Opens a Send link in the app, as the public page does it
  * (src/views/EphemeralSendAccess.vue and ephemeralSend.accessSend): peek,
- * fetch the ciphertext, decrypt on the device, and only then confirm the
- * view. A wrong password is reported, so the Send burns after 5. Nothing
- * here is signed in: the recipient may have no account on that server.
+ * fetch the ciphertext, decrypt on the device, and confirm the view.
+ *
+ * The server counts the view, and the attempt when the Send has a password,
+ * when it serves the ciphertext, and deletes the Send as soon as that serve
+ * reaches the view limit or the attempt cap. So the access answer itself says
+ * whether the Send is burned and how many attempts are left: a burned Send is
+ * not confirmed (it is already gone), a confirm that fails does not take away
+ * the text the device already decrypted, and a wrong password is not reported
+ * a second time. Nothing here is signed in: the recipient may have no account
+ * on that server.
  */
 class OpenSendClient(private val client: HttpClient) {
     /** Peeks: whether a password is needed. Uses no view. */
@@ -126,6 +133,7 @@ class OpenSendClient(private val client: HttpClient) {
         if (early != null) return early
         val access = data ?: return OpenSendResult.Failed(0)
         val hasPassword = access.bool("hasPassword")
+        val burned = access.bool("burned")
         val plaintext = try {
             val rawKey = if (hasPassword) {
                 SendCrypto.unwrapKey(access.text("wrappedKey") ?: "", access.text("argon2idSalt") ?: "", password)
@@ -137,14 +145,15 @@ class OpenSendClient(private val client: HttpClient) {
             throw e
         } catch (e: Exception) {
             if (!hasPassword) return OpenSendResult.Failed(0)
-            var failure: JsonObject? = null
-            call(HttpMethod.Post, link.apiBase + "/failure") { failure = it; null }?.let { return it }
-            val f = failure ?: JsonObject(emptyMap())
-            return OpenSendResult.WrongPassword((f["attemptsLeft"] as? JsonPrimitive)?.longOrNull ?: 0, f.bool("burned"))
+            // The serve already counted this attempt; its answer says what is left.
+            val left = (access["attemptsLeft"] as? JsonPrimitive)?.longOrNull ?: 0
+            return OpenSendResult.WrongPassword(left, burned || left == 0L)
         }
-        var confirm: JsonObject? = null
-        call(HttpMethod.Post, link.apiBase + "/confirm") { confirm = it; null }?.let { return it }
-        return OpenSendResult.Opened(plaintext, access.text("payloadType") ?: "text", confirm?.bool("burned") == true)
+        if (!burned) {
+            // Resets the attempts only; the text is decrypted whatever it answers.
+            call(HttpMethod.Post, link.apiBase + "/confirm") { null }
+        }
+        return OpenSendResult.Opened(plaintext, access.text("payloadType") ?: "text", burned)
     }
 
     /** One public request. Returns a result to stop with, or what [onData] returns. */

@@ -45,6 +45,7 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -644,28 +645,28 @@ class SecretVersionServiceTest extends TestCase {
 	 */
 	public static function readOnlyCopyChanges(): array {
 		return [
-			'folder'            => ['setFolderId', 'folder-1'],
-			'name'              => ['setName', 'Renamed'],
-			'url'               => ['setUrl', 'https://other.example.com'],
-			'type'              => ['setTypeId', 'type-2'],
-			'key'               => ['setKey', 'NEW_CIPHERTEXT'],
-			'login'             => ['setLogin', 'NEW_LOGIN'],
+			'folder' => ['setFolderId', 'folder-1'],
+			'name' => ['setName', 'Renamed'],
+			'url' => ['setUrl', 'https://other.example.com'],
+			'type' => ['setTypeId', 'type-2'],
+			'key' => ['setKey', 'NEW_CIPHERTEXT'],
+			'login' => ['setLogin', 'NEW_LOGIN'],
 			'additional fields' => ['setAdditionalFields', 'NEW_FIELDS'],
-			'totp'              => ['setTotp', 'NEW_TOTP'],
-			'passkeys'          => ['setPasskeys', 'NEW_PASSKEYS'],
+			'totp' => ['setTotp', 'NEW_TOTP'],
+			'passkeys' => ['setPasskeys', 'NEW_PASSKEYS'],
 		];
 	}//end readOnlyCopyChanges()
 
 	/**
 	 * A read-only copy from another organisation keeps no version, whichever versioned field changes.
 	 *
-	 * @dataProvider readOnlyCopyChanges
 	 *
 	 * @param string $setter The setter of the changed field
 	 * @param string $value The field's new value
 	 *
 	 * @return void
 	 */
+	#[DataProvider('readOnlyCopyChanges')]
 	public function testAChangeOfAReadOnlyCopyKeepsNoVersion(string $setter, string $value): void {
 		$before = $this->ownedSecret(ownerId: 'bob');
 		$before->setReadOnly(true);
@@ -829,8 +830,8 @@ class SecretVersionServiceTest extends TestCase {
 		$rowJudge->method('forCopy')->willReturn(new ShareRowVerdict(state: ShareRowVerdict::NONE));
 		$guards = $this->createStub(ShareSyncGuards::class);
 		$guards->method('liveCopies')->willReturn([
-			'copies'   => ['copy-bob' => ['secretId' => 'copy-bob', 'holder' => 'bob', 'targetUserId' => 'bob']],
-			'ignored'  => [],
+			'copies' => ['copy-bob' => ['secretId' => 'copy-bob', 'holder' => 'bob', 'targetUserId' => 'bob']],
+			'ignored' => [],
 			'unjudged' => [],
 		]);
 
@@ -1069,7 +1070,7 @@ class SecretVersionServiceTest extends TestCase {
 	public function testARestoreWithoutABaseMovesTheHeadPastItsStoredVersion(): void {
 		$head = $this->restorableHead();
 		$stored = (new DateTime('+1 hour'))->getTimestamp();
-		$head->setUpdatedAt(new DateTime('@'.$stored));
+		$head->setUpdatedAt(new DateTime('@' . $stored));
 		$this->mapper->method('insert')->willReturnArgument(0);
 		$this->secretMapper->expects($this->once())->method('advanceVersion')
 			->with(

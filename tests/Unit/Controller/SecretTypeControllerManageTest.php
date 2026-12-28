@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
-use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\SecretTypeController;
 use OCA\Keepiq\Db\SecretType;
@@ -36,11 +35,13 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\AdminAreaAuthorizer;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\TypeEdit;
 use OCA\Keepiq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -124,9 +125,9 @@ class SecretTypeControllerManageTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'   => [static fn (SecretTypeController $c) => $c->index()],
-			'create'  => [static fn (SecretTypeController $c) => $c->create(name: 'wifi', label: 'Wi-Fi')],
-			'update'  => [static fn (SecretTypeController $c) => $c->update(id: 'type-1', label: 'Wi-Fi')],
+			'index' => [static fn (SecretTypeController $c) => $c->index()],
+			'create' => [static fn (SecretTypeController $c) => $c->create(name: 'wifi', label: 'Wi-Fi')],
+			'update' => [static fn (SecretTypeController $c) => $c->update(id: 'type-1', label: 'Wi-Fi')],
 			'destroy' => [static fn (SecretTypeController $c) => $c->destroy(id: 'type-1')],
 		];
 	}//end endpoints()
@@ -136,10 +137,10 @@ class SecretTypeControllerManageTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['getAvailableTypes', 'createType', 'updateType', 'deleteType'] as $method) {
