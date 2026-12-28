@@ -120,7 +120,7 @@ class PartnerRootRenewalVerifier {
 	 * Refuse a new root that is not the published one, not a valid CA now, or already pinned.
 	 *
 	 * @param CertificatePem $newRoot The announced new root
-	 * @param array{published:string,pinned:string,now:DateTime} $trust The fingerprint the partner publishes, the one pinned today and the moment of the check
+	 * @param array{published:string,pinned:string,now:DateTime} $trust The published fingerprint, the pinned one and the moment of the check
 	 *
 	 * @return void
 	 *
