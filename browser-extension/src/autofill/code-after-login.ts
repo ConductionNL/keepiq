@@ -37,17 +37,21 @@ export async function onPageComplete(tabId: number): Promise<void> {
 
 /** Fills the pending code when this is the page it was waiting for; whether a field took it. */
 export async function fillPendingCode(page: LoadedPage, now = Date.now()): Promise<boolean> {
-	const intent = await codeIntentOf(page.tabId)
-	if (!intent) return false
-	const target = intent.expiresAt > now ? await codeForPage(intent, page) : null
-	if (target === null) {
-		await forgetCodeIntent(page.tabId)
-		return false
-	}
+	const target = await pendingTarget(page, now)
+	if (target === null) return false
 	const filled = await send(page.tabId, target)
 	// A page without a code field leaves the intent for the next page, until it expires.
 	if (filled) await forgetCodeIntent(page.tabId)
 	return filled
+}
+
+/** What to type here, or `null` with the intent deleted when it is too late, another site, or the login may not be filled. */
+async function pendingTarget(page: LoadedPage, now: number): Promise<CodeForPage | null> {
+	const intent = await codeIntentOf(page.tabId)
+	if (!intent) return null
+	const target = intent.expiresAt > now ? await codeForPage(intent, page) : null
+	if (target === null) await forgetCodeIntent(page.tabId)
+	return target
 }
 
 /** The code for this page, or `null` when it is too late, another site, or the login may not be filled here. */
@@ -80,13 +84,13 @@ async function fillableRow(intent: CodeIntent, url: string): Promise<OpenSecretR
 	const vault = await readSnapshot(intent.accountId)
 	const row = vault?.secrets.find((secret) => secret.id === intent.itemId)
 	if (!vault || !row || !mayFill(row)) return null
-	return (await matchesPage(row, vault.types, { accountId: intent.accountId, url })) ? row : null
+	return (await matchesPage(row, vault, { accountId: intent.accountId, url })) ? row : null
 }
 
 /** The login matches the page by the account's rule, and the page is not http. */
-async function matchesPage(row: OpenSecretRow, types: VaultSnapshot['types'], page: { accountId: string; url: string }): Promise<boolean> {
+async function matchesPage(row: OpenSecretRow, vault: Pick<VaultSnapshot, 'types'>, page: { accountId: string; url: string }): Promise<boolean> {
 	const rule = (await readSettings(page.accountId)).uriMatch
-	return fits(row, types, rule, page.url) && !isInsecure(row, [{ frameId: 0, url: page.url }])
+	return fits(row, vault.types, rule, page.url) && !isInsecure(row, [{ frameId: 0, url: page.url }])
 }
 
 /** Not blocked, not asking for the master password, and holding a code. */

@@ -3,7 +3,6 @@
  * every account, key and request; the popup only renders what it returns.
  * Listeners are registered synchronously so an MV3 wake re-registers them.
  */
-
 import type { Browser } from 'wxt/browser'
 import { setUnauthorizedHandler } from '@/src/api/client'
 import { accountStatus, getAccount, markLoggedOut } from '@/src/accounts/store'
@@ -32,7 +31,6 @@ import { refreshToolbar, registerToolbarListeners } from '@/src/toolbar-icon'
 import { handleVaultPasskey } from '@/src/vault/passkey-api'
 import { SYNC_ALARM } from '@/src/vault/sync'
 import { enforce, onIdleStateChanged, onPopupClosed, onPopupOpened, syncAlarm, TIMEOUT_ALARM } from '@/src/vault/timeout'
-
 /** Popup kinds that change what the context menu shows; locks, logouts and syncs reach it by broadcast. */
 const MENU_CHANGES = new Set(['accounts.add', 'accounts.reauthenticate', 'accounts.switch', 'vault.unlock', 'passkey.verify', 'account.settings.set', 'fill.request'])
 /** Popup kinds that change the active account, which closes every inline list and drops every capture; locks and logouts do so by broadcast. */
