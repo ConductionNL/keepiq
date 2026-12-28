@@ -18,6 +18,7 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 - **AND** reopening the edit dialog shows "Authenticator key saved" with Replace and Remove, and not the seed
 
 #### Scenario: A key the generator cannot read
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.totp.spec.js 'blocks the save with an inline error for a key it cannot use' (the inline error shows, canSubmit is false and createSecret is never called) and tests/dialogs/SecretEditDialog.totp.spec.js 'blocks the save on a replacement it cannot use' (vitest).
 
 - **GIVEN** a vault user in the Authenticator key field of a login
 - **WHEN** the user types text that is neither an `otpauth://totp/` URI nor a base32 secret
@@ -54,6 +55,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the browser with the holder's public key like `key`, `login` and `additionalFields` (chunked by the existing RSA encryption, so length is not capped by one RSA block). On the wire and at rest the field is null when it holds no value, the literal `''` when it is explicitly not set, and ciphertext otherwise; the web app MUST NOT send an encrypted empty string.
 
 #### Scenario: A login saved without a seed
+@e2e exclude Covered by tests/dialogs/SecretCreateDialog.totp.spec.js 'sends no totp when none was entered' (the request carries no totp property at all, so no encrypted empty string) (vitest).
 
 - **GIVEN** a vault user creating a login
 - **WHEN** the user leaves the Authenticator key field empty and saves
@@ -75,6 +77,7 @@ The seed MUST NOT be stored in the additional fields, and an existing additional
 After saving, the seed MUST NOT be shown again: not in the detail sidebar, the Additional fields box, the version details view, nor as a prefilled value in the edit dialog. The edit dialog MUST show that a key is saved and offer Replace and Remove; Replace sends the new encrypted seed, Remove sends `''`, and leaving the field untouched MUST send no `totp` value at all.
 
 #### Scenario: Editing a login without touching the key
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.totp.spec.js 'sends no totp when the key is left alone' (the update carries no totp value) (vitest).
 
 - **GIVEN** a login that holds a seed
 - **WHEN** the user changes only its name in the edit dialog and saves
@@ -93,6 +96,7 @@ After saving, the seed MUST NOT be shown again: not in the detail sidebar, the A
 On a row of a type other than Login whose `totp` holds a value, the edit dialog MUST show that a key is saved and offer Remove only.
 
 #### Scenario: A saved key on an item that is not a login
+@e2e exclude Covered by tests/dialogs/SecretEditDialog.totp.spec.js 'offers Remove only, and sends an empty totp' (the dialog offers Remove with no entry field) (vitest).
 
 - **GIVEN** an Authenticator item, made before this change, whose `totp` field holds a value
 - **WHEN** the owner opens it in the edit dialog
