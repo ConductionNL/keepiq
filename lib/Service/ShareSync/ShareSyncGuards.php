@@ -424,7 +424,7 @@ class ShareSyncGuards {
 				continue;
 			}
 
-			$action = (array_key_exists($field, $update) === false) ? $whenLeftOut : 'check';
+			$action = $this->rowAction(left: array_key_exists($field, $update) === false, whenLeftOut: $whenLeftOut);
 			if ($action === 'clear') {
 				$updates[$index][$field] = null;
 			}
@@ -436,6 +436,22 @@ class ShareSyncGuards {
 
 		return $updates;
 	}//end mirrorField()
+
+	/**
+	 * What to do with a row that carries a value: check it, unless it leaves the field out.
+	 *
+	 * @param bool $left Whether the row leaves the field out
+	 * @param string $whenLeftOut What to do with a row that leaves it out (leftOutAction())
+	 *
+	 * @return string `clear`, `skip` or `check`
+	 */
+	private function rowAction(bool $left, string $whenLeftOut): string {
+		if ($left === false) {
+			return 'check';
+		}
+
+		return $whenLeftOut;
+	}//end rowAction()
 
 	/**
 	 * What to do with a row that carries a value but leaves a field out.
