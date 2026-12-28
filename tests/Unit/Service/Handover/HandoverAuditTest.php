@@ -17,6 +17,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\Keepiq\Tests\Unit\Service\Handover;
 
 use DateTime;
