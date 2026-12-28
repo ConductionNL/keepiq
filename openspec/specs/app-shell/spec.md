@@ -223,6 +223,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without OpenRegister and a logged-in user with an unlocked vault
 - **WHEN** the user looks at Keepiq's navigation
 - **THEN** no Flows entry MUST be shown
+- @e2e exclude navigation gate — covered by tests/vitest/navEntries.spec.js "shows Flows only when OpenRegister is enabled (standalone-app-shell)" (vitest)
 
 #### Scenario: A deep link to Flows without OpenRegister explains the missing app
 
@@ -242,12 +243,14 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without Hermiq
 - **WHEN** a user loads Keepiq
 - **THEN** no AI companion MUST be rendered, and no request to `/apps/hermiq/` MUST be issued
+- @e2e exclude shell prop — covered by tests/components/App.computedState.spec.js "hermiqEnabled is true only when hermiq has a web root for this user", which feeds CnAppRoot's aiCompanion prop (vitest)
 
 #### Scenario: Integrations are hidden without integriq
 
 - **GIVEN** an instance without integriq and an admin user
 - **WHEN** the admin looks at Keepiq's settings navigation
 - **THEN** no Integrations entry MUST be shown, and saving a connection-bearing setting MUST NOT throw
+- @e2e exclude navigation gate — covered by tests/vitest/navEntries.spec.js "hides it when integriq is not enabled, or when nobody can say" (vitest)
 
 ### Requirement: Domain Surfaces Unchanged
 
@@ -258,6 +261,7 @@ This change SHALL NOT alter any controller, service, middleware, listener, migra
 - **GIVEN** the app with its own shell and no OpenRegister
 - **WHEN** a user opens the Keepiq SPA and accesses a link share whose AES key is derived by the argon2-browser WASM module
 - **THEN** the page response MUST carry the `wasm-unsafe-eval` CSP opt-in and the client-side key derivation MUST succeed
+- @e2e exclude response header — covered by tests/Unit/Controller/DashboardControllerTest.php::testPageAllowsTheArgon2idWasmModuleAndSelfWorkers (the SPA page and its catch-all carry wasm-unsafe-eval and worker-src 'self', mutation-checked) and PublicShellControllerTest for the link-share page (phpunit)
 
 #### Scenario: Domain routes keep their contract
 
