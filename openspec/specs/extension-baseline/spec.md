@@ -66,6 +66,7 @@ Autofill MUST rank logins with one fixed rule: the exact host first, then the sa
 - **GIVEN** logins for the exact host, the same site and a name match
 - **WHEN** the popup asks for matches
 - **THEN** they come back in that order
+- @e2e exclude not covered, and the worker does not do this. browser-extension/src/background/requests.test.ts::orders the suggestions by last used, then name, under the account's match rule shows what it does: it matches under the account's own match rule (Base domain by default, Host when set) and orders by last use, then name. It does not rank the exact host before the same site before a name match. The scenario or the worker needs to change before a test can link to it.
 
 ### Requirement: No site icons are fetched
 The extension MUST NOT fetch favicons or other site icons, from the sites or from an icon service. Either would tell a third party which sites the user has accounts on.
