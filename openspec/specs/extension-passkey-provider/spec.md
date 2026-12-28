@@ -16,6 +16,8 @@
 The extension MUST intercept `navigator.credentials.create()` and, on per-site opt-in and while unlocked, generate a WebAuthn key pair client-side, build the attestation, and save the credential as a `passkey`-typed secret through the existing secret-create path (canonical JSON in encrypted `key`, RP id in plaintext `url`).
 
 #### Scenario: Save a newly-created passkey into the vault
+
+@e2e exclude Covered in part by browser-extension/src/passkey/create.test.ts::saves as a new login, then gives the page an attestation whose key is the saved one (the key pair is generated in the extension, the saved login's url is the page origin and the attestation returned to the page carries the saved key); the test shows the credential JSON encrypted in the secret's `passkeys` field, where this scenario still says `key` (vitest).
 - GIVEN an unlocked extension and a page calling `navigator.credentials.create()` for `example.com`
 - WHEN the user opts in
 - THEN the extension MUST generate the key pair client-side, return a valid attestation to the page, and store a `passkey`-typed secret whose `url` is `example.com` and whose credential JSON is encrypted in `key`
