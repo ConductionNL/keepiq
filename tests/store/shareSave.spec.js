@@ -1393,6 +1393,36 @@ describe("saveShared by the secret's owner through their own copy", () => {
 		])
 	})
 
+	it('refuses the save and keeps the partner share when this device clock is past the certificate validity', async () => {
+		const log = shareSaveServer({
+			id: 'copy-me',
+			context,
+			required,
+			partners: [{ shareId: 'fs-1', recipientCloudId: PARTNER }],
+			lookup: { [PARTNER]: VALID },
+		})
+		vi.useFakeTimers({ toFake: ['Date'] })
+		// The fixture chain is valid for a century; a clock beyond that is wrong
+		// whichever way it drifted.
+		vi.setSystemTime(new Date(Date.now() + 101 * 366 * 24 * 3600 * 1000))
+
+		let error
+		try {
+			error = await save().catch((e) => e)
+		} finally {
+			vi.useRealTimers()
+		}
+
+		expect(error).toBeInstanceOf(ShareSaveError)
+		expect(error.code).toBe('partner_clock')
+		// The text asks Alice to check her device's date and time, and the
+		// refusal carries no partner to leave out, so she is not offered to
+		// save without Bob.
+		expect(error.partners).toEqual([])
+		expect(shareSaveErrorText(error)).toContain("check this device's date and time")
+		expect(log.saves.some((s) => 'federated' in s)).toBe(false)
+	})
+
 	it('stops for a partner whose server is down, and suspends that share only when the user saves without it', async () => {
 		const server = () =>
 			shareSaveServer({
