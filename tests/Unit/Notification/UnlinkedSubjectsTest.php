@@ -23,15 +23,16 @@ use OCA\Keepiq\Notification\SubjectRendering;
 use OCA\Keepiq\Notification\UnlinkedSubjects;
 use OCP\IL10N;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * UnlinkedSubjects renders the team folder and emergency subjects without a link.
- *
- * @covers \OCA\Keepiq\Notification\UnlinkedSubjects
- * @uses   \OCA\Keepiq\Notification\SubjectRendering
  */
+#[CoversClass(UnlinkedSubjects::class)]
+#[UsesClass(SubjectRendering::class)]
 class UnlinkedSubjectsTest extends TestCase {
 	/**
 	 * The notification whose parsed fields are recorded.
