@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Fillteáin foirne roinnte: {n}",
         "Sharing as a team folder failed for: {names}": "Theip ar roinnt mar fhillteán foirne do: {names}",
         "Ready since {date}": "Réidh ó {date}",
-        "I did not expect this": "Ní raibh súil agam leis seo"
+        "I did not expect this": "Ní raibh súil agam leis seo",
+        "Credential handovers": "Dintiúir a tugadh ar láimh",
+        "The administrator account of your environment is yours. We never had its password.": "Is leatsa cuntas riarthóra do thimpeallachta. Ní raibh a phasfhocal againn riamh."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

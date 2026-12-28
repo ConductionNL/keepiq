@@ -27,7 +27,7 @@ The system MUST NOT offer the environment's platform administrator account (`adm
 - **THEN** a line says the administrator account is not needed and the bootstrap password was never shared
 
 #### Scenario: The client reads that the admin account is theirs (commonground/PtCredentials)
-@e2e exclude spec first: no build yet, the build change adds the e2e test and drops this line
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testThePageSaysTheAdministratorAccountIsTheClients (phpunit): the line leads the contributed page as a richText block, in the portal's language; portaliq renders a contributed richText block like any other, and keepiq is not on portaliq's test instance
 - **GIVEN** Sanne de Vries is signed in on mijn.commonground.nu
 - **WHEN** she opens Toegangsgegevens
 - **THEN** she reads that the administrator account is hers and that the platform never had its password

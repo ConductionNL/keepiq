@@ -2404,7 +2404,9 @@ OC.L10N.register(
         "Team folders shared: {n}": "Агульныя камандныя папкі: {n}",
         "Sharing as a team folder failed for: {names}": "Не ўдалося абагуліць як камандную папку: {names}",
         "Ready since {date}": "Гатова з {date}",
-        "I did not expect this": "Я гэтага не чакаю"
+        "I did not expect this": "Я гэтага не чакаю",
+        "Credential handovers": "Перададзеныя доступы",
+        "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
