@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Rún cruthaithe",
         "Secret updated": "Rún nuashonraithe",
         "Secret read": "Rún léite",
+        "Secret used": "Úsáideadh rún",
         "Secret deleted": "Rún scriosta",
         "Folder deleted with contents": "Fillteán scriosta lena bhfuil ann",
         "Share granted": "Comhroinnt tugtha",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Réidh ó {date}",
         "I did not expect this": "Ní raibh súil agam leis seo",
         "Credential handovers": "Dintiúir a tugadh ar láimh",
-        "The administrator account of your environment is yours. We never had its password.": "Is leatsa cuntas riarthóra do thimpeallachta. Ní raibh a phasfhocal againn riamh."
+        "The administrator account of your environment is yours. We never had its password.": "Is leatsa cuntas riarthóra do thimpeallachta. Ní raibh a phasfhocal againn riamh.",
+        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secreto creado",
         "Secret updated": "Secreto actualizado",
         "Secret read": "Secreto leído",
+        "Secret used": "Secreto utilizado",
         "Secret deleted": "Secreto eliminado",
         "Folder deleted with contents": "Carpeta eliminada con su contenido",
         "Share granted": "Acceso compartido concedido",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Preparado desde el {date}",
         "I did not expect this": "No esperaba esto",
         "Credential handovers": "Credenciales entregadas",
-        "The administrator account of your environment is yours. We never had its password.": "La cuenta de administrador de tu entorno es tuya. Nunca hemos tenido su contraseña."
+        "The administrator account of your environment is yours. We never had its password.": "La cuenta de administrador de tu entorno es tuya. Nunca hemos tenido su contraseña.",
+        "Viewed, not yet confirmed": "Visto, aún sin confirmar"
     },
     "nplurals=2; plural=(n != 1);"
 )

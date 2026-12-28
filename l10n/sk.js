@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajomstvo vytvorené",
         "Secret updated": "Tajomstvo aktualizované",
         "Secret read": "Tajomstvo prečítané",
+        "Secret used": "Tajomstvo použité",
         "Secret deleted": "Tajomstvo odstránené",
         "Folder deleted with contents": "Zložka odstránená vrátane obsahu",
         "Share granted": "Zdieľanie udelené",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Pripravené od {date}",
         "I did not expect this": "Toto nečakám",
         "Credential handovers": "Odovzdané prístupové údaje",
-        "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali."
+        "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali.",
+        "Viewed, not yet confirmed": "Zobrazené, zatiaľ nepotvrdené"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

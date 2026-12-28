@@ -47,8 +47,22 @@ final class PortalContribution {
 	 * (handover_min_trust); it never accepts less than substantial. The four
 	 * per-item actions (reveal, log, confirm, rotation) also name `rowField`: the field of the list row whose
 	 * value the portal forwards as the item id, so keepiq proves the row itself.
+	 * Reveal, confirm and rotation also name `rowWhen`: the row offers the button only when the list
+	 * says it may (`canReveal`, `canConfirm`, `canRequestRotation`), so an item
+	 * someone else already revealed shows no reveal. keepiq still refuses the
+	 * action on a row that does not allow it.
 	 *
-	 * @var array<string, array{endpoint: string, method: string, fields: array<int, string>, minTrust: string, sensitive: bool, rowField?: string}>
+	 * @var array<string, array{
+	 *   endpoint: string,
+	 *   method: string,
+	 *   fields: array<int, string>,
+	 *   minTrust: string,
+	 *   sensitive: bool,
+	 *   rowField?: string,
+	 *   rowWhen?: array{field: string, in: list<bool>},
+	 *   fieldConfigs?: array<string, array<string, mixed>>,
+	 *   optionsProviders?: array<string, array{type: string, options: list<array{value: string, label: string}>}>
+	 * }>
 	 */
 	public const ACTIONS = [
 		'listCredentialHandovers' => [
@@ -63,6 +77,7 @@ final class PortalContribution {
 			'method' => 'POST',
 			'fields' => ['itemId'],
 			'rowField' => 'itemId',
+			'rowWhen' => ['field' => 'canReveal', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => true,
 		],
@@ -79,6 +94,7 @@ final class PortalContribution {
 			'method' => 'POST',
 			'fields' => ['itemId', 'statement'],
 			'rowField' => 'itemId',
+			'rowWhen' => ['field' => 'canConfirm', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => false,
 		],
@@ -87,8 +103,39 @@ final class PortalContribution {
 			'method' => 'POST',
 			'fields' => ['itemId', 'reason', 'urgency', 'note', 'notify'],
 			'rowField' => 'itemId',
+			'rowWhen' => ['field' => 'canRequestRotation', 'in' => [true]],
 			'minTrust' => 'substantial',
 			'sensitive' => false,
+			'fieldConfigs' => [
+				'itemId' => [
+					'optionsFrom' => [
+						'app' => 'keepiq',
+						'collection' => 'credentialHandovers',
+						'value' => 'itemId',
+						'label' => 'label',
+					],
+				],
+			],
+			'optionsProviders' => [
+				'reason' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'suspected_misuse', 'label' => 'Vermoeden van misbruik'],
+						['value' => 'person_left', 'label' => 'Iemand is vertrokken'],
+						['value' => 'lost', 'label' => 'Kwijt'],
+						['value' => 'periodic', 'label' => 'Periodieke rotatie'],
+						['value' => 'viewed_too_late', 'label' => 'Te laat bekeken of verlopen'],
+						['value' => 'other', 'label' => 'Anders'],
+					],
+				],
+				'urgency' => [
+					'type' => 'static',
+					'options' => [
+						['value' => 'today', 'label' => 'Vandaag, een korte onderbreking is goed'],
+						['value' => 'maintenance_window', 'label' => 'Bij de volgende update'],
+					],
+				],
+			],
 		],
 	];
 }//end class

@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Секрет створено",
         "Secret updated": "Секрет оновлено",
         "Secret read": "Секрет прочитано",
+        "Secret used": "Секрет використано",
         "Secret deleted": "Секрет вилучено",
         "Folder deleted with contents": "Теку вилучено разом із вмістом",
         "Share granted": "Спільний доступ надано",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Готово з {date}",
         "I did not expect this": "Я цього не очікую",
         "Credential handovers": "Передані облікові дані",
-        "The administrator account of your environment is yours. We never had its password.": "Обліковий запис адміністратора вашого середовища належить вам. Ми ніколи не мали його пароля."
+        "The administrator account of your environment is yours. We never had its password.": "Обліковий запис адміністратора вашого середовища належить вам. Ми ніколи не мали його пароля.",
+        "Viewed, not yet confirmed": "Переглянуто, ще не підтверджено"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

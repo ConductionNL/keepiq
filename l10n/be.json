@@ -66,6 +66,7 @@
         "Secret created": "Сакрэт створаны",
         "Secret updated": "Сакрэт абноўлены",
         "Secret read": "Сакрэт прачытаны",
+        "Secret used": "Сакрэт ужыты",
         "Secret deleted": "Сакрэт выдалены",
         "Folder deleted with contents": "Папка выдалена разам са змесцівам",
         "Share granted": "Супольны доступ дадзены",
@@ -2573,7 +2574,8 @@
         "Ready since {date}": "Гатова з {date}",
         "I did not expect this": "Я гэтага не чакаю",
         "Credential handovers": "Перададзеныя доступы",
-        "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля."
+        "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля.",
+        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана"
     },
     "plurals": {}
 }

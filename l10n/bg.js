@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Тайната е създадена",
         "Secret updated": "Тайната е обновена",
         "Secret read": "Тайната е прочетена",
+        "Secret used": "Тайната е използвана",
         "Secret deleted": "Тайната е изтрита",
         "Folder deleted with contents": "Папката е изтрита със съдържанието",
         "Share granted": "Споделянето е разрешено",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Готово от {date}",
         "I did not expect this": "Не очаквам това",
         "Credential handovers": "Предадени достъпи",
-        "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му."
+        "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му.",
+        "Viewed, not yet confirmed": "Прегледано, още не е потвърдено"
     },
     "nplurals=2; plural=(n != 1);"
 )

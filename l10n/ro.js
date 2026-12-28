@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secret creat",
         "Secret updated": "Secret actualizat",
         "Secret read": "Secret citit",
+        "Secret used": "Secret utilizat",
         "Secret deleted": "Secret șters",
         "Folder deleted with contents": "Dosar șters împreună cu conținutul",
         "Share granted": "Partajare acordată",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Pregătit din {date}",
         "I did not expect this": "Nu mă așteptam la asta",
         "Credential handovers": "Date de acces predate",
-        "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui."
+        "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui.",
+        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

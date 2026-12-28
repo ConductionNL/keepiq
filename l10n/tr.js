@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Gizli oluşturuldu",
         "Secret updated": "Gizli güncellendi",
         "Secret read": "Gizli okundu",
+        "Secret used": "Gizli kullanıldı",
         "Secret deleted": "Gizli silindi",
         "Folder deleted with contents": "Klasör içeriğiyle birlikte silindi",
         "Share granted": "Paylaşım verildi",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Hazırlanma tarihi: {date}",
         "I did not expect this": "Bunu beklemiyordum",
         "Credential handovers": "Teslim edilen erişim bilgileri",
-        "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık."
+        "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık.",
+        "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı"
     },
     "nplurals=1; plural=0;"
 )

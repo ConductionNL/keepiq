@@ -223,7 +223,9 @@ class SiemSinkService {
 
 	/**
 	 * Apply the write-only HMAC secret (blank preserves) and the
-	 * category filter from request params.
+	 * category filter from request params. The connector credential follows
+	 * the HMAC secret's rule: write-only, encrypted at rest, and blank keeps
+	 * the stored one.
 	 *
 	 * @param SiemSink $sink The sink to mutate
 	 * @param array<string,mixed> $params The request params
@@ -231,28 +233,53 @@ class SiemSinkService {
 	 * @return void
 	 */
 	private function applySecretAndFilter(SiemSink $sink, array $params): void {
-		$secret = $params['hmacSecret'] ?? null;
-		if (is_string($secret) === true && $secret !== '') {
-			$sink->setHmacSecretEnc($this->crypto->encrypt($secret));
+		$secret     = $this->encryptedIfGiven(params: $params, key: 'hmacSecret');
+		$credential = $this->encryptedIfGiven(params: $params, key: 'credential');
+		if ($secret !== null) {
+			$sink->setHmacSecretEnc($secret);
 		}
 
-		// The connector credential follows the HMAC secret's rule: write-only,
-		// encrypted at rest, and blank keeps the stored one.
-		$credential = $params['credential'] ?? null;
-		if (is_string($credential) === true && $credential !== '') {
-			$sink->setCredentialEnc($this->crypto->encrypt($credential));
+		if ($credential !== null) {
+			$sink->setCredentialEnc($credential);
 		}
 
 		if (array_key_exists('categoryFilter', $params) === true) {
-			$filter = $params['categoryFilter'];
-			$encoded = null;
-			if (is_array($filter) === true && $filter !== []) {
-				$encoded = (string)json_encode(array_map('strval', $filter));
-			}
-
-			$sink->setCategoryFilter($encoded);
+			$sink->setCategoryFilter($this->encodedFilter(params: $params));
 		}
 	}//end applySecretAndFilter()
+
+	/**
+	 * A write-only request value encrypted for storage, or null when it is absent or blank (the stored one is kept).
+	 *
+	 * @param array<string,mixed> $params The request params
+	 * @param string              $key    The name of the write-only value
+	 *
+	 * @return string|null
+	 */
+	private function encryptedIfGiven(array $params, string $key): ?string {
+		$value = ($params[$key] ?? null);
+		if (is_string($value) === false || $value === '') {
+			return null;
+		}
+
+		return $this->crypto->encrypt($value);
+	}//end encryptedIfGiven()
+
+	/**
+	 * The request's category filter as stored: a JSON list of names, or null for no filter.
+	 *
+	 * @param array<string,mixed> $params The request params, carrying `categoryFilter`
+	 *
+	 * @return string|null
+	 */
+	private function encodedFilter(array $params): ?string {
+		$filter = $params['categoryFilter'];
+		if (is_array($filter) === false || $filter === []) {
+			return null;
+		}
+
+		return (string)json_encode(array_map('strval', $filter));
+	}//end encodedFilter()
 
 	/**
 	 * Apply the generic fields an update supplies: name, enabled, tls and the

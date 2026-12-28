@@ -66,6 +66,7 @@
         "Secret created": "Segreto creato",
         "Secret updated": "Segreto aggiornato",
         "Secret read": "Segreto letto",
+        "Secret used": "Segreto usato",
         "Secret deleted": "Segreto eliminato",
         "Folder deleted with contents": "Cartella eliminata con il suo contenuto",
         "Share granted": "Condivisione concessa",
@@ -2528,7 +2529,8 @@
         "Ready since {date}": "Pronto dal {date}",
         "I did not expect this": "Non me lo aspettavo",
         "Credential handovers": "Credenziali consegnate",
-        "The administrator account of your environment is yours. We never had its password.": "L'account amministratore del tuo ambiente è tuo. Non abbiamo mai avuto la sua password."
+        "The administrator account of your environment is yours. We never had its password.": "L'account amministratore del tuo ambiente è tuo. Non abbiamo mai avuto la sua password.",
+        "Viewed, not yet confirmed": "Visualizzato, non ancora confermato"
     },
     "plurals": {}
 }

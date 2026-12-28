@@ -81,24 +81,46 @@ class FederatedShareSources {
 	 *
 	 * @spec openspec/specs/federated-sharing/spec.md#scenario-the-new-owner-shares-their-own-copy-with-a-partner
 	 */
-	public function ownedSourceOf(Secret $copy, string $userId): ?Secret {
+	public function ownedSourceOf(Secret $copy, string $userId): Secret|null {
 		$row = $this->rowJudge->forCopy(copy: $copy)->trustedRow();
 		if ($row === null) {
 			return null;
 		}
 
-		try {
-			$source = $this->secretMapper->findById($row->getSourceSecretId());
-		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
-			return null;
-		}
-
-		if ($source->getOwnerType() !== 'user' || $source->getOwnerId() !== $userId) {
+		$source = $this->findSource(secretId: $row->getSourceSecretId());
+		if ($source === null || $this->isOwnedBy(source: $source, userId: $userId) === false) {
 			return null;
 		}
 
 		return $source;
 	}//end ownedSourceOf()
+
+	/**
+	 * Whether a user owns the secret as a person.
+	 *
+	 * @param Secret $source The secret
+	 * @param string $userId The user
+	 *
+	 * @return bool
+	 */
+	private function isOwnedBy(Secret $source, string $userId): bool {
+		return $source->getOwnerType() === 'user' && $source->getOwnerId() === $userId;
+	}//end isOwnedBy()
+
+	/**
+	 * The source secret of a share row, or null when it is gone.
+	 *
+	 * @param string $secretId The source secret id of the row
+	 *
+	 * @return Secret|null
+	 */
+	private function findSource(string $secretId): ?Secret {
+		try {
+			return $this->secretMapper->findById($secretId);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end findSource()
 
 	/**
 	 * Refuse to share a received copy with a partner:

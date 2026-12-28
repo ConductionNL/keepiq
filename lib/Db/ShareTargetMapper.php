@@ -111,6 +111,33 @@ class ShareTargetMapper extends QBMapper {
 	}//end findByTargetUser()
 
 	/**
+	 * The share rows whose recipient copy is sealed under a suite, for one recipient.
+	 *
+	 * Quarantined rows are included: a revoked suite leaves no readable copy behind.
+	 *
+	 * @param string $targetUserId The recipient Nextcloud user ID
+	 * @param string $suiteId      The revoked suite the copies are sealed under
+	 *
+	 * @return ShareTarget[]
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md
+	 */
+	public function findByTargetUserAndSuite(string $targetUserId, string $suiteId): array {
+		$qb = $this->db->getQueryBuilder();
+		$sub = $this->db->getQueryBuilder();
+		$sub->select('id')
+			->from('keepiq_secrets')
+			->where($sub->expr()->eq('encryption_suite_id', $qb->createNamedParameter($suiteId)));
+
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('target_user_id', $qb->createNamedParameter($targetUserId)))
+			->andWhere($qb->expr()->in('secret_id', $qb->createFunction($sub->getSQL())));
+
+		return $this->findEntities(query: $qb);
+	}//end findByTargetUserAndSuite()
+
+	/**
 	 * One page of live share targets, by id.
 	 *
 	 * @param string $after The last id of the previous page ('' for the first)

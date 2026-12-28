@@ -86,7 +86,52 @@ function rowMatches(row: CandidateRow, page: string, rule: UriMatch): boolean {
 	return [row.url, ...(row.additionalUrls ?? [])].some((url) => matches(url, page, rule))
 }
 
-/** The `login` rows matching the page, last used first, then by name. `lastUsed` is item id to epoch ms. */
+/** How closely a login fits the page: the exact host, the same registrable domain, or only its name. */
+const RANK_HOST = 0
+const RANK_SITE = 1
+const RANK_NAME = 2
+
+/** The page's registrable domain label (`example` for `www.example.co.uk`); null for an IP or a single-label host. */
+function siteLabel(page: URL): string | null {
+	const domain = baseDomain(page.href)
+	if (!domain || !domain.includes('.')) return null
+	const label = domain.split('.', 1)[0]!.toLowerCase()
+	return /^\d+$/.test(label) ? null : label
+}
+
+/** What a page asks of a login: its URL, host and domain label, and the account's match rule. */
+interface Fit {
+	page: string
+	host: string | undefined
+	label: string | null
+	rule: UriMatch
+}
+
+const addressesOf = (row: CandidateRow): Array<string | null> => [row.url, ...(row.additionalUrls ?? [])]
+
+/** Whether one address matches the page and sits on exactly the page's host. */
+function onPageHost(url: string | null, fit: Fit): boolean {
+	return webUrl(url?.trim() ?? '')?.host === fit.host && matches(url, fit.page, fit.rule)
+}
+
+/** A login with an address of its own never fits another site by name: that would fill credentials where the item says not to. */
+function fitsByName(row: CandidateRow, fit: Fit): boolean {
+	if (fit.label === null || fit.rule === 'never') return false
+	return !addressesOf(row).some((url) => (url?.trim() ?? '') !== '') && row.name.toLowerCase().includes(fit.label)
+}
+
+/** The best rank any address or the name of the row earns on this page, or null when it does not fit at all. */
+function rankOf(row: CandidateRow, fit: Fit): number | null {
+	if (fit.host && addressesOf(row).some((url) => onPageHost(url, fit))) return RANK_HOST
+	if (rowMatches(row, fit.page, fit.rule)) return RANK_SITE
+	return fitsByName(row, fit) ? RANK_NAME : null
+}
+
+/**
+ * The `login` rows fitting the page, ranked exact host first, then same site, then name match; within a rank last used
+ * first, then by name. `lastUsed` is item id to epoch ms. A login without any address matches by name when it contains
+ * the page's domain label; one with an address never fits another site that way.
+ */
 export function candidatesFor<T extends CandidateRow>(
 	page: string | undefined,
 	vault: { secrets: readonly T[]; types: ReadonlyArray<{ id: string; name: string }> },
@@ -94,9 +139,20 @@ export function candidatesFor<T extends CandidateRow>(
 	lastUsed: Readonly<Record<string, number>>,
 ): T[] {
 	if (page === undefined) return []
+	const url = pageUrl(page)
+	if (!url) return []
+	const fit: Fit = { page, host: url.host, label: siteLabel(url), rule }
 	const loginTypes = new Set(vault.types.filter((type) => type.name === 'login').map((type) => type.id))
-	const found = vault.secrets.filter((row) => !row.blocked && row.typeId !== null && loginTypes.has(row.typeId) && rowMatches(row, page, rule))
-	return byLastUsed(found, lastUsed)
+	const ranked: Array<{ row: T; rank: number }> = []
+	for (const row of vault.secrets) {
+		if (row.blocked || row.typeId === null || !loginTypes.has(row.typeId)) continue
+		const rank = rankOf(row, fit)
+		if (rank !== null) ranked.push({ row, rank })
+	}
+	// Stable per rank, so each rank keeps last-used-then-name order.
+	const order = new Map<string, number>()
+	byLastUsed(ranked.map((entry) => entry.row), lastUsed).forEach((row, index) => order.set(row.id, index))
+	return ranked.sort((a, b) => a.rank - b.rank || order.get(a.row.id)! - order.get(b.row.id)!).map((entry) => entry.row)
 }
 
 export function byLastUsed<T extends { id: string; name: string }>(rows: T[], lastUsed: Readonly<Record<string, number>>): T[] {

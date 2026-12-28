@@ -66,6 +66,7 @@
         "Secret created": "Skrivnost ustvarjena",
         "Secret updated": "Skrivnost posodobljena",
         "Secret read": "Skrivnost prebrana",
+        "Secret used": "Skrivnost uporabljena",
         "Secret deleted": "Skrivnost izbrisana",
         "Folder deleted with contents": "Mapa izbrisana z vsebino",
         "Share granted": "Souporaba odobrena",
@@ -2618,7 +2619,8 @@
         "Ready since {date}": "Pripravljeno od {date}",
         "I did not expect this": "Tega ne pričakujem",
         "Credential handovers": "Predani dostopni podatki",
-        "The administrator account of your environment is yours. We never had its password.": "Skrbniški račun vašega okolja je vaš. Njegovega gesla nismo nikoli imeli."
+        "The administrator account of your environment is yours. We never had its password.": "Skrbniški račun vašega okolja je vaš. Njegovega gesla nismo nikoli imeli.",
+        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno"
     },
     "plurals": {}
 }

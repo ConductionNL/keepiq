@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Saladus loodud",
         "Secret updated": "Saladus uuendatud",
         "Secret read": "Saladus loetud",
+        "Secret used": "Saladust kasutati",
         "Secret deleted": "Saladus kustutatud",
         "Folder deleted with contents": "Kaust kustutatud koos sisuga",
         "Share granted": "Jagamine antud",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Valmis alates {date}",
         "I did not expect this": "Ma ei oodanud seda",
         "Credential handovers": "Üle antud juurdepääsuandmed",
-        "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli."
+        "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli.",
+        "Viewed, not yet confirmed": "Vaadatud, veel kinnitamata"
     },
     "nplurals=2; plural=(n != 1);"
 )

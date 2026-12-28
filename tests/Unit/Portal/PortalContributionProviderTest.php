@@ -50,7 +50,8 @@ class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCollectionReadsThroughTheListActionOnItsOwnPage(): void {
-		$manifest = ($this->provider())->getContribution(subject: ['audience' => 'client']);
+		$manifest    = ($this->provider())->getContribution(subject: ['audience' => 'client']);
+		$collections = array_map(static fn (array $collection): array => array_diff_key($collection, ['columns' => true]), $manifest['collections']);
 
 		$this->assertSame(
 			expected: [
@@ -61,11 +62,12 @@ class PortalContributionProviderTest extends TestCase {
 					'rowActions' => ['revealCredential', 'credentialLog', 'confirmCredential', 'requestCredentialRotation'],
 				],
 			],
-			actual: $manifest['collections']
+			actual: $collections
 		);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['id']);
 		$this->assertSame(expected: 'Toegangsgegevens', actual: $manifest['pages'][0]['label']);
-		$this->assertSame(expected: ['type' => 'collection', 'collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['blocks'][1]);
+		$this->assertSame(expected: 'collection', actual: $manifest['pages'][0]['blocks'][1]['type']);
+		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['blocks'][1]['collection']);
 		$this->assertSame(expected: ['collection' => 'credentialHandovers'], actual: $manifest['pages'][0]['record']);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
 
@@ -86,6 +88,83 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame(expected: ['confirmCredential' => 'record'], actual: $opening);
 	}//end testOnlyTheConfirmOpensTheRowsOwnPage()
+
+	/**
+	 * An item someone revealed reads "Bekeken, nog niet bevestigd" with who revealed it and when,
+	 * titled by its label; a waiting item keeps the plain row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-joris-opens-it-after-fatima-conductionptcredentials
+	 */
+	public function testARevealedItemSaysWhoViewedItAndWhen(): void {
+		$block = ($this->provider())->getContribution(subject: ['audience' => 'client'])['pages'][0]['blocks'][1];
+
+		$this->assertSame(expected: 'rows', actual: $block['display']);
+		$this->assertSame(expected: '{label}', actual: $block['titleTemplate']);
+		$this->assertSame(expected: 'status', actual: $block['statusField']);
+		$this->assertSame(expected: ['shown' => 'Bekeken, nog niet bevestigd'], actual: $block['statusLabels']);
+		$this->assertSame(expected: ['shown' => '{revealedByName} · {revealedAt}'], actual: $block['subtitleTemplates']);
+
+		// Every place in the sentences is a field the list answers on each row.
+		$row = [
+			'itemId'         => 'i1',
+			'label'          => 'API-sleutel OpenRegister',
+			'status'         => 'shown',
+			'revealedByName' => 'Fatima el Idrissi',
+			'revealedAt'     => '2026-12-12T09:48:12+00:00',
+		];
+		preg_match_all('/\\{([A-Za-z]+)\\}/', $block['titleTemplate'].' '.$block['subtitleTemplates']['shown'], $places);
+		$this->assertSame(expected: ['label', 'revealedByName', 'revealedAt'], actual: $places[1]);
+		foreach ($places[1] as $field) {
+			$this->assertArrayHasKey(key: $field, array: $row, message: $field);
+		}
+
+		$this->assertArrayNotHasKey(key: 'sent', array: $block['statusLabels']);
+	}//end testARevealedItemSaysWhoViewedItAndWhen()
+
+	/**
+	 * A waiting item keeps its type, sender and expiry on its line: the rows display draws no columns,
+	 * so without this line Fatima would read only the label and the status (conduction/PtCredentials).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-fatima-sees-what-waits-conductionptcredentials
+	 */
+	public function testAWaitingItemSaysItsTypeSenderAndExpiry(): void {
+		$block = ($this->provider())->getContribution(subject: ['audience' => 'client'])['pages'][0]['blocks'][1];
+
+		$this->assertSame(expected: '{type} · Van {sentByName} · Verloopt {expiresAt}', actual: $block['subtitleTemplate']);
+		$this->assertArrayNotHasKey(key: 'sent', array: $block['subtitleTemplates']);
+
+		// Every place is a field the portal list answers on each row.
+		preg_match_all('/\\{([A-Za-z]+)\\}/', $block['subtitleTemplate'], $places);
+		$this->assertSame(expected: ['type', 'sentByName', 'expiresAt'], actual: $places[1]);
+		// The type reads as a word through the value labels its column declares.
+		$fields = array_column(($this->provider())->getContribution(subject: ['audience' => 'client'])['collections'][0]['columns'], 'field');
+		$this->assertContains(needle: 'type', haystack: $fields);
+		$this->assertContains(needle: 'expiresAt', haystack: $fields);
+	}//end testAWaitingItemSaysItsTypeSenderAndExpiry()
+
+	/**
+	 * The list declares its columns, so the portal draws the name, type, state and expiry, with the types and states as words.
+	 *
+	 * @return void
+	 */
+	public function testTheListDeclaresItsColumnsWithTheTypesAndStatesAsWords(): void {
+		$columns = ($this->provider())->getContribution(subject: ['audience' => 'client'])['collections'][0]['columns'];
+
+		$this->assertSame(expected: ['label', 'type', 'status', 'expiresAt'], actual: array_column($columns, 'field'));
+		$this->assertSame(expected: ['Naam', 'Type', 'Status', 'Verloopt'], actual: array_column($columns, 'label'));
+		$this->assertSame(expected: 'API-sleutel', actual: $columns[1]['valueLabels']['api_key']);
+		$this->assertSame(
+			expected: ['sent', 'shown', 'confirmed', 'expired', 'rotation_requested', 'revoked'],
+			actual: array_keys($columns[2]['valueLabels'])
+		);
+		$this->assertSame(expected: 'Rotatie aangevraagd', actual: $columns[2]['valueLabels']['rotation_requested']);
+		$this->assertSame(expected: 'badge', actual: $columns[2]['render']);
+		$this->assertSame(expected: 'date', actual: $columns[3]['render']);
+	}//end testTheListDeclaresItsColumnsWithTheTypesAndStatesAsWords()
 
 	/**
 	 * The page's menu entry counts the items that wait to be viewed (status sent), not every handover.
@@ -125,6 +204,39 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertArrayNotHasKey(key: 'hideAfterSeconds', array: $action);
 		}
 	}//end testEveryActionIsHandedOverAsAnEndpointForward()
+
+	/**
+	 * Each row action is offered only on a row whose list flag allows it, so
+	 * an item another recipient already revealed offers no reveal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-joris-opens-it-after-fatima-conductionptcredentials
+	 */
+	public function testEachRowActionIsOfferedOnlyWhereTheListAllowsIt(): void {
+		$actions = ($this->provider())->getContribution(subject: ['audience' => 'client'])['actions'];
+		$byId    = array_column(array: $actions, column_key: null, index_key: 'id');
+
+		$expected = [
+			'revealCredential'          => 'canReveal',
+			'confirmCredential'         => 'canConfirm',
+			'requestCredentialRotation' => 'canRequestRotation',
+		];
+		foreach ($expected as $id => $flag) {
+			$this->assertSame(expected: ['field' => $flag, 'in' => [true]], actual: $byId[$id]['rowWhen'], message: $id);
+		}
+
+		$this->assertArrayNotHasKey(key: 'rowWhen', array: $byId['listCredentialHandovers']);
+		$this->assertArrayNotHasKey(key: 'rowWhen', array: $byId['credentialLog']);
+
+		// A row Fatima already revealed: the list says canReveal false, so the portal's
+		// strict `in` check offers no reveal on it, and a waiting row still offers it.
+		$shown   = ['status' => 'shown', 'canReveal' => false];
+		$waiting = ['status' => 'sent', 'canReveal' => true];
+		$reveal  = $byId['revealCredential']['rowWhen'];
+		$this->assertFalse(condition: in_array($shown[$reveal['field']], $reveal['in'], true));
+		$this->assertTrue(condition: in_array($waiting[$reveal['field']], $reveal['in'], true));
+	}//end testEachRowActionIsOfferedOnlyWhereTheListAllowsIt()
 
 	/**
 	 * The list offers reveal, log, confirm and rotation on each row, and each forwards the row's item id.
@@ -186,7 +298,13 @@ class PortalContributionProviderTest extends TestCase {
 		$adminAccount = 'The administrator account of your environment is yours. We never had its password.';
 		$dutch        = [
 			'Credential handovers' => 'Toegangsgegevens',
+			'Name'                 => 'Naam',
+			'Expires'              => 'Verloopt',
+			'API key'              => 'API-sleutel',
+			'Rotation requested'   => 'Rotatie aangevraagd',
 			$adminAccount          => 'Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.',
+			'Viewed, not yet confirmed' => 'Bekeken, nog niet bevestigd',
+			'From'                 => 'Van',
 		];
 		$l10n         = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));

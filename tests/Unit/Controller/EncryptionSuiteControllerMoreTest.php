@@ -37,6 +37,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -154,9 +155,8 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 * @param callable $call The endpoint call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeAnyService(callable $call): void {
 		$this->suiteService->expects($this->never())->method($this->anything());
 		$this->migrationService->expects($this->never())->method($this->anything());
@@ -187,14 +187,13 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 * Missing key material is a 400 naming both fields, and no suite is
 	 * registered and no lock consulted.
 	 *
-	 * @param string      $route               The enrolment route.
-	 * @param string|null $publicKey           The submitted public key.
+	 * @param string $route The enrolment route.
+	 * @param string|null $publicKey The submitted public key.
 	 * @param string|null $encryptedPrivateKey The submitted private-key envelope.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingKeyMaterial
 	 */
+	#[DataProvider('missingKeyMaterial')]
 	public function testEnrolmentWithoutKeyMaterialIsABadRequest(string $route, ?string $publicKey, ?string $encryptedPrivateKey): void {
 		$this->suiteService->expects($this->never())->method('createSuite');
 		$this->migrationService->expects($this->never())->method('isWriteLocked');

@@ -190,6 +190,23 @@ class HandoverListServiceTest extends TestCase {
 	}//end testPageFiltersAndPaginates()
 
 	/**
+	 * Filters combine: a row must match the client, the type and the search; null filters select every row.
+	 *
+	 * @return void
+	 */
+	public function testFiltersCombineAndNullSelectsAll(): void {
+		$service = $this->service();
+		$this->seed();
+
+		$this->assertSame(3, $service->page(['search' => null, 'client' => null, 'type' => null])['total']);
+		$this->assertSame(
+			$service->page(['search' => 'password'])['total'] - $service->page(['search' => 'password', 'client' => 'org-unknown'])['total'],
+			$service->page(['search' => 'password'])['total']
+		);
+		$this->assertSame(0, $service->page(['client' => 'org-1', 'type' => 'login'])['total']);
+	}//end testFiltersCombineAndNullSelectsAll()
+
+	/**
 	 * The CSV defuses formula cells and lists every item.
 	 *
 	 * @return void

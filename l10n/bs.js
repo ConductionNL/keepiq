@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajna stvorena",
         "Secret updated": "Tajna ažurirana",
         "Secret read": "Tajna pročitana",
+        "Secret used": "Tajna upotrijebljena",
         "Secret deleted": "Tajna izbrisana",
         "Folder deleted with contents": "Mapa izbrisana sa sadržajem",
         "Share granted": "Dijeljenje odobreno",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Spremno od {date}",
         "I did not expect this": "Ovo ne očekujem",
         "Credential handovers": "Predani pristupni podaci",
-        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku."
+        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku.",
+        "Viewed, not yet confirmed": "Pregledano, još nije potvrđeno"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

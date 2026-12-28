@@ -66,6 +66,7 @@
         "Secret created": "Tajemství vytvořeno",
         "Secret updated": "Tajemství aktualizováno",
         "Secret read": "Tajemství přečteno",
+        "Secret used": "Tajemství použito",
         "Secret deleted": "Tajemství smazáno",
         "Folder deleted with contents": "Složka smazána včetně obsahu",
         "Share granted": "Sdílení uděleno",
@@ -2573,7 +2574,8 @@
         "Ready since {date}": "Připraveno od {date}",
         "I did not expect this": "Tohle nečekám",
         "Credential handovers": "Předané přístupové údaje",
-        "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli."
+        "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli.",
+        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno"
     },
     "plurals": {}
 }

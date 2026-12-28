@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Hemmelighet opprettet",
         "Secret updated": "Hemmelighet oppdatert",
         "Secret read": "Hemmelighet lest",
+        "Secret used": "Hemmelighet brukt",
         "Secret deleted": "Hemmelighet slettet",
         "Folder deleted with contents": "Mappe slettet med innhold",
         "Share granted": "Deling innvilget",
@@ -2406,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Klar siden {date}",
         "I did not expect this": "Dette ventet jeg ikke",
         "Credential handovers": "Overleverte tilgangsopplysninger",
-        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den."
+        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den.",
+        "Viewed, not yet confirmed": "Sett, ikke bekreftet ennå"
     },
     "nplurals=2; plural=(n != 1);"
 )
