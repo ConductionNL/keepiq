@@ -20,6 +20,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -30,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FindsByColumn::class)]
 #[CoversClass(RepointsPartners::class)]
 #[UsesClass(FederatedShare::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class MapperQueryTraitsTest extends TestCase {
 
 	/**

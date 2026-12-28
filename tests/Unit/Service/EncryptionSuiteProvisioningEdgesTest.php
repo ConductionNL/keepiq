@@ -31,6 +31,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,7 +44,7 @@ use RuntimeException;
 #[CoversClass(EncryptionSuiteProvisioningService::class)]
 #[UsesClass(SuiteSetupGuard::class)]
 #[UsesClass(EncryptionSuite::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class EncryptionSuiteProvisioningEdgesTest extends TestCase {
 	/**
 	 * The CA double.

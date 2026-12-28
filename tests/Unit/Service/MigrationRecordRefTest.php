@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\MigrationRecordRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Secret::class)]
 #[UsesClass(SecretVersion::class)]
 #[UsesClass(SuiteMigration::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(ForbiddenException::class)]
 class MigrationRecordRefTest extends TestCase {
 	private function ref(): MigrationRecordRef {

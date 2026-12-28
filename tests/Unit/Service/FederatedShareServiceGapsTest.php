@@ -41,6 +41,7 @@ use OCP\Federation\ICloudIdManager;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -48,7 +49,7 @@ use RuntimeException;
 #[CoversClass(FederatedShareService::class)]
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(PartnerShareRevoker::class)]
 #[UsesClass(PartnerRecipient::class)]
 class FederatedShareServiceGapsTest extends TestCase {

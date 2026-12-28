@@ -31,6 +31,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SecretTypeMapper::class)]
 #[CoversClass(FindsByStringId::class)]
 #[UsesClass(SecretType::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class SecretTypeMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

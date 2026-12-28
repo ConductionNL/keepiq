@@ -31,12 +31,13 @@ use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DelegateCopyKeeper::class)]
 #[UsesClass(ShareRowVerdict::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class DelegateCopyKeeperGapsTest extends TestCase {
 	/**
 	 * A trusted row of bob whose copy has vanished is not kept, and nothing

@@ -37,6 +37,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ApplicationApiController::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(SecretRequest::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(MessageResponse::class)]
 class ApplicationSecretRequestsControllerFieldsTest extends TestCase {
 

@@ -27,13 +27,13 @@ use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Settings\AuditAdminSettings;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a signed-in user who holds the Audit admin area gets a uid back.
  */
-#[CoversClass(AuditAdminCaller::class)]
+#[CoversTrait(AuditAdminCaller::class)]
 class AuditAdminCallerTest extends TestCase {
 
 	/**

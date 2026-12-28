@@ -28,6 +28,7 @@ use OCA\Keepiq\Support\JwkFactoryAdapter;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -37,7 +38,7 @@ use RuntimeException;
 #[CoversClass(ApplicationJwkResolver::class)]
 #[UsesClass(Application::class)]
 #[UsesClass(EncryptionSuite::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ApplicationJwkResolverTest extends TestCase {
 
 	/**

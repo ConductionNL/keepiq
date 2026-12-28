@@ -29,6 +29,7 @@ use OCP\Federation\ICloudIdManager;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -39,7 +40,7 @@ require_once __DIR__ . '/OcmDoubles.php';
  */
 #[CoversClass(FederatedShareMessenger::class)]
 #[UsesClass(FederatedShare::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedShareMessengerTest extends TestCase {
 
 	/**

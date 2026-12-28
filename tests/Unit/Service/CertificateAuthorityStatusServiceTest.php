@@ -33,6 +33,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,7 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CertificateAuthorityStatusService::class)]
 #[UsesClass(CACertificate::class)]
 #[UsesClass(SecretType::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * The status for each expiry and revocation combination.

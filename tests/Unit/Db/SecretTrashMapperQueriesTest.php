@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SecretTrashMapper::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class SecretTrashMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

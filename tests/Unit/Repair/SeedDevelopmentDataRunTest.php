@@ -37,6 +37,7 @@ use OCP\IConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,7 +49,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(DevSuiteIntegrityGuard::class)]
 #[UsesClass(SuiteMint::class)]
 #[UsesClass(EncryptionSuite::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SecretRowWindow::class)]
 final class SeedDevelopmentDataRunTest extends TestCase {
 

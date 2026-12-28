@@ -35,6 +35,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -48,7 +49,7 @@ use RuntimeException;
 #[UsesClass(RotationFlag::class)]
 #[UsesClass(SecretRowWindow::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

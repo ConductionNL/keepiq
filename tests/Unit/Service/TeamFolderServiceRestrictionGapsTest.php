@@ -41,13 +41,14 @@ use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TeamFolderService::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(TeamFolder::class)]
 #[UsesClass(TeamFolderMember::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(JudgedShareRows::class)]
 #[UsesClass(ShareRestriction::class)]
 #[UsesClass(GradeChange::class)]

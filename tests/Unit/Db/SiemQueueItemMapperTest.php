@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SiemQueueItemMapper::class)]
 #[UsesClass(SiemQueueItem::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class SiemQueueItemMapperTest extends TestCase {
 	use RecordingDatabase;
 

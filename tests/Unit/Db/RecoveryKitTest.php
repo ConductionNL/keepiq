@@ -26,7 +26,7 @@ use DateTime;
 use OCA\Keepiq\Db\RecoveryKit;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * serializes its wrapped key.
  */
 #[CoversClass(RecoveryKit::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class RecoveryKitTest extends TestCase {
 
 	/**

@@ -18,6 +18,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareSave\ShareSaveTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ShareSaveTerms::class)]
 #[UsesClass(SecretVersion::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ShareSaveTermsTest extends TestCase {
 
 	/**

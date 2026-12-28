@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(EmergencyContact::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class EmergencyAccessAuditTrailTest extends TestCase {
 	/**
 	 * The relationship every test records: alice granted bob.

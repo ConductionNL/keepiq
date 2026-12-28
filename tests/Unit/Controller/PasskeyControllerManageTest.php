@@ -35,6 +35,7 @@ use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -48,7 +49,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PasskeyController::class)]
 #[UsesClass(PasskeyCredential::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class PasskeyControllerManageTest extends TestCase {
 
 	/** @var PasskeyService&MockObject */

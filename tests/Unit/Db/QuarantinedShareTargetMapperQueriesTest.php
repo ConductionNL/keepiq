@@ -29,6 +29,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(QuarantinedShareTargetMapper::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class QuarantinedShareTargetMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

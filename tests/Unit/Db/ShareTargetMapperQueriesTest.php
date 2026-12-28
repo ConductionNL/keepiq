@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShareTargetMapper::class)]
 #[CoversClass(ExpiringGrantQueries::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ShareTargetMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -39,6 +39,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -50,7 +51,7 @@ use Throwable;
 #[CoversClass(FolderService::class)]
 #[CoversClass(FolderDeletionService::class)]
 #[UsesClass(Folder::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(FolderCascadeService::class)]

@@ -16,6 +16,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ShareSavePath::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ShareSavePathTest extends TestCase {
 
 	/**

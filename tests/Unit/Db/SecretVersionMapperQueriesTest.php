@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,7 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FindsByStringId::class)]
 #[UsesClass(QueryCount::class)]
 #[UsesClass(SecretVersion::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteOwnerRef::class)]
 class SecretVersionMapperQueriesTest extends TestCase {
 	use RecordingDatabase;

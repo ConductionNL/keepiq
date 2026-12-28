@@ -30,6 +30,7 @@ use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -39,7 +40,7 @@ use RuntimeException;
 #[CoversClass(FederatedSharePuller::class)]
 #[UsesClass(FederatedInbound::class)]
 #[UsesClass(FederationPartner::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedSharePullerTest extends TestCase {
 
 	/**

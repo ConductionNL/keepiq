@@ -32,12 +32,13 @@ use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FederatedNotificationDelivery::class)]
 #[UsesClass(FederatedShare::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedNotificationDeliveryGapsTest extends TestCase {
 
 	/**

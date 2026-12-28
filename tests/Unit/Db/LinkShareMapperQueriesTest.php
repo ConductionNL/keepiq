@@ -30,6 +30,7 @@ use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(LinkShareMapper::class)]
 #[CoversClass(FindsByStringId::class)]
 #[UsesClass(LinkShare::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class LinkShareMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

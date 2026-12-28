@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SecretChildDataCleaner::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class SecretChildDataCleanerTest extends TestCase {
 	/**
 	 * Every direct secret of a folder loses its tags and addresses.

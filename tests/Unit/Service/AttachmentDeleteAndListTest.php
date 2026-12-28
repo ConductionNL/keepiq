@@ -42,6 +42,7 @@ use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,7 +53,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Attachment::class)]
 #[UsesClass(AttachmentGrant::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
 final class AttachmentDeleteAndListTest extends TestCase {

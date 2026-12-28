@@ -41,6 +41,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,7 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretListOrganisation::class)]
 #[UsesClass(SecretStateFilter::class)]
 #[UsesClass(SecretTypeMatch::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteOwnerRef::class)]
 #[UsesClass(SecretRowWindow::class)]
 class SecretMapperQueriesTest extends TestCase {

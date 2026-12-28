@@ -43,6 +43,7 @@ use OCA\Keepiq\Service\ShareSyncService;
 use OCA\Keepiq\Service\SyncTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -53,7 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LiveCopiesRun::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(ForbiddenException::class)]
 #[UsesClass(FederatedValueFields::class)]
 #[UsesClass(JudgedShareRows::class)]

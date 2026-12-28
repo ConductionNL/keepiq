@@ -38,6 +38,7 @@ use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -50,7 +51,7 @@ use RuntimeException;
 #[UsesClass(RotationFlag::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteMigrationCompletedEvent::class)]
 #[UsesClass(SuiteMigrationEvent::class)]
 #[UsesClass(CompromiseNotices::class)]

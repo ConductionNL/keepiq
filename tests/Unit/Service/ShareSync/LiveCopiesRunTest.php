@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareSync\LiveCopiesRun;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(LiveCopiesRun::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(JudgedShareRows::class)]
 class LiveCopiesRunTest extends TestCase {
 	private function target(int $id, string $copyId, string $userId): ShareTarget {

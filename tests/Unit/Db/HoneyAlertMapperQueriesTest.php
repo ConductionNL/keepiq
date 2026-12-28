@@ -31,6 +31,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,7 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(HoneyAlertMapper::class)]
 #[CoversClass(FindsByStringId::class)]
 #[UsesClass(HoneyAlert::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class HoneyAlertMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -31,6 +31,7 @@ use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareRowVerdict::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	/**
 	 * The secret mapper double.

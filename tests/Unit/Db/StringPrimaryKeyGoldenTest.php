@@ -66,13 +66,14 @@ use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMember;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the string primary key of the UUID-keyed entities.
  */
-#[CoversClass(StringPrimaryKey::class)]
+#[CoversTrait(StringPrimaryKey::class)]
 #[CoversClass(AttachmentGrant::class)]
 #[CoversClass(Attachment::class)]
 #[CoversClass(ComplianceReport::class)]

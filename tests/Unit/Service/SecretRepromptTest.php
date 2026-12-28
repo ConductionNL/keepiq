@@ -59,7 +59,6 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(SecretService::class)]
 #[CoversClass(Secret::class)]
-#[CoversClass(Version001021Date20261114130000::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]

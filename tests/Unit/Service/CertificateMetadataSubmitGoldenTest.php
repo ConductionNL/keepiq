@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(CertificateMetadata::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(SecretType::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

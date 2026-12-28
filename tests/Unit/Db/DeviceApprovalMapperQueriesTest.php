@@ -33,6 +33,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DeviceApprovalMapper::class)]
 #[CoversClass(FindsByStringId::class)]
 #[UsesClass(DeviceApproval::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class DeviceApprovalMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

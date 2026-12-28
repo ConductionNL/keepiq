@@ -29,6 +29,7 @@ use OCA\Keepiq\Service\VaultPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(OrgOwnershipGuard::class)]
 #[UsesClass(Secret::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class OrgOwnershipGuardTest extends TestCase {
 
 	/** @var VaultPolicyService&MockObject */

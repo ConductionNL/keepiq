@@ -34,6 +34,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FindsByStringId::class)]
 #[CoversClass(ExpiringGrantQueries::class)]
 #[UsesClass(GroupShare::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class GroupShareMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

@@ -32,6 +32,7 @@ use OCP\IConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -41,7 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(SeedDevelopmentData::class)]
 #[UsesClass(EncryptionSuite::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteMint::class)]
 final class SeedDevelopmentDataMintTest extends TestCase {
 	/**

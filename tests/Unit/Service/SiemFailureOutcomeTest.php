@@ -25,6 +25,7 @@ use OCA\Keepiq\Exception\SiemDeliveryException;
 use OCA\Keepiq\Service\SiemFailureOutcome;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -33,7 +34,7 @@ use RuntimeException;
  */
 #[CoversClass(SiemFailureOutcome::class)]
 #[UsesClass(SiemSink::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SiemDeliveryException::class)]
 class SiemFailureOutcomeTest extends TestCase {
 	private function sink(string $endpoint): SiemSink {

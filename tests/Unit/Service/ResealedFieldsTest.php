@@ -27,6 +27,7 @@ use OCA\Keepiq\Exception\FieldsNotReencryptedException;
 use OCA\Keepiq\Service\ResealedFields;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ResealedFields::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(SecretVersion::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(FieldsNotReencryptedException::class)]
 class ResealedFieldsTest extends TestCase {
 	private function secret(?string $totp, ?string $passkeys): Secret {

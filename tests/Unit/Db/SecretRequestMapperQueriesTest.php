@@ -33,6 +33,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,7 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SecretRequestMapper::class)]
 #[CoversClass(FindsByStringId::class)]
 #[UsesClass(SecretRequest::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class SecretRequestMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

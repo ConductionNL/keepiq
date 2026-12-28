@@ -101,6 +101,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
@@ -176,7 +177,7 @@ use Throwable;
 #[UsesClass(SuiteMigration::class)]
 #[UsesClass(SecretVersion::class)]
 #[UsesClass(PasskeyCredential::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FindsByStringIdGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/find-by-string-id.json';

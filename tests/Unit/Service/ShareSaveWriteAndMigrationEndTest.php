@@ -32,6 +32,7 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveTerms;
 use OCA\Keepiq\Service\ShareSave\ShareSaveWrite;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ShareSaveWrite::class)]
 #[CoversClass(CompromiseMigrationEnd::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteMigration::class)]
 #[UsesClass(ShareSaveEntries::class)]
 #[UsesClass(ShareSaveTerms::class)]
