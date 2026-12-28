@@ -364,6 +364,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **WHEN** Alice saves a new password, in the web app or in the browser extension
 - **THEN** nothing MUST be saved, Bob's share MUST stay active, and Alice MUST be told that the partner's certificate no longer matches the one pinned here, that this can mean the partner renewed it, and that an administrator has to check it with the partner
 - **AND** when an administrator has re-pinned the partner, Alice's next save MUST go through with Bob's share updated
+- @e2e exclude Needs a second Nextcloud with a renewed root; covered by tests/store/shareSave.spec.js "stops for a partner root that is not the pinned one, and suspends its share only when the user saves without it" (nothing saved, the share stays active, reason untrusted_root) and "looks up and verifies the partner certificates the server requires and sends their ciphertext" (a pinned partner's next save goes through) (vitest)
 
 #### Scenario: Sharing to Bob's partner is turned off
 
