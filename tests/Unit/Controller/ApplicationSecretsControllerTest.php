@@ -208,6 +208,30 @@ class ApplicationSecretsControllerTest extends TestCase {
 	}//end testByNameFolderScoped()
 
 	/**
+	 * Among the application's folders, the one whose path matches is used,
+	 * with leading and trailing slashes ignored.
+	 *
+	 * @return void
+	 */
+	public function testByNamePicksTheFolderAtThePath(): void {
+		$this->params['folder'] = '/infra/zgw/';
+		$other = new \OCA\Keepiq\Db\Folder();
+		$other->setId('fol-1');
+		$wanted = new \OCA\Keepiq\Db\Folder();
+		$wanted->setId('fol-9');
+		$this->folderMapper->method('findByOwner')->willReturn([$other, $wanted]);
+		$this->folderMapper->method('getPath')->willReturnMap([['fol-1', 'infra'], ['fol-9', 'infra/zgw']]);
+
+		$this->secretMapper->expects($this->once())
+			->method('findByName')
+			->with('application', 'app-1', 'zgw-api-token', 'fol-9')
+			->willReturn([$this->secret('s1', 'zgw-api-token')]);
+
+		$response = $this->controller->byName('zgw-api-token');
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testByNamePicksTheFolderAtThePath()
+
+	/**
 	 * A by-name request scoped to a nonexistent folder returns 404.
 	 *
 	 * @return void

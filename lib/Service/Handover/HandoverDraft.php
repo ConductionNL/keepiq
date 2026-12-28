@@ -219,17 +219,43 @@ final class HandoverDraft {
 			throw new HandoverException(message: 'Choose at least one contact', status: 422, check: 'recipients');
 		}
 
+		return array_values(array_unique($this->recipientRefs(value: $value)));
+	}//end recipients()
+
+	/**
+	 * Every recipient ref, each a non-empty string.
+	 *
+	 * @param array<mixed> $value The recipients
+	 *
+	 * @return array<int, string>
+	 *
+	 * @throws HandoverException 422
+	 */
+	private function recipientRefs(array $value): array {
 		$refs = [];
 		foreach ($value as $ref) {
-			if (is_string($ref) === false || $ref === '') {
-				throw new HandoverException(message: 'Invalid recipient', status: 422, check: 'recipients');
-			}
-
-			$refs[] = $ref;
+			$refs[] = $this->recipientRef(ref: $ref);
 		}
 
-		return array_values(array_unique($refs));
-	}//end recipients()
+		return $refs;
+	}//end recipientRefs()
+
+	/**
+	 * One recipient subject ref.
+	 *
+	 * @param mixed $ref The ref
+	 *
+	 * @return string
+	 *
+	 * @throws HandoverException 422
+	 */
+	private function recipientRef(mixed $ref): string {
+		if (is_string($ref) === false || $ref === '') {
+			throw new HandoverException(message: 'Invalid recipient', status: 422, check: 'recipients');
+		}
+
+		return $ref;
+	}//end recipientRef()
 
 	/**
 	 * One to MAX_ITEMS sealed items of a V1 type.
@@ -246,18 +272,30 @@ final class HandoverDraft {
 		}
 
 		$items = [];
-		$ids   = [];
 		foreach ($value as $item) {
 			$items[] = $this->item(item: $item);
-			$ids[]   = end($items)['id'];
 		}
 
-		if (count(array_unique($ids)) !== count($ids)) {
-			throw new HandoverException(message: 'Item ids must be unique', status: 422, check: 'items');
-		}
+		$this->assertUniqueIds(items: $items);
 
 		return $items;
 	}//end items()
+
+	/**
+	 * Refuse items that share an id.
+	 *
+	 * @param array<int, array<string, mixed>> $items The parsed items
+	 *
+	 * @return void
+	 *
+	 * @throws HandoverException 422
+	 */
+	private function assertUniqueIds(array $items): void {
+		$ids = array_column($items, 'id');
+		if (count(array_unique($ids)) !== count($ids)) {
+			throw new HandoverException(message: 'Item ids must be unique', status: 422, check: 'items');
+		}
+	}//end assertUniqueIds()
 
 	/**
 	 * One sealed item.

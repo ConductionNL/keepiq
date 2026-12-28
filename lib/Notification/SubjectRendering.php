@@ -49,4 +49,28 @@ final class SubjectRendering {
 		public readonly IL10N $l,
 	) {
 	}//end __construct()
+
+	/**
+	 * A subject parameter as text. When it is absent or null, the fallback is
+	 * translated and shown instead; the translator is only asked then.
+	 *
+	 * @param string $key      The parameter name
+	 * @param string $fallback The untranslated text to show when the parameter is missing; '' shows nothing
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-use-of-a-privileged-login-needs-an-approved-time-window
+	 */
+	public function text(string $key, string $fallback=''): string {
+		$value = $this->params[$key] ?? null;
+		if ($value !== null) {
+			return (string)$value;
+		}
+
+		if ($fallback === '') {
+			return '';
+		}
+
+		return (string)$this->l->t($fallback);
+	}//end text()
 }//end class

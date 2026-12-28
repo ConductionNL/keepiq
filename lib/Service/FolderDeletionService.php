@@ -234,21 +234,7 @@ class FolderDeletionService {
 	 * @spec openspec/specs/secrets/spec.md#requirement-folder-management
 	 */
 	private function resolutionPlan(Folder $folder, array $children, ?array $resolution): array {
-		if ($resolution === null || isset($resolution['subfolders']) === false) {
-			throw new ConflictException(message: 'Folder contains subfolders — resolution required');
-		}
-
-		$plan = $resolution['subfolders'];
-		if (is_array($plan) === false) {
-			throw new InvalidArgumentException('Invalid resolution body');
-		}
-
-		// Every direct subfolder must be accounted for.
-		foreach ($children as $child) {
-			if (array_key_exists($child->getId(), $plan) === false) {
-				throw new InvalidArgumentException('Resolution body is missing one or more subfolders');
-			}
-		}
+		$plan = $this->requiredPlan(resolution: $resolution, children: $children);
 
 		$actions = [];
 		foreach ($children as $child) {
@@ -263,6 +249,50 @@ class FolderDeletionService {
 
 		return $actions;
 	}//end resolutionPlan()
+
+	/**
+	 * The per-subfolder plan of a resolution body, checked to name every direct subfolder.
+	 *
+	 * @param array<string,mixed>|null $resolution The resolution body
+	 * @param Folder[]                 $children   The direct subfolders
+	 *
+	 * @return array<mixed> The plan keyed by subfolder ID
+	 *
+	 * @throws ConflictException When no resolution body is supplied
+	 * @throws InvalidArgumentException When the plan is incomplete or invalid
+	 */
+	private function requiredPlan(?array $resolution, array $children): array {
+		if ($resolution === null || isset($resolution['subfolders']) === false) {
+			throw new ConflictException(message: 'Folder contains subfolders — resolution required');
+		}
+
+		$plan = $resolution['subfolders'];
+		if (is_array($plan) === false) {
+			throw new InvalidArgumentException('Invalid resolution body');
+		}
+
+		$this->assertPlanCovers(plan: $plan, children: $children);
+
+		return $plan;
+	}//end requiredPlan()
+
+	/**
+	 * Refuse a plan that does not account for every direct subfolder.
+	 *
+	 * @param array<mixed> $plan     The plan keyed by subfolder ID
+	 * @param Folder[]     $children The direct subfolders
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a subfolder has no entry in the plan
+	 */
+	private function assertPlanCovers(array $plan, array $children): void {
+		foreach ($children as $child) {
+			if (array_key_exists($child->getId(), $plan) === false) {
+				throw new InvalidArgumentException('Resolution body is missing one or more subfolders');
+			}
+		}
+	}//end assertPlanCovers()
 
 	/**
 	 * Delete a folder that contains subfolders, using a checked resolution plan.
