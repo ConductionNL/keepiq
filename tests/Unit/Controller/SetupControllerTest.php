@@ -79,6 +79,8 @@ class SetupControllerTest extends TestCase {
 	/**
 	 * A fresh install reports the step open, offers None first and never gates the app.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-fresh-install
+	 *
 	 * @return void
 	 */
 	public function testStatusOnFreshInstallLeavesTheStepOpen(): void {
@@ -92,6 +94,8 @@ class SetupControllerTest extends TestCase {
 
 	/**
 	 * Declining answers the step and loads nothing.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-declining
 	 *
 	 * @return void
 	 */
@@ -153,6 +157,8 @@ class SetupControllerTest extends TestCase {
 
 	/**
 	 * A second load while one runs answers 409.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-concurrent-load
 	 *
 	 * @return void
 	 */
