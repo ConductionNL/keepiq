@@ -85,7 +85,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: '{label}', actual: $block['titleTemplate']);
 		$this->assertSame(expected: 'status', actual: $block['statusField']);
 		$this->assertSame(expected: ['shown' => 'Bekeken, nog niet bevestigd'], actual: $block['statusLabels']);
-		$this->assertSame(expected: ['shown' => '{revealedByName} · {revealedAt}'], actual: $block['subtitleTemplates']);
+		$this->assertSame(expected: ['shown' => '{revealedByName} · {revealedAt:time}'], actual: $block['subtitleTemplates']);
 
 		// Every place in the sentences is a field the list answers on each row.
 		$row = [
@@ -95,7 +95,7 @@ class PortalContributionProviderTest extends TestCase {
 			'revealedByName' => 'Fatima el Idrissi',
 			'revealedAt'     => '2026-12-12T09:48:12+00:00',
 		];
-		preg_match_all('/\\{([A-Za-z]+)\\}/', $block['titleTemplate'].' '.$block['subtitleTemplates']['shown'], $places);
+		preg_match_all('/\\{([A-Za-z]+)(?::time)?\\}/', $block['titleTemplate'].' '.$block['subtitleTemplates']['shown'], $places);
 		$this->assertSame(expected: ['label', 'revealedByName', 'revealedAt'], actual: $places[1]);
 		foreach ($places[1] as $field) {
 			$this->assertArrayHasKey(key: $field, array: $row, message: $field);
