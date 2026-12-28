@@ -56,8 +56,8 @@ The idle delay MUST be one of 1, 5, 15, 30, 60 or 240 minutes, capped by the org
 - **WHEN** one account's timer expires, and later the system locks
 - **THEN** only that account locks first, then both, and both stay paired
 
-### Requirement: Autofill matches by the item's own rule and ranks by fit
-Autofill MUST match a login to a page by the login's own URI match rule (base domain, host, starts with, exact, regular expression, or never), falling back to the extension's default rule, as implemented in `browser-extension/src/autofill/matcher.ts`. It MUST rank the matches by fit: a login whose address is on the exact host first, then one on the same site, then one that only matches by name. Within one rank it MUST put the most recently used first, then sort by name. A lower rank is never lifted above a higher one by recent use.
+### Requirement: Autofill matches by the account's rule and ranks by fit
+Autofill MUST match a login to a page by the URI match rule chosen for the paired account (base domain, host, starts with, exact, regular expression, or never), applied to each of the login's addresses, as implemented in `browser-extension/src/autofill/matcher.ts`. There are no per-item match rules. It MUST rank the matches by fit: a login with an address on the exact host first, then one whose address matches under the rule, then a login without any address whose name contains the page's domain label. Within one rank it MUST put the most recently used first, then sort by name. A lower rank is never lifted above a higher one by recent use.
 
 #### Scenario: Ranking
 - **GIVEN** logins for the exact host, the same site and a name match
@@ -71,8 +71,8 @@ Autofill MUST match a login to a page by the login's own URI match rule (base do
 - **THEN** the exact-host login comes first, then the recently used site login, then the other
 @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::keeps last used first within a rank, without lifting a lower rank above a higher one (extension vitest, run with npm test in browser-extension)
 
-#### Scenario: A login's own rule decides whether it matches
-- **GIVEN** a login whose rule is Host, with the item URL `https://example.test/`
+#### Scenario: The account's rule decides whether a login matches
+- **GIVEN** an account whose match rule is Host, and a login with the URL `https://example.test/`
 - **WHEN** the page is `https://www.example.test/`
 - **THEN** the login does not match
 @e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::does not match another subdomain (extension vitest, run with npm test in browser-extension)

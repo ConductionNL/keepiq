@@ -1,4 +1,4 @@
 - [x] The one-shot code intent: the four scenarios link to their vitest tests (already on main)
 - [x] The store release jobs: each requirement that exists is linked, each that does not is marked planned
 - [x] mobile-pwa says which feature owns the service worker
-- [x] extension-baseline "One match rule" matches the per-item rules and the last-used ranking
+- [x] extension-baseline "One match rule" matches the account's rule and the last-used ranking
