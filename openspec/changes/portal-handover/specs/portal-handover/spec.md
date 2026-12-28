@@ -37,7 +37,7 @@ The system MUST NOT offer the environment's platform administrator account (`adm
 The staff browser MUST encrypt the chosen fields of the vault item version with AES-256-GCM under a fresh 256-bit key and a 96-bit nonce, with additional data binding the item id and the client organisation id, and the server MUST wrap that key with `OCP\Security\ICrypto` before storing it and MUST NOT store, log or audit the unwrapped key or any plaintext. The server MUST refuse a payload over 16 KiB. Board: conduction/CnKqHandover ("Wat wij wel en niet zien").
 
 #### Scenario: Only ciphertext and a wrapped key are stored (conduction/CnKqHandover)
-@e2e exclude spec first: a storage assertion; covered in HandoverSealerTest and a JS/PHP round-trip test
+@e2e exclude spec first: a storage assertion; covered in HandoverStoredMaterialTest (the written item row) and HandoverSealerTest
 - **GIVEN** Noor hands over "API-sleutel OpenRegister"
 - **WHEN** the item row is read from the database
 - **THEN** it holds ciphertext, nonce and a wrapped key, and no column, log line or audit entry holds the key or the value
