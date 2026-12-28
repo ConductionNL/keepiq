@@ -180,10 +180,11 @@ class ShareAuthorizationService {
 			throw new DoesNotExistException('Secret not found');
 		}
 
-		$this->assertSourceFoundFor(source: $source, userId: $userId);
+		$this->assertOwnerOrDelegateOf(source: $source, userId: $userId);
+
 		// A delegate shares from their own copy only, as on the other paths.
 		if ($copy !== $source) {
-			$this->assertOwnsCopy(copy: $copy, userId: $userId);
+			$this->assertCopyIsOwnedBy(copy: $copy, userId: $userId);
 		}
 
 		$copy->assertOnwardShareable();
@@ -200,27 +201,27 @@ class ShareAuthorizationService {
 	 *
 	 * @throws DoesNotExistException When the caller is neither the owner nor a delegate
 	 */
-	private function assertSourceFoundFor(Secret $source, string $userId): void {
+	private function assertOwnerOrDelegateOf(Secret $source, string $userId): void {
 		if ($this->isOwnerOrDelegate(secret: $source, userId: $userId) === false) {
 			throw new DoesNotExistException('Secret not found');
 		}
-	}//end assertSourceFoundFor()
+	}//end assertOwnerOrDelegateOf()
 
 	/**
-	 * Answer "not found" unless the copy belongs to the caller.
+	 * Answer "not found" unless the copy is the caller's own.
 	 *
 	 * @param Secret $copy   The secret the caller named
 	 * @param string $userId The caller
 	 *
 	 * @return void
 	 *
-	 * @throws DoesNotExistException When the copy is not the caller's own
+	 * @throws DoesNotExistException When the copy is another user's
 	 */
-	private function assertOwnsCopy(Secret $copy, string $userId): void {
+	private function assertCopyIsOwnedBy(Secret $copy, string $userId): void {
 		if ($copy->getOwnerType() !== 'user' || $copy->getOwnerId() !== $userId) {
 			throw new DoesNotExistException('Secret not found');
 		}
-	}//end assertOwnsCopy()
+	}//end assertCopyIsOwnedBy()
 
 	/**
 	 * Tell the holder of a secret whose share row the pending quarantine scan
@@ -272,7 +273,7 @@ class ShareAuthorizationService {
 			return $secret;
 		}
 
-		if ($row->getTargetUserId() === $userId && $this->isDelegateOfSource(source: $source, userId: $userId) === true) {
+		if ($row->getTargetUserId() === $userId && $this->isDelegateOf(source: $source, userId: $userId) === true) {
 			return $source;
 		}
 
@@ -287,13 +288,13 @@ class ShareAuthorizationService {
 	 *
 	 * @return bool
 	 */
-	private function isDelegateOfSource(Secret $source, string $userId): bool {
+	private function isDelegateOf(Secret $source, string $userId): bool {
 		if ($source->getOwnerType() === 'user' && $source->getOwnerId() === $userId) {
 			return false;
 		}
 
 		return $this->isOwnerOrDelegate(secret: $source, userId: $userId) === true;
-	}//end isDelegateOfSource()
+	}//end isDelegateOf()
 
 	/**
 	 * Refuse a delegate whose own grant may not leave as a full share. The
@@ -464,8 +465,8 @@ class ShareAuthorizationService {
 			return null;
 		}
 
-		$copy = $this->copyOfRow(row: $target);
-		if ($copy === null || $this->accessEnded(copy: $copy) === true) {
+		$copy = $this->liveCopyOfRow(row: $target);
+		if ($copy === null) {
 			return null;
 		}
 
@@ -473,11 +474,31 @@ class ShareAuthorizationService {
 			return 'none';
 		}
 
-		return $this->gradeInSharedGroup(source: $source, userId: $userId);
+		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
+			return 'none';
+		}
+
+		return 'write';
 	}//end copyGrade()
 
 	/**
-	 * Whether the copy is use-only or read-only, so it never leaves as a full share.
+	 * The secret a trusted share row points at, unless its access has ended.
+	 *
+	 * @param mixed $row The trusted share row
+	 *
+	 * @return Secret|null
+	 */
+	private function liveCopyOfRow(mixed $row): ?Secret {
+		$copy = $this->copyOfRow(row: $row);
+		if ($copy === null || $this->accessEnded(copy: $copy) === true) {
+			return null;
+		}
+
+		return $copy;
+	}//end liveCopyOfRow()
+
+	/**
+	 * Whether the copy is use-only or read-only, which grades it none.
 	 *
 	 * @param Secret $copy The caller's copy.
 	 *
@@ -486,22 +507,6 @@ class ShareAuthorizationService {
 	private function isRestrictedCopy(Secret $copy): bool {
 		return $copy->getUseOnly() === true || $copy->getReadOnly() === true;
 	}//end isRestrictedCopy()
-
-	/**
-	 * The grade of a full copy: none when the user left the shared group, else write.
-	 *
-	 * @param Secret $source The shared source secret.
-	 * @param string $userId The caller.
-	 *
-	 * @return string 'none' or 'write'
-	 */
-	private function gradeInSharedGroup(Secret $source, string $userId): string {
-		if ($this->isInSharedGroup(source: $source, userId: $userId) === false) {
-			return 'none';
-		}
-
-		return 'write';
-	}//end gradeInSharedGroup()
 
 	/**
 	 * Whether the user is a member of a group the source is shared with

@@ -109,7 +109,7 @@ class RestoreService {
 		if ($this->cipher->isEncrypted(path: $localPath) === true) {
 			$privatePem = $this->readKeyFile(keyFile: $keyFile);
 			$zip = $this->store->tempFile(suffix: '.zip');
-			$this->cipher->decryptFile(encPath: $localPath, outPath: $zip, privatePem: $privatePem);
+			$this->cipher->decryptFile(paths: ['encPath' => $localPath, 'outPath' => $zip], privatePem: $privatePem);
 		}
 
 		return ['zip' => $zip, 'manifest' => $this->reader->verify(zipPath: $zip)];
@@ -207,19 +207,32 @@ class RestoreService {
 	/**
 	 * What the administrator must know before confirming (design D5).
 	 *
-	 * @param string $zip The verified archive
-	 * @param array<string,mixed> $manifest Its manifest
+	 * @param array{zip:string,manifest:array<string,mixed>} $opened The verified archive and its manifest
 	 *
 	 * @return string[]
 	 *
 	 * @spec openspec/specs/vault-backups/spec.md#requirement-a-restore-returns-ciphertext-that-still-needs-each-users-key
 	 */
-	public function warnings(string $zip, array $manifest): array {
+	public function warnings(array $opened): array {
+		$zip      = $opened['zip'];
+		$manifest = $opened['manifest'];
 		$warnings = [
 			'Every change made after ' . ($manifest['createdAt'] ?? 'the backup') . ' is lost, including key rotations.',
 			'Every user unlocks with the master password that was valid when the backup ran.',
 		];
 
+		return array_merge($warnings, $this->archiveWarnings(zip: $zip));
+	}//end warnings()
+
+	/**
+	 * The warnings that depend on what the archive holds: the CA secret and the owners.
+	 *
+	 * @param string $zip The verified archive
+	 *
+	 * @return string[]
+	 */
+	private function archiveWarnings(string $zip): array {
+		$warnings = [];
 		if ($this->instanceSecretOpensCaKeys(zip: $zip) === false) {
 			$warnings[] = 'The CA keys in this archive cannot be read with this instance\'s secret. '
 				. 'Restore on the instance that wrote it, or with the same secret in config.php.';
@@ -232,7 +245,7 @@ class RestoreService {
 		}
 
 		return $warnings;
-	}//end warnings()
+	}//end archiveWarnings()
 
 	/**
 	 * Switch maintenance mode on, replace every Keepiq table, then the
@@ -241,8 +254,7 @@ class RestoreService {
 	 * Nextcloud loads no app commands while maintenance mode is on, so the
 	 * restore command cannot ask the administrator to switch it on first.
 	 *
-	 * @param string $zip The verified archive
-	 * @param array<string,mixed> $manifest Its manifest
+	 * @param array{zip:string,manifest:array<string,mixed>} $opened The verified archive and its manifest
 	 * @param string $archiveName The name for the audit entry
 	 *
 	 * @return array{rows:int,blobs:int}
@@ -251,14 +263,14 @@ class RestoreService {
 	 *
 	 * @spec openspec/specs/vault-backups/spec.md#requirement-archives-are-verified-and-restored-from-the-command-line
 	 */
-	public function restore(string $zip, array $manifest, string $archiveName): array {
+	public function restore(array $opened, string $archiveName): array {
 		if ($this->maintenanceIsOn() === true) {
 			throw new InvalidArgumentException(self::MAINTENANCE_ALREADY_ON);
 		}
 
 		$this->config->setSystemValue('maintenance', true);
 		try {
-			return $this->replace(zip: $zip, manifest: $manifest, archiveName: $archiveName);
+			return $this->replace(opened: $opened, archiveName: $archiveName);
 		} finally {
 			$this->config->setSystemValue('maintenance', false);
 		}
@@ -276,19 +288,19 @@ class RestoreService {
 	/**
 	 * Replace every Keepiq table, then the attachment blobs, and audit.
 	 *
-	 * @param string $zip The verified archive
-	 * @param array<string,mixed> $manifest Its manifest
+	 * @param array{zip:string,manifest:array<string,mixed>} $opened The verified archive and its manifest
 	 * @param string $archiveName The name for the audit entry
 	 *
 	 * @return array{rows:int,blobs:int}
 	 */
-	private function replace(string $zip, array $manifest, string $archiveName): array {
+	private function replace(array $opened, string $archiveName): array {
+		$zip      = $opened['zip'];
+		$restores = $this->restoresShareRows(manifest: $opened['manifest']);
 		// An archive written while the share quarantine scan was pending can
 		// hold planted rows without the marker, so the scan runs again. It is
 		// reopened before the write, so no restored row is live while the scan
 		// counts as done.
-		$restoresShareRows = ((int)($manifest['files']['tables/share_targets.jsonl']['rows'] ?? 0) > 0);
-		if ($restoresShareRows === true) {
+		if ($restores === true) {
 			$this->quarantineScan->reopen();
 		}
 
@@ -300,24 +312,48 @@ class RestoreService {
 		// restore and while maintenance mode is on, so no restored planted row
 		// is live in between. The scanner never throws: a failed pass stays
 		// pending for its background job.
-		if ($restoresShareRows === true) {
+		if ($restores === true) {
 			$this->quarantineScan->run();
 		}
 
-		$blobs = $this->replaceBlobs(zip: $zip);
-		$rows = array_sum($written);
+		return $this->finishRestore(opened: $opened, done: ['archiveName' => $archiveName, 'written' => $written]);
+	}//end replace()
+
+	/**
+	 * Restore the attachment blobs and record the restore in the audit log.
+	 *
+	 * @param array{zip:string,manifest:array<string,mixed>} $opened The verified archive and its manifest
+	 * @param array{archiveName:string,written:array<string,int>} $done The name for the audit entry and the rows written per table
+	 *
+	 * @return array{rows:int,blobs:int}
+	 */
+	private function finishRestore(array $opened, array $done): array {
+		$written = $done['written'];
+		$blobs   = $this->replaceBlobs(zip: $opened['zip']);
+		$rows    = array_sum($written);
 		$this->auditRestore(
-			archiveName: $archiveName,
+			archiveName: $done['archiveName'],
 			details: [
-				'createdAt' => (string)($manifest['createdAt'] ?? ''),
-				'tables' => count($written),
-				'rows' => $rows,
-				'blobs' => $blobs,
+				'createdAt' => (string)($opened['manifest']['createdAt'] ?? ''),
+				'tables'    => count($written),
+				'rows'      => $rows,
+				'blobs'     => $blobs,
 			]
 		);
 
 		return ['rows' => $rows, 'blobs' => $blobs];
-	}//end replace()
+	}//end finishRestore()
+
+	/**
+	 * Whether the archive carries share rows, which makes the quarantine scan run again.
+	 *
+	 * @param array<string,mixed> $manifest The archive manifest
+	 *
+	 * @return bool
+	 */
+	private function restoresShareRows(array $manifest): bool {
+		return (int)($manifest['files']['tables/share_targets.jsonl']['rows'] ?? 0) > 0;
+	}//end restoresShareRows()
 
 	/**
 	 * Record the restore in the audit log.

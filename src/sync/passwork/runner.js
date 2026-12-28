@@ -172,14 +172,51 @@ async function findChanged({ listed, maps, report }) {
 		const id = String(item.id)
 		seen.add(id)
 		const fingerprint = await fingerprintItem(item)
-		const known = maps.get(id)
-		if (known && known.fingerprint === fingerprint) {
+		if (maps.get(id)?.fingerprint === fingerprint) {
 			report.unchanged += 1
 			continue
 		}
 		changed.push({ id, fingerprint })
 	}
 	return { changed, seen }
+}
+
+/**
+ * Record one failed item on the run report.
+ *
+ * @param {object} options The failure.
+ * @param {object} options.report The run report.
+ * @param {string} options.id The Passwork item id.
+ * @param {string} options.reason Why it failed.
+ * @return {void}
+ */
+function recordFailure({ report, id, reason }) {
+	report.failed.push({ passworkItemId: id, reason })
+}
+
+/**
+ * Write one fetched item, recording a failure instead of throwing.
+ *
+ * @param {object} options The item.
+ * @param {object} options.context The sync context `writeItem` takes.
+ * @param {{id: string, fingerprint: string}} options.entry The changed entry.
+ * @param {{item?: object, status?: number}|undefined} options.result The fetched item.
+ * @return {Promise<boolean>} False when the item could not be fetched, true once a write was tried.
+ */
+async function writeEntry({ context, entry, result }) {
+	const { report } = context
+	const id = entry.id
+	if (!result?.item) {
+		const reason = `fetch: ${result?.status ?? 'missing'}`
+		recordFailure({ report, id, reason })
+		return false
+	}
+	try {
+		report[await writeItem(context, result.item, entry.fingerprint)] += 1
+	} catch (error) {
+		recordFailure({ report, id, reason: reasonOf(error, 'item') })
+	}
+	return true
 }
 
 /**
@@ -193,28 +230,37 @@ async function findChanged({ listed, maps, report }) {
  */
 async function writeChanged({ context, changed, onProgress }) {
 	const { client, report } = context
-	const fetched =
-		changed.length > 0
-			? await client.getItems(changed.map((entry) => entry.id))
-			: []
+	const ids = changed.map((entry) => entry.id)
+	const fetched = changed.length > 0 ? await client.getItems(ids) : []
 	for (const [index, entry] of changed.entries()) {
-		const result = fetched[index]
-		if (!result || !result.item) {
-			report.failed.push({
-				passworkItemId: entry.id,
-				reason: `fetch: ${result?.status ?? 'missing'}`,
-			})
-			continue
+		if (await writeEntry({ context, entry, result: fetched[index] })) {
+			onProgress({ ...report, failed: report.failed.slice() })
 		}
-		try {
-			report[await writeItem(context, result.item, entry.fingerprint)] += 1
-		} catch (error) {
-			report.failed.push({
-				passworkItemId: entry.id,
-				reason: reasonOf(error, 'item'),
-			})
-		}
-		onProgress({ ...report, failed: report.failed.slice() })
+	}
+}
+
+/**
+ * Trash one secret whose Passwork item is gone and remember it as trashed.
+ *
+ * @param {object} options The row.
+ * @param {object} options.context The sync context.
+ * @param {string} options.id The Passwork item id.
+ * @param {object} options.row The item map row.
+ * @return {Promise<void>}
+ */
+async function trashRow({ context, id, row }) {
+	const { vaultMap, writer, report } = context
+	try {
+		await writer.trashSecret(row.secretId)
+		await writer.saveItemMap(id, {
+			vaultMapId: vaultMap.id,
+			secretId: row.secretId,
+			fingerprint: TRASHED_FINGERPRINT,
+			attachments: Array.isArray(row.attachments) ? row.attachments : [],
+		})
+		report.trashed += 1
+	} catch (error) {
+		recordFailure({ report, id, reason: reasonOf(error, 'trash') })
 	}
 }
 
@@ -227,26 +273,11 @@ async function writeChanged({ context, changed, onProgress }) {
  * @return {Promise<void>}
  */
 async function trashVanished({ context, seen }) {
-	const { vaultMap, maps, writer, report } = context
-	for (const [id, row] of maps) {
+	for (const [id, row] of context.maps) {
 		if (seen.has(id) || row.fingerprint === TRASHED_FINGERPRINT) {
 			continue
 		}
-		try {
-			await writer.trashSecret(row.secretId)
-			await writer.saveItemMap(id, {
-				vaultMapId: vaultMap.id,
-				secretId: row.secretId,
-				fingerprint: TRASHED_FINGERPRINT,
-				attachments: Array.isArray(row.attachments) ? row.attachments : [],
-			})
-			report.trashed += 1
-		} catch (error) {
-			report.failed.push({
-				passworkItemId: id,
-				reason: reasonOf(error, 'trash'),
-			})
-		}
+		await trashRow({ context, id, row })
 	}
 }
 
