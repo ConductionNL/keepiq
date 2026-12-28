@@ -26,6 +26,7 @@ namespace OCA\Keepiq\Tests\Unit\Listener;
 use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Listener\MarksCompromisedSecrets;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCA\Keepiq\Service\ShareRowJudge;
@@ -41,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(MarksCompromisedSecrets::class)]
 #[UsesClass(Secret::class)]
+#[UsesClass(SecretRowWindow::class)]
 class MarksCompromisedSecretsTest extends TestCase {
 	private SecretMapper&MockObject $secretMapper;
 
