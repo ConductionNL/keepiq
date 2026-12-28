@@ -57,6 +57,7 @@ The idle delay MUST be one of 1, 5, 15, 30, 60 or 240 minutes, capped by the org
 - **GIVEN** two unlocked accounts
 - **WHEN** one account's timer expires, and later the system locks
 - **THEN** only that account locks first, then both, and both stay paired
+- @e2e exclude covered by browser-extension/src/vault/timeout.test.ts::locks the account on a timer first, then the one on system lock, and keeps both paired (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: One match rule
 Autofill MUST rank logins with one fixed rule: the exact host first, then the same registrable domain, then a name match. There are no per-item match rules.
