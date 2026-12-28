@@ -265,18 +265,44 @@ class CredentialFields {
 		];
 		$replaced = false;
 		foreach ($credentials as $field => [$value, $previous, $changedAt]) {
-			if ((string)$value !== (string)$previous && in_array($field, $restored, true) === false) {
+			if ($this->isReplaced(value: $value, previous: $previous, restored: in_array($field, $restored, true)) === true) {
 				$replaced = true;
 				continue;
 			}
 
-			if ((string)$value !== '' && ($changedAt === null || $changedAt <= $flaggedAt)) {
+			if ($this->isStillExposed(value: $value, changedAt: $changedAt, flaggedAt: $flaggedAt) === true) {
 				return false;
 			}
 		}
 
 		return $replaced;
 	}//end answersCompromiseWarning()
+
+	/**
+	 * Whether a credential holds a new value that was not restored from a version.
+	 *
+	 * @param mixed $value    The value as it will be written
+	 * @param mixed $previous The value as loaded
+	 * @param bool  $restored Whether the field was written back from a version
+	 *
+	 * @return bool
+	 */
+	private function isReplaced(mixed $value, mixed $previous, bool $restored): bool {
+		return (string)$value !== (string)$previous && $restored === false;
+	}//end isReplaced()
+
+	/**
+	 * Whether a credential that is set was not changed after the warning was raised.
+	 *
+	 * @param mixed         $value     The value as it will be written
+	 * @param DateTime|null $changedAt When the credential last changed
+	 * @param DateTime      $flaggedAt When the warning was raised
+	 *
+	 * @return bool
+	 */
+	private function isStillExposed(mixed $value, ?DateTime $changedAt, DateTime $flaggedAt): bool {
+		return (string)$value !== '' && ($changedAt === null || $changedAt <= $flaggedAt);
+	}//end isStillExposed()
 
 	/**
 	 * The `totp` and `passkeys` a copy does not mirror: one the source holds that the copy lacks, or one the copy
