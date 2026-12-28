@@ -145,7 +145,9 @@ export default defineBackground(() => {
 		if (page === 'popup') return onPopupMessage(msg as PopupMessage, sender, sendResponse)
 	})
 
+	// A tab's frames are forgotten when it starts loading; a pending one-time code is filled when it finishes.
 	browser.tabs.onUpdated.addListener((tabId, change) => onTabUpdated(tabId, change.status))
+	// Closing a tab drops its frames and any pending one-time code.
 	browser.tabs.onRemoved.addListener(onTabRemoved)
 
 	registerMenus()

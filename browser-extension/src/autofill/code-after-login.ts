@@ -84,13 +84,13 @@ async function fillableRow(intent: CodeIntent, url: string): Promise<OpenSecretR
 	const vault = await readSnapshot(intent.accountId)
 	const row = vault?.secrets.find((secret) => secret.id === intent.itemId)
 	if (!vault || !row || !mayFill(row)) return null
-	return (await matchesPage(row, vault, { accountId: intent.accountId, url })) ? row : null
+	return (await matchesPage(row, { accountId: intent.accountId, url, types: vault.types })) ? row : null
 }
 
 /** The login matches the page by the account's rule, and the page is not http. */
-async function matchesPage(row: OpenSecretRow, vault: Pick<VaultSnapshot, 'types'>, page: { accountId: string; url: string }): Promise<boolean> {
+async function matchesPage(row: OpenSecretRow, page: { accountId: string; url: string; types: VaultSnapshot['types'] }): Promise<boolean> {
 	const rule = (await readSettings(page.accountId)).uriMatch
-	return fits(row, vault.types, rule, page.url) && !isInsecure(row, [{ frameId: 0, url: page.url }])
+	return fits(row, page.types, rule, page.url) && !isInsecure(row, [{ frameId: 0, url: page.url }])
 }
 
 /** Not blocked, not asking for the master password, and holding a code. */
