@@ -26,6 +26,7 @@ Each send in the list MUST show its kind and time, how often it was opened of ho
 - **GIVEN** a server that refuses a send with a message, a send already gone, or a browser without WebAssembly
 - **WHEN** the user creates, ends or protects a send
 - **THEN** the message is the server's, ending succeeds, or the user is told a password cannot be used
+- @e2e exclude covered in part by browser-extension/src/send/handlers.test.ts::takes a send that is already gone as removed (ending a send the server no longer has succeeds) and ::refuses a password send whose Argon2id fails, without a request or clearing the offline flag (a browser without WebAssembly gets `argon2_unavailable`) (extension vitest, run with npm test in browser-extension). That the message is the server's own is not tested and is not what the worker does: handlers.test.ts::words a server refusal as a code, never with the server's text asserts a code, so this clause of the scenario needs a decision on which is right.
 
 #### Scenario: Logins only
 - **GIVEN** a note and a login
