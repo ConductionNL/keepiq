@@ -35,7 +35,7 @@ class RotationRaiseTest extends TestCase {
 	 * @return void
 	 */
 	public function testActorIdIsTheRaisingUser(): void {
-		$raise = new RotationRaise('user_flagged', 'alice');
+		$raise = new RotationRaise(reason: 'user_flagged', flaggedBy: 'alice');
 
 		$this->assertSame(expected: 'alice', actual: $raise->actorId());
 		$this->assertSame(expected: 'user_flagged', actual: $raise->reason);
@@ -51,7 +51,7 @@ class RotationRaiseTest extends TestCase {
 	 */
 	#[DataProvider('systemReasons')]
 	public function testActorIdIsTheSystemWithoutARaisingUser(string $reason): void {
-		$raise = new RotationRaise($reason, null);
+		$raise = new RotationRaise(reason: $reason, flaggedBy: null);
 
 		$this->assertSame(expected: 'system', actual: $raise->actorId());
 		$this->assertNull(actual: $raise->flaggedBy);
