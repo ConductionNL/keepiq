@@ -66,7 +66,7 @@ The system MUST return an item's fields exactly once, to the first recipient who
 - **THEN** the item reads "Bekeken, nog niet bevestigd" with Fatima's name and time, and offers no reveal
 
 #### Scenario: Two reveals at the same moment (commonground/PtCredentialReveal)
-@e2e exclude spec first: a race; covered in HandoverServiceTest with two parallel claims
+@e2e exclude covered by tests/Unit/Service/Handover/PortalHandoverServiceTest.php::testTwoRevealsAtOnceGiveOneAnswer (phpunit: the first reveal gets the fields, the second finds the item already claimed and is refused with 404 and check race). A race between two browsers cannot be timed reliably in Playwright
 - **GIVEN** Sanne de Vries and Tom Bakker press Tonen on the same item within the same second
 - **WHEN** both requests reach keepiq
 - **THEN** exactly one gets the fields and the other gets 404
@@ -170,7 +170,7 @@ The system MUST let handover staff resend an item as a new handover sealed again
 The system MUST notify recipients of a new handover, a reminder and rotation progress by dispatching `PortalHandoverNoticeEvent` carrying only the kind, the client organisation id, the environment label, the recipients' subject refs, the count of waiting items and the portal path, and MUST NOT put a value, a field label or an item label in it. Board: conduction/CnKqHandover ("De e-mail zegt alleen dat er iets klaarstaat"), conduction/PtCredentials ("nooit via mail").
 
 #### Scenario: Fatima gets a mail without the key (conduction/CnKqHandover)
-@e2e exclude spec first: an event payload assertion; covered in HandoverServiceTest
+@e2e exclude covered by tests/Unit/Service/Handover/HandoverNoticesTest.php::testTheWaitingNoticeSaysThatSomethingWaitsNeverWhat and tests/Unit/Service/Handover/HandoverServiceTest.php::testCreateWritesAuditsAndNotifies (phpunit: creating a handover dispatches one waiting notice; it names Fatima's and Joris's portal refs, the environment and the count 3, and its only getters are kind, client, environment label, recipients, count and portal path, so no label or value can travel on it). The mail itself is portaliq's
 - **GIVEN** Noor hands three items to Fatima and Joris
 - **WHEN** the notice event is dispatched
 - **THEN** it names Fatima and Joris, the environment and the count 3, and holds no label and no value
