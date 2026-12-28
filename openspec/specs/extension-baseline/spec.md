@@ -63,6 +63,7 @@ Autofill MUST rank logins with one fixed rule: the exact host first, then the sa
 - **GIVEN** logins for the exact host, the same site and a name match
 - **WHEN** the popup asks for matches
 - **THEN** they come back in that order
+@e2e exclude covered by browser-extension/src/autofill/matcher.test.ts::ranks the exact host, then the same site, then a name match (extension vitest, run with npm test in browser-extension)
 
 ### Requirement: No site icons are fetched
 The extension MUST NOT fetch favicons or other site icons, from the sites or from an icon service. Either would tell a third party which sites the user has accounts on.

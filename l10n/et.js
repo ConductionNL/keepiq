@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Saladus loodud",
         "Secret updated": "Saladus uuendatud",
         "Secret read": "Saladus loetud",
+        "Secret used": "Saladust kasutati",
         "Secret deleted": "Saladus kustutatud",
         "Folder deleted with contents": "Kaust kustutatud koos sisuga",
         "Share granted": "Jagamine antud",

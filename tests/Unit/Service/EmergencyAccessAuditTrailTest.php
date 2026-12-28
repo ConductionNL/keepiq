@@ -108,6 +108,18 @@ class EmergencyAccessAuditTrailTest extends TestCase {
 		$this->assertSame(3, $event->getMetadata()['waitPeriodDays']);
 	}
 
+	public function testGrantedCarriesOnlyTheRelationAndNeverKeyMaterial(): void {
+		$event = $this->recorded(fn (EmergencyAccessAuditTrail $trail) => $trail->recordGranted($this->contact()));
+
+		$metadata = $event->getMetadata();
+		$keys = array_keys($metadata);
+		sort($keys);
+		$this->assertSame(['accessLevel', 'granteeUserId', 'grantorUserId', 'waitPeriodDays'], $keys);
+		$this->assertSame('7', $event->getObjectId());
+		$this->assertStringNotContainsString('envelope-bytes', json_encode($metadata));
+		$this->assertStringNotContainsString('suite-new', json_encode($metadata));
+	}//end testGrantedCarriesOnlyTheRelationAndNeverKeyMaterial()
+
 	public function testCarriedNamesBothSuites(): void {
 		$event = $this->recorded(fn (EmergencyAccessAuditTrail $trail) => $trail->recordCarried($this->contact(), 'suite-old'));
 

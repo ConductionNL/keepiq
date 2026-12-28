@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Секрет создан",
         "Secret updated": "Секрет обновлён",
         "Secret read": "Секрет прочитан",
+        "Secret used": "Секрет использован",
         "Secret deleted": "Секрет удалён",
         "Folder deleted with contents": "Папка удалена вместе с содержимым",
         "Share granted": "Общий доступ предоставлен",
