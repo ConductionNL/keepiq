@@ -15,7 +15,7 @@
 import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
-import { proposeDestinations } from './vaultDestinations.js'
+import { DESTINATION_NEW, DESTINATION_NONE, proposeDestinations } from './vaultDestinations.js'
 
 /** The import format whose top-level folders are Passwork vaults. */
 export const PASSWORK_FORMAT = 'passwork-json'
@@ -161,6 +161,27 @@ async function sharedVault(folder, members) {
 }
 
 /**
+ * Give a vault's folder the name the importer chose for its new team folder.
+ * Nothing to do for another destination or an unchanged name.
+ *
+ * @param {object|undefined} folder The vault's folder, if it exists.
+ * @param {{kind: string, name: string}|undefined} destination The vault's destination.
+ * @return {Promise<boolean>} False only when the rename failed.
+ */
+async function renamedForNewTeamFolder(folder, destination) {
+	const name = String(destination?.name ?? '').trim()
+	if (!folder || destination?.kind !== DESTINATION_NEW || name === '' || name === folder.name) {
+		return true
+	}
+	try {
+		await useFolderStore().updateFolder(folder.id, { name })
+		return true
+	} catch {
+		return false
+	}
+}
+
+/**
  * The user's folders, freshly read; none when they cannot be read.
  *
  * @return {Promise<Array<object>>} The folders.
@@ -193,17 +214,22 @@ function vaultPath(rootFolder, vault) {
  *
  * @param {Array<string>} vaults The vault names.
  * @param {string} rootFolder The folder the import went beneath, or ''.
- * @return {Promise<{shared: number, failed: Array<string>}>} The result.
+ * @return {Promise<{shared: number, failed: Array<string>, kept: Array<string>}>} The result; `kept` names the vaults the importer chose not to share.
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
 export async function shareVaultTeamFolders(vaults, rootFolder) {
 	const sharing = useVaultSharingStore()
 	const wanted = sharing.enabled ? vaults : []
 	const folders = wanted.length > 0 ? await currentFolders() : []
-	const result = { shared: 0, failed: [] }
+	const result = { shared: 0, failed: [], kept: [] }
 	for (const vault of wanted) {
+		const destination = sharing.destinations[vault]
+		if (destination?.kind === DESTINATION_NONE) {
+			result.kept.push(vault)
+			continue
+		}
 		const folder = folderAt(folders, vaultPath(rootFolder, vault))
-		if (await sharedVault(folder, sharing.members[vault])) {
+		if (await renamedForNewTeamFolder(folder, destination) && await sharedVault(folder, sharing.members[vault])) {
 			result.shared += 1
 		} else {
 			result.failed.push(vault)
