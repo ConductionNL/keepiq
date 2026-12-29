@@ -526,7 +526,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		$rows   = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
-			$accessEndsAt = $this->toDateTime(value: (string)$row['copy_access_expires_at']);
+			$accessEndsAt = (new StoredDateTime())->parse(value: (string)$row['copy_access_expires_at']);
 			$rows[]       = [
 				'id' => (string)$row['id'],
 				'sourceSecretId' => (string)$row['source_secret_id'],
@@ -622,8 +622,8 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * @return array{reason: string, gap: int}|null One of the REASON_ constants, and the gap in seconds
 	 */
 	private function verdict(array $row): ?array {
-		$rowCreatedAt  = $this->toDateTime(value: $row['rowCreatedAt']);
-		$copyCreatedAt = $this->toDateTime(value: $row['copyCreatedAt']);
+		$rowCreatedAt  = (new StoredDateTime())->parse(value: $row['rowCreatedAt']);
+		$copyCreatedAt = (new StoredDateTime())->parse(value: $row['copyCreatedAt']);
 		if ($rowCreatedAt === null || $copyCreatedAt === null) {
 			return null;
 		}
@@ -775,7 +775,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 					'copyId' => $row['secretId'],
 					'reason' => $reason,
 					'copyUseOnly' => ($row['copyUseOnly'] === '1'),
-					'copyAccessEndsAt' => $this->toDateTime(value: $row['copyAccessEndsAt'])?->format(DATE_ATOM),
+					'copyAccessEndsAt' => (new StoredDateTime())->parse(value: $row['copyAccessEndsAt'])?->format(DATE_ATOM),
 				],
 			);
 			$this->auditService->record($event);
@@ -846,20 +846,4 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		return '; the copy '.implode(' and ', $notes);
 	}//end restrictionNote()
-
-	/**
-	 * Parse a stored datetime, or null when it cannot be read (so an unreadable
-	 * value never triggers a quarantine).
-	 *
-	 * @param string $value The stored datetime
-	 *
-	 * @return DateTime|null
-	 */
-	private function toDateTime(string $value): ?DateTime {
-		if ($value === '' || strtotime($value) === false) {
-			return null;
-		}
-
-		return new DateTime($value);
-	}//end toDateTime()
 }//end class
