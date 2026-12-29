@@ -367,7 +367,6 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when an administrator has re-pinned the partner, Alice's next save MUST go through with Bob's share updated
 
 #### Scenario: Sharing to Bob's partner is turned off
-@e2e exclude Covered in part by tests/store/federatedShare.sync.spec.js::saves nothing while sharing to the partner is turned off, and suspends with that reason when the user saves without it (the 403 outbound_disabled answer stops the save, nothing is saved and the partner is named with that reason) (vitest). The text Alice reads is pinned by tests/store/shareSaveErrorText.golden.spec.js; turning sharing on again is the same path as a verified save.
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`
 - **WHEN** an administrator turns outbound sharing off for that partner and Alice then saves a new password
