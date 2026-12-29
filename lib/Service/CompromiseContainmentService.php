@@ -36,6 +36,7 @@ use OCA\Keepiq\Db\EmergencyContactMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Listener\MarksCompromisedSecrets;
 use OCP\Authentication\Token\IProvider;
 use Psr\Log\LoggerInterface;
@@ -187,35 +188,62 @@ class CompromiseContainmentService {
 	 * @return void
 	 */
 	private function collectSealed(CompromiseBlastRadius $radius, string $suiteId): void {
+		$secrets = $this->sealedUnder(radius: $radius, suiteId: $suiteId);
+		if ($secrets === null) {
+			return;
+		}
+
+		foreach ($secrets as $secret) {
+			$this->collectOneSealed(radius: $radius, secret: $secret);
+		}
+	}//end collectSealed()
+
+	/**
+	 * List the secrets sealed under one suite, or count a failure and return null.
+	 *
+	 * @param CompromiseBlastRadius $radius  The radius being collected
+	 * @param string                $suiteId The suite
+	 *
+	 * @return Secret[]|null The secrets, or null when they could not be listed
+	 */
+	private function sealedUnder(CompromiseBlastRadius $radius, string $suiteId): ?array {
 		try {
-			$secrets = $this->secretMapper->findByEncryptionSuiteId($suiteId);
+			return $this->secretMapper->findByEncryptionSuiteId($suiteId);
 		} catch (Throwable $exception) {
 			$radius->addFailure();
 			$this->logger->error(
 				'Keepiq: could not list the secrets sealed under suite ' . $suiteId . ': ' . $exception->getMessage(),
 				['app' => 'keepiq']
 			);
-			return;
+			return null;
+		}
+	}//end sealedUnder()
+
+	/**
+	 * Add one sealed secret to the radius, and the copies shared out of it.
+	 *
+	 * @param CompromiseBlastRadius $radius The radius being collected
+	 * @param Secret                $secret A secret sealed under the suite
+	 *
+	 * @return void
+	 */
+	private function collectOneSealed(CompromiseBlastRadius $radius, Secret $secret): void {
+		$failed   = false;
+		$unjudged = false;
+		$target   = $this->resolveTarget(secret: $secret, failed: $failed, unjudged: $unjudged);
+		if ($failed === true) {
+			$radius->addFailure();
 		}
 
-		foreach ($secrets as $secret) {
-			$failed   = false;
-			$unjudged = false;
-			$target   = $this->resolveTarget(secret: $secret, failed: $failed, unjudged: $unjudged);
-			if ($failed === true) {
-				$radius->addFailure();
-			}
-
-			$radius->addSealed(secret: $secret, target: $target);
-			// After a failed lookup $secret may be a copy, and its outbound
-			// lookup would fail on the same cause: one failure, counted once.
-			// A row the pending scan cannot judge is no such cause: the people
-			// $secret was shared with are still warned.
-			if ($target === $secret && ($failed === false || $unjudged === true)) {
-				$this->collectOutbound(radius: $radius, secret: $secret);
-			}
+		$radius->addSealed(secret: $secret, target: $target);
+		// After a failed lookup $secret may be a copy, and its outbound
+		// lookup would fail on the same cause: one failure, counted once.
+		// A row the pending scan cannot judge is no such cause: the people
+		// $secret was shared with are still warned.
+		if ($target === $secret && ($failed === false || $unjudged === true)) {
+			$this->collectOutbound(radius: $radius, secret: $secret);
 		}
-	}//end collectSealed()
+	}//end collectOneSealed()
 
 	/**
 	 * Collect the copies other users hold of one of the revoked user's secrets.
@@ -233,15 +261,7 @@ class CompromiseContainmentService {
 	private function collectOutbound(CompromiseBlastRadius $radius, Secret $secret): void {
 		try {
 			foreach ($this->rowJudge->rowsOfSource(sourceId: $secret->getId())->notHeldBack() as $shareTarget) {
-				$recipientId = $shareTarget->getTargetUserId();
-				if ($recipientId === '' || $recipientId === $secret->getOwnerId()) {
-					continue;
-				}
-
-				$copy = $this->secretMapper->findById($shareTarget->getSecretId());
-				if ($shareTarget->isHeldByTarget(copy: $copy) === true) {
-					$radius->addOutbound(recipientId: $recipientId, copy: $copy);
-				}
+				$this->collectCopy(radius: $radius, secret: $secret, shareTarget: $shareTarget);
 			}
 		} catch (Throwable $exception) {
 			$radius->addFailure();
@@ -251,6 +271,29 @@ class CompromiseContainmentService {
 			);
 		}
 	}//end collectOutbound()
+
+	/**
+	 * Add one recipient's copy of the revoked user's secret, when they hold it.
+	 *
+	 * A row without a recipient, or one back to the owner, is skipped.
+	 *
+	 * @param CompromiseBlastRadius $radius      The radius being collected
+	 * @param Secret                $secret      The revoked user's own secret
+	 * @param ShareTarget           $shareTarget One share row of that secret
+	 *
+	 * @return void
+	 */
+	private function collectCopy(CompromiseBlastRadius $radius, Secret $secret, ShareTarget $shareTarget): void {
+		$recipientId = $shareTarget->getTargetUserId();
+		if ($recipientId === '' || $recipientId === $secret->getOwnerId()) {
+			return;
+		}
+
+		$copy = $this->secretMapper->findById($shareTarget->getSecretId());
+		if ($shareTarget->isHeldByTarget(copy: $copy) === true) {
+			$radius->addOutbound(recipientId: $recipientId, copy: $copy);
+		}
+	}//end collectCopy()
 
 	/**
 	 * Collect the grantors whose approved emergency envelope the suite can open.
