@@ -17,19 +17,19 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - **WHEN** the owner sets its type to integer with a minimum of 1 and a maximum of 65535, and saves
 - **THEN** the blob holds `"Port": "5432"` and `"@schema": {"Port": {"type": "integer", "minimum": 1, "maximum": 65535}}`
 - **AND** the detail sidebar lists Port but no field named `@schema`
-- @e2e exclude covered by tests/vitest/field-schema.spec.js::stores a schema under @schema and never lists it as a field (vitest: the blob holds Port as "5432" with the integer schema under @schema, and the field list leaves @schema out)
+- @e2e exclude covered by tests/vitest/additional-fields.spec.js::stores the value as text and its limits under `@schema` (the blob holds "Port": "5432" and the integer schema with minimum 1 and maximum 65535) and ::lists only the field when the blob is read back, never `@schema` (vitest), and tests/components/SecretDetailSidebar.schemaFields.spec.js::shows each field the way its schema says (no `@schema` row on the sidebar).
 
 #### Scenario: An old secret still opens
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
-- @e2e exclude covered by tests/vitest/field-schema.spec.js::reads a blob without schemas as plain text, exactly as before (vitest: every member reads as a string schema and saving writes no @schema member)
+- @e2e exclude covered by tests/vitest/additional-fields.spec.js::reads a blob saved without `@schema` as plain text fields (every field reads as `{"type": "string"}`) and tests/components/SecretDetailSidebar.additionalFields.spec.js::renders the members a secret has (vitest).
 
 #### Scenario: A hidden field from an earlier build
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711
-- @e2e exclude covered by tests/vitest/additional-fields.spec.js::reads a `{ value, kind }` field as its value with the schema of its kind (vitest: a hidden-kind field reads as its value with a hidden string schema, which is what the sidebar masks; the masking itself is not covered here)
+- @e2e exclude covered by tests/components/SecretDetailSidebar.additionalFields.spec.js::keeps a `{ value, kind }` hidden value out of the DOM text (masked, value kept for Copy) and tests/vitest/additional-fields.spec.js::reads a `{ value, kind }` field as its value with the schema of its kind (vitest).
 
 ### Requirement: Presets pick a schema, Advanced shows it
 
