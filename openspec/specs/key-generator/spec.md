@@ -22,6 +22,7 @@ The key generator MUST accept the following configuration:
 | `regex` | string | `""` | When valid (see below), overrides all other fields |
 
 #### Scenario: Configuration accepted
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testDefaultLengthAndCharset and tests/Unit/Service/KeyGeneratorServiceTest.php::testCustomLength (omitted fields take the documented defaults, given fields are applied) (phpunit) -->
 - GIVEN a key-generation request providing `length`, `include_special_characters`, `excluded_characters`, or `regex`
 - WHEN the generator parses the configuration
 - THEN the system MUST accept the recognized fields and apply their documented defaults for any omitted field
@@ -30,6 +31,7 @@ The key generator MUST accept the following configuration:
 The system MUST reject generation requests where the resolved length is less than 8 characters.
 
 #### Scenario: Length too short
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testLengthTooShortRejected (phpunit) -->
 - GIVEN a request with `length = 6` and no regex
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error
@@ -46,11 +48,13 @@ Valid examples: `^[a-zA-Z0-9!@#]{16}$`, `^[^\s<>]{16}$`
 Invalid example: `^[^\s<>]$` — no length quantifier, cannot determine output length
 
 #### Scenario: Valid regex
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testRegexExactLength and tests/Unit/Service/KeyGeneratorServiceTest.php::testRegexLengthRange (the generated value matches the regex) (phpunit) -->
 - GIVEN a request with a valid regex
 - WHEN the generator processes the request
 - THEN the system MUST generate a value matching the regex and return it
 
 #### Scenario: Invalid regex (no length)
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testRegexMissingQuantifierRejected and tests/Unit/Service/KeyGeneratorRegexParserTest.php::testExtractLengthRequiresAQuantifier (phpunit) -->
 - GIVEN a request with a regex that has no length quantifier
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error explaining the regex is invalid
@@ -89,6 +93,7 @@ The special characters set MUST be the OWASP recommended symbol set:
 This is the authoritative set used when `include_special_characters = true`. Users requiring finer control may use `excluded_characters` or `regex`.
 
 #### Scenario: Special characters included
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testEveryOwaspSymbolCanAppear (phpunit) -->
 - GIVEN a request with `include_special_characters = true`
 - WHEN the generator resolves the character set
 - THEN the resolved set MUST include the OWASP recommended symbol set
@@ -97,6 +102,7 @@ This is the authoritative set used when `include_special_characters = true`. Use
 Characters listed in `excluded_characters` MUST be removed from the character set before generation.
 
 #### Scenario: Excluded characters removed
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testCharacterExclusion (phpunit) -->
 - GIVEN a request listing characters in `excluded_characters`
 - WHEN the generator resolves the character set
 - THEN those characters MUST be removed before generation
@@ -105,6 +111,7 @@ Characters listed in `excluded_characters` MUST be removed from the character se
 After applying `excluded_characters`, the resolved character set MUST contain at least 2 distinct characters. If the resolved set contains fewer than 2 characters, the system MUST return a validation error before attempting generation.
 
 #### Scenario: Character set exhausted
+<!-- @e2e exclude covered by tests/Unit/Service/KeyGeneratorServiceTest.php::testCharsetTooSmallRejected and testCharsetEmptyRejected (phpunit) -->
 - GIVEN a request where `excluded_characters` removes all but 1 (or all) characters from the resolved set
 - WHEN the generator processes the request
 - THEN the system MUST return a validation error indicating the character set is too small
