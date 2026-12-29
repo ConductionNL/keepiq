@@ -272,6 +272,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** the system MUST NOT keep a version of the copy
 
 #### Scenario: Bob deletes his copy
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyDeclineTest::testTrashingAnAcceptedCopyDeclinesTheShareAndTellsTheOwner (phpunit).
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Bob moves his copy to the trash
@@ -286,6 +287,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **THEN** Alice's share MUST be removed, and no unshare MUST be sent to Bob any more
 
 #### Scenario: Bob declines a pending share
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyDeclineTest::testDecliningAPendingShareTellsTheOwner and ::testThePendingDeclineEndsTheOwnersShare (phpunit).
 
 - **GIVEN** a pending federated share from Alice under Bob's "Incoming from other organisations"
 - **WHEN** Bob declines it
@@ -293,6 +295,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Alice's share MUST show as declined at once and MUST NOT be retried
 
 #### Scenario: Bob restores his copy
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyRestoreTest::testRestoringADeclinedCopyTakesTheShareBackAndPullsTheCurrentValue (phpunit).
 
 - **GIVEN** a copy Bob moved to the trash, whose share is declined on both sides
 - **WHEN** Bob restores the copy from the trash
@@ -301,6 +304,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Bob's copy MUST show the value the share last received, and Alice's next save MUST reach it
 
 #### Scenario: The owner revoked the share meanwhile
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyRestoreTest::testAShareTheOwnerRevokedMeanwhileStaysEnded (phpunit).
 
 - **GIVEN** a copy Bob moved to the trash, and Alice revoked the share afterwards
 - **WHEN** Bob restores the copy from the trash
