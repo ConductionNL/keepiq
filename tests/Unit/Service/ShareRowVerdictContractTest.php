@@ -38,9 +38,9 @@ final class ShareRowVerdictContractTest extends TestCase {
 	public function testTheStateMethodAnswersTheStoredState(): void {
 		$verdict = new ShareRowVerdict(state: ShareRowVerdict::QUARANTINED);
 
-		$this->assertInstanceOf(ShareRowVerdictInterface::class, $verdict);
-		$this->assertSame('quarantined', $verdict->state());
-		$this->assertSame($verdict->state, $verdict->state());
+		$this->assertInstanceOf(expected: ShareRowVerdictInterface::class, actual: $verdict);
+		$this->assertSame(expected: 'quarantined', actual: $verdict->state());
+		$this->assertSame(expected: $verdict->state, actual: $verdict->state());
 	}//end testTheStateMethodAnswersTheStoredState()
 
 	/**
@@ -51,8 +51,8 @@ final class ShareRowVerdictContractTest extends TestCase {
 	public function testTheTrustedRowIsHandedOutOnlyWhenTrusted(): void {
 		$row = new ShareTarget();
 
-		$this->assertSame($row, (new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row))->trustedRow());
-		$this->assertNull((new ShareRowVerdict(state: ShareRowVerdict::FOREIGN, row: $row))->trustedRow());
-		$this->assertNull((new ShareRowVerdict(state: ShareRowVerdict::NONE))->trustedRow());
+		$this->assertSame(expected: $row, actual: (new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row))->trustedRow());
+		$this->assertNull(actual: (new ShareRowVerdict(state: ShareRowVerdict::FOREIGN, row: $row))->trustedRow());
+		$this->assertNull(actual: (new ShareRowVerdict(state: ShareRowVerdict::NONE))->trustedRow());
 	}//end testTheTrustedRowIsHandedOutOnlyWhenTrusted()
 }//end class
