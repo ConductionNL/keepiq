@@ -622,14 +622,13 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * @return array{reason: string, gap: int}|null One of the REASON_ constants, and the gap in seconds
 	 */
 	private function verdict(array $row): ?array {
-		$rowCreatedAt  = (new StoredDateTime())->parse(value: $row['rowCreatedAt']);
-		$copyCreatedAt = (new StoredDateTime())->parse(value: $row['copyCreatedAt']);
-		if ($rowCreatedAt === null || $copyCreatedAt === null) {
+		$times = $this->createdTimes(row: $row);
+		if ($times === null) {
 			return null;
 		}
 
-		$gap    = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
-		$reason = $this->signalFor(row: $row, rowCreatedAt: $rowCreatedAt);
+		$gap    = ($times['row']->getTimestamp() - $times['copy']->getTimestamp());
+		$reason = $this->signalFor(row: $row, rowCreatedAt: $times['row']);
 		if ($reason === null && $gap > self::MINT_WINDOW_SECONDS) {
 			// No signal about the share rows holds, but the copy predates its row by more than the mint window.
 			$reason = self::REASON_COPY_PREDATES_ROW;
@@ -641,6 +640,23 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		return ['reason' => $reason, 'gap' => $gap];
 	}//end verdict()
+
+	/**
+	 * When a candidate's share row and its copy were created, or null when either time is unreadable.
+	 *
+	 * @param array<string,string> $row The candidate, as candidatePage() reads it
+	 *
+	 * @return array{row: DateTime, copy: DateTime}|null
+	 */
+	private function createdTimes(array $row): ?array {
+		$rowCreatedAt  = (new StoredDateTime())->parse(value: $row['rowCreatedAt']);
+		$copyCreatedAt = (new StoredDateTime())->parse(value: $row['copyCreatedAt']);
+		if ($rowCreatedAt === null || $copyCreatedAt === null) {
+			return null;
+		}
+
+		return ['row' => $rowCreatedAt, 'copy' => $copyCreatedAt];
+	}//end createdTimes()
 
 	/**
 	 * The first signal about the share rows that holds for a candidate row, or null when none does.
