@@ -492,6 +492,12 @@ export default {
 		 * @spec openspec/specs/secret-import/spec.md
 		 */
 		destinationChoice: {
+			/**
+			 * The current choice, read from the two switches.
+			 *
+			 * @return {string} hierarchy, one-folder or team-folders.
+			 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+			 */
 			get() {
 				if (this.store.teamFolderVaults.length > 0 && useVaultSharingStore().enabled) {
 					return 'team-folders'
@@ -499,6 +505,12 @@ export default {
 				return this.underOneFolder ? 'one-folder' : 'hierarchy'
 			},
 
+			/**
+			 * Set the two switches from the chosen radio.
+			 *
+			 * @param {string} choice hierarchy, one-folder or team-folders.
+			 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+			 */
 			set(choice) {
 				this.underOneFolder = choice === 'one-folder'
 				if (this.store.teamFolderVaults.length > 0) {
