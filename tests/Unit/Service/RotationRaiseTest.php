@@ -59,6 +59,17 @@ class RotationRaiseTest extends TestCase {
 	}//end testActorIdIsTheSystemWithoutARaisingUser()
 
 	/**
+	 * An empty user id is still a user: only null means the system.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyUserIdIsNotTheSystem(): void {
+		$raise = new RotationRaise(reason: 'user_flagged', flaggedBy: '');
+
+		$this->assertSame(expected: '', actual: $raise->actorId());
+	}//end testAnEmptyUserIdIsNotTheSystem()
+
+	/**
 	 * The reasons the system raises a flag for.
 	 *
 	 * @return array<string, array{string}>
