@@ -272,6 +272,20 @@ class TeamFolderQueryService {
 			return [];
 		}
 
+		$users = $this->usersAlongChain(folderId: $folderId);
+		unset($users[$secret->getOwnerId()]);
+
+		return array_keys($users);
+	}//end resolveRecipients()
+
+	/**
+	 * Every effective member of the team folders along a folder's ancestor chain.
+	 *
+	 * @param string $folderId The folder the chain starts at
+	 *
+	 * @return array<string, true> The user IDs, as keys
+	 */
+	private function usersAlongChain(string $folderId): array {
 		$users = [];
 		foreach ($this->ancestorTeamFolders(folderId: $folderId) as $teamFolder) {
 			foreach ($this->memberships->effectiveUsers(teamFolderId: $teamFolder->getId()) as $memberUserId) {
@@ -279,10 +293,8 @@ class TeamFolderQueryService {
 			}
 		}
 
-		unset($users[$secret->getOwnerId()]);
-
-		return array_keys($users);
-	}//end resolveRecipients()
+		return $users;
+	}//end usersAlongChain()
 
 	/**
 	 * The MAX grade any team-folder membership along a secret's folder
@@ -302,7 +314,7 @@ class TeamFolderQueryService {
 		$best = null;
 		$folderId = $secret->getFolderId();
 		$hops = 0;
-		while ($folderId !== null && $folderId !== '' && $hops < 50) {
+		while ($this->isChainLink(folderId: $folderId, hops: $hops, limit: 50) === true) {
 			++$hops;
 			$best = $this->gradeAtFolder(folderId: $folderId, running: ['userId' => $userId, 'best' => $best]);
 			if ($best === 'manage') {
@@ -310,15 +322,39 @@ class TeamFolderQueryService {
 				return $best;
 			}
 
-			try {
-				$folderId = $this->folderMapper->findById($folderId)->getParentId();
-			} catch (DoesNotExistException) {
-				$folderId = null;
-			}
+			$folderId = $this->parentFolderId(folderId: $folderId);
 		}
 
 		return $best;
 	}//end resolveGrade()
+
+	/**
+	 * Whether a walk up the folder chain goes on: a folder is named and the hop limit is not reached.
+	 *
+	 * @param string|null $folderId The folder to visit next
+	 * @param int         $hops     The folders visited so far
+	 * @param int         $limit    The most folders to visit
+	 *
+	 * @return bool
+	 */
+	private function isChainLink(?string $folderId, int $hops, int $limit): bool {
+		return $folderId !== null && $folderId !== '' && $hops < $limit;
+	}//end isChainLink()
+
+	/**
+	 * The parent of a folder, or null at the top or when the folder is gone.
+	 *
+	 * @param string $folderId The folder
+	 *
+	 * @return string|null The parent folder ID
+	 */
+	private function parentFolderId(string $folderId): ?string {
+		try {
+			return $this->folderMapper->findById($folderId)->getParentId();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end parentFolderId()
 
 	/**
 	 * Raise the running best grade by the memberships of one folder.
@@ -791,25 +827,33 @@ class TeamFolderQueryService {
 		$found = [];
 		$current = $folderId;
 		$guard = 0;
-		while ($current !== null && $current !== '' && $guard < 100) {
+		while ($this->isChainLink(folderId: $current, hops: $guard, limit: 100) === true) {
 			++$guard;
-			try {
-				$found[] = $this->mapper->findByFolder(folderId: $current);
-			} catch (DoesNotExistException) {
-				// This level is not shared — continue up.
+			$teamFolder = $this->teamFolderAt(folderId: $current);
+			if ($teamFolder !== null) {
+				$found[] = $teamFolder;
 			}
 
-			try {
-				$folder = $this->folderMapper->findById($current);
-			} catch (DoesNotExistException) {
-				break;
-			}
-
-			$current = $folder->getParentId();
+			$current = $this->parentFolderId(folderId: $current);
 		}
 
 		return $found;
 	}//end ancestorTeamFolders()
+
+	/**
+	 * The team folder shared at one folder, or null when that level is not shared.
+	 *
+	 * @param string $folderId The folder
+	 *
+	 * @return TeamFolder|null
+	 */
+	private function teamFolderAt(string $folderId): ?TeamFolder {
+		try {
+			return $this->mapper->findByFolder(folderId: $folderId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end teamFolderAt()
 
 	/**
 	 * Whether a membership row covers a user (direct or via group).
