@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Det här väntade jag mig inte",
         "Credential handovers": "Överlämnade inloggningsuppgifter",
         "The administrator account of your environment is yours. We never had its password.": "Administratörskontot för din miljö är ditt. Vi har aldrig haft lösenordet till det.",
-        "Viewed, not yet confirmed": "Visad, ännu inte bekräftad"
+        "Viewed, not yet confirmed": "Visad, ännu inte bekräftad",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "De här valven hamnar på samma ställe: {vaults}. Ändra ett av dem, eller fortsätt för att slå ihop dem.",
+        "Passwords": "Lösenord",
+        "Destination": "Mål",
+        "Destination of {vault}": "Mål för {vault}",
+        "Name of the new team folder for {vault}": "Namn på den nya teammappen för {vault}",
+        "Only you": "Bara du",
+        "Only the owner": "Bara ägaren",
+        "Existing: {name}": "Befintlig: {name}",
+        "New: {name}": "Ny: {name}",
+        "Do not share (stays in my vault)": "Dela inte (stannar i mitt valv)",
+        "{vault}: kept in your own vault, not shared": "{vault}: behölls i ditt eget valv, inte delat",
+        "{vault}: moved into the existing team folder {name}": "{vault}: flyttat till den befintliga teammappen {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: delat som den nya teammappen {name}",
+        "Merge the vaults that land in one place": "Slå ihop valven som hamnar på samma ställe"
     },
     "nplurals=2; plural=(n != 1);"
 )

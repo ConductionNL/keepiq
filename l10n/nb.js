@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Dette ventet jeg ikke",
         "Credential handovers": "Overleverte tilgangsopplysninger",
         "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den.",
-        "Viewed, not yet confirmed": "Sett, ikke bekreftet ennå"
+        "Viewed, not yet confirmed": "Sett, ikke bekreftet ennå",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Disse hvelvene havner på samme sted: {vaults}. Endre ett av dem, eller fortsett for å slå dem sammen.",
+        "Passwords": "Passord",
+        "Destination": "Mål",
+        "Destination of {vault}": "Mål for {vault}",
+        "Name of the new team folder for {vault}": "Navn på den nye teammappen for {vault}",
+        "Only you": "Bare du",
+        "Only the owner": "Bare eieren",
+        "Existing: {name}": "Eksisterende: {name}",
+        "New: {name}": "Ny: {name}",
+        "Do not share (stays in my vault)": "Ikke del (blir i hvelvet mitt)",
+        "{vault}: kept in your own vault, not shared": "{vault}: beholdt i ditt eget hvelv, ikke delt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: flyttet til den eksisterende teammappen {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: delt som den nye teammappen {name}",
+        "Merge the vaults that land in one place": "Slå sammen hvelvene som havner på samme sted"
     },
     "nplurals=2; plural=(n != 1);"
 )

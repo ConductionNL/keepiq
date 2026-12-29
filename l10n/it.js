@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Non me lo aspettavo",
         "Credential handovers": "Credenziali consegnate",
         "The administrator account of your environment is yours. We never had its password.": "L'account amministratore del tuo ambiente è tuo. Non abbiamo mai avuto la sua password.",
-        "Viewed, not yet confirmed": "Visualizzato, non ancora confermato"
+        "Viewed, not yet confirmed": "Visualizzato, non ancora confermato",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Queste casseforti finiscono nello stesso posto: {vaults}. Cambiane una, oppure continua per unirle.",
+        "Passwords": "Password",
+        "Destination": "Destinazione",
+        "Destination of {vault}": "Destinazione di {vault}",
+        "Name of the new team folder for {vault}": "Nome della nuova cartella del team per {vault}",
+        "Only you": "Solo tu",
+        "Only the owner": "Solo il proprietario",
+        "Existing: {name}": "Esistente: {name}",
+        "New: {name}": "Nuova: {name}",
+        "Do not share (stays in my vault)": "Non condividere (resta nella mia cassaforte)",
+        "{vault}: kept in your own vault, not shared": "{vault}: tenuta nella tua cassaforte, non condivisa",
+        "{vault}: moved into the existing team folder {name}": "{vault}: spostata nella cartella del team esistente {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: condivisa come nuova cartella del team {name}",
+        "Merge the vaults that land in one place": "Unisci le casseforti che finiscono nello stesso posto"
     },
     "nplurals=2; plural=(n != 1);"
 )
