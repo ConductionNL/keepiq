@@ -242,18 +242,46 @@ class FederatedNotificationDelivery implements FederatedNotificationDeliveryInte
 		$from = ['status' => $row->getStatus(), 'updatedAt' => $row->getUpdatedAt()];
 		$outcome = $this->messenger->notify(row: $row, type: $type);
 		if ($outcome === FederatedShareMessenger::TAKEN) {
-			if ($type === self::SHARE_UNSHARED) {
-				$this->shareMapper->deleteIfPending(share: $row, pending: $type);
-				return true;
-			}
+			return $this->settleDelivered(row: $row, type: $type, from: $from);
+		}
 
-			$row->setPendingNotification(null);
-			$row->setNotifyAttempts(0);
-			$row->setNextNotifyAt(null);
-			$this->write(row: $row, type: $type, from: $from);
+		return $this->settleFailed(row: $row, type: $type, from: $from, now: $now, outcome: $outcome);
+	}//end attempt()
+
+	/**
+	 * The partner took the notification: an unshare removes the row, anything else clears the pending state.
+	 *
+	 * @param FederatedShare $row The share
+	 * @param string $type The notification that was delivered
+	 * @param array{status:string,updatedAt:DateTime|null} $from The row when the attempt started
+	 *
+	 * @return bool Always true
+	 */
+	private function settleDelivered(FederatedShare $row, string $type, array $from): bool {
+		if ($type === self::SHARE_UNSHARED) {
+			$this->shareMapper->deleteIfPending(share: $row, pending: $type);
 			return true;
 		}
 
+		$row->setPendingNotification(null);
+		$row->setNotifyAttempts(0);
+		$row->setNextNotifyAt(null);
+		$this->write(row: $row, type: $type, from: $from);
+		return true;
+	}//end settleDelivered()
+
+	/**
+	 * The partner did not take the notification: count the attempt, retry while attempts remain, else settle it for good.
+	 *
+	 * @param FederatedShare $row The share
+	 * @param string $type The notification that was attempted
+	 * @param array{status:string,updatedAt:DateTime|null} $from The row when the attempt started
+	 * @param DateTime $now The current time
+	 * @param string $outcome What the messenger answered
+	 *
+	 * @return bool Always false
+	 */
+	private function settleFailed(FederatedShare $row, string $type, array $from, DateTime $now, string $outcome): bool {
 		$attempts = $row->getNotifyAttempts() + 1;
 		$row->setNotifyAttempts($attempts);
 		$row->setNextNotifyAt(null);
@@ -267,6 +295,21 @@ class FederatedNotificationDelivery implements FederatedNotificationDeliveryInte
 			return false;
 		}
 
+		return $this->dropOrRetry(row: $row, type: $type, from: $from, now: $now, outcome: $outcome);
+	}//end settleFailed()
+
+	/**
+	 * An unshare whose owner is gone: drop the share once the partner refuses it outright or the retry period is over, else keep trying.
+	 *
+	 * @param FederatedShare $row The share
+	 * @param string $type The notification that was attempted
+	 * @param array{status:string,updatedAt:DateTime|null} $from The row when the attempt started
+	 * @param DateTime $now The current time
+	 * @param string $outcome What the messenger answered
+	 *
+	 * @return bool Always false
+	 */
+	private function dropOrRetry(FederatedShare $row, string $type, array $from, DateTime $now, string $outcome): bool {
 		// No owner is left to revoke again: drop the share once the partner refuses it outright, else keep trying for the retry period.
 		if ($outcome === FederatedShareMessenger::REFUSED || $this->retryPeriodOver(row: $row, now: $now) === true) {
 			$this->drop(row: $row, type: $type, from: $from);
@@ -275,7 +318,7 @@ class FederatedNotificationDelivery implements FederatedNotificationDeliveryInte
 
 		$this->retryLater(row: $row, type: $type, from: $from, now: $now);
 		return false;
-	}//end attempt()
+	}//end dropOrRetry()
 
 	/**
 	 * Schedule the next attempt: the wait doubles from 1 minute after each failure, up to 6 hours.

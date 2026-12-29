@@ -166,34 +166,59 @@ function tagNames(item) {
 }
 
 /**
+ * The lower-case type of a custom field.
+ *
+ * @param {{type?: string}} custom The decrypted custom field.
+ * @return {string} The type.
+ */
+function customType(custom) {
+	return String(custom.type ?? '').toLowerCase()
+}
+
+/**
+ * Whether a custom field is a TOTP field with a seed.
+ *
+ * @param {{type?: string, value?: string}} custom The decrypted custom field.
+ * @return {boolean} True for a TOTP field whose value is not blank.
+ */
+function isTotpSeed(custom) {
+	return customType(custom) === 'totp' && String(custom.value ?? '').trim() !== ''
+}
+
+/**
+ * One custom field as a member; password and TOTP fields are hidden.
+ *
+ * @param {{name: string, type?: string, value?: string}} custom The decrypted custom field.
+ * @param {Set<string>} taken Names already used (lower case).
+ * @return {{name: string, value: string, schema?: object}} The member.
+ */
+function customMember(custom, taken) {
+	const member = {
+		name: freeName(custom.name, taken),
+		value: String(custom.value ?? ''),
+	}
+	if (['password', 'totp'].includes(customType(custom))) {
+		member.schema = HIDDEN
+	}
+	return member
+}
+
+/**
  * Add the item's custom fields to the members; the first non-empty TOTP
  * custom field becomes the secret's TOTP seed instead of a member.
  *
  * @param {Array<{name: string, type: string, value: string}>} customs The decrypted custom fields.
- * @param {Array<object>} members The members so far; extended in place.
- * @param {Set<string>} taken Names already used (lower case).
+ * @param {{members: Array<object>, taken: Set<string>}} list The members so far (extended in place) and the names already used (lower case).
  * @return {string} The TOTP seed, or an empty string.
  */
-function addCustomMembers(customs, members, taken) {
+function addCustomMembers(customs, { members, taken }) {
 	let totp = ''
 	for (const custom of customs) {
-		const type = String(custom.type ?? '').toLowerCase()
-		if (
-			type === 'totp'
-			&& totp === ''
-			&& String(custom.value ?? '').trim() !== ''
-		) {
+		if (totp === '' && isTotpSeed(custom)) {
 			totp = String(custom.value).trim()
 			continue
 		}
-		const member = {
-			name: freeName(custom.name, taken),
-			value: String(custom.value ?? ''),
-		}
-		if (type === 'password' || type === 'totp') {
-			member.schema = HIDDEN
-		}
-		members.push(member)
+		members.push(customMember(custom, taken))
 	}
 	return totp
 }
@@ -256,11 +281,10 @@ function attachmentOf(attachment) {
  * Add the description and the tags as members, when the item has them.
  *
  * @param {object} item The Passwork item.
- * @param {Array<object>} members The members so far; extended in place.
- * @param {Set<string>} taken Names already used (lower case).
+ * @param {{members: Array<object>, taken: Set<string>}} list The members so far (extended in place) and the names already used (lower case).
  * @return {void}
  */
-function addNoteMembers(item, members, taken) {
+function addNoteMembers(item, { members, taken }) {
 	const description = descriptionOf(item)
 	if (description !== '') {
 		members.push({ name: freeName(NOTES_FIELD, taken), value: description })
@@ -287,11 +311,10 @@ function addNoteMembers(item, members, taken) {
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-006
  */
 export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}) {
-	const members = []
-	const taken = new Set()
+	const list = { members: [], taken: new Set() }
 
-	addNoteMembers(item, members, taken)
-	const totp = addCustomMembers(decrypted.customs || [], members, taken)
+	addNoteMembers(item, list)
+	const totp = addCustomMembers(decrypted.customs || [], list)
 
 	const url = String(item.url ?? '')
 	const additionalUrls = extraUrls(item, url)
@@ -302,7 +325,7 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 		login: loginOf(item),
 		key: String(decrypted.password ?? ''),
 		totp,
-		additionalFields: membersToObject(members),
+		additionalFields: membersToObject(list.members),
 	}
 	if (additionalUrls.length > 0) {
 		secret.additionalUrls = additionalUrls

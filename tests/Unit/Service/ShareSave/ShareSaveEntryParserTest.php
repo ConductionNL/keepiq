@@ -166,6 +166,19 @@ class ShareSaveEntryParserTest extends TestCase {
 		$this->assertSame(['a' => 1], $this->parser->entry(['a' => 1], [], ['a']));
 	}
 
+	public function testEntryRefusesAMissingRequiredKeyAndAnUnknownKey(): void {
+		$this->assertSame(['a' => 1, 'b' => 2], $this->parser->entry(['a' => 1, 'b' => 2], ['a'], ['b']));
+
+		foreach ([['b' => 2], ['a' => 1, 'c' => 3]] as $entry) {
+			try {
+				$this->parser->entry($entry, ['a'], ['b']);
+				$this->fail('The entry should have been refused.');
+			} catch (ShareSaveRefusal $refusal) {
+				$this->assertSame('Invalid the keys of an entry', $refusal->getMessage());
+			}
+		}
+	}
+
 	public function testAssertKeyNotEmptyIgnoresAnEntryWithoutAKey(): void {
 		$this->parser->assertKeyNotEmpty(['login' => '']);
 		$this->parser->assertKeyNotEmpty(['key' => 'K']);

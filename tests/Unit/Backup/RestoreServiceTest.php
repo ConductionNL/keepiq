@@ -196,7 +196,7 @@ class RestoreServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage(RestoreService::MAINTENANCE_ALREADY_ON);
-		$this->service()->restore(zip: $this->zip(rows: []), manifest: [], archiveName: 'a.zip');
+		$this->service()->restore(opened: ['zip' => $this->zip(rows: []), 'manifest' => []], archiveName: 'a.zip');
 	}//end testRestoreIsRefusedWhileMaintenanceIsOn()
 
 	/**
@@ -209,7 +209,7 @@ class RestoreServiceTest extends TestCase {
 		$zip = $this->zip(rows: ['ca_certs' => [['id' => 'ca0', 'private_key' => ''], ['id' => 'ca1', 'private_key' => 'BLOB-1'], ['id' => 'ca2', 'private_key' => 'BLOB-2']]]);
 		$this->crypto->expects($this->once())->method('decrypt')->with('BLOB-1')->willReturn('pem');
 
-		$warnings = $this->service()->warnings(zip: $zip, manifest: ['createdAt' => '2026-01-01T00:00:00+00:00']);
+		$warnings = $this->service()->warnings(opened: ['zip' => $zip, 'manifest' => ['createdAt' => '2026-01-01T00:00:00+00:00']]);
 
 		$this->assertSame(
 			[
@@ -230,7 +230,7 @@ class RestoreServiceTest extends TestCase {
 		$zip = $this->zip(rows: ['ca_certs' => [['id' => 'ca0']]]);
 		$this->crypto->expects($this->never())->method('decrypt');
 
-		$warnings = $this->service()->warnings(zip: $zip, manifest: []);
+		$warnings = $this->service()->warnings(opened: ['zip' => $zip, 'manifest' => []]);
 
 		$this->assertCount(2, $warnings);
 		$this->assertSame('Every change made after the backup is lost, including key rotations.', $warnings[0]);
@@ -263,7 +263,7 @@ class RestoreServiceTest extends TestCase {
 			}
 		);
 
-		$warnings = $this->service()->warnings(zip: $zip, manifest: []);
+		$warnings = $this->service()->warnings(opened: ['zip' => $zip, 'manifest' => []]);
 
 		$this->assertCount(4, $warnings);
 		$this->assertStringStartsWith('The CA keys in this archive cannot be read', $warnings[2]);

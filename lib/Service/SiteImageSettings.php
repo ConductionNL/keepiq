@@ -132,30 +132,44 @@ class SiteImageSettings {
 			return '';
 		}
 
-		self::assertTemplate(key: $key, template: $template, placeholder: $placeholder);
+		$problem = self::templateProblem(template: $template, placeholder: $placeholder);
+		if ($problem !== null) {
+			throw new InvalidArgumentException($key . ' ' . $problem);
+		}
 
 		return $template;
 	}//end checked()
 
 	/**
-	 * Refuse a template that is too long, lacks the placeholder or is not an https address.
+	 * What is wrong with a template that is too long, lacks the placeholder or is not an https address, or null.
 	 *
-	 * @param string $key         The setting name, for the message.
 	 * @param string $template    The trimmed template.
 	 * @param string $placeholder The token that must appear in it.
 	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the template is not acceptable.
+	 * @return string|null The refusal after the setting name, or null when the template is acceptable.
 	 */
-	private static function assertTemplate(string $key, string $template, string $placeholder): void {
+	private static function templateProblem(string $template, string $placeholder): ?string {
 		if (strlen($template) > self::MAX_LENGTH || str_contains($template, $placeholder) === false) {
-			throw new InvalidArgumentException($key . ' must contain ' . $placeholder . ' and be at most ' . self::MAX_LENGTH . ' characters');
+			return 'must contain ' . $placeholder . ' and be at most ' . self::MAX_LENGTH . ' characters';
 		}
 
-		$host = parse_url(str_replace($placeholder, 'x', $template), PHP_URL_HOST);
-		if (str_starts_with(strtolower($template), 'https://') === false || is_string($host) === false || $host === '') {
-			throw new InvalidArgumentException($key . ' must be an https address');
+		if (self::isHttpsAddress(template: $template, placeholder: $placeholder) === false) {
+			return 'must be an https address';
 		}
-	}//end assertTemplate()
+
+		return null;
+	}//end templateProblem()
+
+	/**
+	 * Whether a template, with its placeholder filled in, is an https address with a host.
+	 *
+	 * @param string $template    The trimmed template.
+	 * @param string $placeholder The token in it.
+	 *
+	 * @return bool
+	 */
+	private static function isHttpsAddress(string $template, string $placeholder): bool {
+		$host = parse_url(str_replace($placeholder, 'x', $template), PHP_URL_HOST);
+		return str_starts_with(strtolower($template), 'https://') === true && is_string($host) === true && $host !== '';
+	}//end isHttpsAddress()
 }//end class
