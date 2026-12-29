@@ -207,38 +207,50 @@ async function renamedForNewTeamFolder(folder, destination) {
  */
 function knownTeamFolder(teamFolderId) {
 	const teamFolders = useTeamFolderStore()
-	const owned = (teamFolders.owned ?? []).find((tf) => tf.id === teamFolderId)
+	const owned = (teamFolders.owned ?? []).find((tf) => String(tf.id) === String(teamFolderId))
 	if (owned) {
 		return { folderId: owned.folderId ?? null, owned: true }
 	}
-	const member = (teamFolders.memberOf ?? []).find((tf) => tf.id === teamFolderId)
+	const member = (teamFolders.memberOf ?? []).find((tf) => String(tf.id) === String(teamFolderId))
 	return member ? { folderId: member.folderId ?? null, owned: false } : null
 }
 
 /**
  * Move the items of a vault matched to an existing team folder into that team
- * folder (keepiq#2962). Into a team folder the user owns, each item moves into
- * its folder and the members get their copies through the fan-out, as the
+ * folder (keepiq#2962). Into a team folder the user owns, the vault's
+ * sub-folders move beneath the team folder's folder, each top-level item moves
+ * into it, and the members get their copies through the fan-out, as the
  * ownership findings do: the contribution route refuses the owner. Into a team
  * folder the user is a member of, each item is opened, saved into the team
  * folder for its owner and every member, and only then removed from the
- * vault's own folder. A failure stops the move and keeps every item not yet moved.
+ * vault's own folder; a vault with sub-folders is refused there before
+ * anything moves, because their items cannot follow, so it is listed as failed
+ * rather than reported as moved. A failure stops the move and keeps every item
+ * not yet moved.
  *
  * @param {object|undefined} folder The vault's folder, if it exists.
  * @param {{kind: string, teamFolderId?: string}} destination The vault's destination.
+ * @param {Array<object>} folders The user's folders ({ id, name, parentId }).
  * @return {Promise<boolean>} False when the folder is missing or a move failed.
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
-async function movedIntoTeamFolder(folder, destination) {
+async function movedIntoTeamFolder(folder, destination, folders = []) {
 	if (!folder || !destination?.teamFolderId) {
 		return false
 	}
 	try {
 		const secrets = useSecretStore()
 		const known = knownTeamFolder(destination.teamFolderId)
+		const children = folders.filter((f) => (f.parentId ?? null) === folder.id)
+		if (known?.owned !== true && children.length > 0) {
+			return false
+		}
 		const items = (await secrets.fetchAllSecrets({ folderId: folder.id }))
 			.filter((it) => it.folderId === folder.id)
 		if (known?.owned === true) {
+			for (const child of children) {
+				await useFolderStore().updateFolder(child.id, { parentId: known.folderId, move: true })
+			}
 			for (const item of items) {
 				await secrets.updateSecret(item.id, { folderId: known.folderId })
 			}
@@ -318,7 +330,7 @@ export async function shareVaultTeamFolders(vaults, rootFolder) {
 		}
 		const folder = folderAt(folders, vaultPath(rootFolder, vault))
 		const done = destination?.kind === DESTINATION_EXISTING
-			? await movedIntoTeamFolder(folder, destination)
+			? await movedIntoTeamFolder(folder, destination, folders)
 			: await renamedForNewTeamFolder(folder, destination) && await sharedVault(folder, sharing.members[vault])
 		if (done) {
 			result.shared += 1

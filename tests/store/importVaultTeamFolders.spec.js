@@ -201,6 +201,44 @@ describe('Passwork vaults as team folders', () => {
 		expect(spies.shareFolder).not.toHaveBeenCalled()
 	})
 
+	it('moves the sub-folders of a vault matched to an owned team folder beneath it', async () => {
+		const spies = mockStores()
+		useTeamFolderStore().owned = [{ id: 7, folderId: 'f-alg' }]
+		const folderStore = useFolderStore()
+		const reparent = vi.spyOn(folderStore, 'updateFolder').mockResolvedValue({})
+		const secrets = useSecretStore()
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-fin' }])
+		const update = vi.spyOn(secrets, 'updateSecret').mockResolvedValue({})
+		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
+		useVaultSharingStore().setDestination('Finance', { kind: 'existing', teamFolderId: '7', name: 'Algemeen' })
+
+		const result = await shareVaultTeamFolders(['Finance'], '')
+
+		expect(result.failed).toEqual([])
+		expect(reparent.mock.calls).toEqual([['f-sub', { parentId: 'f-alg', move: true }]])
+		expect(update.mock.calls).toEqual([['s1', { folderId: 'f-alg' }]])
+		expect(spies.runFanOut).toHaveBeenCalledWith('7')
+		expect(contribute).not.toHaveBeenCalled()
+	})
+
+	it('refuses a vault with sub-folders for a team folder the importer is only a member of, before anything moves', async () => {
+		mockStores()
+		useTeamFolderStore().memberOf = [{ id: 'tf-alg', folderId: 'f-alg' }]
+		const secrets = useSecretStore()
+		const fetch = vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-fin' }])
+		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
+		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
+		useVaultSharingStore().setDestination('Finance', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+
+		const result = await shareVaultTeamFolders(['Finance'], '')
+
+		expect(result.failed).toEqual(['Finance'])
+		expect(result.placed).toEqual([])
+		expect(fetch).not.toHaveBeenCalled()
+		expect(contribute).not.toHaveBeenCalled()
+		expect(remove).not.toHaveBeenCalled()
+	})
+
 	it('lists a vault whose move into an owned team folder fails', async () => {
 		mockStores()
 		useTeamFolderStore().owned = [{ id: 'tf-alg', folderId: 'f-alg' }]
