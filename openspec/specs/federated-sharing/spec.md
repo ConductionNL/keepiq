@@ -559,6 +559,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** the partner share of Carol's copy MUST NOT be counted in Bob's answer
 
 #### Scenario: The extension tells the user on every path that saves an item
+@e2e exclude The notification bar and the passkey window are extension surfaces a Nextcloud Playwright run cannot open, and a partner organisation needs a second instance; covered by browser-extension/entrypoints/notification/bar.test.ts::says what an update left to partner shares, as the popup words it, and keeps Close (the bar), browser-extension/entrypoints/popup/views/PasskeyWindow.test.tsx::shows what the save to a login left to partner shares instead of closing, until Close (saving a passkey) and ::shows what the counter save left to partner shares instead of closing, through a vault change, until Close (signing in, with a paused partner share) (extension vitest, run with npm test in browser-extension).
 
 - **GIVEN** Bob shared his copy of Alice's login with a partner before such shares were refused
 - **WHEN** Alice updates the login's password from the notification bar, saves a passkey to the login, or signs in with a passkey of the login, whose counter save is a share-save
@@ -567,6 +568,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** the bar and the passkey window MUST also show the partner shares the save suspended or paused
 
 #### Scenario: A non-owner editor hears of the owner's next save from the extension, except on a sign-in
+@e2e exclude The notification bar and the passkey window are extension surfaces a Nextcloud Playwright run cannot open, and a partner organisation needs a second instance; covered by browser-extension/entrypoints/notification/bar.test.ts::says what an update left to partner shares, as the popup words it, and keeps Close (the owner's next save on an update), browser-extension/src/passkey/create.test.ts::keeps the owner's next save on the note of a write-grade editor's save to a login, unlike a sign-in, and browser-extension/src/passkey/sign.test.ts::lets the window close on a counter save whose only note is the owner's next save and ::leaves the owner's next save out of a counter save's note that also names partner recipients left behind (the sign-in) (extension vitest, run with npm test in browser-extension).
 
 - **GIVEN** Carol is the delegate of Alice, and Alice's login is shared with a partner organisation
 - **WHEN** Carol updates the login's password from the notification bar, or saves a passkey to the login
