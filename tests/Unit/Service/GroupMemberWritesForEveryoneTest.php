@@ -937,6 +937,26 @@ class GroupMemberWritesForEveryoneTest extends TestCase {
 		$this->assertSame('read', $this->context()->writeContext('c-bob', 'bob')['effectiveGrade']);
 	}
 
+	/**
+	 * A team folder member with only the read grade cannot push a value
+	 * update to the copies: the sync is refused and nothing is written
+	 * (folder-permission-grades, "Read-grade member cannot write").
+	 *
+	 * @return void
+	 */
+	public function testATeamReadMemberCannotSyncAValueUpdate(): void {
+		$this->teamGrades['tina'] = 'read';
+
+		try {
+			$this->sync()->syncUpdate('src', $this->everyRow(), self::BASE, 'tina');
+			$this->fail('A read-grade member pushed a value update to the copies');
+		} catch (InvalidArgumentException $refused) {
+			$this->assertSame('Not authorized to manage shares of this secret', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}
+
 	public function testATeamReadMemberStillGetsRead(): void {
 		$this->teamGrades['tina'] = 'read';
 
