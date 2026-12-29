@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareRowVerdict::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
+#[UsesClass(SecretDelegation::class)]
 final class ShareAuthorizationGuardsTest extends TestCase {
 
 	/**
