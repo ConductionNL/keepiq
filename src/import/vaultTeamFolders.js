@@ -200,23 +200,29 @@ async function renamedForNewTeamFolder(folder, destination) {
 }
 
 /**
- * The folder id of a team folder the user owns or is a member of; null when unknown.
+ * A team folder the user owns or is a member of, with whether they own it; null when unknown.
  *
  * @param {string} teamFolderId The team folder.
- * @return {string|null} The folder its items sit in.
+ * @return {{folderId: string, owned: boolean}|null} The folder its items sit in, and ownership.
  */
-function teamFolderFolderId(teamFolderId) {
+function knownTeamFolder(teamFolderId) {
 	const teamFolders = useTeamFolderStore()
-	const found = [...(teamFolders.owned ?? []), ...(teamFolders.memberOf ?? [])]
-		.find((tf) => tf.id === teamFolderId)
-	return found?.folderId ?? null
+	const owned = (teamFolders.owned ?? []).find((tf) => tf.id === teamFolderId)
+	if (owned) {
+		return { folderId: owned.folderId ?? null, owned: true }
+	}
+	const member = (teamFolders.memberOf ?? []).find((tf) => tf.id === teamFolderId)
+	return member ? { folderId: member.folderId ?? null, owned: false } : null
 }
 
 /**
  * Move the items of a vault matched to an existing team folder into that team
- * folder (keepiq#2962): each item is opened, saved into the team folder for
- * its owner and every member, and only then removed from the vault's own
- * folder. A failure stops the move and keeps every item not yet moved.
+ * folder (keepiq#2962). Into a team folder the user owns, each item moves into
+ * its folder and the members get their copies through the fan-out, as the
+ * ownership findings do: the contribution route refuses the owner. Into a team
+ * folder the user is a member of, each item is opened, saved into the team
+ * folder for its owner and every member, and only then removed from the
+ * vault's own folder. A failure stops the move and keeps every item not yet moved.
  *
  * @param {object|undefined} folder The vault's folder, if it exists.
  * @param {{kind: string, teamFolderId?: string}} destination The vault's destination.
@@ -229,11 +235,19 @@ async function movedIntoTeamFolder(folder, destination) {
 	}
 	try {
 		const secrets = useSecretStore()
-		const target = teamFolderFolderId(destination.teamFolderId)
-		const items = await secrets.fetchAllSecrets({ folderId: folder.id })
-		for (const item of items.filter((it) => it.folderId === folder.id)) {
+		const known = knownTeamFolder(destination.teamFolderId)
+		const items = (await secrets.fetchAllSecrets({ folderId: folder.id }))
+			.filter((it) => it.folderId === folder.id)
+		if (known?.owned === true) {
+			for (const item of items) {
+				await secrets.updateSecret(item.id, { folderId: known.folderId })
+			}
+			await useTeamFolderStore().runFanOut(destination.teamFolderId)
+			return true
+		}
+		for (const item of items) {
 			const plain = await secrets.decryptSecret(item)
-			await secrets.contributeSecret(destination.teamFolderId, { ...plain, folderId: target })
+			await secrets.contributeSecret(destination.teamFolderId, { ...plain, folderId: known?.folderId ?? null })
 			await secrets.deleteSecret(item.id)
 		}
 		return true
