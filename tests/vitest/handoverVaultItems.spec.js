@@ -11,11 +11,11 @@
 
 import { describe, expect, it } from 'vitest'
 import {
-	VAULT_TYPE_CHOICES,
 	defaultType,
 	eligibleTypes,
 	fieldsOf,
 	keyLabel,
+	VAULT_TYPE_CHOICES,
 } from '../../src/handover/vaultItems.js'
 
 describe('eligibleTypes', () => {
