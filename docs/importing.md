@@ -39,6 +39,23 @@ guidance.
 3. **Folders** — source folders are created beneath your vault, preserving their
    hierarchy. Existing folders with the same name are reused. You can also import
    everything under one new folder.
+
+   For a Passwork export with **Import each Passwork vault as a team folder**
+   on, this step shows a table with one row per vault: its name, its number of
+   passwords, where it will land and its members. Keepiq proposes a destination
+   for each vault:
+
+   - **Existing: <name>** when you can write to a team folder with the vault's
+     name. Its current members are shown and cannot be changed here. The
+     vault's passwords are moved into that team folder after the import.
+   - **New: <name>** when no team folder has that name. You can change the name
+     and pick the members (users and groups). The export holds no member
+     information, so members are always picked by hand.
+
+   Open a row's destination to pick another existing team folder, to make a new
+   one with a name of your own, or to choose **Do not share**: the vault then
+   stays a folder in your own vault. Rows that point at the same place are
+   named above the table.
 4. **Duplicates** — rows that match an existing secret (same name + URL) are
    listed. The default is **skip**; you can choose **import as copy** (the copy
    gets an "(imported)" suffix) per row or in bulk. Keepiq never overwrites an
@@ -46,7 +63,9 @@ guidance.
 5. **Commit** — accepted rows are encrypted and uploaded in batches with a
    progress bar.
 6. **Summary** — how many were imported, skipped as duplicates, rejected (with
-   reasons), and how many folders were created. You can download the rejected
+   reasons), and how many folders were created. For a Passwork import with team
+   folders, it says per vault where it went, and which vaults could not be
+   shared or moved; their passwords stay in your own vault. You can download the rejected
    rows as a CSV (generated locally, never uploaded) to fix and re-import.
 
 ## Restoring a Keepiq backup
