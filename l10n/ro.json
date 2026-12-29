@@ -2575,7 +2575,21 @@
         "I did not expect this": "Nu mă așteptam la asta",
         "Credential handovers": "Date de acces predate",
         "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui.",
-        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat"
+        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Aceste seifuri ajung în același loc: {vaults}. Schimbă unul dintre ele sau continuă pentru a le îmbina.",
+        "Passwords": "Parole",
+        "Destination": "Destinație",
+        "Destination of {vault}": "Destinația pentru {vault}",
+        "Name of the new team folder for {vault}": "Numele noului dosar de echipă pentru {vault}",
+        "Only you": "Doar tu",
+        "Only the owner": "Doar proprietarul",
+        "Existing: {name}": "Existent: {name}",
+        "New: {name}": "Nou: {name}",
+        "Do not share (stays in my vault)": "Nu partaja (rămâne în seiful meu)",
+        "{vault}: kept in your own vault, not shared": "{vault}: păstrat în propriul tău seif, nepartajat",
+        "{vault}: moved into the existing team folder {name}": "{vault}: mutat în dosarul de echipă existent {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: partajat ca noul dosar de echipă {name}",
+        "Merge the vaults that land in one place": "Îmbină seifurile care ajung în același loc"
     },
     "plurals": {}
 }

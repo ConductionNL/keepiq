@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Tohle nečekám",
         "Credential handovers": "Předané přístupové údaje",
         "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli.",
-        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno"
+        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Tyto trezory skončí na jednom místě: {vaults}. Změňte jeden z nich, nebo pokračujte a slučte je.",
+        "Passwords": "Hesla",
+        "Destination": "Cíl",
+        "Destination of {vault}": "Cíl pro {vault}",
+        "Name of the new team folder for {vault}": "Název nové týmové složky pro {vault}",
+        "Only you": "Jen vy",
+        "Only the owner": "Jen vlastník",
+        "Existing: {name}": "Stávající: {name}",
+        "New: {name}": "Nová: {name}",
+        "Do not share (stays in my vault)": "Nesdílet (zůstane v mém trezoru)",
+        "{vault}: kept in your own vault, not shared": "{vault}: ponechán ve vašem trezoru, nesdílen",
+        "{vault}: moved into the existing team folder {name}": "{vault}: přesunut do stávající týmové složky {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: sdílen jako nová týmová složka {name}",
+        "Merge the vaults that land in one place": "Sloučit trezory, které skončí na jednom místě"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

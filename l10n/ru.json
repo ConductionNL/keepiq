@@ -2575,7 +2575,21 @@
         "I did not expect this": "Я этого не ожидаю",
         "Credential handovers": "Переданные учётные данные",
         "The administrator account of your environment is yours. We never had its password.": "Учётная запись администратора вашей среды принадлежит вам. У нас никогда не было её пароля.",
-        "Viewed, not yet confirmed": "Просмотрено, ещё не подтверждено"
+        "Viewed, not yet confirmed": "Просмотрено, ещё не подтверждено",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Эти хранилища попадут в одно место: {vaults}. Измените одно из них или продолжите, чтобы объединить их.",
+        "Passwords": "Пароли",
+        "Destination": "Назначение",
+        "Destination of {vault}": "Назначение для {vault}",
+        "Name of the new team folder for {vault}": "Название новой командной папки для {vault}",
+        "Only you": "Только вы",
+        "Only the owner": "Только владелец",
+        "Existing: {name}": "Существующая: {name}",
+        "New: {name}": "Новая: {name}",
+        "Do not share (stays in my vault)": "Не делиться (остаётся в моём хранилище)",
+        "{vault}: kept in your own vault, not shared": "{vault}: оставлено в вашем хранилище, без общего доступа",
+        "{vault}: moved into the existing team folder {name}": "{vault}: перемещено в существующую командную папку {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: открыто как новая командная папка {name}",
+        "Merge the vaults that land in one place": "Объединить хранилища, которые попадают в одно место"
     },
     "plurals": {}
 }

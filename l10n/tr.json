@@ -2485,7 +2485,21 @@
         "I did not expect this": "Bunu beklemiyordum",
         "Credential handovers": "Teslim edilen erişim bilgileri",
         "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık.",
-        "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı"
+        "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Bu kasalar aynı yere düşüyor: {vaults}. Birini değiştirin ya da birleştirmek için devam edin.",
+        "Passwords": "Parolalar",
+        "Destination": "Hedef",
+        "Destination of {vault}": "{vault} için hedef",
+        "Name of the new team folder for {vault}": "{vault} için yeni takım klasörünün adı",
+        "Only you": "Yalnızca siz",
+        "Only the owner": "Yalnızca sahibi",
+        "Existing: {name}": "Mevcut: {name}",
+        "New: {name}": "Yeni: {name}",
+        "Do not share (stays in my vault)": "Paylaşma (kasamda kalır)",
+        "{vault}: kept in your own vault, not shared": "{vault}: kendi kasanızda tutuldu, paylaşılmadı",
+        "{vault}: moved into the existing team folder {name}": "{vault}: mevcut takım klasörü {name} içine taşındı",
+        "{vault}: shared as the new team folder {name}": "{vault}: yeni takım klasörü {name} olarak paylaşıldı",
+        "Merge the vaults that land in one place": "Aynı yere düşen kasaları birleştir"
     },
     "plurals": {}
 }

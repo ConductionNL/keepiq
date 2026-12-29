@@ -2575,7 +2575,21 @@
         "I did not expect this": "Nie spodziewam się tego",
         "Credential handovers": "Przekazane dane dostępowe",
         "The administrator account of your environment is yours. We never had its password.": "Konto administratora Twojego środowiska należy do Ciebie. Nigdy nie mieliśmy jego hasła.",
-        "Viewed, not yet confirmed": "Wyświetlono, jeszcze nie potwierdzono"
+        "Viewed, not yet confirmed": "Wyświetlono, jeszcze nie potwierdzono",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Te skarbce trafią w jedno miejsce: {vaults}. Zmień jeden z nich lub kontynuuj, aby je scalić.",
+        "Passwords": "Hasła",
+        "Destination": "Miejsce docelowe",
+        "Destination of {vault}": "Miejsce docelowe dla {vault}",
+        "Name of the new team folder for {vault}": "Nazwa nowego folderu zespołu dla {vault}",
+        "Only you": "Tylko Ty",
+        "Only the owner": "Tylko właściciel",
+        "Existing: {name}": "Istniejący: {name}",
+        "New: {name}": "Nowy: {name}",
+        "Do not share (stays in my vault)": "Nie udostępniaj (zostaje w moim skarbcu)",
+        "{vault}: kept in your own vault, not shared": "{vault}: zachowany w Twoim skarbcu, nieudostępniony",
+        "{vault}: moved into the existing team folder {name}": "{vault}: przeniesiony do istniejącego folderu zespołu {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: udostępniony jako nowy folder zespołu {name}",
+        "Merge the vaults that land in one place": "Scal skarbce, które trafiają w jedno miejsce"
     },
     "plurals": {}
 }

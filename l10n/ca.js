@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "No m'ho esperava",
         "Credential handovers": "Credencials lliurades",
         "The administrator account of your environment is yours. We never had its password.": "El compte d'administrador del teu entorn és teu. Mai no n'hem tingut la contrasenya.",
-        "Viewed, not yet confirmed": "Vist, encara no confirmat"
+        "Viewed, not yet confirmed": "Vist, encara no confirmat",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Aquestes caixes fortes van a parar al mateix lloc: {vaults}. Canvia’n una o continua per fusionar-les.",
+        "Passwords": "Contrasenyes",
+        "Destination": "Destinació",
+        "Destination of {vault}": "Destinació de {vault}",
+        "Name of the new team folder for {vault}": "Nom de la nova carpeta d’equip per a {vault}",
+        "Only you": "Només tu",
+        "Only the owner": "Només el propietari",
+        "Existing: {name}": "Existent: {name}",
+        "New: {name}": "Nova: {name}",
+        "Do not share (stays in my vault)": "No comparteixis (es queda a la meva caixa forta)",
+        "{vault}: kept in your own vault, not shared": "{vault}: es queda a la teva caixa forta, sense compartir",
+        "{vault}: moved into the existing team folder {name}": "{vault}: moguda a la carpeta d’equip existent {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: compartida com a nova carpeta d’equip {name}",
+        "Merge the vaults that land in one place": "Fusiona les caixes fortes que van a parar al mateix lloc"
     },
     "nplurals=2; plural=(n != 1);"
 )
