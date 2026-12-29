@@ -105,3 +105,59 @@ describe('RecentSecretsWidget', () => {
 		)
 	})
 })
+
+/**
+ * @param {number} count How many secrets.
+ * @return {Array<object>} That many secrets.
+ */
+function secrets(count) {
+	return Array.from({ length: count }, (_, i) => ({
+		id: `s${i}`,
+		name: `Secret ${i}`,
+		type: 'login',
+	}))
+}
+
+describe('RecentSecretsWidget load states', () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
+
+	it('shows the loading row until the secrets arrive', () => {
+		vi.spyOn(axios, 'get').mockReturnValue(new Promise(() => {}))
+		const wrapper = mount(RecentSecretsWidget)
+
+		expect(wrapper.text()).toContain('Loading…')
+		expect(wrapper.find('ul').exists()).toBe(false)
+	})
+
+	it('lists the secrets by name, one button each, from a results answer', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({ data: { results: secrets(2) } })
+		const wrapper = await mountWidget({ push: vi.fn() })
+
+		const names = wrapper.findAll('.recent-secrets-widget__name')
+		expect(names.map((name) => name.text())).toEqual(['Secret 0', 'Secret 1'])
+		expect(wrapper.findAll('button[type="button"]')).toHaveLength(2)
+		expect(
+			wrapper.find('.recent-secrets-widget__icon').attributes('data-type'),
+		).toBe('login')
+		expect(wrapper.text()).not.toContain('Loading…')
+	})
+
+	it('reads a bare list answer and shows at most five rows', async () => {
+		vi.spyOn(axios, 'get').mockResolvedValue({ data: secrets(8) })
+		const wrapper = await mountWidget({ push: vi.fn() })
+
+		expect(wrapper.findAll('li')).toHaveLength(5)
+	})
+
+	it('logs a warning and stops loading when the load fails', async () => {
+		vi.spyOn(axios, 'get').mockRejectedValue(new Error('offline'))
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+		const wrapper = await mountWidget({ push: vi.fn() })
+
+		expect(wrapper.text()).toContain('No secrets accessed yet')
+		expect(wrapper.text()).not.toContain('Loading…')
+		expect(warn).toHaveBeenCalled()
+	})
+})
