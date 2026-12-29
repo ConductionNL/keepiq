@@ -14,8 +14,9 @@
 
 import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
+import { useSecretStore } from '../store/modules/secret.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
-import { DESTINATION_NEW, DESTINATION_NONE, proposeDestinations } from './vaultDestinations.js'
+import { DESTINATION_EXISTING, DESTINATION_NEW, DESTINATION_NONE, proposeDestinations } from './vaultDestinations.js'
 
 /** The import format whose top-level folders are Passwork vaults. */
 export const PASSWORK_FORMAT = 'passwork-json'
@@ -182,6 +183,49 @@ async function renamedForNewTeamFolder(folder, destination) {
 }
 
 /**
+ * The folder id of a team folder the user owns or is a member of; null when unknown.
+ *
+ * @param {string} teamFolderId The team folder.
+ * @return {string|null} The folder its items sit in.
+ */
+function teamFolderFolderId(teamFolderId) {
+	const teamFolders = useTeamFolderStore()
+	const found = [...(teamFolders.owned ?? []), ...(teamFolders.memberOf ?? [])]
+		.find((tf) => tf.id === teamFolderId)
+	return found?.folderId ?? null
+}
+
+/**
+ * Move the items of a vault matched to an existing team folder into that team
+ * folder (keepiq#2962): each item is opened, saved into the team folder for
+ * its owner and every member, and only then removed from the vault's own
+ * folder. A failure stops the move and keeps every item not yet moved.
+ *
+ * @param {object|undefined} folder The vault's folder, if it exists.
+ * @param {{kind: string, teamFolderId?: string}} destination The vault's destination.
+ * @return {Promise<boolean>} False when the folder is missing or a move failed.
+ * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+ */
+async function movedIntoTeamFolder(folder, destination) {
+	if (!folder || !destination?.teamFolderId) {
+		return false
+	}
+	try {
+		const secrets = useSecretStore()
+		const target = teamFolderFolderId(destination.teamFolderId)
+		const items = await secrets.fetchAllSecrets({ folderId: folder.id })
+		for (const item of items.filter((it) => it.folderId === folder.id)) {
+			const plain = await secrets.decryptSecret(item)
+			await secrets.contributeSecret(destination.teamFolderId, { ...plain, folderId: target })
+			await secrets.deleteSecret(item.id)
+		}
+		return true
+	} catch {
+		return false
+	}
+}
+
+/**
  * The user's folders, freshly read; none when they cannot be read.
  *
  * @return {Promise<Array<object>>} The folders.
@@ -229,6 +273,14 @@ export async function shareVaultTeamFolders(vaults, rootFolder) {
 			continue
 		}
 		const folder = folderAt(folders, vaultPath(rootFolder, vault))
+		if (destination?.kind === DESTINATION_EXISTING) {
+			if (await movedIntoTeamFolder(folder, destination)) {
+				result.shared += 1
+			} else {
+				result.failed.push(vault)
+			}
+			continue
+		}
 		if (await renamedForNewTeamFolder(folder, destination) && await sharedVault(folder, sharing.members[vault])) {
 			result.shared += 1
 		} else {

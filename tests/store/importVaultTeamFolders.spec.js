@@ -146,6 +146,46 @@ describe('Passwork vaults as team folders', () => {
 		expect(spies.shareFolder).not.toHaveBeenCalled()
 	})
 
+	it('moves the items of a vault matched to an existing team folder into it and shares no new folder', async () => {
+		const spies = mockStores()
+		useTeamFolderStore().owned = [{ id: 'tf-alg', folderId: 'f-alg' }]
+		const secrets = useSecretStore()
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([
+			{ id: 's1', folderId: 'f-ops' },
+			{ id: 's2', folderId: 'f-ops' },
+			{ id: 's3', folderId: 'f-elsewhere' },
+		])
+		vi.spyOn(secrets, 'decryptSecret').mockImplementation(async (item) => ({ ...item, name: 'open ' + item.id }))
+		const contribute = vi.spyOn(secrets, 'contributeSecret').mockResolvedValue({})
+		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
+		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+
+		const result = await shareVaultTeamFolders(['Ops'], '')
+
+		expect(result).toEqual({ shared: 1, failed: [], kept: [] })
+		expect(contribute.mock.calls).toEqual([
+			['tf-alg', { id: 's1', folderId: 'f-alg', name: 'open s1' }],
+			['tf-alg', { id: 's2', folderId: 'f-alg', name: 'open s2' }],
+		])
+		expect(remove.mock.calls).toEqual([['s1'], ['s2']])
+		expect(spies.shareFolder).not.toHaveBeenCalled()
+	})
+
+	it('keeps an item whose move into the existing team folder fails and lists the vault', async () => {
+		mockStores()
+		const secrets = useSecretStore()
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-ops' }])
+		vi.spyOn(secrets, 'decryptSecret').mockImplementation(async (item) => ({ ...item }))
+		vi.spyOn(secrets, 'contributeSecret').mockRejectedValue(new Error('refused'))
+		const remove = vi.spyOn(secrets, 'deleteSecret').mockResolvedValue(undefined)
+		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+
+		const result = await shareVaultTeamFolders(['Ops'], '')
+
+		expect(result.failed).toEqual(['Ops'])
+		expect(remove).not.toHaveBeenCalled()
+	})
+
 	it('shares nothing for an export without vaults', async () => {
 		const spies = mockStores()
 		expect(await shareVaultTeamFolders([], '')).toEqual({
