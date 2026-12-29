@@ -166,12 +166,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's copy MUST show the new name or URL after his server pulls the update
 
 #### Scenario: Revocation removes Bob's copy
+@e2e exclude Partly covered on Alice's server by tests/Unit/Controller/FederatedShareControllerTest.php::testDestroyRevokesTheShare (revoking asks the service for the owner's share) and tests/Unit/Db/ShareSaveVersionLockTest.php::testTheRetryJobSkipsAnInactiveShareButDeliversARevokesUnshare (the unshare of a revoked share is still delivered); Bob's server deleting the copy needs two instances and is not asserted (phpunit)
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice revokes it
 - **THEN** Bob's server MUST delete the copy from Bob's vault
 
 #### Scenario: Deleting the secret for good removes Bob's copy
+@e2e exclude Partly covered on Alice's server by tests/Unit/Service/FederatedNotificationDeliveryGapsTest.php::testADeletedSecretsUnshareWithoutAVersionKeepsRetrying (a deleted secret's SHARE_UNSHARED is scheduled again while Bob's server is unreachable) and tests/Unit/Db/ShareSaveVersionLockTest.php::testAnUnshareDroppedAfterThirtyDaysLeavesARowWrittenMeanwhile (the retry window); the purge triggers and Bob's server deleting the copy are not asserted (phpunit)
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret is deleted for good, because she purges it from the trash, the retention job purges it or her account is deleted
@@ -366,6 +368,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when an administrator has re-pinned the partner, Alice's next save MUST go through with Bob's share updated
 
 #### Scenario: Sharing to Bob's partner is turned off
+@e2e exclude Partly covered by tests/Unit/Controller/FederationControllerLookupTest.php::testOutboundDisabledIsForbidden (the lookup answers outbound_disabled with 403) and tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff; that nothing is saved, Bob's share stays active and the next save goes through when sharing is turned on again is not asserted (phpunit)
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`
 - **WHEN** an administrator turns outbound sharing off for that partner and Alice then saves a new password
