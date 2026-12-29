@@ -512,7 +512,9 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 *
 	 * @param IQueryBuilder $qb The candidate query
 	 *
-	 * @return list<array<string,string>> Rows as candidates() returns them (rows keyed id, sourceSecretId, targetUserId, secretId, createdBy, rowCreatedAt, copyCreatedAt, createdAsSecret, copyUseOnly, copyAccessEndsAt)
+	 * @return list<array<string,string>> Rows keyed id, sourceSecretId, targetUserId, secretId, createdBy,
+	 *                                    rowCreatedAt, copyCreatedAt, createdAsSecret ('1' or '0'),
+	 *                                    copyUseOnly ('1' or '0') and copyAccessEndsAt ('' when none)
 	 */
 	private function candidates(IQueryBuilder $qb): array {
 		$rows   = [];
