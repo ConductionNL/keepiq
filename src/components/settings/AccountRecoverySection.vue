@@ -196,12 +196,16 @@ export default {
 		 * The highest threshold the picks allow.
 		 *
 		 * @return {number}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		maxThreshold() {
 			return Math.max(1, this.officerList.length)
 		},
 
-		/** @return {boolean} Whether the threshold is above the picks. */
+		/**
+		 * @return {boolean} Whether the threshold is above the picks.
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
 		thresholdTooHigh() {
 			return this.threshold > this.maxThreshold
 		},
@@ -221,6 +225,10 @@ export default {
 		} catch {
 			// The section stays on its defaults.
 		}
+	},
+
+	beforeUnmount() {
+		clearTimeout(this.searchTimer)
 	},
 
 	methods: {
@@ -251,35 +259,38 @@ export default {
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		async resolveOfficers(userIds) {
-			const found = new Map()
-			const missing = []
-			for (const userId of userIds) {
-				try {
-					const rows = await this.fetchMembers(userId)
-					const row = rows.find((candidate) => candidate.userId === userId)
-					if (row) {
-						found.set(userId, row)
-					} else {
-						missing.push(userId)
-					}
-				} catch {
-					// Keep the id as its own label when the lookup fails.
-				}
-			}
+			const rows = await Promise.all(
+				userIds.map((id) => this.lookupOfficer(id)),
+			)
 			this.officers = userIds.map(
-				(userId) =>
-					found.get(userId) ?? {
+				(userId, i) =>
+					rows[i] ?? {
 						userId,
 						displayName: userId,
 						vaultStatus: 'active',
 					},
 			)
-			this.missingOfficers = missing
+			this.missingOfficers = userIds.filter((_, i) => rows[i] === null)
+		},
+
+		/**
+		 * @param {string} userId The stored officer id.
+		 * @return {Promise<object|null|undefined>} The user row, null when the account is gone, undefined when the lookup failed.
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
+		async lookupOfficer(userId) {
+			try {
+				const rows = await this.fetchMembers(userId)
+				return rows.find((row) => row.userId === userId) ?? null
+			} catch {
+				return undefined
+			}
 		},
 
 		/**
 		 * @param {string} term The search term.
 		 * @return {Promise<object[]>} The matching users.
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		async fetchMembers(term) {
 			const response = await axios.get(generateUrl(MEMBERS), {
@@ -293,23 +304,35 @@ export default {
 		 *
 		 * @param {string} term What the administrator typed.
 		 * @return {void}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		search(term) {
 			clearTimeout(this.searchTimer)
-			if (term.trim() === '') {
+			const trimmed = term.trim()
+			if (trimmed === '') {
 				this.options = []
 				return
 			}
-			this.searchTimer = setTimeout(async () => {
-				this.searching = true
-				try {
-					this.options = await this.fetchMembers(term.trim())
-				} catch {
-					this.options = []
-				} finally {
-					this.searching = false
-				}
-			}, SEARCH_DELAY_MS)
+			this.searchTimer = setTimeout(
+				() => this.runSearch(trimmed),
+				SEARCH_DELAY_MS,
+			)
+		},
+
+		/**
+		 * @param {string} term The trimmed search term.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
+		async runSearch(term) {
+			this.searching = true
+			try {
+				this.options = await this.fetchMembers(term)
+			} catch {
+				this.options = []
+			} finally {
+				this.searching = false
+			}
 		},
 
 		/**
@@ -317,6 +340,7 @@ export default {
 		 *
 		 * @param {object} option The user row.
 		 * @return {boolean}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		isSelectable(option) {
 			return option.vaultStatus === 'active'
@@ -325,6 +349,7 @@ export default {
 		/**
 		 * @param {object} option The user row.
 		 * @return {string} Display name and user id.
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		optionLabel(option) {
 			return option.displayName && option.displayName !== option.userId
