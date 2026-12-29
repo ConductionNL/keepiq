@@ -2598,7 +2598,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vyplňte Apple Team ID, aby iPhone otváral odkaz na Send v aplikácii Keepiq. Nechajte pole prázdne, aby sa odkazy na Send naďalej otvárali v prehliadači.",
         "Open Send links in the iOS app": "Otvárať odkazy na Send v aplikácii pre iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojárskeho tímu Apple, ktorý aplikáciu podpisuje."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojárskeho tímu Apple, ktorý aplikáciu podpisuje.",
+        "Where should the import land?": "Kam sa má import uložiť?",
+        "Keep the source folders in my own vault": "Ponechať zdrojové priečinky v mojom trezore"
     },
     "plurals": {}
 }

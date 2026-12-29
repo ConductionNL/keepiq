@@ -170,11 +170,37 @@
 
 			<!-- Step: folder mapping -->
 			<div v-else-if="store.step === 'folders'" class="import-wizard__folders">
-				<NcCheckboxRadioSwitch
-					:modelValue="underOneFolder"
-					@update:modelValue="underOneFolder = $event">
-					{{ t('keepiq', 'Import everything under one new folder') }}
-				</NcCheckboxRadioSwitch>
+				<fieldset class="import-wizard__destination" data-testid="import-destination">
+					<legend>{{ t('keepiq', 'Where should the import land?') }}</legend>
+					<NcCheckboxRadioSwitch
+						:modelValue="destinationChoice"
+						type="radio"
+						name="import-destination"
+						value="hierarchy"
+						data-testid="import-destination-hierarchy"
+						@update:modelValue="destinationChoice = $event">
+						{{ t('keepiq', 'Keep the source folders in my own vault') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						:modelValue="destinationChoice"
+						type="radio"
+						name="import-destination"
+						value="one-folder"
+						data-testid="import-destination-one-folder"
+						@update:modelValue="destinationChoice = $event">
+						{{ t('keepiq', 'Import everything under one new folder') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						v-if="store.teamFolderVaults.length > 0"
+						:modelValue="destinationChoice"
+						type="radio"
+						name="import-destination"
+						value="team-folders"
+						data-testid="import-destination-team-folders"
+						@update:modelValue="destinationChoice = $event">
+						{{ t('keepiq', 'Import each Passwork vault as a team folder') }}
+					</NcCheckboxRadioSwitch>
+				</fieldset>
 				<p class="import-wizard__hint">
 					{{
 						t(
@@ -183,7 +209,8 @@
 						)
 					}}
 				</p>
-				<VaultTeamFolders v-if="store.teamFolderVaults.length > 0" />
+				<VaultTeamFolders
+					v-if="store.teamFolderVaults.length > 0 && destinationChoice === 'team-folders'" />
 			</div>
 
 			<!-- Step: duplicates -->
@@ -456,6 +483,30 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Where the import lands: the source hierarchy in the user's vault, one
+		 * new folder, or each Passwork vault as a team folder. One radio group
+		 * over the existing underOneFolder and team-folder switches.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/secret-import/spec.md
+		 */
+		destinationChoice: {
+			get() {
+				if (this.store.teamFolderVaults.length > 0 && useVaultSharingStore().enabled) {
+					return 'team-folders'
+				}
+				return this.underOneFolder ? 'one-folder' : 'hierarchy'
+			},
+
+			set(choice) {
+				this.underOneFolder = choice === 'one-folder'
+				if (this.store.teamFolderVaults.length > 0) {
+					useVaultSharingStore().enabled = choice === 'team-folders'
+				}
+			},
+		},
+
 		/**
 		 * Whether the vault is locked (no CryptoKey in session). A locked vault
 		 * blocks the wizard and reads no file (lock-screen guard, spec).
@@ -749,6 +800,17 @@ export default {
 
 	@media (min-width: 600px) {
 		min-width: 480px;
+	}
+
+	&__destination {
+		border: 0;
+		margin: 0;
+		padding: 0;
+
+		legend {
+			font-weight: bold;
+			padding: 0 0 4px;
+		}
 	}
 
 	&__format {

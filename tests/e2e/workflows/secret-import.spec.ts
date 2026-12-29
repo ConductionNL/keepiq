@@ -321,9 +321,10 @@ test.describe('secret import', () => {
 		})
 		await wizard.getByRole('button', { name: /^Next$/ }).click()
 		const option = page.getByTestId('import-vault-team-folders')
-		await expect(
-			option.getByText('Import each Passwork vault as a team folder'),
-		).toBeVisible()
+		const teamFolderChoice = wizard.getByRole('radio', {
+			name: 'Import each Passwork vault as a team folder',
+		})
+		await expect(teamFolderChoice).toBeChecked()
 		// A vault matched to an existing team folder shows that folder's members
 		// read-only, so only the rows checked by the caller skip the picker.
 		for (const vault of checkRows ? [] : vaults) {
@@ -335,9 +336,11 @@ test.describe('secret import', () => {
 			await checkRows()
 		}
 		if (!asTeamFolders) {
-			await option
-				.getByText('Import each Passwork vault as a team folder')
-				.click()
+			await wizard
+				.getByRole('radio', {
+					name: 'Keep the source folders in my own vault',
+				})
+				.check()
 			await expect(option.getByRole('combobox')).toHaveCount(0)
 		}
 		await wizard.getByRole('button', { name: /^Next$/ }).click()

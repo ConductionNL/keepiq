@@ -2431,7 +2431,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Внесете го Apple Team ID за iPhone да отвора врска за Send во апликацијата Keepiq. Оставете го празно за врските за Send и натаму да се отвораат во прелистувачот.",
         "Open Send links in the iOS app": "Отвори ги врските за Send во апликацијата за iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10-те букви и цифри на развојниот тим на Apple што ја потпишува апликацијата."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10-те букви и цифри на развојниот тим на Apple што ја потпишува апликацијата.",
+        "Where should the import land?": "Каде треба да заврши увозот?",
+        "Keep the source folders in my own vault": "Задржи ги изворните папки во мојот сеф"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )

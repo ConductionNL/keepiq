@@ -3,18 +3,12 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
   Import wizard, folder step, Passwork only (passwork-json-import 2b.6b):
-  the option to import each Passwork vault as a team folder, on by default,
-  and a member picker (users and groups) per vault. The members are added
+  the table that opens when the wizard's destination choice is team folders
+  (on by default for a Passwork export), with a member picker (users and groups) per vault. The members are added
   after the commit; nobody picked means a team folder with only its owner.
 -->
 <template>
 	<div class="vault-team-folders" data-testid="import-vault-team-folders">
-		<NcCheckboxRadioSwitch
-			:modelValue="sharing.enabled"
-			data-testid="import-vault-team-folders-toggle"
-			@update:modelValue="sharing.enabled = $event">
-			{{ t('keepiq', 'Import each Passwork vault as a team folder') }}
-		</NcCheckboxRadioSwitch>
 		<template v-if="sharing.enabled">
 			<p
 				v-for="group in collisions"

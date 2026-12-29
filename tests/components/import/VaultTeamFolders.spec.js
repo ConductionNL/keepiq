@@ -96,8 +96,7 @@ describe('VaultTeamFolders', () => {
 
 	it('is on by default with one member picker per vault', () => {
 		const { wrapper } = mountStep()
-		const toggle = wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' })
-		expect(toggle.props('modelValue')).toBe(true)
+		expect(useVaultSharingStore().enabled).toBe(true)
 		const pickers = memberPickers(wrapper)
 		expect(pickers.map((p) => p.props('inputLabel'))).toEqual([
 			'Members of Ops',
@@ -173,12 +172,10 @@ describe('VaultTeamFolders', () => {
 		expect(wrapper.find('[data-testid="import-vault-collision"]').text()).toContain('Ops, Finance')
 	})
 
-	it('hides the pickers with the option off', async () => {
+	it('hides the pickers when the wizard turns the option off', async () => {
 		const { wrapper } = mountStep()
-		await wrapper
-			.findComponent({ name: 'NcCheckboxRadioSwitch' })
-			.vm.$emit('update:modelValue', false)
-		expect(useVaultSharingStore().enabled).toBe(false)
+		useVaultSharingStore().enabled = false
+		await wrapper.vm.$nextTick()
 		expect(wrapper.findAllComponents({ name: 'NcSelect' })).toHaveLength(0)
 	})
 })

@@ -2598,7 +2598,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Įveskite Apple Team ID, kad iPhone atidarytų Send nuorodą programoje Keepiq. Palikite tuščią, kad Send nuorodos ir toliau būtų atidaromos naršyklėje.",
         "Open Send links in the iOS app": "Atidaryti Send nuorodas iOS programoje",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 raidžių ir skaitmenų Apple kūrėjų komandos, pasirašančios programą."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 raidžių ir skaitmenų Apple kūrėjų komandos, pasirašančios programą.",
+        "Where should the import land?": "Kur turėtų atsidurti importas?",
+        "Keep the source folders in my own vault": "Palikti šaltinio aplankus mano saugykloje"
     },
     "plurals": {}
 }
