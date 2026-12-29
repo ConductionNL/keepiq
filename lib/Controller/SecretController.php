@@ -451,16 +451,45 @@ class SecretController extends OCSController {
 	 * @throws InvalidArgumentException When a required parameter is absent.
 	 */
 	private function assertCreatable(?string $name, ?string $key, ?string $ownerType, ?string $ownerId): void {
-		if ($this->isBlank(value: $name) === true || $this->isBlank(value: $key) === true) {
+		if ($this->anyBlank(values: [$name, $key]) === true) {
 			throw new InvalidArgumentException(
 				message: 'Missing required parameters: name and key are required'
 			);
 		}
 
-		if ($ownerType === 'application' && $this->isBlank(value: $ownerId) === true) {
+		if ($this->isApplicationWithoutId(ownerType: $ownerType, ownerId: $ownerId) === true) {
 			throw new InvalidArgumentException(message: 'ownerId is required when ownerType=application');
 		}
 	}//end assertCreatable()
+
+	/**
+	 * Whether any of the request values is absent or an empty string.
+	 *
+	 * @param array<int, string|null> $values The request values
+	 *
+	 * @return bool
+	 */
+	private function anyBlank(array $values): bool {
+		foreach ($values as $value) {
+			if ($this->isBlank(value: $value) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyBlank()
+
+	/**
+	 * Whether an application-owned create names no owning application.
+	 *
+	 * @param string|null $ownerType The owner type ('application' or null/user)
+	 * @param string|null $ownerId The owning application's ID
+	 *
+	 * @return bool
+	 */
+	private function isApplicationWithoutId(?string $ownerType, ?string $ownerId): bool {
+		return $ownerType === 'application' && $this->isBlank(value: $ownerId) === true;
+	}//end isApplicationWithoutId()
 
 	/**
 	 * Whether a request value is absent or an empty string.
