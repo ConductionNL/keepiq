@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Gati që nga {date}",
         "I did not expect this": "Nuk e prisja këtë",
         "Credential handovers": "Kredenciale të dorëzuara",
-        "The administrator account of your environment is yours. We never had its password.": "Llogaria e administratorit të mjedisit tënd është jotja. Nuk e kemi pasur kurrë fjalëkalimin e saj."
+        "The administrator account of your environment is yours. We never had its password.": "Llogaria e administratorit të mjedisit tënd është jotja. Nuk e kemi pasur kurrë fjalëkalimin e saj.",
+        "Viewed, not yet confirmed": "Parë, ende pa u konfirmuar"
     },
     "nplurals=2; plural=(n != 1);"
 )

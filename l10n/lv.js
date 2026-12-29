@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Sagatavots kopš {date}",
         "I did not expect this": "Es to negaidīju",
         "Credential handovers": "Nodotie piekļuves dati",
-        "The administrator account of your environment is yours. We never had its password.": "Jūsu vides administratora konts pieder jums. Mums nekad nav bijusi tā parole."
+        "The administrator account of your environment is yours. We never had its password.": "Jūsu vides administratora konts pieder jums. Mums nekad nav bijusi tā parole.",
+        "Viewed, not yet confirmed": "Skatīts, vēl nav apstiprināts"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

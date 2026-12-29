@@ -230,16 +230,16 @@ class ArchiveTest extends TestCase {
 		file_put_contents($plain, $data);
 		$cipher = new ArchiveCipher();
 
-		$cipher->encryptFile(plainPath: $plain, outPath: $this->dir . '/enc.bin', publicPem: $public);
+		$cipher->encryptFile(paths: ['plainPath' => $plain, 'outPath' => $this->dir . '/enc.bin'], publicPem: $public);
 		$this->assertTrue($cipher->isEncrypted(path: $this->dir . '/enc.bin'));
 		$this->assertFalse($cipher->isEncrypted(path: $plain));
 		$this->assertStringNotContainsString('PLAINTEXT-MARKER', (string)file_get_contents($this->dir . '/enc.bin'));
 
-		$cipher->decryptFile(encPath: $this->dir . '/enc.bin', outPath: $this->dir . '/out.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $this->dir . '/enc.bin', 'outPath' => $this->dir . '/out.zip'], privatePem: $private);
 		$this->assertSame($data, file_get_contents($this->dir . '/out.zip'));
 
 		try {
-			$cipher->decryptFile(encPath: $this->dir . '/enc.bin', outPath: $this->dir . '/bad.zip', privatePem: $otherPrivate);
+			$cipher->decryptFile(paths: ['encPath' => $this->dir . '/enc.bin', 'outPath' => $this->dir . '/bad.zip'], privatePem: $otherPrivate);
 			$this->fail('A wrong key opened the backup');
 		} catch (InvalidArgumentException $e) {
 			$this->assertStringContainsString('does not open', $e->getMessage());
@@ -248,7 +248,7 @@ class ArchiveTest extends TestCase {
 		$encrypted = (string)file_get_contents($this->dir . '/enc.bin');
 		file_put_contents($this->dir . '/cut.bin', substr($encrypted, 0, (int)(strlen($encrypted) * 0.6)));
 		$this->expectException(InvalidArgumentException::class);
-		$cipher->decryptFile(encPath: $this->dir . '/cut.bin', outPath: $this->dir . '/cut.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $this->dir . '/cut.bin', 'outPath' => $this->dir . '/cut.zip'], privatePem: $private);
 	}//end testEncryptionRoundTripAndRefusals()
 
 	/**
@@ -261,7 +261,7 @@ class ArchiveTest extends TestCase {
 		$plain = $this->dir . '/plain.zip';
 		file_put_contents($plain, str_repeat('A', 1048576 * 2 + 10));
 		$cipher = new ArchiveCipher();
-		$cipher->encryptFile(plainPath: $plain, outPath: $this->dir . '/enc.bin', publicPem: $public);
+		$cipher->encryptFile(paths: ['plainPath' => $plain, 'outPath' => $this->dir . '/enc.bin'], publicPem: $public);
 
 		// Drop the last (third) segment exactly: header + two full segments.
 		$encrypted = (string)file_get_contents($this->dir . '/enc.bin');
@@ -270,6 +270,6 @@ class ArchiveTest extends TestCase {
 		file_put_contents($this->dir . '/short.bin', substr($encrypted, 0, $headerLength + 2 * $segment));
 
 		$this->expectException(InvalidArgumentException::class);
-		$cipher->decryptFile(encPath: $this->dir . '/short.bin', outPath: $this->dir . '/short.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $this->dir . '/short.bin', 'outPath' => $this->dir . '/short.zip'], privatePem: $private);
 	}//end testDroppedTrailingSegmentIsRefused()
 }//end class

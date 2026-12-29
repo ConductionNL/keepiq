@@ -173,15 +173,9 @@ class SecretVersionController extends OCSController {
 				statusCode: Http::STATUS_CONFLICT
 			);
 		} catch (ShareSaveRequiredException $exception) {
-			$code = ShareSaveRequiredException::CODE;
-			return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
+			return $this->shareSaveRequiredAnswer(exception: $exception);
 		} catch (ForbiddenException $exception) {
-			$body = ['message' => $exception->getMessage()];
-			if ($exception->policyCode() !== null) {
-				$body['code'] = $exception->policyCode();
-			}
-
-			return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
+			return $this->forbiddenAnswer(exception: $exception);
 		} catch (NotFoundException $exception) {
 			return new MessageResponse(error: $exception, status: Http::STATUS_NOT_FOUND);
 		} catch (InvalidArgumentException $exception) {
@@ -190,4 +184,33 @@ class SecretVersionController extends OCSController {
 
 		return new JSONResponse(data: $secret->jsonSerialize());
 	}//end restore()
+
+	/**
+	 * The 409 answer that sends a shared secret's value change through the share save.
+	 *
+	 * @param ShareSaveRequiredException $exception What the restore refused with.
+	 *
+	 * @return JSONResponse
+	 */
+	private function shareSaveRequiredAnswer(ShareSaveRequiredException $exception): JSONResponse {
+		$code = ShareSaveRequiredException::CODE;
+
+		return new JSONResponse(data: ['error' => $code, 'code' => $code, 'message' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
+	}//end shareSaveRequiredAnswer()
+
+	/**
+	 * The 403 answer, with the policy code when the refusal names one.
+	 *
+	 * @param ForbiddenException $exception What the restore refused with.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forbiddenAnswer(ForbiddenException $exception): JSONResponse {
+		$body = ['message' => $exception->getMessage()];
+		if ($exception->policyCode() !== null) {
+			$body['code'] = $exception->policyCode();
+		}
+
+		return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
+	}//end forbiddenAnswer()
 }//end class

@@ -2529,7 +2529,8 @@
         "Ready since {date}": "Klar siden {date}",
         "I did not expect this": "Dette ventet jeg ikke",
         "Credential handovers": "Overleverte tilgangsopplysninger",
-        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den."
+        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den.",
+        "Viewed, not yet confirmed": "Sett, ikke bekreftet ennå"
     },
     "plurals": {}
 }
