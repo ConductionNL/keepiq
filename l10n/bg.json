@@ -2534,7 +2534,12 @@
         "Search users by name": "Търсене на потребители по име",
         "Not available: has not set up a vault yet": "Недостъпен: още не е настроил трезор",
         "These accounts no longer exist: {ids}": "Тези акаунти вече не съществуват: {ids}",
-        "Enter a number from 1 to {max}.": "Въведете число от 1 до {max}."
+        "Enter a number from 1 to {max}.": "Въведете число от 1 до {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID се състои от 10 букви и цифри.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Въведете Apple Team ID, за да отваря iPhone връзка към Send в приложението Keepiq. Оставете полето празно, за да се отварят връзките към Send и занапред в браузъра.",
+        "Open Send links in the iOS app": "Отваряне на връзките към Send в приложението за iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10-те букви и цифри на екипа на Apple за разработчици, който подписва приложението."
     },
     "plurals": {}
 }

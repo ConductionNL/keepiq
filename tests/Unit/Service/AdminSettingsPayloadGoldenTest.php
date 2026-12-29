@@ -28,6 +28,7 @@ use OCA\Keepiq\Service\AdminSettingsService;
 use OCA\Keepiq\Service\ExtensionSettings;
 use OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog;
 use OCA\Keepiq\Service\PasswordPolicyService;
+use OCA\Keepiq\Service\AppLinkSettings;
 use OCA\Keepiq\Service\SiteImageSettings;
 use OCA\Keepiq\Service\StorageLimitSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
@@ -46,6 +47,7 @@ use RuntimeException;
 #[CoversClass(AdminSettingsService::class)]
 #[UsesClass(VaultFlowTriggerCatalog::class)]
 #[UsesClass(PasswordPolicyService::class)]
+#[UsesClass(AppLinkSettings::class)]
 #[UsesClass(SiteImageSettings::class)]
 #[UsesClass(TrustedExtensionOrigins::class)]
 #[UsesClass(ExtensionSettings::class)]

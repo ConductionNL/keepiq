@@ -2412,7 +2412,12 @@ OC.L10N.register(
         "Search users by name": "Cuardaigh úsáideoirí de réir ainm",
         "Not available: has not set up a vault yet": "Níl ar fáil: níor shocraigh sé cruinneachán fós",
         "These accounts no longer exist: {ids}": "Níl na cuntais seo ann a thuilleadh: {ids}",
-        "Enter a number from 1 to {max}.": "Cuir isteach uimhir ó 1 go {max}."
+        "Enter a number from 1 to {max}.": "Cuir isteach uimhir ó 1 go {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Is éard atá in Apple Team ID ná 10 litir agus digit.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Cuir isteach an Apple Team ID ionas go n-osclaíonn iPhone nasc Send san aip Keepiq. Fág folamh é chun nascanna Send a oscailt sa bhrabhsálaí i gcónaí.",
+        "Open Send links in the iOS app": "Oscail nascanna Send san aip iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 litir agus digit fhoireann forbróra Apple a shíníonn an aip."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

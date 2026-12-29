@@ -2412,7 +2412,12 @@ OC.L10N.register(
         "Search users by name": "Αναζήτηση χρηστών με βάση το όνομα",
         "Not available: has not set up a vault yet": "Μη διαθέσιμος: δεν έχει ρυθμίσει ακόμη θησαυροφυλάκιο",
         "These accounts no longer exist: {ids}": "Αυτοί οι λογαριασμοί δεν υπάρχουν πια: {ids}",
-        "Enter a number from 1 to {max}.": "Εισαγάγετε έναν αριθμό από 1 έως {max}."
+        "Enter a number from 1 to {max}.": "Εισαγάγετε έναν αριθμό από 1 έως {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Το Apple Team ID αποτελείται από 10 γράμματα και ψηφία.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Συμπληρώστε το Apple Team ID ώστε το iPhone να ανοίγει έναν σύνδεσμο Send στην εφαρμογή Keepiq. Αφήστε το κενό για να συνεχίσουν οι σύνδεσμοι Send να ανοίγουν στο πρόγραμμα περιήγησης.",
+        "Open Send links in the iOS app": "Άνοιγμα συνδέσμων Send στην εφαρμογή iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Τα 10 γράμματα και ψηφία της ομάδας προγραμματιστών της Apple που υπογράφει την εφαρμογή."
     },
     "nplurals=2; plural=(n != 1);"
 )

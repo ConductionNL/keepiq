@@ -2579,7 +2579,12 @@
         "Search users by name": "Caută utilizatori după nume",
         "Not available: has not set up a vault yet": "Indisponibil: nu și-a configurat încă seiful",
         "These accounts no longer exist: {ids}": "Aceste conturi nu mai există: {ids}",
-        "Enter a number from 1 to {max}.": "Introdu un număr de la 1 la {max}."
+        "Enter a number from 1 to {max}.": "Introdu un număr de la 1 la {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID are 10 litere și cifre.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Completați Apple Team ID pentru ca un iPhone să deschidă un link Send în aplicația Keepiq. Lăsați câmpul gol pentru ca linkurile Send să se deschidă în continuare în browser.",
+        "Open Send links in the iOS app": "Deschide linkurile Send în aplicația iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Cele 10 litere și cifre ale echipei de dezvoltatori Apple care semnează aplicația."
     },
     "plurals": {}
 }

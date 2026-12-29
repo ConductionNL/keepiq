@@ -2412,7 +2412,12 @@ OC.L10N.register(
         "Search users by name": "Hledat uživatele podle jména",
         "Not available: has not set up a vault yet": "Nedostupné: zatím nemá nastavený trezor",
         "These accounts no longer exist: {ids}": "Tyto účty už neexistují: {ids}",
-        "Enter a number from 1 to {max}.": "Zadejte číslo od 1 do {max}."
+        "Enter a number from 1 to {max}.": "Zadejte číslo od 1 do {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID má 10 písmen a číslic.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vyplňte Apple Team ID, aby iPhone otevíral odkaz na Send v aplikaci Keepiq. Nechte pole prázdné, aby se odkazy na Send dál otevíraly v prohlížeči.",
+        "Open Send links in the iOS app": "Otevírat odkazy na Send v aplikaci pro iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojářského týmu Apple, který aplikaci podepisuje."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

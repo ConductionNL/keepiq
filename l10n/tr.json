@@ -2489,7 +2489,12 @@
         "Search users by name": "Kullanıcıları ada göre ara",
         "Not available: has not set up a vault yet": "Kullanılamıyor: henüz bir kasa kurmadı",
         "These accounts no longer exist: {ids}": "Bu hesaplar artık yok: {ids}",
-        "Enter a number from 1 to {max}.": "1 ile {max} arasında bir sayı girin."
+        "Enter a number from 1 to {max}.": "1 ile {max} arasında bir sayı girin.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID 10 harf ve rakamdan oluşur.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Bir iPhone'un Send bağlantısını Keepiq uygulamasında açması için Apple Team ID'yi girin. Send bağlantılarının tarayıcıda açılmaya devam etmesi için boş bırakın.",
+        "Open Send links in the iOS app": "Send bağlantılarını iOS uygulamasında aç",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Uygulamayı imzalayan Apple geliştirici ekibinin 10 harf ve rakamı."
     },
     "plurals": {}
 }

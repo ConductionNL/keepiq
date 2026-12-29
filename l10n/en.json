@@ -2534,7 +2534,12 @@
         "Search users by name": "Search users by name",
         "Not available: has not set up a vault yet": "Not available: has not set up a vault yet",
         "These accounts no longer exist: {ids}": "These accounts no longer exist: {ids}",
-        "Enter a number from 1 to {max}.": "Enter a number from 1 to {max}."
+        "Enter a number from 1 to {max}.": "Enter a number from 1 to {max}.",
+        "An Apple Team ID is 10 letters and digits.": "An Apple Team ID is 10 letters and digits.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.",
+        "Open Send links in the iOS app": "Open Send links in the iOS app",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "The 10 letters and digits of the Apple developer team that signs the app."
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

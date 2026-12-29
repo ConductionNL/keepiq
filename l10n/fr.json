@@ -2534,7 +2534,12 @@
         "Search users by name": "Rechercher des utilisateurs par nom",
         "Not available: has not set up a vault yet": "Indisponible : n'a pas encore configuré de coffre",
         "These accounts no longer exist: {ids}": "Ces comptes n'existent plus : {ids}",
-        "Enter a number from 1 to {max}.": "Saisissez un nombre de 1 à {max}."
+        "Enter a number from 1 to {max}.": "Saisissez un nombre de 1 à {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID comporte 10 lettres et chiffres.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Renseignez l'Apple Team ID pour qu'un iPhone ouvre un lien Send dans l'application Keepiq. Laissez le champ vide pour que les liens Send continuent de s'ouvrir dans le navigateur.",
+        "Open Send links in the iOS app": "Ouvrir les liens Send dans l'application iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lettres et chiffres de l'équipe de développement Apple qui signe l'application."
     },
     "plurals": {}
 }

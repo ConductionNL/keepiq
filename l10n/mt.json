@@ -2624,7 +2624,12 @@
         "Search users by name": "Fittex utenti skont l-isem",
         "Not available: has not set up a vault yet": "Mhux disponibbli: għadu ma waqqafx kaxxaforti",
         "These accounts no longer exist: {ids}": "Dawn il-kontijiet m'għadhomx jeżistu: {ids}",
-        "Enter a number from 1 to {max}.": "Daħħal numru minn 1 sa {max}."
+        "Enter a number from 1 to {max}.": "Daħħal numru minn 1 sa {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID jikkonsisti minn 10 ittri u ċifri.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Imla l-Apple Team ID biex iPhone jiftaħ link tas-Send fl-app Keepiq. Ħalliha vojta biex il-links tas-Send ikomplu jinfetħu fil-browser.",
+        "Open Send links in the iOS app": "Iftaħ il-links tas-Send fl-app tal-iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "L-10 ittri u ċifri tat-tim tal-iżviluppaturi ta' Apple li jiffirma l-app."
     },
     "plurals": {}
 }

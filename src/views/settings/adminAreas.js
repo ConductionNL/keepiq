@@ -37,6 +37,7 @@ export const ADMIN_AREAS = [
 			'BreachCheckSection',
 			'SiteDirectorySection',
 			'SiteImagesSection',
+			'AppLinksSection',
 			'DeviceApprovalSection',
 			'ItemTypesSection',
 			'VaultBackupSection',

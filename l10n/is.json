@@ -2534,7 +2534,12 @@
         "Search users by name": "Leita að notendum eftir nafni",
         "Not available: has not set up a vault yet": "Ekki tiltækt: hefur ekki sett upp hvelfingu enn",
         "These accounts no longer exist: {ids}": "Þessir reikningar eru ekki lengur til: {ids}",
-        "Enter a number from 1 to {max}.": "Sláðu inn tölu frá 1 upp í {max}."
+        "Enter a number from 1 to {max}.": "Sláðu inn tölu frá 1 upp í {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID er 10 stafir og tölustafir.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fylltu inn Apple Team ID svo iPhone opni Send-tengil í Keepiq-forritinu. Hafðu reitinn auðan svo Send-tenglar opnist áfram í vafranum.",
+        "Open Send links in the iOS app": "Opna Send-tengla í iOS-forritinu",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Stafirnir og tölustafirnir 10 í forritarahópi Apple sem undirritar forritið."
     },
     "plurals": {}
 }

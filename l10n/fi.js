@@ -2412,7 +2412,12 @@ OC.L10N.register(
         "Search users by name": "Hae käyttäjiä nimellä",
         "Not available: has not set up a vault yet": "Ei saatavilla: ei ole vielä määrittänyt holvia",
         "These accounts no longer exist: {ids}": "Näitä tilejä ei enää ole: {ids}",
-        "Enter a number from 1 to {max}.": "Anna luku väliltä 1–{max}."
+        "Enter a number from 1 to {max}.": "Anna luku väliltä 1–{max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID koostuu 10 kirjaimesta ja numerosta.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Täytä Apple Team ID, jotta iPhone avaa Send-linkin Keepiq-sovelluksessa. Jätä kenttä tyhjäksi, jos Send-linkit halutaan avata edelleen selaimessa.",
+        "Open Send links in the iOS app": "Avaa Send-linkit iOS-sovelluksessa",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Sovelluksen allekirjoittavan Applen kehittäjätiimin 10 kirjainta ja numeroa."
     },
     "nplurals=2; plural=(n != 1);"
 )
