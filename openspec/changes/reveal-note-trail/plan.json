@@ -1,0 +1,14 @@
+{
+  "change": "reveal-note-trail",
+  "project": "keepiq",
+  "repo": "ConductionNL/keepiq",
+  "base_branch": "main",
+  "tracking_issue": 5233,
+  "tracking_repo": "ConductionNL/portaliq",
+  "feature_branch": "feature/5233/reveal-note-trail",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 reveal adds note and trail to the answer.", "status": "done"},
+    {"id": 2, "title": "1.2 Unit tests for note, blank note and no labels.", "status": "done"}
+  ]
+}

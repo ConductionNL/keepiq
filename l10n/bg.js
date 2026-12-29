@@ -2407,7 +2407,8 @@ OC.L10N.register(
         "Ready since {date}": "Готово от {date}",
         "I did not expect this": "Не очаквам това",
         "Credential handovers": "Предадени достъпи",
-        "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му."
+        "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му.",
+        "Viewed, not yet confirmed": "Прегледано, още не е потвърдено"
     },
     "nplurals=2; plural=(n != 1);"
 )

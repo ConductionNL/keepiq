@@ -6550,7 +6550,8 @@ OC.L10N.register(
         "Ready since {date}": "Klaargezet {date}",
         "I did not expect this": "Ik verwacht dit niet",
         "Credential handovers": "Toegangsgegevens",
-        "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad."
+        "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.",
+        "Viewed, not yet confirmed": "Bekeken, nog niet bevestigd"
     },
     "nplurals=2; plural=(n != 1);"
 )
