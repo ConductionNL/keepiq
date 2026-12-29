@@ -147,14 +147,29 @@ class ShareSourceVersion {
 			return ['reason' => 'invalid', 'extra' => []];
 		}
 
-		if ($sent === null || array_key_exists($sourceId, $versions) === false
-			|| $this->isCurrent(sent: $sent, current: $versions[$sourceId]) === true
-		) {
+		if ($this->isStale(sent: $sent, sourceId: $sourceId, versions: $versions) === false) {
 			return null;
 		}
 
 		return ['reason' => 'stale_source', 'extra' => ['sourceUpdatedAt' => $versions[$sourceId]?->format(DATE_ATOM)]];
 	}//end refusal()
+
+	/**
+	 * Whether a sent source time was checked and no longer matches the locked version.
+	 *
+	 * @param string|null                  $sent     The sent time, or null when none was sent
+	 * @param string                       $sourceId The source secret id
+	 * @param array<string,DateTime|null>  $versions The locked versions by source id
+	 *
+	 * @return bool
+	 */
+	private function isStale(?string $sent, string $sourceId, array $versions): bool {
+		if ($sent === null || array_key_exists($sourceId, $versions) === false) {
+			return false;
+		}
+
+		return $this->isCurrent(sent: $sent, current: $versions[$sourceId]) === false;
+	}//end isStale()
 
 	/**
 	 * Whether a sent version is the current one, compared in whole seconds as the column stores it.
