@@ -367,23 +367,52 @@ export default {
 			if (this.thresholdTooHigh) {
 				return
 			}
+			await this.guarded(async () => {
+				await confirmPasswordFirst()
+				await this.store(await axios.put(generateUrl(API), this.payload()))
+			})
+		},
+
+		/**
+		 * Run a request with the busy flag and the error note around it.
+		 *
+		 * @param {() => Promise<void>} request The async work.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
+		async guarded(request) {
 			this.busy = true
 			this.error = null
 			try {
-				await confirmPasswordFirst()
-				const response = await axios.put(generateUrl(API), {
-					policy: this.policy,
-					officers: this.officerList,
-					threshold: this.threshold,
-				})
-				this.removedOfficers = response.data?.removed ?? []
-				this.apply(response.data)
-				await this.resolveOfficers(response.data?.officers ?? [])
+				await request()
 			} catch (e) {
 				this.error = e?.response?.data?.message || e?.message
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * @return {object} The settings the form holds.
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
+		payload() {
+			return {
+				policy: this.policy,
+				officers: this.officerList,
+				threshold: this.threshold,
+			}
+		},
+
+		/**
+		 * @param {object} response The saved settings.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
+		async store(response) {
+			this.removedOfficers = response.data?.removed ?? []
+			this.apply(response.data)
+			await this.resolveOfficers(response.data?.officers ?? [])
 		},
 
 		/**
