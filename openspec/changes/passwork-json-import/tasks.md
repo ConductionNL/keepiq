@@ -24,7 +24,7 @@
   - [ ] 2b.6d Optional: prefill members from the Passwork sync when it can read vault members.
   - [x] 2b.6e Destination per vault (keepiq#2962): match each vault by name with the writable team folders, else propose a new one; a row can be changed to another existing team folder, a new name or no team folder; colliding rows are named and confirmed. Verify: vitest tests/store/importVaultDestinations.spec.js.
   - [x] 2b.6f The step as a full-width table with one named row per vault (vault, passwords, destination, members); selects carry a visible label. Verify: component test of the step.
-  - [ ] 2b.6g Commit follows the rows: a matched vault's items go into the existing team folder, new team folders are created and shared; the summary lists per vault where it went. Verify: store test; Playwright on a synthetic export with one matching and one new vault.
+  - [x] 2b.6g Commit follows the rows: a matched vault's items go into the existing team folder, new team folders are created and shared; the summary lists per vault where it went. Verify: store test; Playwright on a synthetic export with one matching and one new vault.
 
 ## 3. Ground truth
 

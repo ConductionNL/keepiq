@@ -104,7 +104,7 @@
     {
       "id": 19,
       "title": "2b.6g Commit follows the rows: matched vaults go into the existing team folder, new ones are created and shared; the summary lists per vault where it went.",
-      "status": "pending",
+      "status": "done",
       "tracking_issue": 2962,
       "feature_branch": "feature/2962/import-vault-destinations"
     }
