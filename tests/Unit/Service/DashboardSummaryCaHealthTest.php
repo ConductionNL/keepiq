@@ -21,10 +21,11 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\Keepiq\Service\CertificateAuthorityService;
+use OCA\Keepiq\Service\DashboardCaHealth;
 use OCA\Keepiq\Service\DashboardSummaryService;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -32,6 +33,7 @@ use RuntimeException;
  * The CA-health card mirrors the CA status, degrades to null, and is admin-only.
  */
 #[CoversClass(DashboardSummaryService::class)]
+#[CoversClass(DashboardCaHealth::class)]
 class DashboardSummaryCaHealthTest extends TestCase {
 	/**
 	 * A summary service with only a CA service and a logger.
@@ -42,9 +44,11 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * @return DashboardSummaryService
 	 */
 	private function service(CertificateAuthorityService $caService, ?LoggerInterface $logger = null): DashboardSummaryService {
+		$logger ??= $this->createMock(originalClassName: LoggerInterface::class);
+
 		return new DashboardSummaryService(
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class),
-			caService: $caService,
+			logger: $logger,
+			caHealth: new DashboardCaHealth(caService: $caService, logger: $logger),
 		);
 	}//end service()
 
@@ -88,10 +92,10 @@ class DashboardSummaryCaHealthTest extends TestCase {
 		foreach (['healthy', 'expiring_soon', 'action_required', 'not_configured', 'odd'] as $status) {
 			$ca = $this->createMock(originalClassName: CertificateAuthorityService::class);
 			$ca->method('getStatus')->willReturn(['status' => $status]);
+			$logger  = $this->createMock(originalClassName: LoggerInterface::class);
 			$service = new DashboardSummaryService(
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				caService: $ca,
-				l10n: $l10n,
+				logger: $logger,
+				caHealth: new DashboardCaHealth(caService: $ca, logger: $logger, l10n: $l10n),
 			);
 			$labels[$status] = $service->fetchSummary(userId: 'root', isAdmin: true)['ca_health']['statusLabel'];
 		}

@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\FolderMapper;
@@ -39,7 +40,6 @@ use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -67,10 +67,8 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 	 * @param ApplicationMapper|null $applicationMapper Pending-application counter
 	 * @param RotationFlagMapper|null $rotationFlagMapper Rotation-due counter (rotation-expiry-policies
 	 *                                                    §7.2)
-	 * @param CertificateAuthorityService|null $caService The CA service (admin CA-health card,
-	 *                                                    certificate-lifecycle §5.1)
+	 * @param DashboardCaHealth|null $caHealth The admin CA-health card (certificate-lifecycle §5.1)
 	 * @param HoneyAlertMapper|null $honeyAlertMapper Open honey-alert counter (honey-credentials)
-	 * @param IL10N|null $l10n Translates the CA card's status label; English without it
 	 *
 	 * @return void
 	 */
@@ -81,9 +79,8 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 		private ?ShareTargetMapper $shareTargetMapper = null,
 		private ?ApplicationMapper $applicationMapper = null,
 		private ?RotationFlagMapper $rotationFlagMapper = null,
-		private ?CertificateAuthorityService $caService = null,
+		private ?DashboardCaHealth $caHealth = null,
 		private ?HoneyAlertMapper $honeyAlertMapper = null,
-		private ?IL10N $l10n = null,
 	) {
 	}//end __construct()
 
@@ -116,7 +113,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 		$summary = $this->userCounts(userId: $userId) + [
 			'pending_apps_count' => null,
 			'is_admin' => $isAdmin,
-			'last_updated' => date('c'),
+			'last_updated' => (new DateTime())->format('c'),
 		];
 
 		if ($isAdmin === true) {
@@ -169,7 +166,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 				counter: fn () => $this->applicationMapper?->countPending() ?? 0,
 				metricId: 'pending_apps_count',
 			),
-			'ca_health' => $this->caHealthCard(),
+			'ca_health' => $this->caHealth?->card(),
 			'honey_alert_count' => $this->safeCount(
 				counter: fn () => $this->honeyAlertMapper?->countUnacknowledged() ?? 0,
 				metricId: 'honey_alert_count',
@@ -217,60 +214,6 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 
 		return count($this->folderMapper->findByOwner('user', $userId));
 	}//end foldersCount()
-
-	/**
-	 * The admin-only CA-health card (certificate-lifecycle §5.1):
-	 * status + root/intermediate expiry + issued-certificate counts.
-	 * Fail-soft — a CA error yields null rather than breaking the
-	 * whole summary.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function caHealthCard(): ?array {
-		if ($this->caService === null) {
-			return null;
-		}
-
-		try {
-			$status = $this->caService->getStatus();
-
-			return [
-				'status' => $status['status'],
-				'statusLabel' => $this->caStatusLabel(status: (string)$status['status']),
-				'rootExpiresAt' => $status['root']['expiresAt'] ?? null,
-				'intermediateExpiresAt' => $status['intermediate']['expiresAt'] ?? null,
-				'issued' => ($status['issued'] ?? null),
-			];
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'Keepiq: CA-health card unavailable: ' . $exception->getMessage(),
-				['app' => 'keepiq']
-			);
-
-			return null;
-		}
-	}//end caHealthCard()
-
-	/**
-	 * The words the dashboard's CA card shows for a CA status, translated when a translator is wired.
-	 *
-	 * @param string $status The CA status: healthy, expiring_soon, action_required or not_configured.
-	 *
-	 * @return string The label; an unknown status is shown as it is.
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-ca-health-status-card-admin-v1
-	 */
-	private function caStatusLabel(string $status): string {
-		// Literal t() calls, so the backend key scan finds each label.
-		$l10n = $this->l10n;
-		return match ($status) {
-			'healthy' => ($l10n?->t('Healthy') ?? 'Healthy'),
-			'expiring_soon' => ($l10n?->t('Expiring soon') ?? 'Expiring soon'),
-			'action_required' => ($l10n?->t('Action required') ?? 'Action required'),
-			'not_configured' => ($l10n?->t('Not configured') ?? 'Not configured'),
-			default => $status,
-		};
-	}//end caStatusLabel()
 
 	/**
 	 * Run a counter callback, logging+degrading to zero on failure.
