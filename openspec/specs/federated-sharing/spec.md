@@ -166,12 +166,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's copy MUST show the new name or URL after his server pulls the update
 
 #### Scenario: Revocation removes Bob's copy
+@e2e exclude Partly covered on Alice's server by tests/Unit/Controller/FederatedShareControllerTest.php::testDestroyRevokesTheShare (revoking asks the service for the owner's share) and tests/Unit/Db/ShareSaveVersionLockTest.php::testTheRetryJobSkipsAnInactiveShareButDeliversARevokesUnshare (the unshare of a revoked share is still delivered); Bob's server deleting the copy needs two instances and is not asserted (phpunit)
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice revokes it
 - **THEN** Bob's server MUST delete the copy from Bob's vault
 
 #### Scenario: Deleting the secret for good removes Bob's copy
+@e2e exclude Partly covered on Alice's server by tests/Unit/Service/FederatedNotificationDeliveryGapsTest.php::testADeletedSecretsUnshareWithoutAVersionKeepsRetrying (a deleted secret's SHARE_UNSHARED is scheduled again while Bob's server is unreachable) and tests/Unit/Db/ShareSaveVersionLockTest.php::testAnUnshareDroppedAfterThirtyDaysLeavesARowWrittenMeanwhile (the retry window); the purge triggers and Bob's server deleting the copy are not asserted (phpunit)
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret is deleted for good, because she purges it from the trash, the retention job purges it or her account is deleted
@@ -359,6 +361,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when Alice chooses to save without Bob, the save MUST go through with Bob's share suspended
 
 #### Scenario: Bob's partner renewed its root
+@e2e exclude Covered in part by tests/store/federatedShare.sync.spec.js::saves nothing and encrypts nothing while a partner root is not the pinned one (the web app saves nothing, keeps Bob's share and names the partner whose root is not the pinned one) and tests/store/federatedShare.sync.spec.js::encrypts the whole new value for a verified recipient and sends only ciphertext (a save with a verified root goes through) (vitest). The browser extension path and the administrator re-pin itself have no test of their own.
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`, whose administrator renewed its Keepiq root after it was pinned here
 - **WHEN** Alice saves a new password, in the web app or in the browser extension
@@ -366,6 +369,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when an administrator has re-pinned the partner, Alice's next save MUST go through with Bob's share updated
 
 #### Scenario: Sharing to Bob's partner is turned off
+@e2e exclude Partly covered by tests/Unit/Controller/FederationControllerLookupTest.php::testOutboundDisabledIsForbidden (the lookup answers outbound_disabled with 403) and tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff; that nothing is saved, Bob's share stays active and the next save goes through when sharing is turned on again is not asserted (phpunit)
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`
 - **WHEN** an administrator turns outbound sharing off for that partner and Alice then saves a new password
@@ -380,6 +384,7 @@ When the partner certificate lookup for an active partner share answers that the
 - @e2e exclude covered by tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff (phpunit; the service throws before any share row is written) and tests/components/FederatedShareForm.spec.js::says when sharing with the organisation is turned off (vitest)
 
 #### Scenario: Alice's clock is wrong
+@e2e exclude Covered by tests/store/shareSave.spec.js::refuses the save and keeps the partner share when this device clock is past the certificate validity (nothing is saved, no partner is offered to leave out, and the text asks Alice to check her device's date and time) (vitest).
 
 - **GIVEN** a secret shared with Bob on a partner instance, and Alice's device clock set a year ahead
 - **WHEN** Alice saves a new password in the web app
