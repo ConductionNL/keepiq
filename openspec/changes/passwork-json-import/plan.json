@@ -86,6 +86,27 @@
       "id": 16,
       "title": "4.1 Ship with the next keepiq beta.",
       "status": "pending"
+    },
+    {
+      "id": 17,
+      "title": "2b.6e Destination per vault: match by name with the writable team folders, else a new team folder; rows can be changed; colliding rows are named and confirmed.",
+      "status": "pending",
+      "tracking_issue": 2962,
+      "feature_branch": "feature/2962/import-vault-destinations"
+    },
+    {
+      "id": 18,
+      "title": "2b.6f The step as a full-width table with one named row per vault; selects carry a visible label.",
+      "status": "pending",
+      "tracking_issue": 2962,
+      "feature_branch": "feature/2962/import-vault-destinations"
+    },
+    {
+      "id": 19,
+      "title": "2b.6g Commit follows the rows: matched vaults go into the existing team folder, new ones are created and shared; the summary lists per vault where it went.",
+      "status": "pending",
+      "tracking_issue": 2962,
+      "feature_branch": "feature/2962/import-vault-destinations"
     }
   ]
 }
