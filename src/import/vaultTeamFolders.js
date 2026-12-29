@@ -16,7 +16,7 @@ import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
 import { useSecretStore } from '../store/modules/secret.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
-import { DESTINATION_EXISTING, DESTINATION_NEW, DESTINATION_NONE, proposeDestinations } from './vaultDestinations.js'
+import { DESTINATION_EXISTING, DESTINATION_NEW, DESTINATION_NONE, destinationCollisions, proposeDestinations } from './vaultDestinations.js'
 
 /** The import format whose top-level folders are Passwork vaults. */
 export const PASSWORK_FORMAT = 'passwork-json'
@@ -82,7 +82,23 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		members: {},
 		/** @type {Object<string, {kind: string, teamFolderId?: string, name: string}>} Where each vault lands (keepiq#2962). */
 		destinations: {},
+		/** @type {boolean} Whether the importer confirmed that colliding vaults merge into one place (keepiq#2962). */
+		mergeConfirmed: false,
 	}),
+
+	getters: {
+		/**
+		 * Whether the folders step may go on: no two vaults land in one place
+		 * without the importer confirming the merge.
+		 *
+		 * @param {object} state The store state.
+		 * @return {boolean}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+		 */
+		mayGoOn(state) {
+			return !state.enabled || state.mergeConfirmed || destinationCollisions(state.destinations).length === 0
+		},
+	},
 
 	actions: {
 		/**
@@ -118,6 +134,7 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		 */
 		setDestination(vault, destination) {
 			this.destinations = { ...this.destinations, [vault]: { ...destination } }
+			this.mergeConfirmed = false
 		},
 	},
 })

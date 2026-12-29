@@ -2543,7 +2543,8 @@
         "Do not share (stays in my vault)": "Do not share (stays in my vault)",
         "{vault}: kept in your own vault, not shared": "{vault}: kept in your own vault, not shared",
         "{vault}: moved into the existing team folder {name}": "{vault}: moved into the existing team folder {name}",
-        "{vault}: shared as the new team folder {name}": "{vault}: shared as the new team folder {name}"
+        "{vault}: shared as the new team folder {name}": "{vault}: shared as the new team folder {name}",
+        "Merge the vaults that land in one place": "Merge the vaults that land in one place"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -2548,7 +2548,8 @@
         "Do not share (stays in my vault)": "Niet delen (blijft in mijn kluis)",
         "{vault}: kept in your own vault, not shared": "{vault}: in je eigen kluis gehouden, niet gedeeld",
         "{vault}: moved into the existing team folder {name}": "{vault}: verplaatst naar de bestaande teammap {name}",
-        "{vault}: shared as the new team folder {name}": "{vault}: gedeeld als de nieuwe teammap {name}"
+        "{vault}: shared as the new team folder {name}": "{vault}: gedeeld als de nieuwe teammap {name}",
+        "Merge the vaults that land in one place": "Voeg de kluizen samen die op één plek uitkomen"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -24,6 +24,14 @@
 				data-testid="import-vault-collision">
 				{{ t('keepiq', 'These vaults land in one place: {vaults}. Change one, or go on to merge them.', { vaults: group.join(', ') }) }}
 			</p>
+			<NcCheckboxRadioSwitch
+				v-if="collisions.length > 0"
+				:modelValue="sharing.mergeConfirmed"
+				type="switch"
+				data-testid="import-vault-merge-confirm"
+				@update:modelValue="sharing.mergeConfirmed = $event">
+				{{ t('keepiq', 'Merge the vaults that land in one place') }}
+			</NcCheckboxRadioSwitch>
 			<table class="vault-team-folders__table" data-testid="import-vault-table">
 				<thead>
 					<tr>

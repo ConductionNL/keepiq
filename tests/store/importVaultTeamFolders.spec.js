@@ -187,6 +187,25 @@ describe('Passwork vaults as team folders', () => {
 		expect(remove).not.toHaveBeenCalled()
 	})
 
+	it('goes on only once two vaults landing in one place are confirmed as a merge', () => {
+		const sharing = useVaultSharingStore()
+		sharing.setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		sharing.setDestination('Finance', { kind: 'new', name: 'Finance' })
+		expect(sharing.mayGoOn).toBe(true)
+
+		sharing.setDestination('Finance', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		expect(sharing.mayGoOn).toBe(false)
+
+		sharing.mergeConfirmed = true
+		expect(sharing.mayGoOn).toBe(true)
+
+		sharing.setDestination('Finance', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+		expect(sharing.mayGoOn).toBe(false)
+
+		sharing.enabled = false
+		expect(sharing.mayGoOn).toBe(true)
+	})
+
 	it('shares nothing for an export without vaults', async () => {
 		const spies = mockStores()
 		expect(await shareVaultTeamFolders([], '')).toEqual({

@@ -531,6 +531,9 @@ export default {
 			if (this.store.step === 'mapping') {
 				return this.store.rows.length > 0 && this.store.mappingHasName
 			}
+			if (this.store.step === 'folders' && this.store.teamFolderVaults.length > 0) {
+				return useVaultSharingStore().mayGoOn
+			}
 			return true
 		},
 
