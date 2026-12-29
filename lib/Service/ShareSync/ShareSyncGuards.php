@@ -414,13 +414,23 @@ class ShareSyncGuards {
 				continue;
 			}
 
-			$action = $this->rowAction(left: array_key_exists($field, $update) === false, whenLeftOut: $whenLeftOut);
+			// A row that carries the field is always checked; one that leaves it out follows leftOutAction().
+			$action = $whenLeftOut;
+			if (array_key_exists($field, $update) === true) {
+				$action = 'check';
+			}
+
 			if ($action === 'clear') {
 				$updates[$index][$field] = null;
 			}
 
 			if ($action === 'check') {
-				$this->assertRowMirrorsSource(field: $field, mirrors: $this->rowHolds(update: $update, field: $field) === $sourceHolds);
+				$rowHolds = (new FederatedValueFields())->blob(value: ($update[$field] ?? null)) !== null;
+				if ($rowHolds !== $sourceHolds) {
+					throw new InvalidArgumentException(
+						message: 'Every row must carry the '.$field.' the source holds, and none it does not'
+					);
+				}
 			}
 		}
 
@@ -469,22 +479,6 @@ class ShareSyncGuards {
 	}//end withoutValuelessCopies()
 
 	/**
-	 * What to do with a row that carries a value: check it, unless it leaves the field out.
-	 *
-	 * @param bool $left Whether the row leaves the field out
-	 * @param string $whenLeftOut What to do with a row that leaves it out (leftOutAction())
-	 *
-	 * @return string `clear`, `skip` or `check`
-	 */
-	private function rowAction(bool $left, string $whenLeftOut): string {
-		if ($left === false) {
-			return 'check';
-		}
-
-		return $whenLeftOut;
-	}//end rowAction()
-
-	/**
 	 * What to do with a row that carries a value but leaves a field out.
 	 *
 	 * @param bool $sourceHolds Whether the source holds a value for the field after this sync
@@ -503,36 +497,6 @@ class ShareSyncGuards {
 
 		return 'skip';
 	}//end leftOutAction()
-
-	/**
-	 * Whether an update row carries a value blob for a field.
-	 *
-	 * @param array<string,mixed> $update The blob row
-	 * @param string $field `totp` or `passkeys`
-	 *
-	 * @return bool
-	 */
-	private function rowHolds(array $update, string $field): bool {
-		return (new FederatedValueFields())->blob(value: ($update[$field] ?? null)) !== null;
-	}//end rowHolds()
-
-	/**
-	 * Refuse a row whose value for a field disagrees with what the source holds.
-	 *
-	 * @param string $field `totp` or `passkeys`
-	 * @param bool $mirrors Whether the row's value for the field agrees with what the source holds
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the row does not mirror the source
-	 */
-	private function assertRowMirrorsSource(string $field, bool $mirrors): void {
-		if ($mirrors === false) {
-			throw new InvalidArgumentException(
-				message: 'Every row must carry the '.$field.' the source holds, and none it does not'
-			);
-		}
-	}//end assertRowMirrorsSource()
 
 	/**
 	 * Whether an update row carries ciphertext for its copy: a non-empty key,
