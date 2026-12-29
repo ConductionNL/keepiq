@@ -22,6 +22,7 @@ The system MUST register five named Keepiq admin settings areas that Nextcloud c
 Every Keepiq endpoint that requires administration MUST be guarded by `#[AuthorizedAdminSetting]` naming exactly one area class, or by `AdminAreaAuthorizer::holds()` naming exactly one area class inside a service. Instance administrators MUST pass every guard. A user outside the area MUST be refused before the controller body runs. The admin settings MUST be read and written per area, through `/api/settings/admin/{general,policies,applications,audit}`, and an area write MUST refuse a key of another area. Version and trash retention MUST belong to Policies.
 
 #### Scenario: Auditor cannot change policies
+@e2e exclude covered by tests/Unit/Controller/AdminAreaGuardTest.php::testTheMiddlewareAdmitsOnlyTheArea, cases 'auditor cannot PUT policies' and 'auditor cannot read policies' (phpunit: with only the Audit and compliance area delegated, Nextcloud's admin-setting middleware refuses AdminAreaSettingsController::updatePolicySettings, which carries #[AuthorizedAdminSetting(PolicyAdminSettings::class)]; the method never runs, so no setting changes). Delegating an area needs a second group in Nextcloud's Administration privileges, which the e2e instance does not have
 
 - **GIVEN** a member of a group delegated only the "Audit and compliance" area
 - **WHEN** they call `PUT /api/settings/admin/policies`
