@@ -166,12 +166,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's copy MUST show the new name or URL after his server pulls the update
 
 #### Scenario: Revocation removes Bob's copy
+@e2e exclude Server-to-server OCM with no UI surface; covered by tests/Unit/Federation/FederatedRemoteChangeTest.php::testARevocationDeletesTheCopy (an unshare notification deletes the accepted copy and marks the share revoked) (phpunit).
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice revokes it
 - **THEN** Bob's server MUST delete the copy from Bob's vault
 
 #### Scenario: Deleting the secret for good removes Bob's copy
+@e2e exclude Server-to-server OCM and background retry with no UI surface; covered by tests/Unit/Federation/FederatedSourceDeletedTest.php::testDeletingTheSecretForGoodEndsEachPartnerShare (purge, retention and account deletion each queue or send SHARE_UNSHARED), tests/Unit/Federation/FederatedSourceDeletedTest.php::testAnUnreachablePartnerIsRetriedForThirtyDaysThenTheShareIsDropped (the 30-day retry) and tests/Unit/Federation/FederatedRemoteChangeTest.php::testARevocationDeletesTheCopy (Bob's server deletes the copy) (phpunit).
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret is deleted for good, because she purges it from the trash, the retention job purges it or her account is deleted
