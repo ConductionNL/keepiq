@@ -165,40 +165,65 @@ class MigrationController extends OCSController {
 				acceptUnrecoverable: $acceptUnrecoverable
 			);
 			return new JSONResponse(data: $result);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (MigrationIncompleteException $e) {
-			// Distinct from a generic fault: the migration is intact, still
-			// in progress, and resumable. The client must not treat this as
-			// "rotation finished".
-			//
-			// `requiredAcknowledgement` is the authoritative number of
-			// unrecoverable records. The client echoes it back rather than
-			// counting its own failure list, which counts a different thing —
-			// one entry per failed record per pass, versus distinct records
-			// currently failed. Null when the refusal is about rows nobody has
-			// attempted yet, which resuming fixes rather than acknowledging.
-			$body = [
-				'error' => 'migration_incomplete',
-				'message' => $e->getMessage(),
-			];
+		} catch (Exception $e) {
+			return $this->completionFailure(error: $e);
+		}//end try
+	}//end complete()
 
-			$required = $e->getRequiredAcknowledgement();
-			if ($required !== null) {
-				$body['requiredAcknowledgement'] = $required;
-			}
+	/**
+	 * The response a refused or failed completion answers with.
+	 *
+	 * @param Exception $error What the completion threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function completionFailure(Exception $error): JSONResponse {
+		if ($error instanceof ForbiddenException) {
+			return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
 
-			return new JSONResponse(data: $body, statusCode: Http::STATUS_CONFLICT);
-		} catch (NotFoundException $e) {
+		if ($error instanceof MigrationIncompleteException) {
+			return $this->incompleteResponse(error: $error);
+		}
+
+		if ($error instanceof NotFoundException) {
 			// Was falling through to the generic arm and returning 400, while
 			// getWork and all three re-encryption endpoints return 404 for the
 			// same condition. A client could not tell "no such migration" from
 			// "malformed request" on the one endpoint where it matters most.
-			return new MessageResponse(error: $e, status: Http::STATUS_NOT_FOUND);
-		} catch (Exception $e) {
-			return new MessageResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
-		}//end try
-	}//end complete()
+			return new MessageResponse(error: $error, status: Http::STATUS_NOT_FOUND);
+		}
+
+		return new MessageResponse(error: $error, status: Http::STATUS_BAD_REQUEST);
+	}//end completionFailure()
+
+	/**
+	 * The 409 answer for a migration that is intact, still in progress and resumable.
+	 *
+	 * Distinct from a generic fault: the client must not treat this as "rotation finished".
+	 * `requiredAcknowledgement` is the authoritative number of unrecoverable records. The
+	 * client echoes it back rather than counting its own failure list, which counts a
+	 * different thing: one entry per failed record per pass, versus distinct records
+	 * currently failed. Absent when the refusal is about rows nobody has attempted yet,
+	 * which resuming fixes rather than acknowledging.
+	 *
+	 * @param MigrationIncompleteException $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function incompleteResponse(MigrationIncompleteException $error): JSONResponse {
+		$body = [
+			'error' => 'migration_incomplete',
+			'message' => $error->getMessage(),
+		];
+
+		$required = $error->getRequiredAcknowledgement();
+		if ($required !== null) {
+			$body['requiredAcknowledgement'] = $required;
+		}
+
+		return new JSONResponse(data: $body, statusCode: Http::STATUS_CONFLICT);
+	}//end incompleteResponse()
 
 	/**
 	 * Abort a migration, returning the vault to the old suite.
@@ -236,26 +261,44 @@ class MigrationController extends OCSController {
 
 			$result = $this->migrationService->abortMigration(migrationId: $id, actorId: $user->getUID());
 			return new JSONResponse(data: $result);
-		} catch (ForbiddenException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		} catch (MigrationAbortRefusedException $e) {
-			// The migration is intact and resumable — a record has already
+		} catch (Exception $e) {
+			return $this->abortFailure(error: $e);
+		}//end try
+	}//end abort()
+
+	/**
+	 * The response a refused or failed abort answers with.
+	 *
+	 * @param Exception $error What the abort threw
+	 *
+	 * @return JSONResponse
+	 */
+	private function abortFailure(Exception $error): JSONResponse {
+		if ($error instanceof ForbiddenException) {
+			return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		if ($error instanceof MigrationAbortRefusedException) {
+			// The migration is intact and resumable: a record has already
 			// moved, so abort would lose data. Distinct from a generic fault so
 			// the client offers "resume", not "try abort again".
 			return new JSONResponse(
 				data: [
 					'error' => 'migration_abort_refused',
-					'message' => $e->getMessage(),
-					'committed' => $e->getCommitted(),
+					'message' => $error->getMessage(),
+					'committed' => $error->getCommitted(),
 				],
 				statusCode: Http::STATUS_CONFLICT
 			);
-		} catch (NotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
-		} catch (Exception $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
-		}//end try
-	}//end abort()
+		}
+
+		$status = Http::STATUS_BAD_REQUEST;
+		if ($error instanceof NotFoundException) {
+			$status = Http::STATUS_NOT_FOUND;
+		}
+
+		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
+	}//end abortFailure()
 
 	/**
 	 * List the records still bound to the migration's old suite.
