@@ -546,27 +546,52 @@ class TeamFolderQueryService {
 	 */
 	public function mayCoverAnyOf(string $memberType, string $memberId, array $userIds): bool {
 		if ($memberType === 'user') {
-			foreach ($userIds as $userId) {
-				if (mb_strtolower($memberId) === mb_strtolower($userId)) {
-					return true;
-				}
-			}
-
-			return false;
+			return $this->isUserAmong(userId: $memberId, userIds: $userIds);
 		}
 
 		if ($memberType !== 'group') {
 			return false;
 		}
 
-		foreach ($userIds as $userId) {
-			if ($this->groupManager->isInGroup($userId, $memberId) === true) {
+		return $this->hasMemberAmong(groupId: $memberId, userIds: $userIds)
+			|| $this->hasSubAdminAmong(groupId: $memberId, userIds: $userIds);
+	}//end mayCoverAnyOf()
+
+	/**
+	 * Whether a user ID is one of the given users, case-insensitively.
+	 *
+	 * @param string   $userId  The membership's user ID
+	 * @param string[] $userIds The users to look for
+	 *
+	 * @return bool
+	 */
+	private function isUserAmong(string $userId, array $userIds): bool {
+		foreach ($userIds as $candidate) {
+			if (mb_strtolower($userId) === mb_strtolower($candidate)) {
 				return true;
 			}
 		}
 
-		return $this->hasSubAdminAmong(groupId: $memberId, userIds: $userIds);
-	}//end mayCoverAnyOf()
+		return false;
+	}//end isUserAmong()
+
+	/**
+	 * Whether one of the given users is in a group, read through `isInGroup()`.
+	 *
+	 * @param string   $groupId The group ID
+	 * @param string[] $userIds The users to look for
+	 *
+	 * @return bool
+	 */
+	private function hasMemberAmong(string $groupId, array $userIds): bool {
+		foreach ($userIds as $userId) {
+			if ($this->groupManager->isInGroup($userId, $groupId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasMemberAmong()
 
 	/**
 	 * Whether one of the given users is a subadmin of a group, and so can add
