@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Ní raibh súil agam leis seo",
         "Credential handovers": "Dintiúir a tugadh ar láimh",
         "The administrator account of your environment is yours. We never had its password.": "Is leatsa cuntas riarthóra do thimpeallachta. Ní raibh a phasfhocal againn riamh.",
-        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós"
+        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Tagann na vailteanna seo go dtí an áit chéanna: {vaults}. Athraigh ceann acu, nó lean ar aghaidh chun iad a chumasc.",
+        "Passwords": "Pasfhocail",
+        "Destination": "Ceann scríbe",
+        "Destination of {vault}": "Ceann scríbe {vault}",
+        "Name of the new team folder for {vault}": "Ainm an fhillteáin foirne nua do {vault}",
+        "Only you": "Tusa amháin",
+        "Only the owner": "An t-úinéir amháin",
+        "Existing: {name}": "Atá ann: {name}",
+        "New: {name}": "Nua: {name}",
+        "Do not share (stays in my vault)": "Ná comhroinn (fanann sé i mo vailt)",
+        "{vault}: kept in your own vault, not shared": "{vault}: coinnithe i do vailt féin, gan comhroinnt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: bogtha go dtí an fillteán foirne atá ann {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: comhroinnte mar an fillteán foirne nua {name}",
+        "Merge the vaults that land in one place": "Cumaisc na vailteanna a thagann go dtí an áit chéanna"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -2386,7 +2386,21 @@
         "I did not expect this": "Quai n'hai jau betg spetgà",
         "Credential handovers": "Datas d'access surdadas",
         "The administrator account of your environment is yours. We never had its password.": "Il conto d'administratur da tes ambient è tes. Nus n'avain mai gì ses pled-clav.",
-        "Viewed, not yet confirmed": "Vis, anc betg confermà"
+        "Viewed, not yet confirmed": "Vis, anc betg confermà",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Quests tresors arrivan al medem lieu: {vaults}. Mida in dad els u cuntinuescha per als unir.",
+        "Passwords": "Pleds-clav",
+        "Destination": "Destinaziun",
+        "Destination of {vault}": "Destinaziun da {vault}",
+        "Name of the new team folder for {vault}": "Num da la nova cartella da team per {vault}",
+        "Only you": "Mo ti",
+        "Only the owner": "Mo il possessur",
+        "Existing: {name}": "Existenta: {name}",
+        "New: {name}": "Nova: {name}",
+        "Do not share (stays in my vault)": "Betg cundivider (resta en mes tresor)",
+        "{vault}: kept in your own vault, not shared": "{vault}: tegnì en tes agen tresor, betg cundividì",
+        "{vault}: moved into the existing team folder {name}": "{vault}: spustà en la cartella da team existenta {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: cundividì sco nova cartella da team {name}",
+        "Merge the vaults that land in one place": "Unir ils tresors che arrivan al medem lieu"
     },
     "plurals": {}
 }

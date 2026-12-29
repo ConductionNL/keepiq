@@ -2530,7 +2530,21 @@
         "I did not expect this": "Ech hunn dat net erwaart",
         "Credential handovers": "Iwwerginn Zougangsdaten",
         "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert.",
-        "Viewed, not yet confirmed": "Gekuckt, nach net confirméiert"
+        "Viewed, not yet confirmed": "Gekuckt, nach net confirméiert",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Dës Tresoren landen op enger Plaz: {vaults}. Änner een dovun, oder fuer weider, fir se zesummenzeleeën.",
+        "Passwords": "Passwierder",
+        "Destination": "Zil",
+        "Destination of {vault}": "Zil vun {vault}",
+        "Name of the new team folder for {vault}": "Numm vum neien Teamdossier fir {vault}",
+        "Only you": "Just du",
+        "Only the owner": "Just de Besëtzer",
+        "Existing: {name}": "Bestoend: {name}",
+        "New: {name}": "Nei: {name}",
+        "Do not share (stays in my vault)": "Net deelen (bleift a mengem Tresor)",
+        "{vault}: kept in your own vault, not shared": "{vault}: an dengem eegenen Tresor behalen, net gedeelt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: an de bestoende Teamdossier {name} geréckelt",
+        "{vault}: shared as the new team folder {name}": "{vault}: als neien Teamdossier {name} gedeelt",
+        "Merge the vaults that land in one place": "D'Tresoren zesummeleeën, déi op enger Plaz landen"
     },
     "plurals": {}
 }

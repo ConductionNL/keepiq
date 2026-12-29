@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Ma kontx nistenna dan",
         "Credential handovers": "Kredenzjali mgħoddija",
         "The administrator account of your environment is yours. We never had its password.": "Il-kont tal-amministratur tal-ambjent tiegħek huwa tiegħek. Qatt ma kellna l-password tiegħu.",
-        "Viewed, not yet confirmed": "Rat, għadu mhux ikkonfermat"
+        "Viewed, not yet confirmed": "Rat, għadu mhux ikkonfermat",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Dawn il-kaxxi-forti jispiċċaw fl-istess post: {vaults}. Ibdel waħda minnhom, jew kompli biex tgħaqqadhom.",
+        "Passwords": "Passwords",
+        "Destination": "Destinazzjoni",
+        "Destination of {vault}": "Destinazzjoni ta' {vault}",
+        "Name of the new team folder for {vault}": "Isem il-folder tat-tim il-ġdid għal {vault}",
+        "Only you": "Int biss",
+        "Only the owner": "Is-sid biss",
+        "Existing: {name}": "Eżistenti: {name}",
+        "New: {name}": "Ġdid: {name}",
+        "Do not share (stays in my vault)": "Taqsamx (jibqa' fil-kaxxa-forti tiegħi)",
+        "{vault}: kept in your own vault, not shared": "{vault}: inżammet fil-kaxxa-forti tiegħek, mhux maqsuma",
+        "{vault}: moved into the existing team folder {name}": "{vault}: imċaqalqa fil-folder tat-tim eżistenti {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: maqsuma bħala l-folder tat-tim il-ġdid {name}",
+        "Merge the vaults that land in one place": "Għaqqad il-kaxxi-forti li jispiċċaw fl-istess post"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )
