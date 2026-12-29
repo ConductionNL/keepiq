@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Atkūrimo rakto dar nėra. Vienas iš pareigūnų jį sukuria savo Keepiq nustatymuose.",
         "Off": "Išjungta",
         "Officer {user} has no encryption set up yet.": "Pareigūnas {user} dar nenustatė šifravimo.",
-        "Officers (user IDs, separated by commas)": "Pareigūnai (naudotojų ID, atskirti kableliais)",
         "Policy": "Taisyklės",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Paskelbkite šį kontrolinį kodą organizacijos viduje, kad naudotojai galėtų jį patikrinti prieš registruodamiesi.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Atkurta padedant {officer}. Dabar pakeiskite saugyklos raktą: Nustatymai, Saugumas: \"Mano pagrindinis slaptažodis buvo atskleistas\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Šito nesitikiu",
         "Credential handovers": "Perduoti prisijungimo duomenys",
         "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio.",
-        "Viewed, not yet confirmed": "Peržiūrėta, dar nepatvirtinta"
+        "Viewed, not yet confirmed": "Peržiūrėta, dar nepatvirtinta",
+        "Officers": "Atsakingi asmenys",
+        "Search users by name": "Ieškoti naudotojų pagal vardą",
+        "Not available: has not set up a vault yet": "Nepasiekiama: dar nenustatė saugyklos",
+        "These accounts no longer exist: {ids}": "Šių paskyrų nebėra: {ids}",
+        "Enter a number from 1 to {max}.": "Įveskite skaičių nuo 1 iki {max}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

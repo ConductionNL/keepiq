@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Enginn endurheimtulykill enn. Einn fulltrúanna býr hann til í Keepiq-stillingunum sínum.",
         "Off": "Slökkt",
         "Officer {user} has no encryption set up yet.": "Fulltrúinn {user} hefur ekki sett upp dulritun enn.",
-        "Officers (user IDs, separated by commas)": "Fulltrúar (notendaauðkenni, aðskilin með kommum)",
         "Policy": "Regla",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Birtu þetta fingrafar innanhúss svo notendur geti athugað það áður en þeir skrá sig.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Endurheimt með hjálp {officer}. Skiptu um lykil hvelfingarinnar núna í Stillingar, Öryggi: \"Aðallykilorðið mitt hefur lekið\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Ég átti ekki von á þessu",
         "Credential handovers": "Afhent aðgangsgögn",
         "The administrator account of your environment is yours. We never had its password.": "Stjórnandaaðgangur umhverfis þíns er þinn. Við höfðum aldrei lykilorðið að honum.",
-        "Viewed, not yet confirmed": "Skoðað, ekki enn staðfest"
+        "Viewed, not yet confirmed": "Skoðað, ekki enn staðfest",
+        "Officers": "Ábyrgðarmenn",
+        "Search users by name": "Leita að notendum eftir nafni",
+        "Not available: has not set up a vault yet": "Ekki tiltækt: hefur ekki sett upp hvelfingu enn",
+        "These accounts no longer exist: {ids}": "Þessir reikningar eru ekki lengur til: {ids}",
+        "Enter a number from 1 to {max}.": "Sláðu inn tölu frá 1 upp í {max}."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1654,7 +1654,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Níl eochair aisghabhála ann fós. Cruthaíonn duine de na hoifigigh í ina socruithe Keepiq.",
         "Off": "As",
         "Officer {user} has no encryption set up yet.": "Níl criptiú socraithe fós ag an oifigeach {user}.",
-        "Officers (user IDs, separated by commas)": "Oifigigh (aitheantais úsáideora, scartha le camóga)",
         "Policy": "Polasaí",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Foilsigh an méarlorg seo go hinmheánach, ionas gur féidir le húsáideoirí é a sheiceáil sula gcláraíonn siad.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Aisghafa le cabhair ó {officer}. Athraigh eochair do thaisceadáin anois i Socruithe, Slándáil: \"Cuireadh mo mháistirfhocal faire i mbaol\".",
@@ -2575,7 +2574,12 @@
         "I did not expect this": "Ní raibh súil agam leis seo",
         "Credential handovers": "Dintiúir a tugadh ar láimh",
         "The administrator account of your environment is yours. We never had its password.": "Is leatsa cuntas riarthóra do thimpeallachta. Ní raibh a phasfhocal againn riamh.",
-        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós"
+        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós",
+        "Officers": "Oifigigh",
+        "Search users by name": "Cuardaigh úsáideoirí de réir ainm",
+        "Not available: has not set up a vault yet": "Níl ar fáil: níor shocraigh sé cruinneachán fós",
+        "These accounts no longer exist: {ids}": "Níl na cuntais seo ann a thuilleadh: {ids}",
+        "Enter a number from 1 to {max}.": "Cuir isteach uimhir ó 1 go {max}."
     },
     "plurals": {}
 }

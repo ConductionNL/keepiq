@@ -1630,7 +1630,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Encara no hi ha clau de recuperació. Un dels responsables la crea a la seva configuració de Keepiq.",
         "Off": "Desactivat",
         "Officer {user} has no encryption set up yet.": "El responsable {user} encara no ha configurat el xifratge.",
-        "Officers (user IDs, separated by commas)": "Responsables (ID d'usuari, separats per comes)",
         "Policy": "Política",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publiqueu aquesta empremta internament, perquè els usuaris la puguin comprovar abans d'inscriure's.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperat amb l'ajuda de {officer}. Canvieu ara la clau de la caixa forta a Configuració, Seguretat: \"La meva contrasenya mestra s'ha vist compromesa\".",
@@ -2530,7 +2529,12 @@
         "I did not expect this": "No m'ho esperava",
         "Credential handovers": "Credencials lliurades",
         "The administrator account of your environment is yours. We never had its password.": "El compte d'administrador del teu entorn és teu. Mai no n'hem tingut la contrasenya.",
-        "Viewed, not yet confirmed": "Vist, encara no confirmat"
+        "Viewed, not yet confirmed": "Vist, encara no confirmat",
+        "Officers": "Responsables",
+        "Search users by name": "Cerca usuaris pel nom",
+        "Not available: has not set up a vault yet": "No disponible: encara no ha configurat una caixa forta",
+        "These accounts no longer exist: {ids}": "Aquests comptes ja no existeixen: {ids}",
+        "Enter a number from 1 to {max}.": "Introduïu un número de l'1 a {max}."
     },
     "plurals": {}
 }

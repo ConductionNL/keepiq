@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Atkopšanas atslēgas vēl nav. Viens no atbildīgajiem to izveido savos Keepiq iestatījumos.",
         "Off": "Izslēgts",
         "Officer {user} has no encryption set up yet.": "Atbildīgajam {user} vēl nav iestatīta šifrēšana.",
-        "Officers (user IDs, separated by commas)": "Atbildīgie (lietotāju ID, atdalīti ar komatiem)",
         "Policy": "Politika",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publicējiet šo pirkstu nospiedumu iekšēji, lai lietotāji to varētu pārbaudīt pirms pieteikšanās.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Atkopts ar {officer} palīdzību. Tagad nomainiet glabātavas atslēgu sadaļā Iestatījumi, Drošība: \"Mana galvenā parole ir kompromitēta\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Es to negaidīju",
         "Credential handovers": "Nodotie piekļuves dati",
         "The administrator account of your environment is yours. We never had its password.": "Jūsu vides administratora konts pieder jums. Mums nekad nav bijusi tā parole.",
-        "Viewed, not yet confirmed": "Skatīts, vēl nav apstiprināts"
+        "Viewed, not yet confirmed": "Skatīts, vēl nav apstiprināts",
+        "Officers": "Atbildīgās personas",
+        "Search users by name": "Meklēt lietotājus pēc vārda",
+        "Not available: has not set up a vault yet": "Nav pieejams: vēl nav iestatījis seifu",
+        "These accounts no longer exist: {ids}": "Šo kontu vairs nav: {ids}",
+        "Enter a number from 1 to {max}.": "Ievadiet skaitli no 1 līdz {max}."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Încă nu există o cheie de recuperare. Unul dintre responsabili o creează în setările sale Keepiq.",
         "Off": "Dezactivat",
         "Officer {user} has no encryption set up yet.": "Responsabilul {user} nu și-a configurat încă criptarea.",
-        "Officers (user IDs, separated by commas)": "Responsabili (ID-uri de utilizator, separate prin virgulă)",
         "Policy": "Politică",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publicați această amprentă intern, ca utilizatorii să o poată verifica înainte de înscriere.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperat cu ajutorul lui {officer}. Schimbați acum cheia seifului în Setări, Securitate: \"Parola mea principală a fost compromisă\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Nu mă așteptam la asta",
         "Credential handovers": "Date de acces predate",
         "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui.",
-        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat"
+        "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat",
+        "Officers": "Responsabili",
+        "Search users by name": "Caută utilizatori după nume",
+        "Not available: has not set up a vault yet": "Indisponibil: nu și-a configurat încă seiful",
+        "These accounts no longer exist: {ids}": "Aceste conturi nu mai există: {ids}",
+        "Enter a number from 1 to {max}.": "Introdu un număr de la 1 la {max}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

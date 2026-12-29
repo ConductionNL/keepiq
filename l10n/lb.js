@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Nach keen Erëmhierstellungsschlëssel. Ee vun de Beoptraagten erstellt en a sengen Keepiq-Astellungen.",
         "Off": "Aus",
         "Officer {user} has no encryption set up yet.": "De Beoptraagten {user} huet nach keng Verschlësselung ageriicht.",
-        "Officers (user IDs, separated by commas)": "Beoptraagter (Benotzer-IDen, mat Kommaen getrennt)",
         "Policy": "Richtlinn",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publizéiert dësen Fangerofdrock intern, fir datt d'Benotzer e virum Umellen iwwerpréiwe kënnen.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Mat der Hëllef vu {officer} erëmhiergestallt. Ännert elo Ären Tresorschlëssel ënner Astellungen, Sécherheet: \"Mäi Master-Passwuert gouf kompromittéiert\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Ech hunn dat net erwaart",
         "Credential handovers": "Iwwerginn Zougangsdaten",
         "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert.",
-        "Viewed, not yet confirmed": "Gekuckt, nach net confirméiert"
+        "Viewed, not yet confirmed": "Gekuckt, nach net confirméiert",
+        "Officers": "Verantwortlech",
+        "Search users by name": "Benotzer no Numm sichen",
+        "Not available: has not set up a vault yet": "Net verfügbar: huet nach keen Tresor ageriicht",
+        "These accounts no longer exist: {ids}": "Dës Konteginn et net méi: {ids}",
+        "Enter a number from 1 to {max}.": "Gëff eng Zuel vun 1 bis {max} an."
     },
     "nplurals=2; plural=(n != 1);"
 )

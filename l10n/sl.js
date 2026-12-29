@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Obnovitvenega ključa še ni. Eden od pooblaščencev ga ustvari v svojih nastavitvah Keepiq.",
         "Off": "Izklopljeno",
         "Officer {user} has no encryption set up yet.": "Pooblaščenec {user} še nima nastavljenega šifriranja.",
-        "Officers (user IDs, separated by commas)": "Pooblaščenci (ID-ji uporabnikov, ločeni z vejicami)",
         "Policy": "Pravilnik",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Objavite ta prstni odtis interno, da ga uporabniki lahko preverijo pred prijavo.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Obnovljeno s pomočjo {officer}. Zdaj zamenjajte ključ trezorja v Nastavitve, Varnost: \"Moje glavno geslo je bilo ogroženo\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Tega ne pričakujem",
         "Credential handovers": "Predani dostopni podatki",
         "The administrator account of your environment is yours. We never had its password.": "Skrbniški račun vašega okolja je vaš. Njegovega gesla nismo nikoli imeli.",
-        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno"
+        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno",
+        "Officers": "Odgovorne osebe",
+        "Search users by name": "Poišči uporabnike po imenu",
+        "Not available: has not set up a vault yet": "Ni na voljo: še ni nastavil sefa",
+        "These accounts no longer exist: {ids}": "Teh računov ni več: {ids}",
+        "Enter a number from 1 to {max}.": "Vnesite število od 1 do {max}."
     },
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )
