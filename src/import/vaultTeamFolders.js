@@ -15,6 +15,7 @@
 import { defineStore } from 'pinia'
 import { useFolderStore } from '../store/modules/folder.js'
 import { useTeamFolderStore } from '../store/modules/teamFolder.js'
+import { proposeDestinations } from './vaultDestinations.js'
 
 /** The import format whose top-level folders are Passwork vaults. */
 export const PASSWORK_FORMAT = 'passwork-json'
@@ -78,6 +79,8 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		enabled: true,
 		/** @type {Object<string, Array<{type: string, id: string, label: string}>>} */
 		members: {},
+		/** @type {Object<string, {kind: string, teamFolderId?: string, name: string}>} Where each vault lands (keepiq#2962). */
+		destinations: {},
 	}),
 
 	actions: {
@@ -91,6 +94,29 @@ export const useVaultSharingStore = defineStore('importVaultSharing', {
 		 */
 		setMembers(vault, members) {
 			this.members = { ...this.members, [vault]: [...members] }
+		},
+
+		/**
+		 * Propose a destination for every vault by matching its name with the
+		 * writable team folders, keeping a choice already made for a vault.
+		 *
+		 * @param {Array<string>} vaults The vault names.
+		 * @param {Array<object>} teamFolders The writable team folders.
+		 * @return {void}
+		 */
+		proposeDestinations(vaults, teamFolders) {
+			this.destinations = { ...proposeDestinations(vaults, teamFolders), ...this.destinations }
+		},
+
+		/**
+		 * Set where one vault lands.
+		 *
+		 * @param {string} vault The vault name.
+		 * @param {{kind: string, teamFolderId?: string, name: string}} destination The destination.
+		 * @return {void}
+		 */
+		setDestination(vault, destination) {
+			this.destinations = { ...this.destinations, [vault]: { ...destination } }
 		},
 	},
 })
