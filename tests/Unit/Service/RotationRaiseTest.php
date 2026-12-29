@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rotation-expiry-policies/specs/rotation-expiry-policies/spec.md
+ * @spec openspec/specs/rotation-expiry-policies/spec.md
  */
 
 declare(strict_types=1);
