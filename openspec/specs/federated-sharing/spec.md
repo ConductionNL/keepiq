@@ -361,6 +361,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when Alice chooses to save without Bob, the save MUST go through with Bob's share suspended
 
 #### Scenario: Bob's partner renewed its root
+@e2e exclude Covered in part by tests/store/federatedShare.sync.spec.js::saves nothing and encrypts nothing while a partner root is not the pinned one (the web app saves nothing, keeps Bob's share and names the partner whose root is not the pinned one) and tests/store/federatedShare.sync.spec.js::encrypts the whole new value for a verified recipient and sends only ciphertext (a save with a verified root goes through) (vitest). The browser extension path and the administrator re-pin itself have no test of their own.
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`, whose administrator renewed its Keepiq root after it was pinned here
 - **WHEN** Alice saves a new password, in the web app or in the browser extension
