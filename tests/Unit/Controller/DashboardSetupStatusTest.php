@@ -1,0 +1,179 @@
+<?php
+
+/**
+ * DashboardSetupStatus: the setup status document a page carries for a full administrator.
+ *
+ * @category Test
+ * @package  OCA\Keepiq\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Keepiq\Tests\Unit\Controller;
+
+use OCA\Keepiq\Controller\DashboardSetupStatus;
+use OCA\Keepiq\Controller\SetupController;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IGroupManager;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
+
+/**
+ * Only a full administrator gets the document; everyone else, and any failure, gets null.
+ */
+class DashboardSetupStatusTest extends TestCase {
+
+	/**
+	 * A session whose user has the given id, or no user.
+	 *
+	 * @param string|null $uid The user id, or null for no user
+	 *
+	 * @return IUserSession
+	 */
+	private function session(?string $uid): IUserSession {
+		$session = $this->createMock(IUserSession::class);
+		if ($uid === null) {
+			$session->method('getUser')->willReturn(null);
+			return $session;
+		}
+
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn($uid);
+		$session->method('getUser')->willReturn($user);
+
+		return $session;
+	}//end session()
+
+	/**
+	 * A container that resolves the group manager and the setup controller.
+	 *
+	 * @param bool         $isAdmin  Whether the group manager calls the user an admin
+	 * @param JSONResponse $response The setup controller's answer
+	 *
+	 * @return ContainerInterface
+	 */
+	private function container(bool $isAdmin, JSONResponse $response): ContainerInterface {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($isAdmin);
+		$setup = $this->createMock(SetupController::class);
+		$setup->method('status')->willReturn($response);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[IGroupManager::class, $groups],
+				[SetupController::class, $setup],
+			]
+		);
+
+		return $container;
+	}//end container()
+
+	/**
+	 * Without a container the status is not available and the payload is null.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAContainerNothingIsAvailable(): void {
+		$status = new DashboardSetupStatus($this->session('admin'));
+
+		self::assertFalse($status->available());
+		self::assertNull($status->payload());
+	}//end testWithoutAContainerNothingIsAvailable()
+
+	/**
+	 * A container makes the status available.
+	 *
+	 * @return void
+	 */
+	public function testAContainerMakesTheStatusAvailable(): void {
+		$status = new DashboardSetupStatus(
+			$this->session('admin'),
+			$this->container(true, new JSONResponse(['ready' => true]))
+		);
+
+		self::assertTrue($status->available());
+	}//end testAContainerMakesTheStatusAvailable()
+
+	/**
+	 * A full administrator gets the document the endpoint answers.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorGetsTheDocument(): void {
+		$status = new DashboardSetupStatus(
+			$this->session('admin'),
+			$this->container(true, new JSONResponse(['ready' => true, 'steps' => ['ca']]))
+		);
+
+		self::assertSame(['ready' => true, 'steps' => ['ca']], $status->payload());
+	}//end testAnAdministratorGetsTheDocument()
+
+	/**
+	 * Anyone who is not a full administrator is left to ask the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testANonAdministratorGetsNull(): void {
+		$status = new DashboardSetupStatus(
+			$this->session('alice'),
+			$this->container(false, new JSONResponse(['ready' => true]))
+		);
+
+		self::assertNull($status->payload());
+	}//end testANonAdministratorGetsNull()
+
+	/**
+	 * A page with no signed-in user gets null.
+	 *
+	 * @return void
+	 */
+	public function testNoUserGetsNull(): void {
+		$status = new DashboardSetupStatus(
+			$this->session(null),
+			$this->container(true, new JSONResponse(['ready' => true]))
+		);
+
+		self::assertNull($status->payload());
+	}//end testNoUserGetsNull()
+
+	/**
+	 * An answer that is not a 200 yields null, not the error body.
+	 *
+	 * @return void
+	 */
+	public function testAnErrorAnswerGetsNull(): void {
+		$status = new DashboardSetupStatus(
+			$this->session('admin'),
+			$this->container(true, new JSONResponse(['message' => 'no'], Http::STATUS_FORBIDDEN))
+		);
+
+		self::assertNull($status->payload());
+	}//end testAnErrorAnswerGetsNull()
+
+	/**
+	 * A failure while reading the status yields null so the page never fails on it.
+	 *
+	 * @return void
+	 */
+	public function testAFailureGetsNull(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('unavailable'));
+		$status = new DashboardSetupStatus($this->session('admin'), $container);
+
+		self::assertNull($status->payload());
+	}//end testAFailureGetsNull()
+}//end class
