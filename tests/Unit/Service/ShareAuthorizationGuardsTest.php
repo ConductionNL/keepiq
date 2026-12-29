@@ -35,12 +35,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the authorisation decisions of ShareAuthorizationService that the reshare, source and grade paths share.
- *
- * @covers \OCA\Keepiq\Service\ShareAuthorizationService
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
 #[CoversClass(ShareAuthorizationService::class)]
 #[UsesClass(ShareRowVerdict::class)]
@@ -83,8 +77,8 @@ final class ShareAuthorizationGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->secrets     = $this->createMock(originalClassName: SecretMapper::class);
-		$this->delegations = $this->createMock(originalClassName: SecretDelegationMapper::class);
+		$this->secrets     = $this->createMock(type: SecretMapper::class);
+		$this->delegations = $this->createMock(type: SecretDelegationMapper::class);
 		$this->source      = $this->secret(id: 'src-1', ownerId: 'alice');
 		$this->copy        = $this->secret(id: 'copy-bob', ownerId: 'bob');
 
@@ -93,7 +87,7 @@ final class ShareAuthorizationGuardsTest extends TestCase {
 		$row->setSecretId('copy-bob');
 		$row->setTargetUserId('bob');
 		$verdict = new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row);
-		$judge   = $this->createMock(originalClassName: ShareRowJudge::class);
+		$judge   = $this->createMock(type: ShareRowJudge::class);
 		$judge->method('forCopy')->willReturn($verdict);
 		$judge->method('forPair')->willReturn($verdict);
 
