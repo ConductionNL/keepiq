@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Għad m'hemmx ċavetta tal-irkupru. Wieħed mill-uffiċjali joħloqha fl-issettjar ta' Keepiq tiegħu.",
         "Off": "Mitfi",
         "Officer {user} has no encryption set up yet.": "L-uffiċjal {user} għadu ma ssettjax il-kriptaġġ.",
-        "Officers (user IDs, separated by commas)": "Uffiċjali (IDs tal-utenti, separati b'virgoli)",
         "Policy": "Politika",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Ippubblika din il-marka tas-saba' internament, biex l-utenti jkunu jistgħu jiċċekkjawha qabel ma jirreġistraw.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Irkuprat bl-għajnuna ta' {officer}. Ibdel iċ-ċavetta tal-kaxxaforti issa f'Issettjar, Sigurtà: \"Il-password prinċipali tiegħi ġiet kompromessa\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: inżammet fil-kaxxa-forti tiegħek, mhux maqsuma",
         "{vault}: moved into the existing team folder {name}": "{vault}: imċaqalqa fil-folder tat-tim eżistenti {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: maqsuma bħala l-folder tat-tim il-ġdid {name}",
-        "Merge the vaults that land in one place": "Għaqqad il-kaxxi-forti li jispiċċaw fl-istess post"
+        "Merge the vaults that land in one place": "Għaqqad il-kaxxi-forti li jispiċċaw fl-istess post",
+        "Officers": "Uffiċjali",
+        "Search users by name": "Fittex utenti skont l-isem",
+        "Not available: has not set up a vault yet": "Mhux disponibbli: għadu ma waqqafx kaxxaforti",
+        "These accounts no longer exist: {ids}": "Dawn il-kontijiet m'għadhomx jeżistu: {ids}",
+        "Enter a number from 1 to {max}.": "Daħħal numru minn 1 sa {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID jikkonsisti minn 10 ittri u ċifri.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Imla l-Apple Team ID biex iPhone jiftaħ link tas-Send fl-app Keepiq. Ħalliha vojta biex il-links tas-Send ikomplu jinfetħu fil-browser.",
+        "Open Send links in the iOS app": "Iftaħ il-links tas-Send fl-app tal-iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "L-10 ittri u ċifri tat-tim tal-iżviluppaturi ta' Apple li jiffirma l-app."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

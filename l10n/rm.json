@@ -1550,7 +1550,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Anc nagina clav da recupero. In dals responsabels la crea en ses parameters da Keepiq.",
         "Off": "Deactivà",
         "Officer {user} has no encryption set up yet.": "Il responsabel {user} n'ha anc betg configurà la criptadi.",
-        "Officers (user IDs, separated by commas)": "Responsabels (IDs d'utilisader, separads cun commas)",
         "Policy": "Directiva",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publitgai quest impronta internamain, uschia che utilisaders la pon controllar avant ch'els s'annunzian.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperà cun agid da {officer}. Midai ussa la clav da Voss tresor en Parameters, Segirezza: \"Mes pled-clav principal è vegnì cumpromess\".",
@@ -2400,7 +2399,17 @@
         "{vault}: kept in your own vault, not shared": "{vault}: tegnì en tes agen tresor, betg cundividì",
         "{vault}: moved into the existing team folder {name}": "{vault}: spustà en la cartella da team existenta {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: cundividì sco nova cartella da team {name}",
-        "Merge the vaults that land in one place": "Unir ils tresors che arrivan al medem lieu"
+        "Merge the vaults that land in one place": "Unir ils tresors che arrivan al medem lieu",
+        "Officers": "Persunas respunsablas",
+        "Search users by name": "Tschertgar utilisaders tenor num",
+        "Not available: has not set up a vault yet": "Betg disponibel: n'ha anc betg configurà in chaschaforta",
+        "These accounts no longer exist: {ids}": "Questas contos n'existan betg pli: {ids}",
+        "Enter a number from 1 to {max}.": "Endatescha in dumber da 1 fin {max}.",
+        "An Apple Team ID is 10 letters and digits.": "In Apple Team ID cuntegna 10 letras e cifras.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Endatai l'Apple Team ID, uschè che in iPhone avra ina colliaziun da Send en l'app Keepiq. Laschai vid il champ vid per avrir ils links da Send vinavant en il navigatur.",
+        "Open Send links in the iOS app": "Avrir ils links da Send en l'app dad iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Las 10 letras e cifras da la gruppa da svilup d'Apple che suttascriva l'app."
     },
     "plurals": {}
 }

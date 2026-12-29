@@ -1630,7 +1630,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ende nuk ka çelës rikuperimi. Një nga zyrtarët e krijon te cilësimet e veta të Keepiq.",
         "Off": "Joaktiv",
         "Officer {user} has no encryption set up yet.": "Zyrtari {user} nuk ka ende të konfiguruar enkriptimin.",
-        "Officers (user IDs, separated by commas)": "Zyrtarët (ID përdoruesish, të ndara me presje)",
         "Policy": "Politika",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publikojeni këtë shenjë gishti brenda organizatës, që përdoruesit ta kontrollojnë para se të regjistrohen.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "U rikuperua me ndihmën e {officer}. Ndërroni tani çelësin e kasafortës te Cilësimet, Siguria: \"Fjalëkalimi im kryesor është komprometuar\".",
@@ -2544,7 +2543,17 @@
         "{vault}: kept in your own vault, not shared": "{vault}: u mbajt në kasafortën tënde, pa u ndarë",
         "{vault}: moved into the existing team folder {name}": "{vault}: u zhvendos në dosjen ekzistuese të ekipit {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: u nda si dosja e re e ekipit {name}",
-        "Merge the vaults that land in one place": "Bashko kasafortat që përfundojnë në të njëjtin vend"
+        "Merge the vaults that land in one place": "Bashko kasafortat që përfundojnë në të njëjtin vend",
+        "Officers": "Përgjegjësit",
+        "Search users by name": "Kërko përdoruesit sipas emrit",
+        "Not available: has not set up a vault yet": "Nuk disponohet: nuk e ka konfiguruar ende kasafortën",
+        "These accounts no longer exist: {ids}": "Këto llogari nuk ekzistojnë më: {ids}",
+        "Enter a number from 1 to {max}.": "Vendos një numër nga 1 deri në {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Një Apple Team ID përbëhet nga 10 shkronja dhe shifra.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Plotësoni Apple Team ID që një iPhone ta hapë lidhjen e Send në aplikacionin Keepiq. Lëreni bosh që lidhjet e Send të vazhdojnë të hapen në shfletues.",
+        "Open Send links in the iOS app": "Hap lidhjet e Send në aplikacionin iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 shkronjat dhe shifrat e ekipit të zhvilluesve të Apple që nënshkruan aplikacionin."
     },
     "plurals": {}
 }

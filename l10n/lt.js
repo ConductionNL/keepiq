@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Atkūrimo rakto dar nėra. Vienas iš pareigūnų jį sukuria savo Keepiq nustatymuose.",
         "Off": "Išjungta",
         "Officer {user} has no encryption set up yet.": "Pareigūnas {user} dar nenustatė šifravimo.",
-        "Officers (user IDs, separated by commas)": "Pareigūnai (naudotojų ID, atskirti kableliais)",
         "Policy": "Taisyklės",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Paskelbkite šį kontrolinį kodą organizacijos viduje, kad naudotojai galėtų jį patikrinti prieš registruodamiesi.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Atkurta padedant {officer}. Dabar pakeiskite saugyklos raktą: Nustatymai, Saugumas: \"Mano pagrindinis slaptažodis buvo atskleistas\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: palikta jūsų saugykloje, nebendrinama",
         "{vault}: moved into the existing team folder {name}": "{vault}: perkelta į esamą komandos aplanką {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: bendrinama kaip naujas komandos aplankas {name}",
-        "Merge the vaults that land in one place": "Sujungti saugyklas, kurios atsiduria vienoje vietoje"
+        "Merge the vaults that land in one place": "Sujungti saugyklas, kurios atsiduria vienoje vietoje",
+        "Officers": "Atsakingi asmenys",
+        "Search users by name": "Ieškoti naudotojų pagal vardą",
+        "Not available: has not set up a vault yet": "Nepasiekiama: dar nenustatė saugyklos",
+        "These accounts no longer exist: {ids}": "Šių paskyrų nebėra: {ids}",
+        "Enter a number from 1 to {max}.": "Įveskite skaičių nuo 1 iki {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID sudaro 10 raidžių ir skaitmenų.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Įveskite Apple Team ID, kad iPhone atidarytų Send nuorodą programoje Keepiq. Palikite tuščią, kad Send nuorodos ir toliau būtų atidaromos naršyklėje.",
+        "Open Send links in the iOS app": "Atidaryti Send nuorodas iOS programoje",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 raidžių ir skaitmenų Apple kūrėjų komandos, pasirašančios programą."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

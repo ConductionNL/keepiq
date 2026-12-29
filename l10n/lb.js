@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Nach keen Erëmhierstellungsschlëssel. Ee vun de Beoptraagten erstellt en a sengen Keepiq-Astellungen.",
         "Off": "Aus",
         "Officer {user} has no encryption set up yet.": "De Beoptraagten {user} huet nach keng Verschlësselung ageriicht.",
-        "Officers (user IDs, separated by commas)": "Beoptraagter (Benotzer-IDen, mat Kommaen getrennt)",
         "Policy": "Richtlinn",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publizéiert dësen Fangerofdrock intern, fir datt d'Benotzer e virum Umellen iwwerpréiwe kënnen.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Mat der Hëllef vu {officer} erëmhiergestallt. Ännert elo Ären Tresorschlëssel ënner Astellungen, Sécherheet: \"Mäi Master-Passwuert gouf kompromittéiert\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: an dengem eegenen Tresor behalen, net gedeelt",
         "{vault}: moved into the existing team folder {name}": "{vault}: an de bestoende Teamdossier {name} geréckelt",
         "{vault}: shared as the new team folder {name}": "{vault}: als neien Teamdossier {name} gedeelt",
-        "Merge the vaults that land in one place": "D'Tresoren zesummeleeën, déi op enger Plaz landen"
+        "Merge the vaults that land in one place": "D'Tresoren zesummeleeën, déi op enger Plaz landen",
+        "Officers": "Verantwortlech",
+        "Search users by name": "Benotzer no Numm sichen",
+        "Not available: has not set up a vault yet": "Net verfügbar: huet nach keen Tresor ageriicht",
+        "These accounts no longer exist: {ids}": "Dës Konteginn et net méi: {ids}",
+        "Enter a number from 1 to {max}.": "Gëff eng Zuel vun 1 bis {max} an.",
+        "An Apple Team ID is 10 letters and digits.": "Eng Apple Team ID besteet aus 10 Bichstawen an Zifferen.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Gitt d'Apple Team ID an, sou datt en iPhone e Send-Link an der Keepiq-App opmécht. Loosst d'Feld eidel, fir Send-Linken weider am Browser opzemaachen.",
+        "Open Send links in the iOS app": "Send-Linken an der iOS-App opmaachen",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Déi 10 Bichstawen an Zifferen vum Apple-Entwécklerteam, dat d'App ënnerschreift."
     },
     "nplurals=2; plural=(n != 1);"
 )

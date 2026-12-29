@@ -1581,7 +1581,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Noch kein Wiederherstellungsschlüssel. Eine der beauftragten Personen erstellt ihn in ihren Keepiq-Einstellungen.",
         "Off": "Aus",
         "Officer {user} has no encryption set up yet.": "Die beauftragte Person {user} hat noch keine Verschlüsselung eingerichtet.",
-        "Officers (user IDs, separated by commas)": "Beauftragte (Benutzer-IDs, durch Kommas getrennt)",
         "Policy": "Richtlinie",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Veröffentlichen Sie diesen Fingerabdruck intern, damit Benutzer ihn vor der Anmeldung prüfen können.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Mit Hilfe von {officer} wiederhergestellt. Ändern Sie jetzt Ihren Tresorschlüssel unter Einstellungen, Sicherheit: \"Mein Master-Passwort wurde kompromittiert\".",
@@ -2432,7 +2431,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: in deinem eigenen Tresor behalten, nicht geteilt",
         "{vault}: moved into the existing team folder {name}": "{vault}: in den vorhandenen Teamordner {name} verschoben",
         "{vault}: shared as the new team folder {name}": "{vault}: als neuer Teamordner {name} geteilt",
-        "Merge the vaults that land in one place": "Tresore zusammenführen, die an einem Ort landen"
+        "Merge the vaults that land in one place": "Tresore zusammenführen, die an einem Ort landen",
+        "Officers": "Beauftragte",
+        "Search users by name": "Benutzer nach Namen suchen",
+        "Not available: has not set up a vault yet": "Nicht verfügbar: hat noch keinen Tresor eingerichtet",
+        "These accounts no longer exist: {ids}": "Diese Konten existieren nicht mehr: {ids}",
+        "Enter a number from 1 to {max}.": "Gib eine Zahl von 1 bis {max} ein.",
+        "An Apple Team ID is 10 letters and digits.": "Eine Apple Team ID besteht aus 10 Buchstaben und Ziffern.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Tragen Sie die Apple Team ID ein, damit ein iPhone einen Send-Link in der Keepiq-App öffnet. Lassen Sie das Feld leer, damit Send-Links weiterhin im Browser geöffnet werden.",
+        "Open Send links in the iOS app": "Send-Links in der iOS-App öffnen",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Die 10 Buchstaben und Ziffern des Apple-Entwicklerteams, das die App signiert."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Henüz kurtarma anahtarı yok. Yetkililerden biri onu kendi Keepiq ayarlarında oluşturur.",
         "Off": "Kapalı",
         "Officer {user} has no encryption set up yet.": "{user} yetkilisi henüz şifrelemeyi ayarlamadı.",
-        "Officers (user IDs, separated by commas)": "Yetkililer (kullanıcı kimlikleri, virgülle ayrılmış)",
         "Policy": "İlke",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Kullanıcıların kaydolmadan önce denetleyebilmesi için bu parmak izini kurum içinde yayınlayın.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "{officer} yardımıyla kurtarıldı. Kasa anahtarınızı şimdi Ayarlar, Güvenlik bölümünden değiştirin: \"Ana parolam ele geçirildi\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: kendi kasanızda tutuldu, paylaşılmadı",
         "{vault}: moved into the existing team folder {name}": "{vault}: mevcut takım klasörü {name} içine taşındı",
         "{vault}: shared as the new team folder {name}": "{vault}: yeni takım klasörü {name} olarak paylaşıldı",
-        "Merge the vaults that land in one place": "Aynı yere düşen kasaları birleştir"
+        "Merge the vaults that land in one place": "Aynı yere düşen kasaları birleştir",
+        "Officers": "Yetkililer",
+        "Search users by name": "Kullanıcıları ada göre ara",
+        "Not available: has not set up a vault yet": "Kullanılamıyor: henüz bir kasa kurmadı",
+        "These accounts no longer exist: {ids}": "Bu hesaplar artık yok: {ids}",
+        "Enter a number from 1 to {max}.": "1 ile {max} arasında bir sayı girin.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID 10 harf ve rakamdan oluşur.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Bir iPhone'un Send bağlantısını Keepiq uygulamasında açması için Apple Team ID'yi girin. Send bağlantılarının tarayıcıda açılmaya devam etmesi için boş bırakın.",
+        "Open Send links in the iOS app": "Send bağlantılarını iOS uygulamasında aç",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Uygulamayı imzalayan Apple geliştirici ekibinin 10 harf ve rakamı."
     },
     "nplurals=1; plural=0;"
 )

@@ -1654,7 +1654,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ключа восстановления пока нет. Один из сотрудников создаёт его в своих настройках Keepiq.",
         "Off": "Выключено",
         "Officer {user} has no encryption set up yet.": "Сотрудник {user} ещё не настроил шифрование.",
-        "Officers (user IDs, separated by commas)": "Сотрудники (ID пользователей через запятую)",
         "Policy": "Политика",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Опубликуйте этот отпечаток внутри организации, чтобы пользователи могли проверить его перед подключением.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Восстановлено с помощью {officer}. Смените ключ хранилища сейчас в Настройки, Безопасность: \"Мой мастер-пароль скомпрометирован\".",
@@ -2589,7 +2588,17 @@
         "{vault}: kept in your own vault, not shared": "{vault}: оставлено в вашем хранилище, без общего доступа",
         "{vault}: moved into the existing team folder {name}": "{vault}: перемещено в существующую командную папку {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: открыто как новая командная папка {name}",
-        "Merge the vaults that land in one place": "Объединить хранилища, которые попадают в одно место"
+        "Merge the vaults that land in one place": "Объединить хранилища, которые попадают в одно место",
+        "Officers": "Ответственные",
+        "Search users by name": "Искать пользователей по имени",
+        "Not available: has not set up a vault yet": "Недоступно: ещё не настроил хранилище",
+        "These accounts no longer exist: {ids}": "Этих учётных записей больше нет: {ids}",
+        "Enter a number from 1 to {max}.": "Введите число от 1 до {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID состоит из 10 букв и цифр.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Укажите Apple Team ID, чтобы iPhone открывал ссылку на Send в приложении Keepiq. Оставьте поле пустым, чтобы ссылки на Send по-прежнему открывались в браузере.",
+        "Open Send links in the iOS app": "Открывать ссылки на Send в приложении для iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 букв и цифр команды разработчиков Apple, подписывающей приложение."
     },
     "plurals": {}
 }

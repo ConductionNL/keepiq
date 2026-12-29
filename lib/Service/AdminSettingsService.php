@@ -108,6 +108,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			'attachment_user_quota_bytes',
 			'favicon_service_url',
 			'site_preview_service_url',
+			'ios_team_id',
 		],
 		'applications' => [
 			'lease_default_ttl_seconds',
@@ -239,7 +240,8 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->policyService->readAdminPolicyKeys(),
 			$this->leaseAndDeviceSettings(),
 			$this->offlineSettings(),
-			(new SiteImageSettings(appConfig: $this->appConfig))->read()
+			(new SiteImageSettings(appConfig: $this->appConfig))->read(),
+			(new AppLinkSettings(appConfig: $this->appConfig))->read()
 		);
 
 		return $this->withCaStatus(settings: $settings);
@@ -670,6 +672,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->appConfig->setValueBool($appId, 'site_directory_enabled', (bool)$data['site_directory_enabled']);
 		}
 
+		(new AppLinkSettings(appConfig: $this->appConfig))->update(data: $data);
 		$this->updateOfflineSwitches(data: $data);
 	}//end updateInstanceSettings()
 

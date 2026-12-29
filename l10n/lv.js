@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Atkopšanas atslēgas vēl nav. Viens no atbildīgajiem to izveido savos Keepiq iestatījumos.",
         "Off": "Izslēgts",
         "Officer {user} has no encryption set up yet.": "Atbildīgajam {user} vēl nav iestatīta šifrēšana.",
-        "Officers (user IDs, separated by commas)": "Atbildīgie (lietotāju ID, atdalīti ar komatiem)",
         "Policy": "Politika",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publicējiet šo pirkstu nospiedumu iekšēji, lai lietotāji to varētu pārbaudīt pirms pieteikšanās.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Atkopts ar {officer} palīdzību. Tagad nomainiet glabātavas atslēgu sadaļā Iestatījumi, Drošība: \"Mana galvenā parole ir kompromitēta\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: paturēta jūsu glabātuvē, nav kopīgota",
         "{vault}: moved into the existing team folder {name}": "{vault}: pārvietota uz esošo komandas mapi {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: kopīgota kā jaunā komandas mape {name}",
-        "Merge the vaults that land in one place": "Apvienot glabātuves, kas nonāk vienā vietā"
+        "Merge the vaults that land in one place": "Apvienot glabātuves, kas nonāk vienā vietā",
+        "Officers": "Atbildīgās personas",
+        "Search users by name": "Meklēt lietotājus pēc vārda",
+        "Not available: has not set up a vault yet": "Nav pieejams: vēl nav iestatījis seifu",
+        "These accounts no longer exist: {ids}": "Šo kontu vairs nav: {ids}",
+        "Enter a number from 1 to {max}.": "Ievadiet skaitli no 1 līdz {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID sastāv no 10 burtiem un cipariem.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Ievadiet Apple Team ID, lai iPhone atvērtu Send saiti lietotnē Keepiq. Atstājiet tukšu, lai Send saites turpinātu atvērt pārlūkprogrammā.",
+        "Open Send links in the iOS app": "Atvērt Send saites iOS lietotnē",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Apple izstrādātāju komandas, kas paraksta lietotni, 10 burti un cipari."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

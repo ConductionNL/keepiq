@@ -409,6 +409,9 @@ $extra = [
     // Canonical discovery path. The pre-rename path below is still served
     // and is retired before the first stable release — see legacyDocument().
     ['name' => 'discovery#document', 'url' => '/api/v1/app/.well-known/keepiq', 'verb' => 'GET'],
+    // Apple association file for iOS universal links; the web server maps
+    // /.well-known/apple-app-site-association here (docs/mobile/using.md).
+    ['name' => 'appSiteAssociation#document', 'url' => '/.well-known/apple-app-site-association', 'verb' => 'GET'],
     // Federated recipients (sharing-federated-recipients). The partner-facing
     // endpoints are not routes: they live under /ocm/keepiq/... and are
     // answered by FederationOcmRequestListener.

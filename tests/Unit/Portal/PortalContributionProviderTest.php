@@ -68,6 +68,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: 'Toegangsgegevens', actual: $manifest['pages'][0]['label']);
 		$this->assertSame(expected: 'collection', actual: $manifest['pages'][0]['blocks'][1]['type']);
 		$this->assertSame(expected: 'credentialHandovers', actual: $manifest['pages'][0]['blocks'][1]['collection']);
+		$this->assertSame(expected: ['type' => 'action', 'action' => 'rotateCredential'], actual: $manifest['pages'][0]['blocks'][2]);
 	}//end testTheCollectionReadsThroughTheListActionOnItsOwnPage()
 
 	/**
@@ -267,7 +268,7 @@ class PortalContributionProviderTest extends TestCase {
 			],
 			actual: $manifest['pages'][0]['blocks'][0]
 		);
-		$this->assertCount(expectedCount: 2, haystack: $manifest['pages'][0]['blocks']);
+		$this->assertCount(expectedCount: 3, haystack: $manifest['pages'][0]['blocks']);
 	}//end testThePageSaysTheAdministratorAccountIsTheClients()
 
 	/**

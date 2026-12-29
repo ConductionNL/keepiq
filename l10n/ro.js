@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Încă nu există o cheie de recuperare. Unul dintre responsabili o creează în setările sale Keepiq.",
         "Off": "Dezactivat",
         "Officer {user} has no encryption set up yet.": "Responsabilul {user} nu și-a configurat încă criptarea.",
-        "Officers (user IDs, separated by commas)": "Responsabili (ID-uri de utilizator, separate prin virgulă)",
         "Policy": "Politică",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publicați această amprentă intern, ca utilizatorii să o poată verifica înainte de înscriere.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperat cu ajutorul lui {officer}. Schimbați acum cheia seifului în Setări, Securitate: \"Parola mea principală a fost compromisă\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: păstrat în propriul tău seif, nepartajat",
         "{vault}: moved into the existing team folder {name}": "{vault}: mutat în dosarul de echipă existent {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: partajat ca noul dosar de echipă {name}",
-        "Merge the vaults that land in one place": "Îmbină seifurile care ajung în același loc"
+        "Merge the vaults that land in one place": "Îmbină seifurile care ajung în același loc",
+        "Officers": "Responsabili",
+        "Search users by name": "Caută utilizatori după nume",
+        "Not available: has not set up a vault yet": "Indisponibil: nu și-a configurat încă seiful",
+        "These accounts no longer exist: {ids}": "Aceste conturi nu mai există: {ids}",
+        "Enter a number from 1 to {max}.": "Introdu un număr de la 1 la {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID are 10 litere și cifre.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Completați Apple Team ID pentru ca un iPhone să deschidă un link Send în aplicația Keepiq. Lăsați câmpul gol pentru ca linkurile Send să se deschidă în continuare în browser.",
+        "Open Send links in the iOS app": "Deschide linkurile Send în aplicația iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Cele 10 litere și cifre ale echipei de dezvoltatori Apple care semnează aplicația."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

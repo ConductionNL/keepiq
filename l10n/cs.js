@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Klíč pro obnovu zatím neexistuje. Jeden z pověřenců ho vytvoří ve svém nastavení Keepiq.",
         "Off": "Vypnuto",
         "Officer {user} has no encryption set up yet.": "Pověřenec {user} ještě nemá nastavené šifrování.",
-        "Officers (user IDs, separated by commas)": "Pověřenci (ID uživatelů oddělená čárkami)",
         "Policy": "Zásady",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Zveřejněte tento otisk interně, aby si ho uživatelé mohli ověřit před přihlášením.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Obnoveno s pomocí {officer}. Nyní změňte klíč trezoru v Nastavení, Zabezpečení: \"Moje hlavní heslo bylo prozrazeno\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: ponechán ve vašem trezoru, nesdílen",
         "{vault}: moved into the existing team folder {name}": "{vault}: přesunut do stávající týmové složky {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: sdílen jako nová týmová složka {name}",
-        "Merge the vaults that land in one place": "Sloučit trezory, které skončí na jednom místě"
+        "Merge the vaults that land in one place": "Sloučit trezory, které skončí na jednom místě",
+        "Officers": "Pověřené osoby",
+        "Search users by name": "Hledat uživatele podle jména",
+        "Not available: has not set up a vault yet": "Nedostupné: zatím nemá nastavený trezor",
+        "These accounts no longer exist: {ids}": "Tyto účty už neexistují: {ids}",
+        "Enter a number from 1 to {max}.": "Zadejte číslo od 1 do {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID má 10 písmen a číslic.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vyplňte Apple Team ID, aby iPhone otevíral odkaz na Send v aplikaci Keepiq. Nechte pole prázdné, aby se odkazy na Send dál otevíraly v prohlížeči.",
+        "Open Send links in the iOS app": "Otevírat odkazy na Send v aplikaci pro iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojářského týmu Apple, který aplikaci podepisuje."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

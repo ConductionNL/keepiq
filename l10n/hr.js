@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Još nema ključa za oporavak. Jedan od službenika ga stvara u svojim postavkama Keepiqa.",
         "Off": "Isključeno",
         "Officer {user} has no encryption set up yet.": "Službenik {user} još nema postavljeno šifriranje.",
-        "Officers (user IDs, separated by commas)": "Službenici (korisnički ID-ovi, odvojeni zarezima)",
         "Policy": "Pravila",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Objavite ovaj otisak interno kako bi ga korisnici mogli provjeriti prije prijave.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Oporavljeno uz pomoć korisnika {officer}. Sada promijenite ključ trezora u Postavkama, Sigurnost: \"Moja glavna zaporka je kompromitirana\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: zadržan u vašem trezoru, nije dijeljen",
         "{vault}: moved into the existing team folder {name}": "{vault}: premješten u postojeću timsku mapu {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: dijeljen kao nova timska mapa {name}",
-        "Merge the vaults that land in one place": "Spoji trezore koji završavaju na istom mjestu"
+        "Merge the vaults that land in one place": "Spoji trezore koji završavaju na istom mjestu",
+        "Officers": "Službenici",
+        "Search users by name": "Pretraži korisnike po imenu",
+        "Not available: has not set up a vault yet": "Nedostupno: još nije postavio sef",
+        "These accounts no longer exist: {ids}": "Ovi računi više ne postoje: {ids}",
+        "Enter a number from 1 to {max}.": "Unesite broj od 1 do {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID sastoji se od 10 slova i znamenki.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Unesite Apple Team ID kako bi iPhone otvarao poveznicu za Send u aplikaciji Keepiq. Ostavite prazno da se poveznice za Send i dalje otvaraju u pregledniku.",
+        "Open Send links in the iOS app": "Otvori poveznice za Send u iOS aplikaciji",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i znamenki Appleova razvojnog tima koji potpisuje aplikaciju."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

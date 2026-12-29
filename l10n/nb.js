@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ingen gjenopprettingsnøkkel ennå. En av de ansvarlige oppretter den i sine Keepiq-innstillinger.",
         "Off": "Av",
         "Officer {user} has no encryption set up yet.": "Den ansvarlige {user} har ikke satt opp kryptering ennå.",
-        "Officers (user IDs, separated by commas)": "Ansvarlige (bruker-ID-er, adskilt med komma)",
         "Policy": "Retningslinje",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publiser dette fingeravtrykket internt, så brukerne kan sjekke det før de melder seg på.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Gjenopprettet med hjelp fra {officer}. Bytt hvelvnøkkelen nå under Innstillinger, Sikkerhet: \"Hovedpassordet mitt er kompromittert\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: beholdt i ditt eget hvelv, ikke delt",
         "{vault}: moved into the existing team folder {name}": "{vault}: flyttet til den eksisterende teammappen {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: delt som den nye teammappen {name}",
-        "Merge the vaults that land in one place": "Slå sammen hvelvene som havner på samme sted"
+        "Merge the vaults that land in one place": "Slå sammen hvelvene som havner på samme sted",
+        "Officers": "Ansvarlige",
+        "Search users by name": "Søk etter brukere på navn",
+        "Not available: has not set up a vault yet": "Ikke tilgjengelig: har ikke satt opp en hvelv ennå",
+        "These accounts no longer exist: {ids}": "Disse kontoene finnes ikke lenger: {ids}",
+        "Enter a number from 1 to {max}.": "Skriv inn et tall fra 1 til {max}.",
+        "An Apple Team ID is 10 letters and digits.": "En Apple Team ID består av 10 bokstaver og sifre.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fyll inn Apple Team ID slik at en iPhone åpner en Send-lenke i Keepiq-appen. La feltet stå tomt for at Send-lenker fortsatt åpnes i nettleseren.",
+        "Open Send links in the iOS app": "Åpne Send-lenker i iOS-appen",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstavene og sifrene til Apple-utviklerteamet som signerer appen."
     },
     "nplurals=2; plural=(n != 1);"
 )

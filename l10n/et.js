@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Taastevõtit veel pole. Üks ametnikest loob selle oma Keepiqi seadetes.",
         "Off": "Väljas",
         "Officer {user} has no encryption set up yet.": "Ametnik {user} pole veel krüpteerimist seadistanud.",
-        "Officers (user IDs, separated by commas)": "Ametnikud (kasutaja ID-d, komadega eraldatud)",
         "Policy": "Reeglid",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Avaldage see sõrmejälg organisatsioonisiseselt, et kasutajad saaksid seda enne liitumist kontrollida.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Taastatud kasutaja {officer} abiga. Vahetage nüüd hoidla võti: Seaded, Turvalisus: \"Minu ülemparool on lekkinud\".",
@@ -2422,7 +2421,17 @@ OC.L10N.register(
         "{vault}: kept in your own vault, not shared": "{vault}: jäeti sinu enda seifi, jagamata",
         "{vault}: moved into the existing team folder {name}": "{vault}: teisaldati olemasolevasse meeskonnakausta {name}",
         "{vault}: shared as the new team folder {name}": "{vault}: jagati uue meeskonnakaustana {name}",
-        "Merge the vaults that land in one place": "Ühenda seifid, mis satuvad ühte kohta"
+        "Merge the vaults that land in one place": "Ühenda seifid, mis satuvad ühte kohta",
+        "Officers": "Vastutajad",
+        "Search users by name": "Otsi kasutajaid nime järgi",
+        "Not available: has not set up a vault yet": "Pole saadaval: pole veel hoidlat seadistanud",
+        "These accounts no longer exist: {ids}": "Neid kontosid enam ei ole: {ids}",
+        "Enter a number from 1 to {max}.": "Sisesta arv vahemikus 1 kuni {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID koosneb 10 tähest ja numbrist.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Sisestage Apple Team ID, et iPhone avaks Sendi lingi Keepiqi rakenduses. Jätke väli tühjaks, et Sendi lingid avaneksid edasi brauseris.",
+        "Open Send links in the iOS app": "Ava Sendi lingid iOS-i rakenduses",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Rakendust allkirjastava Apple'i arendajameeskonna 10 tähte ja numbrit."
     },
     "nplurals=2; plural=(n != 1);"
 )
