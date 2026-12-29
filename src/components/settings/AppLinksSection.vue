@@ -63,6 +63,8 @@ export default {
 		 *
 		 * @param {object} data The stored settings.
 		 * @return {void}
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 		 */
 		readSettings(data) {
 			this.teamId = data.ios_team_id ?? ''
@@ -72,6 +74,8 @@ export default {
 		 * Why the form cannot be saved, or null.
 		 *
 		 * @return {string|null}
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 		 */
 		validateSettings() {
 			const value = this.teamId.trim()
@@ -88,6 +92,8 @@ export default {
 		 * The Team ID to store, trimmed; empty switches the app links off.
 		 *
 		 * @return {object}
+		 *
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 		 */
 		settingsPayload() {
 			return { ios_team_id: this.teamId.trim() }
