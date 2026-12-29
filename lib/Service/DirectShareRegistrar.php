@@ -659,8 +659,21 @@ class DirectShareRegistrar {
 			return 'restricted';
 		}
 
+		return $this->onwardRefusal(authorization: $this->authorization, source: $source, userId: $userId);
+	}//end callerCopyRefusal()
+
+	/**
+	 * The reason the authorization service refuses sharing a copy onward, or null when it allows it.
+	 *
+	 * @param ShareAuthorizationService $authorization The authorization service
+	 * @param Secret $source The source secret
+	 * @param string $userId The sharing owner or delegate
+	 *
+	 * @return string|null `restricted`, `share_scan_pending` or null
+	 */
+	private function onwardRefusal(ShareAuthorizationService $authorization, Secret $source, string $userId): ?string {
 		try {
-			$this->authorization->assertMayShareOnward(source: $source, userId: $userId);
+			$authorization->assertMayShareOnward(source: $source, userId: $userId);
 		} catch (ShareScanPendingException) {
 			return 'share_scan_pending';
 		} catch (InvalidArgumentException|ForbiddenException) {
@@ -668,7 +681,7 @@ class DirectShareRegistrar {
 		}
 
 		return null;
-	}//end callerCopyRefusal()
+	}//end onwardRefusal()
 
 	/**
 	 * Whether a row's optional groupShareId names a group share of the SAME
