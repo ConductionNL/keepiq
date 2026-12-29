@@ -17,16 +17,19 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - **WHEN** the owner sets its type to integer with a minimum of 1 and a maximum of 65535, and saves
 - **THEN** the blob holds `"Port": "5432"` and `"@schema": {"Port": {"type": "integer", "minimum": 1, "maximum": 65535}}`
 - **AND** the detail sidebar lists Port but no field named `@schema`
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::stores a schema under @schema and never lists it as a field (the blob holds Port "5432" with its integer schema under @schema and Port is the only listed field) (vitest, run green locally)
 
 #### Scenario: An old secret still opens
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::reads a blob without schemas as plain text, exactly as before and tests/components/SecretDetailSidebar.additionalFields.spec.js::renders the members a secret has (vitest, run green locally)
 
 #### Scenario: A hidden field from an earlier build
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711
+- @e2e exclude covered by tests/vitest/additional-fields.spec.js (a `{ value, kind: hidden }` field reads as its value with a hidden string schema) and tests/components/SecretDetailSidebar.additionalFields.spec.js::keeps a `{ value, kind }` hidden value out of the DOM text (the value is masked on the sidebar); that Copy copies RC-4711 is not tested here (vitest, run green locally)
 
 ### Requirement: Presets pick a schema, Advanced shows it
 
@@ -60,6 +63,7 @@ The dialogs and the detail sidebar MUST render a custom field by its schema: a t
 - **GIVEN** a custom field of type `object` without `hidden`
 - **WHEN** the owner opens the secret in the detail sidebar
 - **THEN** the value shows in the read-only JSON viewer with highlighting and a Copy action
+- @e2e exclude covered in part by tests/components/SecretDetailSidebar.schemaFields.spec.js::shows each field the way its schema says (an object field renders in the CnJsonViewer with its value). Highlighting and the Copy action belong to the viewer and are not asserted here (vitest, run green locally)
 
 ### Requirement: A value must fit its schema
 
@@ -70,12 +74,14 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 - **GIVEN** an owner editing a Port field whose schema has a maximum of 65535
 - **WHEN** the owner enters 70000 and saves
 - **THEN** saving is blocked with a message that Port must be at most 65535
+- @e2e exclude covered by tests/components/AdditionalFieldsEditor.schema.spec.js::reports a value that does not fit on its input (70000 against a maximum of 65535 gives "Enter at most 65535.") and tests/vitest/field-schema.spec.js::blocks a form while a value or a built-in field does not fit (vitest, run green locally)
 
 #### Scenario: Tightening a schema
 
 - **GIVEN** a text field holding a 40-character value
 - **WHEN** the owner sets its maximum length to 32 and saves without changing the value
 - **THEN** saving is blocked until the value is 32 characters or shorter, or the limit is raised
+- @e2e exclude covered by tests/components/AdditionalFieldsEditor.schema.spec.js::blocks a 40-character value once its maximum length is 32, until it fits or the limit is raised (vitest, run green locally)
 
 #### Scenario: An import with a value that does not fit
 @e2e exclude Import-side field fitting; covered by tests/vitest/field-schema.spec.js 'drops the schema of an imported value that does not fit, and keeps the value' (vitest).
