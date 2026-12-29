@@ -6551,7 +6551,17 @@ OC.L10N.register(
         "I did not expect this": "Ik verwacht dit niet",
         "Credential handovers": "Toegangsgegevens",
         "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.",
-        "Viewed, not yet confirmed": "Bekeken, nog niet bevestigd"
+        "Viewed, not yet confirmed": "Bekeken, nog niet bevestigd",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Deze kluizen komen op één plek terecht: {vaults}. Wijzig er een, of ga door om ze samen te voegen.",
+        "Passwords": "Wachtwoorden",
+        "Destination": "Bestemming",
+        "Destination of {vault}": "Bestemming van {vault}",
+        "Name of the new team folder for {vault}": "Naam van de nieuwe teammap voor {vault}",
+        "Only you": "Alleen jij",
+        "Only the owner": "Alleen de eigenaar",
+        "Existing: {name}": "Bestaand: {name}",
+        "New: {name}": "Nieuw: {name}",
+        "Do not share (stays in my vault)": "Niet delen (blijft in mijn kluis)"
     },
     "nplurals=2; plural=(n != 1);"
 )

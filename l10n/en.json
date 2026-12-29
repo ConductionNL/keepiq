@@ -2530,7 +2530,17 @@
         "I did not expect this": "I did not expect this",
         "Credential handovers": "Credential handovers",
         "The administrator account of your environment is yours. We never had its password.": "The administrator account of your environment is yours. We never had its password.",
-        "Viewed, not yet confirmed": "Viewed, not yet confirmed"
+        "Viewed, not yet confirmed": "Viewed, not yet confirmed",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "These vaults land in one place: {vaults}. Change one, or go on to merge them.",
+        "Passwords": "Passwords",
+        "Destination": "Destination",
+        "Destination of {vault}": "Destination of {vault}",
+        "Name of the new team folder for {vault}": "Name of the new team folder for {vault}",
+        "Only you": "Only you",
+        "Only the owner": "Only the owner",
+        "Existing: {name}": "Existing: {name}",
+        "New: {name}": "New: {name}",
+        "Do not share (stays in my vault)": "Do not share (stays in my vault)"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"
