@@ -12,6 +12,7 @@ The system MUST let the owner of a secret give each custom field a schema in the
 The schemas MUST be stored inside the same encrypted additional-fields blob as the values, under the reserved member `@schema`, as a map from field name to schema. A field without an entry in `@schema`, and every field of a blob saved before this change, MUST be read as `{"type": "string"}`. The web app MUST write every value as a string: an integer or number as its decimal text, a boolean as `"true"` or `"false"`, an object as JSON text; a reader MUST take a value stored as a JSON number by an older client as its text. A field that an unstable 0.3.14 build stored as `{"value": …, "kind": "hidden"}` or `"kind": "boolean"` MUST be read as its value with the schema that kind implies, hidden text or yes/no, unless `@schema` gives it one. The name `@schema` MUST be refused as a field name, and every reader that lists fields MUST leave it out; a field already called `@schema` whose value is not a map of schemas, from before the name was reserved or from an import, MUST be kept under the name "@schema (imported)". A custom field MUST NOT take the name of one of the type's own fields, which are stored under the same names.
 
 #### Scenario: An owner limits a port number
+@e2e exclude covered in part by tests/components/SecretDetailSidebar.schemaFields.spec.js 'shows each field the way its schema says' (vitest: the sidebar lists the custom fields and never a field named @schema). That the dialog writes the typed value and the schema map into the blob on save is not asserted here.
 
 - **GIVEN** an owner editing a Login secret with a custom field named Port
 - **WHEN** the owner sets its type to integer with a minimum of 1 and a maximum of 65535, and saves
@@ -20,12 +21,14 @@ The schemas MUST be stored inside the same encrypted additional-fields blob as t
 - @e2e exclude covered by tests/vitest/additional-fields.spec.js::stores the value as text and its limits under `@schema` (the blob holds "Port": "5432" and the integer schema with minimum 1 and maximum 65535) and ::lists only the field when the blob is read back, never `@schema` (vitest), and tests/components/SecretDetailSidebar.schemaFields.spec.js::shows each field the way its schema says (no `@schema` row on the sidebar).
 
 #### Scenario: An old secret still opens
+@e2e exclude covered in part by tests/components/SecretDetailSidebar.additionalFields.spec.js 'renders the members a secret has' (vitest: a blob of plain members, with no @schema, lists each name and value as before). That a stored pre-change secret opens through the real store is not asserted.
 - **GIVEN** a secret saved before this change whose additional fields have no `@schema` member
 - **WHEN** the owner opens its detail sidebar
 - **THEN** every custom field shows as plain text exactly as before
 - @e2e exclude covered by tests/vitest/additional-fields.spec.js::reads a blob saved without `@schema` as plain text fields (every field reads as `{"type": "string"}`) and tests/components/SecretDetailSidebar.additionalFields.spec.js::renders the members a secret has (vitest).
 
 #### Scenario: A hidden field from an earlier build
+@e2e exclude covered in part by tests/components/SecretDetailSidebar.additionalFields.spec.js 'keeps a `{ value, kind }` hidden value out of the DOM text' (vitest: the 0.3.14 member is read as a hidden string field and its value is not in the page text). That Show unmasks it and Copy copies RC-4711 is not asserted here.
 - **GIVEN** a secret whose additional fields hold `"Recovery code": {"value": "RC-4711", "kind": "hidden"}`, as an unstable 0.3.14 build saved it
 - **WHEN** the owner opens its detail sidebar
 - **THEN** Recovery code shows masked until they choose Show, and Copy copies RC-4711
@@ -59,6 +62,7 @@ A schema MUST carry an optional `hidden` flag, on every type. A hidden value MUS
 The dialogs and the detail sidebar MUST render a custom field by its schema: a text area for format `text`, a URL field and a link that opens in a new tab for `uri` (only for an `http`, `https` or `mailto` address: any other scheme, such as `javascript:`, MUST show as text), an email field for `email`, a whole-number field for `integer`, a number field for `number`, a switch and Yes or No for `boolean`, a date picker and the date in the user's locale for `date`, and nextcloud-vue's `CnJsonViewer` (editable in the dialogs, read-only on the sidebar) for `object`. Every other schema MUST use a plain text field.
 
 #### Scenario: A JSON object on the sidebar
+@e2e exclude covered in part by tests/components/SecretDetailSidebar.schemaFields.spec.js 'shows each field the way its schema says' (vitest: an object field is drawn in the read-only JSON viewer with its value). That the viewer highlights it and offers Copy is the viewer's own behaviour and is not asserted here.
 
 - **GIVEN** a custom field of type `object` without `hidden`
 - **WHEN** the owner opens the secret in the detail sidebar
@@ -69,6 +73,7 @@ The dialogs and the detail sidebar MUST render a custom field by its schema: a t
 The web app's create and edit dialogs MUST NOT store a value that does not fit its field's schema: they MUST block saving and name the field and the rule it breaks. The edit dialog checks only the fields changed in it, so a stored value that does not fit, written elsewhere, shows its warning without blocking an unrelated change. The dialogs MUST also block saving a field named like one of the type's own fields and a schema the server would refuse. The browser extension and the mobile app keep each field's schema through an edit but do not check values against it. A schema change MUST NOT be saved while the field's current value does not fit the new schema. An import MUST keep a value that does not fit, but MUST drop that field's schema so it reads as text. Because the server never sees the values, a value written through the API that does not fit MUST still be shown, as plain text with a warning.
 
 #### Scenario: A port out of range
+@e2e exclude covered in part by tests/components/AdditionalFieldsEditor.schema.spec.js 'reports a value that does not fit on its input' (vitest: Port 70000 against a maximum of 65535 shows "Enter at most 65535." on its input). That saving is then blocked is not asserted here.
 
 - **GIVEN** an owner editing a Port field whose schema has a maximum of 65535
 - **WHEN** the owner enters 70000 and saves
@@ -76,6 +81,7 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 - @e2e exclude covered by tests/vitest/field-schema.spec.js::checks %j against %s (vitest: 70000 against an integer schema with maximum 65535 is refused, 5432 fits)
 
 #### Scenario: Tightening a schema
+@e2e exclude covered in part by tests/components/AdditionalFieldsEditor.schema.spec.js 'blocks a 40-character value once its maximum length is 32, until it fits or the limit is raised' (vitest: the input reports "Use at most 32 characters.", and the error clears when the value fits or the limit is raised to 64). That the save button stays blocked is not asserted here.
 
 - **GIVEN** a text field holding a 40-character value
 - **WHEN** the owner sets its maximum length to 32 and saves without changing the value
