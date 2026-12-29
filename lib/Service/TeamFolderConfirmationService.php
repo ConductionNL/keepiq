@@ -155,6 +155,27 @@ class TeamFolderConfirmationService implements TeamFolderConfirmationServiceInte
 		$subtreeIds = $this->subtreeIds(teamFolder: $teamFolder);
 		$eligible = $this->eligibleTargets(teamFolder: $teamFolder, confirmerId: $userId);
 
+		return $this->registerSafeRows(
+			teamFolder: $teamFolder,
+			rows: $rows,
+			subtreeIds: $subtreeIds,
+			eligible: $eligible,
+			userId: $userId
+		);
+	}//end registerShares()
+
+	/**
+	 * Register the rows that pass the safety checks; the rest are skipped as `not_eligible`.
+	 *
+	 * @param TeamFolder $teamFolder The team folder
+	 * @param array<int,array<string,mixed>> $rows The browser-encrypted rows
+	 * @param array<string,bool> $subtreeIds The secret ids in the folder subtree, as keys
+	 * @param array<string,bool> $eligible The eligible targets, keyed by user id
+	 * @param string $userId The confirmer
+	 *
+	 * @return array{created:int,rows:array<int,array{sourceSecretId:string,targetUserId:string,recipientSecretId:string}>,skipped:list<array{sourceSecretId:string,targetUserId:string,reason:string}>}
+	 */
+	private function registerSafeRows(TeamFolder $teamFolder, array $rows, array $subtreeIds, array $eligible, string $userId): array {
 		$accepted = [];
 		$unsafe = [];
 		foreach ($rows as $row) {
@@ -178,7 +199,7 @@ class TeamFolderConfirmationService implements TeamFolderConfirmationServiceInte
 		}
 
 		return $result;
-	}//end registerShares()
+	}//end registerSafeRows()
 
 	/**
 	 * Whether the caller registers through the plain fan-out: the owner, or
