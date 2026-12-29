@@ -10,6 +10,7 @@ Releasing the browser extension: building the packages, publishing them to the C
 The system MUST publish the browser extension to the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons from a CI job that runs on an `extension-v<semver>` tag, and MUST attach the built packages, including a signed Firefox package for self-hosting, to a GitHub release for that tag. The publishing job MUST run in a protected GitHub environment that a maintainer approves, and store credentials MUST NOT be readable by any pull-request workflow.
 
 #### Scenario: A tag ships to the stores
+@e2e exclude Not built: no workflow under .github/workflows runs on an extension-v<semver> tag or has an extension-stores environment, so there is no release job to test; the extension workflow today only checks and builds pull requests (see browser-extension/scripts/workflow-pull-request.test.ts).
 
 - **GIVEN** a maintainer pushes the tag `extension-v1.2.0`
 - **WHEN** a maintainer approves the `extension-stores` environment for the release job
@@ -17,6 +18,7 @@ The system MUST publish the browser extension to the Chrome Web Store, Firefox A
 - **AND** the GitHub release `extension-v1.2.0` MUST hold the Chrome zip and the Firefox package
 
 #### Scenario: The signed Firefox file follows the review
+@e2e exclude Not built: no workflow under .github/workflows runs on an extension-v<semver> tag or has an extension-stores environment, so there is no release job to test; the extension workflow today only checks and builds pull requests (see browser-extension/scripts/workflow-pull-request.test.ts). The daily follow-up job does not exist either.
 
 - **GIVEN** the release `extension-v1.2.0` exists and Firefox Add-ons has approved version 1.2.0
 - **WHEN** the daily follow-up job runs, or a maintainer runs it for version 1.2.0
@@ -36,6 +38,7 @@ The system MUST publish the browser extension to the Chrome Web Store, Firefox A
 The system MUST build a Chrome manifest with `background.service_worker` and a Firefox manifest with `browser_specific_settings.gecko.id` and `background.scripts` from one source tree, MUST take the manifest `version` from the release tag, and MUST fail the workflow when two builds of the same commit produce different packages.
 
 #### Scenario: Two builds match
+@e2e exclude Not built: browser-extension.yml builds the Firefox target once and compares no package hashes, so there is no check to test.
 
 - **GIVEN** the extension workflow on any commit
 - **WHEN** it builds the Firefox target twice
@@ -57,6 +60,7 @@ The system MUST ship each store listing with a privacy policy that states the ex
 The system MUST return the Keepiq server version from `POST /api/v1/extension/pair`, and the extension MUST show an update message instead of the vault view when the server version is below the extension's minimum.
 
 #### Scenario: Old server, new extension
+@e2e exclude Not built: nothing under browser-extension/src compares a minimum server version with the paired server, so the popup cannot show the update message yet.
 
 - **GIVEN** a store-updated extension whose minimum server version is newer than the paired Keepiq server
 - **WHEN** a vault owner opens the popup
@@ -68,6 +72,7 @@ The system MUST return the Keepiq server version from `POST /api/v1/extension/pa
 The system MUST document how an administrator force-installs the extension by store id through Chrome and Edge enterprise policy, and how to deploy the signed Firefox package through Firefox enterprise policy.
 
 #### Scenario: Chrome policy install
+@e2e exclude Done by Chrome itself from the ExtensionInstallForcelist policy an administrator sets; Keepiq ships no code that installs the extension, so no test of ours can drive it.
 
 - **GIVEN** an administrator who adds the Keepiq store id to `ExtensionInstallForcelist`
 - **WHEN** a managed Chrome profile starts
