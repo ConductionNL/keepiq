@@ -9,7 +9,7 @@
  * @category Service
  * @package  OCA\Keepiq\Service
  *
- * @author    Conduction Development Team <dev@conductio.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -62,15 +62,7 @@ class DashboardCaHealth {
 	 */
 	public function card(): ?array {
 		try {
-			$status = $this->caService->getStatus();
-
-			return [
-				'status' => $status['status'],
-				'statusLabel' => $this->label(status: (string)$status['status']),
-				'rootExpiresAt' => $status['root']['expiresAt'] ?? null,
-				'intermediateExpiresAt' => $status['intermediate']['expiresAt'] ?? null,
-				'issued' => ($status['issued'] ?? null),
-			];
+			return $this->fromStatus(status: $this->caService->getStatus());
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: CA-health card unavailable: ' . $exception->getMessage(),
@@ -80,6 +72,23 @@ class DashboardCaHealth {
 			return null;
 		}
 	}//end card()
+
+	/**
+	 * The card for one CA status as getStatus() returns it.
+	 *
+	 * @param array<string,mixed> $status The CA status.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function fromStatus(array $status): array {
+		return [
+			'status' => $status['status'],
+			'statusLabel' => $this->label(status: (string)$status['status']),
+			'rootExpiresAt' => $status['root']['expiresAt'] ?? null,
+			'intermediateExpiresAt' => $status['intermediate']['expiresAt'] ?? null,
+			'issued' => ($status['issued'] ?? null),
+		];
+	}//end fromStatus()
 
 	/**
 	 * The words the card shows for a CA status, translated when a translator is wired.
