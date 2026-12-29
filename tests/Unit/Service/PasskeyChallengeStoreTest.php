@@ -47,7 +47,7 @@ class PasskeyChallengeStoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$session = $this->createMock(originalClassName: ISession::class);
+		$session = $this->createMock(ISession::class);
 		$session->method('set')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->data[$key] = $value;
 		});
@@ -55,7 +55,7 @@ class PasskeyChallengeStoreTest extends TestCase {
 		$session->method('remove')->willReturnCallback(function (string $key): void {
 			unset($this->data[$key]);
 		});
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
 		$this->store = new PasskeyChallengeStore(session: $session, timeFactory: $clock);

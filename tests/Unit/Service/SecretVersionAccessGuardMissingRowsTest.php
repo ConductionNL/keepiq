@@ -27,16 +27,17 @@ use OCA\Keepiq\Db\SecretVersion;
 use OCA\Keepiq\Db\SecretVersionMapper;
 use OCA\Keepiq\Service\SecretVersionAccessGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A version that does not exist is "not found"; a suite that does not exist
  * does not lock the version.
- *
- * @covers \OCA\Keepiq\Service\SecretVersionAccessGuard
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretVersion
  */
+#[CoversClass(SecretVersionAccessGuard::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretVersion::class)]
 final class SecretVersionAccessGuardMissingRowsTest extends TestCase {
 	/**
 	 * A missing version is refused as not found, without reading the secret.

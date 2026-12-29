@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\TeamFolder;
 use OCA\Keepiq\Db\TeamFolderMapper;
 use OCA\Keepiq\Db\TeamFolderMember;
@@ -35,15 +36,16 @@ use OCA\Keepiq\Service\TeamFolderService;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\TeamFolderConfirmationService
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Db\TeamFolder
- * @uses   \OCA\Keepiq\Db\TeamFolderMember
- */
+#[CoversClass(TeamFolderConfirmationService::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(TeamFolder::class)]
+#[UsesClass(TeamFolderMember::class)]
 class TeamFolderConfirmationGapsTest extends TestCase {
 	/**
 	 * The team folder rows.
@@ -65,30 +67,30 @@ class TeamFolderConfirmationGapsTest extends TestCase {
 	 * @return TeamFolderConfirmationService
 	 */
 	private function service(): TeamFolderConfirmationService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
-		$this->mapper      = $this->createMock(originalClassName: TeamFolderMapper::class);
-		$this->memberships = $this->createMock(originalClassName: TeamFolderMembershipResolver::class);
-		$shares            = $this->createMock(originalClassName: TeamFolderShareService::class);
+		$this->mapper = $this->createMock(TeamFolderMapper::class);
+		$this->memberships = $this->createMock(TeamFolderMembershipResolver::class);
+		$shares = $this->createMock(TeamFolderShareService::class);
 		$shares->method('missingPairs')->willReturn([]);
 
 		return new TeamFolderConfirmationService(
 			appConfig: $appConfig,
 			mapper: $this->mapper,
-			teamFolders: $this->createMock(originalClassName: TeamFolderService::class),
+			teamFolders: $this->createMock(TeamFolderService::class),
 			memberships: $this->memberships,
 			shares: $shares,
-			copies: $this->createMock(originalClassName: ConfirmerCopyResolver::class),
-			notificationService: $this->createMock(originalClassName: NotificationService::class),
-			audit: $this->createMock(originalClassName: TeamFolderAuditor::class),
-			queries: $this->createMock(originalClassName: TeamFolderQueryService::class),
+			copies: $this->createMock(ConfirmerCopyResolver::class),
+			notificationService: $this->createMock(NotificationService::class),
+			audit: $this->createMock(TeamFolderAuditor::class),
+			queries: $this->createMock(TeamFolderQueryService::class),
 		);
 	}//end service()
 
 	/**
 	 * A team folder row.
 	 *
-	 * @param string $id    The folder id
+	 * @param string $id The folder id
 	 * @param string $owner Its owner
 	 *
 	 * @return TeamFolder

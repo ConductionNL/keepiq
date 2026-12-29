@@ -22,13 +22,15 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\AppLinkSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Apple Team ID setting.
  *
- * @covers \OCA\Keepiq\Service\AppLinkSettings
  */
+#[CoversClass(AppLinkSettings::class)]
 class AppLinkSettingsTest extends TestCase {
 
 	/**
@@ -73,9 +75,8 @@ class AppLinkSettingsTest extends TestCase {
 	 * @param mixed $value The refused input
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedValues
 	 */
+	#[DataProvider('refusedValues')]
 	public function testRefusesAnInvalidTeamId(mixed $value): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->never())->method('setValueString');

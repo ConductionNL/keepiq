@@ -22,23 +22,25 @@ namespace OCA\Keepiq\Tests\Unit\Listener;
 
 use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Listener\AuditListener;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Tests\Support\VaultEventShapes\AccountDataDeletedEvent;
 use OCA\Keepiq\Tests\Support\VaultEventShapes\GdprExportPerformedEvent;
 use OCA\Keepiq\Tests\Support\VaultEventShapes\SecretExportedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The actor and payload fall back in order, and to nothing.
- *
- * @covers \OCA\Keepiq\Listener\AuditListener
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Db\AuditEntry
  */
+#[CoversClass(AuditListener::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AuditEntry::class)]
 class AuditListenerEventShapesTest extends TestCase {
 
 	/**

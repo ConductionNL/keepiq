@@ -32,18 +32,19 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * An empty remote address or user agent is handed on as unknown, a long
  * user agent is cut at 512 characters, and a non-audit event is ignored.
- *
- * @covers \OCA\Keepiq\Listener\HoneyTripwireListener
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Service\HoneyAccess
- * @uses   \OCA\Keepiq\Service\ShareRowJudge
  */
+#[CoversClass(HoneyTripwireListener::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(HoneyAccess::class)]
+#[UsesClass(ShareRowJudge::class)]
 class HoneyTripwireTransportTest extends TestCase {
 
 	/**
@@ -57,8 +58,8 @@ class HoneyTripwireTransportTest extends TestCase {
 	 * A listener whose request answers with the given address and user agent.
 	 *
 	 * @param string $remoteAddress The remote address.
-	 * @param string $userAgent     The User-Agent header.
-	 * @param bool   $consulted     Whether the request may be read at all.
+	 * @param string $userAgent The User-Agent header.
+	 * @param bool $consulted Whether the request may be read at all.
 	 *
 	 * @return HoneyTripwireListener
 	 */

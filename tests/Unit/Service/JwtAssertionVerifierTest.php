@@ -48,9 +48,9 @@ class JwtAssertionVerifierTest extends TestCase {
 	 *
 	 * @return string
 	 */
-	private function sign(string $payload, JWK $key, string $alg='ES256'): string {
+	private function sign(string $payload, JWK $key, string $alg = 'ES256'): string {
 		$builder = new JWSBuilder(new AlgorithmManager([new ES256(), new RS256()]));
-		$jws     = $builder->create()->withPayload($payload)->addSignature($key, ['alg' => $alg])->build();
+		$jws = $builder->create()->withPayload($payload)->addSignature($key, ['alg' => $alg])->build();
 		return (new CompactSerializer())->serialize($jws, 0);
 	}//end sign()
 
@@ -61,7 +61,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 *
 	 * @return string
 	 */
-	private function claims(array $changes=[]): string {
+	private function claims(array $changes = []): string {
 		$now = time();
 		return (string)json_encode($changes + ['iss' => 'app-1', 'aud' => 'keepiq', 'iat' => $now, 'exp' => $now + 60, 'jti' => 'j1']);
 	}//end claims()
@@ -72,7 +72,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 * @return JwtAssertionVerifier
 	 */
 	private function verifier(): JwtAssertionVerifier {
-		return new JwtAssertionVerifier(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new JwtAssertionVerifier(logger: $this->createMock(LoggerInterface::class));
 	}//end verifier()
 
 	/**
@@ -81,7 +81,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGoodAssertionYieldsItsClaims(): void {
-		$key    = JWKFactory::createECKey('P-256');
+		$key = JWKFactory::createECKey('P-256');
 		$claims = $this->verifier()->readAcceptableClaims(assertion: $this->sign(payload: $this->claims(changes: ['scope' => 'read']), key: $key));
 		$this->assertSame(expected: ['app-1', 'keepiq', 'j1', 'read'], actual: [$claims['iss'], $claims['aud'], $claims['jti'], $claims['scope']]);
 	}//end testAGoodAssertionYieldsItsClaims()
@@ -107,7 +107,7 @@ class JwtAssertionVerifierTest extends TestCase {
 		$payload = json_decode($this->claims(), true);
 		unset($payload[$claim]);
 		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessage(message: 'Missing required claim: '.$claim);
+		$this->expectExceptionMessage(message: 'Missing required claim: ' . $claim);
 		$this->verifier()->readAcceptableClaims(assertion: $this->sign(payload: (string)json_encode($payload), key: JWKFactory::createECKey('P-256')));
 	}//end testAMissingClaimIsNamed()
 
@@ -118,10 +118,10 @@ class JwtAssertionVerifierTest extends TestCase {
 	 */
 	public static function timings(): array {
 		return [
-			'expired'             => [-120, -1, 'Assertion expired'],
-			'expiring right now'  => [-60, 0, 'Assertion expired'],
+			'expired' => [-120, -1, 'Assertion expired'],
+			'expiring right now' => [-60, 0, 'Assertion expired'],
 			'issued in the future' => [3600, 3660, 'Assertion iat in future'],
-			'living too long'     => [0, 86400 * 30, 'Assertion lifetime exceeds the maximum'],
+			'living too long' => [0, 86400 * 30, 'Assertion lifetime exceeds the maximum'],
 		];
 	}//end timings()
 
@@ -150,7 +150,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testASmallClockSkewIsAccepted(): void {
-		$now    = time();
+		$now = time();
 		$skewed = $now + JwtAuthService::CLOCK_SKEW_SECONDS - 5;
 		$claims = $this->verifier()->readAcceptableClaims(
 			assertion: $this->sign(payload: $this->claims(changes: ['iat' => $skewed, 'exp' => $skewed + 60]), key: JWKFactory::createECKey('P-256'))
@@ -175,7 +175,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMalformedAssertionIsLogged(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'Invalid assertion format');
@@ -188,7 +188,7 @@ class JwtAssertionVerifierTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSignatureVerifiesWithTheSignersKey(): void {
-		$ec  = JWKFactory::createECKey('P-256');
+		$ec = JWKFactory::createECKey('P-256');
 		$rsa = JWKFactory::createRSAKey(2048);
 		$this->verifier()->verifySignature(assertion: $this->sign(payload: $this->claims(), key: $ec), jwk: $ec->toPublic());
 		$this->verifier()->verifySignature(assertion: $this->sign(payload: $this->claims(), key: $rsa, alg: 'RS256'), jwk: $rsa->toPublic());

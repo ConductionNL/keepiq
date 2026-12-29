@@ -75,9 +75,9 @@ class DashboardSettingsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: DashboardService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(DashboardService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new DashboardSettingsController(
 			request: $this->request,
 			service: $this->service,
@@ -91,7 +91,7 @@ class DashboardSettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

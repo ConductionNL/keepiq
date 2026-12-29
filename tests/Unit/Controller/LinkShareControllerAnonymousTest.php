@@ -26,14 +26,14 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Listing, creating and deleting link shares each answer 401 to an
  * anonymous caller before any share or suite is looked up.
- *
- * @covers \OCA\Keepiq\Controller\LinkShareController
  */
+#[CoversClass(LinkShareController::class)]
 class LinkShareControllerAnonymousTest extends TestCase {
 
 	/**

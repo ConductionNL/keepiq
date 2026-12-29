@@ -19,8 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Settings\PeopleAdminSettings;
-use OCA\Keepiq\Tests\Support\AdminAreaFixture;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegation;
@@ -28,14 +26,16 @@ use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
+use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\DelegationService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
-use OCA\Keepiq\Exception\ShareScanPendingException;
+use OCA\Keepiq\Settings\PeopleAdminSettings;
+use OCA\Keepiq\Tests\Support\AdminAreaFixture;
+use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
-use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +43,6 @@ use PHPUnit\Framework\TestCase;
  */
 class DelegationServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
-
 	use AdminAreaFixture;
 
 	/**
@@ -52,8 +51,8 @@ class DelegationServiceTest extends TestCase {
 	 * @return array{0:DelegationService,1:SecretDelegationMapper,2:SecretMapper}
 	 */
 	private function build(): array {
-		$mapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$mapper = $this->createMock(SecretDelegationMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$service = new DelegationService(
 			mapper: $mapper,
 			authorizer: new DelegationAuthorizer(secretMapper: $secretMapper, rowJudge: $this->shareRowJudgeWhereEveryoneHoldsACopy()),
@@ -80,9 +79,9 @@ class DelegationServiceTest extends TestCase {
 	/**
 	 * Alice owns sec-1, and $holder holds a copy of it through a real share row.
 	 *
-	 * @param MockObject&SecretMapper      $secretMapper      The secret mapper
+	 * @param MockObject&SecretMapper $secretMapper The secret mapper
 	 * @param MockObject&ShareTargetMapper $shareTargetMapper The share-target mapper
-	 * @param string                       $holder            The copy's holder
+	 * @param string $holder The copy's holder
 	 *
 	 * @return void
 	 */
@@ -276,10 +275,10 @@ class DelegationServiceTest extends TestCase {
 	 * @return array{0:DelegationService,1:SecretDelegationMapper,2:SecretMapper,3:ShareTargetMapper,4:IGroupManager}
 	 */
 	private function buildWithAdmin(array $delegated = []): array {
-		$mapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$shareTargetMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$mapper = $this->createMock(SecretDelegationMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
+		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		// The secrets these tests delegate are originals, never received copies.
 		$shareTargetMapper->method('findByRecipientSecret')->willThrowException(new DoesNotExistException(msg: 'none'));
 
@@ -304,17 +303,17 @@ class DelegationServiceTest extends TestCase {
 	 * @return array{0:DelegationService,1:SecretDelegationMapper}
 	 */
 	private function buildOverBobsCopy(?string $heldBack = null): array {
-		$mapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$mapper = $this->createMock(SecretDelegationMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('findById')->willReturn($this->buildSecret(ownerId: 'bob', id: 'copy-of-bob'));
 		$row = new ShareTarget();
 		$row->setSourceSecretId('sec-1');
 		$row->setTargetUserId('bob');
 		$row->setSecretId('copy-of-bob');
-		$targets = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$targets = $this->createMock(ShareTargetMapper::class);
 		$targets->method('findByRecipientSecret')->willReturn($row);
 		$targets->method('findBySourceSecretAndTargetUser')->willReturn($row);
-		$scanner = $this->createMock(originalClassName: ShareQuarantineScanner::class);
+		$scanner = $this->createMock(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn($heldBack);
 
 		$service = new DelegationService(
@@ -322,7 +321,7 @@ class DelegationServiceTest extends TestCase {
 			authorizer: new DelegationAuthorizer(
 				secretMapper: $secretMapper,
 				rowJudge: $this->shareRowJudge(targets: $targets, secrets: $secretMapper, scanner: $scanner),
-				areas: $this->areaAuthorizer(groupManager: $this->createMock(originalClassName: IGroupManager::class), delegated: [PeopleAdminSettings::class]),
+				areas: $this->areaAuthorizer(groupManager: $this->createMock(IGroupManager::class), delegated: [PeopleAdminSettings::class]),
 			),
 		);
 

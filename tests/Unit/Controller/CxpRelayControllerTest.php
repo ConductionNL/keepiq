@@ -77,7 +77,7 @@ class CxpRelayControllerTest extends TestCase {
 		$this->store = [];
 		$this->currentUid = 'importer';
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(
 			fn (string $key): mixed => ($this->store[$key] ?? null)
 		);
@@ -94,27 +94,27 @@ class CxpRelayControllerTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
-		$secureRandom = $this->createMock(originalClassName: ISecureRandom::class);
+		$secureRandom = $this->createMock(ISecureRandom::class);
 		$secureRandom->method('generate')->willReturn(self::MINTED);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturnCallback(
 			function (): ?IUser {
 				if ($this->currentUid === null) {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($this->currentUid);
 				return $user;
 			}
 		);
 
 		$this->controller = new CxpRelayController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			cacheFactory: $cacheFactory,
 			secureRandom: $secureRandom,
 			userSession: $userSession,

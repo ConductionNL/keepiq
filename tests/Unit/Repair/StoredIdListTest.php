@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\StoredIdList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for StoredIdList.
- *
- * @covers \OCA\Keepiq\Repair\StoredIdList
  */
+#[CoversClass(StoredIdList::class)]
 class StoredIdListTest extends TestCase {
 
 	private StoredIdList $list;

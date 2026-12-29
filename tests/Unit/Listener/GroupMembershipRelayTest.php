@@ -25,16 +25,17 @@ use OCA\Keepiq\Listener\MembershipStep;
 use OCP\Group\Events\UserAddedEvent;
 use OCP\IGroup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * One membership step: what it is handed and what it logs.
- *
- * @covers \OCA\Keepiq\Listener\GroupMembershipRelay
- * @uses   \OCA\Keepiq\Listener\MembershipStep
  */
+#[CoversClass(GroupMembershipRelay::class)]
+#[UsesClass(MembershipStep::class)]
 class GroupMembershipRelayTest extends TestCase {
 
 	/**

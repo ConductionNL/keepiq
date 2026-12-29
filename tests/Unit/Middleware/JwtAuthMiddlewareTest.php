@@ -129,9 +129,9 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlankBearerTokenThrowsWithoutValidating(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: JwtAuthService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$request = $this->createMock(IRequest::class);
+		$service = $this->createMock(JwtAuthService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$request->method('getHeader')->with('Authorization')->willReturn("Bearer  \t ");
 		$service->expects($this->never())->method('validateAccessToken');
 
@@ -211,9 +211,9 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingHeaderIsLoggedWithTheMethod(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: JwtAuthService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$request = $this->createMock(IRequest::class);
+		$service = $this->createMock(JwtAuthService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$request->method('getHeader')->with('Authorization')->willReturn('');
 		$service->expects($this->never())->method('validateAccessToken');
 		$logger->expects($this->once())
@@ -238,9 +238,9 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemeIsCaseInsensitiveAndTokenIsTrimmed(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: JwtAuthService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$request = $this->createMock(IRequest::class);
+		$service = $this->createMock(JwtAuthService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$app = new Application();
 		$app->setId('app-y');
@@ -266,9 +266,9 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testBearerNotAtTheStartIsRefused(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: JwtAuthService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$request = $this->createMock(IRequest::class);
+		$service = $this->createMock(JwtAuthService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$request->method('getHeader')->with('Authorization')->willReturn('Token Bearer abc');
 		$service->expects($this->never())->method('validateAccessToken');
 		$logger->expects($this->once())->method('info');
@@ -288,9 +288,9 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedTokenBecomes401WithItsMessage(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$service = $this->createMock(originalClassName: JwtAuthService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$request = $this->createMock(IRequest::class);
+		$service = $this->createMock(JwtAuthService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$request->method('getHeader')->with('Authorization')->willReturn('Bearer expired');
 		$service->method('validateAccessToken')->with('expired')->willReturn(null);
 

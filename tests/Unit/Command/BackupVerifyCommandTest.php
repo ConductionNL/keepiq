@@ -23,14 +23,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Backup\RestoreService;
 use OCA\Keepiq\Command\BackupVerify;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * BackupVerify: the verified archive's summary, the key file, and an archive that fails.
- *
- * @covers \OCA\Keepiq\Command\BackupVerify
  */
+#[CoversClass(BackupVerify::class)]
 class BackupVerifyCommandTest extends TestCase {
 
 	/**
@@ -56,7 +56,7 @@ class BackupVerifyCommandTest extends TestCase {
 		$backups->expects($this->once())->method('localCopy')->with('keepiq-2026-11-01.zip')->willReturn('/tmp/local.zip');
 		$restore = $this->createMock(RestoreService::class);
 		$restore->expects($this->once())->method('open')->with('/tmp/local.zip', null)->willReturn([
-			'zip'      => '/tmp/work.zip',
+			'zip' => '/tmp/work.zip',
 			'manifest' => ['createdAt' => '2026-11-01T10:00:00Z', 'appVersion' => '1.4.0', 'files' => ['a' => 'x', 'b' => 'y', 'c' => 'z']],
 		]);
 

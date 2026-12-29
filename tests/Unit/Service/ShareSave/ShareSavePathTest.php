@@ -12,17 +12,20 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 
 use OCA\Keepiq\Db\Secret;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A save is on the owner path when the row is its own source, and on the
  * copy-editor path otherwise.
- *
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSavePath
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareSavePath::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ShareSavePathTest extends TestCase {
 
 	/**

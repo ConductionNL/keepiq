@@ -24,17 +24,20 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\HoneyFlag;
 use OCA\Keepiq\Db\HoneyFlagMapper;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The by-secret and by-owner lookups.
- *
- * @covers \OCA\Keepiq\Db\HoneyFlagMapper
- * @uses   \OCA\Keepiq\Db\HoneyFlag
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(HoneyFlagMapper::class)]
+#[UsesClass(HoneyFlag::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class HoneyFlagMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

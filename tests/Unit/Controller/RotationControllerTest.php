@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
-use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\RotationController;
@@ -31,6 +30,7 @@ use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
+use OCA\Keepiq\Service\ExpiryPolicyTerms;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Http;
@@ -99,10 +99,10 @@ class RotationControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->rotationService = $this->createMock(originalClassName: RotationPolicyService::class);
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->rotationService = $this->createMock(RotationPolicyService::class);
+		$this->secretService = $this->createMock(SecretService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -116,7 +116,7 @@ class RotationControllerTest extends TestCase {
 		if ($userId === null) {
 			$this->userSession->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 			$this->userSession->method('getUser')->willReturn($user);
 		}

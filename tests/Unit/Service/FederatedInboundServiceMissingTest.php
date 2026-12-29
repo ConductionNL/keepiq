@@ -25,14 +25,14 @@ use OCA\Keepiq\Service\FederatedCopyService;
 use OCA\Keepiq\Service\FederatedInboundService;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Declining an inbound share that is not there is not found, and nothing
  * is written or audited.
- *
- * @covers \OCA\Keepiq\Service\FederatedInboundService
  */
+#[CoversClass(FederatedInboundService::class)]
 final class FederatedInboundServiceMissingTest extends TestCase {
 	/**
 	 * A missing inbound row is not found.
@@ -40,15 +40,15 @@ final class FederatedInboundServiceMissingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingShareIsNotFound(): void {
-		$inbound = $this->createMock(originalClassName: FederatedInboundMapper::class);
+		$inbound = $this->createMock(FederatedInboundMapper::class);
 		$inbound->expects($this->once())->method('findById')->with('in-404')
 			->willThrowException(new DoesNotExistException('none'));
 		$inbound->expects($this->never())->method('update');
-		$audit = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
+		$audit = $this->createMock(FederatedShareAuditTrail::class);
 		$audit->expects($this->never())->method('recordInbound');
 		$service = new FederatedInboundService(
 			inboundMapper: $inbound,
-			copies: $this->createMock(originalClassName: FederatedCopyService::class),
+			copies: $this->createMock(FederatedCopyService::class),
 			audit: $audit,
 		);
 

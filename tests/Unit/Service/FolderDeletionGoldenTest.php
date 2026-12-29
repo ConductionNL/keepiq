@@ -23,8 +23,11 @@ use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\FolderCascadeService;
+use OCA\Keepiq\Service\FolderDeletion;
 use OCA\Keepiq\Service\FolderDeletionService;
 use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
@@ -33,8 +36,10 @@ use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -42,20 +47,19 @@ use Throwable;
 /**
  * Who may delete a folder, which deletions are refused with what, and the
  * reads, writes, log lines and audit event of each allowed one, in order.
- *
- * @covers \OCA\Keepiq\Service\FolderService
- * @covers \OCA\Keepiq\Service\FolderDeletionService
- * @uses   \OCA\Keepiq\Db\Folder
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Service\FolderCascadeService
- * @uses   \OCA\Keepiq\Service\FolderDeletion
- * @uses   \OCA\Keepiq\Service\FolderNameGuard
- * @uses   \OCA\Keepiq\Service\FolderOwnershipGuard
- * @uses   \OCA\Keepiq\Service\FolderTreeService
- * @uses   \OCA\Keepiq\Service\SecretChildDataCleaner
  */
+#[CoversClass(FolderService::class)]
+#[CoversClass(FolderDeletionService::class)]
+#[UsesClass(Folder::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(FolderCascadeService::class)]
+#[UsesClass(FolderDeletion::class)]
+#[UsesClass(FolderNameGuard::class)]
+#[UsesClass(FolderOwnershipGuard::class)]
+#[UsesClass(FolderTreeService::class)]
+#[UsesClass(SecretChildDataCleaner::class)]
 #[UsesClass(FolderPlace::class)]
 final class FolderDeletionGoldenTest extends TestCase {
 	/**

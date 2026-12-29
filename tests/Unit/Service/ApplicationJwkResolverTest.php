@@ -22,27 +22,30 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ApplicationJwkResolver;
 use OCA\Keepiq\Support\JwkFactoryAdapter;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A certificate that yields no usable public key is refused with a RuntimeException naming why.
- *
- * @covers \OCA\Keepiq\Service\ApplicationJwkResolver
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ApplicationJwkResolver::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class ApplicationJwkResolverTest extends TestCase {
 
 	/**
 	 * A resolver whose application's active suite carries the given certificate.
 	 *
-	 * @param string            $certificate The suite certificate
-	 * @param JwkFactoryAdapter $factory     The JWK factory
+	 * @param string $certificate The suite certificate
+	 * @param JwkFactoryAdapter $factory The JWK factory
 	 *
 	 * @return ApplicationJwkResolver
 	 */

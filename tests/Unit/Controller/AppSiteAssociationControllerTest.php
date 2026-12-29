@@ -20,17 +20,20 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\AppSiteAssociationController;
+use OCA\Keepiq\Service\AppLinkSettings;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The association file Apple fetches for the iOS universal links.
  *
- * @covers \OCA\Keepiq\Controller\AppSiteAssociationController
- * @uses   \OCA\Keepiq\Service\AppLinkSettings
  */
+#[CoversClass(AppSiteAssociationController::class)]
+#[UsesClass(AppLinkSettings::class)]
 class AppSiteAssociationControllerTest extends TestCase {
 
 	/**

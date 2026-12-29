@@ -36,21 +36,21 @@ use PHPUnit\Framework\TestCase;
  */
 class CloudIdHostTest extends TestCase {
 	private function host(string $cloudId, ?string $remote): ?string {
-		$cloudIdManager = $this->createMock(originalClassName: ICloudIdManager::class);
+		$cloudIdManager = $this->createMock(ICloudIdManager::class);
 		$cloudIdManager->method('resolveCloudId')->willReturnCallback(function () use ($remote): ICloudId {
 			if ($remote === null) {
 				throw new InvalidArgumentException(message: 'Invalid cloud id');
 			}
 
-			$resolved = $this->createMock(originalClassName: ICloudId::class);
+			$resolved = $this->createMock(ICloudId::class);
 			$resolved->method('getRemote')->willReturn($remote);
 
 			return $resolved;
 		});
 		$partners = new FederationPartnerService(
-			partnerMapper: $this->createMock(originalClassName: FederationPartnerMapper::class),
-			clientService: $this->createMock(originalClassName: IClientService::class),
-			config: $this->createMock(originalClassName: IConfig::class),
+			partnerMapper: $this->createMock(FederationPartnerMapper::class),
+			clientService: $this->createMock(IClientService::class),
+			config: $this->createMock(IConfig::class),
 		);
 
 		return (new CloudIdHost(cloudIdManager: $cloudIdManager, partners: $partners))->hostOf(cloudId: $cloudId);

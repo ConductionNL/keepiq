@@ -313,20 +313,44 @@ class ShareQuarantineService implements ShareQuarantineServiceInterface {
 		}
 
 		if ($row->isHeldByTarget(copy: $copy) === true) {
-			if ($row->getQuarantineReason() === ShareQuarantineScanner::REASON_COPY_CREATED_AS_SECRET) {
-				return 'its copy was created as a secret of its own and belongs to the recipient, the mark of a planted row';
-			}
-
-			return 'its copy belongs to the recipient and may be their own secret, which revoking the released share deletes';
+			return $this->recipientHeldReason(row: $row);
 		}
 
+		return $this->foreignHolderReason(row: $row, copy: $copy);
+	}//end holderReason()
+
+	/**
+	 * Why a copy the recipient holds needs --force to release.
+	 *
+	 * @param ShareTarget $row The quarantined row
+	 *
+	 * @return string
+	 */
+	private function recipientHeldReason(ShareTarget $row): string {
+		if ($row->getQuarantineReason() === ShareQuarantineScanner::REASON_COPY_CREATED_AS_SECRET) {
+			return 'its copy was created as a secret of its own and belongs to the recipient, the mark of a planted row';
+		}
+
+		return 'its copy belongs to the recipient and may be their own secret, which revoking the released share deletes';
+	}//end recipientHeldReason()
+
+	/**
+	 * Why a copy held by someone other than the recipient needs --force, or null
+	 * when its creator holds it.
+	 *
+	 * @param ShareTarget $row  The quarantined row
+	 * @param Secret      $copy Its copy
+	 *
+	 * @return string|null
+	 */
+	private function foreignHolderReason(ShareTarget $row, Secret $copy): ?string {
 		if ($copy->getOwnerType() !== 'user' || $copy->getOwnerId() !== $row->getCreatedBy()) {
 			return 'its copy is held by '.$copy->getOwnerType().' '.$copy->getOwnerId()
 				.', neither the recipient nor the row\'s creator, so it may be that holder\'s own secret';
 		}
 
 		return null;
-	}//end holderReason()
+	}//end foreignHolderReason()
 
 	/**
 	 * The earliest access end date among the row's own, the group share it is

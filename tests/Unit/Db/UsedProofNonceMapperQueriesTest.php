@@ -28,13 +28,13 @@ use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A claim inserts the nonce once; a constraint violation means it was claimed before.
- *
- * @covers \OCA\Keepiq\Db\UsedProofNonceMapper
  */
+#[CoversClass(UsedProofNonceMapper::class)]
 class UsedProofNonceMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
@@ -59,7 +59,7 @@ class UsedProofNonceMapperQueriesTest extends TestCase {
 	 */
 	public function testDeleteExpiredReturnsTheAffectedRows(): void {
 		$this->affected[] = 3;
-		$mapper           = new UsedProofNonceMapper(db: $this->recordingConnection());
+		$mapper = new UsedProofNonceMapper(db: $this->recordingConnection());
 
 		$this->assertSame(3, $mapper->deleteExpired(now: 1700000100));
 		$this->assertSame(['delete(keepiq_used_proofs)', 'where(lt(expires_at, :p0))'], $this->opsOf(0));

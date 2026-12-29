@@ -77,14 +77,14 @@ class MachineSecretResponseServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getHeader')->willReturnCallback(fn (string $name): string => $this->headers[$name] ?? '');
 		$this->request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $this->params[$key] ?? $default);
-		$this->envelopes = $this->createMock(originalClassName: MachineSecretEnvelopeService::class);
+		$this->envelopes = $this->createMock(MachineSecretEnvelopeService::class);
 		$this->envelopes->method('etag')->willReturn('"v1"');
 		$this->envelopes->method('serialize')->willReturn(['apiVersion' => 'v1', 'value' => 'x']);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->leases = $this->createMock(originalClassName: LeaseService::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->leases = $this->createMock(LeaseService::class);
 	}//end setUp()
 
 	/**

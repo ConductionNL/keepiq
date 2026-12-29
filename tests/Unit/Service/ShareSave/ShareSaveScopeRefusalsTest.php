@@ -18,6 +18,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\ShareRowJudge;
@@ -31,6 +32,9 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ShareSyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,17 +42,16 @@ use PHPUnit\Framework\TestCase;
  * A copy editor's save is refused when the source is gone, cannot be
  * written, or the editor may not write it, both when the path is resolved
  * and when it is re-checked before writing.
- *
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveScope
- * @covers \OCA\Keepiq\Service\ShareSave\ShareSaveStages
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePath
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSaveRefusal
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\ShareSave\ShareSavePartners
  */
+#[CoversClass(ShareSaveScope::class)]
+#[CoversClass(ShareSaveStages::class)]
+#[UsesClass(ShareSavePath::class)]
+#[UsesClass(ShareSaveRefusal::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(ShareSavePartners::class)]
 final class ShareSaveScopeRefusalsTest extends TestCase {
 
 	/**

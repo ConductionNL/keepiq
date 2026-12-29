@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\PasskeyController;
 use OCA\Keepiq\Db\PasskeyCredential;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\PasskeyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -32,6 +33,9 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,11 +46,10 @@ use PHPUnit\Framework\TestCase;
  * (the last passkey of a passkey-only vault, say) to 403 with its reason, a
  * successful enrolment answers 201 with the public shape, and every endpoint
  * refuses an anonymous caller before the service is touched.
- *
- * @covers \OCA\Keepiq\Controller\PasskeyController
- * @uses   \OCA\Keepiq\Db\PasskeyCredential
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(PasskeyController::class)]
+#[UsesClass(PasskeyCredential::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class PasskeyControllerManageTest extends TestCase {
 
 	/** @var PasskeyService&MockObject */
@@ -58,7 +61,7 @@ class PasskeyControllerManageTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: PasskeyService::class);
+		$this->service = $this->createMock(PasskeyService::class);
 	}//end setUp()
 
 	/**
@@ -71,25 +74,25 @@ class PasskeyControllerManageTest extends TestCase {
 	private function controller(?string $uid = 'alice'): PasskeyController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new PasskeyController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			userSession: $session,
-			throttler: $this->createMock(originalClassName: IThrottler::class),
+			throttler: $this->createMock(IThrottler::class),
 		);
 	}//end controller()
 
 	/**
 	 * A stored credential.
 	 *
-	 * @param string $id    The id.
+	 * @param string $id The id.
 	 * @param string $label The label.
 	 *
 	 * @return PasskeyCredential

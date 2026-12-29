@@ -20,21 +20,23 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Mcp;
 
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Mcp\McpToolContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * McpToolContext resolves the session user and dispatches one audit event per call.
- *
- * @covers \OCA\Keepiq\Mcp\McpToolContext
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  */
+#[CoversClass(McpToolContext::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AuditEvent::class)]
 class McpToolContextTest extends TestCase {
 
 	/**

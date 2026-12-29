@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Every response of a Keepiq API route carries the app version in an
  * API-Version header; other routes and the response itself are untouched.
@@ -25,13 +26,13 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the API version middleware.
- *
- * @covers \OCA\Keepiq\Middleware\ApiVersionMiddleware
  */
+#[CoversClass(ApiVersionMiddleware::class)]
 class ApiVersionMiddlewareTest extends TestCase {
 
 	/**

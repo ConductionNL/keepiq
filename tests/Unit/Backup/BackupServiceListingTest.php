@@ -55,11 +55,11 @@ class BackupServiceListingTest extends TestCase {
 	 * @return BackupService
 	 */
 	private function service(ISimpleFolder $folder, IAppConfig $appConfig): BackupService {
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$factory = $this->createMock(originalClassName: IAppDataFactory::class);
+		$factory = $this->createMock(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnMap(
 			[
 				['datadirectory', '', '/data'],
@@ -68,18 +68,18 @@ class BackupServiceListingTest extends TestCase {
 		);
 
 		return new BackupService(
-			writer: $this->createMock(originalClassName: ArchiveWriter::class),
-			cipher: $this->createMock(originalClassName: ArchiveCipher::class),
-			settings: $this->createMock(originalClassName: BackupSettings::class),
+			writer: $this->createMock(ArchiveWriter::class),
+			cipher: $this->createMock(ArchiveCipher::class),
+			settings: $this->createMock(BackupSettings::class),
 			store: new ArchiveStore(
 				appDataFactory: $factory,
 				config: $config,
-				tempManager: $this->createMock(originalClassName: ITempManager::class)
+				tempManager: $this->createMock(ITempManager::class)
 			),
 			appConfig: $appConfig,
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			audit: $this->createMock(originalClassName: AuditService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			time: $this->createMock(ITimeFactory::class),
+			audit: $this->createMock(AuditService::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end service()
 
@@ -93,7 +93,7 @@ class BackupServiceListingTest extends TestCase {
 	 * @return ISimpleFile
 	 */
 	private function archive(string $name, int $size, int $mtime): ISimpleFile {
-		$file = $this->createMock(originalClassName: ISimpleFile::class);
+		$file = $this->createMock(ISimpleFile::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getSize')->willReturn($size);
 		$file->method('getMTime')->willReturn($mtime);
@@ -108,7 +108,7 @@ class BackupServiceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testListArchivesNewestFirstWithoutContent(): void {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn(
 			[
 				$this->archive(name: 'keepiq-backup-20261101-010000.zip', size: 100, mtime: 1000),
@@ -117,7 +117,7 @@ class BackupServiceListingTest extends TestCase {
 			]
 		);
 
-		$list = $this->service(folder: $folder, appConfig: $this->createMock(originalClassName: IAppConfig::class))->listArchives();
+		$list = $this->service(folder: $folder, appConfig: $this->createMock(IAppConfig::class))->listArchives();
 
 		self::assertSame(
 			expected: [
@@ -153,10 +153,10 @@ class BackupServiceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testListArchivesEmpty(): void {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn([]);
 
-		$service = $this->service(folder: $folder, appConfig: $this->createMock(originalClassName: IAppConfig::class));
+		$service = $this->service(folder: $folder, appConfig: $this->createMock(IAppConfig::class));
 
 		self::assertSame(expected: [], actual: $service->listArchives());
 	}//end testListArchivesEmpty()
@@ -168,7 +168,7 @@ class BackupServiceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testStatusReadsTheLastRun(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->once())->method('getValueInt')
 			->with('keepiq', BackupService::LAST_RUN, 0)->willReturn(1762000000);
 		$appConfig->method('getValueString')->willReturnMap(
@@ -182,7 +182,7 @@ class BackupServiceListingTest extends TestCase {
 
 		self::assertSame(
 			expected: ['lastRunAt' => 1762000000, 'lastStatus' => 'failed', 'lastError' => 'disk full', 'runRequested' => true],
-			actual: $this->service(folder: $this->createMock(originalClassName: ISimpleFolder::class), appConfig: $appConfig)->status()
+			actual: $this->service(folder: $this->createMock(ISimpleFolder::class), appConfig: $appConfig)->status()
 		);
 	}//end testStatusReadsTheLastRun()
 }//end class
