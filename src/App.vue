@@ -628,6 +628,7 @@ export default {
 		 * The cell formatters CnAppRoot resolves a manifest column's `formatter` id against.
 		 *
 		 * @return {object} Map of formatter id to formatting function.
+		 * @spec exclude Shell plumbing: hands the audit formatters to the app shell; the formatters carry the spec.
 		 */
 		auditFormatters() {
 			return auditFormatters
