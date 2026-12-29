@@ -1630,7 +1630,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Todavía no hay clave de recuperación. Uno de los responsables la crea en su configuración de Keepiq.",
         "Off": "Desactivado",
         "Officer {user} has no encryption set up yet.": "El responsable {user} aún no ha configurado el cifrado.",
-        "Officers (user IDs, separated by commas)": "Responsables (ID de usuario, separados por comas)",
         "Policy": "Política",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publique esta huella internamente para que los usuarios puedan comprobarla antes de inscribirse.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperado con ayuda de {officer}. Cambie ahora la clave de su bóveda en Configuración, Seguridad: \"Mi contraseña maestra se ha visto comprometida\".",
@@ -2530,7 +2529,12 @@
         "I did not expect this": "No esperaba esto",
         "Credential handovers": "Credenciales entregadas",
         "The administrator account of your environment is yours. We never had its password.": "La cuenta de administrador de tu entorno es tuya. Nunca hemos tenido su contraseña.",
-        "Viewed, not yet confirmed": "Visto, aún sin confirmar"
+        "Viewed, not yet confirmed": "Visto, aún sin confirmar",
+        "Officers": "Responsables",
+        "Search users by name": "Buscar usuarios por nombre",
+        "Not available: has not set up a vault yet": "No disponible: aún no ha configurado una caja fuerte",
+        "These accounts no longer exist: {ids}": "Estas cuentas ya no existen: {ids}",
+        "Enter a number from 1 to {max}.": "Introduce un número del 1 al {max}."
     },
     "plurals": {}
 }

@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Все още няма ключ за възстановяване. Един от служителите го създава в настройките си на Keepiq.",
         "Off": "Изключено",
         "Officer {user} has no encryption set up yet.": "Служителят {user} още няма настроено шифроване.",
-        "Officers (user IDs, separated by commas)": "Служители (потребителски ID, разделени със запетаи)",
         "Policy": "Правила",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Публикувайте този отпечатък вътрешно, за да могат потребителите да го проверят, преди да се запишат.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Възстановено с помощта на {officer}. Сменете ключа на трезора сега в Настройки, Сигурност: \"Главната ми парола е компрометирана\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Не очаквам това",
         "Credential handovers": "Предадени достъпи",
         "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му.",
-        "Viewed, not yet confirmed": "Прегледано, още не е потвърдено"
+        "Viewed, not yet confirmed": "Прегледано, още не е потвърдено",
+        "Officers": "Отговорници",
+        "Search users by name": "Търсене на потребители по име",
+        "Not available: has not set up a vault yet": "Недостъпен: още не е настроил трезор",
+        "These accounts no longer exist: {ids}": "Тези акаунти вече не съществуват: {ids}",
+        "Enter a number from 1 to {max}.": "Въведете число от 1 до {max}."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1630,7 +1630,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Palautusavainta ei vielä ole. Yksi vastaavista luo sen Keepiq-asetuksissaan.",
         "Off": "Pois",
         "Officer {user} has no encryption set up yet.": "Vastaavalla {user} ei ole vielä salausta käytössä.",
-        "Officers (user IDs, separated by commas)": "Vastaavat (käyttäjätunnukset pilkuin erotettuina)",
         "Policy": "Käytäntö",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Julkaise tämä sormenjälki sisäisesti, jotta käyttäjät voivat tarkistaa sen ennen liittymistä.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Palautettu käyttäjän {officer} avulla. Vaihda holviavaimesi nyt kohdassa Asetukset, Turvallisuus: \"Pääsalasanani on vaarantunut\".",
@@ -2530,7 +2529,12 @@
         "I did not expect this": "En odottanut tätä",
         "Credential handovers": "Luovutetut tunnukset",
         "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa.",
-        "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu"
+        "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu",
+        "Officers": "Vastuuhenkilöt",
+        "Search users by name": "Hae käyttäjiä nimellä",
+        "Not available: has not set up a vault yet": "Ei saatavilla: ei ole vielä määrittänyt holvia",
+        "These accounts no longer exist: {ids}": "Näitä tilejä ei enää ole: {ids}",
+        "Enter a number from 1 to {max}.": "Anna luku väliltä 1–{max}."
     },
     "plurals": {}
 }

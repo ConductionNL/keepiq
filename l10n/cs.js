@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Klíč pro obnovu zatím neexistuje. Jeden z pověřenců ho vytvoří ve svém nastavení Keepiq.",
         "Off": "Vypnuto",
         "Officer {user} has no encryption set up yet.": "Pověřenec {user} ještě nemá nastavené šifrování.",
-        "Officers (user IDs, separated by commas)": "Pověřenci (ID uživatelů oddělená čárkami)",
         "Policy": "Zásady",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Zveřejněte tento otisk interně, aby si ho uživatelé mohli ověřit před přihlášením.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Obnoveno s pomocí {officer}. Nyní změňte klíč trezoru v Nastavení, Zabezpečení: \"Moje hlavní heslo bylo prozrazeno\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Tohle nečekám",
         "Credential handovers": "Předané přístupové údaje",
         "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli.",
-        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno"
+        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno",
+        "Officers": "Pověřené osoby",
+        "Search users by name": "Hledat uživatele podle jména",
+        "Not available: has not set up a vault yet": "Nedostupné: zatím nemá nastavený trezor",
+        "These accounts no longer exist: {ids}": "Tyto účty už neexistují: {ids}",
+        "Enter a number from 1 to {max}.": "Zadejte číslo od 1 do {max}."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

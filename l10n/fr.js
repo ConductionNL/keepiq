@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Pas encore de clé de récupération. Un des responsables la crée dans ses paramètres Keepiq.",
         "Off": "Désactivé",
         "Officer {user} has no encryption set up yet.": "Le responsable {user} n'a pas encore configuré le chiffrement.",
-        "Officers (user IDs, separated by commas)": "Responsables (identifiants d'utilisateur, séparés par des virgules)",
         "Policy": "Politique",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publiez cette empreinte en interne, pour que les utilisateurs puissent la vérifier avant de s'inscrire.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Récupéré avec l'aide de {officer}. Changez maintenant la clé de votre coffre dans Paramètres, Sécurité : \"Mon mot de passe maître a été compromis\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Je ne m'attendais pas à ceci",
         "Credential handovers": "Identifiants transmis",
         "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe.",
-        "Viewed, not yet confirmed": "Consulté, pas encore confirmé"
+        "Viewed, not yet confirmed": "Consulté, pas encore confirmé",
+        "Officers": "Responsables",
+        "Search users by name": "Rechercher des utilisateurs par nom",
+        "Not available: has not set up a vault yet": "Indisponible : n'a pas encore configuré de coffre",
+        "These accounts no longer exist: {ids}": "Ces comptes n'existent plus : {ids}",
+        "Enter a number from 1 to {max}.": "Saisissez un nombre de 1 à {max}."
     },
     "nplurals=2; plural=(n > 1);"
 )

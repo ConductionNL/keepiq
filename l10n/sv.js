@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ingen återställningsnyckel ännu. En av de ansvariga skapar den i sina Keepiq-inställningar.",
         "Off": "Av",
         "Officer {user} has no encryption set up yet.": "Den ansvarige {user} har inte konfigurerat kryptering ännu.",
-        "Officers (user IDs, separated by commas)": "Ansvariga (användar-ID:n, separerade med kommatecken)",
         "Policy": "Policy",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publicera detta fingeravtryck internt, så att användare kan kontrollera det innan de anmäler sig.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Återställt med hjälp av {officer}. Byt din valvnyckel nu under Inställningar, Säkerhet: \"Mitt huvudlösenord har röjts\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Det här väntade jag mig inte",
         "Credential handovers": "Överlämnade inloggningsuppgifter",
         "The administrator account of your environment is yours. We never had its password.": "Administratörskontot för din miljö är ditt. Vi har aldrig haft lösenordet till det.",
-        "Viewed, not yet confirmed": "Visad, ännu inte bekräftad"
+        "Viewed, not yet confirmed": "Visad, ännu inte bekräftad",
+        "Officers": "Ansvariga",
+        "Search users by name": "Sök användare på namn",
+        "Not available: has not set up a vault yet": "Inte tillgänglig: har ännu inte skapat ett valv",
+        "These accounts no longer exist: {ids}": "Dessa konton finns inte längre: {ids}",
+        "Enter a number from 1 to {max}.": "Ange ett tal från 1 till {max}."
     },
     "nplurals=2; plural=(n != 1);"
 )

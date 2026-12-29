@@ -31,27 +31,72 @@
 					</option>
 				</select>
 			</label>
-			<label class="account-recovery__field">
-				<span>{{
-					t('keepiq', 'Officers (user IDs, separated by commas)')
-				}}</span>
-				<input
-					v-model="officersText"
-					type="text"
-					data-testid="account-recovery-officers" />
-			</label>
+			<div class="account-recovery__field">
+				<NcSelect
+					v-model="officers"
+					multiple
+					label="displayName"
+					trackBy="userId"
+					:inputLabel="t('keepiq', 'Officers')"
+					:options="options"
+					:loading="searching"
+					:filterable="false"
+					:selectable="isSelectable"
+					:placeholder="t('keepiq', 'Search users by name')"
+					data-testid="account-recovery-officers"
+					@search="search">
+					<template #option="option">
+						<span class="account-recovery__option">
+							{{ optionLabel(option) }}
+						</span>
+						<span
+							v-if="option.vaultStatus !== 'active'"
+							class="account-recovery__hint"
+							data-testid="account-recovery-unavailable">
+							{{
+								t(
+									'keepiq',
+									'Not available: has not set up a vault yet',
+								)
+							}}
+						</span>
+					</template>
+					<template #selected-option="option">
+						{{ optionLabel(option) }}
+					</template>
+				</NcSelect>
+				<p
+					v-if="missingOfficers.length > 0"
+					class="account-recovery__hint"
+					data-testid="account-recovery-missing">
+					{{
+						t('keepiq', 'These accounts no longer exist: {ids}', {
+							ids: missingOfficers.join(', '),
+						})
+					}}
+				</p>
+			</div>
 			<label class="account-recovery__field">
 				<span>{{ t('keepiq', 'Approvals needed') }}</span>
 				<input
 					v-model.number="threshold"
 					type="number"
 					min="1"
-					:max="Math.max(1, officerList.length)"
+					:max="maxThreshold"
 					data-testid="account-recovery-threshold" />
+				<span
+					class="account-recovery__hint"
+					data-testid="account-recovery-threshold-hint">
+					{{
+						t('keepiq', 'Enter a number from 1 to {max}.', {
+							max: maxThreshold,
+						})
+					}}
+				</span>
 			</label>
 			<NcButton
 				variant="primary"
-				:disabled="busy"
+				:disabled="busy || thresholdTooHigh"
 				data-testid="account-recovery-save"
 				@click="save">
 				{{ t('keepiq', 'Save') }}
@@ -111,19 +156,26 @@
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { confirmPasswordFirst } from '../../utils/passwordConfirmation.js'
 
 const API = '/apps/keepiq/api/v1/recovery/admin'
+const MEMBERS = '/apps/keepiq/api/v1/admin/members'
+const SEARCH_LIMIT = 20
+const SEARCH_DELAY_MS = 250
 
 export default {
 	name: 'AccountRecoverySection',
-	components: { CnSettingsSection, NcButton, NcNoteCard },
+	components: { CnSettingsSection, NcButton, NcNoteCard, NcSelect },
 
 	data() {
 		return {
 			policy: 'off',
-			officersText: '',
+			officers: [],
+			missingOfficers: [],
+			options: [],
+			searching: false,
+			searchTimer: null,
 			threshold: 1,
 			activeKey: null,
 			removedOfficers: [],
@@ -137,10 +189,21 @@ export default {
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		officerList() {
-			return this.officersText
-				.split(',')
-				.map((uid) => uid.trim())
-				.filter((uid) => uid !== '')
+			return this.officers.map((officer) => officer.userId)
+		},
+
+		/**
+		 * The highest threshold the picks allow.
+		 *
+		 * @return {number}
+		 */
+		maxThreshold() {
+			return Math.max(1, this.officerList.length)
+		},
+
+		/** @return {boolean} Whether the threshold is above the picks. */
+		thresholdTooHigh() {
+			return this.threshold > this.maxThreshold
 		},
 	},
 
@@ -154,6 +217,7 @@ export default {
 		try {
 			const response = await axios.get(generateUrl(API))
 			this.apply(response.data)
+			await this.resolveOfficers(response.data?.officers ?? [])
 		} catch {
 			// The section stays on its defaults.
 		}
@@ -167,11 +231,105 @@ export default {
 		 */
 		apply(data) {
 			this.policy = data?.policy ?? 'off'
-			this.officersText = (data?.officers ?? []).join(', ')
+			this.officers = (data?.officers ?? []).map((userId) => ({
+				userId,
+				displayName: userId,
+				vaultStatus: 'active',
+			}))
+			this.missingOfficers = []
 			this.threshold = data?.threshold ?? 1
 			if ('activeKey' in (data ?? {})) {
 				this.activeKey = data.activeKey
 			}
+		},
+
+		/**
+		 * Look up the stored officers' display names; mark the ones whose account is gone.
+		 *
+		 * @param {string[]} userIds The stored officer ids.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
+		 */
+		async resolveOfficers(userIds) {
+			const found = new Map()
+			const missing = []
+			for (const userId of userIds) {
+				try {
+					const rows = await this.fetchMembers(userId)
+					const row = rows.find((candidate) => candidate.userId === userId)
+					if (row) {
+						found.set(userId, row)
+					} else {
+						missing.push(userId)
+					}
+				} catch {
+					// Keep the id as its own label when the lookup fails.
+				}
+			}
+			this.officers = userIds.map(
+				(userId) =>
+					found.get(userId) ?? {
+						userId,
+						displayName: userId,
+						vaultStatus: 'active',
+					},
+			)
+			this.missingOfficers = missing
+		},
+
+		/**
+		 * @param {string} term The search term.
+		 * @return {Promise<object[]>} The matching users.
+		 */
+		async fetchMembers(term) {
+			const response = await axios.get(generateUrl(MEMBERS), {
+				params: { search: term, limit: SEARCH_LIMIT },
+			})
+			return response.data?.results ?? []
+		},
+
+		/**
+		 * Search users after a short pause in typing.
+		 *
+		 * @param {string} term What the administrator typed.
+		 * @return {void}
+		 */
+		search(term) {
+			clearTimeout(this.searchTimer)
+			if (term.trim() === '') {
+				this.options = []
+				return
+			}
+			this.searchTimer = setTimeout(async () => {
+				this.searching = true
+				try {
+					this.options = await this.fetchMembers(term.trim())
+				} catch {
+					this.options = []
+				} finally {
+					this.searching = false
+				}
+			}, SEARCH_DELAY_MS)
+		},
+
+		/**
+		 * Only users with an active vault can be officers.
+		 *
+		 * @param {object} option The user row.
+		 * @return {boolean}
+		 */
+		isSelectable(option) {
+			return option.vaultStatus === 'active'
+		},
+
+		/**
+		 * @param {object} option The user row.
+		 * @return {string} Display name and user id.
+		 */
+		optionLabel(option) {
+			return option.displayName && option.displayName !== option.userId
+				? `${option.displayName} (${option.userId})`
+				: option.userId
 		},
 
 		/**
@@ -181,6 +339,9 @@ export default {
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-administrators-name-recovery-officers-a-threshold-and-a-policy
 		 */
 		async save() {
+			if (this.thresholdTooHigh) {
+				return
+			}
 			this.busy = true
 			this.error = null
 			try {
@@ -192,6 +353,7 @@ export default {
 				})
 				this.removedOfficers = response.data?.removed ?? []
 				this.apply(response.data)
+				await this.resolveOfficers(response.data?.officers ?? [])
 			} catch (e) {
 				this.error = e?.response?.data?.message || e?.message
 			} finally {
@@ -236,6 +398,10 @@ export default {
 	flex-direction: column;
 	gap: 4px;
 	max-width: 400px;
+}
+
+.account-recovery__option {
+	display: block;
 }
 
 .account-recovery__hint {

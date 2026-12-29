@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ключа аднаўлення яшчэ няма. Адзін з супрацоўнікаў стварае яго ў сваіх наладах Keepiq.",
         "Off": "Выключана",
         "Officer {user} has no encryption set up yet.": "Супрацоўнік {user} яшчэ не наладзіў шыфраванне.",
-        "Officers (user IDs, separated by commas)": "Супрацоўнікі (ID карыстальнікаў праз коску)",
         "Policy": "Палітыка",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Апублікуйце гэты адбітак унутры арганізацыі, каб карыстальнікі маглі праверыць яго перад запісам.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Адноўлена з дапамогай {officer}. Зараз змяніце ключ сховішча ў Наладах, Бяспека: \"Мой галоўны пароль скампраметаваны\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Я гэтага не чакаю",
         "Credential handovers": "Перададзеныя доступы",
         "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля.",
-        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана"
+        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана",
+        "Officers": "Адказныя асобы",
+        "Search users by name": "Шукаць карыстальнікаў па імені",
+        "Not available: has not set up a vault yet": "Недаступна: яшчэ не наладзіў сховішча",
+        "These accounts no longer exist: {ids}": "Гэтых уліковых запісаў больш няма: {ids}",
+        "Enter a number from 1 to {max}.": "Увядзіце лік ад 1 да {max}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Henüz kurtarma anahtarı yok. Yetkililerden biri onu kendi Keepiq ayarlarında oluşturur.",
         "Off": "Kapalı",
         "Officer {user} has no encryption set up yet.": "{user} yetkilisi henüz şifrelemeyi ayarlamadı.",
-        "Officers (user IDs, separated by commas)": "Yetkililer (kullanıcı kimlikleri, virgülle ayrılmış)",
         "Policy": "İlke",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Kullanıcıların kaydolmadan önce denetleyebilmesi için bu parmak izini kurum içinde yayınlayın.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "{officer} yardımıyla kurtarıldı. Kasa anahtarınızı şimdi Ayarlar, Güvenlik bölümünden değiştirin: \"Ana parolam ele geçirildi\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Bunu beklemiyordum",
         "Credential handovers": "Teslim edilen erişim bilgileri",
         "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık.",
-        "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı"
+        "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı",
+        "Officers": "Yetkililer",
+        "Search users by name": "Kullanıcıları ada göre ara",
+        "Not available: has not set up a vault yet": "Kullanılamıyor: henüz bir kasa kurmadı",
+        "These accounts no longer exist: {ids}": "Bu hesaplar artık yok: {ids}",
+        "Enter a number from 1 to {max}.": "1 ile {max} arasında bir sayı girin."
     },
     "nplurals=1; plural=0;"
 )

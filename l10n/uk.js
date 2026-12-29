@@ -1571,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ключа відновлення ще немає. Один із відповідальних створює його у своїх налаштуваннях Keepiq.",
         "Off": "Вимкнено",
         "Officer {user} has no encryption set up yet.": "Відповідальний {user} ще не налаштував шифрування.",
-        "Officers (user IDs, separated by commas)": "Відповідальні (ID користувачів через кому)",
         "Policy": "Політика",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Опублікуйте цей відбиток усередині організації, щоб користувачі могли перевірити його перед приєднанням.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Відновлено за допомогою {officer}. Змініть ключ сховища зараз у Налаштування, Безпека: \"Мій головний пароль скомпрометовано\".",
@@ -2408,7 +2407,12 @@ OC.L10N.register(
         "I did not expect this": "Я цього не очікую",
         "Credential handovers": "Передані облікові дані",
         "The administrator account of your environment is yours. We never had its password.": "Обліковий запис адміністратора вашого середовища належить вам. Ми ніколи не мали його пароля.",
-        "Viewed, not yet confirmed": "Переглянуто, ще не підтверджено"
+        "Viewed, not yet confirmed": "Переглянуто, ще не підтверджено",
+        "Officers": "Відповідальні особи",
+        "Search users by name": "Шукати користувачів за іменем",
+        "Not available: has not set up a vault yet": "Недоступно: ще не налаштував сховище",
+        "These accounts no longer exist: {ids}": "Цих облікових записів більше не існує: {ids}",
+        "Enter a number from 1 to {max}.": "Введіть число від 1 до {max}."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
