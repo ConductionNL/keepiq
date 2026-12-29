@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Je ne m'attendais pas à ceci",
         "Credential handovers": "Identifiants transmis",
         "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe.",
-        "Viewed, not yet confirmed": "Consulté, pas encore confirmé"
+        "Viewed, not yet confirmed": "Consulté, pas encore confirmé",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ces coffres arrivent au même endroit : {vaults}. Modifiez-en un, ou continuez pour les fusionner.",
+        "Passwords": "Mots de passe",
+        "Destination": "Destination",
+        "Destination of {vault}": "Destination de {vault}",
+        "Name of the new team folder for {vault}": "Nom du nouveau dossier d'équipe pour {vault}",
+        "Only you": "Vous seul",
+        "Only the owner": "Le propriétaire seul",
+        "Existing: {name}": "Existant : {name}",
+        "New: {name}": "Nouveau : {name}",
+        "Do not share (stays in my vault)": "Ne pas partager (reste dans mon coffre)",
+        "{vault}: kept in your own vault, not shared": "{vault} : conservé dans votre propre coffre, non partagé",
+        "{vault}: moved into the existing team folder {name}": "{vault} : déplacé dans le dossier d'équipe existant {name}",
+        "{vault}: shared as the new team folder {name}": "{vault} : partagé comme nouveau dossier d'équipe {name}",
+        "Merge the vaults that land in one place": "Fusionner les coffres qui arrivent au même endroit"
     },
     "nplurals=2; plural=(n > 1);"
 )

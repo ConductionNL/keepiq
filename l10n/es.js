@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "No esperaba esto",
         "Credential handovers": "Credenciales entregadas",
         "The administrator account of your environment is yours. We never had its password.": "La cuenta de administrador de tu entorno es tuya. Nunca hemos tenido su contraseña.",
-        "Viewed, not yet confirmed": "Visto, aún sin confirmar"
+        "Viewed, not yet confirmed": "Visto, aún sin confirmar",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Estas bóvedas acaban en el mismo sitio: {vaults}. Cambia una o continúa para fusionarlas.",
+        "Passwords": "Contraseñas",
+        "Destination": "Destino",
+        "Destination of {vault}": "Destino de {vault}",
+        "Name of the new team folder for {vault}": "Nombre de la nueva carpeta de equipo para {vault}",
+        "Only you": "Solo tú",
+        "Only the owner": "Solo el propietario",
+        "Existing: {name}": "Existente: {name}",
+        "New: {name}": "Nueva: {name}",
+        "Do not share (stays in my vault)": "No compartir (se queda en mi bóveda)",
+        "{vault}: kept in your own vault, not shared": "{vault}: se queda en tu propia bóveda, sin compartir",
+        "{vault}: moved into the existing team folder {name}": "{vault}: movida a la carpeta de equipo existente {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: compartida como la nueva carpeta de equipo {name}",
+        "Merge the vaults that land in one place": "Fusionar las bóvedas que acaban en el mismo sitio"
     },
     "nplurals=2; plural=(n != 1);"
 )

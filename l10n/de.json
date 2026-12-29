@@ -2530,7 +2530,21 @@
         "I did not expect this": "Das habe ich nicht erwartet",
         "Credential handovers": "Übergebene Zugangsdaten",
         "The administrator account of your environment is yours. We never had its password.": "Das Administratorkonto Ihrer Umgebung gehört Ihnen. Wir hatten nie sein Passwort.",
-        "Viewed, not yet confirmed": "Angesehen, noch nicht bestätigt"
+        "Viewed, not yet confirmed": "Angesehen, noch nicht bestätigt",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Diese Tresore landen an einem Ort: {vaults}. Ändere einen davon oder fahre fort, um sie zusammenzuführen.",
+        "Passwords": "Passwörter",
+        "Destination": "Ziel",
+        "Destination of {vault}": "Ziel von {vault}",
+        "Name of the new team folder for {vault}": "Name des neuen Teamordners für {vault}",
+        "Only you": "Nur du",
+        "Only the owner": "Nur der Eigentümer",
+        "Existing: {name}": "Vorhanden: {name}",
+        "New: {name}": "Neu: {name}",
+        "Do not share (stays in my vault)": "Nicht teilen (bleibt in meinem Tresor)",
+        "{vault}: kept in your own vault, not shared": "{vault}: in deinem eigenen Tresor behalten, nicht geteilt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: in den vorhandenen Teamordner {name} verschoben",
+        "{vault}: shared as the new team folder {name}": "{vault}: als neuer Teamordner {name} geteilt",
+        "Merge the vaults that land in one place": "Tresore zusammenführen, die an einem Ort landen"
     },
     "plurals": {}
 }
