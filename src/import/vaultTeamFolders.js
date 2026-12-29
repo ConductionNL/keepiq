@@ -248,6 +248,9 @@ async function movedIntoTeamFolder(folder, destination, folders = []) {
 		const items = (await secrets.fetchAllSecrets({ folderId: folder.id }))
 			.filter((it) => it.folderId === folder.id)
 		if (known?.owned === true) {
+			if (!known.folderId) {
+				return false
+			}
 			for (const child of children) {
 				await useFolderStore().updateFolder(child.id, { parentId: known.folderId, move: true })
 			}

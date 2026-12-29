@@ -239,6 +239,21 @@ describe('Passwork vaults as team folders', () => {
 		expect(remove).not.toHaveBeenCalled()
 	})
 
+	it('lists a vault matched to an owned team folder that has no folder id, and moves nothing', async () => {
+		mockStores()
+		useTeamFolderStore().owned = [{ id: 'tf-alg' }]
+		const secrets = useSecretStore()
+		vi.spyOn(secrets, 'fetchAllSecrets').mockResolvedValue([{ id: 's1', folderId: 'f-ops' }])
+		const update = vi.spyOn(secrets, 'updateSecret').mockResolvedValue({})
+		useVaultSharingStore().setDestination('Ops', { kind: 'existing', teamFolderId: 'tf-alg', name: 'Algemeen' })
+
+		const result = await shareVaultTeamFolders(['Ops'], '')
+
+		expect(result.failed).toEqual(['Ops'])
+		expect(result.placed).toEqual([])
+		expect(update).not.toHaveBeenCalled()
+	})
+
 	it('lists a vault whose move into an owned team folder fails', async () => {
 		mockStores()
 		useTeamFolderStore().owned = [{ id: 'tf-alg', folderId: 'f-alg' }]
