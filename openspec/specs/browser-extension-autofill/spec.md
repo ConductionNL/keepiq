@@ -16,8 +16,7 @@ Keepiq has no way to fill a credential into a login form — every secret must b
 The system MUST let a browser extension authenticate using a Nextcloud-native credential (app password or OAuth-style flow) tied to the logged-in user, and MUST NOT mint a new long-lived Keepiq credential so revocation stays native to Nextcloud.
 
 #### Scenario: Revocation is native
-
-@e2e exclude Covered in part by tests/Unit/Service/ExtensionAppPasswordTest.php::testTheOwnTokenIdIsReturned (the extension authenticates with the user's own Nextcloud app password and Keepiq stores no credential of its own); rejecting a revoked app password is Nextcloud core's authentication, which Keepiq does not implement, so no Keepiq test can break it (phpunit).
+@e2e exclude Nextcloud's own token authentication rejects a revoked app password before any Keepiq code runs, and Keepiq mints no credential of its own: tests/Unit/Service/ExtensionAppPasswordTest.php shows the app password is only read back through Nextcloud's token provider and only for its own user (phpunit). A request refused after a real revocation needs a live Nextcloud and is not asserted.
 - GIVEN a paired extension using a Nextcloud app password
 - WHEN the user revokes that app password in Nextcloud
 - THEN the extension's later API requests MUST be rejected with no Keepiq admin action
@@ -26,8 +25,7 @@ The system MUST let a browser extension authenticate using a Nextcloud-native cr
 The system MUST require the master password to be entered in the extension and used only client-side; the master password, derived key, and plaintext MUST NEVER reach the server.
 
 #### Scenario: Paired but locked cannot decrypt
-
-@e2e exclude Covered by tests/Unit/Db/SecretTest.php::testJsonSerializeIncludesEncryptedBlobs (the server serialises only the encrypted blobs, never a plaintext value) and browser-extension/src/vault/key-store.test.ts::reports a missing key as locked (an extension without the key holds nothing it can decrypt) (phpunit and vitest).
+@e2e exclude Partly covered by tests/Unit/Controller/SecretControllerTest.php::testShowReturnsCiphertext (the secret endpoint returns the encrypted blob, never a decrypted value) (phpunit); that an extension that is paired but locked holds no key is covered by browser-extension/src/vault/key-store.test.ts (vitest)
 - GIVEN a paired extension that has not been unlocked
 - WHEN it requests secret data
 - THEN the server MUST return only encrypted blobs and no value MUST be decryptable until the master password is entered

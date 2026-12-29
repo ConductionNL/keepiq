@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeClipboard } from '../testing'
 import { TotpCode } from './TotpCode'
@@ -24,7 +24,8 @@ describe('TotpCode', () => {
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(0)
 		})
-		expect(container.querySelector('.totp')!.textContent).toBe('287 082')
+		// The code comes from WebCrypto, which resolves outside the fake timers: wait for it.
+		await waitFor(() => expect(container.querySelector('.totp')!.textContent).toBe('287 082'))
 		expect(screen.getByRole('timer').getAttribute('aria-label')).toBe('Changes in 1 second')
 		expect(container.innerHTML).not.toContain(SEED)
 	})
@@ -35,8 +36,11 @@ describe('TotpCode', () => {
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(1000)
 		})
-		expect(container.querySelector('.totp')!.textContent).not.toBe('287 082')
-		expect(container.querySelector('.totp')!.textContent).toMatch(/^\d{3} \d{3}$/)
+		await waitFor(() => {
+			const text = container.querySelector('.totp')!.textContent
+			expect(text).not.toBe('287 082')
+			expect(text).toMatch(/^\d{3} \d{3}$/)
+		})
 	})
 
 	/** @spec openspec/specs/extension-totp-autofill/spec.md#scenario-locking-discards-all-totp-state */
