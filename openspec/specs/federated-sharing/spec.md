@@ -384,7 +384,7 @@ When the partner certificate lookup for an active partner share answers that the
 - @e2e exclude covered by tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff (phpunit; the service throws before any share row is written) and tests/components/FederatedShareForm.spec.js::says when sharing with the organisation is turned off (vitest)
 
 #### Scenario: Alice's clock is wrong
-@e2e exclude Covered by tests/store/shareSave.spec.js::refuses the save and keeps the partner share when this device clock is past the certificate validity (nothing is saved, no partner is offered to leave out, and the text asks Alice to check her device's date and time) (vitest).
+@e2e tests/e2e/workflows/federated-sharing-refusals.spec.ts; unit: tests/store/shareSave.spec.js::refuses the save and keeps the partner share when this device clock is past the certificate validity (nothing is saved, no partner is offered to leave out, and the text asks Alice to check her device's date and time) (vitest).
 
 - **GIVEN** a secret shared with Bob on a partner instance, and Alice's device clock set a year ahead
 - **WHEN** Alice saves a new password in the web app

@@ -170,28 +170,28 @@ The row MUST display a visible focus indicator using Nextcloud focus-ring CSS cu
 The inner copy-password control MUST remain independently focusable, and activating it via mouse or keyboard MUST NOT also trigger the row's `open` navigation.
 
 #### Scenario: Opening a secret row via keyboard only
-@e2e exclude Covered by tests/components/SecretListItem.spec.js 'emits `open` when the focused row is activated via Enter' and 'exposes an interactive role, tabindex and accessible name on the row' (vitest).
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts; unit: tests/components/SecretListItem.spec.js 'emits `open` when the focused row is activated via Enter' and 'exposes an interactive role, tabindex and accessible name on the row' (vitest).
 
 - **GIVEN** the user is tabbing through the vault list with no mouse input
 - **WHEN** the user presses `Tab` until a secret row receives focus and then presses `Enter`
 - **THEN** the system MUST emit the row's `open` event and navigate to that secret's detail view
 
 #### Scenario: Space also activates a focused row
-@e2e exclude Covered by tests/components/SecretListItem.spec.js 'emits `open` when the focused row is activated via Space' (vitest).
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts; unit: tests/components/SecretListItem.spec.js 'emits `open` when the focused row is activated via Space' (vitest).
 
 - **GIVEN** a secret row has keyboard focus
 - **WHEN** the user presses `Space`
 - **THEN** the system MUST emit the row's `open` event exactly once, matching the click behaviour
 
 #### Scenario: Focused row shows a visible focus indicator
-@e2e exclude Covered by tests/components/SecretListItem.spec.js 'draws a :focus-visible outline from an NC custom property, with no hardcoded colour' (vitest).
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts; unit: tests/components/SecretListItem.spec.js 'draws a :focus-visible outline from an NC custom property, with no hardcoded colour' (vitest).
 
 - **GIVEN** a secret row receives keyboard focus
 - **WHEN** the row is rendered in that focused state
 - **THEN** the system MUST render a `:focus-visible` outline using an NC CSS custom property, with no hardcoded color value
 
 #### Scenario: Copy control does not trigger row navigation
-@e2e exclude Covered by tests/components/SecretListItem.spec.js 'keyboard activation inside the copy control does NOT bubble as `open`' and 'keyboard Space inside the copy control does NOT bubble as `open`' (vitest).
+@e2e tests/e2e/workflows/secret-row-keyboard.spec.ts; unit: tests/components/SecretListItem.spec.js 'keyboard activation inside the copy control does NOT bubble as `open`' and 'keyboard Space inside the copy control does NOT bubble as `open`' (vitest).
 
 - **GIVEN** a secret row's inner copy-password control has keyboard focus
 - **WHEN** the user activates it via `Enter` or `Space`

@@ -26,7 +26,7 @@ The dashboard MUST show a Recently used widget that lists the signed-in user's m
 - **GIVEN** the Recently used widget with rows
 - **WHEN** the user clicks a row
 - **THEN** the secret list opens with that secret selected in the sidebar
-- @e2e exclude covered by tests/components/RecentSecretsWidget.spec.js::opens the clicked secret in the secret list (vitest)
+- @e2e tests/e2e/workflows/vault-recently-used.spec.ts; unit: tests/components/RecentSecretsWidget.spec.js::opens the clicked secret in the secret list (vitest)
 
 #### Scenario: A deleted secret is not listed
 

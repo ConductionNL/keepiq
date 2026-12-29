@@ -110,21 +110,21 @@ The system MUST decrypt and return secret fields when the user has their master 
 - NOTE: the app UI prevents reaching this state — this is an API-level contract only
 
 #### Scenario: Vault route gated by lock
-@e2e exclude covered by tests/router/guards.spec.js (vitest) - 'redirects SecretList to the lock screen' asserts a locked vault sends the vault list route to the lock route with the requested path as returnUrl.
+@e2e tests/e2e/spec-coverage/gated-routes.spec.ts; unit: tests/router/guards.spec.js (vitest) - 'redirects SecretList to the lock screen' asserts a locked vault sends the vault list route to the lock route with the requested path as returnUrl.
 
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the vault list route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
 
 #### Scenario: Secret detail route gated by lock
-@e2e exclude covered by tests/router/guards.spec.js (vitest) - 'preserves the attempted path as returnUrl so unlock resumes it' sends /secrets/42 to the lock route with that deep path as returnUrl.
+@e2e tests/e2e/spec-coverage/gated-routes.spec.ts; unit: tests/router/guards.spec.js (vitest) - 'preserves the attempted path as returnUrl so unlock resumes it' sends /secrets/42 to the lock route with that deep path as returnUrl.
 
 - GIVEN the vault is locked in this browser
 - WHEN the user opens a secret detail route, for any secret id
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address
 
 #### Scenario: Folder route gated by lock
-@e2e exclude covered by tests/router/guards.spec.js (vitest) - 'redirects SecretListFolder to the lock screen' asserts a locked vault sends the folder route to the lock route with the requested path as returnUrl.
+@e2e tests/e2e/spec-coverage/gated-routes.spec.ts; unit: tests/router/guards.spec.js (vitest) - 'redirects SecretListFolder to the lock screen' asserts a locked vault sends the folder route to the lock route with the requested path as returnUrl.
 
 - GIVEN the vault is locked in this browser
 - WHEN the user opens a folder route, for any folder id
@@ -340,14 +340,14 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the system MUST return a 409 Conflict error: "Folder is not empty"
 
 #### Scenario: Delete folder without subfolders — cascade=delete
-@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeDelete (the folder is deleted and its direct secrets are deleted by folder id) (phpunit)
+@e2e tests/e2e/workflows/folder-management.spec.ts; unit: tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeDelete (the folder is deleted and its direct secrets are deleted by folder id) (phpunit)
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=delete`
 - THEN the folder and all its direct secrets MUST be deleted
-- @e2e exclude covered by tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade delete` case: the direct secrets are deleted, then the folder, in one transaction, and the audit entry holds the secret count) (phpunit, run green locally)
+- @e2e tests/e2e/workflows/folder-management.spec.ts; unit: tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade delete` case: the direct secrets are deleted, then the folder, in one transaction, and the audit entry holds the secret count) (phpunit, run green locally)
 
 #### Scenario: Delete folder without subfolders — cascade=move
-@e2e exclude covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove (secrets move to the folder's parent and the folder is deleted) and ::testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot (a root folder's secrets move to the root) (phpunit)
+@e2e tests/e2e/workflows/folder-management.spec.ts; unit: tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove (secrets move to the folder's parent and the folder is deleted) and ::testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot (a root folder's secrets move to the root) (phpunit)
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=move`
 - THEN all direct secrets MUST be moved to the folder's parent, or to root if the folder has no parent

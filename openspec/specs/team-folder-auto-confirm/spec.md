@@ -26,7 +26,7 @@ The system MUST offer an admin policy switch `team_folder_auto_confirm`, off by 
 - **GIVEN** the switch is on, `hank` has a `write` grade on team folder `Ops`, and `kim` just joined group `ops-team`, a member of `Ops`
 - **WHEN** `hank`'s browser calls `GET /api/v1/team-folders/pending-confirmations`
 - **THEN** the response MUST list `Ops` with the missing pairs for `kim` and `kim`'s certificate
-- @e2e exclude covered by tests/Unit/Service/TeamFolderConfirmationServiceTest.php::testWriteMemberSeesWaitingColleague (hank is offered Ops with kim's missing pair, kim's certificate and the id of his own copy) (phpunit)
+- @e2e tests/e2e/workflows/team-folder-auto-confirm.spec.ts; unit: tests/Unit/Service/TeamFolderConfirmationServiceTest.php::testWriteMemberSeesWaitingColleague (hank is offered Ops with kim's missing pair, kim's certificate and the id of his own copy) (phpunit)
 
 #### Scenario: Read member sees nothing
 @e2e exclude Server-side listing; covered by TeamFolderConfirmationServiceTest::testReadMemberNonMemberAndSwitchOffSeeNothing (phpunit).
@@ -46,7 +46,7 @@ When the switch is on, the browser of an authorised confirmer MUST, after the va
 - **THEN** `kim` MUST receive a copy of every secret in `Ops` without any click
 - **AND** `kim` MUST receive the "team folder shared" notification
 - **AND** `iris` MUST receive a notification that `hank` confirmed `kim`
-- @e2e exclude covered by tests/Unit/Service/TeamFolderConfirmationServiceTest.php::testWriteMemberRowIsAcceptedAndAnnounced (kim's copy is stored, kim hears of the share, the owner is told hank confirmed kim, and the audit names hank) and tests/store/teamFolder.autoConfirm.spec.js (the browser side of the unlock); a two-user run needs a second signed-in account (phpunit, vitest)
+- @e2e tests/e2e/workflows/team-folder-auto-confirm.spec.ts; unit: tests/Unit/Service/TeamFolderConfirmationServiceTest.php::testWriteMemberRowIsAcceptedAndAnnounced (kim's copy is stored, kim hears of the share, the owner is told hank confirmed kim, and the audit names hank) and tests/store/teamFolder.autoConfirm.spec.js (the browser side of the unlock); a two-user run needs a second signed-in account (phpunit, vitest)
 
 ### Requirement: The server accepts a confirmer's row only when it is safe
 

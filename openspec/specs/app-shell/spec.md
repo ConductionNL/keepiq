@@ -140,14 +140,14 @@ Keepiq's admin section (`OCA\Keepiq\Sections\SettingsSection`) SHALL implement `
 - **GIVEN** an instance without OpenRegister
 - **WHEN** an admin opens Administration settings → Keepiq
 - **THEN** the Keepiq section MUST be listed with its icon, the General area MUST render, and the domain settings (password policy, session timeout, CA auto-renew) MUST be readable and writable
-- @e2e exclude admin settings shell — covered by tests/Unit/Sections/SettingsSectionTest.php::testItIsAnIconSection and ::testIdNameAndPriority (the section is listed with its icon and reads no foreign class) and tests/views/AdminRoot.spec.js "gives the shell the fleet admin pattern and a tab per held area" (phpunit, vitest)
+- @e2e tests/e2e/workflows/standalone-shell.spec.ts; unit: tests/Unit/Sections/SettingsSectionTest.php::testItIsAnIconSection and ::testIdNameAndPriority (the section is listed with its icon and reads no foreign class) and tests/views/AdminRoot.spec.js "gives the shell the fleet admin pattern and a tab per held area" (phpunit, vitest)
 
 #### Scenario: The version card is up to date after install
 
 - **GIVEN** a fresh install where `occ app:enable keepiq` has run its repair steps
 - **WHEN** an admin opens the General admin area
 - **THEN** the version card MUST show the installed version as up to date, and no "Re-import configuration" button MUST be shown
-- @e2e exclude install-time state — covered by tests/Unit/Repair/InitializeSettingsTest.php::testAFreshInstallGetsEveryDefaultAndTheVersion (the repair step writes config_version), tests/Unit/Settings/AdminSettingsVersionStateTest.php::testTheVersionCardState (equal versions mean up to date) and tests/views/AdminRoot.spec.js (showReimport is false) (phpunit, vitest)
+- @e2e tests/e2e/workflows/standalone-shell.spec.ts; unit: tests/Unit/Repair/InitializeSettingsTest.php::testAFreshInstallGetsEveryDefaultAndTheVersion (the repair step writes config_version), tests/Unit/Settings/AdminSettingsVersionStateTest.php::testTheVersionCardState (equal versions mean up to date) and tests/views/AdminRoot.spec.js (showReimport is false) (phpunit, vitest)
 
 ### Requirement: Legacy OpenRegister Rows Are Removed When Empty
 
@@ -225,7 +225,7 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without OpenRegister and a logged-in user with an unlocked vault
 - **WHEN** the user looks at Keepiq's navigation
 - **THEN** no Flows entry MUST be shown
-- @e2e exclude navigation gate — covered by tests/vitest/navEntries.spec.js "shows Flows only when OpenRegister is enabled (standalone-app-shell)" (vitest)
+- @e2e tests/e2e/workflows/standalone-shell.spec.ts; unit: tests/vitest/navEntries.spec.js "shows Flows only when OpenRegister is enabled (standalone-app-shell)" (vitest)
 
 #### Scenario: A deep link to Flows without OpenRegister explains the missing app
 
@@ -245,14 +245,14 @@ Each Keepiq integration with another app SHALL be reachable only when that app i
 - **GIVEN** an instance without Hermiq
 - **WHEN** a user loads Keepiq
 - **THEN** no AI companion MUST be rendered, and no request to `/apps/hermiq/` MUST be issued
-- @e2e exclude shell prop — covered by tests/components/App.computedState.spec.js "hermiqEnabled is true only when hermiq has a web root for this user", which feeds CnAppRoot's aiCompanion prop (vitest)
+- @e2e tests/e2e/workflows/standalone-shell.spec.ts; unit: tests/components/App.computedState.spec.js "hermiqEnabled is true only when hermiq has a web root for this user", which feeds CnAppRoot's aiCompanion prop (vitest)
 
 #### Scenario: Integrations are hidden without integriq
 
 - **GIVEN** an instance without integriq and an admin user
 - **WHEN** the admin looks at Keepiq's settings navigation
 - **THEN** no Integrations entry MUST be shown, and saving a connection-bearing setting MUST NOT throw
-- @e2e exclude navigation gate — covered by tests/vitest/navEntries.spec.js "hides it when integriq is not enabled, or when nobody can say" (vitest)
+- @e2e tests/e2e/workflows/standalone-shell.spec.ts; unit: tests/vitest/navEntries.spec.js "hides it when integriq is not enabled, or when nobody can say" (vitest)
 
 ### Requirement: Domain Surfaces Unchanged
 
@@ -263,7 +263,7 @@ This change SHALL NOT alter any controller, service, middleware, listener, migra
 - **GIVEN** the app with its own shell and no OpenRegister
 - **WHEN** a user opens the Keepiq SPA and accesses a link share whose AES key is derived by the argon2-browser WASM module
 - **THEN** the page response MUST carry the `wasm-unsafe-eval` CSP opt-in and the client-side key derivation MUST succeed
-- @e2e exclude response header — covered by tests/Unit/Controller/DashboardControllerTest.php::testPageAllowsTheArgon2idWasmModuleAndSelfWorkers (the SPA page and its catch-all carry wasm-unsafe-eval and worker-src 'self', mutation-checked) and PublicShellControllerTest for the link-share page (phpunit)
+- @e2e tests/e2e/workflows/standalone-shell.spec.ts; unit: tests/Unit/Controller/DashboardControllerTest.php::testPageAllowsTheArgon2idWasmModuleAndSelfWorkers (the SPA page and its catch-all carry wasm-unsafe-eval and worker-src 'self', mutation-checked) and PublicShellControllerTest for the link-share page (phpunit)
 
 #### Scenario: Domain routes keep their contract
 
