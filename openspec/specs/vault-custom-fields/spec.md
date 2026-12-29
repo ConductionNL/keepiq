@@ -73,12 +73,14 @@ The web app's create and edit dialogs MUST NOT store a value that does not fit i
 - **GIVEN** an owner editing a Port field whose schema has a maximum of 65535
 - **WHEN** the owner enters 70000 and saves
 - **THEN** saving is blocked with a message that Port must be at most 65535
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::checks %j against %s (vitest: 70000 against an integer schema with maximum 65535 is refused, 5432 fits)
 
 #### Scenario: Tightening a schema
 
 - **GIVEN** a text field holding a 40-character value
 - **WHEN** the owner sets its maximum length to 32 and saves without changing the value
 - **THEN** saving is blocked until the value is 32 characters or shorter, or the limit is raised
+- @e2e exclude covered by tests/vitest/field-schema.spec.js::checks %j against %s (vitest: a 40-character value does not fit a string schema with maxLength 32) and ::blocks a form while a value or a built-in field does not fit
 
 #### Scenario: An import with a value that does not fit
 @e2e exclude Import-side field fitting; covered by tests/vitest/field-schema.spec.js 'drops the schema of an imported value that does not fit, and keeps the value' (vitest).
