@@ -28,6 +28,7 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
+use OCA\Keepiq\Service\StoredDateTime;
 use OCA\Keepiq\Service\SiemService;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -42,6 +43,7 @@ use RuntimeException;
  * The scan gate as callers meet it before the scan has finished.
  */
 #[CoversClass(ShareQuarantineScanner::class)]
+#[UsesClass(StoredDateTime::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(Secret::class)]
 #[UsesClass(ConflictException::class)]
