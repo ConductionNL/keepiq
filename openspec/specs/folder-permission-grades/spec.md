@@ -49,7 +49,7 @@ The system MUST allow a `write`-grade member to update a folder secret such that
 - THEN the system MUST update the source and every recipient's copy in one transaction without decrypting any blob
 
 #### Scenario: Read-grade member cannot write
-<!-- @e2e exclude covered by tests/Unit/Service/ViewOnlyCopyGuardTest.php::testAHolderWhoOnlyViewsMayNotChangeTheValue (a Viewer changing the value is refused with view_only, so no recipient copy is touched) (phpunit) -->
+<!-- @e2e exclude covered by tests/Unit/Service/ShareSaveServiceTest.php::testACopyHolderWithoutAWriteGradeIsSentToTheirOwnRow (a read-grade holder's share-save for every copy is refused with not_allowed before anything is written) and tests/Unit/Service/ShareSaveServiceTest.php::testAGradeLoweredBeforeTheLockRefusesTheSaveAndRollsBack (a grade lowered to read rolls the save back) (phpunit) -->
 - GIVEN user V holds a `read` grade on a folder containing secret S
 - WHEN V attempts a value update that would propagate to recipients
 - THEN the system MUST reject the request and change no recipient's copy
