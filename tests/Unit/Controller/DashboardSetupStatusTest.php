@@ -44,13 +44,13 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 
@@ -66,12 +66,12 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(bool $isAdmin, JSONResponse $response): ContainerInterface {
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$setup = $this->createMock(SetupController::class);
+		$setup = $this->createMock(originalClassName: SetupController::class);
 		$setup->method('status')->willReturn($response);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[IGroupManager::class, $groups],
@@ -88,10 +88,10 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAContainerNothingIsAvailable(): void {
-		$status = new DashboardSetupStatus($this->session('admin'));
+		$status = new DashboardSetupStatus(userSession: $this->session(uid: 'admin'));
 
-		self::assertFalse($status->available());
-		self::assertNull($status->payload());
+		self::assertFalse(condition: $status->available());
+		self::assertNull(actual: $status->payload());
 	}//end testWithoutAContainerNothingIsAvailable()
 
 	/**
@@ -101,11 +101,11 @@ class DashboardSetupStatusTest extends TestCase {
 	 */
 	public function testAContainerMakesTheStatusAvailable(): void {
 		$status = new DashboardSetupStatus(
-			$this->session('admin'),
-			$this->container(true, new JSONResponse(['ready' => true]))
+			userSession: $this->session(uid: 'admin'),
+			container: $this->container(isAdmin: true, response: new JSONResponse(data: ['ready' => true]))
 		);
 
-		self::assertTrue($status->available());
+		self::assertTrue(condition: $status->available());
 	}//end testAContainerMakesTheStatusAvailable()
 
 	/**
@@ -115,11 +115,11 @@ class DashboardSetupStatusTest extends TestCase {
 	 */
 	public function testAnAdministratorGetsTheDocument(): void {
 		$status = new DashboardSetupStatus(
-			$this->session('admin'),
-			$this->container(true, new JSONResponse(['ready' => true, 'steps' => ['ca']]))
+			userSession: $this->session(uid: 'admin'),
+			container: $this->container(isAdmin: true, response: new JSONResponse(data: ['ready' => true, 'steps' => ['ca']]))
 		);
 
-		self::assertSame(['ready' => true, 'steps' => ['ca']], $status->payload());
+		self::assertSame(expected: ['ready' => true, 'steps' => ['ca']], actual: $status->payload());
 	}//end testAnAdministratorGetsTheDocument()
 
 	/**
@@ -129,11 +129,11 @@ class DashboardSetupStatusTest extends TestCase {
 	 */
 	public function testANonAdministratorGetsNull(): void {
 		$status = new DashboardSetupStatus(
-			$this->session('alice'),
-			$this->container(false, new JSONResponse(['ready' => true]))
+			userSession: $this->session(uid: 'alice'),
+			container: $this->container(isAdmin: false, response: new JSONResponse(data: ['ready' => true]))
 		);
 
-		self::assertNull($status->payload());
+		self::assertNull(actual: $status->payload());
 	}//end testANonAdministratorGetsNull()
 
 	/**
@@ -143,11 +143,11 @@ class DashboardSetupStatusTest extends TestCase {
 	 */
 	public function testNoUserGetsNull(): void {
 		$status = new DashboardSetupStatus(
-			$this->session(null),
-			$this->container(true, new JSONResponse(['ready' => true]))
+			userSession: $this->session(uid: null),
+			container: $this->container(isAdmin: true, response: new JSONResponse(data: ['ready' => true]))
 		);
 
-		self::assertNull($status->payload());
+		self::assertNull(actual: $status->payload());
 	}//end testNoUserGetsNull()
 
 	/**
@@ -157,11 +157,11 @@ class DashboardSetupStatusTest extends TestCase {
 	 */
 	public function testAnErrorAnswerGetsNull(): void {
 		$status = new DashboardSetupStatus(
-			$this->session('admin'),
-			$this->container(true, new JSONResponse(['message' => 'no'], Http::STATUS_FORBIDDEN))
+			userSession: $this->session(uid: 'admin'),
+			container: $this->container(isAdmin: true, response: new JSONResponse(data: ['message' => 'no'], statusCode: Http::STATUS_FORBIDDEN))
 		);
 
-		self::assertNull($status->payload());
+		self::assertNull(actual: $status->payload());
 	}//end testAnErrorAnswerGetsNull()
 
 	/**
@@ -170,10 +170,10 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureGetsNull(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willThrowException(new RuntimeException('unavailable'));
-		$status = new DashboardSetupStatus($this->session('admin'), $container);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException(message: 'unavailable'));
+		$status = new DashboardSetupStatus(userSession: $this->session(uid: 'admin'), container: $container);
 
-		self::assertNull($status->payload());
+		self::assertNull(actual: $status->payload());
 	}//end testAFailureGetsNull()
 }//end class
