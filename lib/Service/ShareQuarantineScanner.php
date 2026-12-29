@@ -631,7 +631,11 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		$gap    = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
 		$reason = $this->signalFor(row: $row, rowCreatedAt: $rowCreatedAt, gap: $gap);
 
-		return ($reason === null) ? null : ['reason' => $reason, 'gap' => $gap];
+		if ($reason === null) {
+			return null;
+		}
+
+		return ['reason' => $reason, 'gap' => $gap];
 	}//end verdict()
 
 	/**
@@ -652,7 +656,11 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 			return self::REASON_COPY_CREATED_AS_SECRET;
 		}
 
-		return ($gap > self::MINT_WINDOW_SECONDS) ? self::REASON_COPY_PREDATES_ROW : null;
+		if ($gap > self::MINT_WINDOW_SECONDS) {
+			return self::REASON_COPY_PREDATES_ROW;
+		}
+
+		return null;
 	}//end signalFor()
 
 	/**
