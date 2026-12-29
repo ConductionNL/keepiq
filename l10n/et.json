@@ -1185,6 +1185,7 @@
         "Encryption suites": "Krüpteerimiskomplektid",
         "Failed to force-revoke suite": "Komplekti sunniviisiline tühistamine ebaõnnestus",
         "Failed to reinstate suite": "Komplekti taastamine ebaõnnestus",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Sinu Nextcloudi parooli ei kinnitatud, seega ei muudetud midagi.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Tühista sunniviisiliselt kasutajale või rakendusele kuuluv krüpteerimiskomplekt id alusel, kui selle omanik ei saa (unustatud ülemparool, tühistatud juurdepääs või ohustatus), ja taasta tühistatud. Sunniviisiline tühistamine palub sul oma parool uuesti kinnitada ja kustutab jäädavalt komplekti hädajuurdepääsu.",
         "Force-revoke suite": "Tühista komplekt sunniviisiliselt",
         "Reinstate suite": "Taasta komplekt",

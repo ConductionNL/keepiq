@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Suite di cifratura",
         "Failed to force-revoke suite": "Revoca forzata della suite non riuscita",
         "Failed to reinstate suite": "Ripristino della suite non riuscito",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "La tua password di Nextcloud non è stata confermata, quindi non è stato modificato nulla.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Revoca forzatamente una suite di cifratura di proprietà di un utente o di un'applicazione tramite id quando il proprietario non può (una password principale dimenticata, un accesso revocato o una compromissione), e ripristina una suite revocata. La revoca forzata richiede di riconfermare la propria password ed elimina definitivamente l'accesso di emergenza della suite.",
         "Force-revoke suite": "Revoca forzata della suite",
         "Reinstate suite": "Ripristina la suite",

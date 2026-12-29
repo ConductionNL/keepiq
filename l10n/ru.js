@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Наборы шифрования",
         "Failed to force-revoke suite": "Не удалось принудительно отозвать набор",
         "Failed to reinstate suite": "Не удалось восстановить набор",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Ваш пароль Nextcloud не подтверждён, поэтому ничего не изменено.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Принудительно отозвать набор шифрования, принадлежащий пользователю или приложению, по id, когда его владелец не может (забытый главный пароль, отозванный доступ или компрометация), и восстановить отозванный. Принудительный отзыв просит повторно подтвердить ваш собственный пароль и безвозвратно удаляет аварийный доступ набора.",
         "Force-revoke suite": "Принудительно отозвать набор",
         "Reinstate suite": "Восстановить набор",

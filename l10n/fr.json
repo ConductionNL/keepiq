@@ -1185,6 +1185,7 @@
         "Encryption suites": "Suites de chiffrement",
         "Failed to force-revoke suite": "Échec de la révocation forcée de la suite",
         "Failed to reinstate suite": "Échec du rétablissement de la suite",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Votre mot de passe Nextcloud n'a pas été confirmé, donc rien n'a été modifié.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Révoquer de force une suite de chiffrement appartenant à un utilisateur ou à une application par son id lorsque son propriétaire ne le peut pas (un mot de passe maître oublié, un départ non autorisé ou une compromission), et rétablir une suite révoquée. La révocation forcée vous demande de confirmer à nouveau votre propre mot de passe et supprime définitivement l'accès d'urgence de la suite.",
         "Force-revoke suite": "Révoquer la suite de force",
         "Reinstate suite": "Rétablir la suite",

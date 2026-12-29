@@ -1185,6 +1185,7 @@
         "Encryption suites": "Verschlësselungssuiten",
         "Failed to force-revoke suite": "D'Suite konnt net forcéiert zréckgezu ginn",
         "Failed to reinstate suite": "D'Suite konnt net reaktivéiert ginn",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Däin Nextcloud-Passwuert gouf net bestätegt, dofir gouf näischt geännert.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Eng Verschlësselungssuite vun engem Benotzer oder enger Applikatioun iwwer hir ID forcéiert zréckzéien, wann de Besëtzer et net kann (e vergiessent Masterpasswuert, en Depart ouni Autorisatioun oder eng Kompromittéierung), an eng zréckgezunn Suite reaktivéieren. Beim forcéierten Zréckzéie musst Dir Äert eegent Passwuert nach eng Kéier bestätegen, an den Noutfallzougang vun der Suite gëtt definitiv geläscht.",
         "Force-revoke suite": "Suite forcéiert zréckzéien",
         "Reinstate suite": "Suite reaktivéieren",

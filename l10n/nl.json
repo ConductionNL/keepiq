@@ -1211,6 +1211,7 @@
         "Encryption suites": "Versleutelingssuites",
         "Failed to force-revoke suite": "Gedwongen intrekken van suite mislukt",
         "Failed to reinstate suite": "Herstellen van suite mislukt",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Je Nextcloud-wachtwoord is niet bevestigd, dus er is niets gewijzigd.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Trek een suite van een gebruiker of applicatie gedwongen in op id wanneer de eigenaar dat niet kan (een vergeten hoofdwachtwoord, een ingetrokken toegang, of een compromittering), en herstel een ingetrokken suite. Gedwongen intrekken vraagt je je eigen wachtwoord opnieuw te bevestigen en verwijdert de noodtoegang van de suite permanent.",
         "Force-revoke suite": "Suite gedwongen intrekken",
         "Reinstate suite": "Suite herstellen",

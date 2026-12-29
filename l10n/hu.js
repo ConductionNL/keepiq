@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Titkosítási csomagok",
         "Failed to force-revoke suite": "A csomag kényszerített visszavonása nem sikerült",
         "Failed to reinstate suite": "A csomag visszaállítása nem sikerült",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "A Nextcloud-jelszavad megerősítése nem történt meg, ezért semmi sem változott.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Egy felhasználó vagy alkalmazás tulajdonában lévő titkosítási csomag kényszerített visszavonása azonosító alapján, amikor a tulajdonosa nem tudja (elfelejtett mesterjelszó, visszavont hozzáférés vagy kompromittálódás), és egy visszavont visszaállítása. A kényszerített visszavonás a saját jelszavának újbóli megerősítését kéri, és véglegesen törli a csomag vészhozzáférését.",
         "Force-revoke suite": "Csomag kényszerített visszavonása",
         "Reinstate suite": "Csomag visszaállítása",

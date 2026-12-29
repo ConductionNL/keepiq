@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Šifrovací sady",
         "Failed to force-revoke suite": "Vynucené odvolání sady se nezdařilo",
         "Failed to reinstate suite": "Obnovení sady se nezdařilo",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Vaše heslo k Nextcloudu nebylo potvrzeno, takže se nic nezměnilo.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Vynuceně odvolat šifrovací sadu vlastněnou uživatelem nebo aplikací podle id, když to její vlastník nemůže (zapomenuté hlavní heslo, odebraný přístup nebo kompromitace), a obnovit odvolanou. Vynucené odvolání vás požádá o opětovné potvrzení vlastního hesla a trvale odstraní nouzový přístup sady.",
         "Force-revoke suite": "Vynuceně odvolat sadu",
         "Reinstate suite": "Obnovit sadu",

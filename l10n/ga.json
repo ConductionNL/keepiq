@@ -1185,6 +1185,7 @@
         "Encryption suites": "Sraitheanna criptithe",
         "Failed to force-revoke suite": "Theip ar chúlghairm éigeantach an tsraith",
         "Failed to reinstate suite": "Theip ar athbhunú an tsraith",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Níor deimhníodh do phasfhocal Nextcloud, mar sin níor athraíodh aon rud.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Cúlghair go héigeantach sraith criptithe atá faoi úinéireacht úsáideora nó feidhmchláir, de réir aitheantais, nuair nach féidir lena húinéir é a dhéanamh (príomhphasfhocal dearmadta, imeacht gan údarú, nó comhréiteach slándála), agus athbhunaigh sraith atá cúlghairthe. Iarrann cúlghairm éigeantach ort do phasfhocal féin a dhearbhú arís agus glanann sí rochtain éigeandála an tsraith go buan.",
         "Force-revoke suite": "Cúlghair an sraith go héigeantach",
         "Reinstate suite": "Athbhunaigh an sraith",

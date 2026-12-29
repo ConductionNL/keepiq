@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Dulkóðunarsett",
         "Failed to force-revoke suite": "Þvinguð afturköllun setts mistókst",
         "Failed to reinstate suite": "Endurvirkjun setts mistókst",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Nextcloud-lykilorðið þitt var ekki staðfest, því var engu breytt.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Þvinga afturköllun á dulkóðunarsetti í eigu notanda eða forrits eftir auðkenni þegar eigandi þess getur það ekki (gleymt aðallykilorð, afturkallaður aðgangur eða öryggisbrestur), og endurvirkja afturkallað. Þvinguð afturköllun biður þig um að staðfesta þitt eigið lykilorð aftur og eyðir neyðaraðgangi settsins varanlega.",
         "Force-revoke suite": "Þvinga afturköllun setts",
         "Reinstate suite": "Endurvirkja sett",

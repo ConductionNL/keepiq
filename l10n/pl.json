@@ -1185,6 +1185,7 @@
         "Encryption suites": "Zestawy szyfrowania",
         "Failed to force-revoke suite": "Nie udało się wymusić unieważnienia zestawu",
         "Failed to reinstate suite": "Nie udało się przywrócić zestawu",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Twoje hasło do Nextcloud nie zostało potwierdzone, więc nic nie zostało zmienione.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Wymuś unieważnienie zestawu szyfrowania należącego do użytkownika lub aplikacji według id, gdy jego właściciel nie może (zapomniane hasło główne, cofnięty dostęp lub naruszenie), i przywróć unieważniony. Wymuszone unieważnienie prosi o ponowne potwierdzenie własnego hasła i trwale usuwa dostęp awaryjny zestawu.",
         "Force-revoke suite": "Wymuś unieważnienie zestawu",
         "Reinstate suite": "Przywróć zestaw",

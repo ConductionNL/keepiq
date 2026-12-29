@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Šifrēšanas komplekti",
         "Failed to force-revoke suite": "Komplekta piespiedu atsaukšana neizdevās",
         "Failed to reinstate suite": "Komplekta atjaunošana neizdevās",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Tava Nextcloud parole netika apstiprināta, tāpēc nekas netika mainīts.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Piespiedu kārtā atsaukt lietotājam vai lietotnei piederošu šifrēšanas komplektu pēc id, kad tā īpašnieks nevar (aizmirsta galvenā parole, atsaukta piekļuve vai kompromitēšana), un atjaunot atsauktu. Piespiedu atsaukšana lūdz vēlreiz apstiprināt jūsu paša paroli un neatgriezeniski dzēš komplekta ārkārtas piekļuvi.",
         "Force-revoke suite": "Piespiedu kārtā atsaukt komplektu",
         "Reinstate suite": "Atjaunot komplektu",

@@ -1185,6 +1185,7 @@
         "Encryption suites": "Şifreleme paketleri",
         "Failed to force-revoke suite": "Paketin zorla iptali başarısız oldu",
         "Failed to reinstate suite": "Paketin yeniden etkinleştirilmesi başarısız oldu",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Nextcloud parolanız onaylanmadı, bu yüzden hiçbir şey değiştirilmedi.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Sahibi yapamadığında (unutulmuş ana parola, geri alınmış erişim veya ele geçirilme) bir kullanıcıya veya uygulamaya ait şifreleme paketini id ile zorla iptal et ve iptal edilmiş bir paketi yeniden etkinleştir. Zorla iptal, kendi parolanızı yeniden onaylamanızı ister ve paketin acil durum erişimini kalıcı olarak siler.",
         "Force-revoke suite": "Paketi zorla iptal et",
         "Reinstate suite": "Paketi yeniden etkinleştir",

@@ -1185,6 +1185,7 @@
         "Encryption suites": "Комплети шифровања",
         "Failed to force-revoke suite": "Принудно опозивање комплета није успело",
         "Failed to reinstate suite": "Враћање комплета није успело",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Ваша лозинка за Nextcloud није потврђена, па ништа није промењено.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Принудно опозови комплет шифровања у власништву корисника или апликације према ид-у када његов власник то не може (заборављена главна лозинка, опозван приступ или компромитација) и врати опозвани. Принудно опозивање тражи да поново потврдите сопствену лозинку и трајно брише хитни приступ комплета.",
         "Force-revoke suite": "Принудно опозови комплет",
         "Reinstate suite": "Врати комплет",

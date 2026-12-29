@@ -1185,6 +1185,7 @@
         "Encryption suites": "Σουίτες κρυπτογράφησης",
         "Failed to force-revoke suite": "Η αναγκαστική ανάκληση της σουίτας απέτυχε",
         "Failed to reinstate suite": "Η επαναφορά της σουίτας απέτυχε",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Ο κωδικός πρόσβασής σας στο Nextcloud δεν επιβεβαιώθηκε, επομένως δεν άλλαξε τίποτα.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Αναγκαστική ανάκληση μιας σουίτας κρυπτογράφησης που ανήκει σε χρήστη ή εφαρμογή βάσει id όταν ο ιδιοκτήτης της δεν μπορεί (ξεχασμένος κύριος κωδικός, ανακληθείσα πρόσβαση ή παραβίαση), και επαναφορά μιας ανακληθείσας. Η αναγκαστική ανάκληση σας ζητά να επιβεβαιώσετε ξανά τον δικό σας κωδικό και διαγράφει οριστικά την πρόσβαση έκτακτης ανάγκης της σουίτας.",
         "Force-revoke suite": "Αναγκαστική ανάκληση σουίτας",
         "Reinstate suite": "Επαναφορά σουίτας",

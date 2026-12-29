@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Šifravimo rinkiniai",
         "Failed to force-revoke suite": "Nepavyko priverstinai atšaukti rinkinio",
         "Failed to reinstate suite": "Nepavyko atkurti rinkinio",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Jūsų Nextcloud slaptažodis nebuvo patvirtintas, todėl niekas nebuvo pakeista.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Priverstinai atšaukti naudotojui ar programai priklausantį šifravimo rinkinį pagal id, kai jo savininkas negali (pamirštas pagrindinis slaptažodis, atšaukta prieiga arba pažeidimas), ir atkurti atšauktą. Priverstinis atšaukimas paprašo iš naujo patvirtinti jūsų paties slaptažodį ir visam laikui pašalina rinkinio avarinę prieigą.",
         "Force-revoke suite": "Priverstinai atšaukti rinkinį",
         "Reinstate suite": "Atkurti rinkinį",

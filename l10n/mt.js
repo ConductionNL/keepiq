@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Suites tal-kriptaġġ",
         "Failed to force-revoke suite": "Ir-revoka sfurzata tas-suite falliet",
         "Failed to reinstate suite": "Ir-ripristinar tas-suite falla",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Il-password tiegħek ta' Nextcloud ma ġietx ikkonfermata, għalhekk ma nbidel xejn.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Irrevoka bil-forza suite tal-kriptaġġ ta' utent jew ta' applikazzjoni skont l-id meta s-sid tagħha ma jistax (password master minsija, tluq mingħajr awtorizzazzjoni, jew kompromess), u rripristina waħda rrevokata. Ir-revoka sfurzata titolbok tikkonferma mill-ġdid il-password tiegħek u tneħħi b'mod permanenti l-aċċess ta' emerġenza tas-suite.",
         "Force-revoke suite": "Irrevoka s-suite bil-forza",
         "Reinstate suite": "Irripristina s-suite",

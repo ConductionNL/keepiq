@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Salaussarjat",
         "Failed to force-revoke suite": "Sarjan pakotettu peruutus epäonnistui",
         "Failed to reinstate suite": "Sarjan palautus epäonnistui",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Nextcloud-salasanaasi ei vahvistettu, joten mitään ei muutettu.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Peruuta pakotetusti käyttäjän tai sovelluksen omistama salaussarja tunnisteen perusteella, kun sen omistaja ei voi (unohtunut pääsalasana, peruutettu käyttöoikeus tai vaarantuminen), ja palauta peruutettu. Pakotettu peruutus pyytää vahvistamaan oman salasanasi uudelleen ja poistaa sarjan hätäkäytön pysyvästi.",
         "Force-revoke suite": "Peruuta sarja pakotetusti",
         "Reinstate suite": "Palauta sarja",

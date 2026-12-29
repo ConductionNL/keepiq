@@ -1198,6 +1198,7 @@ OC.L10N.register(
         "Encryption suites": "Krypteringssuiter",
         "Failed to force-revoke suite": "Tvangstilbagekaldelse af suite mislykkedes",
         "Failed to reinstate suite": "Genindsættelse af suite mislykkedes",
+        "Your Nextcloud password was not confirmed, so nothing was changed.": "Din Nextcloud-adgangskode blev ikke bekræftet, så intet er ændret.",
         "Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.": "Tvangstilbagekald en bruger- eller applikationsejet krypteringssuite via id, når ejeren ikke kan (en glemt hovedadgangskode, en tilbagekaldt adgang eller en kompromittering), og genindsæt en tilbagekaldt. Tvangstilbagekaldelse beder dig bekræfte din egen adgangskode igen og fjerner permanent suitens nødadgang.",
         "Force-revoke suite": "Tvangstilbagekald suite",
         "Reinstate suite": "Genindsæt suite",
