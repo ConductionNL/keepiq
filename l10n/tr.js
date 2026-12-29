@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Gizli oluşturuldu",
         "Secret updated": "Gizli güncellendi",
         "Secret read": "Gizli okundu",
+        "Secret used": "Gizli kullanıldı",
         "Secret deleted": "Gizli silindi",
         "Folder deleted with contents": "Klasör içeriğiyle birlikte silindi",
         "Share granted": "Paylaşım verildi",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Henüz kurtarma anahtarı yok. Yetkililerden biri onu kendi Keepiq ayarlarında oluşturur.",
         "Off": "Kapalı",
         "Officer {user} has no encryption set up yet.": "{user} yetkilisi henüz şifrelemeyi ayarlamadı.",
-        "Officers (user IDs, separated by commas)": "Yetkililer (kullanıcı kimlikleri, virgülle ayrılmış)",
         "Policy": "İlke",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Kullanıcıların kaydolmadan önce denetleyebilmesi için bu parmak izini kurum içinde yayınlayın.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "{officer} yardımıyla kurtarıldı. Kasa anahtarınızı şimdi Ayarlar, Güvenlik bölümünden değiştirin: \"Ana parolam ele geçirildi\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Hazırlanma tarihi: {date}",
         "I did not expect this": "Bunu beklemiyordum",
         "Credential handovers": "Teslim edilen erişim bilgileri",
-        "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık."
+        "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık.",
+        "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı",
+        "Officers": "Yetkililer",
+        "Search users by name": "Kullanıcıları ada göre ara",
+        "Not available: has not set up a vault yet": "Kullanılamıyor: henüz bir kasa kurmadı",
+        "These accounts no longer exist: {ids}": "Bu hesaplar artık yok: {ids}",
+        "Enter a number from 1 to {max}.": "1 ile {max} arasında bir sayı girin.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID 10 harf ve rakamdan oluşur.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Bir iPhone'un Send bağlantısını Keepiq uygulamasında açması için Apple Team ID'yi girin. Send bağlantılarının tarayıcıda açılmaya devam etmesi için boş bırakın.",
+        "Open Send links in the iOS app": "Send bağlantılarını iOS uygulamasında aç",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Uygulamayı imzalayan Apple geliştirici ekibinin 10 harf ve rakamı."
     },
     "nplurals=1; plural=0;"
 )

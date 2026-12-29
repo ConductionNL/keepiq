@@ -133,35 +133,35 @@ class ExtensionPasskeyTest extends TestCase {
 	 * @return PasskeyService
 	 */
 	private function service(): PasskeyService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(fn (): bool => $this->enabled);
 		$appConfig->method('getValueString')->willReturnCallback(fn (): string => $this->origins);
 		$origins = new TrustedExtensionOrigins(appConfig: $appConfig);
 		$verifier = new WebAuthnVerifier(extensionSteps: new ExtensionCeremonySteps(origins: $origins));
 
-		$clock = $this->createMock(originalClassName: ITimeFactory::class);
+		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(static fn (int $length): string => random_bytes($length));
 		$challenges = new ExtensionChallengeStore(mapper: $this->challengeTable(), random: $random, timeFactory: $clock);
 
-		$appPassword = $this->createMock(originalClassName: ExtensionAppPassword::class);
+		$appPassword = $this->createMock(ExtensionAppPassword::class);
 		$appPassword->method('tokenId')->willReturnCallback(fn (): ?int => $this->tokenId);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getServerHost')->willReturn(WebAuthnFixture::RP_ID . ':443');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(function (string $message, array $context): void {
 			$this->refusals[] = $context['reason'];
 		});
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			if ($event instanceof AuditEvent) {
 				$this->audited[] = $event->getEventType();
 			}
 		});
 
-		$mapper = $this->createMock(originalClassName: PasskeyMapper::class);
+		$mapper = $this->createMock(PasskeyMapper::class);
 		$mapper->method('findActiveByOwner')->willReturnCallback(
 			fn (): array => array_values(array_filter($this->credentials, static fn (PasskeyCredential $c): bool => $c->getStatus() === 'active'))
 		);
@@ -174,10 +174,10 @@ class ExtensionPasskeyTest extends TestCase {
 
 		$suite = new EncryptionSuite();
 		$suite->setUnlockKeyEpoch(3);
-		$suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$webChallenges = new PasskeyChallengeStore(session: $this->createMock(originalClassName: ISession::class), timeFactory: $clock);
+		$webChallenges = new PasskeyChallengeStore(session: $this->createMock(ISession::class), timeFactory: $clock);
 		$enrolment = new PasskeyEnrolmentCeremony(challenges: $webChallenges, verifier: $verifier, request: $request, logger: $logger);
 
 		return new PasskeyService(
@@ -204,7 +204,7 @@ class ExtensionPasskeyTest extends TestCase {
 	 * @return WebAuthnChallengeMapper
 	 */
 	private function challengeTable(): WebAuthnChallengeMapper {
-		$table = $this->createMock(originalClassName: WebAuthnChallengeMapper::class);
+		$table = $this->createMock(WebAuthnChallengeMapper::class);
 		$table->method('replace')->willReturnCallback(function (array $row): void {
 			foreach ($this->rows as $id => $existing) {
 				if ([$existing['uid'], $existing['token_id'], $existing['purpose']] === [$row['uid'], $row['token_id'], $row['purpose']]) {

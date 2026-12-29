@@ -27,6 +27,7 @@ import AdminAuditSection from '../../components/settings/AdminAuditSection.vue'
 import AdminFlowTriggersSection from '../../components/settings/AdminFlowTriggersSection.vue'
 import AdminSuiteSection from '../../components/settings/AdminSuiteSection.vue'
 import ApplicationQueueSection from '../../components/settings/ApplicationQueueSection.vue'
+import AppLinksSection from '../../components/settings/AppLinksSection.vue'
 import AttachmentLimitsSection from '../../components/settings/AttachmentLimitsSection.vue'
 import BreachCheckSection from '../../components/settings/BreachCheckSection.vue'
 import CaHealthSection from '../../components/settings/CaHealthSection.vue'
@@ -59,6 +60,7 @@ export default {
 	name: 'Settings',
 	components: {
 		AdminAreasSection,
+		AppLinksSection,
 		RetentionPolicySection,
 		PasswordPolicySection,
 		OrgPasswordPolicySection,

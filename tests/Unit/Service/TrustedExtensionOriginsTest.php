@@ -43,7 +43,7 @@ class TrustedExtensionOriginsTest extends TestCase {
 	 * @return TrustedExtensionOrigins
 	 */
 	private function origins(bool $enabled = true, string $origins = '[]'): TrustedExtensionOrigins {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->with('keepiq', TrustedExtensionOrigins::ENABLED_KEY, true)->willReturn($enabled);
 		$appConfig->method('getValueString')->with('keepiq', TrustedExtensionOrigins::ORIGINS_KEY, '[]')->willReturn($origins);
 

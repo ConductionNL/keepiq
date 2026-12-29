@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Portal;
 
+use OCA\Keepiq\Service\Handover\HandoverStatus;
 use OCP\IL10N;
 
 /**
@@ -135,13 +136,36 @@ class PortalContributionProvider {
 		$adminAccount = $this->l10n->t('The administrator account of your environment is yours. We never had its password.');
 		$blocks       = [
 			['type' => 'richText', 'markdown' => $adminAccount],
-			['type' => 'collection', 'collection' => self::COLLECTION],
+			$this->collectionBlock(),
 			['type' => 'action', 'action' => 'rotateCredential'],
 		];
 		$badge        = ['collection' => self::COLLECTION, 'where' => ['status' => [self::WAITING_STATUS]]];
 
 		return ['id' => self::COLLECTION, 'label' => $this->l10n->t('Credential handovers'), 'blocks' => $blocks, 'badge' => $badge];
 	}//end page()
+
+	/**
+	 * The page's collection block: one row per item, titled by its label. An item someone revealed
+	 * reads "Viewed, not yet confirmed" with who revealed it and when, so a second recipient sees it
+	 * was opened (conduction/PtCredentials). Every other item reads its type, who sent it and when it
+	 * expires, which the rows display would otherwise drop with the columns.
+	 *
+	 * @return array<string, mixed> The block.
+	 *
+	 * @spec openspec/changes/portal-handover/specs/portal-handover/spec.md#scenario-joris-opens-it-after-fatima-conductionptcredentials
+	 */
+	private function collectionBlock(): array {
+		return [
+			'type'              => 'collection',
+			'collection'        => self::COLLECTION,
+			'display'           => 'rows',
+			'titleTemplate'     => '{label}',
+			'statusField'       => 'status',
+			'statusLabels'      => [HandoverStatus::SHOWN => $this->l10n->t('Viewed, not yet confirmed')],
+			'subtitleTemplate'  => '{type} · '.$this->l10n->t('From').' {sentByName} · '.$this->l10n->t('Expires').' {expiresAt}',
+			'subtitleTemplates' => [HandoverStatus::SHOWN => '{revealedByName} · {revealedAt}'],
+		];
+	}//end collectionBlock()
 
 	/**
 	 * The handover collection: read through the list action, with the actions each row offers.
@@ -153,9 +177,64 @@ class PortalContributionProvider {
 			'id'         => self::COLLECTION,
 			'label'      => $this->l10n->t('Credential handovers'),
 			'source'     => ['action' => self::LIST_ACTION],
+			'columns'    => $this->columns(),
 			'rowActions' => self::rowActions(),
 		];
 	}//end collection()
+
+	/**
+	 * The words a handover item's type shows as, by its stored code.
+	 *
+	 * @var array<string, string>
+	 */
+	private const TYPE_WORDS = [
+		'api_key'           => 'API key',
+		'client_secret'     => 'Client secret',
+		'password'          => 'Password',
+		'login'             => 'Login',
+		'environment-login' => 'Environment login',
+	];
+
+	/**
+	 * The words a handover item's status shows as, by its stored code.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STATUS_WORDS = [
+		'sent'               => 'Sent',
+		'shown'              => 'Shown',
+		'confirmed'          => 'Confirmed',
+		'expired'            => 'Expired',
+		'rotation_requested' => 'Rotation requested',
+		'revoked'            => 'Revoked',
+	];
+
+	/**
+	 * The columns the portal list draws: the item's name, type, state and expiry, with the types and states as words.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/handover-list-columns/specs/portal-handover/spec.md#requirement-the-handover-list-declares-its-columns
+	 */
+	private function columns(): array {
+		return [
+			['field' => 'label', 'label' => $this->l10n->t('Name')],
+			['field' => 'type', 'label' => $this->l10n->t('Type'), 'valueLabels' => $this->words(words: self::TYPE_WORDS)],
+			['field' => 'status', 'label' => $this->l10n->t('Status'), 'render' => 'badge', 'valueLabels' => $this->words(words: self::STATUS_WORDS)],
+			['field' => 'expiresAt', 'label' => $this->l10n->t('Expires'), 'render' => 'date'],
+		];
+	}//end columns()
+
+	/**
+	 * Each code's word in the language the portal asked in.
+	 *
+	 * @param array<string, string> $words The English word by code.
+	 *
+	 * @return array<string, string>
+	 */
+	private function words(array $words): array {
+		return array_map(fn (string $word): string => $this->l10n->t($word), $words);
+	}//end words()
 
 	/**
 	 * The ids of the actions a handover row offers: those that name a `rowField`.

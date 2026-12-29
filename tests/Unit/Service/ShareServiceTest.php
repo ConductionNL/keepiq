@@ -126,16 +126,16 @@ class ShareServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$this->mapper = $this->createMock(ShareTargetMapper::class);
 		// No secret is a received copy unless a test says so.
 		$this->mapper->method('findByRecipientSecret')->willThrowException(new DoesNotExistException('Not a copy'));
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->delegationMapper = $this->createMock(originalClassName: SecretDelegationMapper::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->groupShareMapper = $this->createMock(originalClassName: GroupShareMapper::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->delegationMapper = $this->createMock(SecretDelegationMapper::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->groupShareMapper = $this->createMock(GroupShareMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = $this->wireService(logger: $logger);
 	}//end setUp()
@@ -159,7 +159,7 @@ class ShareServiceTest extends TestCase {
 		?ShareAuditTrail $auditTrail = null,
 		?SecretVersionService $versionService = null,
 	): ShareService {
-		$logger ??= $this->createMock(originalClassName: LoggerInterface::class);
+		$logger ??= $this->createMock(LoggerInterface::class);
 
 		$auth = new ShareAuthorizationService(
 			secretMapper: $this->secretMapper,
@@ -644,7 +644,7 @@ class ShareServiceTest extends TestCase {
 	 */
 	public static function expectedVersionOrNone(): array {
 		return [
-			'with an expected version'    => ['2026-01-01T00:00:00+00:00'],
+			'with an expected version' => ['2026-01-01T00:00:00+00:00'],
 			'without an expected version' => [''],
 		];
 	}//end expectedVersionOrNone()
@@ -701,7 +701,7 @@ class ShareServiceTest extends TestCase {
 	public function testSyncUpdateMovesTheSourcePastItsStoredVersion(): void {
 		$stored = (new DateTime('+1 hour'))->getTimestamp();
 		$source = $this->makeOwnerSecret('src-1', 'alice');
-		$source->setUpdatedAt(new DateTime('@'.$stored));
+		$source->setUpdatedAt(new DateTime('@' . $stored));
 		$copy = $this->makeOwnerSecret('copy-1', 'bob');
 		$this->secretMapper->method('findById')->willReturnMap([['src-1', $source], ['copy-1', $copy]]);
 		$row = new ShareTarget();
@@ -915,7 +915,7 @@ class ShareServiceTest extends TestCase {
 		?ShareAuditTrail $auditTrail = null,
 		?SecretVersionService $versionService = null,
 	): ShareService {
-		$teamFolderService = $this->createMock(originalClassName: TeamFolderService::class);
+		$teamFolderService = $this->createMock(TeamFolderService::class);
 		$teamFolderService->method('resolveGrade')->willReturn($grade);
 
 		return $this->wireService(teamFolderService: $teamFolderService, auditTrail: $auditTrail, versionService: $versionService);
@@ -964,7 +964,7 @@ class ShareServiceTest extends TestCase {
 		$this->delegationMapper->method('findActiveBySecretAndUser')
 			->with('src-1', 'carol')
 			->willReturn(new SecretDelegation());
-		$audit = $this->createMock(originalClassName: ShareAuditTrail::class);
+		$audit = $this->createMock(ShareAuditTrail::class);
 		$audit->expects($this->once())->method('recordTeamWriteSync')
 			->with('carol', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src-1', 'demo-secret']), 'delegate sync')
 			->willReturnCallback(
@@ -1025,7 +1025,7 @@ class ShareServiceTest extends TestCase {
 	public function testTheOwnersSyncIsNotAttributed(): void {
 		$log = [];
 		$this->stubLoggedSync(log: $log);
-		$audit = $this->createMock(originalClassName: ShareAuditTrail::class);
+		$audit = $this->createMock(ShareAuditTrail::class);
 		$audit->expects($this->never())->method('recordTeamWriteSync');
 
 		$written = $this->gradedService(grade: null, auditTrail: $audit)->syncUpdate(
@@ -1050,7 +1050,7 @@ class ShareServiceTest extends TestCase {
 		$this->stubLoggedSync(log: $log);
 		$this->delegationMapper->method('findActiveBySecretAndUser')
 			->willThrowException(new DoesNotExistException('none'));
-		$audit = $this->createMock(originalClassName: ShareAuditTrail::class);
+		$audit = $this->createMock(ShareAuditTrail::class);
 		$audit->expects($this->once())->method('recordTeamWriteSync')
 			->with('bob', $this->callback(static fn (Secret $s): bool => [$s->getId(), $s->getName()] === ['src-1', 'demo-secret']), 'team-write sync');
 
@@ -1143,9 +1143,9 @@ class ShareServiceTest extends TestCase {
 	 * wires it. Alice owns src-1; dave is an active delegate of it and holds
 	 * his own direct copy, use-only or full; bob holds a use-only direct copy.
 	 *
-	 * @param bool                          $daveUseOnly  Whether dave's own copy is use-only
-	 * @param DateTime|null                 $daveEndsAt   The end date of dave's own share
-	 * @param ShareGrantReader|null         $grants       Judges dave's grants that have not ended
+	 * @param bool $daveUseOnly Whether dave's own copy is use-only
+	 * @param DateTime|null $daveEndsAt The end date of dave's own share
+	 * @param ShareGrantReader|null $grants Judges dave's grants that have not ended
 	 *
 	 * @return ShareService
 	 *
@@ -1202,9 +1202,9 @@ class ShareServiceTest extends TestCase {
 	/**
 	 * A direct share row of src-1.
 	 *
-	 * @param string $id      The row id
-	 * @param string $target  The recipient
-	 * @param bool   $useOnly Whether the share is use-only
+	 * @param string $id The row id
+	 * @param string $target The recipient
+	 * @param bool $useOnly Whether the share is use-only
 	 *
 	 * @return ShareTarget
 	 *
@@ -1215,7 +1215,7 @@ class ShareServiceTest extends TestCase {
 		$row->setId($id);
 		$row->setSourceSecretId('src-1');
 		$row->setTargetUserId($target);
-		$row->setSecretId('copy-'.$target);
+		$row->setSecretId('copy-' . $target);
 		$row->setUseOnly($useOnly);
 		return $row;
 	}//end directRow()
@@ -1448,7 +1448,7 @@ class ShareServiceTest extends TestCase {
 		$shareRow->setSourceSecretId('src-1');
 		$shareRow->setTargetUserId('bob');
 		$shareRow->setSecretId('copy-1');
-		$this->mapper = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$this->mapper = $this->createMock(ShareTargetMapper::class);
 		$this->mapper->method('findByRecipientSecret')->with('copy-1')->willReturn($shareRow);
 		$this->service = $this->wireService();
 

@@ -35,8 +35,8 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Listener\SuiteMigrationAbortedListener;
-use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\NewSecretRequest;
+use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RequestedFields;
 use OCA\Keepiq\Service\SecretPlaceholderCleaner;
 use OCA\Keepiq\Service\SecretRequestOutbox;
@@ -116,8 +116,8 @@ class SecretRequestServiceTest extends TestCase {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')->willReturn($this->secretService);
 
-		$this->mapper = $this->createMock(originalClassName: SecretRequestMapper::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(SecretRequestMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(
@@ -495,7 +495,7 @@ class SecretRequestServiceTest extends TestCase {
 			->method('update')
 			->willReturnArgument(0);
 
-		$notifier = $this->createMock(originalClassName: NotificationService::class);
+		$notifier = $this->createMock(NotificationService::class);
 		$notifier->expects($this->once())
 			->method('notify')
 			->with(
@@ -507,7 +507,7 @@ class SecretRequestServiceTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(
@@ -658,9 +658,9 @@ class SecretRequestServiceTest extends TestCase {
 	 */
 	public static function misplacedFills(): array {
 		return [
-			'url as ciphertext'      => [['key'], ['key' => 'C', 'url' => 'C'], [], 'Field "url" is plaintext metadata and must be sent in plainFields'],
-			'a member on its own'    => [['key'], ['key' => 'C', 'api-key' => 'C'], [], 'Field "api-key" cannot be stored on a secret. Additional members belong inside the "additionalFields" blob, keyed by their own names.'],
-			'the key in plain'       => [['url'], [], ['url' => 'P', 'key' => 'P'], 'Field "key" is not plaintext metadata and must be encrypted'],
+			'url as ciphertext' => [['key'], ['key' => 'C', 'url' => 'C'], [], 'Field "url" is plaintext metadata and must be sent in plainFields'],
+			'a member on its own' => [['key'], ['key' => 'C', 'api-key' => 'C'], [], 'Field "api-key" cannot be stored on a secret. Additional members belong inside the "additionalFields" blob, keyed by their own names.'],
+			'the key in plain' => [['url'], [], ['url' => 'P', 'key' => 'P'], 'Field "key" is not plaintext metadata and must be encrypted'],
 		];
 	}//end misplacedFills()
 
@@ -668,10 +668,10 @@ class SecretRequestServiceTest extends TestCase {
 	 * A value in the wrong bucket is refused with 400 and its reason, before
 	 * the secret is read or the request moves.
 	 *
-	 * @param list<string>          $requested The requested fields
+	 * @param list<string> $requested The requested fields
 	 * @param array<string,string> $encrypted The encrypted bucket
-	 * @param array<string,string> $plain     The plaintext bucket
-	 * @param string               $message   The refusal
+	 * @param array<string,string> $plain The plaintext bucket
+	 * @param string $message The refusal
 	 *
 	 * @return void
 	 */
@@ -1357,7 +1357,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretReturnsRequestsForOwner(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setOwnerType('user');
@@ -1371,7 +1371,7 @@ class SecretRequestServiceTest extends TestCase {
 			->with('sec-1')
 			->willReturn($requests);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
@@ -1394,7 +1394,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretRejectsNonOwner(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setOwnerType('user');
@@ -1403,7 +1403,7 @@ class SecretRequestServiceTest extends TestCase {
 
 		$this->mapper->expects(matcher: $this->never())->method('findBySecretId');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
@@ -1426,12 +1426,12 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretRejectsUnknownSecret(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('findById')->willThrowException(new DoesNotExistException(msg: 'gone'));
 
 		$this->mapper->expects(matcher: $this->never())->method('findBySecretId');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
@@ -2781,10 +2781,10 @@ class SecretRequestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider compromisedSuiteProvider
 	 *
 	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 	 */
+	#[DataProvider('compromisedSuiteProvider')]
 	public function testACompromiseTerminationUnlocksButKeepsTheFillLinkClosed(string $suiteStatus): void {
 		$request = $this->buildPending();
 		$request->setEncryptionSuiteId('old-suite');

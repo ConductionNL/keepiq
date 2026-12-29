@@ -41,6 +41,7 @@ use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EnvelopeCarry;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -296,9 +297,8 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 	 * @param string $state The contact state that must be refused.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider uncarriedStateProvider
 	 */
+	#[DataProvider('uncarriedStateProvider')]
 	public function testReEnvelopeRefusesAContactThatIsNotGranted(string $state): void {
 		$this->mapper->method('findById')->willReturn($this->contact(state: $state));
 		$this->mapper->expects($this->never())->method('update');
@@ -395,9 +395,8 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 	 * @param string $envelope The malformed envelope
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedEnvelopes
 	 */
+	#[DataProvider('malformedEnvelopes')]
 	public function testReEnvelopeRejectsMalformedEnvelope(string $envelope): void {
 		$this->mapper->expects($this->never())->method('update');
 		$this->mapper->method('findById')->willReturn($this->contact());

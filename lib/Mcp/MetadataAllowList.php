@@ -66,16 +66,23 @@ final class MetadataAllowList {
 
 		$out = [];
 		foreach (self::KEYS[$type] as $key) {
-			if (array_key_exists($key, $row) === false) {
-				continue;
-			}
-
-			$value = $row[$key];
-			if ($value === null || is_scalar($value) === true) {
-				$out[$key] = $value;
+			if (array_key_exists($key, $row) === true && self::isPlain(value: $row[$key]) === true) {
+				$out[$key] = $row[$key];
 			}
 		}
 
 		return $out;
 	}//end project()
+
+	/**
+	 * Whether a value may pass the list: a scalar or null, never a nested
+	 * structure.
+	 *
+	 * @param mixed $value The source value
+	 *
+	 * @return bool
+	 */
+	private static function isPlain(mixed $value): bool {
+		return $value === null || is_scalar($value) === true;
+	}//end isPlain()
 }//end class

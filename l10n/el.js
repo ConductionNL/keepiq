@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Το μυστικό δημιουργήθηκε",
         "Secret updated": "Το μυστικό ενημερώθηκε",
         "Secret read": "Το μυστικό αναγνώστηκε",
+        "Secret used": "Το μυστικό χρησιμοποιήθηκε",
         "Secret deleted": "Το μυστικό διαγράφηκε",
         "Folder deleted with contents": "Ο φάκελος διαγράφηκε μαζί με τα περιεχόμενά του",
         "Share granted": "Η κοινοποίηση χορηγήθηκε",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Δεν υπάρχει ακόμη κλειδί ανάκτησης. Ένας από τους υπεύθυνους το δημιουργεί στις ρυθμίσεις Keepiq του.",
         "Off": "Ανενεργό",
         "Officer {user} has no encryption set up yet.": "Ο υπεύθυνος {user} δεν έχει ρυθμίσει ακόμη κρυπτογράφηση.",
-        "Officers (user IDs, separated by commas)": "Υπεύθυνοι (ID χρηστών, χωρισμένα με κόμμα)",
         "Policy": "Πολιτική",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Δημοσιεύστε αυτό το αποτύπωμα εσωτερικά, ώστε οι χρήστες να το ελέγχουν πριν εγγραφούν.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Ανακτήθηκε με τη βοήθεια του/της {officer}. Αλλάξτε τώρα το κλειδί του θησαυροφυλακίου στις Ρυθμίσεις, Ασφάλεια: \"Ο κύριος κωδικός μου διέρρευσε\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Έτοιμο από {date}",
         "I did not expect this": "Δεν το περίμενα",
         "Credential handovers": "Παραδοθέντα διαπιστευτήρια",
-        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του."
+        "The administrator account of your environment is yours. We never had its password.": "Ο λογαριασμός διαχειριστή του περιβάλλοντός σας είναι δικός σας. Δεν είχαμε ποτέ τον κωδικό του.",
+        "Viewed, not yet confirmed": "Προβλήθηκε, δεν έχει επιβεβαιωθεί ακόμη",
+        "Officers": "Υπεύθυνοι",
+        "Search users by name": "Αναζήτηση χρηστών με βάση το όνομα",
+        "Not available: has not set up a vault yet": "Μη διαθέσιμος: δεν έχει ρυθμίσει ακόμη θησαυροφυλάκιο",
+        "These accounts no longer exist: {ids}": "Αυτοί οι λογαριασμοί δεν υπάρχουν πια: {ids}",
+        "Enter a number from 1 to {max}.": "Εισαγάγετε έναν αριθμό από 1 έως {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Το Apple Team ID αποτελείται από 10 γράμματα και ψηφία.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Συμπληρώστε το Apple Team ID ώστε το iPhone να ανοίγει έναν σύνδεσμο Send στην εφαρμογή Keepiq. Αφήστε το κενό για να συνεχίσουν οι σύνδεσμοι Send να ανοίγουν στο πρόγραμμα περιήγησης.",
+        "Open Send links in the iOS app": "Άνοιγμα συνδέσμων Send στην εφαρμογή iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Τα 10 γράμματα και ψηφία της ομάδας προγραμματιστών της Apple που υπογράφει την εφαρμογή."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -19,17 +19,19 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\RotationRequest;
 use OCA\Keepiq\Db\RotationRequestMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rotation request lookups, the reference counter and the delete.
- *
- * @covers \OCA\Keepiq\Db\RotationRequestMapper
- * @uses   \OCA\Keepiq\Db\RotationRequest
  */
+#[CoversClass(RotationRequestMapper::class)]
+#[UsesClass(RotationRequest::class)]
 class RotationRequestMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

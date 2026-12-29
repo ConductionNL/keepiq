@@ -35,6 +35,9 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -43,11 +46,10 @@ use PHPUnit\Framework\TestCase;
  * service is asked; a signed-in caller's uid is what reaches the services,
  * and their refusals map to 403 (not an officer), 404 (not for you) and 400
  * (malformed body).
- *
- * @covers \OCA\Keepiq\Controller\RecoveryOfficerController
- * @uses   \OCA\Keepiq\Db\RecoveryKey
- * @uses   \OCA\Keepiq\Db\RecoveryOfficer
  */
+#[CoversClass(RecoveryOfficerController::class)]
+#[UsesClass(RecoveryKey::class)]
+#[UsesClass(RecoveryOfficer::class)]
 class RecoveryOfficerControllerTest extends TestCase {
 
 	/**
@@ -78,9 +80,9 @@ class RecoveryOfficerControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->policy = $this->createMock(originalClassName: RecoveryPolicyService::class);
-		$this->keys = $this->createMock(originalClassName: RecoveryKeyService::class);
-		$this->requests = $this->createMock(originalClassName: RecoveryRequestService::class);
+		$this->policy = $this->createMock(RecoveryPolicyService::class);
+		$this->keys = $this->createMock(RecoveryKeyService::class);
+		$this->requests = $this->createMock(RecoveryRequestService::class);
 	}//end setUp()
 
 	/**
@@ -93,15 +95,15 @@ class RecoveryOfficerControllerTest extends TestCase {
 	private function controller(?string $uid = 'olga'): RecoveryOfficerController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryOfficerController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			policy: $this->policy,
 			keys: $this->keys,
 			requests: $this->requests,
@@ -133,9 +135,8 @@ class RecoveryOfficerControllerTest extends TestCase {
 	 * @param callable $call The route call.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymousCalls
 	 */
+	#[DataProvider('anonymousCalls')]
 	public function testAnAnonymousCallerIsRefusedBeforeAnyService(callable $call): void {
 		$this->policy->expects($this->never())->method($this->anything());
 		$this->keys->expects($this->never())->method($this->anything());

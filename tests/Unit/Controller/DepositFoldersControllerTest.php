@@ -50,9 +50,9 @@ class DepositFoldersControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->folders  = $this->createMock(originalClassName: DepositFolders::class);
+		$this->folders = $this->createMock(DepositFolders::class);
 		$this->controller = new DepositFoldersController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			folders: $this->folders,
 		);
 	}//end setUp()

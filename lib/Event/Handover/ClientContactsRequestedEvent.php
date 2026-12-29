@@ -73,7 +73,7 @@ class ClientContactsRequestedEvent extends ClientDirectoryRequestedEvent {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	protected function acceptRow(array $row): ?array {
+	protected function acceptRow(array $row): array|null {
 		$subjectRef = $this->text(row: $row, key: 'subjectRef');
 		$name       = $this->text(row: $row, key: 'name');
 		$role       = $this->text(row: $row, key: 'role');

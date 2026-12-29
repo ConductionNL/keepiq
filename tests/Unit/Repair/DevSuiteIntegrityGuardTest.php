@@ -29,6 +29,8 @@ use OCA\Keepiq\Service\DecryptService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,9 @@ use Psr\Log\LoggerInterface;
  * Tests for DevSuiteIntegrityGuard: a dev suite is reused only when its
  * certificate belongs to its own private key, and is otherwise discarded with
  * everything encrypted under it.
- *
- * @covers \OCA\Keepiq\Repair\DevSuiteIntegrityGuard
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
+#[CoversClass(DevSuiteIntegrityGuard::class)]
+#[UsesClass(EncryptionSuite::class)]
 class DevSuiteIntegrityGuardTest extends TestCase {
 
 	/**
@@ -69,12 +70,12 @@ class DevSuiteIntegrityGuardTest extends TestCase {
 	}//end setUpBeforeClass()
 
 	protected function setUp(): void {
-		$this->suites  = $this->createMock(EncryptionSuiteMapper::class);
+		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
 		$this->secrets = $this->createMock(SecretMapper::class);
 		$this->folders = $this->createMock(FolderMapper::class);
 		$this->decrypt = $this->createMock(DecryptService::class);
-		$this->logger  = $this->createMock(LoggerInterface::class);
-		$this->output  = $this->createMock(IOutput::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
 
 	/**
@@ -90,7 +91,7 @@ class DevSuiteIntegrityGuardTest extends TestCase {
 	 * The active suite of user 'dev' holds this certificate and wrapped key.
 	 *
 	 * @param string|null $certificate The suite's certificate PEM.
-	 * @param string|null $wrappedKey  The suite's wrapped private key.
+	 * @param string|null $wrappedKey The suite's wrapped private key.
 	 *
 	 * @return void
 	 */

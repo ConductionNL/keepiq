@@ -19,21 +19,25 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\FolderPlace;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * FolderMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\FolderMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\Folder
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FolderMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(Folder::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(FolderPlace::class)]
 class FolderMapperTest extends TestCase {
 	use RecordingDatabase;
@@ -104,6 +108,21 @@ class FolderMapperTest extends TestCase {
 		$this->assertSame(['select(*)', 'from(keepiq_folders)', 'where(eq(parent_id, :p0))', 'orderBy(name, ASC)'], $this->opsOf(0));
 		$this->assertCount(4, $this->queries);
 	}//end testGetSubtreeIdsIsBreadthFirstAndCycleSafe()
+
+	/**
+	 * The walk stops once it has met 10,000 children, without asking the next level.
+	 *
+	 * @return void
+	 */
+	public function testGetSubtreeIdsStopsAfterTenThousandChildren(): void {
+		$this->queueRows(array_map(static fn (int $i): array => ['id' => 'c'.$i], range(1, 10000)));
+
+		$ids = (new FolderMapper($this->recordingConnection()))->getSubtreeIds(folderId: 'root');
+
+		$this->assertCount(10001, $ids);
+		$this->assertSame(['root', 'c1'], array_slice($ids, 0, 2));
+		$this->assertCount(1, $this->queries);
+	}//end testGetSubtreeIdsStopsAfterTenThousandChildren()
 
 	/**
 	 * Owner and root listings are name-ordered and scoped to the owner.

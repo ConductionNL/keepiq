@@ -23,6 +23,7 @@ use DateTime;
 use OCA\Keepiq\BackgroundJob\ExpireRecoveryRequestsJob;
 use OCA\Keepiq\Service\RecoveryRequestService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,8 @@ use RuntimeException;
 
 /**
  * Tests for ExpireRecoveryRequestsJob.
- *
- * @covers \OCA\Keepiq\BackgroundJob\ExpireRecoveryRequestsJob
  */
+#[CoversClass(ExpireRecoveryRequestsJob::class)]
 class ExpireRecoveryRequestsJobTest extends TestCase {
 	/**
 	 * The collaborator the job delegates to.
@@ -63,10 +63,10 @@ class ExpireRecoveryRequestsJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->requests = $this->createMock(originalClassName: RecoveryRequestService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->requests = $this->createMock(RecoveryRequestService::class);
 		$this->job = new ExpireRecoveryRequestsJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			requests: $this->requests,
 			logger: $this->logger,
 		);

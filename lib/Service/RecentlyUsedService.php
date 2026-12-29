@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Service;
 
 use DateTimeInterface;
+use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Kernel\Contracts\RecentlyUsedServiceInterface;
@@ -79,21 +80,14 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 	 */
 	public function forUser(string $userId): array {
 		$rows = [];
-		$seen = [];
-		foreach ($this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW) as $entry) {
-			$secretId = $entry->getObjectId();
-			if ($secretId === null || isset($seen[$secretId]) === true) {
-				continue;
-			}
-
-			$seen[$secretId] = true;
-			$secret = $this->heldSecret(secretId: $secretId, userId: $userId);
+		foreach ($this->firstEntries(entries: $this->auditService->recentlyAccessed($userId, self::SCAN_WINDOW)) as $entry) {
+			$secret = $this->heldSecret(secretId: (string)$entry->getObjectId(), userId: $userId);
 			if ($secret === null) {
 				continue;
 			}
 
 			$rows[] = [
-				'id' => $secretId,
+				'id' => (string)$entry->getObjectId(),
 				'name' => $secret->getName(),
 				'typeId' => $secret->getTypeId(),
 				'lastUsedAt' => $entry->getOccurredAt()->format(DateTimeInterface::ATOM),
@@ -105,6 +99,26 @@ class RecentlyUsedService implements RecentlyUsedServiceInterface {
 
 		return $rows;
 	}//end forUser()
+
+	/**
+	 * The audit entries that name a secret, each secret only the first time it is met.
+	 *
+	 * @param iterable<AuditEntry> $entries The audit entries, newest first
+	 *
+	 * @return \Generator<int,AuditEntry>
+	 */
+	private function firstEntries(iterable $entries): \Generator {
+		$seen = [];
+		foreach ($entries as $entry) {
+			$secretId = $entry->getObjectId();
+			if ($secretId === null || isset($seen[$secretId]) === true) {
+				continue;
+			}
+
+			$seen[$secretId] = true;
+			yield $entry;
+		}
+	}//end firstEntries()
 
 	/**
 	 * The secret when it still exists, the user owns it and it is not

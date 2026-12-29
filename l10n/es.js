@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Secreto creado",
         "Secret updated": "Secreto actualizado",
         "Secret read": "Secreto leído",
+        "Secret used": "Secreto utilizado",
         "Secret deleted": "Secreto eliminado",
         "Folder deleted with contents": "Carpeta eliminada con su contenido",
         "Share granted": "Acceso compartido concedido",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Todavía no hay clave de recuperación. Uno de los responsables la crea en su configuración de Keepiq.",
         "Off": "Desactivado",
         "Officer {user} has no encryption set up yet.": "El responsable {user} aún no ha configurado el cifrado.",
-        "Officers (user IDs, separated by commas)": "Responsables (ID de usuario, separados por comas)",
         "Policy": "Política",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publique esta huella internamente para que los usuarios puedan comprobarla antes de inscribirse.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Recuperado con ayuda de {officer}. Cambie ahora la clave de su bóveda en Configuración, Seguridad: \"Mi contraseña maestra se ha visto comprometida\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Preparado desde el {date}",
         "I did not expect this": "No esperaba esto",
         "Credential handovers": "Credenciales entregadas",
-        "The administrator account of your environment is yours. We never had its password.": "La cuenta de administrador de tu entorno es tuya. Nunca hemos tenido su contraseña."
+        "The administrator account of your environment is yours. We never had its password.": "La cuenta de administrador de tu entorno es tuya. Nunca hemos tenido su contraseña.",
+        "Viewed, not yet confirmed": "Visto, aún sin confirmar",
+        "Officers": "Responsables",
+        "Search users by name": "Buscar usuarios por nombre",
+        "Not available: has not set up a vault yet": "No disponible: aún no ha configurado una caja fuerte",
+        "These accounts no longer exist: {ids}": "Estas cuentas ya no existen: {ids}",
+        "Enter a number from 1 to {max}.": "Introduce un número del 1 al {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID tiene 10 letras y dígitos.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Introduzca el Apple Team ID para que un iPhone abra un enlace de Send en la aplicación Keepiq. Déjelo vacío para que los enlaces de Send sigan abriéndose en el navegador.",
+        "Open Send links in the iOS app": "Abrir los enlaces de Send en la aplicación de iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Las 10 letras y dígitos del equipo de desarrollo de Apple que firma la aplicación."
     },
     "nplurals=2; plural=(n != 1);"
 )

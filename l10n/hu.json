@@ -66,6 +66,7 @@
         "Secret created": "Titok létrehozva",
         "Secret updated": "Titok frissítve",
         "Secret read": "Titok elolvasva",
+        "Secret used": "Titok felhasználva",
         "Secret deleted": "Titok törölve",
         "Folder deleted with contents": "Mappa törölve a tartalmával együtt",
         "Share granted": "Megosztás megadva",
@@ -1629,7 +1630,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Még nincs helyreállítási kulcs. Az egyik felelős hozza létre a Keepiq-beállításaiban.",
         "Off": "Ki",
         "Officer {user} has no encryption set up yet.": "{user} felelősnek még nincs beállítva titkosítás.",
-        "Officers (user IDs, separated by commas)": "Felelősök (felhasználói azonosítók, vesszővel elválasztva)",
         "Policy": "Szabályzat",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Tegye közzé ezt az ujjlenyomatot a szervezeten belül, hogy a felhasználók jelentkezés előtt ellenőrizhessék.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Helyreállítva {officer} segítségével. Cserélje le most a széfkulcsát: Beállítások, Biztonság: \"A mesterjelszavam kiszivárgott\".",
@@ -2528,7 +2528,18 @@
         "Ready since {date}": "Elkészítve: {date}",
         "I did not expect this": "Nem számítottam erre",
         "Credential handovers": "Átadott hozzáférési adatok",
-        "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük."
+        "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük.",
+        "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve",
+        "Officers": "Felelősök",
+        "Search users by name": "Felhasználók keresése név szerint",
+        "Not available: has not set up a vault yet": "Nem érhető el: még nem állított be széfet",
+        "These accounts no longer exist: {ids}": "Ezek a fiókok már nem léteznek: {ids}",
+        "Enter a number from 1 to {max}.": "Adjon meg egy számot 1 és {max} között.",
+        "An Apple Team ID is 10 letters and digits.": "Az Apple Team ID 10 betűből és számjegyből áll.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Adja meg az Apple Team ID-t, hogy az iPhone a Keepiq alkalmazásban nyissa meg a Send-hivatkozást. Hagyja üresen, hogy a Send-hivatkozások továbbra is a böngészőben nyíljanak meg.",
+        "Open Send links in the iOS app": "Send-hivatkozások megnyitása az iOS-alkalmazásban",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Az alkalmazást aláíró Apple-fejlesztőcsapat 10 betűje és számjegye."
     },
     "plurals": {}
 }

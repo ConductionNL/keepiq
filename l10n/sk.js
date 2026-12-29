@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Tajomstvo vytvorené",
         "Secret updated": "Tajomstvo aktualizované",
         "Secret read": "Tajomstvo prečítané",
+        "Secret used": "Tajomstvo použité",
         "Secret deleted": "Tajomstvo odstránené",
         "Folder deleted with contents": "Zložka odstránená vrátane obsahu",
         "Share granted": "Zdieľanie udelené",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Kľúč na obnovu zatiaľ neexistuje. Jeden z poverencov ho vytvorí vo svojich nastaveniach Keepiq.",
         "Off": "Vypnuté",
         "Officer {user} has no encryption set up yet.": "Poverenec {user} ešte nemá nastavené šifrovanie.",
-        "Officers (user IDs, separated by commas)": "Poverenci (ID používateľov oddelené čiarkami)",
         "Policy": "Pravidlá",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Zverejnite tento odtlačok interne, aby si ho používatelia mohli overiť pred prihlásením.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Obnovené s pomocou {officer}. Teraz zmeňte kľúč trezoru v Nastaveniach, Zabezpečenie: \"Moje hlavné heslo bolo prezradené\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Pripravené od {date}",
         "I did not expect this": "Toto nečakám",
         "Credential handovers": "Odovzdané prístupové údaje",
-        "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali."
+        "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali.",
+        "Viewed, not yet confirmed": "Zobrazené, zatiaľ nepotvrdené",
+        "Officers": "Poverené osoby",
+        "Search users by name": "Hľadať používateľov podľa mena",
+        "Not available: has not set up a vault yet": "Nedostupné: ešte nemá nastavený trezor",
+        "These accounts no longer exist: {ids}": "Tieto účty už neexistujú: {ids}",
+        "Enter a number from 1 to {max}.": "Zadajte číslo od 1 do {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID má 10 písmen a číslic.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vyplňte Apple Team ID, aby iPhone otváral odkaz na Send v aplikácii Keepiq. Nechajte pole prázdne, aby sa odkazy na Send naďalej otvárali v prehliadači.",
+        "Open Send links in the iOS app": "Otvárať odkazy na Send v aplikácii pre iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojárskeho tímu Apple, ktorý aplikáciu podpisuje."
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

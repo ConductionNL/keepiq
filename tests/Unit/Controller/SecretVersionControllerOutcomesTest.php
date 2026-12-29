@@ -33,24 +33,25 @@ use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Exception\ViewOnlyCopyException;
 use OCA\Keepiq\Middleware\OcsRefusalMiddleware;
 use OCA\Keepiq\Service\SecretVersionService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\SecretVersionController
- * @uses   \OCA\Keepiq\Db\SecretVersion
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\PolicyViolationException
- * @uses   \OCA\Keepiq\Exception\StaleWriteException
- * @uses   \OCA\Keepiq\Exception\ViewOnlyCopyException
- * @uses   \OCA\Keepiq\Middleware\OcsRefusalMiddleware
- * @uses   \OCA\Keepiq\Support\MessageResponse
- */
+#[CoversClass(SecretVersionController::class)]
+#[UsesClass(SecretVersion::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(PolicyViolationException::class)]
+#[UsesClass(StaleWriteException::class)]
+#[UsesClass(ViewOnlyCopyException::class)]
+#[UsesClass(OcsRefusalMiddleware::class)]
+#[UsesClass(MessageResponse::class)]
 class SecretVersionControllerOutcomesTest extends TestCase {
 
 	/**
@@ -108,7 +109,7 @@ class SecretVersionControllerOutcomesTest extends TestCase {
 	 * A version with the given name and ciphertext key.
 	 *
 	 * @param string $name The version name
-	 * @param string $key  The ciphertext key blob
+	 * @param string $key The ciphertext key blob
 	 *
 	 * @return SecretVersion
 	 */

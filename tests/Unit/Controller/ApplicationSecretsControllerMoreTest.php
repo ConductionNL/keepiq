@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
+use OCA\Keepiq\Controller\ApplicationApiController;
 use OCA\Keepiq\Controller\ApplicationSecretsController;
 use OCA\Keepiq\Db\Application;
 use OCA\Keepiq\Db\FolderMapper;
@@ -33,26 +34,30 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\MachineSecretEnvelopeService;
 use OCA\Keepiq\Service\MachineSecretResponseService;
 use OCA\Keepiq\Service\SecretService;
+use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for the remaining branches of ApplicationSecretsController.
- *
- * @covers \OCA\Keepiq\Controller\ApplicationSecretsController
- * @uses   \OCA\Keepiq\Controller\ApplicationApiController
- * @uses   \OCA\Keepiq\Db\Application
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(ApplicationSecretsController::class)]
+#[UsesClass(ApplicationApiController::class)]
+#[UsesClass(Application::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(MessageResponse::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
 class ApplicationSecretsControllerMoreTest extends TestCase {
@@ -114,12 +119,12 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->folderMapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
-		$this->envelopeService = $this->createMock(originalClassName: MachineSecretEnvelopeService::class);
-		$this->responseService = $this->createMock(originalClassName: MachineSecretResponseService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->folderMapper = $this->createMock(FolderMapper::class);
+		$this->secretService = $this->createMock(SecretService::class);
+		$this->envelopeService = $this->createMock(MachineSecretEnvelopeService::class);
+		$this->responseService = $this->createMock(MachineSecretResponseService::class);
 
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
@@ -160,8 +165,8 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'  => [fn (ApplicationSecretsController $c) => $c->index()],
-			'show'   => [fn (ApplicationSecretsController $c) => $c->show('s-1')],
+			'index' => [fn (ApplicationSecretsController $c) => $c->index()],
+			'show' => [fn (ApplicationSecretsController $c) => $c->show('s-1')],
 			'byName' => [fn (ApplicationSecretsController $c) => $c->byName('db-password')],
 			'create' => [fn (ApplicationSecretsController $c) => $c->create()],
 			'update' => [fn (ApplicationSecretsController $c) => $c->update('s-1')],
@@ -174,10 +179,10 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesACallWithoutAnApplication(callable $call): void {
 		$this->params = ['updated_since' => '2026-01-01T00:00:00+00:00', 'folder' => 'ops', 'name' => 'x'];
 
@@ -201,7 +206,7 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	public static function noSinceProvider(): array {
 		return [
 			'absent' => [null],
-			'empty'  => [''],
+			'empty' => [''],
 		];
 	}//end noSinceProvider()
 
@@ -210,10 +215,10 @@ class ApplicationSecretsControllerMoreTest extends TestCase {
 	 *
 	 * @param string|null $since The raw updated_since parameter
 	 *
-	 * @dataProvider noSinceProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('noSinceProvider')]
 	public function testIndexWithoutUpdatedSinceListsTheWholeOwnedVault(?string $since): void {
 		$this->params = ['updated_since' => $since];
 

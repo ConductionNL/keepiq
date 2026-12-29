@@ -20,16 +20,22 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\BackgroundJob;
 
 use DateTime;
+use OCA\Keepiq\BackgroundJob\ExpiryScan;
 use OCA\Keepiq\BackgroundJob\ScanExpiringSecretsJob;
 use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\RotationFlagMapper;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\NotificationService;
 use OCA\Keepiq\Service\RotationPolicyService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -37,14 +43,13 @@ use RuntimeException;
 
 /**
  * One scan over a page holding every branch, with every call recorded in order.
- *
- * @covers \OCA\Keepiq\BackgroundJob\ScanExpiringSecretsJob
- * @uses   \OCA\Keepiq\BackgroundJob\ExpiryScan
- * @uses   \OCA\Keepiq\Db\RotationFlag
- * @uses   \OCA\Keepiq\Db\SecretRowWindow
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ScanExpiringSecretsJob::class)]
+#[UsesClass(ExpiryScan::class)]
+#[UsesClass(RotationFlag::class)]
+#[UsesClass(SecretRowWindow::class)]
+#[UsesClass(Secret::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.
@@ -59,15 +64,15 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	 * @var array<string,int|string|null>
 	 */
 	private const DAYS = [
-		'late-new'    => -3,
+		'late-new' => -3,
 		'late-closed' => -1,
-		'late-open'   => -2,
-		'week'        => 7,
-		'five'        => 5,
-		'policy'      => 4,
-		'broken'      => 'throw',
-		'never'       => null,
-		'today'       => 0,
+		'late-open' => -2,
+		'week' => 7,
+		'five' => 5,
+		'policy' => 4,
+		'broken' => 'throw',
+		'never' => null,
+		'today' => 0,
 	];
 
 	/**
@@ -122,8 +127,8 @@ final class ScanExpiringSecretsJobSequenceTest extends TestCase {
 	/**
 	 * The job over recording collaborators.
 	 *
-	 * @param DateTime $now          The scan instant
-	 * @param string   $reminderDays The stored `expiry_reminder_days`
+	 * @param DateTime $now The scan instant
+	 * @param string $reminderDays The stored `expiry_reminder_days`
 	 *
 	 * @return ScanExpiringSecretsJob
 	 */

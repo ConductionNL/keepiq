@@ -220,18 +220,15 @@ class DeviceApprovalService implements DeviceApprovalServiceInterface {
 	 */
 	public function pickup(string $id, string $userId, string $requestSecret): array {
 		$request = $this->loadOwn(id: $id, userId: $userId);
-		if ($requestSecret === '' || hash_equals($request->getRequestSecretHash(), hash('sha256', $requestSecret)) === false) {
-			throw new NotFoundException(message: 'Request not found');
-		}
+		$this->assertRequestSecret(request: $request, requestSecret: $requestSecret);
 
 		$status = $request->getStatus();
-		$open = [DeviceApproval::STATUS_PENDING, DeviceApproval::STATUS_APPROVED];
-		if ($this->isLapsed(request: $request) === true && in_array($status, $open, true) === true) {
+		if ($this->isOpenAndLapsed(request: $request, status: $status) === true) {
 			return ['status' => DeviceApproval::STATUS_EXPIRED];
 		}
 
 		$sealed = $request->getSealedUnlockKey();
-		if ($status !== DeviceApproval::STATUS_APPROVED || $sealed === null || $sealed === '') {
+		if ($this->isPickable(status: $status, sealed: $sealed) === false) {
 			return ['status' => $status];
 		}
 
@@ -242,6 +239,48 @@ class DeviceApprovalService implements DeviceApprovalServiceInterface {
 
 		return ['status' => DeviceApproval::STATUS_APPROVED, 'sealedUnlockKey' => $sealed];
 	}//end pickup()
+
+	/**
+	 * Refuse a pickup that does not carry the secret returned at creation.
+	 *
+	 * @param DeviceApproval $request       The request
+	 * @param string         $requestSecret The secret the device sent
+	 *
+	 * @return void
+	 *
+	 * @throws NotFoundException When the secret is empty or wrong
+	 */
+	private function assertRequestSecret(DeviceApproval $request, string $requestSecret): void {
+		if ($requestSecret === '' || hash_equals($request->getRequestSecretHash(), hash('sha256', $requestSecret)) === false) {
+			throw new NotFoundException(message: 'Request not found');
+		}
+	}//end assertRequestSecret()
+
+	/**
+	 * Whether the request is still pending or approved but past its lifetime.
+	 *
+	 * @param DeviceApproval $request The request
+	 * @param string         $status  Its status
+	 *
+	 * @return bool
+	 */
+	private function isOpenAndLapsed(DeviceApproval $request, string $status): bool {
+		$open = [DeviceApproval::STATUS_PENDING, DeviceApproval::STATUS_APPROVED];
+
+		return $this->isLapsed(request: $request) === true && in_array($status, $open, true) === true;
+	}//end isOpenAndLapsed()
+
+	/**
+	 * Whether the request is approved and still holds a sealed key to hand over.
+	 *
+	 * @param string      $status The request's status
+	 * @param string|null $sealed The sealed unlock key
+	 *
+	 * @return bool
+	 */
+	private function isPickable(string $status, ?string $sealed): bool {
+		return $status === DeviceApproval::STATUS_APPROVED && $sealed !== null && $sealed !== '';
+	}//end isPickable()
 
 	/**
 	 * Mark lapsed requests expired and drop any sealed key never picked up.

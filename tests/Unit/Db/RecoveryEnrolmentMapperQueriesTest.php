@@ -22,22 +22,27 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\RecoveryEnrolment;
 use OCA\Keepiq\Db\RecoveryEnrolmentMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each RecoveryEnrolmentMapper query builds: a user's enrolments
  * newest first, and the enrolments sealed under a suite or a recovery key.
- *
- * @covers \OCA\Keepiq\Db\RecoveryEnrolmentMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\RecoveryEnrolment
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RecoveryEnrolmentMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(RecoveryEnrolment::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class RecoveryEnrolmentMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

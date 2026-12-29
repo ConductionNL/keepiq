@@ -4229,6 +4229,7 @@ OC.L10N.register(
         "Secret created": "Geheim aangemaakt",
         "Secret updated": "Geheim bijgewerkt",
         "Secret read": "Geheim gelezen",
+        "Secret used": "Geheim gebruikt",
         "Secret deleted": "Geheim verwijderd",
         "Folder deleted with contents": "Map met inhoud verwijderd",
         "Share granted": "Delen verleend",
@@ -5734,7 +5735,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Nog geen herstelsleutel. Een van de functionarissen maakt hem aan in de eigen Keepiq-instellingen.",
         "Off": "Uit",
         "Officer {user} has no encryption set up yet.": "Functionaris {user} heeft nog geen versleuteling ingesteld.",
-        "Officers (user IDs, separated by commas)": "Functionarissen (gebruikers-ID's, gescheiden door komma's)",
         "Policy": "Beleid",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publiceer deze vingerafdruk intern, zodat gebruikers hem kunnen controleren voordat ze zich aanmelden.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Hersteld met hulp van {officer}. Vervang nu je kluissleutel via Instellingen, Beveiliging: \"Mijn hoofdwachtwoord is gelekt\".",
@@ -6549,7 +6549,18 @@ OC.L10N.register(
         "Ready since {date}": "Klaargezet {date}",
         "I did not expect this": "Ik verwacht dit niet",
         "Credential handovers": "Toegangsgegevens",
-        "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad."
+        "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.",
+        "Viewed, not yet confirmed": "Bekeken, nog niet bevestigd",
+        "Officers": "Functionarissen",
+        "Search users by name": "Zoek gebruikers op naam",
+        "Not available: has not set up a vault yet": "Niet beschikbaar: heeft nog geen kluis ingesteld",
+        "These accounts no longer exist: {ids}": "Deze accounts bestaan niet meer: {ids}",
+        "Enter a number from 1 to {max}.": "Vul een getal in van 1 tot {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Een Apple Team ID bestaat uit 10 letters en cijfers.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vul de Apple Team ID in zodat een iPhone een Send-link opent in de Keepiq-app. Laat het veld leeg om Send-links in de browser te blijven openen.",
+        "Open Send links in the iOS app": "Open Send-links in de iOS-app",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 letters en cijfers van het Apple-ontwikkelaarsteam dat de app ondertekent."
     },
     "nplurals=2; plural=(n != 1);"
 )

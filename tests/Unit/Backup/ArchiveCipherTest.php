@@ -82,7 +82,7 @@ class ArchiveCipherTest extends TestCase {
 	 */
 	private function encrypted(string $publicPem, string $plain): string {
 		file_put_contents($this->dir . '/plain.zip', $plain);
-		(new ArchiveCipher())->encryptFile(plainPath: $this->dir . '/plain.zip', outPath: $this->dir . '/enc.bin', publicPem: $publicPem);
+		(new ArchiveCipher())->encryptFile(paths: ['plainPath' => $this->dir . '/plain.zip', 'outPath' => $this->dir . '/enc.bin'], publicPem: $publicPem);
 		return $this->dir . '/enc.bin';
 	}//end encrypted()
 
@@ -115,7 +115,7 @@ class ArchiveCipherTest extends TestCase {
 		file_put_contents($this->dir . '/plain.zip', 'x');
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Only RSA keys are supported');
-		$cipher->encryptFile(plainPath: $this->dir . '/plain.zip', outPath: $this->dir . '/enc.bin', publicPem: $public);
+		$cipher->encryptFile(paths: ['plainPath' => $this->dir . '/plain.zip', 'outPath' => $this->dir . '/enc.bin'], publicPem: $public);
 	}//end testANonRsaKeyIsRefused()
 
 	/**
@@ -127,7 +127,7 @@ class ArchiveCipherTest extends TestCase {
 		file_put_contents($this->dir . '/plain.zip', 'x');
 
 		try {
-			(new ArchiveCipher())->encryptFile(plainPath: $this->dir . '/plain.zip', outPath: $this->dir . '/enc.bin', publicPem: 'nope');
+			(new ArchiveCipher())->encryptFile(paths: ['plainPath' => $this->dir . '/plain.zip', 'outPath' => $this->dir . '/enc.bin'], publicPem: 'nope');
 			$this->fail('Encrypted to a non-key');
 		} catch (InvalidArgumentException $exception) {
 			$this->assertSame('Not a public key or certificate', $exception->getMessage());
@@ -147,7 +147,7 @@ class ArchiveCipherTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Not an encrypted Keepiq backup');
-		(new ArchiveCipher())->decryptFile(encPath: $this->dir . '/plain.zip', outPath: $this->dir . '/out.zip', privatePem: $private);
+		(new ArchiveCipher())->decryptFile(paths: ['encPath' => $this->dir . '/plain.zip', 'outPath' => $this->dir . '/out.zip'], privatePem: $private);
 	}//end testDecryptingAPlainFileIsRefused()
 
 	/**
@@ -161,7 +161,7 @@ class ArchiveCipherTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The key does not open this backup');
-		(new ArchiveCipher())->decryptFile(encPath: $enc, outPath: $this->dir . '/out.zip', privatePem: 'not a private key');
+		(new ArchiveCipher())->decryptFile(paths: ['encPath' => $enc, 'outPath' => $this->dir . '/out.zip'], privatePem: 'not a private key');
 	}//end testAnUnloadablePrivateKeyDoesNotOpen()
 
 	/**
@@ -178,7 +178,7 @@ class ArchiveCipherTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('The backup was changed or cut off');
-		(new ArchiveCipher())->decryptFile(encPath: $this->dir . '/header.bin', outPath: $this->dir . '/out.zip', privatePem: $private);
+		(new ArchiveCipher())->decryptFile(paths: ['encPath' => $this->dir . '/header.bin', 'outPath' => $this->dir . '/out.zip'], privatePem: $private);
 	}//end testAHeaderWithoutSegmentsIsRefused()
 
 	/**
@@ -192,7 +192,7 @@ class ArchiveCipherTest extends TestCase {
 		$cipher = new ArchiveCipher();
 
 		$this->assertTrue($cipher->isEncrypted(path: $enc));
-		$cipher->decryptFile(encPath: $enc, outPath: $this->dir . '/out.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $enc, 'outPath' => $this->dir . '/out.zip'], privatePem: $private);
 		$this->assertSame('', file_get_contents($this->dir . '/out.zip'));
 	}//end testAnEmptyArchiveRoundTrips()
 
@@ -208,7 +208,7 @@ class ArchiveCipherTest extends TestCase {
 		$cipher = new ArchiveCipher();
 
 		$this->assertNotSame($plain, (string)file_get_contents($enc));
-		$cipher->decryptFile(encPath: $enc, outPath: $this->dir . '/out.zip', privatePem: $private);
+		$cipher->decryptFile(paths: ['encPath' => $enc, 'outPath' => $this->dir . '/out.zip'], privatePem: $private);
 		$this->assertSame($plain, file_get_contents($this->dir . '/out.zip'));
 	}//end testAMultiSegmentArchiveRoundTrips()
 
@@ -267,7 +267,7 @@ class ArchiveCipherTest extends TestCase {
 		$missing = $this->dir . '/missing.zip';
 
 		try {
-			$this->quietly(fn () => (new ArchiveCipher())->encryptFile(plainPath: $missing, outPath: $this->dir . '/enc.bin', publicPem: $public));
+			$this->quietly(fn () => (new ArchiveCipher())->encryptFile(paths: ['plainPath' => $missing, 'outPath' => $this->dir . '/enc.bin'], publicPem: $public));
 			$this->fail('A missing file was encrypted.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('Cannot open ' . $missing, $e->getMessage());

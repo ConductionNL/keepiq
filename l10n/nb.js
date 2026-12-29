@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Hemmelighet opprettet",
         "Secret updated": "Hemmelighet oppdatert",
         "Secret read": "Hemmelighet lest",
+        "Secret used": "Hemmelighet brukt",
         "Secret deleted": "Hemmelighet slettet",
         "Folder deleted with contents": "Mappe slettet med innhold",
         "Share granted": "Deling innvilget",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Ingen gjenopprettingsnøkkel ennå. En av de ansvarlige oppretter den i sine Keepiq-innstillinger.",
         "Off": "Av",
         "Officer {user} has no encryption set up yet.": "Den ansvarlige {user} har ikke satt opp kryptering ennå.",
-        "Officers (user IDs, separated by commas)": "Ansvarlige (bruker-ID-er, adskilt med komma)",
         "Policy": "Retningslinje",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Publiser dette fingeravtrykket internt, så brukerne kan sjekke det før de melder seg på.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Gjenopprettet med hjelp fra {officer}. Bytt hvelvnøkkelen nå under Innstillinger, Sikkerhet: \"Hovedpassordet mitt er kompromittert\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Klar siden {date}",
         "I did not expect this": "Dette ventet jeg ikke",
         "Credential handovers": "Overleverte tilgangsopplysninger",
-        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den."
+        "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den.",
+        "Viewed, not yet confirmed": "Sett, ikke bekreftet ennå",
+        "Officers": "Ansvarlige",
+        "Search users by name": "Søk etter brukere på navn",
+        "Not available: has not set up a vault yet": "Ikke tilgjengelig: har ikke satt opp en hvelv ennå",
+        "These accounts no longer exist: {ids}": "Disse kontoene finnes ikke lenger: {ids}",
+        "Enter a number from 1 to {max}.": "Skriv inn et tall fra 1 til {max}.",
+        "An Apple Team ID is 10 letters and digits.": "En Apple Team ID består av 10 bokstaver og sifre.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fyll inn Apple Team ID slik at en iPhone åpner en Send-lenke i Keepiq-appen. La feltet stå tomt for at Send-lenker fortsatt åpnes i nettleseren.",
+        "Open Send links in the iOS app": "Åpne Send-lenker i iOS-appen",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstavene og sifrene til Apple-utviklerteamet som signerer appen."
     },
     "nplurals=2; plural=(n != 1);"
 )

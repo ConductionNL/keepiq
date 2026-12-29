@@ -31,14 +31,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the user-facing recovery endpoints.
- *
- * @covers \OCA\Keepiq\Controller\RecoveryUserController
  */
+#[CoversClass(RecoveryUserController::class)]
 class RecoveryUserControllerTest extends TestCase {
 
 	/**
@@ -63,8 +64,8 @@ class RecoveryUserControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->enrolments = $this->createMock(originalClassName: RecoveryEnrolmentService::class);
-		$this->requests = $this->createMock(originalClassName: RecoveryRequestService::class);
+		$this->enrolments = $this->createMock(RecoveryEnrolmentService::class);
+		$this->requests = $this->createMock(RecoveryRequestService::class);
 	}//end setUp()
 
 	/**
@@ -77,15 +78,15 @@ class RecoveryUserControllerTest extends TestCase {
 	private function controller(?string $userId = 'alice'): RecoveryUserController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryUserController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			enrolments: $this->enrolments,
 			requests: $this->requests,
 			userSession: $session,
@@ -141,12 +142,12 @@ class RecoveryUserControllerTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'enrolment'     => [fn (RecoveryUserController $c) => $c->enrolment()],
-			'enrol'         => [fn (RecoveryUserController $c) => $c->enrol('rk-1', 'SEALED')],
-			'withdraw'      => [fn (RecoveryUserController $c) => $c->withdraw()],
+			'enrolment' => [fn (RecoveryUserController $c) => $c->enrolment()],
+			'enrol' => [fn (RecoveryUserController $c) => $c->enrol('rk-1', 'SEALED')],
+			'withdraw' => [fn (RecoveryUserController $c) => $c->withdraw()],
 			'createRequest' => [fn (RecoveryUserController $c) => $c->createRequest('PUBKEY')],
-			'myRequest'     => [fn (RecoveryUserController $c) => $c->myRequest()],
-			'complete'      => [fn (RecoveryUserController $c) => $c->complete('req-1')],
+			'myRequest' => [fn (RecoveryUserController $c) => $c->myRequest()],
+			'complete' => [fn (RecoveryUserController $c) => $c->complete('req-1')],
 		];
 	}//end endpointProvider()
 
@@ -156,10 +157,10 @@ class RecoveryUserControllerTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesAnAnonymousCaller(callable $call): void {
 		$this->enrolments->expects($this->never())->method($this->anything());
 		$this->requests->expects($this->never())->method($this->anything());

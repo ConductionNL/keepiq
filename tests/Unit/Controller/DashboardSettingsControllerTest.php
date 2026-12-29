@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -74,9 +75,9 @@ class DashboardSettingsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: DashboardService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(DashboardService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new DashboardSettingsController(
 			request: $this->request,
 			service: $this->service,
@@ -90,7 +91,7 @@ class DashboardSettingsControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -187,9 +188,9 @@ class DashboardSettingsControllerTest extends TestCase {
 	 */
 	public static function keylessPayloads(): array {
 		return [
-			'nothing'      => [[]],
-			'empty key'    => [['key' => '', 'value' => 'x']],
-			'non-string'   => [['key' => 42, 'value' => 'x']],
+			'nothing' => [[]],
+			'empty key' => [['key' => '', 'value' => 'x']],
+			'non-string' => [['key' => 42, 'value' => 'x']],
 			'settings str' => [['settings' => 'layout=list']],
 		];
 	}//end keylessPayloads()
@@ -199,10 +200,10 @@ class DashboardSettingsControllerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The request payload.
 	 *
-	 * @dataProvider keylessPayloads
 	 *
 	 * @return void
 	 */
+	#[DataProvider('keylessPayloads')]
 	public function testUpdateWithoutAKeyAnswers400(array $params): void {
 		$this->signIn();
 		$this->request->method('getParams')->willReturn($params);

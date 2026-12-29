@@ -28,6 +28,8 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRequest;
 use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Repair\DevVault;
+use OCA\Keepiq\Repair\DevVaultLoader;
 use OCA\Keepiq\Repair\SeedDevelopmentSecretRequests;
 use OCA\Keepiq\Repair\SeedVersionGate;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
@@ -35,6 +37,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -44,15 +47,14 @@ use Psr\Log\LoggerInterface;
  * Tests for SeedDevelopmentSecretRequests: in debug mode, once per version, it
  * seeds up to three secret requests (pending, re-request, expired) against the
  * dev user's secrets, and never twice.
- *
- * @covers \OCA\Keepiq\Repair\SeedDevelopmentSecretRequests
- * @uses   \OCA\Keepiq\Repair\SeedVersionGate
- * @uses   \OCA\Keepiq\Repair\DevVaultLoader
- * @uses   \OCA\Keepiq\Repair\DevVault
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretRequest
  */
+#[CoversClass(SeedDevelopmentSecretRequests::class)]
+#[UsesClass(SeedVersionGate::class)]
+#[UsesClass(DevVaultLoader::class)]
+#[UsesClass(DevVault::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretRequest::class)]
 #[UsesClass(SecretListFilter::class)]
 #[UsesClass(SecretRowWindow::class)]
 class SeedDevelopmentSecretRequestsTest extends TestCase {
@@ -79,10 +81,10 @@ class SeedDevelopmentSecretRequestsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->requests = $this->createMock(SecretRequestMapper::class);
-		$this->secrets  = $this->createMock(SecretMapper::class);
-		$this->suites   = $this->createMock(EncryptionSuiteMapper::class);
-		$this->logger   = $this->createMock(LoggerInterface::class);
-		$this->output   = $this->createMock(IOutput::class);
+		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->suites = $this->createMock(EncryptionSuiteMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->output = $this->createMock(IOutput::class);
 		$this->requests->method('insert')->willReturnCallback(
 			function (SecretRequest $request): SecretRequest {
 				$this->inserted[] = $request;

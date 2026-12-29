@@ -40,6 +40,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -87,12 +88,12 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: ApplicationService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->service = $this->createMock(ApplicationService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->controller = new ApplicationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 			areas: $this->areas,
@@ -108,7 +109,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 		$this->areas->method('holds')->with('alice', ApplicationAdminSettings::class)->willReturn($isAdmin);
@@ -135,11 +136,11 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	public static function sessionEndpoints(): array {
 		return [
-			'index'   => [static fn (ApplicationController $c) => $c->index()],
+			'index' => [static fn (ApplicationController $c) => $c->index()],
 			'pending' => [static fn (ApplicationController $c) => $c->pending()],
-			'show'    => [static fn (ApplicationController $c) => $c->show(id: 'app-1')],
+			'show' => [static fn (ApplicationController $c) => $c->show(id: 'app-1')],
 			'approve' => [static fn (ApplicationController $c) => $c->approve(id: 'app-1')],
-			'reject'  => [static fn (ApplicationController $c) => $c->reject(id: 'app-1')],
+			'reject' => [static fn (ApplicationController $c) => $c->reject(id: 'app-1')],
 			'destroy' => [static fn (ApplicationController $c) => $c->destroy(id: 'app-1')],
 		];
 	}//end sessionEndpoints()
@@ -149,10 +150,10 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider sessionEndpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('sessionEndpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['listForUser', 'listPending', 'get', 'approve', 'reject', 'delete'] as $method) {
@@ -235,8 +236,8 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	public static function blankNames(): array {
 		return [
-			'missing'    => [null],
-			'empty'      => [''],
+			'missing' => [null],
+			'empty' => [''],
 			'whitespace' => ['   '],
 		];
 	}//end blankNames()
@@ -246,10 +247,10 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 *
 	 * @param string|null $name The submitted name.
 	 *
-	 * @dataProvider blankNames
 	 *
 	 * @return void
 	 */
+	#[DataProvider('blankNames')]
 	public function testCreateWithABlankNameAnswers400(?string $name): void {
 		$this->service->expects($this->never())->method('register');
 
@@ -324,11 +325,11 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	public static function refusedWrites(): array {
 		return [
 			'approve by non-admin' => ['approve', false, Http::STATUS_FORBIDDEN],
-			'approve by admin'     => ['approve', true, Http::STATUS_BAD_REQUEST],
-			'reject by non-admin'  => ['reject', false, Http::STATUS_FORBIDDEN],
-			'reject by admin'      => ['reject', true, Http::STATUS_BAD_REQUEST],
+			'approve by admin' => ['approve', true, Http::STATUS_BAD_REQUEST],
+			'reject by non-admin' => ['reject', false, Http::STATUS_FORBIDDEN],
+			'reject by admin' => ['reject', true, Http::STATUS_BAD_REQUEST],
 			'destroy by non-admin' => ['destroy', false, Http::STATUS_FORBIDDEN],
-			'destroy by admin'     => ['destroy', true, Http::STATUS_BAD_REQUEST],
+			'destroy by admin' => ['destroy', true, Http::STATUS_BAD_REQUEST],
 		];
 	}//end refusedWrites()
 
@@ -336,13 +337,13 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 * A refused write maps to 403 or 400 by the caller's area.
 	 *
 	 * @param string $endpoint The controller method.
-	 * @param bool   $isAdmin  Whether the caller holds the area.
-	 * @param int    $status   The expected status.
+	 * @param bool $isAdmin Whether the caller holds the area.
+	 * @param int $status The expected status.
 	 *
-	 * @dataProvider refusedWrites
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedWrites')]
 	public function testARefusedWriteMapsByTheCallersArea(string $endpoint, bool $isAdmin, int $status): void {
 		$this->signIn(isAdmin: $isAdmin);
 		$serviceMethod = $endpoint;

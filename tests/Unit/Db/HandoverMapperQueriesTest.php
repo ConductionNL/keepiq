@@ -20,17 +20,19 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
+use OCA\Keepiq\Db\Handover;
 use OCA\Keepiq\Db\HandoverMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The handover lookups read the right table with the right filter.
- *
- * @covers \OCA\Keepiq\Db\HandoverMapper
- * @uses   \OCA\Keepiq\Db\Handover
  */
+#[CoversClass(HandoverMapper::class)]
+#[UsesClass(Handover::class)]
 class HandoverMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

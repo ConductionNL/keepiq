@@ -66,6 +66,7 @@
         "Secret created": "Sigriet maħluq",
         "Secret updated": "Sigriet aġġornat",
         "Secret read": "Sigriet moqri",
+        "Secret used": "Sigriet użat",
         "Secret deleted": "Sigriet imħassar",
         "Folder deleted with contents": "Folder imħassar bil-kontenut tiegħu",
         "Share granted": "Qsim mogħti",
@@ -1677,7 +1678,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Għad m'hemmx ċavetta tal-irkupru. Wieħed mill-uffiċjali joħloqha fl-issettjar ta' Keepiq tiegħu.",
         "Off": "Mitfi",
         "Officer {user} has no encryption set up yet.": "L-uffiċjal {user} għadu ma ssettjax il-kriptaġġ.",
-        "Officers (user IDs, separated by commas)": "Uffiċjali (IDs tal-utenti, separati b'virgoli)",
         "Policy": "Politika",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Ippubblika din il-marka tas-saba' internament, biex l-utenti jkunu jistgħu jiċċekkjawha qabel ma jirreġistraw.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Irkuprat bl-għajnuna ta' {officer}. Ibdel iċ-ċavetta tal-kaxxaforti issa f'Issettjar, Sigurtà: \"Il-password prinċipali tiegħi ġiet kompromessa\".",
@@ -2618,7 +2618,18 @@
         "Ready since {date}": "Lest minn {date}",
         "I did not expect this": "Ma kontx nistenna dan",
         "Credential handovers": "Kredenzjali mgħoddija",
-        "The administrator account of your environment is yours. We never had its password.": "Il-kont tal-amministratur tal-ambjent tiegħek huwa tiegħek. Qatt ma kellna l-password tiegħu."
+        "The administrator account of your environment is yours. We never had its password.": "Il-kont tal-amministratur tal-ambjent tiegħek huwa tiegħek. Qatt ma kellna l-password tiegħu.",
+        "Viewed, not yet confirmed": "Rat, għadu mhux ikkonfermat",
+        "Officers": "Uffiċjali",
+        "Search users by name": "Fittex utenti skont l-isem",
+        "Not available: has not set up a vault yet": "Mhux disponibbli: għadu ma waqqafx kaxxaforti",
+        "These accounts no longer exist: {ids}": "Dawn il-kontijiet m'għadhomx jeżistu: {ids}",
+        "Enter a number from 1 to {max}.": "Daħħal numru minn 1 sa {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID jikkonsisti minn 10 ittri u ċifri.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Imla l-Apple Team ID biex iPhone jiftaħ link tas-Send fl-app Keepiq. Ħalliha vojta biex il-links tas-Send ikomplu jinfetħu fil-browser.",
+        "Open Send links in the iOS app": "Iftaħ il-links tas-Send fl-app tal-iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "L-10 ittri u ċifri tat-tim tal-iżviluppaturi ta' Apple li jiffirma l-app."
     },
     "plurals": {}
 }

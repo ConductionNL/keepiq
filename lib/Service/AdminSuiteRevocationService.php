@@ -244,11 +244,7 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 		}
 
 		try {
-			$named = $this->suiteService->getSuite($suiteId);
-			$entry = null;
-			if ($named->getStatus() === 'revoked') {
-				$entry = $this->containmentEntry(suiteId: $suiteId, migration: $migration);
-			}
+			[$named, $entry] = $this->containmentRecord(suiteId: $suiteId, migration: $migration);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'Keepiq: could not tell whether suite ' . $suiteId . ' was contained; containing it again: ' . $exception->getMessage(),
@@ -257,12 +253,41 @@ class AdminSuiteRevocationService implements AdminSuiteRevocationServiceInterfac
 			return null;
 		}
 
-		if ($entry === null || $this->containmentComplete(entry: $entry) === false) {
+		if ($this->isCompleteContainment(entry: $entry) === false) {
 			return null;
 		}
 
 		return $named;
 	}//end alreadyContained()
+
+	/**
+	 * The named suite and, when it is revoked, its containment record since the migration started.
+	 *
+	 * @param string         $suiteId   The named suite
+	 * @param SuiteMigration $migration Its in-progress migration, with a start
+	 *
+	 * @return array{0: EncryptionSuite, 1: AuditEntry|null}
+	 */
+	private function containmentRecord(string $suiteId, SuiteMigration $migration): array {
+		$named = $this->suiteService->getSuite($suiteId);
+		$entry = null;
+		if ($named->getStatus() === 'revoked') {
+			$entry = $this->containmentEntry(suiteId: $suiteId, migration: $migration);
+		}
+
+		return [$named, $entry];
+	}//end containmentRecord()
+
+	/**
+	 * Whether there is a containment record and it shows every step done.
+	 *
+	 * @param AuditEntry|null $entry The containment record, if any
+	 *
+	 * @return bool
+	 */
+	private function isCompleteContainment(?AuditEntry $entry): bool {
+		return $entry !== null && $this->containmentComplete(entry: $entry) === true;
+	}//end isCompleteContainment()
 
 	/**
 	 * The latest containment record of a suite since its migration started.

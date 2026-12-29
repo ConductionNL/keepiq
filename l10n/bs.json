@@ -66,6 +66,7 @@
         "Secret created": "Tajna stvorena",
         "Secret updated": "Tajna ažurirana",
         "Secret read": "Tajna pročitana",
+        "Secret used": "Tajna upotrijebljena",
         "Secret deleted": "Tajna izbrisana",
         "Folder deleted with contents": "Mapa izbrisana sa sadržajem",
         "Share granted": "Dijeljenje odobreno",
@@ -1653,7 +1654,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Još nema ključa za oporavak. Jedan od službenika ga kreira u svojim Keepiq postavkama.",
         "Off": "Isključeno",
         "Officer {user} has no encryption set up yet.": "Službenik {user} još nema postavljeno šifriranje.",
-        "Officers (user IDs, separated by commas)": "Službenici (korisnički ID-ovi, odvojeni zarezima)",
         "Policy": "Pravila",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Objavite ovaj otisak interno, kako bi ga korisnici mogli provjeriti prije prijave.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Oporavljeno uz pomoć {officer}. Sada promijenite ključ trezora u Postavkama, Sigurnost: \"Moja glavna lozinka je kompromitovana\".",
@@ -2573,7 +2573,18 @@
         "Ready since {date}": "Spremno od {date}",
         "I did not expect this": "Ovo ne očekujem",
         "Credential handovers": "Predani pristupni podaci",
-        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku."
+        "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku.",
+        "Viewed, not yet confirmed": "Pregledano, još nije potvrđeno",
+        "Officers": "Odgovorne osobe",
+        "Search users by name": "Pretraži korisnike po imenu",
+        "Not available: has not set up a vault yet": "Nije dostupno: još nije postavio sef",
+        "These accounts no longer exist: {ids}": "Ovi računi više ne postoje: {ids}",
+        "Enter a number from 1 to {max}.": "Unesite broj od 1 do {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID se sastoji od 10 slova i cifara.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Unesite Apple Team ID da iPhone otvara vezu za Send u aplikaciji Keepiq. Ostavite prazno da se veze za Send i dalje otvaraju u pregledniku.",
+        "Open Send links in the iOS app": "Otvori veze za Send u iOS aplikaciji",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i cifara Apple razvojnog tima koji potpisuje aplikaciju."
     },
     "plurals": {}
 }

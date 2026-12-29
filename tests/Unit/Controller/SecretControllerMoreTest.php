@@ -34,15 +34,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of SecretController.
- *
- * @covers \OCA\Keepiq\Controller\SecretController
  */
+#[CoversClass(SecretController::class)]
 #[UsesClass(SecretListFilters::class)]
 #[UsesClass(SecretListQuery::class)]
 #[UsesClass(SecretListWindow::class)]
@@ -63,7 +64,7 @@ class SecretControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->secretService = $this->createMock(originalClassName: SecretService::class);
+		$this->secretService = $this->createMock(SecretService::class);
 	}//end setUp()
 
 	/**
@@ -76,15 +77,15 @@ class SecretControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): SecretController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SecretController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			secretService: $this->secretService,
 			userSession: $session,
 		);
@@ -97,8 +98,8 @@ class SecretControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'index'  => [fn (SecretController $c) => $c->index()],
-			'show'   => [fn (SecretController $c) => $c->show('s-1')],
+			'index' => [fn (SecretController $c) => $c->index()],
+			'show' => [fn (SecretController $c) => $c->show('s-1')],
 			'create' => [fn (SecretController $c) => $c->create(name: 'GitHub', key: 'CIPHER')],
 		];
 	}//end endpointProvider()
@@ -109,10 +110,10 @@ class SecretControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesAnAnonymousCaller(callable $call): void {
 		$this->secretService->expects($this->never())->method($this->anything());
 
@@ -220,11 +221,11 @@ class SecretControllerMoreTest extends TestCase {
 		$missing = 'Missing required parameters: name and key are required';
 
 		return [
-			'no name'                    => [['name' => null, 'key' => 'CIPHER'], $missing],
-			'empty name'                 => [['name' => '', 'key' => 'CIPHER'], $missing],
-			'no key'                     => [['name' => 'GitHub', 'key' => null], $missing],
-			'empty key'                  => [['name' => 'GitHub', 'key' => ''], $missing],
-			'application without owner'  => [
+			'no name' => [['name' => null, 'key' => 'CIPHER'], $missing],
+			'empty name' => [['name' => '', 'key' => 'CIPHER'], $missing],
+			'no key' => [['name' => 'GitHub', 'key' => null], $missing],
+			'empty key' => [['name' => 'GitHub', 'key' => ''], $missing],
+			'application without owner' => [
 				['name' => 'GitHub', 'key' => 'CIPHER', 'ownerType' => 'application', 'ownerId' => ''],
 				'ownerId is required when ownerType=application',
 			],
@@ -237,10 +238,10 @@ class SecretControllerMoreTest extends TestCase {
 	 * @param array<string,string|null> $args The create() arguments
 	 * @param string $message The expected refusal message
 	 *
-	 * @dataProvider incompleteCreateProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteCreateProvider')]
 	public function testCreateRefusesAnIncompleteRequestWithoutWriting(array $args, string $message): void {
 		$this->secretService->expects($this->never())->method('create');
 		$this->secretService->expects($this->never())->method('createForApplication');

@@ -26,19 +26,23 @@ use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateAuthorityStatusService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every status the CA can report, and the counts that come with it.
- *
- * @covers \OCA\Keepiq\Service\CertificateAuthorityStatusService
- * @uses   \OCA\Keepiq\Db\CACertificate
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CertificateAuthorityStatusService::class)]
+#[UsesClass(CACertificate::class)]
+#[UsesClass(SecretType::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * The status for each expiry and revocation combination.
@@ -47,13 +51,13 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	 */
 	public static function health(): array {
 		return [
-			'both far off'              => ['+60 days', '+200 days', false, 'healthy'],
-			'no expiries recorded'      => [null, null, false, 'healthy'],
-			'intermediate expiring'     => ['+10 days', '+200 days', false, 'expiring_soon'],
-			'root expiring'             => ['+60 days', '+60 days', false, 'action_required'],
-			'both expiring'             => ['+10 days', '+60 days', false, 'action_required'],
-			'intermediate revoked'      => ['+60 days', '+200 days', true, 'action_required'],
-			'revoked and expiring'      => ['+10 days', '+200 days', true, 'action_required'],
+			'both far off' => ['+60 days', '+200 days', false, 'healthy'],
+			'no expiries recorded' => [null, null, false, 'healthy'],
+			'intermediate expiring' => ['+10 days', '+200 days', false, 'expiring_soon'],
+			'root expiring' => ['+60 days', '+60 days', false, 'action_required'],
+			'both expiring' => ['+10 days', '+60 days', false, 'action_required'],
+			'intermediate revoked' => ['+60 days', '+200 days', true, 'action_required'],
+			'revoked and expiring' => ['+10 days', '+200 days', true, 'action_required'],
 		];
 	}//end health()
 
@@ -61,14 +65,14 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	 * A configured CA reports its health, both certificates and the counts.
 	 *
 	 * @param string|null $intermediateExpiry The intermediate's expiry, relative
-	 * @param string|null $rootExpiry         The root's expiry, relative
-	 * @param bool        $revoked            Whether the intermediate is revoked
-	 * @param string      $status             The expected status
+	 * @param string|null $rootExpiry The root's expiry, relative
+	 * @param bool $revoked Whether the intermediate is revoked
+	 * @param string $status The expected status
 	 *
-	 * @dataProvider health
 	 *
 	 * @return void
 	 */
+	#[DataProvider('health')]
 	public function testReportsTheHealthOfAConfiguredCa(?string $intermediateExpiry, ?string $rootExpiry, bool $revoked, string $status): void {
 		$root = $this->certificate(expiry: $rootExpiry, revoked: false);
 		$intermediate = $this->certificate(expiry: $intermediateExpiry, revoked: $revoked);
@@ -76,10 +80,10 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 
 		self::assertSame(
 			[
-				'status'       => $status,
-				'root'         => $root->jsonSerialize(),
+				'status' => $status,
+				'root' => $root->jsonSerialize(),
 				'intermediate' => $intermediate->jsonSerialize(),
-				'issued'       => ['activeUserSuites' => 3, 'activeApplicationSuites' => 2, 'storedCertificates' => 9, 'storedExpiringSoon' => 4],
+				'issued' => ['activeUserSuites' => 3, 'activeApplicationSuites' => 2, 'storedCertificates' => 9, 'storedExpiringSoon' => 4],
 			],
 			$service->getStatus()
 		);
@@ -93,8 +97,8 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	public function testReportsNotConfigured(): void {
 		$cert = $this->certificate(expiry: '+60 days', revoked: false);
 		$cases = [
-			'degraded'        => $this->service(caStatus: 'degraded', root: $cert, intermediate: $cert, typed: true),
-			'no root'         => $this->service(caStatus: 'healthy', root: null, intermediate: $cert, typed: true),
+			'degraded' => $this->service(caStatus: 'degraded', root: $cert, intermediate: $cert, typed: true),
+			'no root' => $this->service(caStatus: 'healthy', root: null, intermediate: $cert, typed: true),
 			'no intermediate' => $this->service(caStatus: 'healthy', root: $cert, intermediate: null, typed: true),
 		];
 		foreach ($cases as $case => $service) {
@@ -150,10 +154,10 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * The service over stubbed mappers.
 	 *
-	 * @param string             $caStatus     The stored ca_status
-	 * @param CACertificate|null $root         The root, or null when missing
+	 * @param string $caStatus The stored ca_status
+	 * @param CACertificate|null $root The root, or null when missing
 	 * @param CACertificate|null $intermediate The active intermediate, or null when missing
-	 * @param bool               $typed        Whether the certificate type is seeded
+	 * @param bool $typed Whether the certificate type is seeded
 	 *
 	 * @return CertificateAuthorityStatusService
 	 */
@@ -180,7 +184,7 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * A CA certificate mapper answering the root and the active intermediate.
 	 *
-	 * @param CACertificate|null $root         The root, or null when missing
+	 * @param CACertificate|null $root The root, or null when missing
 	 * @param CACertificate|null $intermediate The intermediate, or null when missing
 	 *
 	 * @return CACertificateMapper
@@ -212,8 +216,8 @@ final class CertificateAuthorityStatusServiceTest extends TestCase {
 	/**
 	 * A CA certificate.
 	 *
-	 * @param string|null $expiry  Its expiry relative to now, or null
-	 * @param bool        $revoked Whether it is revoked
+	 * @param string|null $expiry Its expiry relative to now, or null
+	 * @param bool $revoked Whether it is revoked
 	 *
 	 * @return CACertificate
 	 */

@@ -66,6 +66,7 @@
         "Secret created": "Saladus loodud",
         "Secret updated": "Saladus uuendatud",
         "Secret read": "Saladus loetud",
+        "Secret used": "Saladust kasutati",
         "Secret deleted": "Saladus kustutatud",
         "Folder deleted with contents": "Kaust kustutatud koos sisuga",
         "Share granted": "Jagamine antud",
@@ -1629,7 +1630,6 @@
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Taastevõtit veel pole. Üks ametnikest loob selle oma Keepiqi seadetes.",
         "Off": "Väljas",
         "Officer {user} has no encryption set up yet.": "Ametnik {user} pole veel krüpteerimist seadistanud.",
-        "Officers (user IDs, separated by commas)": "Ametnikud (kasutaja ID-d, komadega eraldatud)",
         "Policy": "Reeglid",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Avaldage see sõrmejälg organisatsioonisiseselt, et kasutajad saaksid seda enne liitumist kontrollida.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Taastatud kasutaja {officer} abiga. Vahetage nüüd hoidla võti: Seaded, Turvalisus: \"Minu ülemparool on lekkinud\".",
@@ -2528,7 +2528,18 @@
         "Ready since {date}": "Valmis alates {date}",
         "I did not expect this": "Ma ei oodanud seda",
         "Credential handovers": "Üle antud juurdepääsuandmed",
-        "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli."
+        "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli.",
+        "Viewed, not yet confirmed": "Vaadatud, veel kinnitamata",
+        "Officers": "Vastutajad",
+        "Search users by name": "Otsi kasutajaid nime järgi",
+        "Not available: has not set up a vault yet": "Pole saadaval: pole veel hoidlat seadistanud",
+        "These accounts no longer exist: {ids}": "Neid kontosid enam ei ole: {ids}",
+        "Enter a number from 1 to {max}.": "Sisesta arv vahemikus 1 kuni {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID koosneb 10 tähest ja numbrist.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Sisestage Apple Team ID, et iPhone avaks Sendi lingi Keepiqi rakenduses. Jätke väli tühjaks, et Sendi lingid avaneksid edasi brauseris.",
+        "Open Send links in the iOS app": "Ava Sendi lingid iOS-i rakenduses",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Rakendust allkirjastava Apple'i arendajameeskonna 10 tähte ja numbrit."
     },
     "plurals": {}
 }

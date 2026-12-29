@@ -21,6 +21,7 @@ use OCA\Keepiq\Service\MigrationService;
 use OCA\Keepiq\Service\MigrationWorkService;
 use OCA\Keepiq\Service\WriteLockService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -739,9 +740,8 @@ class MigrationServiceTest extends TestCase {
 	 * @param string $end Which end of the migration the suite is.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider migrationEndProvider
 	 */
+	#[DataProvider('migrationEndProvider')]
 	public function testASuiteInAnInProgressMigrationIsRefused(string $end): void {
 		$migration = new SuiteMigration();
 		$migration->setId('migration-1');

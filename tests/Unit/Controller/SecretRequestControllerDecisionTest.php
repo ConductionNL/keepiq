@@ -39,6 +39,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -72,10 +73,10 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: SecretRequestService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->service = $this->createMock(SecretRequestService::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->controller = new SecretRequestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 		);
@@ -87,7 +88,7 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -113,11 +114,11 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'        => [static fn (SecretRequestController $c) => $c->index()],
+			'index' => [static fn (SecretRequestController $c) => $c->index()],
 			'listBySecret' => [static fn (SecretRequestController $c) => $c->listBySecret(secretId: 's-1')],
-			'approve'      => [static fn (SecretRequestController $c) => $c->approve(id: 'req-1')],
-			'decline'      => [static fn (SecretRequestController $c) => $c->decline(id: 'req-1')],
-			'destroy'      => [static fn (SecretRequestController $c) => $c->destroy(id: 'req-1')],
+			'approve' => [static fn (SecretRequestController $c) => $c->approve(id: 'req-1')],
+			'decline' => [static fn (SecretRequestController $c) => $c->decline(id: 'req-1')],
+			'destroy' => [static fn (SecretRequestController $c) => $c->destroy(id: 'req-1')],
 		];
 	}//end endpoints()
 
@@ -126,10 +127,10 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['listByUser', 'listBySecret', 'approve', 'decline'] as $method) {
@@ -251,24 +252,24 @@ class SecretRequestControllerDecisionTest extends TestCase {
 	 */
 	public static function createCodes(): array {
 		return [
-			'forbidden kept'  => [403, Http::STATUS_FORBIDDEN],
-			'not found kept'  => [404, Http::STATUS_NOT_FOUND],
-			'conflict kept'   => [409, Http::STATUS_CONFLICT],
-			'other is 400'    => [500, Http::STATUS_BAD_REQUEST],
-			'no code is 400'  => [0, Http::STATUS_BAD_REQUEST],
+			'forbidden kept' => [403, Http::STATUS_FORBIDDEN],
+			'not found kept' => [404, Http::STATUS_NOT_FOUND],
+			'conflict kept' => [409, Http::STATUS_CONFLICT],
+			'other is 400' => [500, Http::STATUS_BAD_REQUEST],
+			'no code is 400' => [0, Http::STATUS_BAD_REQUEST],
 		];
 	}//end createCodes()
 
 	/**
 	 * A create refusal keeps a 403, 404 or 409 code and maps anything else to 400.
 	 *
-	 * @param int $code     The exception code the service sets.
+	 * @param int $code The exception code the service sets.
 	 * @param int $expected The status the caller sees.
 	 *
-	 * @dataProvider createCodes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('createCodes')]
 	public function testCreateRefusalsKeepTheirStatus(int $code, int $expected): void {
 		$this->signIn();
 		$this->service->method('create')->willThrowException(new InvalidArgumentException(message: 'Refused', code: $code));

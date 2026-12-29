@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\RotationRaise;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -64,9 +65,9 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->flagMapper = $this->createMock(originalClassName: RotationFlagMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->flagMapper = $this->createMock(RotationFlagMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 		$this->service = new RotationFlagService(
 			flagMapper: $this->flagMapper,
 			secretMapper: $this->secretMapper,
@@ -156,9 +157,8 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 	 * @param string $ownerId The secret's owner id
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedDismissals
 	 */
+	#[DataProvider('refusedDismissals')]
 	public function testDismissRefusalsAreIndistinguishable(bool $flagExists, bool $secretExists, string $ownerType, string $ownerId): void {
 		if ($flagExists === true) {
 			$this->flagMapper->method('findById')->willReturn($this->openFlag());
@@ -269,7 +269,7 @@ class RotationFlagServiceOwnershipTest extends TestCase {
 		$this->assertSame(['reason' => 'user_flagged'], $event->getMetadata());
 		$written = json_encode(value: [$event->getObjectName(), $event->getMetadata(), $event->getActorId(), $event->getObjectId()]);
 		foreach (['KEY-CIPHERTEXT', 'LOGIN-CIPHERTEXT', 'key', 'login', 'value', 'ciphertext'] as $material) {
-			$this->assertStringNotContainsString($material, (string) $written);
+			$this->assertStringNotContainsString($material, (string)$written);
 		}
 	}//end testMarkRotatedAuditsWithoutSecretMaterial()
 }//end class

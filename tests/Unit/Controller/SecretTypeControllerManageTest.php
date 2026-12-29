@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
-use OCA\Keepiq\Service\TypeEdit;
 use InvalidArgumentException;
 use OCA\Keepiq\Controller\SecretTypeController;
 use OCA\Keepiq\Db\SecretType;
@@ -36,11 +35,13 @@ use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Service\AdminAreaAuthorizer;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\TypeEdit;
 use OCA\Keepiq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -81,11 +82,11 @@ class SecretTypeControllerManageTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: SecretTypeService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
+		$this->service = $this->createMock(SecretTypeService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
 		$this->controller = new SecretTypeController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			typeService: $this->service,
 			userSession: $this->session,
 			areas: $this->areas,
@@ -100,7 +101,7 @@ class SecretTypeControllerManageTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 		$this->areas->method('holds')->with('alice', AdminSettings::class)->willReturn($isAdmin);
@@ -124,9 +125,9 @@ class SecretTypeControllerManageTest extends TestCase {
 	 */
 	public static function endpoints(): array {
 		return [
-			'index'   => [static fn (SecretTypeController $c) => $c->index()],
-			'create'  => [static fn (SecretTypeController $c) => $c->create(name: 'wifi', label: 'Wi-Fi')],
-			'update'  => [static fn (SecretTypeController $c) => $c->update(id: 'type-1', label: 'Wi-Fi')],
+			'index' => [static fn (SecretTypeController $c) => $c->index()],
+			'create' => [static fn (SecretTypeController $c) => $c->create(name: 'wifi', label: 'Wi-Fi')],
+			'update' => [static fn (SecretTypeController $c) => $c->update(id: 'type-1', label: 'Wi-Fi')],
 			'destroy' => [static fn (SecretTypeController $c) => $c->destroy(id: 'type-1')],
 		];
 	}//end endpoints()
@@ -136,10 +137,10 @@ class SecretTypeControllerManageTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 		foreach (['getAvailableTypes', 'createType', 'updateType', 'deleteType'] as $method) {

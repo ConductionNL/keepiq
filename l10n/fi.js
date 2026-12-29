@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Salaisuus luotu",
         "Secret updated": "Salaisuus päivitetty",
         "Secret read": "Salaisuus luettu",
+        "Secret used": "Salaisuutta käytetty",
         "Secret deleted": "Salaisuus poistettu",
         "Folder deleted with contents": "Kansio poistettu sisältöineen",
         "Share granted": "Jako myönnetty",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Palautusavainta ei vielä ole. Yksi vastaavista luo sen Keepiq-asetuksissaan.",
         "Off": "Pois",
         "Officer {user} has no encryption set up yet.": "Vastaavalla {user} ei ole vielä salausta käytössä.",
-        "Officers (user IDs, separated by commas)": "Vastaavat (käyttäjätunnukset pilkuin erotettuina)",
         "Policy": "Käytäntö",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Julkaise tämä sormenjälki sisäisesti, jotta käyttäjät voivat tarkistaa sen ennen liittymistä.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Palautettu käyttäjän {officer} avulla. Vaihda holviavaimesi nyt kohdassa Asetukset, Turvallisuus: \"Pääsalasanani on vaarantunut\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Valmiina {date} alkaen",
         "I did not expect this": "En odottanut tätä",
         "Credential handovers": "Luovutetut tunnukset",
-        "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa."
+        "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa.",
+        "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu",
+        "Officers": "Vastuuhenkilöt",
+        "Search users by name": "Hae käyttäjiä nimellä",
+        "Not available: has not set up a vault yet": "Ei saatavilla: ei ole vielä määrittänyt holvia",
+        "These accounts no longer exist: {ids}": "Näitä tilejä ei enää ole: {ids}",
+        "Enter a number from 1 to {max}.": "Anna luku väliltä 1–{max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID koostuu 10 kirjaimesta ja numerosta.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Täytä Apple Team ID, jotta iPhone avaa Send-linkin Keepiq-sovelluksessa. Jätä kenttä tyhjäksi, jos Send-linkit halutaan avata edelleen selaimessa.",
+        "Open Send links in the iOS app": "Avaa Send-linkit iOS-sovelluksessa",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Sovelluksen allekirjoittavan Applen kehittäjätiimin 10 kirjainta ja numeroa."
     },
     "nplurals=2; plural=(n != 1);"
 )

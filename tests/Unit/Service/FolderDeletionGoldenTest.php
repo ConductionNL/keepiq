@@ -23,8 +23,11 @@ use OCA\Keepiq\Db\Folder;
 use OCA\Keepiq\Db\FolderMapper;
 use OCA\Keepiq\Db\FolderPlace;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Service\FolderCascadeService;
+use OCA\Keepiq\Service\FolderDeletion;
 use OCA\Keepiq\Service\FolderDeletionService;
 use OCA\Keepiq\Service\FolderNameGuard;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
@@ -33,7 +36,10 @@ use OCA\Keepiq\Service\FolderTreeService;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,20 +47,19 @@ use Throwable;
 /**
  * Who may delete a folder, which deletions are refused with what, and the
  * reads, writes, log lines and audit event of each allowed one, in order.
- *
- * @covers \OCA\Keepiq\Service\FolderService
- * @covers \OCA\Keepiq\Service\FolderDeletionService
- * @uses   \OCA\Keepiq\Db\Folder
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Service\FolderCascadeService
- * @uses   \OCA\Keepiq\Service\FolderDeletion
- * @uses   \OCA\Keepiq\Service\FolderNameGuard
- * @uses   \OCA\Keepiq\Service\FolderOwnershipGuard
- * @uses   \OCA\Keepiq\Service\FolderTreeService
- * @uses   \OCA\Keepiq\Service\SecretChildDataCleaner
  */
+#[CoversClass(FolderService::class)]
+#[CoversClass(FolderDeletionService::class)]
+#[UsesClass(Folder::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(FolderCascadeService::class)]
+#[UsesClass(FolderDeletion::class)]
+#[UsesClass(FolderNameGuard::class)]
+#[UsesClass(FolderOwnershipGuard::class)]
+#[UsesClass(FolderTreeService::class)]
+#[UsesClass(SecretChildDataCleaner::class)]
 #[UsesClass(FolderPlace::class)]
 final class FolderDeletionGoldenTest extends TestCase {
 	/**
@@ -73,23 +78,23 @@ final class FolderDeletionGoldenTest extends TestCase {
 	public static function scenarios(): array {
 		$audit = static fn (int $secrets, int $subfolders): array => ['audit', 'bob', 'folder.deleted_cascade', 'folder', 'f-1', 'Folder f-1', ['secretCount' => $secrets, 'subfolderCount' => $subfolders]];
 		return [
-			'not the owner'                 => ['mallory', 0, [], null, null, [['findById', 'f-1'], ['throws', 'OCA\Keepiq\Exception\ForbiddenException']]],
-			'empty'                         => ['bob', 0, [], 'delete', null, [
+			'not the owner' => ['mallory', 0, [], null, null, [['findById', 'f-1'], ['throws', 'OCA\Keepiq\Exception\ForbiddenException']]],
+			'empty' => ['bob', 0, [], 'delete', null, [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['delete', 'f-1'],
 				['info', 'Keepiq: empty folder f-1 deleted by bob'], ['returns'],
 			]],
-			'leaf without cascade'          => ['bob', 2, [], null, null, [
+			'leaf without cascade' => ['bob', 2, [], null, null, [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'OCA\Keepiq\Exception\ConflictException'],
 			]],
-			'leaf with an unknown cascade'  => ['bob', 2, [], 'keep', null, [
+			'leaf with an unknown cascade' => ['bob', 2, [], 'keep', null, [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'OCA\Keepiq\Exception\ConflictException'],
 			]],
-			'leaf cascade delete'           => ['bob', 2, [], 'delete', null, [
+			'leaf cascade delete' => ['bob', 2, [], 'delete', null, [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['begin'],
 				['deleteByFolderId', 'f-1'], ['delete', 'f-1'],
 				['info', 'Keepiq: leaf folder f-1 deleted (cascade=delete)'], ['commit'], $audit(2, 0), ['returns'],
 			]],
-			'leaf cascade move'             => ['bob', 2, [], 'move', null, [
+			'leaf cascade move' => ['bob', 2, [], 'move', null, [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['begin'],
 				['updateFolderForSecrets', 'f-1', 'root'], ['delete', 'f-1'],
 				['info', 'Keepiq: leaf folder f-1 deleted (cascade=move)'], ['commit'], $audit(2, 0), ['returns'],
@@ -100,7 +105,7 @@ final class FolderDeletionGoldenTest extends TestCase {
 			'subfolders, a plan not a list' => ['bob', 0, ['s-1'], null, ['subfolders' => 'keep'], [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'InvalidArgumentException'],
 			]],
-			'subfolders, a missing entry'   => ['bob', 0, ['s-1', 's-2'], null, ['subfolders' => ['s-1' => 'move']], [
+			'subfolders, a missing entry' => ['bob', 0, ['s-1', 's-2'], null, ['subfolders' => ['s-1' => 'move']], [
 				['findById', 'f-1'], ['findChildren', 'f-1'], ['countByFolder', 'f-1'], ['throws', 'InvalidArgumentException'],
 			]],
 			'subfolders kept, secrets moved' => ['bob', 1, ['s-1'], null, ['subfolders' => ['s-1' => 'keep']], [
@@ -119,17 +124,17 @@ final class FolderDeletionGoldenTest extends TestCase {
 	/**
 	 * A deletion refuses or proceeds exactly as pinned.
 	 *
-	 * @param string     $caller     The requesting user
-	 * @param int        $secrets    The folder's direct secret count
-	 * @param string[]   $subfolders The direct subfolder ids
-	 * @param ?string    $cascade    The cascade shorthand
+	 * @param string $caller The requesting user
+	 * @param int $secrets The folder's direct secret count
+	 * @param string[] $subfolders The direct subfolder ids
+	 * @param ?string $cascade The cascade shorthand
 	 * @param array|null $resolution The resolution body
-	 * @param array      $expected   The expected calls
+	 * @param array $expected The expected calls
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testDeletes(string $caller, int $secrets, array $subfolders, ?string $cascade, ?array $resolution, array $expected): void {
 		$service = $this->service(secrets: $secrets, subfolders: $subfolders);
 
@@ -146,7 +151,7 @@ final class FolderDeletionGoldenTest extends TestCase {
 	/**
 	 * The service over recording mappers.
 	 *
-	 * @param int      $secrets    The folder's direct secret count
+	 * @param int $secrets The folder's direct secret count
 	 * @param string[] $subfolders The direct subfolder ids
 	 *
 	 * @return FolderService
@@ -259,7 +264,7 @@ final class FolderDeletionGoldenTest extends TestCase {
 	/**
 	 * A folder owned by bob.
 	 *
-	 * @param string $id       The folder id
+	 * @param string $id The folder id
 	 * @param string $parentId Its parent id
 	 *
 	 * @return Folder

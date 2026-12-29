@@ -79,6 +79,7 @@ OC.L10N.register(
         "Secret created": "Leyndarmál búið til",
         "Secret updated": "Leyndarmál uppfært",
         "Secret read": "Leyndarmál lesið",
+        "Secret used": "Leyndarmál notað",
         "Secret deleted": "Leyndarmáli eytt",
         "Folder deleted with contents": "Möppu eytt með innihaldi",
         "Share granted": "Sameign veitt",
@@ -1570,7 +1571,6 @@ OC.L10N.register(
         "No recovery key yet. One of the officers creates it in their Keepiq settings.": "Enginn endurheimtulykill enn. Einn fulltrúanna býr hann til í Keepiq-stillingunum sínum.",
         "Off": "Slökkt",
         "Officer {user} has no encryption set up yet.": "Fulltrúinn {user} hefur ekki sett upp dulritun enn.",
-        "Officers (user IDs, separated by commas)": "Fulltrúar (notendaauðkenni, aðskilin með kommum)",
         "Policy": "Regla",
         "Publish this fingerprint internally, so users can check it before they enrol.": "Birtu þetta fingrafar innanhúss svo notendur geti athugað það áður en þeir skrá sig.",
         "Recovered with help from {officer}. Rotate your vault key now in Settings, Security: \"My master password was compromised\".": "Endurheimt með hjálp {officer}. Skiptu um lykil hvelfingarinnar núna í Stillingar, Öryggi: \"Aðallykilorðið mitt hefur lekið\".",
@@ -2406,7 +2406,18 @@ OC.L10N.register(
         "Ready since {date}": "Tilbúið síðan {date}",
         "I did not expect this": "Ég átti ekki von á þessu",
         "Credential handovers": "Afhent aðgangsgögn",
-        "The administrator account of your environment is yours. We never had its password.": "Stjórnandaaðgangur umhverfis þíns er þinn. Við höfðum aldrei lykilorðið að honum."
+        "The administrator account of your environment is yours. We never had its password.": "Stjórnandaaðgangur umhverfis þíns er þinn. Við höfðum aldrei lykilorðið að honum.",
+        "Viewed, not yet confirmed": "Skoðað, ekki enn staðfest",
+        "Officers": "Ábyrgðarmenn",
+        "Search users by name": "Leita að notendum eftir nafni",
+        "Not available: has not set up a vault yet": "Ekki tiltækt: hefur ekki sett upp hvelfingu enn",
+        "These accounts no longer exist: {ids}": "Þessir reikningar eru ekki lengur til: {ids}",
+        "Enter a number from 1 to {max}.": "Sláðu inn tölu frá 1 upp í {max}.",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID er 10 stafir og tölustafir.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fylltu inn Apple Team ID svo iPhone opni Send-tengil í Keepiq-forritinu. Hafðu reitinn auðan svo Send-tenglar opnist áfram í vafranum.",
+        "Open Send links in the iOS app": "Opna Send-tengla í iOS-forritinu",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Stafirnir og tölustafirnir 10 í forritarahópi Apple sem undirritar forritið."
     },
     "nplurals=2; plural=(n != 1);"
 )

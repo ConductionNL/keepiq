@@ -76,25 +76,25 @@ class LeaseServiceAuditTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->leaseMapper = $this->createMock(originalClassName: MachineLeaseMapper::class);
+		$this->leaseMapper = $this->createMock(MachineLeaseMapper::class);
 		$this->leaseMapper->method('insert')->willReturnArgument(0);
 		$this->leaseMapper->method('update')->willReturnArgument(0);
-		$policyMapper = $this->createMock(originalClassName: ApplicationLeasePolicyMapper::class);
+		$policyMapper = $this->createMock(ApplicationLeasePolicyMapper::class);
 		$policyMapper->method('findByApplication')->willThrowException(new DoesNotExistException('none'));
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default = false): bool => $default
 		);
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->events[] = $event;
 			}
 		);
-		$this->rotation = $this->createMock(originalClassName: RotationPolicyService::class);
+		$this->rotation = $this->createMock(RotationPolicyService::class);
 
 		$this->service = new LeaseService(
 			leaseMapper: $this->leaseMapper,

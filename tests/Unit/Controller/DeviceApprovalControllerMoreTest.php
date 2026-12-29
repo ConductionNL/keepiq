@@ -25,21 +25,25 @@ namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\DeviceApprovalController;
 use OCA\Keepiq\Db\DeviceApproval;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\DeviceApprovalService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for the remaining branches of DeviceApprovalController.
- *
- * @covers \OCA\Keepiq\Controller\DeviceApprovalController
- * @uses   \OCA\Keepiq\Db\DeviceApproval
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(DeviceApprovalController::class)]
+#[UsesClass(DeviceApproval::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class DeviceApprovalControllerMoreTest extends TestCase {
 
 	/**
@@ -57,7 +61,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->approvals = $this->createMock(originalClassName: DeviceApprovalService::class);
+		$this->approvals = $this->createMock(DeviceApprovalService::class);
 	}//end setUp()
 
 	/**
@@ -70,15 +74,15 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	private function controller(?string $userId = 'alice'): DeviceApprovalController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DeviceApprovalController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			approvals: $this->approvals,
 			userSession: $session,
 		);
@@ -92,7 +96,7 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 */
 	public static function enabledProvider(): array {
 		return [
-			'on'  => [true],
+			'on' => [true],
 			'off' => [false],
 		];
 	}//end enabledProvider()
@@ -102,10 +106,10 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 *
 	 * @param bool $enabled The switch state
 	 *
-	 * @dataProvider enabledProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('enabledProvider')]
 	public function testStatusReportsTheSwitch(bool $enabled): void {
 		$this->approvals->expects($this->once())->method('isEnabled')->willReturn($enabled);
 
@@ -148,12 +152,12 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 */
 	public static function endpointProvider(): array {
 		return [
-			'status'  => [fn (DeviceApprovalController $c) => $c->status()],
-			'create'  => [fn (DeviceApprovalController $c) => $c->create('PUBKEY', 'web', 'Laptop')],
+			'status' => [fn (DeviceApprovalController $c) => $c->status()],
+			'create' => [fn (DeviceApprovalController $c) => $c->create('PUBKEY', 'web', 'Laptop')],
 			'pending' => [fn (DeviceApprovalController $c) => $c->pending()],
-			'deny'    => [fn (DeviceApprovalController $c) => $c->deny('req-1')],
+			'deny' => [fn (DeviceApprovalController $c) => $c->deny('req-1')],
 			'approve' => [fn (DeviceApprovalController $c) => $c->approve('req-1', 'SEALED')],
-			'show'    => [fn (DeviceApprovalController $c) => $c->show('req-1')],
+			'show' => [fn (DeviceApprovalController $c) => $c->show('req-1')],
 		];
 	}//end endpointProvider()
 
@@ -163,10 +167,10 @@ class DeviceApprovalControllerMoreTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint invocation
 	 *
-	 * @dataProvider endpointProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpointProvider')]
 	public function testEveryEndpointRefusesAnAnonymousCaller(callable $call): void {
 		$this->approvals->expects($this->never())->method($this->anything());
 

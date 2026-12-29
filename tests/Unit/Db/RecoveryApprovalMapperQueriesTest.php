@@ -22,21 +22,26 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\RecoveryApproval;
 use OCA\Keepiq\Db\RecoveryApprovalMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each RecoveryApprovalMapper query builds: lookup by id and every approval of a
  * recovery request.
- *
- * @covers \OCA\Keepiq\Db\RecoveryApprovalMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\RecoveryApproval
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RecoveryApprovalMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(RecoveryApproval::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class RecoveryApprovalMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

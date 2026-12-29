@@ -61,20 +61,20 @@ class HoneyTripwireListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->honeyService = $this->createMock(originalClassName: HoneyTripwireService::class);
-		$this->linkShareMapper = $this->createMock(originalClassName: LinkShareMapper::class);
-		$this->shareTargetMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
-		$this->scanner = $this->createMock(originalClassName: ShareQuarantineScanner::class);
+		$this->honeyService = $this->createMock(HoneyTripwireService::class);
+		$this->linkShareMapper = $this->createMock(LinkShareMapper::class);
+		$this->shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$this->scanner = $this->createMock(ShareQuarantineScanner::class);
 		$copy = new Secret();
 		$copy->setId('copy-1');
 		$copy->setOwnerType('user');
 		$copy->setOwnerId('bob');
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->method('findById')->willReturnCallback(
 			static fn (string $id): Secret => ($id === 'copy-1' ? $copy : throw new DoesNotExistException('none'))
 		);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('192.0.2.7');
 		$request->method('getHeader')->willReturn('TestAgent/1.0');
 

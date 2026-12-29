@@ -38,6 +38,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -78,11 +79,11 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: ComplianceReportService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
+		$this->service = $this->createMock(ComplianceReportService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
 		$this->controller = new ComplianceReportController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			userSession: $this->session,
 			areas: $this->areas,
@@ -97,7 +98,7 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 		$this->areas->method('holds')->with('alice', AuditAdminSettings::class)->willReturn($isAdmin);
@@ -125,8 +126,8 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	public static function endpoints(): array {
 		return [
 			'generate' => [static fn (ComplianceReportController $c) => $c->generate()],
-			'index'    => [static fn (ComplianceReportController $c) => $c->index()],
-			'show'     => [static fn (ComplianceReportController $c) => $c->show(id: 'rep-1')],
+			'index' => [static fn (ComplianceReportController $c) => $c->index()],
+			'show' => [static fn (ComplianceReportController $c) => $c->show(id: 'rep-1')],
 		];
 	}//end endpoints()
 
@@ -135,10 +136,10 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testANonAdminIsRefused(callable $call): void {
 		$this->signIn(isAdmin: false);
 		foreach (['generate', 'listReports', 'getReport'] as $method) {
@@ -156,10 +157,10 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	 *
 	 * @param callable $call The endpoint call.
 	 *
-	 * @dataProvider endpoints
 	 *
 	 * @return void
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnAnonymousCallerIsRefused(callable $call): void {
 		$this->session->method('getUser')->willReturn(null);
 
