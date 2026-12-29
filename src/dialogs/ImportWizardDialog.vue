@@ -556,6 +556,7 @@ export default {
 		 *
 		 * @param {{vault: string, kind: string, name: string}} placed The vault's placement.
 		 * @return {string} The line.
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		placementText(placed) {
 			if (placed.kind === DESTINATION_NONE) {
