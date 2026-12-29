@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Не очаквам това",
         "Credential handovers": "Предадени достъпи",
         "The administrator account of your environment is yours. We never had its password.": "Администраторският акаунт на вашата среда е ваш. Никога не сме имали паролата му.",
-        "Viewed, not yet confirmed": "Прегледано, още не е потвърдено"
+        "Viewed, not yet confirmed": "Прегледано, още не е потвърдено",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Тези хранилища попадат на едно място: {vaults}. Променете едно от тях или продължете, за да ги обедините.",
+        "Passwords": "Пароли",
+        "Destination": "Местоназначение",
+        "Destination of {vault}": "Местоназначение за {vault}",
+        "Name of the new team folder for {vault}": "Име на новата екипна папка за {vault}",
+        "Only you": "Само вие",
+        "Only the owner": "Само собственикът",
+        "Existing: {name}": "Съществуваща: {name}",
+        "New: {name}": "Нова: {name}",
+        "Do not share (stays in my vault)": "Без споделяне (остава в моето хранилище)",
+        "{vault}: kept in your own vault, not shared": "{vault}: запазено във вашето хранилище, без споделяне",
+        "{vault}: moved into the existing team folder {name}": "{vault}: преместено в съществуващата екипна папка {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: споделено като новата екипна папка {name}",
+        "Merge the vaults that land in one place": "Обединяване на хранилищата, които попадат на едно място"
     },
     "nplurals=2; plural=(n != 1);"
 )

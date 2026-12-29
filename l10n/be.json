@@ -2575,7 +2575,21 @@
         "I did not expect this": "Я гэтага не чакаю",
         "Credential handovers": "Перададзеныя доступы",
         "The administrator account of your environment is yours. We never had its password.": "Акаўнт адміністратара вашага асяроддзя належыць вам. Мы ніколі не мелі яго пароля.",
-        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана"
+        "Viewed, not yet confirmed": "Прагледжана, яшчэ не пацверджана",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Гэтыя сховішчы трапяць у адно месца: {vaults}. Змяніце адно з іх або працягніце, каб аб’яднаць іх.",
+        "Passwords": "Паролі",
+        "Destination": "Прызначэнне",
+        "Destination of {vault}": "Прызначэнне для {vault}",
+        "Name of the new team folder for {vault}": "Назва новай камандной папкі для {vault}",
+        "Only you": "Толькі вы",
+        "Only the owner": "Толькі ўладальнік",
+        "Existing: {name}": "Існуючая: {name}",
+        "New: {name}": "Новая: {name}",
+        "Do not share (stays in my vault)": "Не дзяліцца (застаецца ў маім сховішчы)",
+        "{vault}: kept in your own vault, not shared": "{vault}: пакінута ў вашым сховішчы, без агульнага доступу",
+        "{vault}: moved into the existing team folder {name}": "{vault}: перамешчана ў існуючую камандную папку {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: адкрыта як новая камандная папка {name}",
+        "Merge the vaults that land in one place": "Аб’яднаць сховішчы, якія трапляюць у адно месца"
     },
     "plurals": {}
 }

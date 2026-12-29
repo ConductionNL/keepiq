@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Ово не очекујем",
         "Credential handovers": "Предати приступни подаци",
         "The administrator account of your environment is yours. We never had its password.": "Администраторски налог вашег окружења је ваш. Никада нисмо имали његову лозинку.",
-        "Viewed, not yet confirmed": "Прегледано, још није потврђено"
+        "Viewed, not yet confirmed": "Прегледано, још није потврђено",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ови трезори завршавају на истом месту: {vaults}. Промените један од њих или наставите да бисте их спојили.",
+        "Passwords": "Лозинке",
+        "Destination": "Одредиште",
+        "Destination of {vault}": "Одредиште за {vault}",
+        "Name of the new team folder for {vault}": "Назив нове тимске фасцикле за {vault}",
+        "Only you": "Само ви",
+        "Only the owner": "Само власник",
+        "Existing: {name}": "Постојећа: {name}",
+        "New: {name}": "Нова: {name}",
+        "Do not share (stays in my vault)": "Не дели (остаје у мом трезору)",
+        "{vault}: kept in your own vault, not shared": "{vault}: задржан у вашем трезору, није дељен",
+        "{vault}: moved into the existing team folder {name}": "{vault}: премештен у постојећу тимску фасциклу {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: дељен као нова тимска фасцикла {name}",
+        "Merge the vaults that land in one place": "Спој трезоре који завршавају на истом месту"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

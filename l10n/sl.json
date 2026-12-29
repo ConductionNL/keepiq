@@ -2620,7 +2620,21 @@
         "I did not expect this": "Tega ne pričakujem",
         "Credential handovers": "Predani dostopni podatki",
         "The administrator account of your environment is yours. We never had its password.": "Skrbniški račun vašega okolja je vaš. Njegovega gesla nismo nikoli imeli.",
-        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno"
+        "Viewed, not yet confirmed": "Ogledano, še ni potrjeno",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ti trezorji pristanejo na istem mestu: {vaults}. Spremenite enega od njih ali nadaljujte, da jih združite.",
+        "Passwords": "Gesla",
+        "Destination": "Cilj",
+        "Destination of {vault}": "Cilj za {vault}",
+        "Name of the new team folder for {vault}": "Ime nove ekipne mape za {vault}",
+        "Only you": "Samo vi",
+        "Only the owner": "Samo lastnik",
+        "Existing: {name}": "Obstoječa: {name}",
+        "New: {name}": "Nova: {name}",
+        "Do not share (stays in my vault)": "Ne deli (ostane v mojem trezorju)",
+        "{vault}: kept in your own vault, not shared": "{vault}: ohranjen v vašem trezorju, ni deljen",
+        "{vault}: moved into the existing team folder {name}": "{vault}: premaknjen v obstoječo ekipno mapo {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: deljen kot nova ekipna mapa {name}",
+        "Merge the vaults that land in one place": "Združi trezorje, ki pristanejo na istem mestu"
     },
     "plurals": {}
 }

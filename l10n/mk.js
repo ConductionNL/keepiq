@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Не го очекував ова",
         "Credential handovers": "Предадени пристапни податоци",
         "The administrator account of your environment is yours. We never had its password.": "Администраторската сметка на вашата околина е ваша. Никогаш не сме ја имале нејзината лозинка.",
-        "Viewed, not yet confirmed": "Прегледано, сè уште не е потврдено"
+        "Viewed, not yet confirmed": "Прегледано, сè уште не е потврдено",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Овие трезори завршуваат на исто место: {vaults}. Променете еден од нив или продолжете за да ги споите.",
+        "Passwords": "Лозинки",
+        "Destination": "Одредиште",
+        "Destination of {vault}": "Одредиште за {vault}",
+        "Name of the new team folder for {vault}": "Име на новата тимска папка за {vault}",
+        "Only you": "Само вие",
+        "Only the owner": "Само сопственикот",
+        "Existing: {name}": "Постоечка: {name}",
+        "New: {name}": "Нова: {name}",
+        "Do not share (stays in my vault)": "Не споделувај (останува во мојот трезор)",
+        "{vault}: kept in your own vault, not shared": "{vault}: задржан во вашиот трезор, не е споделен",
+        "{vault}: moved into the existing team folder {name}": "{vault}: преместен во постоечката тимска папка {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: споделен како новата тимска папка {name}",
+        "Merge the vaults that land in one place": "Спои ги трезорите што завршуваат на исто место"
     },
     "nplurals=2; plural=(n%10==1 ? 0 : 1);"
 )
