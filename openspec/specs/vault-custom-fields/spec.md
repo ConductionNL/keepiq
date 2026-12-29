@@ -66,12 +66,14 @@ The dialogs and the detail sidebar MUST render a custom field by its schema: a t
 The web app's create and edit dialogs MUST NOT store a value that does not fit its field's schema: they MUST block saving and name the field and the rule it breaks. The edit dialog checks only the fields changed in it, so a stored value that does not fit, written elsewhere, shows its warning without blocking an unrelated change. The dialogs MUST also block saving a field named like one of the type's own fields and a schema the server would refuse. The browser extension and the mobile app keep each field's schema through an edit but do not check values against it. A schema change MUST NOT be saved while the field's current value does not fit the new schema. An import MUST keep a value that does not fit, but MUST drop that field's schema so it reads as text. Because the server never sees the values, a value written through the API that does not fit MUST still be shown, as plain text with a warning.
 
 #### Scenario: A port out of range
+<!-- @e2e exclude covered by tests/components/AdditionalFieldsEditor.schema.spec.js::reports a value that does not fit on its input (70000 against a maximum of 65535 shows 'Enter at most 65535.') and tests/vitest/field-schema.spec.js::blocks a form while a value or a built-in field does not fit (valuesFit is false for 70000) (vitest) -->
 
 - **GIVEN** an owner editing a Port field whose schema has a maximum of 65535
 - **WHEN** the owner enters 70000 and saves
 - **THEN** saving is blocked with a message that Port must be at most 65535
 
 #### Scenario: Tightening a schema
+<!-- @e2e exclude covered by tests/components/AdditionalFieldsEditor.schema.spec.js::blocks a 40-character value once its maximum length is 32, until it fits or the limit is raised (the error shows, clears at 32 characters, clears when the limit is raised) and tests/vitest/field-schema.spec.js::checks {"type":"string","maxLength":32} against a 40-character value (vitest) -->
 
 - **GIVEN** a text field holding a 40-character value
 - **WHEN** the owner sets its maximum length to 32 and saves without changing the value
