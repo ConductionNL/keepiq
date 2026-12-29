@@ -238,6 +238,12 @@ export default {
 
 	emits: ['revoked'],
 
+	/**
+	 * The form and dialog state.
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+	 */
 	data() {
 		return {
 			suiteId: this.initialSuiteId,
@@ -292,38 +298,50 @@ export default {
 	},
 
 	watch: {
+		suiteId: { immediate: true, handler: 'lookUpRecoveryEnrolment' },
+	},
+
+	methods: {
 		/**
 		 * Look up the account recovery enrolment of the entered suite, so the
 		 * warning shows before the force-revoke action
 		 * (crypto-organisation-account-recovery D8).
 		 *
 		 * @param {string} id The suite id typed so far.
+		 * @return {Promise<void>}
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-force-revocation-warns-about-enrolled-users
 		 */
-		suiteId: {
-			immediate: true,
-			async handler(id) {
-				this.enrolledInRecovery = false
-				const trimmed = (id ?? '').trim()
-				if (trimmed.length < 8) {
-					return
-				}
-				try {
-					const response = await axios.get(
-						generateUrl('/apps/keepiq/api/v1/recovery/admin/enrolled'),
-						{ params: { suiteId: trimmed } },
-					)
-					if (this.suiteId.trim() === trimmed) {
-						this.enrolledInRecovery = response.data?.enrolled === true
-					}
-				} catch {
-					this.enrolledInRecovery = false
-				}
-			},
+		async lookUpRecoveryEnrolment(id) {
+			this.enrolledInRecovery = false
+			const trimmed = (id ?? '').trim()
+			if (trimmed.length < 8) {
+				return
+			}
+			const enrolled = await this.fetchEnrolled(trimmed)
+			if (this.suiteId.trim() === trimmed) {
+				this.enrolledInRecovery = enrolled
+			}
 		},
-	},
 
-	methods: {
+		/**
+		 * Whether the owner of a suite is enrolled in account recovery.
+		 *
+		 * @param {string} suiteId The suite id.
+		 * @return {Promise<boolean>}
+		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-force-revocation-warns-about-enrolled-users
+		 */
+		async fetchEnrolled(suiteId) {
+			try {
+				const response = await axios.get(
+					generateUrl('/apps/keepiq/api/v1/recovery/admin/enrolled'),
+					{ params: { suiteId } },
+				)
+				return response.data?.enrolled === true
+			} catch {
+				return false
+			}
+		},
+
 		/**
 		 * Force-revoke the entered suite. The store runs the Nextcloud sudo
 		 * (password-confirmation) flow before the request because the endpoint
@@ -344,25 +362,8 @@ export default {
 					markCompromised: this.markCompromised,
 					confirmSuiteId: this.confirmSuiteId,
 				})
-				this.result = outcome.suite
-				this.emergencyContactsDestroyed = outcome.emergencyContactsDestroyed
-				this.warning = outcome.warning
-				this.revokedAsCompromise = this.markCompromised
-				this.alsoRevokedSuite = outcome.alsoRevokedSuite ?? null
-				this.terminatedMigration = outcome.terminatedMigration ?? null
-				this.alsoRevokedEmergencyContactsDestroyed =
-					outcome.alsoRevokedEmergencyContactsDestroyed ?? 0
-				this.cascadeIncomplete = outcome.cascadeIncomplete === true
-				this.cascadeFailed = outcome.cascadeFailed ?? 0
-				// Revoked, but the key migration is still open (keepiq#1189).
-				this.error = outcome.unfinished ?? null
-				this.$emit('revoked', {
-					clean:
-						!outcome.warning
-						&& !this.cascadeIncomplete
-						&& !this.alsoRevokedSuite
-						&& !outcome.unfinished,
-				})
+				this.showRevocation(outcome)
+				this.$emit('revoked', { clean: this.isCleanRevocation(outcome) })
 			} catch (e) {
 				// A cancelled sudo prompt or a server refusal must surface, never
 				// be swallowed into a silent success. Contact identities never
@@ -374,6 +375,55 @@ export default {
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Show the result of a force-revoke: the suite, the destroyed emergency
+		 * contacts, the rotation warning and an open key migration (keepiq#1189).
+		 *
+		 * @param {object} outcome What the store returned.
+		 * @return {void}
+		 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+		 */
+		showRevocation(outcome) {
+			this.result = outcome.suite
+			this.emergencyContactsDestroyed = outcome.emergencyContactsDestroyed
+			this.warning = outcome.warning
+			this.revokedAsCompromise = this.markCompromised
+			this.error = outcome.unfinished ?? null
+			this.showCascade(outcome)
+		},
+
+		/**
+		 * Show what a compromise revoke did beyond the suite itself.
+		 *
+		 * @param {object} outcome What the store returned.
+		 * @return {void}
+		 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+		 */
+		showCascade(outcome) {
+			this.alsoRevokedSuite = outcome.alsoRevokedSuite ?? null
+			this.terminatedMigration = outcome.terminatedMigration ?? null
+			this.alsoRevokedEmergencyContactsDestroyed =
+				outcome.alsoRevokedEmergencyContactsDestroyed ?? 0
+			this.cascadeIncomplete = outcome.cascadeIncomplete === true
+			this.cascadeFailed = outcome.cascadeFailed ?? 0
+		},
+
+		/**
+		 * Whether a revoke left nothing the administrator has to read.
+		 *
+		 * @param {object} outcome What the store returned.
+		 * @return {boolean}
+		 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
+		 */
+		isCleanRevocation(outcome) {
+			return (
+				!outcome.warning
+				&& !this.cascadeIncomplete
+				&& !this.alsoRevokedSuite
+				&& !outcome.unfinished
+			)
 		},
 
 		/**

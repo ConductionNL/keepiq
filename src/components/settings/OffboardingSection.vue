@@ -110,6 +110,12 @@ export default {
 		initialLeavingUser: { type: Object, default: null },
 	},
 
+	/**
+	 * The form and dialog state.
+	 *
+	 * @return {object}
+	 * @spec openspec/changes/team-folder-sharing/tasks.md#5.3
+	 */
 	data() {
 		return {
 			leavingUser: this.initialLeavingUser,

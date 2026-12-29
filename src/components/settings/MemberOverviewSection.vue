@@ -153,6 +153,12 @@ export default {
 		RevokeSuiteDialog,
 	},
 
+	/**
+	 * The form and dialog state.
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
+	 */
 	data() {
 		return {
 			statusOption: null,
