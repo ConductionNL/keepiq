@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\ApplicationMapper;
 use OCA\Keepiq\Db\FolderMapper;
@@ -117,7 +116,7 @@ class DashboardSummaryService implements DashboardSummaryServiceInterface {
 		$summary = $this->userCounts(userId: $userId) + [
 			'pending_apps_count' => null,
 			'is_admin' => $isAdmin,
-			'last_updated' => (new DateTime())->format('c'),
+			'last_updated' => date('c'),
 		];
 
 		if ($isAdmin === true) {
