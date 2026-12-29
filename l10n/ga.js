@@ -2408,7 +2408,12 @@ OC.L10N.register(
         "I did not expect this": "Ní raibh súil agam leis seo",
         "Credential handovers": "Dintiúir a tugadh ar láimh",
         "The administrator account of your environment is yours. We never had its password.": "Is leatsa cuntas riarthóra do thimpeallachta. Ní raibh a phasfhocal againn riamh.",
-        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós"
+        "Viewed, not yet confirmed": "Feicthe, gan deimhniú fós",
+        "An Apple Team ID is 10 letters and digits.": "Is éard atá in Apple Team ID ná 10 litir agus digit.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Cuir isteach an Apple Team ID ionas go n-osclaíonn iPhone nasc Send san aip Keepiq. Fág folamh é chun nascanna Send a oscailt sa bhrabhsálaí i gcónaí.",
+        "Open Send links in the iOS app": "Oscail nascanna Send san aip iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 litir agus digit fhoireann forbróra Apple a shíníonn an aip."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

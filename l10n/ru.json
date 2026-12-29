@@ -2575,7 +2575,12 @@
         "I did not expect this": "Я этого не ожидаю",
         "Credential handovers": "Переданные учётные данные",
         "The administrator account of your environment is yours. We never had its password.": "Учётная запись администратора вашей среды принадлежит вам. У нас никогда не было её пароля.",
-        "Viewed, not yet confirmed": "Просмотрено, ещё не подтверждено"
+        "Viewed, not yet confirmed": "Просмотрено, ещё не подтверждено",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID состоит из 10 букв и цифр.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Укажите Apple Team ID, чтобы iPhone открывал ссылку на Send в приложении Keepiq. Оставьте поле пустым, чтобы ссылки на Send по-прежнему открывались в браузере.",
+        "Open Send links in the iOS app": "Открывать ссылки на Send в приложении для iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 букв и цифр команды разработчиков Apple, подписывающей приложение."
     },
     "plurals": {}
 }

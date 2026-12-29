@@ -2408,7 +2408,12 @@ OC.L10N.register(
         "I did not expect this": "Non me lo aspettavo",
         "Credential handovers": "Credenziali consegnate",
         "The administrator account of your environment is yours. We never had its password.": "L'account amministratore del tuo ambiente è tuo. Non abbiamo mai avuto la sua password.",
-        "Viewed, not yet confirmed": "Visualizzato, non ancora confermato"
+        "Viewed, not yet confirmed": "Visualizzato, non ancora confermato",
+        "An Apple Team ID is 10 letters and digits.": "Un Apple Team ID è composto da 10 lettere e cifre.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Inserisci l'Apple Team ID affinché un iPhone apra un link Send nell'app Keepiq. Lascia il campo vuoto per continuare ad aprire i link Send nel browser.",
+        "Open Send links in the iOS app": "Apri i link Send nell'app iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Le 10 lettere e cifre del team di sviluppo Apple che firma l'app."
     },
     "nplurals=2; plural=(n != 1);"
 )

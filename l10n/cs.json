@@ -2575,7 +2575,12 @@
         "I did not expect this": "Tohle nečekám",
         "Credential handovers": "Předané přístupové údaje",
         "The administrator account of your environment is yours. We never had its password.": "Účet správce vašeho prostředí patří vám. Jeho heslo jsme nikdy neměli.",
-        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno"
+        "Viewed, not yet confirmed": "Zobrazeno, zatím nepotvrzeno",
+        "An Apple Team ID is 10 letters and digits.": "Apple Team ID má 10 písmen a číslic.",
+        "Apple Team ID": "Apple Team ID",
+        "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vyplňte Apple Team ID, aby iPhone otevíral odkaz na Send v aplikaci Keepiq. Nechte pole prázdné, aby se odkazy na Send dál otevíraly v prohlížeči.",
+        "Open Send links in the iOS app": "Otevírat odkazy na Send v aplikaci pro iOS",
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojářského týmu Apple, který aplikaci podepisuje."
     },
     "plurals": {}
 }
