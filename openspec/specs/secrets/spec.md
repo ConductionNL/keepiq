@@ -346,7 +346,7 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - THEN the folder and all its direct secrets MUST be deleted
 
 #### Scenario: Delete folder without subfolders — cascade=move
-@e2e exclude API-only cascade parameter; covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove (the direct secrets move to the parent folder and the folder is removed) (phpunit).
+@e2e exclude API-only cascade parameter; covered by tests/Unit/Service/FolderServiceTest.php::testDeleteCascadeMove (the direct secrets move to the parent folder and the folder is removed) and ::testDeleteCascadeMoveWithoutParentMovesToRoot (without a parent they move to root) (phpunit).
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=move`
 - THEN all direct secrets MUST be moved to the folder's parent, or to root if the folder has no parent

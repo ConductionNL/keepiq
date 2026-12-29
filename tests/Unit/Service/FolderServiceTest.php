@@ -261,6 +261,23 @@ class FolderServiceTest extends TestCase {
 	}//end testDeleteCascadeMove()
 
 	/**
+	 * cascade=move on a folder without a parent moves its secrets to root.
+	 *
+	 * @return void
+	 */
+	public function testDeleteCascadeMoveWithoutParentMovesToRoot(): void {
+		$this->mapper->method('findById')->willReturn($this->makeFolder(id: 'f-1', parentId: null));
+		$this->mapper->method('findChildren')->willReturn([]);
+		$this->secretMapper->method('countByFolder')->willReturn(2);
+		$this->secretMapper->expects($this->once())
+			->method('updateFolderForSecrets')
+			->with('f-1', null);
+		$this->mapper->expects($this->once())->method('delete');
+
+		$this->service->delete(id: 'f-1', cascade: 'move', resolution: null, userId: 'alice');
+	}//end testDeleteCascadeMoveWithoutParentMovesToRoot()
+
+	/**
 	 * Deleting a folder with subfolders requires a resolution body.
 	 *
 	 * @return void
