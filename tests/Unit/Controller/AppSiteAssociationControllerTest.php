@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\AppSiteAssociationController;
-use OCA\Keepiq\Service\AppLinkSettings;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -47,10 +46,7 @@ class AppSiteAssociationControllerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'ios_team_id') ? $teamId : $default
 		);
 
-		return new AppSiteAssociationController(
-			request: $this->createMock(IRequest::class),
-			settings: new AppLinkSettings(appConfig: $config)
-		);
+		return new AppSiteAssociationController(request: $this->createMock(IRequest::class), appConfig: $config);
 	}//end controller()
 
 	/**

@@ -34,6 +34,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IAppConfig;
 use OCP\IRequest;
 
 /**
@@ -44,10 +45,17 @@ use OCP\IRequest;
 class AppSiteAssociationController extends Controller {
 
 	/**
+	 * Reads the Apple Team ID.
+	 *
+	 * @var AppLinkSettings
+	 */
+	private readonly AppLinkSettings $settings;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request
-	 * @param AppLinkSettings $settings The Apple Team ID setting
+	 * @param IAppConfig $appConfig The app config that holds the Team ID
 	 *
 	 * @return void
 	 *
@@ -55,9 +63,10 @@ class AppSiteAssociationController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private AppLinkSettings $settings,
+		IAppConfig $appConfig,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->settings = new AppLinkSettings(appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -72,7 +81,7 @@ class AppSiteAssociationController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
+	#[AnonRateLimit(limit: 120, period: 60)]
 	public function document(): JSONResponse {
 		$teamId = $this->settings->teamId();
 		if ($teamId === '') {
