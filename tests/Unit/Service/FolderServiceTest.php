@@ -232,6 +232,8 @@ class FolderServiceTest extends TestCase {
 	 * cascade=delete removes the folder and its secrets.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascade-delete
 	 */
 	public function testDeleteCascadeDelete(): void {
 		$this->mapper->method('findById')->willReturn($this->makeFolder());
@@ -247,6 +249,8 @@ class FolderServiceTest extends TestCase {
 	 * cascade=move re-parents secrets to the folder's parent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascade-move
 	 */
 	public function testDeleteCascadeMove(): void {
 		$this->mapper->method('findById')->willReturn($this->makeFolder(id: 'f-1', parentId: 'parent'));
