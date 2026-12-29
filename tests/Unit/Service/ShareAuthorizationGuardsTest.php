@@ -24,12 +24,14 @@ use OCA\Keepiq\Db\SecretDelegation;
 use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(SecretDelegation::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class ShareAuthorizationGuardsTest extends TestCase {
 
 	/**
@@ -77,8 +80,8 @@ final class ShareAuthorizationGuardsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->secrets     = $this->createMock(type: SecretMapper::class);
-		$this->delegations = $this->createMock(type: SecretDelegationMapper::class);
+		$this->secrets     = $this->createMock(SecretMapper::class);
+		$this->delegations = $this->createMock(SecretDelegationMapper::class);
 		$this->source      = $this->secret(id: 'src-1', ownerId: 'alice');
 		$this->copy        = $this->secret(id: 'copy-bob', ownerId: 'bob');
 
@@ -87,7 +90,7 @@ final class ShareAuthorizationGuardsTest extends TestCase {
 		$row->setSecretId('copy-bob');
 		$row->setTargetUserId('bob');
 		$verdict = new ShareRowVerdict(state: ShareRowVerdict::TRUSTED, row: $row);
-		$judge   = $this->createMock(type: ShareRowJudge::class);
+		$judge   = $this->createMock(ShareRowJudge::class);
 		$judge->method('forCopy')->willReturn($verdict);
 		$judge->method('forPair')->willReturn($verdict);
 

@@ -21,16 +21,15 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 
 use DateTime;
 use OCA\Keepiq\Db\FederatedShare;
-use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\FederatedNotificationAttempt;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(FederatedNotificationAttempt::class)]
-#[UsesClass(FederatedShare::class)]
-#[UsesTrait(StringPrimaryKey::class)]
+#[CoversClass(\OCA\Keepiq\Service\FederatedNotificationAttempt::class)]
+#[UsesClass(\OCA\Keepiq\Db\FederatedShare::class)]
+#[UsesTrait(\OCA\Keepiq\Db\StringPrimaryKey::class)]
 class FederatedNotificationAttemptTest extends TestCase {
 	/**
 	 * The share, notification, starting row and moment come back unchanged.

@@ -38,8 +38,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FederatedNotificationDelivery::class)]
-#[UsesClass(FederatedNotificationAttempt::class)]
 #[UsesClass(FederatedShare::class)]
+#[UsesClass(FederatedNotificationAttempt::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class FederatedNotificationDeliveryGapsTest extends TestCase {
 
