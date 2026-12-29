@@ -45,6 +45,13 @@ use OCP\IRequest;
 class AppSiteAssociationController extends Controller {
 
 	/**
+	 * Reads the Apple Team ID.
+	 *
+	 * @var AppLinkSettings
+	 */
+	private readonly AppLinkSettings $settings;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request
@@ -56,9 +63,10 @@ class AppSiteAssociationController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private IAppConfig $appConfig,
+		IAppConfig $appConfig,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->settings = new AppLinkSettings(appConfig: $appConfig);
 	}//end __construct()
 
 	/**
@@ -75,7 +83,7 @@ class AppSiteAssociationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function document(): JSONResponse {
-		$teamId = (new AppLinkSettings(appConfig: $this->appConfig))->teamId();
+		$teamId = $this->settings->teamId();
 		if ($teamId === '') {
 			return new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);
 		}
