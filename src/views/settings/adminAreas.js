@@ -67,8 +67,6 @@ export const ADMIN_AREAS = [
 		label: 'People and offboarding',
 		sections: [
 			'MemberOverviewSection',
-			'OffboardingSection',
-			'AdminSuiteSection',
 			'AccountRecoverySection',
 			'HandoverGateSection',
 			'DepositFoldersSection',

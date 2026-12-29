@@ -4,9 +4,9 @@
 
   Admin "Members" section (admin-member-overview-and-offboarding §3.1).
   Lists every Nextcloud user with their vault status, filtered by status and
-  searched by user id or display name. A row hands its user to the team
-  offboarding section and its active suite id to the encryption suites
-  section, through the member overview store. Metadata only: no certificate,
+  searched by user id or display name. A row action opens a dialog: the team
+  offboarding form with the user filled in, or the suite revocation form with the
+  user's active suite id filled in. Metadata only: no certificate,
   key or ciphertext ever reaches this component.
 
   @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-lists-vault-status-per-user
@@ -37,6 +37,12 @@
 					:label="t('keepiq', 'Search users')"
 					data-testid="member-overview-search"
 					@update:modelValue="reload" />
+				<NcButton
+					variant="secondary"
+					data-testid="member-revoke-by-id"
+					@click="openRevoke(null, $event)">
+					{{ t('keepiq', 'Revoke or reinstate a suite by ID') }}
+				</NcButton>
 			</div>
 
 			<NcNoteCard
@@ -70,14 +76,14 @@
 						<NcButton
 							variant="tertiary"
 							:data-testid="'member-offboard-' + row.userId"
-							@click="store.prefillOffboarding(row.userId)">
+							@click="openOffboard(row, $event)">
 							{{ t('keepiq', 'Offboard') }}
 						</NcButton>
 						<NcButton
 							v-if="row.activeSuiteId"
 							variant="tertiary"
 							:data-testid="'member-revoke-' + row.userId"
-							@click="store.prefillSuiteRevocation(row.activeSuiteId)">
+							@click="openRevoke(row, $event)">
 							{{ t('keepiq', 'Revoke suite') }}
 						</NcButton>
 					</div>
@@ -98,6 +104,27 @@
 					{{ t('keepiq', 'Next') }}
 				</NcButton>
 			</div>
+
+			<RevokeSuiteDialog
+				v-if="dialog === 'revoke'"
+				:open="true"
+				:member="dialogRow"
+				:suiteId="dialogRow?.activeSuiteId || ''"
+				@revoked="load"
+				@close="closeDialog" />
+			<OffboardUserDialog
+				v-if="dialog === 'offboard'"
+				:open="true"
+				:leavingUser="
+					dialogRow
+						? {
+								userId: dialogRow.userId,
+								displayName:
+									dialogRow.displayName || dialogRow.userId,
+							}
+						: null
+				"
+				@close="closeDialog" />
 		</div>
 	</CnSettingsSection>
 </template>
@@ -105,6 +132,8 @@
 <script>
 import { CnDataTable, CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import OffboardUserDialog from '../../dialogs/OffboardUserDialog.vue'
+import RevokeSuiteDialog from '../../dialogs/RevokeSuiteDialog.vue'
 import {
 	MEMBER_PAGE_SIZE,
 	useMemberOverviewStore,
@@ -120,13 +149,27 @@ export default {
 		NcNoteCard,
 		NcSelect,
 		NcTextField,
+		OffboardUserDialog,
+		RevokeSuiteDialog,
 	},
 
+	/**
+	 * The form and dialog state.
+	 *
+	 * @return {object}
+	 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
+	 */
 	data() {
 		return {
 			statusOption: null,
 			search: '',
 			offset: 0,
+			/** Which action dialog is open: '', 'revoke' or 'offboard'. */
+			dialog: '',
+			/** The member row the open dialog started on, null for by suite id. */
+			dialogRow: null,
+			/** The button that opened the dialog, focused again on close. */
+			opener: null,
 		}
 	},
 
@@ -206,6 +249,46 @@ export default {
 					compromised: this.t('keepiq', 'Compromised'),
 				}[status] ?? status
 			)
+		},
+
+		/**
+		 * Open the revoke suite dialog for a row, or for a suite by id.
+		 *
+		 * @param {object|null} row The member row, null for the by suite id action.
+		 * @param {Event} event The click, whose button gets focus back on close.
+		 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
+		 */
+		openRevoke(row, event) {
+			this.opener = event?.currentTarget ?? null
+			this.dialogRow = row
+			this.dialog = 'revoke'
+		},
+
+		/**
+		 * Open the offboarding dialog with the row's user as the leaving user.
+		 *
+		 * @param {object} row The member row.
+		 * @param {Event} event The click, whose button gets focus back on close.
+		 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
+		 */
+		openOffboard(row, event) {
+			this.opener = event?.currentTarget ?? null
+			this.dialogRow = row
+			this.dialog = 'offboard'
+		},
+
+		/**
+		 * Close the open dialog and give focus back to the action that opened it.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
+		 */
+		async closeDialog() {
+			this.dialog = ''
+			this.dialogRow = null
+			await this.$nextTick()
+			this.opener?.focus?.()
+			this.opener = null
 		},
 
 		/**
