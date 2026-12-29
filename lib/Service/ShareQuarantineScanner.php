@@ -414,7 +414,12 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		// Read without the candidate query's quarantine filter: the row may
 		// have been quarantined after the caller loaded it, by this request,
 		// an earlier one or a pass beside it.
-		if ($this->isQuarantined(id: $id) === true) {
+		$check = $this->db->getQueryBuilder();
+		$check->select('id')
+			->from(self::TABLE)
+			->where($check->expr()->eq('id', $check->createNamedParameter($id)))
+			->andWhere($check->expr()->isNotNull('quarantined_at'));
+		if ($this->exists(qb: $check) === true) {
 			return self::HELD_QUARANTINED;
 		}
 
@@ -748,23 +753,6 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		return $qb->executeStatement() > 0;
 	}//end quarantine()
-
-	/**
-	 * Whether a row is quarantined.
-	 *
-	 * @param string $id The share-target row id
-	 *
-	 * @return bool
-	 */
-	private function isQuarantined(string $id): bool {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')
-			->from(self::TABLE)
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($id)))
-			->andWhere($qb->expr()->isNotNull('quarantined_at'));
-
-		return $this->exists(qb: $qb);
-	}//end isQuarantined()
 
 	/**
 	 * Record a quarantine in the audit log, so the row's plant stays on record
