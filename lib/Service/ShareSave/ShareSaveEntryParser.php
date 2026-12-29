@@ -73,7 +73,7 @@ final class ShareSaveEntryParser {
 		}
 
 		$keys = array_map('strval', array_keys($entry));
-		if ($this->hasOnlyTheseKeys(keys: $keys, required: $required, optional: $optional) === false) {
+		if ($this->hasOnlyTheseKeys(keys: $keys, allowed: ['required' => $required, 'optional' => $optional]) === false) {
 			throw $this->invalidBody(what: 'the keys of an entry');
 		}
 
@@ -95,13 +95,12 @@ final class ShareSaveEntryParser {
 	 * Whether the keys hold every required key and nothing beyond the optional ones.
 	 *
 	 * @param string[] $keys The keys of the entry
-	 * @param string[] $required Keys it must have
-	 * @param string[] $optional Keys it may have
+	 * @param array{required: string[], optional: string[]} $allowed Keys it must have and keys it may have
 	 *
 	 * @return bool
 	 */
-	private function hasOnlyTheseKeys(array $keys, array $required, array $optional): bool {
-		return array_diff($required, $keys) === [] && array_diff($keys, $required, $optional) === [];
+	private function hasOnlyTheseKeys(array $keys, array $allowed): bool {
+		return array_diff($allowed['required'], $keys) === [] && array_diff($keys, $allowed['required'], $allowed['optional']) === [];
 	}//end hasOnlyTheseKeys()
 
 	/**
