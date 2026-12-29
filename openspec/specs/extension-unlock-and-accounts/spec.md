@@ -39,3 +39,4 @@ Settings MUST offer to log out of the account on screen and to log out of all ac
 - **GIVEN** the popup with two unlocked accounts
 - **WHEN** the user locks all accounts, then logs out of one and confirms
 - **THEN** both lock, and the signed-out screen says the user logged out
+- @e2e exclude covered in part by browser-extension/src/vault/unlock.test.ts::lock all locks every account and browser-extension/src/background/router.test.ts::deletes the app password in Nextcloud on Log out, of that account only (extension vitest, run with npm test in browser-extension). The signed-out screen saying the user logged out is not built: the popup's only signed-out notice is session_revoked (src/messages.ts NoticeCode), and a logged-out account is removed rather than listed as signed out, so the scenario or the code needs to change.

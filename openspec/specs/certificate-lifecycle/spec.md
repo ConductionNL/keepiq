@@ -59,6 +59,7 @@ The system MUST surface root/intermediate expiry and issued-certificate counts t
 When a certificate secret is minted through the credential broker with a `notAfter`, keepiq SHALL store that date as the secret's `expires_at` without decrypting or changing the ciphertext, so the existing expiry scan reminds its owners. Replacing the certificate's value through the renewal flow SHALL update `expires_at` from the new certificate, and integriq SHALL see the new date on its next request.
 
 #### Scenario: A renewed connection certificate shows its new expiry in integriq
+@e2e exclude Cross-app: the renew and the monitor are integriq's screens. Keepiq's half, the replaced certificate's metadata moving the secret's `expires_at` to the new notAfter, is covered by CertificateMetadataSubmitGoldenTest::testAReplacedCertificateMovesTheExpiryToItsNewDate (phpunit); integriq's connection monitor showing the new date belongs to integriq's own tests.
 - **GIVEN** a connection certificate in keepiq expiring in 54 days, referenced by an integriq source
 - **WHEN** an administrator follows integriq's renew link and replaces the certificate with one valid for a year
 - **THEN** the secret's `expires_at` SHALL hold the new date
