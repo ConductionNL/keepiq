@@ -168,6 +168,40 @@ describe('fields from a 0.3.14 test build', () => {
 	})
 })
 
+/**
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-custom-fields-carry-a-schema
+ */
+describe('a custom field with limits', () => {
+	const port = {
+		name: 'Port',
+		value: '5432',
+		schema: { type: 'integer', minimum: 1, maximum: 65535 },
+	}
+
+	it('stores the value as text and its limits under `@schema`', () => {
+		expect(membersToObject([port])).toEqual({
+			Port: '5432',
+			'@schema': {
+				Port: { type: 'integer', minimum: 1, maximum: 65535 },
+			},
+		})
+	})
+
+	it('lists only the field when the blob is read back, never `@schema`', () => {
+		const members = objectToMembers(membersToObject([port]))
+
+		expect(members.map((member) => member.name)).toEqual(['Port'])
+		expect(members[0].schema).toEqual(port.schema)
+	})
+
+	it('reads a blob saved without `@schema` as plain text fields', () => {
+		expect(objectToMembers({ tenant: 'acme', region: 'eu' })).toEqual([
+			{ name: 'tenant', value: 'acme', schema: { type: 'string' } },
+			{ name: 'region', value: 'eu', schema: { type: 'string' } },
+		])
+	})
+})
+
 // vault-custom-fields 'An application reads a typed secret': the blob an
 // application decrypts has the shape docs/additional-fields.md shows.
 describe('the `@schema` entry the application documentation shows', () => {

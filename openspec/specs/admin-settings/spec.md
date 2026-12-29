@@ -43,11 +43,13 @@ The admin MUST be able to configure the minimum master password strength require
 - GIVEN an admin sets `min_password_length` to 16
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords shorter than 16 characters
+@e2e exclude covered by tests/components/PasswordStrengthMeter.spec.js::enforces the administrator's raised length floor (vitest)
 
 #### Scenario: Admin raises minimum score
 - GIVEN an admin sets `min_password_score` to 4
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords with zxcvbn score below 4
+@e2e exclude covered by tests/components/PasswordStrengthMeter.spec.js::enforces the administrator's raised score floor (vitest)
 
 #### Scenario: Cannot lower below app minimum
 @e2e exclude Server-side validation of below-minimum values — the settings form API response is tested in PHPUnit; the UI does not surface a separate rejection message panel in v0.1.
@@ -99,11 +101,13 @@ The admin settings MUST provide access to the application approval queue.
 - GIVEN one or more applications have `status = pending`
 - WHEN admin views settings
 - THEN the applications section MUST list pending applications with approve/reject actions
+@e2e exclude covered by tests/components/ApplicationQueueSection.states.spec.js::lists every pending application with an approve and a reject action (vitest)
 
 #### Scenario: No pending applications
 - GIVEN no applications are pending
 - WHEN admin views settings
 - THEN the applications section MUST show an empty state
+@e2e exclude covered by tests/components/ApplicationQueueSection.states.spec.js::shows an empty state and no rows when nothing is pending (vitest)
 
 ## User Stories
 

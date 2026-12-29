@@ -364,6 +364,7 @@ An import MUST put a one-time code and passkeys found with a login on that login
 A seed MUST go on `totp` only when the TOTP parser reads it, an `otpauth://totp/` URI or a base32 secret, normalised as the create dialog stores an entered key; any other value (a Steam code, an HOTP URI, junk) MUST stay an additional field in Bitwarden, CSV and KeePass imports, and MUST be rejected with a reason in a CXF import.
 
 #### Scenario: A Steam code in a Bitwarden login
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a Bitwarden login whose `totp` is `steam://` followed by a secret
 - **WHEN** the user imports it
@@ -374,6 +375,7 @@ A seed MUST go on `totp` only when the TOTP parser reads it, an `otpauth://totp/
 Seed parameters given one by one (CXF 1.0 `secret`, `period`, `digits`, `algorithm`; KeePass `TimeOtp-*`) MUST be stored as the bare base32 secret when period, digits and algorithm are 30, 6 and SHA1 and no issuer or account is given, and as an otpauth URI carrying them otherwise, so the code display keeps its issuer and account. KeePass parameter strings folded into the seed MUST NOT also stay additional fields.
 
 #### Scenario: A KeePass seed with a 60-second period
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a KeePass XML export with an entry holding `TimeOtp-Secret-Base32` and `TimeOtp-Period` of 60
 - **WHEN** the user imports it
@@ -385,6 +387,7 @@ Seed parameters given one by one (CXF 1.0 `secret`, `period`, `digits`, `algorit
 A CXF TOTP with an algorithm or digit count the code generator cannot use MUST be rejected with a reason, never stored as a wrong code; KeePass strings of such a seed stay additional fields.
 
 #### Scenario: A CXF TOTP with an unknown algorithm
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item with a login and a TOTP whose `algorithm` is not `sha1`, `sha256` or `sha512`
 - **WHEN** the user imports it
@@ -396,6 +399,7 @@ A CXF TOTP with an algorithm or digit count the code generator cannot use MUST b
 Bitwarden's `login.totp` and `login.fido2Credentials[]` and KeePass's `otp` and `TimeOtp-*` strings MUST go to the entry's login; a different second KeePass seed MUST stay an additional field. A Bitwarden login without a URI that brings passkeys MUST take the first passkey's RP id as its URL.
 
 #### Scenario: A KeePassXC entry with a code
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a KeePass XML export with an entry whose `otp` string holds an otpauth URI
 - **WHEN** the user imports it
@@ -406,12 +410,14 @@ Bitwarden's `login.totp` and `login.fido2Credentials[]` and KeePass's `otp` and 
 In a CXF item, whatever the order of its credentials, a TOTP or passkey credential MUST go on the item's first accepted login, else on its first accepted other row (a note or key), else on a new login with an empty password named after the item. A code or passkey MUST NOT go on a rejected row: when the item's login is rejected for its own reason (such as a missing name), they go on the new login instead.
 
 #### Scenario: A CXF item with only a TOTP
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item whose only credential is a TOTP
 - **WHEN** the user imports it
 - **THEN** a login with the item's title, an empty password and that seed in `totp` is created
 
 #### Scenario: A CXF note carrying a code
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item holding a note and a TOTP
 - **WHEN** the user imports it
@@ -422,6 +428,7 @@ In a CXF item, whatever the order of its credentials, a TOTP or passkey credenti
 The first seed of an item MUST win: an identical one is the same code, and a different one MUST land in the rejected list with a reason. A passkey with the credential id, RP id and private key of one already on the row MUST be folded in; one with the same credential id and RP id but another private key MUST land in the rejected list with a reason.
 
 #### Scenario: A CXF item with two different TOTPs
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item with a login and two TOTP credentials with different seeds
 - **WHEN** the user imports it
@@ -433,6 +440,7 @@ The first seed of an item MUST win: an identical one is the same code, and a dif
 A passkey entry without a credential id, RP id or key material MUST be rejected with a reason while its login still imports. CXF passkeys MUST be read from `username` (CXF 1.0) or `userName` (earlier Keepiq exports).
 
 #### Scenario: A CXF passkey without an RP id
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item with a login and a passkey credential that has no RP id
 - **WHEN** the user imports it
