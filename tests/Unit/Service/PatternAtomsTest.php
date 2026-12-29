@@ -70,6 +70,24 @@ class PatternAtomsTest extends TestCase {
 	}//end testAnEscapedDashInAClassIsALiteral()
 
 	/**
+	 * A group opening reads its length, lookahead flag and name; a construct only PCRE reads is refused.
+	 *
+	 * @return void
+	 */
+	public function testAGroupOpeningIsReadByItsKind(): void {
+		$atoms = new PatternAtoms();
+
+		$this->assertSame(['length' => 1, 'look' => false, 'name' => null], $atoms->groupOpening(pattern: '(a)', index: 0));
+		$this->assertSame(['length' => 3, 'look' => false, 'name' => null], $atoms->groupOpening(pattern: '(?:a)', index: 0));
+		$this->assertSame(['length' => 3, 'look' => true, 'name' => null], $atoms->groupOpening(pattern: '(?=a)', index: 0));
+		$this->assertSame(['length' => 3, 'look' => true, 'name' => null], $atoms->groupOpening(pattern: '(?!a)', index: 0));
+		$this->assertSame(['length' => 8, 'look' => false, 'name' => 'year'], $atoms->groupOpening(pattern: '(?<year>a)', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?i)a', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?<=a)b', index: 0));
+		$this->assertNull($atoms->groupOpening(pattern: '(?<' . str_repeat('n', 33) . '>a)', index: 0));
+	}//end testAGroupOpeningIsReadByItsKind()
+
+	/**
 	 * A bounded quantifier is written out up to its upper bound, an open one once more than its minimum.
 	 *
 	 * @return void
