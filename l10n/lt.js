@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "Šito nesitikiu",
         "Credential handovers": "Perduoti prisijungimo duomenys",
         "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio.",
-        "Viewed, not yet confirmed": "Peržiūrėta, dar nepatvirtinta"
+        "Viewed, not yet confirmed": "Peržiūrėta, dar nepatvirtinta",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Šios saugyklos atsiduria vienoje vietoje: {vaults}. Pakeiskite vieną iš jų arba tęskite, kad jas sujungtumėte.",
+        "Passwords": "Slaptažodžiai",
+        "Destination": "Paskirties vieta",
+        "Destination of {vault}": "{vault} paskirties vieta",
+        "Name of the new team folder for {vault}": "Naujo komandos aplanko pavadinimas saugyklai {vault}",
+        "Only you": "Tik jūs",
+        "Only the owner": "Tik savininkas",
+        "Existing: {name}": "Esamas: {name}",
+        "New: {name}": "Naujas: {name}",
+        "Do not share (stays in my vault)": "Nebendrinti (lieka mano saugykloje)",
+        "{vault}: kept in your own vault, not shared": "{vault}: palikta jūsų saugykloje, nebendrinama",
+        "{vault}: moved into the existing team folder {name}": "{vault}: perkelta į esamą komandos aplanką {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: bendrinama kaip naujas komandos aplankas {name}",
+        "Merge the vaults that land in one place": "Sujungti saugyklas, kurios atsiduria vienoje vietoje"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

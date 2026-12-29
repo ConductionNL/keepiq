@@ -2530,7 +2530,21 @@
         "I did not expect this": "Nem számítottam erre",
         "Credential handovers": "Átadott hozzáférési adatok",
         "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük.",
-        "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve"
+        "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ezek a tárolók egy helyre kerülnek: {vaults}. Módosíts egyet közülük, vagy folytasd az egyesítésükhöz.",
+        "Passwords": "Jelszavak",
+        "Destination": "Cél",
+        "Destination of {vault}": "{vault} célja",
+        "Name of the new team folder for {vault}": "{vault} új csoportmappájának neve",
+        "Only you": "Csak te",
+        "Only the owner": "Csak a tulajdonos",
+        "Existing: {name}": "Meglévő: {name}",
+        "New: {name}": "Új: {name}",
+        "Do not share (stays in my vault)": "Ne oszd meg (a saját tárolómban marad)",
+        "{vault}: kept in your own vault, not shared": "{vault}: a saját tárolódban maradt, nincs megosztva",
+        "{vault}: moved into the existing team folder {name}": "{vault}: áthelyezve a meglévő {name} csoportmappába",
+        "{vault}: shared as the new team folder {name}": "{vault}: megosztva új csoportmappaként: {name}",
+        "Merge the vaults that land in one place": "Az egy helyre kerülő tárolók egyesítése"
     },
     "plurals": {}
 }

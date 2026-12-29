@@ -2530,7 +2530,21 @@
         "I did not expect this": "Ég átti ekki von á þessu",
         "Credential handovers": "Afhent aðgangsgögn",
         "The administrator account of your environment is yours. We never had its password.": "Stjórnandaaðgangur umhverfis þíns er þinn. Við höfðum aldrei lykilorðið að honum.",
-        "Viewed, not yet confirmed": "Skoðað, ekki enn staðfest"
+        "Viewed, not yet confirmed": "Skoðað, ekki enn staðfest",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Þessar hvelfingar lenda á sama stað: {vaults}. Breyttu einni þeirra eða haltu áfram til að sameina þær.",
+        "Passwords": "Lykilorð",
+        "Destination": "Áfangastaður",
+        "Destination of {vault}": "Áfangastaður fyrir {vault}",
+        "Name of the new team folder for {vault}": "Heiti nýju hópmöppunnar fyrir {vault}",
+        "Only you": "Aðeins þú",
+        "Only the owner": "Aðeins eigandinn",
+        "Existing: {name}": "Fyrirliggjandi: {name}",
+        "New: {name}": "Ný: {name}",
+        "Do not share (stays in my vault)": "Ekki deila (verður áfram í hvelfingunni minni)",
+        "{vault}: kept in your own vault, not shared": "{vault}: geymd í þinni eigin hvelfingu, ekki deilt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: færð í fyrirliggjandi hópmöppuna {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: deilt sem nýju hópmöppunni {name}",
+        "Merge the vaults that land in one place": "Sameina hvelfingar sem lenda á sama stað"
     },
     "plurals": {}
 }

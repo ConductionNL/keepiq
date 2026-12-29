@@ -2408,7 +2408,21 @@ OC.L10N.register(
         "I did not expect this": "En odottanut tätä",
         "Credential handovers": "Luovutetut tunnukset",
         "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa.",
-        "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu"
+        "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Nämä holvit päätyvät samaan paikkaan: {vaults}. Vaihda yksi niistä tai jatka yhdistääksesi ne.",
+        "Passwords": "Salasanat",
+        "Destination": "Kohde",
+        "Destination of {vault}": "Holvin {vault} kohde",
+        "Name of the new team folder for {vault}": "Holvin {vault} uuden tiimikansion nimi",
+        "Only you": "Vain sinä",
+        "Only the owner": "Vain omistaja",
+        "Existing: {name}": "Olemassa oleva: {name}",
+        "New: {name}": "Uusi: {name}",
+        "Do not share (stays in my vault)": "Älä jaa (jää omaan holviini)",
+        "{vault}: kept in your own vault, not shared": "{vault}: pidetty omassa holvissasi, ei jaettu",
+        "{vault}: moved into the existing team folder {name}": "{vault}: siirretty olemassa olevaan tiimikansioon {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: jaettu uutena tiimikansiona {name}",
+        "Merge the vaults that land in one place": "Yhdistä holvit, jotka päätyvät samaan paikkaan"
     },
     "nplurals=2; plural=(n != 1);"
 )

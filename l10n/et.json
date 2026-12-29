@@ -2530,7 +2530,21 @@
         "I did not expect this": "Ma ei oodanud seda",
         "Credential handovers": "Üle antud juurdepääsuandmed",
         "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli.",
-        "Viewed, not yet confirmed": "Vaadatud, veel kinnitamata"
+        "Viewed, not yet confirmed": "Vaadatud, veel kinnitamata",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Need seifid satuvad ühte kohta: {vaults}. Muuda üht neist või jätka, et need ühendada.",
+        "Passwords": "Paroolid",
+        "Destination": "Sihtkoht",
+        "Destination of {vault}": "Seifi {vault} sihtkoht",
+        "Name of the new team folder for {vault}": "Seifi {vault} uue meeskonnakausta nimi",
+        "Only you": "Ainult sina",
+        "Only the owner": "Ainult omanik",
+        "Existing: {name}": "Olemasolev: {name}",
+        "New: {name}": "Uus: {name}",
+        "Do not share (stays in my vault)": "Ära jaga (jääb minu seifi)",
+        "{vault}: kept in your own vault, not shared": "{vault}: jäeti sinu enda seifi, jagamata",
+        "{vault}: moved into the existing team folder {name}": "{vault}: teisaldati olemasolevasse meeskonnakausta {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: jagati uue meeskonnakaustana {name}",
+        "Merge the vaults that land in one place": "Ühenda seifid, mis satuvad ühte kohta"
     },
     "plurals": {}
 }
