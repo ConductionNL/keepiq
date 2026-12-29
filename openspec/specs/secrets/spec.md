@@ -343,12 +343,14 @@ Each user's folder tree is independent. A received share is placed in the recipi
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=delete`
 - THEN the folder and all its direct secrets MUST be deleted
+- @e2e exclude covered by tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade delete` case: the direct secrets are deleted, then the folder, in one transaction, and the audit entry holds the secret count) (phpunit, run green locally)
 
 #### Scenario: Delete folder without subfolders — cascade=move
 - GIVEN a folder contains secrets but NO subfolders
 - WHEN the user deletes it with `?cascade=move`
 - THEN all direct secrets MUST be moved to the folder's parent, or to root if the folder has no parent
 - AND the folder MUST be deleted
+- @e2e exclude covered in part by tests/Unit/Service/FolderDeletionGoldenTest.php::testDeletes (the `leaf cascade move` case: the secrets are moved, then the folder is deleted, in one transaction). The case is a folder without a parent, so the move goes to root; a move to a parent folder is not asserted there (phpunit, run green locally)
 
 #### Scenario: Delete folder with subfolders — user-directed resolution
 - GIVEN a folder contains subfolders (with or without direct secrets)
