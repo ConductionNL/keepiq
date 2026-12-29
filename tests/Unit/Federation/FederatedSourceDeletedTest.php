@@ -1005,6 +1005,8 @@ class FederatedSourceDeletedTest extends TestCase {
 
 	/**
 	 * An unshare that arrives after many failed attempts still removes the share, and nothing is recorded as failed.
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-deleting-the-secret-for-good-removes-bobs-copy
 	 */
 	public function testAnUnshareThatArrivesAfterManyAttemptsRemovesTheShare(): void {
 		$this->share(id: 'fs-1', sourceSecretId: 'src');
