@@ -14,7 +14,10 @@ import {
 	DESTINATION_NEW,
 	DESTINATION_NONE,
 	destinationCollisions,
+	destinationKey,
+	destinationOptions,
 	proposeDestinations,
+	vaultPasswordCounts,
 	writableTeamFolders,
 } from '../../src/import/vaultDestinations.js'
 import { useVaultSharingStore } from '../../src/import/vaultTeamFolders.js'
@@ -92,5 +95,37 @@ describe('the vault sharing store', () => {
 
 		expect(sharing.destinations.Algemeen).toEqual({ kind: DESTINATION_NONE, name: 'Algemeen' })
 		expect(sharing.destinations.Backoffice).toEqual({ kind: DESTINATION_NEW, name: 'Backoffice' })
+	})
+})
+
+describe('vaultPasswordCounts', () => {
+	it('counts the rows of each vault by the first folder segment', () => {
+		const rows = [
+			{ folderPath: ['Algemeen'] },
+			{ folderPath: ['Algemeen', 'Mail'] },
+			{ folderPath: ['Backoffice'] },
+			{ folderPath: [] },
+			{},
+		]
+
+		expect(vaultPasswordCounts(rows)).toEqual({ Algemeen: 2, Backoffice: 1 })
+	})
+})
+
+describe('destinationOptions', () => {
+	const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
+
+	it('offers every writable team folder, a new one named after the vault and not sharing', () => {
+		const options = destinationOptions('Backoffice', [{ id: 'a', name: 'Algemeen' }], translate)
+
+		expect(options.map((option) => option.label)).toEqual([
+			'Existing: Algemeen',
+			'New: Backoffice',
+			'Do not share (stays in my vault)',
+		])
+		expect(options.map((option) => option.key)).toEqual(['existing:a', 'new', 'none'])
+		expect(destinationKey(options[0].destination)).toBe('existing:a')
+		expect(destinationKey({ kind: DESTINATION_NEW, name: 'Other name' })).toBe('new')
+		expect(destinationKey(options[2].destination)).toBe('none')
 	})
 })

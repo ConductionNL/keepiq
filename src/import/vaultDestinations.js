@@ -108,3 +108,68 @@ export function destinationCollisions(destinations) {
 	}
 	return [...groups.values()].filter((group) => group.length > 1)
 }
+
+/**
+ * The number of passwords per vault: rows counted by the first segment of
+ * their folder path, named the way passworkVaults names them.
+ *
+ * @param {Array<object>} rows The parsed rows.
+ * @return {Object<string, number>} The counts by vault name.
+ */
+export function vaultPasswordCounts(rows) {
+	const counts = {}
+	for (const row of Array.isArray(rows) ? rows : []) {
+		const path = row?.folderPath
+		if (!Array.isArray(path) || path.length === 0) {
+			continue
+		}
+		const vault = String(path[0]).replaceAll('/', '-').trim()
+		if (vault !== '') {
+			counts[vault] = (counts[vault] ?? 0) + 1
+		}
+	}
+	return counts
+}
+
+/**
+ * The choices for one vault's destination: every writable team folder, a new
+ * team folder with the vault's name, and not sharing the vault.
+ *
+ * @param {string} vault The vault name.
+ * @param {Array<object>} teamFolders The writable team folders.
+ * @param {function(string, string, object=): string} translate The translator, t('keepiq', ...) shaped.
+ * @return {Array<{key: string, label: string, destination: object}>} The options.
+ */
+export function destinationOptions(vault, teamFolders, translate) {
+	const existing = (teamFolders ?? []).map((tf) => ({
+		key: `existing:${tf.id}`,
+		label: translate('keepiq', 'Existing: {name}', { name: teamFolderName(tf) }),
+		destination: { kind: DESTINATION_EXISTING, teamFolderId: String(tf.id), name: teamFolderName(tf) },
+	}))
+	return [
+		...existing,
+		{
+			key: 'new',
+			label: translate('keepiq', 'New: {name}', { name: vault }),
+			destination: { kind: DESTINATION_NEW, name: vault },
+		},
+		{
+			key: 'none',
+			label: translate('keepiq', 'Do not share (stays in my vault)'),
+			destination: { kind: DESTINATION_NONE, name: vault },
+		},
+	]
+}
+
+/**
+ * The option key of a destination, to select it in the list.
+ *
+ * @param {{kind: string, teamFolderId?: string}|undefined} destination A destination.
+ * @return {string} The key.
+ */
+export function destinationKey(destination) {
+	if (destination?.kind === DESTINATION_EXISTING) {
+		return `existing:${destination.teamFolderId}`
+	}
+	return destination?.kind === DESTINATION_NONE ? 'none' : 'new'
+}
