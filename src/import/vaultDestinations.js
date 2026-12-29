@@ -50,6 +50,33 @@ function nameKey(name) {
 }
 
 /**
+ * The writable team folders by comparison name; null for a name two of them share.
+ *
+ * @param {Array<object>} teamFolders The writable team folders.
+ * @return {Map<string, object|null>} The team folder per name key.
+ */
+function uniqueByName(teamFolders) {
+	const byName = new Map()
+	for (const tf of teamFolders ?? []) {
+		const key = nameKey(teamFolderName(tf))
+		if (key !== '') {
+			byName.set(key, byName.has(key) ? null : tf)
+		}
+	}
+	return byName
+}
+
+/**
+ * The destination of an existing team folder.
+ *
+ * @param {object} tf The team folder.
+ * @return {{kind: string, teamFolderId: string, name: string}} The destination.
+ */
+function existingDestination(tf) {
+	return { kind: DESTINATION_EXISTING, teamFolderId: String(tf.id), name: teamFolderName(tf) }
+}
+
+/**
  * The proposed destination per vault: the writable team folder with the same
  * name when exactly one has it, else a new team folder named after the vault.
  *
@@ -58,21 +85,11 @@ function nameKey(name) {
  * @return {Object<string, {kind: string, teamFolderId?: string, name: string}>} The destinations by vault name.
  */
 export function proposeDestinations(vaults, teamFolders) {
-	const byName = new Map()
-	for (const tf of teamFolders ?? []) {
-		const key = nameKey(teamFolderName(tf))
-		if (key !== '') {
-			byName.set(key, byName.has(key) ? null : tf)
-		}
-	}
-	const destinations = {}
-	for (const vault of vaults ?? []) {
+	const byName = uniqueByName(teamFolders)
+	return Object.fromEntries((vaults ?? []).map((vault) => {
 		const match = byName.get(nameKey(vault))
-		destinations[vault] = match
-			? { kind: DESTINATION_EXISTING, teamFolderId: String(match.id), name: teamFolderName(match) }
-			: { kind: DESTINATION_NEW, name: vault }
-	}
-	return destinations
+		return [vault, match ? existingDestination(match) : { kind: DESTINATION_NEW, name: vault }]
+	}))
 }
 
 /**
@@ -110,6 +127,21 @@ export function destinationCollisions(destinations) {
 }
 
 /**
+ * The vault a parsed row belongs to: the first segment of its folder path,
+ * named the way passworkVaults names it; '' when it has none.
+ *
+ * @param {object} row A parsed row.
+ * @return {string} The vault name.
+ */
+function vaultOfRow(row) {
+	const path = row?.folderPath
+	if (!Array.isArray(path) || path.length === 0) {
+		return ''
+	}
+	return String(path[0]).replaceAll('/', '-').trim()
+}
+
+/**
  * The number of passwords per vault: rows counted by the first segment of
  * their folder path, named the way passworkVaults names them.
  *
@@ -118,12 +150,7 @@ export function destinationCollisions(destinations) {
  */
 export function vaultPasswordCounts(rows) {
 	const counts = {}
-	for (const row of Array.isArray(rows) ? rows : []) {
-		const path = row?.folderPath
-		if (!Array.isArray(path) || path.length === 0) {
-			continue
-		}
-		const vault = String(path[0]).replaceAll('/', '-').trim()
+	for (const vault of (Array.isArray(rows) ? rows : []).map(vaultOfRow)) {
 		if (vault !== '') {
 			counts[vault] = (counts[vault] ?? 0) + 1
 		}
@@ -136,29 +163,18 @@ export function vaultPasswordCounts(rows) {
  * team folder with the vault's name, and not sharing the vault.
  *
  * @param {string} vault The vault name.
- * @param {Array<object>} teamFolders The writable team folders.
- * @param {function(string, string, object=): string} translate The translator, t('keepiq', ...) shaped.
+ * @param {{teamFolders: Array<object>, translate: function(string, string, object=): string}} context The writable team folders and the translator, t('keepiq', ...) shaped.
  * @return {Array<{key: string, label: string, destination: object}>} The options.
  */
-export function destinationOptions(vault, teamFolders, translate) {
+export function destinationOptions(vault, { teamFolders, translate }) {
 	const existing = (teamFolders ?? []).map((tf) => ({
 		key: `existing:${tf.id}`,
 		label: translate('keepiq', 'Existing: {name}', { name: teamFolderName(tf) }),
-		destination: { kind: DESTINATION_EXISTING, teamFolderId: String(tf.id), name: teamFolderName(tf) },
+		destination: existingDestination(tf),
 	}))
-	return [
-		...existing,
-		{
-			key: 'new',
-			label: translate('keepiq', 'New: {name}', { name: vault }),
-			destination: { kind: DESTINATION_NEW, name: vault },
-		},
-		{
-			key: 'none',
-			label: translate('keepiq', 'Do not share (stays in my vault)'),
-			destination: { kind: DESTINATION_NONE, name: vault },
-		},
-	]
+	const fresh = { key: 'new', label: translate('keepiq', 'New: {name}', { name: vault }), destination: { kind: DESTINATION_NEW, name: vault } }
+	const none = { key: 'none', label: translate('keepiq', 'Do not share (stays in my vault)'), destination: { kind: DESTINATION_NONE, name: vault } }
+	return [...existing, fresh, none]
 }
 
 /**

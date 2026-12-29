@@ -116,7 +116,7 @@ describe('destinationOptions', () => {
 	const translate = (_app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, key) => vars[key] ?? '')
 
 	it('offers every writable team folder, a new one named after the vault and not sharing', () => {
-		const options = destinationOptions('Backoffice', [{ id: 'a', name: 'Algemeen' }], translate)
+		const options = destinationOptions('Backoffice', { teamFolders: [{ id: 'a', name: 'Algemeen' }], translate })
 
 		expect(options.map((option) => option.label)).toEqual([
 			'Existing: Algemeen',

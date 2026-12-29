@@ -150,6 +150,7 @@ export default {
 		 * The team folders the importer can write into.
 		 *
 		 * @return {Array<object>}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		teamFolders() {
 			const teamFolderStore = useTeamFolderStore()
@@ -160,6 +161,7 @@ export default {
 		 * The number of passwords per vault.
 		 *
 		 * @return {{[vault: string]: number}}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		counts() {
 			return vaultPasswordCounts(this.store.rows)
@@ -169,6 +171,7 @@ export default {
 		 * The groups of vaults that would land in one place.
 		 *
 		 * @return {Array<Array<string>>}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		collisions() {
 			return destinationCollisions(this.sharing.destinations)
@@ -199,6 +202,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the team folders and propose a destination per vault when the step opens.
+	 *
+	 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
+	 */
 	async mounted() {
 		try {
 			await useTeamFolderStore().fetchTeamFolders()
@@ -218,6 +226,7 @@ export default {
 		 *
 		 * @param {string} vault The vault name.
 		 * @return {{kind: string, teamFolderId?: string, name: string}}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		destinationOf(vault) {
 			return this.sharing.destinations[vault] ?? { kind: DESTINATION_NEW, name: vault }
@@ -228,9 +237,10 @@ export default {
 		 *
 		 * @param {string} vault The vault name.
 		 * @return {Array<object>}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		optionsFor(vault) {
-			return destinationOptions(vault, this.teamFolders, t)
+			return destinationOptions(vault, { teamFolders: this.teamFolders, translate: t })
 		},
 
 		/**
@@ -238,6 +248,7 @@ export default {
 		 *
 		 * @param {string} vault The vault name.
 		 * @return {object|undefined}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		selectedOption(vault) {
 			const key = destinationKey(this.destinationOf(vault))
@@ -250,6 +261,7 @@ export default {
 		 * @param {string} vault The vault name.
 		 * @param {object|null} option The picked option.
 		 * @return {void}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		onDestination(vault, option) {
 			if (!option) {
@@ -268,6 +280,7 @@ export default {
 		 * @param {string} vault The vault name.
 		 * @param {string} name The typed name.
 		 * @return {void}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		onNewName(vault, name) {
 			this.sharing.setDestination(vault, { kind: DESTINATION_NEW, name })
@@ -278,6 +291,7 @@ export default {
 		 *
 		 * @param {string} teamFolderId The team folder id.
 		 * @return {string}
+		 * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
 		 */
 		existingMembers(teamFolderId) {
 			const teamFolder = this.teamFolders.find((tf) => String(tf.id) === teamFolderId)
