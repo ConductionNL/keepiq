@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Жоден користувач не відповідає цьому фільтру.",
         "Not set up": "Не налаштовано",
         "Revoke suite": "Відкликати набір",
+        "Revoke or reinstate a suite by ID": "Відкликати або відновити набір за ID",
         "Revoked": "Відкликано",
         "Search users": "Шукати користувачів",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Перегляньте, хто з користувачів налаштував сховище. Почніть звільнення або відкличте набір із рядка.",

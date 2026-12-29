@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Cap usuari coincideix amb aquest filtre.",
         "Not set up": "Sense configurar",
         "Revoke suite": "Revoca la suite",
+        "Revoke or reinstate a suite by ID": "Revoca o restableix una suite per ID",
         "Revoked": "Revocada",
         "Search users": "Cerca usuaris",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Mireu quins usuaris han configurat una caixa forta. Inicieu la baixa o revoqueu una suite des d'una fila.",

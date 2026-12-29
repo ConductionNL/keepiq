@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Κανένας χρήστης δεν ταιριάζει σε αυτό το φίλτρο.",
         "Not set up": "Δεν έχει ρυθμιστεί",
         "Revoke suite": "Ανάκληση σουίτας",
+        "Revoke or reinstate a suite by ID": "Ανάκληση ή επαναφορά σουίτας με ID",
         "Revoked": "Ανακλήθηκε",
         "Search users": "Αναζήτηση χρηστών",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Δείτε ποιοι χρήστες έχουν ρυθμίσει θησαυροφυλάκιο. Ξεκινήστε την αποχώρηση ή ανακαλέστε μια σουίτα από μια γραμμή.",

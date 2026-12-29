@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Ingen brukere samsvarer med dette filteret.",
         "Not set up": "Ikke satt opp",
         "Revoke suite": "Tilbakekall suite",
+        "Revoke or reinstate a suite by ID": "Tilbakekall eller gjeninnfør en suite med ID",
         "Revoked": "Tilbakekalt",
         "Search users": "Søk etter brukere",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Se hvilke brukere som har satt opp et hvelv. Start offboarding eller tilbakekall en suite fra en rad.",

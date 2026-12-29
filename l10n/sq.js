@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Asnjë përdorues nuk përputhet me këtë filtër.",
         "Not set up": "Pa u konfiguruar",
         "Revoke suite": "Revoko paketën",
+        "Revoke or reinstate a suite by ID": "Revoko ose rivendos një suitë sipas ID-së",
         "Revoked": "E revokuar",
         "Search users": "Kërko përdorues",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Shihni cilët përdorues kanë konfiguruar një kasafortë. Nisni largimin ose revokoni një paketë nga një rresht.",

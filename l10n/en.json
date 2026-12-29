@@ -1336,6 +1336,7 @@
         "No users match this filter.": "No users match this filter.",
         "Not set up": "Not set up",
         "Revoke suite": "Revoke suite",
+        "Revoke or reinstate a suite by ID": "Revoke or reinstate a suite by ID",
         "Revoked": "Revoked",
         "Search users": "Search users",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "See which users have set up a vault. Start offboarding or revoke a suite from a row.",

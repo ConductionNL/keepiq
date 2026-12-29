@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Ükski kasutaja ei vasta sellele filtrile.",
         "Not set up": "Seadistamata",
         "Revoke suite": "Tühista komplekt",
+        "Revoke or reinstate a suite by ID": "Tühista või taasta komplekt ID järgi",
         "Revoked": "Tühistatud",
         "Search users": "Otsi kasutajaid",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Vaadake, millised kasutajad on hoidla seadistanud. Alustage lahkumist või tühistage komplekt realt.",

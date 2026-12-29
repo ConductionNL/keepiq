@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Nijedan korisnik ne odgovara ovom filteru.",
         "Not set up": "Nije postavljeno",
         "Revoke suite": "Opozovi paket",
+        "Revoke or reinstate a suite by ID": "Opozovi ili vrati paket po ID-u",
         "Revoked": "Opozvan",
         "Search users": "Pretraži korisnike",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Pogledajte koji su korisnici postavili trezor. Pokrenite odjavu ili opozovite paket iz reda.",

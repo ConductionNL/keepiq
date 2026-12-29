@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Neviens lietotājs neatbilst šim filtram.",
         "Not set up": "Nav iestatīts",
         "Revoke suite": "Atsaukt komplektu",
+        "Revoke or reinstate a suite by ID": "Atsaukt vai atjaunot komplektu pēc ID",
         "Revoked": "Atsaukts",
         "Search users": "Meklēt lietotājus",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Skatiet, kuri lietotāji ir iestatījuši glabātavu. Sāciet aiziešanu vai atsauciet komplektu no rindas.",

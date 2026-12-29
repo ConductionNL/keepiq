@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Tomuto filtru neodpovídá žádný uživatel.",
         "Not set up": "Nenastaveno",
         "Revoke suite": "Odvolat sadu",
+        "Revoke or reinstate a suite by ID": "Odvolat nebo obnovit sadu podle ID",
         "Revoked": "Odvolaná",
         "Search users": "Hledat uživatele",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Podívejte se, kteří uživatelé si nastavili trezor. Spusťte offboarding nebo odvolejte sadu z řádku.",

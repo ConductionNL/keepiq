@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Keng Benotzer passen op dëse Filter.",
         "Not set up": "Net ageriicht",
         "Revoke suite": "Suite zréckruffen",
+        "Revoke or reinstate a suite by ID": "Suite per ID zréckruffen oder reaktivéieren",
         "Revoked": "Zréckgeruff",
         "Search users": "Benotzer sichen",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Kuckt, wéi eng Benotzer en Tresor ageriicht hunn. Start den Offboarding oder rufft eng Suite aus enger Zeil zréck.",

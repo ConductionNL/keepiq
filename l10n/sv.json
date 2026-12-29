@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Inga användare matchar det här filtret.",
         "Not set up": "Inte konfigurerat",
         "Revoke suite": "Återkalla svit",
+        "Revoke or reinstate a suite by ID": "Återkalla eller återinför en svit via ID",
         "Revoked": "Återkallad",
         "Search users": "Sök användare",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Se vilka användare som har konfigurerat ett valv. Starta offboarding eller återkalla en svit från en rad.",

@@ -1329,6 +1329,7 @@
         "No users match this filter.": "L-ebda utent ma jaqbel ma' dan il-filtru.",
         "Not set up": "Mhux issettjat",
         "Revoke suite": "Irrevoka s-suite",
+        "Revoke or reinstate a suite by ID": "Irrevoka jew irripristina suite permezz tal-ID",
         "Revoked": "Irrevokata",
         "Search users": "Fittex utenti",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Ara liema utenti ssettjaw kaxxaforti. Ibda t-tluq jew irrevoka suite minn ringiela.",

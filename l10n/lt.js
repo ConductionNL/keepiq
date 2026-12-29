@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Joks naudotojas neatitinka šio filtro.",
         "Not set up": "Nenustatyta",
         "Revoke suite": "Atšaukti rinkinį",
+        "Revoke or reinstate a suite by ID": "Atšaukti arba atkurti rinkinį pagal ID",
         "Revoked": "Atšauktas",
         "Search users": "Ieškoti naudotojų",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Pažiūrėkite, kurie naudotojai nustatė saugyklą. Pradėkite išėjimą arba atšaukite rinkinį iš eilutės.",

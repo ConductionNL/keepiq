@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Нет пользователей по этому фильтру.",
         "Not set up": "Не настроено",
         "Revoke suite": "Отозвать набор",
+        "Revoke or reinstate a suite by ID": "Отозвать или восстановить набор по ID",
         "Revoked": "Отозван",
         "Search users": "Искать пользователей",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Посмотрите, кто из пользователей настроил хранилище. Начните увольнение или отзовите набор из строки.",

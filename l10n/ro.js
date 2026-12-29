@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Niciun utilizator nu corespunde acestui filtru.",
         "Not set up": "Neconfigurat",
         "Revoke suite": "Revocă suita",
+        "Revoke or reinstate a suite by ID": "Revocă sau restabilește o suită după ID",
         "Revoked": "Revocată",
         "Search users": "Caută utilizatori",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Vedeți ce utilizatori și-au configurat un seif. Începeți offboardingul sau revocați o suită dintr-un rând.",

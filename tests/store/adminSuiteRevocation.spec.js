@@ -113,7 +113,7 @@ describe('useEncryptionSuiteStore — administrator force-revocation', () => {
 		// through to a request the endpoint would reject.
 		await expect(
 			store.forceRevokeSuite({ id: 'suite-1', reason: 'offboarding' }),
-		).rejects.toThrow(/Dialog closed/)
+		).rejects.toThrow(/Nextcloud password was not confirmed/)
 		expect(post).not.toHaveBeenCalled()
 	})
 
@@ -295,7 +295,7 @@ describe('useEncryptionSuiteStore — administrator reinstate', () => {
 		const store = useEncryptionSuiteStore()
 
 		await expect(store.reinstateSuiteAdmin('suite-1')).rejects.toThrow(
-			/Dialog closed/,
+			/Nextcloud password was not confirmed/,
 		)
 		expect(post).not.toHaveBeenCalled()
 	})
@@ -368,7 +368,7 @@ describe('useEncryptionSuiteStore — re-enrolment after a revocation', () => {
 
 		await expect(
 			store.postNewSuite({ publicKey: 'pk', encryptedPrivateKey: 'env' }),
-		).rejects.toThrow(/Dialog closed/)
+		).rejects.toThrow(/Nextcloud password was not confirmed/)
 		expect(post).toHaveBeenCalledTimes(1)
 	})
 

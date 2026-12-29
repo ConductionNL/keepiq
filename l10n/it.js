@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Nessun utente corrisponde a questo filtro.",
         "Not set up": "Non configurato",
         "Revoke suite": "Revoca suite",
+        "Revoke or reinstate a suite by ID": "Revoca o ripristina una suite tramite ID",
         "Revoked": "Revocata",
         "Search users": "Cerca utenti",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Vedi quali utenti hanno configurato una cassaforte. Avvia l'offboarding o revoca una suite da una riga.",

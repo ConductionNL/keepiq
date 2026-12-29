@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Aucun utilisateur ne correspond à ce filtre.",
         "Not set up": "Non configuré",
         "Revoke suite": "Révoquer la suite",
+        "Revoke or reinstate a suite by ID": "Révoquer ou rétablir une suite par ID",
         "Revoked": "Révoquée",
         "Search users": "Rechercher des utilisateurs",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Voyez quels utilisateurs ont configuré un coffre. Lancez le départ ou révoquez une suite depuis une ligne.",

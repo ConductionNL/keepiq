@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Engir notendur passa við þessa síu.",
         "Not set up": "Ekki sett upp",
         "Revoke suite": "Afturkalla svítu",
+        "Revoke or reinstate a suite by ID": "Afturkalla eða endurvirkja pakka eftir auðkenni",
         "Revoked": "Afturkölluð",
         "Search users": "Leita að notendum",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Sjáðu hvaða notendur hafa sett upp hólf. Byrjaðu brottför eða afturkallaðu svítu úr röð.",

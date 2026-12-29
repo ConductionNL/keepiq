@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Egy felhasználó sem felel meg ennek a szűrőnek.",
         "Not set up": "Nincs beállítva",
         "Revoke suite": "Csomag visszavonása",
+        "Revoke or reinstate a suite by ID": "Csomag visszavonása vagy visszaállítása azonosító alapján",
         "Revoked": "Visszavonva",
         "Search users": "Felhasználók keresése",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Nézze meg, mely felhasználók állítottak be széfet. Indítsa el a kiléptetést vagy vonjon vissza egy csomagot egy sorból.",

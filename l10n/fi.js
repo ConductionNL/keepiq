@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Yksikään käyttäjä ei vastaa tätä suodatinta.",
         "Not set up": "Ei määritetty",
         "Revoke suite": "Peru sarja",
+        "Revoke or reinstate a suite by ID": "Peru tai palauta sarja tunnuksella",
         "Revoked": "Peruttu",
         "Search users": "Hae käyttäjiä",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Katso, ketkä käyttäjät ovat ottaneet holvin käyttöön. Aloita poistuminen tai peru sarja riviltä.",

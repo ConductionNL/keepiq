@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Níl aon úsáideoir ag teacht leis an scagaire seo.",
         "Not set up": "Gan socrú",
         "Revoke suite": "Cúlghair an sraith",
+        "Revoke or reinstate a suite by ID": "Cúlghair nó athbhunaigh sraith de réir ID",
         "Revoked": "Cúlghairthe",
         "Search users": "Cuardaigh úsáideoirí",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Féach cé na húsáideoirí a shocraigh cruinneachán. Tosaigh an t-imeacht nó cúlghair sraith ó shraith.",

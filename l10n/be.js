@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Ніводзін карыстальнік не адпавядае гэтаму фільтру.",
         "Not set up": "Не наладжана",
         "Revoke suite": "Адклікаць набор",
+        "Revoke or reinstate a suite by ID": "Адклікаць або аднавіць набор па ID",
         "Revoked": "Адкліканы",
         "Search users": "Шукаць карыстальнікаў",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Паглядзіце, хто з карыстальнікаў наладзіў сховішча. Пачніце звальненне або адклічце набор з радка.",

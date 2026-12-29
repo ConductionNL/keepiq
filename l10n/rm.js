@@ -1357,6 +1357,7 @@ OC.L10N.register(
         "No users match this filter.": "Nagin utilisader na correspunda a quest filter.",
         "Not set up": "Betg configurà",
         "Revoke suite": "Revocar la suite",
+        "Revoke or reinstate a suite by ID": "Revocar u reintegrar ina suite tenor l'ID",
         "Revoked": "Revocà",
         "Search users": "Tschertgar utilisaders",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Guardai tge utilisaders han configurà ina chascha forta. Cumenzai l'offboarding u revocai ina suite d'ina lingia.",

@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Tomuto filtru nezodpovedá žiadny používateľ.",
         "Not set up": "Nenastavené",
         "Revoke suite": "Odvolať sadu",
+        "Revoke or reinstate a suite by ID": "Odvolať alebo obnoviť sadu podľa ID",
         "Revoked": "Odvolaná",
         "Search users": "Hľadať používateľov",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Pozrite sa, ktorí používatelia si nastavili trezor. Spustite offboarding alebo odvolajte sadu z riadka.",

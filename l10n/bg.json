@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Няма потребители, отговарящи на този филтър.",
         "Not set up": "Не е настроен",
         "Revoke suite": "Отмени пакета",
+        "Revoke or reinstate a suite by ID": "Отмяна или възстановяване на пакет по ID",
         "Revoked": "Отменен",
         "Search users": "Търсене на потребители",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Вижте кои потребители са настроили трезор. Започнете напускане или отменете пакет от ред.",

@@ -15,14 +15,7 @@
   @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 -->
 <template>
-	<CnSettingsSection
-		:name="t('keepiq', 'Encryption suites')"
-		:description="
-			t(
-				'keepiq',
-				'Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite\'s emergency access.',
-			)
-		">
+	<component :is="bare ? 'div' : 'CnSettingsSection'" v-bind="wrapperProps">
 		<div class="admin-suite" data-testid="admin-suite-section">
 			<div class="admin-suite__form">
 				<NcTextField
@@ -205,7 +198,7 @@
 				</div>
 			</template>
 		</div>
-	</CnSettingsSection>
+	</component>
 </template>
 
 <script>
@@ -219,7 +212,6 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { useEncryptionSuiteStore } from '../../store/modules/encryptionSuite.js'
-import { useMemberOverviewStore } from '../../store/modules/memberOverview.js'
 
 /**
  * Admin encryption-suite management section: force-revoke + reinstate.
@@ -237,9 +229,18 @@ export default {
 		NcTextField,
 	},
 
+	props: {
+		/** Render only the form, without the settings section frame (inside a dialog). */
+		bare: { type: Boolean, default: false },
+		/** The suite id to start with, handed over by a Members row. */
+		initialSuiteId: { type: String, default: '' },
+	},
+
+	emits: ['revoked'],
+
 	data() {
 		return {
-			suiteId: '',
+			suiteId: this.initialSuiteId,
 			confirmSuiteId: '',
 			reason: '',
 			markCompromised: false,
@@ -271,30 +272,26 @@ export default {
 		},
 
 		/**
-		 * The member overview store, which carries the prefill from a row.
+		 * The section frame's name and description; none when rendered bare.
 		 *
 		 * @return {object}
-		 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
+		 * @spec openspec/specs/encryption-suites/spec.md#requirement-administrator-force-revocation
 		 */
-		memberStore() {
-			return useMemberOverviewStore()
+		wrapperProps() {
+			if (this.bare) {
+				return {}
+			}
+			return {
+				name: this.t('keepiq', 'Encryption suites'),
+				description: this.t(
+					'keepiq',
+					"Force-revoke a user- or application-owned encryption suite by id when its owner cannot (a forgotten master password, a de-authorised departure, or a compromise), and reinstate a revoked one. Force-revocation asks you to re-confirm your own password and permanently clears the suite's emergency access.",
+				),
+			}
 		},
 	},
 
 	watch: {
-		/**
-		 * A Members row chose "Revoke suite": put its active suite id in the
-		 * suite id field, so the administrator never types it.
-		 *
-		 * @param {string} suiteId The suite handed over by the list.
-		 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-acts-on-a-member-row
-		 */
-		'memberStore.revokeSuiteId': function (suiteId) {
-			if (suiteId) {
-				this.suiteId = suiteId
-			}
-		},
-
 		/**
 		 * Look up the account recovery enrolment of the entered suite, so the
 		 * warning shows before the force-revoke action
@@ -303,23 +300,26 @@ export default {
 		 * @param {string} id The suite id typed so far.
 		 * @spec openspec/specs/organisation-account-recovery/spec.md#requirement-force-revocation-warns-about-enrolled-users
 		 */
-		async suiteId(id) {
-			this.enrolledInRecovery = false
-			const trimmed = (id ?? '').trim()
-			if (trimmed.length < 8) {
-				return
-			}
-			try {
-				const response = await axios.get(
-					generateUrl('/apps/keepiq/api/v1/recovery/admin/enrolled'),
-					{ params: { suiteId: trimmed } },
-				)
-				if (this.suiteId.trim() === trimmed) {
-					this.enrolledInRecovery = response.data?.enrolled === true
-				}
-			} catch {
+		suiteId: {
+			immediate: true,
+			async handler(id) {
 				this.enrolledInRecovery = false
-			}
+				const trimmed = (id ?? '').trim()
+				if (trimmed.length < 8) {
+					return
+				}
+				try {
+					const response = await axios.get(
+						generateUrl('/apps/keepiq/api/v1/recovery/admin/enrolled'),
+						{ params: { suiteId: trimmed } },
+					)
+					if (this.suiteId.trim() === trimmed) {
+						this.enrolledInRecovery = response.data?.enrolled === true
+					}
+				} catch {
+					this.enrolledInRecovery = false
+				}
+			},
 		},
 	},
 
@@ -356,6 +356,13 @@ export default {
 				this.cascadeFailed = outcome.cascadeFailed ?? 0
 				// Revoked, but the key migration is still open (keepiq#1189).
 				this.error = outcome.unfinished ?? null
+				this.$emit('revoked', {
+					clean:
+						!outcome.warning
+						&& !this.cascadeIncomplete
+						&& !this.alsoRevokedSuite
+						&& !outcome.unfinished,
+				})
 			} catch (e) {
 				// A cancelled sudo prompt or a server refusal must surface, never
 				// be swallowed into a silent success. Contact identities never

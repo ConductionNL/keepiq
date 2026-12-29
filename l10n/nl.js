@@ -5506,6 +5506,7 @@ OC.L10N.register(
         "No users match this filter.": "Geen gebruikers voor dit filter.",
         "Not set up": "Niet ingesteld",
         "Revoke suite": "Suite intrekken",
+        "Revoke or reinstate a suite by ID": "Suite intrekken of herstellen via ID",
         "Revoked": "Ingetrokken",
         "Search users": "Gebruikers zoeken",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Zie welke gebruikers een kluis hebben ingesteld. Start offboarding of trek een suite in vanuit een rij.",

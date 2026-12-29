@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Ниеден корисник не одговара на овој филтер.",
         "Not set up": "Не е поставено",
         "Revoke suite": "Отповикај пакет",
+        "Revoke or reinstate a suite by ID": "Отповикај или врати комплет по ID",
         "Revoked": "Отповикан",
         "Search users": "Пребарај корисници",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Видете кои корисници поставиле сеф. Започнете одјавување или отповикајте пакет од ред.",

@@ -1329,6 +1329,7 @@
         "No users match this filter.": "Żaden użytkownik nie pasuje do tego filtra.",
         "Not set up": "Nieskonfigurowany",
         "Revoke suite": "Unieważnij pakiet",
+        "Revoke or reinstate a suite by ID": "Unieważnij lub przywróć zestaw według ID",
         "Revoked": "Unieważniony",
         "Search users": "Szukaj użytkowników",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Zobacz, którzy użytkownicy skonfigurowali sejf. Rozpocznij offboarding lub unieważnij pakiet z wiersza.",

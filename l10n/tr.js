@@ -1342,6 +1342,7 @@ OC.L10N.register(
         "No users match this filter.": "Bu filtreyle eşleşen kullanıcı yok.",
         "Not set up": "Kurulmadı",
         "Revoke suite": "Paketi iptal et",
+        "Revoke or reinstate a suite by ID": "Bir paketi kimlikle iptal et veya yeniden etkinleştir",
         "Revoked": "İptal edildi",
         "Search users": "Kullanıcı ara",
         "See which users have set up a vault. Start offboarding or revoke a suite from a row.": "Hangi kullanıcıların kasa kurduğunu görün. Bir satırdan ayrılış işlemini başlatın veya bir paketi iptal edin.",
