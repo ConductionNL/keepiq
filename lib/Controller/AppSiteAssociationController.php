@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IRequest;
 /**
  * Public association file for the iOS universal links.
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
  */
 class AppSiteAssociationController extends Controller {
 
@@ -51,6 +51,8 @@ class AppSiteAssociationController extends Controller {
 	 * @param IAppConfig $appConfig The app config that holds the Team ID
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Constructor wiring only.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -67,7 +69,7 @@ class AppSiteAssociationController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -78,19 +80,24 @@ class AppSiteAssociationController extends Controller {
 			return new JSONResponse(data: [], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(
-			data: [
-				'applinks' => [
-					'details' => [
-						[
-							'appIDs' => [$teamId . '.' . AppLinkSettings::BUNDLE_ID],
-							'components' => [
-								['/' => AppLinkSettings::SEND_LINK_PATH],
-							],
-						],
-					],
-				],
-			]
-		);
+		return new JSONResponse(data: self::association(teamId: $teamId));
 	}//end document()
+
+	/**
+	 * The association for one Team ID.
+	 *
+	 * @param string $teamId The Apple Team ID
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
+	 */
+	private static function association(string $teamId): array {
+		$detail = [
+			'appIDs'     => [$teamId . '.' . AppLinkSettings::BUNDLE_ID],
+			'components' => [['/' => AppLinkSettings::SEND_LINK_PATH]],
+		];
+
+		return ['applinks' => ['details' => [$detail]]];
+	}//end association()
 }//end class

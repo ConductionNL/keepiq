@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IAppConfig;
 /**
  * Reads and validates the Apple Team ID.
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#3.6
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
  */
 class AppLinkSettings {
 
@@ -63,6 +63,8 @@ class AppLinkSettings {
 	 * @param IAppConfig $appConfig The app config
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Constructor wiring only.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -73,6 +75,8 @@ class AppLinkSettings {
 	 * The stored Team ID, or an empty string when none is set.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 	 */
 	public function teamId(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::TEAM_ID_KEY, '');
@@ -82,6 +86,8 @@ class AppLinkSettings {
 	 * The setting as the admin payload carries it.
 	 *
 	 * @return array<string,string>
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 	 */
 	public function read(): array {
 		return [self::TEAM_ID_KEY => $this->teamId()];
@@ -95,26 +101,36 @@ class AppLinkSettings {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the Team ID is not ten letters and digits.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
 	 */
 	public function update(array $data): void {
-		if (array_key_exists(self::TEAM_ID_KEY, $data) === false) {
-			return;
+		if (array_key_exists(self::TEAM_ID_KEY, $data) === true) {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::TEAM_ID_KEY, self::checked(value: $data[self::TEAM_ID_KEY]));
 		}
+	}//end update()
 
-		$value = $data[self::TEAM_ID_KEY];
-		if ($value === null) {
-			$value = '';
-		}
-
-		if (is_string($value) === false) {
+	/**
+	 * The Team ID to store: trimmed, in capitals, or empty.
+	 *
+	 * @param mixed $value The input value
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the value is not text or not ten letters and digits.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-apple-team-id-lets-an-iphone-open-send-links-in-the-app
+	 */
+	private static function checked(mixed $value): string {
+		if (($value ?? '') !== '' && is_string($value) === false) {
 			throw new InvalidArgumentException(self::TEAM_ID_KEY . ' must be text');
 		}
 
-		$teamId = strtoupper(trim($value));
+		$teamId = strtoupper(trim((string)($value ?? '')));
 		if ($teamId !== '' && preg_match('/^[A-Z0-9]{10}$/', $teamId) !== 1) {
 			throw new InvalidArgumentException(self::TEAM_ID_KEY . ' must be the 10 letters and digits of an Apple Team ID');
 		}
 
-		$this->appConfig->setValueString(AppIdentity::APP_ID, self::TEAM_ID_KEY, $teamId);
-	}//end update()
+		return $teamId;
+	}//end checked()
 }//end class

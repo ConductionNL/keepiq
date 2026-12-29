@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Keepiq\Service\StorageLimitSettings
  * @uses \OCA\Keepiq\Service\Flow\VaultFlowTriggerCatalog
  * @uses \OCA\Keepiq\Service\PasswordPolicyService
+ * @uses \OCA\Keepiq\Service\AppLinkSettings
  * @uses \OCA\Keepiq\Service\SiteImageSettings
  * @uses \OCA\Keepiq\Service\TrustedExtensionOrigins
  */

@@ -528,7 +528,6 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 				$this->updateInstanceSettings(data: $data);
 				$this->storageLimits->updateAttachments(data: $data);
 				(new SiteImageSettings(appConfig: $this->appConfig))->update(data: $data);
-				(new AppLinkSettings(appConfig: $this->appConfig))->update(data: $data);
 				return;
 			case 'policies':
 				$this->updateAuthenticationSettings(data: $data);
@@ -673,6 +672,7 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 			$this->appConfig->setValueBool($appId, 'site_directory_enabled', (bool)$data['site_directory_enabled']);
 		}
 
+		(new AppLinkSettings(appConfig: $this->appConfig))->update(data: $data);
 		$this->updateOfflineSwitches(data: $data);
 	}//end updateInstanceSettings()
 
