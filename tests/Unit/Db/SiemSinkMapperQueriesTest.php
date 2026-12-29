@@ -22,22 +22,27 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Db;
 
+use OCA\Keepiq\Db\FindsByStringId;
 use OCA\Keepiq\Db\SiemSink;
 use OCA\Keepiq\Db\SiemSinkMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The SQL each SiemSinkMapper query builds: lookup by id, every sink newest first, and only
  * the enabled sinks, filtered on a boolean parameter.
- *
- * @covers \OCA\Keepiq\Db\SiemSinkMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\SiemSink
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(SiemSinkMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(SiemSink::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class SiemSinkMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

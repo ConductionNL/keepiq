@@ -21,14 +21,14 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 
 use OCA\Keepiq\AppInfo\Application;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for PartnerUpgradeRequiredException.
- *
- * @covers \OCA\Keepiq\Exception\PartnerUpgradeRequiredException
  */
+#[CoversClass(PartnerUpgradeRequiredException::class)]
 class PartnerUpgradeRequiredExceptionTest extends TestCase {
 	/**
 	 * By default the required version is the one the TOTP/passkey fields shipped in.
@@ -40,7 +40,7 @@ class PartnerUpgradeRequiredExceptionTest extends TestCase {
 
 		$this->assertSame(Application::TOTP_PASSKEYS_FIELDS_SINCE, $exception->getRequiredVersion());
 		$this->assertStringContainsString(
-			'stable release '.Application::TOTP_PASSKEYS_FIELDS_SINCE.' or later',
+			'stable release ' . Application::TOTP_PASSKEYS_FIELDS_SINCE . ' or later',
 			$exception->getMessage()
 		);
 		$this->assertInstanceOf(RuntimeException::class, $exception);
@@ -57,7 +57,7 @@ class PartnerUpgradeRequiredExceptionTest extends TestCase {
 		$this->assertSame('1.2.3', $exception->getRequiredVersion());
 		$this->assertSame(
 			'The receiving organisation must upgrade Keepiq to the stable release 1.2.3 or later to receive '
-			.'one-time codes and passkeys; a 1.2.3-unstable build does not count',
+			. 'one-time codes and passkeys; a 1.2.3-unstable build does not count',
 			$exception->getMessage()
 		);
 	}//end testMessageNamesTheGivenVersionAsFloorAndUnstableBuild()

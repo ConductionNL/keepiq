@@ -20,17 +20,17 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Support;
 
 use OCA\Keepiq\Support\PublicKeyLoaderAdapter;
-use PHPUnit\Framework\TestCase;
 use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\File\X509;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * Tests for PublicKeyLoaderAdapter: plain and password-protected keys and certificates load through it.
- *
- * @covers \OCA\Keepiq\Support\PublicKeyLoaderAdapter
  */
+#[CoversClass(PublicKeyLoaderAdapter::class)]
 class PublicKeyLoaderAdapterTest extends TestCase {
 
 	/**

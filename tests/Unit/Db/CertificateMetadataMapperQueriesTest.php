@@ -24,17 +24,20 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\CertificateMetadata;
 use OCA\Keepiq\Db\CertificateMetadataMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Certificate metadata is read per secret, listed per owner keyed by secret, and deleted per secret.
- *
- * @covers \OCA\Keepiq\Db\CertificateMetadataMapper
- * @uses   \OCA\Keepiq\Db\CertificateMetadata
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CertificateMetadataMapper::class)]
+#[UsesClass(CertificateMetadata::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class CertificateMetadataMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

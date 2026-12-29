@@ -22,15 +22,16 @@ namespace OCA\Keepiq\Tests\Unit\Exception;
 use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Exception\StaleWriteException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Tests for StaleWriteException.
- *
- * @covers \OCA\Keepiq\Exception\StaleWriteException
- * @uses \OCA\Keepiq\Db\Secret
  */
+#[CoversClass(StaleWriteException::class)]
+#[UsesClass(Secret::class)]
 class StaleWriteExceptionTest extends TestCase {
 	/**
 	 * The exception carries the current secret and a fixed message.
@@ -54,7 +55,7 @@ class StaleWriteExceptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testCarriesTheSourceUpdateTime(): void {
-		$current   = new Secret();
+		$current = new Secret();
 		$updatedAt = new DateTime('2026-01-02 03:04:05');
 
 		$exception = new StaleWriteException($current, $updatedAt);

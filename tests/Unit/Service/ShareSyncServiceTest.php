@@ -41,9 +41,9 @@ class ShareSyncServiceTest extends TestCase {
 	private ShareSyncService $sync;
 
 	protected function setUp(): void {
-		$this->mapper       = $this->createMock(ShareTargetMapper::class);
+		$this->mapper = $this->createMock(ShareTargetMapper::class);
 		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->sync         = new ShareSyncService(
+		$this->sync = new ShareSyncService(
 			rowJudge: $this->shareRowJudge(targets: $this->mapper, secrets: $this->secretMapper),
 			secretMapper: $this->secretMapper,
 			db: $this->createMock(IDBConnection::class),
@@ -57,7 +57,7 @@ class ShareSyncServiceTest extends TestCase {
 	/**
 	 * Build a secret with a user owner.
 	 *
-	 * @param string $id      The id
+	 * @param string $id The id
 	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
@@ -97,17 +97,17 @@ class ShareSyncServiceTest extends TestCase {
 	 * was judged, how often the source was locked, and how often it had been
 	 * locked when each row was judged.
 	 *
-	 * @param bool $foreign           Whether every row is foreign
-	 * @param int  $rowsBeforeTheSync How many rows the first read returns
+	 * @param bool $foreign Whether every row is foreign
+	 * @param int $rowsBeforeTheSync How many rows the first read returns
 	 *
 	 * @return array{0:ShareSyncService,1:\ArrayObject<string,int>,2:\ArrayObject<int,int>,3:\ArrayObject<string,int>}
 	 */
-	private function syncWhoseRowsAppearUnderTheLock(bool $foreign=false, int $rowsBeforeTheSync=0): array {
+	private function syncWhoseRowsAppearUnderTheLock(bool $foreign = false, int $rowsBeforeTheSync = 0): array {
 		$source = $this->secret('src-1', 'alice');
 		$source->setUpdatedAt(new DateTime('2026-11-01T00:00:00+00:00'));
-		$depth   = new \ArrayObject([0]);
+		$depth = new \ArrayObject([0]);
 		$judgedAt = new \ArrayObject();
-		$locks   = new \ArrayObject([0]);
+		$locks = new \ArrayObject([0]);
 		$lockedBefore = new \ArrayObject();
 
 		$db = $this->createMock(IDBConnection::class);
@@ -127,8 +127,8 @@ class ShareSyncServiceTest extends TestCase {
 			$rows = [];
 			$reads++;
 			for ($i = 1; $i < ($reads + $rowsBeforeTheSync); $i++) {
-				$row = $this->row('copy-'.$i, 'bob');
-				$row->setId('row-'.$i);
+				$row = $this->row('copy-' . $i, 'bob');
+				$row->setId('row-' . $i);
 				$rows[] = $row;
 			}
 
@@ -165,7 +165,7 @@ class ShareSyncServiceTest extends TestCase {
 		$realGuards = new ShareSyncGuards(
 			rowJudge: $judge,
 			secrets: $this->secretMapper,
-			suites: $this->createMock(originalClassName: \OCA\Keepiq\Db\EncryptionSuiteMapper::class),
+			suites: $this->createMock(\OCA\Keepiq\Db\EncryptionSuiteMapper::class),
 			auth: $auth,
 		);
 		$guards = $this->createMock(ShareSyncGuards::class);
@@ -271,8 +271,8 @@ class ShareSyncServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACopyNotHeldByItsTargetIsNotWritten(): void {
-		$source     = $this->secret('src-1', 'alice');
-		$heldCopy   = $this->secret('copy-held', 'bob');
+		$source = $this->secret('src-1', 'alice');
+		$heldCopy = $this->secret('copy-held', 'bob');
 		$victimCopy = $this->secret('victim', 'carol');
 
 		$this->secretMapper->method('findById')->willReturnMap(
@@ -311,7 +311,6 @@ class ShareSyncServiceTest extends TestCase {
 		$this->assertEqualsCanonicalizing(['src-1', 'copy-held'], $written);
 		$this->assertNotContains('victim', $written);
 	}
-
 
 	/**
 	 * A copy whose row is gone entirely is also skipped (there is nothing to

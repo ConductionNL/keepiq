@@ -32,14 +32,14 @@ use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\Keepiq\Listener\RootRenewedListener
- * @uses \OCA\Keepiq\Listener\FederationEventRegistrar
- */
+#[CoversClass(RootRenewedListener::class)]
+#[UsesClass(FederationEventRegistrar::class)]
 class RootRenewedListenerTest extends TestCase {
 	/**
 	 * A clock at a fixed time.

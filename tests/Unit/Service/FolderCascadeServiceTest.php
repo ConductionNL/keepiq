@@ -58,10 +58,10 @@ class FolderCascadeServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: FolderMapper::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->childData = $this->createMock(originalClassName: SecretChildDataCleaner::class);
-		$this->nameGuard = $this->createMock(originalClassName: FolderNameGuard::class);
+		$this->mapper = $this->createMock(FolderMapper::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->childData = $this->createMock(SecretChildDataCleaner::class);
+		$this->nameGuard = $this->createMock(FolderNameGuard::class);
 		$this->service = new FolderCascadeService(
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,

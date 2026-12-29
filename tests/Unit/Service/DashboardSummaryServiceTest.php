@@ -52,7 +52,7 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new DashboardSummaryService(logger: $logger);
 	}//end setUp()
 
@@ -62,30 +62,30 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFetchSummaryAggregatesForAdmin(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->expects($this->once())
 			->method('countByOwner')
 			->with(new SecretListFilter('user', 'alice', state: SecretMapper::STATE_LIVE))
 			->willReturn(7);
 
-		$folderMapper = $this->createMock(originalClassName: FolderMapper::class);
+		$folderMapper = $this->createMock(FolderMapper::class);
 		$folderMapper->expects($this->once())
 			->method('findByOwner')
 			->with('user', 'alice')
 			->willReturn([1, 2, 3]);
 
-		$shareMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$shareMapper = $this->createMock(ShareTargetMapper::class);
 		$shareMapper->expects($this->once())
 			->method('findByTargetUser')
 			->with('alice')
 			->willReturn([1, 2]);
 
-		$appMapper = $this->createMock(originalClassName: ApplicationMapper::class);
+		$appMapper = $this->createMock(ApplicationMapper::class);
 		$appMapper->expects($this->once())
 			->method('countPending')
 			->willReturn(5);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new DashboardSummaryService(
 			logger: $logger,
 			secretMapper: $secretMapper,
@@ -110,17 +110,17 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFetchSummaryOmitsPendingAppsForNonAdmin(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willReturn(1);
-		$folderMapper = $this->createMock(originalClassName: FolderMapper::class);
+		$folderMapper = $this->createMock(FolderMapper::class);
 		$folderMapper->method('findByOwner')->willReturn([]);
-		$shareMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$shareMapper = $this->createMock(ShareTargetMapper::class);
 		$shareMapper->method('findByTargetUser')->willReturn([]);
 
-		$appMapper = $this->createMock(originalClassName: ApplicationMapper::class);
+		$appMapper = $this->createMock(ApplicationMapper::class);
 		$appMapper->expects($this->never())->method('countPending');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new DashboardSummaryService(
 			logger: $logger,
 			secretMapper: $secretMapper,
@@ -141,14 +141,14 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFetchSummaryDegradesOnMapperFailure(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('countByOwner')->willThrowException(new RuntimeException('db down'));
-		$folderMapper = $this->createMock(originalClassName: FolderMapper::class);
+		$folderMapper = $this->createMock(FolderMapper::class);
 		$folderMapper->method('findByOwner')->willReturn([]);
-		$shareMapper = $this->createMock(originalClassName: ShareTargetMapper::class);
+		$shareMapper = $this->createMock(ShareTargetMapper::class);
 		$shareMapper->method('findByTargetUser')->willReturn([]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->atLeastOnce())->method('warning');
 		$service = new DashboardSummaryService(
 			logger: $logger,

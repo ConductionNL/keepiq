@@ -47,7 +47,7 @@ class ShareSourceVersionTest extends TestCase {
 	 * @return ShareSourceVersion
 	 */
 	private function check(array $versions = []): ShareSourceVersion {
-		$locks = $this->createMock(originalClassName: SecretVersionLock::class);
+		$locks = $this->createMock(SecretVersionLock::class);
 		$locks->method('lock')->willReturnCallback(
 			function (string $id) use ($versions): ?DateTime {
 				$this->locked[] = $id;

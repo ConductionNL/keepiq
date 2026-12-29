@@ -30,6 +30,7 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,9 +39,8 @@ use RuntimeException;
 /**
  * Who is refused with which status and message, and what an allowed lookup
  * reads, fetches, caches, reports and logs, in order.
- *
- * @covers \OCA\Keepiq\Controller\BreachProxyController
  */
+#[CoversClass(BreachProxyController::class)]
 final class BreachProxyRangeGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

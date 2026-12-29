@@ -27,22 +27,25 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may submit, what is refused with which message, and what an allowed
  * submission stores, in the order it reads and writes.
- *
- * @covers \OCA\Keepiq\Service\CertificateMetadataService
- * @uses   \OCA\Keepiq\Db\CertificateMetadata
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CertificateMetadataService::class)]
+#[UsesClass(CertificateMetadata::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretType::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.

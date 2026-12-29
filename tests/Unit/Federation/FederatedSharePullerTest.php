@@ -22,22 +22,25 @@ namespace OCA\Keepiq\Tests\Unit\Federation;
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Db\FederationPartnerMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\FederatedSharePuller;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\OCM\IOCMDiscoveryService;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Any failure before the sender answers is the one opaque `pull_failed`.
- *
- * @covers \OCA\Keepiq\Service\FederatedSharePuller
- * @uses   \OCA\Keepiq\Db\FederatedInbound
- * @uses   \OCA\Keepiq\Db\FederationPartner
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FederatedSharePuller::class)]
+#[UsesClass(FederatedInbound::class)]
+#[UsesClass(FederationPartner::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedSharePullerTest extends TestCase {
 
 	/**

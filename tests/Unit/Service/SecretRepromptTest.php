@@ -25,22 +25,29 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
+use OCA\Keepiq\Db\PendingAdditionalFields;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Event\Audit\AuditEvent;
 use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Migration\Version001021Date20261114130000;
+use OCA\Keepiq\Service\CredentialFields;
 use OCA\Keepiq\Service\FolderOwnershipGuard;
 use OCA\Keepiq\Service\LinkShareService;
 use OCA\Keepiq\Service\MigrationService;
+use OCA\Keepiq\Service\OfflineEditGuard;
 use OCA\Keepiq\Service\SecretEdit;
+use OCA\Keepiq\Service\SecretPlacement;
 use OCA\Keepiq\Service\SecretService;
 use OCA\Keepiq\Service\SecretTypeService;
+use OCA\Keepiq\Service\SecretUpdateRun;
 use OCA\Keepiq\Service\ShareSaveRequiredGuard;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,20 +56,18 @@ use Psr\Log\LoggerInterface;
 /**
  * The re-prompt flag is stored on create, changed on update, serialised, and
  * added by its migration.
- *
- * @covers \OCA\Keepiq\Service\SecretService
- * @covers \OCA\Keepiq\Db\Secret
- * @covers \OCA\Keepiq\Migration\Version001021Date20261114130000
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Service\CredentialFields
- * @uses   \OCA\Keepiq\Service\FolderOwnershipGuard
- * @uses   \OCA\Keepiq\Service\OfflineEditGuard
- * @uses   \OCA\Keepiq\Service\SecretPlacement
- * @uses   \OCA\Keepiq\Service\SecretUpdateRun
- * @uses   \OCA\Keepiq\Db\PendingAdditionalFields
  */
+#[CoversClass(SecretService::class)]
+#[CoversClass(Secret::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(CredentialFields::class)]
+#[UsesClass(FolderOwnershipGuard::class)]
+#[UsesClass(OfflineEditGuard::class)]
+#[UsesClass(SecretPlacement::class)]
+#[UsesClass(SecretUpdateRun::class)]
+#[UsesClass(PendingAdditionalFields::class)]
 #[UsesClass(SecretEdit::class)]
 class SecretRepromptTest extends TestCase {
 

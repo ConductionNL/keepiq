@@ -62,9 +62,9 @@ class ApplicationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: ApplicationMapper::class);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(ApplicationMapper::class);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = $this->buildService(
 			mapper: $this->mapper,
 			groupManager: $groupManager,
@@ -549,7 +549,7 @@ class ApplicationServiceTest extends TestCase {
 
 		$suiteService->expects($this->once())
 			->method('provisionForApplication')
-			->with($this->isType('string'), $csr)
+			->with($this->isString(), $csr)
 			->willReturn(new EncryptionSuite());
 
 		$service = $this->buildService(

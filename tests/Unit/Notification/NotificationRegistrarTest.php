@@ -42,7 +42,7 @@ class NotificationRegistrarTest extends TestCase {
 	 */
 	public function testRegistersKeepiqNotifierOnceAndNothingElse(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())
 			->method('registerNotifierService')
 			->willReturnCallback(
@@ -67,7 +67,7 @@ class NotificationRegistrarTest extends TestCase {
 	 */
 	public function testTheRegisteredClassIsANotifier(): void {
 		$registered = null;
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerNotifierService')->willReturnCallback(
 			static function (string $class) use (&$registered): void {
 				$registered = $class;

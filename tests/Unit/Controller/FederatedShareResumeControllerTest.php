@@ -59,7 +59,7 @@ class FederatedShareResumeControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->resumes = $this->createMock(originalClassName: FederatedShareResume::class);
+		$this->resumes = $this->createMock(FederatedShareResume::class);
 	}//end setUp()
 
 	/**
@@ -70,15 +70,15 @@ class FederatedShareResumeControllerTest extends TestCase {
 	 * @return FederatedShareResumeController
 	 */
 	private function controller(bool $signedIn = true): FederatedShareResumeController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn(value: 'alice');
 		}
 
 		$session->method('getUser')->willReturn(value: $user);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturnCallback(callback: fn (): array => $this->params);
 
 		return new FederatedShareResumeController(request: $request, resumes: $this->resumes, userSession: $session);

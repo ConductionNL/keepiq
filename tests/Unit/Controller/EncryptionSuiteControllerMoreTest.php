@@ -37,7 +37,9 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -49,10 +51,9 @@ use RuntimeException;
  * malformed is a 400 and is audited; a compromise recovery whose successor
  * suite cannot be created for any reason other than a certificate mismatch
  * is a 500 and starts no migration.
- *
- * @covers \OCA\Keepiq\Controller\EncryptionSuiteController
- * @uses   \OCA\Keepiq\Support\MessageResponse
  */
+#[CoversClass(EncryptionSuiteController::class)]
+#[UsesClass(MessageResponse::class)]
 class EncryptionSuiteControllerMoreTest extends TestCase {
 
 	/**
@@ -90,10 +91,10 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->suiteService = $this->createMock(originalClassName: EncryptionSuiteService::class);
-		$this->migrationService = $this->createMock(originalClassName: MigrationService::class);
-		$this->proofService = $this->createMock(originalClassName: VaultKeyProofService::class);
-		$this->adminRevocation = $this->createMock(originalClassName: AdminSuiteRevocationService::class);
+		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
+		$this->migrationService = $this->createMock(MigrationService::class);
+		$this->proofService = $this->createMock(VaultKeyProofService::class);
+		$this->adminRevocation = $this->createMock(AdminSuiteRevocationService::class);
 	}//end setUp()
 
 	/**
@@ -107,23 +108,23 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'testuser'): EncryptionSuiteController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$twoFactor = $this->createMock(originalClassName: TwoFactorGate::class);
+		$twoFactor = $this->createMock(TwoFactorGate::class);
 		$twoFactor->method('blocks')->willReturn(false);
 
 		return new EncryptionSuiteController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			suiteService: $this->suiteService,
 			migrationService: $this->migrationService,
 			userSession: $session,
 			proofService: $this->proofService,
-			emergencyService: $this->createMock(originalClassName: EmergencyEnvelopeInvalidationService::class),
+			emergencyService: $this->createMock(EmergencyEnvelopeInvalidationService::class),
 			twoFactor: $twoFactor,
 			adminRevocation: $this->adminRevocation,
 		);
@@ -282,7 +283,7 @@ class EncryptionSuiteControllerMoreTest extends TestCase {
 		$this->migrationService->method('isWriteLocked')->with('user', 'testuser')->willReturn(false);
 		$this->suiteService->method('getActiveSuite')
 			->with('user', 'testuser')
-			->willReturn($this->createMock(originalClassName: EncryptionSuite::class));
+			->willReturn($this->createMock(EncryptionSuite::class));
 		$this->suiteService->expects($this->once())
 			->method('createSuccessorSuite')
 			->with('user', 'testuser', 'PEM', 'ENV')

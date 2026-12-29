@@ -41,6 +41,8 @@ use OCP\IAppConfig;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -49,15 +51,14 @@ use RuntimeException;
 /**
  * What each job does when its input is missing, a collaborator throws, or
  * nothing qualifies: it logs at the right level, skips, and never throws.
- *
- * @covers \OCA\Keepiq\BackgroundJob\CheckRootCertificateExpiry
- * @covers \OCA\Keepiq\BackgroundJob\RenewIntermediateCertificate
- * @covers \OCA\Keepiq\BackgroundJob\PurgeTrashedSecretsJob
- * @covers \OCA\Keepiq\BackgroundJob\ScanCertificateExpiryJob
- * @uses   \OCA\Keepiq\Db\CACertificate
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\Secret
  */
+#[CoversClass(CheckRootCertificateExpiry::class)]
+#[CoversClass(RenewIntermediateCertificate::class)]
+#[CoversClass(PurgeTrashedSecretsJob::class)]
+#[CoversClass(ScanCertificateExpiryJob::class)]
+#[UsesClass(CACertificate::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesClass(Secret::class)]
 class CertificateAndTrashJobEdgesTest extends TestCase {
 
 	/**
@@ -126,10 +127,10 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	/**
 	 * The root job over a root, an admin group and a notifier.
 	 *
-	 * @param CACertificate|Exception $root          What findRoot answers or throws.
-	 * @param IGroup|null             $adminGroup    The admin group.
-	 * @param NotificationService     $notifications The notifier.
-	 * @param array<string, string>   $config        The app config store.
+	 * @param CACertificate|Exception $root What findRoot answers or throws.
+	 * @param IGroup|null $adminGroup The admin group.
+	 * @param NotificationService $notifications The notifier.
+	 * @param array<string, string> $config The app config store.
 	 *
 	 * @return CheckRootCertificateExpiry The job.
 	 */
@@ -238,7 +239,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 		self::runJob($this->rootJob(root: $root, adminGroup: null, notifications: $notifications, config: $config));
 
 		$this->assertSame([['warning', 'Keepiq: Root certificate expires in 20 days (threshold: 30)', []]], $this->logged);
-		$this->assertSame(['ca_root_expiry_announced' => $root->getExpiresAt()->getTimestamp().':30'], $config);
+		$this->assertSame(['ca_root_expiry_announced' => $root->getExpiresAt()->getTimestamp() . ':30'], $config);
 	}//end testWithoutAnAdminGroupOnlyTheWarningIsLogged()
 
 	/**
@@ -371,7 +372,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 			$suite->setId($id);
 			$suite->setOwnerType('user');
 			$suite->setOwnerId('alice');
-			$suite->setCertificate('PEM-'.$id);
+			$suite->setCertificate('PEM-' . $id);
 			$suites[] = $suite;
 		}
 

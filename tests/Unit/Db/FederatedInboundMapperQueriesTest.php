@@ -24,9 +24,15 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\FederatedInbound;
 use OCA\Keepiq\Db\FederatedInboundMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,12 +40,11 @@ use PHPUnit\Framework\TestCase;
  * partner is found by id, by the partner's own share id (scoped to that
  * partner, since remote ids are only unique per partner), by secret, and a
  * recipient's inbox newest first.
- *
- * @covers \OCA\Keepiq\Db\FederatedInboundMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\FederatedInbound
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(FederatedInboundMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(FederatedInbound::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedInboundMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

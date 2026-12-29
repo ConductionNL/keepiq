@@ -20,14 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Contract;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Runs the generator as CI would, on the app and on a one-controller fixture app.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiGenerationTest extends TestCase {
 
 	/**

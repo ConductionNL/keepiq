@@ -58,7 +58,7 @@ class SettingsServicePolicyTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = [];
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueBool')->willReturnCallback(
 			fn (string $app, string $key, bool $default = false): bool => (bool)($this->store[$key] ?? $default)
 		);
@@ -87,15 +87,15 @@ class SettingsServicePolicyTest extends TestCase {
 			}
 		);
 
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
 
 		$this->service = new SettingsService(
 			appConfig: $this->appConfig,
-			config: $this->createMock(originalClassName: IConfig::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			config: $this->createMock(IConfig::class),
+			container: $this->createMock(ContainerInterface::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $this->createMock(LoggerInterface::class),
 			eventDispatcher: $this->dispatcher,
 		);
 	}//end setUp()

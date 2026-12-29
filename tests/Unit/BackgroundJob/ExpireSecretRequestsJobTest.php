@@ -82,13 +82,13 @@ class ExpireSecretRequestsJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-08-19T12:00:00Z'));
 		$time->method('getTime')->willReturn((new DateTime('2026-08-19T12:00:00Z'))->getTimestamp());
 
-		$this->mapper = $this->createMock(originalClassName: SecretRequestMapper::class);
-		$this->service = $this->createMock(originalClassName: SecretRequestService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(SecretRequestMapper::class);
+		$this->service = $this->createMock(SecretRequestService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new ExpireSecretRequestsJob(
 			time: $time,
