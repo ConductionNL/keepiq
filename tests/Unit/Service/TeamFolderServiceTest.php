@@ -499,6 +499,31 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testResolveRecipientsUnionsAncestorChain()
 
 	/**
+	 * The secret's owner is never one of its recipients, even as a member.
+	 *
+	 * @return void
+	 */
+	public function testResolveRecipientsLeavesOutTheOwner(): void {
+		$secret = new Secret();
+		$secret->setId('sec-1');
+		$secret->setOwnerType('user');
+		$secret->setOwnerId('alice');
+		$secret->setFolderId('child');
+		$this->secretMapper->method('findById')->willReturn($secret);
+		$child = $this->buildFolder(id: 'child');
+		$this->folderMapper->method('findById')->willReturn($child);
+		$childTf = $this->buildTeamFolder(id: 'tf-child', folderId: 'child');
+		$this->mapper->method('findByFolder')->willReturnCallback(
+			static fn (string $folderId) => $folderId === 'child' ? $childTf : throw new DoesNotExistException('')
+		);
+		$this->memberMapper->method('findByTeamFolder')->willReturn(
+			[$this->buildMember(type: 'user', id: 'alice', tfId: 'tf-child'), $this->buildMember(type: 'user', id: 'bob', tfId: 'tf-child')]
+		);
+
+		$this->assertSame(['bob'], $this->service->resolveRecipients(secretId: 'sec-1'));
+	}//end testResolveRecipientsLeavesOutTheOwner()
+
+	/**
 	 * registerFanOutShares creates the recipient copy + ShareTarget with
 	 * team_folder_id provenance, and a retried row is a no-op (idempotent
 	 * upsert — never a double share).
