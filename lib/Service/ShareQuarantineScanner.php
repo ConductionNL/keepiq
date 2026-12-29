@@ -596,24 +596,14 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * @return bool Whether the row was quarantined
 	 */
 	private function judge(array $row, ?IOutput $output): bool {
-		$rowCreatedAt  = $this->toDateTime(value: $row['rowCreatedAt']);
-		$copyCreatedAt = $this->toDateTime(value: $row['copyCreatedAt']);
-		if ($rowCreatedAt === null || $copyCreatedAt === null) {
+		$times = $this->createdTimes(row: $row);
+		if ($times === null) {
 			return false;
 		}
 
-		$gap = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
-
-		$reason = $this->quarantineReason(row: $row, rowCreatedAt: $rowCreatedAt);
-		if ($reason === null && $gap > self::MINT_WINDOW_SECONDS) {
-			// The copy predates its share row by more than the mint window.
-			$reason = self::REASON_COPY_PREDATES_ROW;
-		}
-		if ($reason === null) {
-			return false;
-		}
-
-		if ($this->quarantine(id: $row['id'], reason: $reason) === false) {
+		$gap    = $times['gap'];
+		$reason = $this->reasonFor(row: $row, times: $times);
+		if ($reason === null || $this->quarantine(id: $row['id'], reason: $reason) === false) {
 			return false;
 		}
 
@@ -627,6 +617,41 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		return true;
 	}//end judge()
+
+	/**
+	 * When the share row was written, and by how many seconds its copy predates it; null when either time is unreadable.
+	 *
+	 * @param array<string,string> $row The candidate, as candidatePage() reads it
+	 *
+	 * @return array{row: DateTime, gap: int}|null
+	 */
+	private function createdTimes(array $row): ?array {
+		$rowCreatedAt  = $this->toDateTime(value: $row['rowCreatedAt']);
+		$copyCreatedAt = $this->toDateTime(value: $row['copyCreatedAt']);
+		if ($rowCreatedAt === null || $copyCreatedAt === null) {
+			return null;
+		}
+
+		return ['row' => $rowCreatedAt, 'gap' => ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp())];
+	}//end createdTimes()
+
+	/**
+	 * The reason to quarantine a candidate row: the first signal about the share rows that holds, else a copy that
+	 * predates its share row by more than the mint window, else null.
+	 *
+	 * @param array<string,string>          $row   The candidate, as candidatePage() reads it
+	 * @param array{row: DateTime, gap: int} $times See createdTimes()
+	 *
+	 * @return string|null One of the REASON_ constants
+	 */
+	private function reasonFor(array $row, array $times): ?string {
+		$reason = $this->quarantineReason(row: $row, rowCreatedAt: $times['row']);
+		if ($reason === null && $times['gap'] > self::MINT_WINDOW_SECONDS) {
+			return self::REASON_COPY_PREDATES_ROW;
+		}
+
+		return $reason;
+	}//end reasonFor()
 
 	/**
 	 * The first signal about the share rows that holds for a candidate row, or null when none does.

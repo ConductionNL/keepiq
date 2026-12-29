@@ -264,13 +264,13 @@ class CredentialFields {
 			'passkeys' => [$after->getPasskeys(), $before->getPasskeys(), $after->getPasskeysUpdatedAt()],
 		];
 		$replaced = false;
-		foreach ($credentials as $field => [$value, $previous, $changedAt]) {
-			if ($this->isReplaced(value: $value, previous: $previous, restored: in_array($field, $restored, true)) === true) {
+		foreach ($credentials as $field => $credential) {
+			if ($this->isReplaced(credential: $credential, restored: in_array($field, $restored, true)) === true) {
 				$replaced = true;
 				continue;
 			}
 
-			if ($this->isStillExposed(value: $value, changedAt: $changedAt, flaggedAt: $flaggedAt) === true) {
+			if ($this->isStillExposed(credential: $credential, flaggedAt: $flaggedAt) === true) {
 				return false;
 			}
 		}
@@ -281,26 +281,26 @@ class CredentialFields {
 	/**
 	 * Whether a credential holds a new value that was not restored from a version.
 	 *
-	 * @param mixed $value    The value as it will be written
-	 * @param mixed $previous The value as loaded
-	 * @param bool  $restored Whether the field was written back from a version
+	 * @param array{0: mixed, 1: mixed, 2: DateTime|null} $credential The value as it will be written, as loaded, and when it last changed
+	 * @param bool                                        $restored   Whether the field was written back from a version
 	 *
 	 * @return bool
 	 */
-	private function isReplaced(mixed $value, mixed $previous, bool $restored): bool {
+	private function isReplaced(array $credential, bool $restored): bool {
+		[$value, $previous] = $credential;
 		return (string)$value !== (string)$previous && $restored === false;
 	}//end isReplaced()
 
 	/**
 	 * Whether a credential that is set was not changed after the warning was raised.
 	 *
-	 * @param mixed         $value     The value as it will be written
-	 * @param DateTime|null $changedAt When the credential last changed
-	 * @param DateTime      $flaggedAt When the warning was raised
+	 * @param array{0: mixed, 1: mixed, 2: DateTime|null} $credential The value as it will be written, as loaded, and when it last changed
+	 * @param DateTime                                    $flaggedAt  When the warning was raised
 	 *
 	 * @return bool
 	 */
-	private function isStillExposed(mixed $value, ?DateTime $changedAt, DateTime $flaggedAt): bool {
+	private function isStillExposed(array $credential, DateTime $flaggedAt): bool {
+		[$value, , $changedAt] = $credential;
 		return (string)$value !== '' && ($changedAt === null || $changedAt <= $flaggedAt);
 	}//end isStillExposed()
 

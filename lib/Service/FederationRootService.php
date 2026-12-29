@@ -125,20 +125,19 @@ class FederationRootService implements FederationRootServiceInterface {
 			return null;
 		}
 
-		return $this->renewalAnnouncement(root: $root, times: $times, renewedAt: $renewedAt, signature: (string)$signature);
+		return $this->renewalAnnouncement(root: $root, times: $times);
 	}//end localRootRenewal()
 
 	/**
-	 * The announcement of a renewed root, null when the root it replaced is gone.
+	 * The announcement of a renewed root, null when the root it replaced is gone. The root's creation is its
+	 * renewal time and its predecessor signature the replaced root's signature over it.
 	 *
-	 * @param CACertificate   $root      The current root
-	 * @param RootRenewalTime $times     The renewal time rules
-	 * @param DateTime        $renewedAt When the root was renewed
-	 * @param string          $signature The replaced root's signature over the new root
+	 * @param CACertificate   $root  The current root, renewed with a signature
+	 * @param RootRenewalTime $times The renewal time rules
 	 *
 	 * @return array{previousRoot:string,newRoot:string,renewedAt:string,signature:string}|null
 	 */
-	private function renewalAnnouncement(CACertificate $root, RootRenewalTime $times, DateTime $renewedAt, string $signature): ?array {
+	private function renewalAnnouncement(CACertificate $root, RootRenewalTime $times): ?array {
 		$previous = $this->caMapper->findPredecessorOf(rootId: $root->getId());
 		if ($previous === null) {
 			return null;
@@ -147,8 +146,8 @@ class FederationRootService implements FederationRootServiceInterface {
 		return [
 			'previousRoot' => $previous->getCertificate(),
 			'newRoot' => $root->getCertificate(),
-			'renewedAt' => $times->format(renewedAt: $renewedAt),
-			'signature' => $signature,
+			'renewedAt' => $times->format(renewedAt: $root->getCreatedAt()),
+			'signature' => (string)$root->getPredecessorSignature(),
 		];
 	}//end renewalAnnouncement()
 

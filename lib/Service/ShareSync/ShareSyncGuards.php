@@ -408,25 +408,9 @@ class ShareSyncGuards {
 	 */
 	private function mirrorField(string $field, bool $sourceHolds, array $rows, array $updates): array {
 		$carried     = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
-		// What a row that carries a value but leaves the field out does: blank the field when the source
-		// holds none, check it against the source when another row carries it, else leave it alone.
-		$whenLeftOut = 'skip';
-		if ($sourceHolds === false) {
-			$whenLeftOut = 'clear';
-		} elseif ($carried === true) {
-			$whenLeftOut = 'check';
-		}
-
-		foreach ($rows as $index => $update) {
-			if ($this->carriesValue(update: $update) === false) {
-				continue;
-			}
-
-			$action = $whenLeftOut;
-			if (array_key_exists($field, $update) === true) {
-				$action = 'check';
-			}
-
+		$whenLeftOut = self::whenLeftOut(sourceHolds: $sourceHolds, carried: $carried);
+		foreach (array_filter($rows, fn (array $update): bool => $this->carriesValue(update: $update)) as $index => $update) {
+			$action = self::rowAction(hasField: array_key_exists($field, $update), whenLeftOut: $whenLeftOut);
 			if ($action === 'clear') {
 				$updates[$index][$field] = null;
 			}
@@ -438,6 +422,43 @@ class ShareSyncGuards {
 
 		return $updates;
 	}//end mirrorField()
+
+	/**
+	 * What a row that carries a value but leaves the field out does: blank the field when the source holds none,
+	 * check it against the source when another row carries it, else leave it alone.
+	 *
+	 * @param bool $sourceHolds Whether the source holds a value for the field after this sync
+	 * @param bool $carried     Whether any row of the sync carries the field
+	 *
+	 * @return string `clear`, `check` or `skip`
+	 */
+	private static function whenLeftOut(bool $sourceHolds, bool $carried): string {
+		if ($sourceHolds === false) {
+			return 'clear';
+		}
+
+		if ($carried === true) {
+			return 'check';
+		}
+
+		return 'skip';
+	}//end whenLeftOut()
+
+	/**
+	 * What one row does with the field: a row that carries it is checked, one that leaves it out does what whenLeftOut() says.
+	 *
+	 * @param bool   $hasField    Whether the row carries the field
+	 * @param string $whenLeftOut See whenLeftOut()
+	 *
+	 * @return string `clear`, `check` or `skip`
+	 */
+	private static function rowAction(bool $hasField, string $whenLeftOut): string {
+		if ($hasField === true) {
+			return 'check';
+		}
+
+		return $whenLeftOut;
+	}//end rowAction()
 
 	/**
 	 * Refuse a sync that does not name the source and every live copy, and nothing else.

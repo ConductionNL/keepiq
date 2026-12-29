@@ -124,7 +124,7 @@ class ExtensionChallengeStore implements ExtensionChallengeStoreInterface {
 	 */
 	public function take(string $uid, int $tokenId, string $purpose): ?array {
 		self::assertPurpose(purpose: $purpose);
-		$row = $this->spendPending(uid: $uid, tokenId: $tokenId, purpose: $purpose);
+		$row = $this->spendPending(row: $this->mapper->findPending(uid: $uid, tokenId: $tokenId, purpose: $purpose));
 		if ($row === null) {
 			return null;
 		}
@@ -162,14 +162,11 @@ class ExtensionChallengeStore implements ExtensionChallengeStoreInterface {
 	 * Delete the pending challenge row and return it, null when none is
 	 * pending, another request deleted it first, or it expired.
 	 *
-	 * @param string $uid     The user
-	 * @param int    $tokenId The app password's token id
-	 * @param string $purpose enrol or unlock
+	 * @param array<string, mixed>|null $row The pending challenge row, null when none is pending
 	 *
 	 * @return array<string, mixed>|null The spent row
 	 */
-	private function spendPending(string $uid, int $tokenId, string $purpose): ?array {
-		$row = $this->mapper->findPending(uid: $uid, tokenId: $tokenId, purpose: $purpose);
+	private function spendPending(?array $row): ?array {
 		if ($row === null || $this->mapper->deleteById(id: (int)$row['id']) !== 1) {
 			return null;
 		}
