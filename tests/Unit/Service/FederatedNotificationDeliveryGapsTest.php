@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Service\FederatedNotificationAttempt;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCA\Keepiq\Service\FederatedShareMessenger;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FederatedNotificationDelivery::class)]
 #[UsesClass(FederatedShare::class)]
+#[UsesClass(FederatedNotificationAttempt::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 class FederatedNotificationDeliveryGapsTest extends TestCase {
 
