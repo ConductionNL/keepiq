@@ -479,7 +479,12 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 		$quarantined = 0;
 		$after = '';
 		do {
-			$page = $this->candidatePage(after: $after);
+			// One page of candidates after the last row id of the previous page ('' for the first).
+			$qb = $this->candidateQuery();
+			$qb->andWhere($qb->expr()->gt('st.id', $qb->createNamedParameter($after)))
+				->orderBy('st.id', 'ASC')
+				->setMaxResults($this->pageSize);
+			$page = $this->candidates(qb: $qb);
 			foreach ($page as $row) {
 				$after = $row['id'];
 				if ($this->judge(row: $row, output: $output) === true) {
@@ -503,29 +508,11 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	}//end generation()
 
 	/**
-	 * One page of candidates after the given row id.
-	 *
-	 * @param string $after The last row id of the previous page ('' for the first)
-	 *
-	 * @return list<array<string,string>> Rows keyed id, sourceSecretId, targetUserId, secretId, createdBy,
-	 *                                    rowCreatedAt, copyCreatedAt, createdAsSecret ('1' or '0'),
-	 *                                    copyUseOnly ('1' or '0') and copyAccessEndsAt ('' when none)
-	 */
-	private function candidatePage(string $after): array {
-		$qb = $this->candidateQuery();
-		$qb->andWhere($qb->expr()->gt('st.id', $qb->createNamedParameter($after)))
-			->orderBy('st.id', 'ASC')
-			->setMaxResults($this->pageSize);
-
-		return $this->candidates(qb: $qb);
-	}//end candidatePage()
-
-	/**
 	 * The candidates a candidateQuery() returns.
 	 *
 	 * @param IQueryBuilder $qb The candidate query
 	 *
-	 * @return list<array<string,string>> Rows as candidatePage() describes them
+	 * @return list<array<string,string>> Rows as candidates() returns them (rows keyed id, sourceSecretId, targetUserId, secretId, createdBy, rowCreatedAt, copyCreatedAt, createdAsSecret, copyUseOnly, copyAccessEndsAt)
 	 */
 	private function candidates(IQueryBuilder $qb): array {
 		$rows   = [];
@@ -595,7 +582,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	/**
 	 * Quarantine one candidate row when a signal holds.
 	 *
-	 * @param array<string,string> $row    The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row    The candidate, as candidates() reads it
 	 * @param IOutput|null         $output The migration output
 	 *
 	 * @return bool Whether the row was quarantined
@@ -622,7 +609,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * the share rows that holds, else a copy that predates its share row by more than the mint window. Null when
 	 * either time is unreadable or no signal holds.
 	 *
-	 * @param array<string,string> $row The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row The candidate, as candidates() reads it
 	 *
 	 * @return array{reason: string, gap: int}|null One of the REASON_ constants, and the gap in seconds
 	 */
@@ -649,7 +636,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	/**
 	 * When a candidate's share row and its copy were created, or null when either time is unreadable.
 	 *
-	 * @param array<string,string> $row The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row The candidate, as candidates() reads it
 	 *
 	 * @return array{row: DateTime, copy: DateTime}|null
 	 */
@@ -666,7 +653,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	/**
 	 * The first signal about the share rows that holds for a candidate row, or null when none does.
 	 *
-	 * @param array<string,string> $row          The candidate, as candidatePage() reads it
+	 * @param array<string,string> $row          The candidate, as candidates() reads it
 	 * @param DateTime             $rowCreatedAt When the share row was created
 	 *
 	 * @return string|null One of the REASON_ constants
@@ -761,7 +748,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * so neither depends on the app's listeners being registered when the scan
 	 * runs. Fail-soft: the row stays quarantined and the log keeps the error.
 	 *
-	 * @param array<string,string> $row    The row, as candidatePage() reads it
+	 * @param array<string,string> $row    The row, as candidates() reads it
 	 * @param string               $reason The signal that caught it
 	 *
 	 * @return void
@@ -800,7 +787,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 *
 	 * @param IOutput|null         $output  The migration output
 	 * @param string               $message What happened to the row
-	 * @param array<string,string> $row     The row, as candidatePage() reads it
+	 * @param array<string,string> $row     The row, as candidates() reads it
 	 *
 	 * @return void
 	 */
@@ -829,7 +816,7 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * The restrictions the copy carries, for a report: a planted row's
 	 * restriction may have been written onto the target's own secret.
 	 *
-	 * @param array<string,string> $row The row, as candidatePage() reads it
+	 * @param array<string,string> $row The row, as candidates() reads it
 	 *
 	 * @return string '' when the copy carries none
 	 */
