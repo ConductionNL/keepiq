@@ -596,21 +596,15 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	 * @return bool Whether the row was quarantined
 	 */
 	private function judge(array $row, ?IOutput $output): bool {
-		$times = $this->createdTimes(row: $row);
-		if ($times === null) {
+		$verdict = $this->verdict(row: $row);
+		if ($verdict === null || $this->quarantine(id: $row['id'], reason: $verdict['reason']) === false) {
 			return false;
 		}
 
-		$gap    = $times['gap'];
-		$reason = $this->reasonFor(row: $row, times: $times);
-		if ($reason === null || $this->quarantine(id: $row['id'], reason: $reason) === false) {
-			return false;
-		}
-
-		$this->audit(row: $row, reason: $reason);
+		$this->audit(row: $row, reason: $verdict['reason']);
 		$this->report(
 			output: $output,
-			message: 'quarantined keepiq_share_targets row '.$row['id'].' ('.$reason.'; the copy predates it by '.$gap
+			message: 'quarantined keepiq_share_targets row '.$row['id'].' ('.$verdict['reason'].'; the copy predates it by '.$verdict['gap']
 				.'s); its secret was left untouched',
 			row: $row,
 		);
@@ -619,59 +613,36 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 	}//end judge()
 
 	/**
-	 * When the share row was written, and by how many seconds its copy predates it; null when either time is unreadable.
+	 * The reason to quarantine a candidate row and by how many seconds its copy predates it: the first signal about
+	 * the share rows that holds, else a copy that predates its share row by more than the mint window. Null when
+	 * either time is unreadable or no signal holds.
 	 *
 	 * @param array<string,string> $row The candidate, as candidatePage() reads it
 	 *
-	 * @return array{row: DateTime, gap: int}|null
+	 * @return array{reason: string, gap: int}|null One of the REASON_ constants, and the gap in seconds
 	 */
-	private function createdTimes(array $row): ?array {
+	private function verdict(array $row): ?array {
 		$rowCreatedAt  = $this->toDateTime(value: $row['rowCreatedAt']);
 		$copyCreatedAt = $this->toDateTime(value: $row['copyCreatedAt']);
 		if ($rowCreatedAt === null || $copyCreatedAt === null) {
 			return null;
 		}
 
-		return ['row' => $rowCreatedAt, 'gap' => ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp())];
-	}//end createdTimes()
-
-	/**
-	 * The reason to quarantine a candidate row: the first signal about the share rows that holds, else a copy that
-	 * predates its share row by more than the mint window, else null.
-	 *
-	 * @param array<string,string>          $row   The candidate, as candidatePage() reads it
-	 * @param array{row: DateTime, gap: int} $times See createdTimes()
-	 *
-	 * @return string|null One of the REASON_ constants
-	 */
-	private function reasonFor(array $row, array $times): ?string {
-		$reason = $this->quarantineReason(row: $row, rowCreatedAt: $times['row']);
-		if ($reason === null && $times['gap'] > self::MINT_WINDOW_SECONDS) {
-			return self::REASON_COPY_PREDATES_ROW;
-		}
-
-		return $reason;
-	}//end reasonFor()
-
-	/**
-	 * The first signal about the share rows that holds for a candidate row, or null when none does.
-	 *
-	 * @param array<string,string> $row          The candidate, as candidatePage() reads it
-	 * @param DateTime             $rowCreatedAt When the share row was written
-	 *
-	 * @return string|null One of the REASON_ constants
-	 */
-	private function quarantineReason(array $row, DateTime $rowCreatedAt): ?string {
+		$gap = ($rowCreatedAt->getTimestamp() - $copyCreatedAt->getTimestamp());
 		if ($this->sharedBefore(copyId: $row['secretId'], before: $rowCreatedAt) === true) {
-			return self::REASON_COPY_SHARED_BEFORE_ROW;
+			return ['reason' => self::REASON_COPY_SHARED_BEFORE_ROW, 'gap' => $gap];
 		}
 
 		if ($row['createdAsSecret'] === '1') {
-			return self::REASON_COPY_CREATED_AS_SECRET;
+			return ['reason' => self::REASON_COPY_CREATED_AS_SECRET, 'gap' => $gap];
+		}
+
+		if ($gap > self::MINT_WINDOW_SECONDS) {
+			return ['reason' => self::REASON_COPY_PREDATES_ROW, 'gap' => $gap];
 		}
 
 		return null;
-	}//end quarantineReason()
+	}//end verdict()
 
 	/**
 	 * Whether the copy was shared, with anyone, no later than the given

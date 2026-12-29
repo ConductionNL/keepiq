@@ -410,7 +410,12 @@ class ShareSyncGuards {
 		$carried     = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
 		$whenLeftOut = self::whenLeftOut(sourceHolds: $sourceHolds, carried: $carried);
 		foreach (array_filter($rows, fn (array $update): bool => $this->carriesValue(update: $update)) as $index => $update) {
-			$action = self::rowAction(hasField: array_key_exists($field, $update), whenLeftOut: $whenLeftOut);
+			// A row that carries the field is checked; one that leaves it out does what whenLeftOut() says.
+			$action = $whenLeftOut;
+			if (array_key_exists($field, $update) === true) {
+				$action = 'check';
+			}
+
 			if ($action === 'clear') {
 				$updates[$index][$field] = null;
 			}
@@ -443,22 +448,6 @@ class ShareSyncGuards {
 
 		return 'skip';
 	}//end whenLeftOut()
-
-	/**
-	 * What one row does with the field: a row that carries it is checked, one that leaves it out does what whenLeftOut() says.
-	 *
-	 * @param bool   $hasField    Whether the row carries the field
-	 * @param string $whenLeftOut See whenLeftOut()
-	 *
-	 * @return string `clear`, `check` or `skip`
-	 */
-	private static function rowAction(bool $hasField, string $whenLeftOut): string {
-		if ($hasField === true) {
-			return 'check';
-		}
-
-		return $whenLeftOut;
-	}//end rowAction()
 
 	/**
 	 * Refuse a sync that does not name the source and every live copy, and nothing else.
