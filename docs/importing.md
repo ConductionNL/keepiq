@@ -45,10 +45,10 @@ guidance.
    passwords, where it will land and its members. Keepiq proposes a destination
    for each vault:
 
-   - **Existing: <name>** when you can write to a team folder with the vault's
+   - **Existing**, for example "Existing: Algemeen", when you can write to a team folder with the vault's
      name. Its current members are shown and cannot be changed here. The
      vault's passwords are moved into that team folder after the import.
-   - **New: <name>** when no team folder has that name. You can change the name
+   - **New**, for example "New: Backoffice", when no team folder has that name. You can change the name
      and pick the members (users and groups). The export holds no member
      information, so members are always picked by hand.
 
