@@ -113,18 +113,14 @@ class PasskeyEnrolmentCeremony {
 			$this->refuse(uid: $uid, reason: 'attestation or assertion missing');
 		}
 
-		try {
-			$verified = $this->verifier->verifyEnrolment(
-				uid: $uid,
-				rpId: $clientRpId ?? $this->webRpId(),
-				proof: new EnrolmentProof(
-					challenge: $pending['challenge'], assertionChallenge: $pending['assertionChallenge'],
-					attestation: $attestation, assertion: $assertion
-				),
-			);
-		} catch (PasskeyVerificationException $exception) {
-			$this->refuse(uid: $uid, reason: $exception->getMessage());
-		}
+		$verified = $this->verifyProof(
+			uid: $uid,
+			rpId: $clientRpId ?? $this->webRpId(),
+			proof: new EnrolmentProof(
+				challenge: $pending['challenge'], assertionChallenge: $pending['assertionChallenge'],
+				attestation: $attestation, assertion: $assertion
+			),
+		);
 
 		if (hash_equals($verified->credentialId, (string)($dto['credentialId'] ?? '')) === false) {
 			$this->refuse(uid: $uid, reason: 'credential id differs from the attested one');
@@ -132,6 +128,25 @@ class PasskeyEnrolmentCeremony {
 
 		return $verified;
 	}//end verify()
+
+	/**
+	 * Verify the enrolment proof, refusing it when the verifier does.
+	 *
+	 * @param string $uid The calling owner
+	 * @param string $rpId The relying party the proof is checked against
+	 * @param EnrolmentProof $proof The challenges, attestation and assertion
+	 *
+	 * @return VerifiedPasskey
+	 *
+	 * @throws InvalidArgumentException When the verifier refuses the proof
+	 */
+	private function verifyProof(string $uid, string $rpId, EnrolmentProof $proof): VerifiedPasskey {
+		try {
+			return $this->verifier->verifyEnrolment(uid: $uid, rpId: $rpId, proof: $proof);
+		} catch (PasskeyVerificationException $exception) {
+			$this->refuse(uid: $uid, reason: $exception->getMessage());
+		}
+	}//end verifyProof()
 
 	/**
 	 * Log a refused enrolment and refuse it with a generic message.
