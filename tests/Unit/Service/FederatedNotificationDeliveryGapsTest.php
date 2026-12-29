@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Keepiq\Service\FederatedNotificationDelivery
  * @uses   \OCA\Keepiq\Db\FederatedShare
+ * @uses   \OCA\Keepiq\Service\FederatedNotificationAttempt
  * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
 class FederatedNotificationDeliveryGapsTest extends TestCase {
