@@ -33,6 +33,7 @@ use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Kernel\AppIdentity;
 use OCA\Keepiq\Kernel\Contracts\ShareServiceInterface;
 use OCA\Keepiq\Kernel\Contracts\VaultKeyProofServiceInterface;
+use OCA\Keepiq\Service\ShareRestriction;
 use OCA\Keepiq\Service\ShareRestrictionRules;
 use OCA\Keepiq\Support\MessageResponse;
 use OCP\AppFramework\Http;
@@ -147,11 +148,24 @@ class ShareController extends OCSController {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->applyRestriction(shareId: $id, restriction: $restriction, userId: $user->getUID());
+	}//end update()
+
+	/**
+	 * Store a share's restriction and answer with the share, or with the refusal.
+	 *
+	 * @param string $shareId     The share-target row ID
+	 * @param ShareRestriction $restriction The validated restriction
+	 * @param string $userId      The acting user
+	 *
+	 * @return JSONResponse
+	 */
+	private function applyRestriction(string $shareId, ShareRestriction $restriction, string $userId): JSONResponse {
 		try {
 			$share = $this->shareService->updateRestriction(
-				shareId: $id,
+				shareId: $shareId,
 				restriction: $restriction,
-				userId: $user->getUID()
+				userId: $userId
 			);
 		} catch (ForbiddenException $e) {
 			// A delegate's copy from another organisation.
@@ -171,7 +185,7 @@ class ShareController extends OCSController {
 		}
 
 		return new JSONResponse(data: $share->jsonSerialize());
-	}//end update()
+	}//end applyRestriction()
 
 	/**
 	 * Revoke a share target.
