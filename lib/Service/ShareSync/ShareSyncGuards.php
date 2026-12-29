@@ -408,13 +408,25 @@ class ShareSyncGuards {
 	 */
 	private function mirrorField(string $field, bool $sourceHolds, array $rows, array $updates): array {
 		$carried     = array_filter($rows, static fn (array $update): bool => array_key_exists($field, $update)) !== [];
-		$whenLeftOut = $this->leftOutAction(sourceHolds: $sourceHolds, carried: $carried);
+		// What a row that carries a value but leaves the field out does: blank the field when the source
+		// holds none, check it against the source when another row carries it, else leave it alone.
+		$whenLeftOut = 'skip';
+		if ($sourceHolds === false) {
+			$whenLeftOut = 'clear';
+		} elseif ($carried === true) {
+			$whenLeftOut = 'check';
+		}
+
 		foreach ($rows as $index => $update) {
 			if ($this->carriesValue(update: $update) === false) {
 				continue;
 			}
 
-			$action = $this->rowAction(left: array_key_exists($field, $update) === false, whenLeftOut: $whenLeftOut);
+			$action = $whenLeftOut;
+			if (array_key_exists($field, $update) === true) {
+				$action = 'check';
+			}
+
 			if ($action === 'clear') {
 				$updates[$index][$field] = null;
 			}
@@ -469,42 +481,6 @@ class ShareSyncGuards {
 	}//end withoutValuelessCopies()
 
 	/**
-	 * What to do with a row that carries a value: check it, unless it leaves the field out.
-	 *
-	 * @param bool $left Whether the row leaves the field out
-	 * @param string $whenLeftOut What to do with a row that leaves it out (leftOutAction())
-	 *
-	 * @return string `clear`, `skip` or `check`
-	 */
-	private function rowAction(bool $left, string $whenLeftOut): string {
-		if ($left === false) {
-			return 'check';
-		}
-
-		return $whenLeftOut;
-	}//end rowAction()
-
-	/**
-	 * What to do with a row that carries a value but leaves a field out.
-	 *
-	 * @param bool $sourceHolds Whether the source holds a value for the field after this sync
-	 * @param bool $carried Whether any row of the sync carries the field
-	 *
-	 * @return string `clear` (blank the field, then move on), `skip` (leave it) or `check` (it must mirror the source)
-	 */
-	private function leftOutAction(bool $sourceHolds, bool $carried): string {
-		if ($sourceHolds === false) {
-			return 'clear';
-		}
-
-		if ($carried === true) {
-			return 'check';
-		}
-
-		return 'skip';
-	}//end leftOutAction()
-
-	/**
 	 * Whether an update row carries a value blob for a field.
 	 *
 	 * @param array<string,mixed> $update The blob row
@@ -543,10 +519,6 @@ class ShareSyncGuards {
 	 * @return bool
 	 */
 	private function carriesValue(array $update): bool {
-		if (isset($update['key']) === true && $update['key'] !== '') {
-			return true;
-		}
-
-		return array_intersect(array_diff(Secret::VALUE_FIELDS, ['key']), array_keys($update)) !== [];
+		return ($update['key'] ?? '') !== '' || array_intersect(array_diff(Secret::VALUE_FIELDS, ['key']), array_keys($update)) !== [];
 	}//end carriesValue()
 }//end class
