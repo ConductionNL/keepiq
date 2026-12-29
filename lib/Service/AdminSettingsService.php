@@ -800,8 +800,20 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 	 * @throws InvalidArgumentException On out-of-bounds values.
 	 */
 	private function updateLeaseSettings(array $data): void {
-		$appId = AppIdentity::APP_ID;
+		$this->updateLeaseTtls(data: $data);
+		$this->updateLeaseFlags(data: $data);
+	}//end updateLeaseSettings()
 
+	/**
+	 * The two lease TTLs, each at least 60 seconds.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a TTL is below 60 seconds.
+	 */
+	private function updateLeaseTtls(array $data): void {
 		foreach (['lease_default_ttl_seconds', 'lease_max_ttl_seconds'] as $leaseKey) {
 			if (isset($data[$leaseKey]) === true) {
 				$ttl = (int)$data[$leaseKey];
@@ -809,22 +821,25 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 					throw new InvalidArgumentException($leaseKey . ' must be at least 60 seconds');
 				}
 
-				$this->appConfig->setValueInt($appId, $leaseKey, $ttl);
+				$this->appConfig->setValueInt(AppIdentity::APP_ID, $leaseKey, $ttl);
 			}
 		}
+	}//end updateLeaseTtls()
 
-		if (isset($data['lease_renewable']) === true) {
-			$this->appConfig->setValueBool($appId, 'lease_renewable', (bool)$data['lease_renewable']);
+	/**
+	 * The two lease on/off flags.
+	 *
+	 * @param array<string,mixed> $data The admin-settings input
+	 *
+	 * @return void
+	 */
+	private function updateLeaseFlags(array $data): void {
+		foreach (['lease_renewable', 'lease_revocation_blocks_refetch'] as $flagKey) {
+			if (isset($data[$flagKey]) === true) {
+				$this->appConfig->setValueBool(AppIdentity::APP_ID, $flagKey, (bool)$data[$flagKey]);
+			}
 		}
-
-		if (isset($data['lease_revocation_blocks_refetch']) === true) {
-			$this->appConfig->setValueBool(
-				$appId,
-				'lease_revocation_blocks_refetch',
-				(bool)$data['lease_revocation_blocks_refetch']
-			);
-		}
-	}//end updateLeaseSettings()
+	}//end updateLeaseFlags()
 
 	/**
 	 * Version retention (secret-version-history §4.1). A floor of 1 kept
