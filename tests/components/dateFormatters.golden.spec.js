@@ -17,7 +17,7 @@ import SecretActivityTab from '../../src/components/SecretActivityTab.vue'
 import AdminAuditSection from '../../src/components/settings/AdminAuditSection.vue'
 import HoneySection from '../../src/components/settings/HoneySection.vue'
 import SiemSection from '../../src/components/settings/SiemSection.vue'
-import PersonalActivityView from '../../src/views/PersonalActivityView.vue'
+import { auditFormatters } from '../../src/utils/auditFormatters.js'
 
 const ISO = '2026-10-01T10:00:00+00:00'
 const SHOWN = new Date(ISO).toLocaleString()
@@ -38,7 +38,7 @@ describe.each([
 
 describe.each([
 	['SecretActivityTab.relativeTime', SecretActivityTab.methods.relativeTime],
-	['PersonalActivityView.formatTime', PersonalActivityView.methods.formatTime],
+	['auditFormatters.auditTime', auditFormatters.auditTime],
 	['AdminAuditSection.formatTime', AdminAuditSection.methods.formatTime],
 ])('%s', (_name, format) => {
 	it('shows a timestamp as locale date-time, and nothing for none', () => {

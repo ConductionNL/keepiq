@@ -114,6 +114,7 @@
 			:supportDialog="showSupportDialog"
 			:manifest="manifest"
 			:customComponents="shellCustomComponents"
+			:formatters="auditFormatters"
 			:pageTypes="pageTypes"
 			:registry="registry"
 			appId="keepiq"
@@ -478,6 +479,7 @@ import { useEncryptionSuiteStore } from './store/modules/encryptionSuite.js'
 import { useOfflineStore } from './store/modules/offline.js'
 import { useSessionStore } from './store/modules/session.js'
 import { initializeStores } from './store/store.js'
+import { auditFormatters } from './utils/auditFormatters.js'
 import { activeDetailSecretId, closeDetailLocation } from './utils/detailRoute.js'
 import {
 	currentAppsWebRoots,
@@ -622,6 +624,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The cell formatters CnAppRoot resolves a manifest column's `formatter` id against.
+		 *
+		 * @return {object} Map of formatter id to formatting function.
+		 * @spec exclude Shell plumbing: hands the audit formatters to the app shell; the formatters carry the spec.
+		 */
+		auditFormatters() {
+			return auditFormatters
+		},
+
 		/**
 		 * The `customComponents` map CnAppRoot receives: the page components
 		 * main.js derives from src/registry.js, plus the Integrations page's
