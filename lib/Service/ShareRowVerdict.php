@@ -87,6 +87,17 @@ final class ShareRowVerdict implements ShareRowVerdictInterface {
 	}//end __construct()
 
 	/**
+	 * The judged state of the share row lookup.
+	 *
+	 * @return string
+	 *
+	 * @spec exclude Accessor for the state the constructor stored.
+	 */
+	public function state(): string {
+		return $this->state;
+	}//end state()
+
+	/**
 	 * The row, only when it is trusted.
 	 *
 	 * @return ShareTarget|null
