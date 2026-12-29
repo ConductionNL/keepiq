@@ -720,6 +720,8 @@ export default {
 	flex-direction: column;
 	gap: 12px;
 	max-width: 100%;
+	/* The dialog header insets its title 4px; the body takes the same 4px so both start on one edge. */
+	padding: 4px 4px 12px;
 
 	@media (min-width: 600px) {
 		min-width: 480px;
