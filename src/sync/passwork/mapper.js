@@ -166,48 +166,41 @@ function tagNames(item) {
 }
 
 /**
- * The members of one mapped secret, with the names already used so a clash
- * gets a free name.
+ * The lower-case type of a custom field.
  *
- * @return {{members: Array<object>, add: function({name: string, value: string, hidden: (boolean|undefined)}): void}} The collector.
+ * @param {{type?: string}} custom The decrypted custom field.
+ * @return {string} The type.
  */
-function memberSink() {
-	const members = []
-	const taken = new Set()
-	return {
-		members,
-		add({ name, value, hidden = false }) {
-			const member = { name: freeName(name, taken), value }
-			if (hidden) {
-				member.schema = HIDDEN
-			}
-			members.push(member)
-		},
+function customType(custom) {
+	return String(custom.type ?? '').toLowerCase()
+}
+
+/**
+ * Whether a custom field is a TOTP field with a seed.
+ *
+ * @param {{type?: string, value?: string}} custom The decrypted custom field.
+ * @return {boolean} True for a TOTP field whose value is not blank.
+ */
+function isTotpSeed(custom) {
+	return customType(custom) === 'totp' && String(custom.value ?? '').trim() !== ''
+}
+
+/**
+ * One custom field as a member; password and TOTP fields are hidden.
+ *
+ * @param {{name: string, type?: string, value?: string}} custom The decrypted custom field.
+ * @param {Set<string>} taken Names already used (lower case).
+ * @return {{name: string, value: string, schema?: object}} The member.
+ */
+function customMember(custom, taken) {
+	const member = {
+		name: freeName(custom.name, taken),
+		value: String(custom.value ?? ''),
 	}
-}
-
-/**
- * Whether a custom field is a TOTP field with a value.
- *
- * @param {{type: string, value: string}} custom The decrypted custom field.
- * @return {boolean} True when it can serve as the TOTP seed.
- */
-function hasTotpValue(custom) {
-	return (
-		String(custom.type ?? '').toLowerCase() === 'totp'
-		&& String(custom.value ?? '').trim() !== ''
-	)
-}
-
-/**
- * Whether a custom field's value is hidden: passwords and TOTP seeds.
- *
- * @param {string} type The custom field's type.
- * @return {boolean} True when the member is hidden.
- */
-function isHiddenType(type) {
-	const lower = String(type ?? '').toLowerCase()
-	return lower === 'password' || lower === 'totp'
+	if (['password', 'totp'].includes(customType(custom))) {
+		member.schema = HIDDEN
+	}
+	return member
 }
 
 /**
@@ -215,21 +208,17 @@ function isHiddenType(type) {
  * custom field becomes the secret's TOTP seed instead of a member.
  *
  * @param {Array<{name: string, type: string, value: string}>} customs The decrypted custom fields.
- * @param {{add: function(object): void}} sink The members so far; extended in place.
+ * @param {{members: Array<object>, taken: Set<string>}} list The members so far (extended in place) and the names already used (lower case).
  * @return {string} The TOTP seed, or an empty string.
  */
-function addCustomMembers(customs, sink) {
+function addCustomMembers(customs, { members, taken }) {
 	let totp = ''
 	for (const custom of customs) {
-		if (totp === '' && hasTotpValue(custom)) {
+		if (totp === '' && isTotpSeed(custom)) {
 			totp = String(custom.value).trim()
 			continue
 		}
-		sink.add({
-			name: custom.name,
-			value: String(custom.value ?? ''),
-			hidden: isHiddenType(custom.type),
-		})
+		members.push(customMember(custom, taken))
 	}
 	return totp
 }
@@ -292,17 +281,17 @@ function attachmentOf(attachment) {
  * Add the description and the tags as members, when the item has them.
  *
  * @param {object} item The Passwork item.
- * @param {{add: function(object): void}} sink The members so far; extended in place.
+ * @param {{members: Array<object>, taken: Set<string>}} list The members so far (extended in place) and the names already used (lower case).
  * @return {void}
  */
-function addNoteMembers(item, sink) {
+function addNoteMembers(item, { members, taken }) {
 	const description = descriptionOf(item)
 	if (description !== '') {
-		sink.add({ name: NOTES_FIELD, value: description })
+		members.push({ name: freeName(NOTES_FIELD, taken), value: description })
 	}
 	const tags = tagNames(item)
 	if (tags.length > 0) {
-		sink.add({ name: TAGS_FIELD, value: tags.join(', ') })
+		members.push({ name: freeName(TAGS_FIELD, taken), value: tags.join(', ') })
 	}
 }
 
@@ -322,10 +311,10 @@ function addNoteMembers(item, sink) {
  * @spec openspec/changes/passwork-sync/specs/passwork-sync/spec.md#REQ-PWS-006
  */
 export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}) {
-	const sink = memberSink()
+	const list = { members: [], taken: new Set() }
 
-	addNoteMembers(item, sink)
-	const totp = addCustomMembers(decrypted.customs || [], sink)
+	addNoteMembers(item, list)
+	const totp = addCustomMembers(decrypted.customs || [], list)
 
 	const url = String(item.url ?? '')
 	const additionalUrls = extraUrls(item, url)
@@ -336,7 +325,7 @@ export function mapItem(item, decrypted, { folders = [], attachments = [] } = {}
 		login: loginOf(item),
 		key: String(decrypted.password ?? ''),
 		totp,
-		additionalFields: membersToObject(sink.members),
+		additionalFields: membersToObject(list.members),
 	}
 	if (additionalUrls.length > 0) {
 		secret.additionalUrls = additionalUrls

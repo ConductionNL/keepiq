@@ -404,18 +404,59 @@ class SecretTypeService implements SecretTypeServiceInterface {
 			throw new NotFoundException(message: 'Secret type not found');
 		}
 
-		if ($type->getScope() === 'system') {
-			throw new ForbiddenException(message: 'System secret types cannot be modified or deleted');
-		}
-
-		if ($type->getScope() === 'user' && $type->getOwnerId() !== $userId) {
-			throw new ForbiddenException(message: 'This secret type belongs to another user');
-		}
-
-		if ($type->getScope() === 'global' && $isAdmin === false) {
-			throw new ForbiddenException(message: 'Only administrators can manage global types');
-		}
+		$this->assertManageableBy(type: $type, userId: $userId, isAdmin: $isAdmin);
 
 		return $type;
 	}//end loadManageable()
+
+	/**
+	 * Refuse a type the requester may not manage, by its scope.
+	 *
+	 * @param SecretType $type    The type
+	 * @param string     $userId  The requesting Nextcloud user ID
+	 * @param bool       $isAdmin Whether the requester is an administrator
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When the requester may not manage the type
+	 */
+	private function assertManageableBy(SecretType $type, string $userId, bool $isAdmin): void {
+		match ($type->getScope()) {
+			'system' => throw new ForbiddenException(message: 'System secret types cannot be modified or deleted'),
+			'user' => $this->assertOwnedBy(type: $type, userId: $userId),
+			'global' => $this->assertAdmin(isAdmin: $isAdmin),
+			default => null,
+		};
+	}//end assertManageableBy()
+
+	/**
+	 * Refuse a user type that belongs to someone else.
+	 *
+	 * @param SecretType $type   The user type
+	 * @param string     $userId The requesting Nextcloud user ID
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When another user owns the type
+	 */
+	private function assertOwnedBy(SecretType $type, string $userId): void {
+		if ($type->getOwnerId() !== $userId) {
+			throw new ForbiddenException(message: 'This secret type belongs to another user');
+		}
+	}//end assertOwnedBy()
+
+	/**
+	 * Refuse a global type to a requester who is not an administrator.
+	 *
+	 * @param bool $isAdmin Whether the requester is an administrator
+	 *
+	 * @return void
+	 *
+	 * @throws ForbiddenException When the requester is not an administrator
+	 */
+	private function assertAdmin(bool $isAdmin): void {
+		if ($isAdmin === false) {
+			throw new ForbiddenException(message: 'Only administrators can manage global types');
+		}
+	}//end assertAdmin()
 }//end class

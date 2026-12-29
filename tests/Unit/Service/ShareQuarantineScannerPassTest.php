@@ -31,6 +31,7 @@ use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
+use OCA\Keepiq\Service\StoredDateTime;
 use OCA\Keepiq\Service\SiemService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -50,6 +51,7 @@ use stdClass;
  * The pass, the on-the-spot judgement and the quarantine audit.
  */
 #[CoversClass(ShareQuarantineScanner::class)]
+#[UsesClass(StoredDateTime::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(AuditEvent::class)]
 #[UsesClass(AuditEventFactory::class)]
