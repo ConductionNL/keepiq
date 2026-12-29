@@ -39,14 +39,17 @@
 </template>
 
 <script>
+// Admin section for the Apple Team ID behind the iOS universal links.
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcNoteCard, NcTextField } from '@nextcloud/vue'
 import { adminSettingsForm } from '../../mixins/adminSettingsForm.js'
 
+const SETTINGS_URL = '/apps/keepiq/api/settings/admin/general'
+
 export default {
 	name: 'AppLinksSection',
 	components: { CnSettingsSection, NcNoteCard, NcTextField },
-	mixins: [adminSettingsForm('/apps/keepiq/api/settings/admin/general')],
+	mixins: [adminSettingsForm(SETTINGS_URL)],
 
 	data() {
 		return {
