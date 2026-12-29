@@ -326,6 +326,12 @@
 							)
 						}}
 					</li>
+					<li
+						v-for="placed in store.summary.vaultPlacements || []"
+						:key="'vault-' + placed.vault"
+						data-testid="import-vault-placement">
+						{{ placementText(placed) }}
+					</li>
 				</ul>
 				<template v-if="store.summary.rejectedRows.length">
 					<h4>{{ t('keepiq', 'Rejected rows') }}</h4>
@@ -398,6 +404,7 @@ import VaultTeamFolders from '../components/import/VaultTeamFolders.vue'
 import LoginExtrasMarkers from '../components/LoginExtrasMarkers.vue'
 import { isKdbx } from '../import/model.js'
 import { listParsers } from '../import/parserRegistry.js'
+import { DESTINATION_EXISTING, DESTINATION_NONE } from '../import/vaultDestinations.js'
 import { useVaultSharingStore } from '../import/vaultTeamFolders.js'
 import { useImportStore } from '../store/modules/import.js'
 import { useSessionStore } from '../store/modules/session.js'
@@ -541,6 +548,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The summary line saying where one Passwork vault went (keepiq#2962).
+		 *
+		 * @param {{vault: string, kind: string, name: string}} placed The vault's placement.
+		 * @return {string} The line.
+		 */
+		placementText(placed) {
+			if (placed.kind === DESTINATION_NONE) {
+				return t('keepiq', '{vault}: kept in your own vault, not shared', { vault: placed.vault })
+			}
+			if (placed.kind === DESTINATION_EXISTING) {
+				return t('keepiq', '{vault}: moved into the existing team folder {name}', { vault: placed.vault, name: placed.name })
+			}
+			return t('keepiq', '{vault}: shared as the new team folder {name}', { vault: placed.vault, name: placed.name })
+		},
+
 		t,
 		n,
 

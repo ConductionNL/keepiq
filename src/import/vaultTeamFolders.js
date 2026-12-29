@@ -226,6 +226,18 @@ async function movedIntoTeamFolder(folder, destination) {
 }
 
 /**
+ * Where a vault went, for the summary: its destination kind and the team folder's name.
+ *
+ * @param {string} vault The vault name.
+ * @param {{kind: string, name: string}|undefined} destination The vault's destination.
+ * @return {{vault: string, kind: string, name: string}} The placement.
+ */
+function placement(vault, destination) {
+	const name = String(destination?.name ?? '').trim()
+	return { vault, kind: destination?.kind ?? DESTINATION_NEW, name: name === '' ? vault : name }
+}
+
+/**
  * The user's folders, freshly read; none when they cannot be read.
  *
  * @return {Promise<Array<object>>} The folders.
@@ -258,31 +270,28 @@ function vaultPath(rootFolder, vault) {
  *
  * @param {Array<string>} vaults The vault names.
  * @param {string} rootFolder The folder the import went beneath, or ''.
- * @return {Promise<{shared: number, failed: Array<string>, kept: Array<string>}>} The result; `kept` names the vaults the importer chose not to share.
+ * @return {Promise<{shared: number, failed: Array<string>, kept: Array<string>, placed: Array<{vault: string, kind: string, name: string}>}>} The result; `kept` names the vaults the importer chose not to share, `placed` says per vault where it went.
  * @spec openspec/changes/passwork-json-import/specs/secret-import/spec.md#requirement-passwork-vaults-stay-separate-and-can-become-team-folders
  */
 export async function shareVaultTeamFolders(vaults, rootFolder) {
 	const sharing = useVaultSharingStore()
 	const wanted = sharing.enabled ? vaults : []
 	const folders = wanted.length > 0 ? await currentFolders() : []
-	const result = { shared: 0, failed: [], kept: [] }
+	const result = { shared: 0, failed: [], kept: [], placed: [] }
 	for (const vault of wanted) {
 		const destination = sharing.destinations[vault]
 		if (destination?.kind === DESTINATION_NONE) {
 			result.kept.push(vault)
+			result.placed.push({ vault, kind: DESTINATION_NONE, name: vault })
 			continue
 		}
 		const folder = folderAt(folders, vaultPath(rootFolder, vault))
-		if (destination?.kind === DESTINATION_EXISTING) {
-			if (await movedIntoTeamFolder(folder, destination)) {
-				result.shared += 1
-			} else {
-				result.failed.push(vault)
-			}
-			continue
-		}
-		if (await renamedForNewTeamFolder(folder, destination) && await sharedVault(folder, sharing.members[vault])) {
+		const done = destination?.kind === DESTINATION_EXISTING
+			? await movedIntoTeamFolder(folder, destination)
+			: await renamedForNewTeamFolder(folder, destination) && await sharedVault(folder, sharing.members[vault])
+		if (done) {
 			result.shared += 1
+			result.placed.push(placement(vault, destination))
 		} else {
 			result.failed.push(vault)
 		}

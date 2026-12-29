@@ -6561,7 +6561,10 @@ OC.L10N.register(
         "Only the owner": "Alleen de eigenaar",
         "Existing: {name}": "Bestaand: {name}",
         "New: {name}": "Nieuw: {name}",
-        "Do not share (stays in my vault)": "Niet delen (blijft in mijn kluis)"
+        "Do not share (stays in my vault)": "Niet delen (blijft in mijn kluis)",
+        "{vault}: kept in your own vault, not shared": "{vault}: in je eigen kluis gehouden, niet gedeeld",
+        "{vault}: moved into the existing team folder {name}": "{vault}: verplaatst naar de bestaande teammap {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: gedeeld als de nieuwe teammap {name}"
     },
     "nplurals=2; plural=(n != 1);"
 )

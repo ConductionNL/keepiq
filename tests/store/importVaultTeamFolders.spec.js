@@ -99,7 +99,7 @@ describe('Passwork vaults as team folders', () => {
 		])
 		const result = await shareVaultTeamFolders(['Ops', 'Finance'], '')
 
-		expect(result).toEqual({ shared: 2, failed: [], kept: [] })
+		expect(result).toEqual({ shared: 2, failed: [], kept: [], placed: [{ vault: 'Ops', kind: 'new', name: 'Ops' }, { vault: 'Finance', kind: 'new', name: 'Finance' }] })
 		expect(spies.shareFolder.mock.calls).toEqual([['f-ops'], ['f-fin']])
 		expect(spies.addMember.mock.calls).toEqual([['tf-f-ops', 'group', 'ops']])
 		// A vault with nobody picked is a team folder with only its owner.
@@ -115,7 +115,7 @@ describe('Passwork vaults as team folders', () => {
 	it('lists a vault whose sharing fails and goes on with the others', async () => {
 		const spies = mockStores(new Set(['f-ops']))
 		const result = await shareVaultTeamFolders(['Ops', 'Missing', 'Finance'], '')
-		expect(result).toEqual({ shared: 1, failed: ['Ops', 'Missing'], kept: [] })
+		expect(result).toEqual({ shared: 1, failed: ['Ops', 'Missing'], kept: [], placed: [{ vault: 'Finance', kind: 'new', name: 'Finance' }] })
 		expect(spies.shareFolder).toHaveBeenCalledWith('f-fin')
 	})
 
@@ -123,7 +123,7 @@ describe('Passwork vaults as team folders', () => {
 		const spies = mockStores()
 		useVaultSharingStore().setDestination('Ops', { kind: 'none', name: 'Ops' })
 		const result = await shareVaultTeamFolders(['Ops', 'Finance'], '')
-		expect(result).toEqual({ shared: 1, failed: [], kept: ['Ops'] })
+		expect(result).toEqual({ shared: 1, failed: [], kept: ['Ops'], placed: [{ vault: 'Ops', kind: 'none', name: 'Ops' }, { vault: 'Finance', kind: 'new', name: 'Finance' }] })
 		expect(spies.shareFolder.mock.calls).toEqual([['f-fin']])
 	})
 
@@ -133,6 +133,7 @@ describe('Passwork vaults as team folders', () => {
 		useVaultSharingStore().setDestination('Ops', { kind: 'new', name: 'Operations' })
 		const result = await shareVaultTeamFolders(['Ops'], '')
 		expect(rename.mock.calls).toEqual([['f-ops', { name: 'Operations' }]])
+		expect(result.placed).toEqual([{ vault: 'Ops', kind: 'new', name: 'Operations' }])
 		expect(spies.shareFolder.mock.calls).toEqual([['f-ops']])
 		expect(result.shared).toBe(1)
 	})
@@ -162,7 +163,7 @@ describe('Passwork vaults as team folders', () => {
 
 		const result = await shareVaultTeamFolders(['Ops'], '')
 
-		expect(result).toEqual({ shared: 1, failed: [], kept: [] })
+		expect(result).toEqual({ shared: 1, failed: [], kept: [], placed: [{ vault: 'Ops', kind: 'existing', name: 'Algemeen' }] })
 		expect(contribute.mock.calls).toEqual([
 			['tf-alg', { id: 's1', folderId: 'f-alg', name: 'open s1' }],
 			['tf-alg', { id: 's2', folderId: 'f-alg', name: 'open s2' }],
@@ -192,6 +193,7 @@ describe('Passwork vaults as team folders', () => {
 			shared: 0,
 			failed: [],
 			kept: [],
+			placed: [],
 		})
 		expect(spies.shareFolder).not.toHaveBeenCalled()
 	})
@@ -201,7 +203,7 @@ describe('Passwork vaults as team folders', () => {
 			new Error('down'),
 		)
 		const result = await shareVaultTeamFolders(['Ops'], '')
-		expect(result).toEqual({ shared: 0, failed: ['Ops'], kept: [] })
+		expect(result).toEqual({ shared: 0, failed: ['Ops'], kept: [], placed: [] })
 	})
 
 	describe('the import commit', () => {

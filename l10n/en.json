@@ -2540,7 +2540,10 @@
         "Only the owner": "Only the owner",
         "Existing: {name}": "Existing: {name}",
         "New: {name}": "New: {name}",
-        "Do not share (stays in my vault)": "Do not share (stays in my vault)"
+        "Do not share (stays in my vault)": "Do not share (stays in my vault)",
+        "{vault}: kept in your own vault, not shared": "{vault}: kept in your own vault, not shared",
+        "{vault}: moved into the existing team folder {name}": "{vault}: moved into the existing team folder {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: shared as the new team folder {name}"
     },
     "plurals": {},
     "pluralForm": "nplurals=2; plural=(n != 1);"
