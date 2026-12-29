@@ -218,9 +218,24 @@ class AdminSettingsService implements AdminSettingsServiceInterface {
 		$this->extensionOrigins = ($extensionOrigins ?? new TrustedExtensionOrigins(appConfig: $appConfig));
 		$this->extensionSettings = new ExtensionSettings(appConfig: $appConfig, origins: $this->extensionOrigins);
 		$this->storageLimits = new StorageLimitSettings(appConfig: $appConfig);
-		$this->policyService = ($policyService
-			?? new PasswordPolicyService(appConfig: $appConfig, userSession: $userSession, eventDispatcher: $eventDispatcher));
+		$this->policyService = ($policyService ?? $this->defaultPolicyService(userSession: $userSession, eventDispatcher: $eventDispatcher));
 	}//end __construct()
+
+	/**
+	 * The org password policy built from the app config, when none is injected.
+	 *
+	 * @param IUserSession          $userSession     The user session (audit actor)
+	 * @param IEventDispatcher|null $eventDispatcher The audit dispatcher (policy changes)
+	 *
+	 * @return PasswordPolicyService
+	 */
+	private function defaultPolicyService(IUserSession $userSession, ?IEventDispatcher $eventDispatcher): PasswordPolicyService {
+		return new PasswordPolicyService(
+			appConfig: $this->appConfig,
+			userSession: $userSession,
+			eventDispatcher: $eventDispatcher,
+		);
+	}//end defaultPolicyService()
 
 	/**
 	 * Get admin-scoped settings (implement-dashboard-settings §1.3).
