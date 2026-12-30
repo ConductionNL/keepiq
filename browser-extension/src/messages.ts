@@ -15,6 +15,8 @@ export const kindSet = <K extends string>(kinds: Record<K, true>): ReadonlySet<s
 export type ContentToBackground =
 	/** Fire-and-forget. `passwordField`: the top frame has a login form with one, for fill on page load. */
 	| { kind: 'page_ready'; url: string; passwordField: boolean }
+	/** Fire-and-forget, top frame only: a one-time-code field became visible without a page load. Carries nothing; the sender names tab and URL. */
+	| { kind: 'code_field' }
 	| InlineOpen
 	| InlineClosed
 	| CaptureSubmitted
@@ -27,7 +29,7 @@ export type ContentToBackground =
 
 /** The only kinds a content script may send. */
 export const CONTENT_KINDS = kindSet<ContentToBackground['kind']>({
-	'page_ready': true, 'inline.open': true, 'inline.closed': true, 'capture.submitted': true, 'capture.reshow': true,
+	'page_ready': true, 'code_field': true, 'inline.open': true, 'inline.closed': true, 'capture.submitted': true, 'capture.reshow': true,
 	'passkey.start': true, 'passkey.abort': true, 'passkey.available': true,
 })
 
