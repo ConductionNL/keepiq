@@ -54,11 +54,13 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/FederationFixtures.php';
 require_once __DIR__ . '/OcmDoubles.php';
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareOwnerChangesTest extends TestCase {
 	use FederationFixtures;
 	use ShareRowJudgeFixture;
@@ -109,7 +111,7 @@ class FederatedShareOwnerChangesTest extends TestCase {
 		$this->store($row);
 
 		// The conditions are those of FederatedShareMapper's SQL.
-		$mapper = $this->createMock(FederatedShareMapper::class);
+		$mapper = $this->createStub(FederatedShareMapper::class);
 		$mapper->method('findById')->willReturnCallback(fn (string $id): FederatedShare => $this->read($id));
 		$mapper->method('update')->willReturnCallback(
 			function (FederatedShare $row): FederatedShare {
@@ -166,13 +168,13 @@ class FederatedShareOwnerChangesTest extends TestCase {
 		$source->setName('Supplier portal');
 		$source->setOwnerType('user');
 		$source->setOwnerId('alice');
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willReturn($source);
 		$this->source = $source;
 
-		$factory = $this->createMock(ICloudFederationFactory::class);
+		$factory = $this->createStub(ICloudFederationFactory::class);
 		$factory->method('getCloudFederationNotification')->willReturnCallback(static fn () => new FakeCloudFederationNotification());
-		$ocm = $this->createMock(ICloudFederationProviderManager::class);
+		$ocm = $this->createStub(ICloudFederationProviderManager::class);
 		$ocm->method('sendCloudNotification')->willReturnCallback(
 			function (string $remote, FakeCloudFederationNotification $notification): IResponse {
 				$onSend = $this->onSend;
@@ -188,30 +190,30 @@ class FederatedShareOwnerChangesTest extends TestCase {
 			}
 		);
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (AuditEvent $event): void {
 				$this->audit[] = $event;
 			}
 		);
 		$audit = new FederatedShareAuditTrail($dispatcher);
-		$messenger = new FederatedShareMessenger($ocm, $factory, $this->cloudIdManager(), $this->createMock(IUserManager::class));
+		$messenger = new FederatedShareMessenger($ocm, $factory, $this->cloudIdManager(), $this->createStub(IUserManager::class));
 		$this->delivery = new FederatedNotificationDelivery($mapper, $messenger, $audit, $secrets);
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(false);
 		$this->service = new FederatedShareService(
 			shareMapper: $mapper,
 			sources: new FederatedShareSources(secretMapper: $secrets, rowJudge: $this->shareRowJudge()),
 			partners: new FederationPartnerService(
 				$this->partnerMapper([$this->partner('cloud.partner.example', true, true)]),
-				$this->createMock(IClientService::class),
+				$this->createStub(IClientService::class),
 				$config
 			),
 			root: $this->rootService($this->caMapper()),
 			cloudIdManager: $this->cloudIdManager(),
 			messenger: $messenger,
-			random: $this->createMock(ISecureRandom::class),
+			random: $this->createStub(ISecureRandom::class),
 			delivery: $this->delivery,
 			audit: $audit,
 		);
@@ -245,12 +247,12 @@ class FederatedShareOwnerChangesTest extends TestCase {
 	}
 
 	private function controller(string $uid = 'alice'): FederatedShareController {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new FederatedShareController($this->createMock(IRequest::class), $this->service, $session);
+		return new FederatedShareController($this->createStub(IRequest::class), $this->service, $session);
 	}
 
 	/**
@@ -536,17 +538,17 @@ class FederatedShareOwnerChangesTest extends TestCase {
 		$partners = $this->createMock(FederationPartnerService::class);
 		$partners->expects($this->once())->method('remove')->with('p-cloud.partner.example');
 		$root = $this->rootService($this->caMapper());
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$controller = new FederationPartnerController(
-			$this->createMock(IRequest::class),
+			$this->createStub(IRequest::class),
 			$partners,
 			$root,
 			$session,
 			new \OCA\Keepiq\Service\FederationPartnerChanges(
 				$partners,
 				$this->service,
-				$this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalService::class),
-				$this->createMock(\OCA\Keepiq\Service\PartnerRootRenewalNotifier::class)
+				$this->createStub(\OCA\Keepiq\Service\PartnerRootRenewalService::class),
+				$this->createStub(\OCA\Keepiq\Service\PartnerRootRenewalNotifier::class)
 			)
 		);
 

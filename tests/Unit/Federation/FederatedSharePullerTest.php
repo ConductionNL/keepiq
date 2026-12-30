@@ -56,14 +56,14 @@ class FederatedSharePullerTest extends TestCase {
 		$row->setSharedSecretEnc('enc');
 		$partner = new FederationPartner();
 		$partner->setBaseUrl('https://alice.example');
-		$partners = $this->createMock(FederationPartnerMapper::class);
-		$partners->method('findById')->with('partner-1')->willReturn($partner);
-		$bob = $this->createMock(ICloudId::class);
+		$partners = $this->createStub(FederationPartnerMapper::class);
+		$partners->method('findById')->willReturnMap([['partner-1', $partner]]);
+		$bob = $this->createStub(ICloudId::class);
 		$bob->method('getId')->willReturn('bob@bob.example');
-		$cloudIds = $this->createMock(ICloudIdManager::class);
-		$cloudIds->method('getCloudId')->with('bob', null)->willReturn($bob);
-		$crypto = $this->createMock(ICrypto::class);
-		$crypto->method('decrypt')->with('enc')->willReturn('plain-secret');
+		$cloudIds = $this->createStub(ICloudIdManager::class);
+		$cloudIds->method('getCloudId')->willReturnMap([['bob', null, $bob]]);
+		$crypto = $this->createStub(ICrypto::class);
+		$crypto->method('decrypt')->willReturnMap([['enc', 'plain-secret']]);
 		$ocm = $this->createMock(IOCMDiscoveryService::class);
 		$ocm->expects($this->once())->method('requestRemoteOcmEndpoint')
 			->with($this->anything(), 'https://alice.example', $this->stringEndsWith('/shares/share%2F1'))
