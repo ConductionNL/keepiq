@@ -55,11 +55,11 @@ class BackupServiceListingTest extends TestCase {
 	 * @return BackupService
 	 */
 	private function service(ISimpleFolder $folder, IAppConfig $appConfig): BackupService {
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$factory = $this->createMock(IAppDataFactory::class);
+		$factory = $this->createStub(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValue')->willReturnMap(
 			[
 				['datadirectory', '', '/data'],
@@ -68,18 +68,18 @@ class BackupServiceListingTest extends TestCase {
 		);
 
 		return new BackupService(
-			writer: $this->createMock(ArchiveWriter::class),
-			cipher: $this->createMock(ArchiveCipher::class),
-			settings: $this->createMock(BackupSettings::class),
+			writer: $this->createStub(ArchiveWriter::class),
+			cipher: $this->createStub(ArchiveCipher::class),
+			settings: $this->createStub(BackupSettings::class),
 			store: new ArchiveStore(
 				appDataFactory: $factory,
 				config: $config,
-				tempManager: $this->createMock(ITempManager::class)
+				tempManager: $this->createStub(ITempManager::class)
 			),
 			appConfig: $appConfig,
-			time: $this->createMock(ITimeFactory::class),
-			audit: $this->createMock(AuditService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			time: $this->createStub(ITimeFactory::class),
+			audit: $this->createStub(AuditService::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 	}//end service()
 
@@ -108,7 +108,7 @@ class BackupServiceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testListArchivesNewestFirstWithoutContent(): void {
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn(
 			[
 				$this->archive(name: 'keepiq-backup-20261101-010000.zip', size: 100, mtime: 1000),
@@ -117,7 +117,7 @@ class BackupServiceListingTest extends TestCase {
 			]
 		);
 
-		$list = $this->service(folder: $folder, appConfig: $this->createMock(IAppConfig::class))->listArchives();
+		$list = $this->service(folder: $folder, appConfig: $this->createStub(IAppConfig::class))->listArchives();
 
 		self::assertSame(
 			expected: [
@@ -153,10 +153,10 @@ class BackupServiceListingTest extends TestCase {
 	 * @return void
 	 */
 	public function testListArchivesEmpty(): void {
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn([]);
 
-		$service = $this->service(folder: $folder, appConfig: $this->createMock(IAppConfig::class));
+		$service = $this->service(folder: $folder, appConfig: $this->createStub(IAppConfig::class));
 
 		self::assertSame(expected: [], actual: $service->listArchives());
 	}//end testListArchivesEmpty()
@@ -182,7 +182,7 @@ class BackupServiceListingTest extends TestCase {
 
 		self::assertSame(
 			expected: ['lastRunAt' => 1762000000, 'lastStatus' => 'failed', 'lastError' => 'disk full', 'runRequested' => true],
-			actual: $this->service(folder: $this->createMock(ISimpleFolder::class), appConfig: $appConfig)->status()
+			actual: $this->service(folder: $this->createStub(ISimpleFolder::class), appConfig: $appConfig)->status()
 		);
 	}//end testStatusReadsTheLastRun()
 }//end class

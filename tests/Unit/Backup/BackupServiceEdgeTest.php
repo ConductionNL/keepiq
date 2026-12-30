@@ -31,9 +31,11 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,10 +47,11 @@ use RuntimeException;
 #[CoversClass(BackupService::class)]
 #[UsesClass(AuditEventFactory::class)]
 #[UsesClass(AuditEvent::class)]
+#[AllowMockObjectsWithoutExpectations]
 class BackupServiceEdgeTest extends TestCase {
 
 	/**
-	 * @var ArchiveStore&MockObject
+	 * @var ArchiveStore&Stub
 	 */
 	private ArchiveStore $store;
 
@@ -83,7 +86,7 @@ class BackupServiceEdgeTest extends TestCase {
 		$this->store = $this->createMock(ArchiveStore::class);
 		$this->audit = $this->createMock(AuditService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->folder = $this->createMock(ISimpleFolder::class);
+		$this->folder = $this->createStub(ISimpleFolder::class);
 		$this->store->method('archives')->willReturn($this->folder);
 	}//end setUp()
 
@@ -106,7 +109,7 @@ class BackupServiceEdgeTest extends TestCase {
 	 * @return BackupService
 	 */
 	private function service(): BackupService {
-		$writer = $this->createMock(ArchiveWriter::class);
+		$writer = $this->createStub(ArchiveWriter::class);
 		$writer->method('write')->willReturnCallback(
 			static function (string $zipPath): array {
 				file_put_contents($zipPath, 'ZIP');
@@ -114,7 +117,7 @@ class BackupServiceEdgeTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(BackupSettings::class);
+		$settings = $this->createStub(BackupSettings::class);
 		$settings->method('read')->willReturn(
 			[
 				BackupSettings::ENABLED => true,
@@ -124,15 +127,15 @@ class BackupServiceEdgeTest extends TestCase {
 			]
 		);
 
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1_800_000_000);
 
 		return new BackupService(
 			writer: $writer,
-			cipher: $this->createMock(ArchiveCipher::class),
+			cipher: $this->createStub(ArchiveCipher::class),
 			settings: $settings,
 			store: $this->store,
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createStub(IAppConfig::class),
 			time: $time,
 			audit: $this->audit,
 			logger: $this->logger,
@@ -174,7 +177,7 @@ class BackupServiceEdgeTest extends TestCase {
 			}
 		);
 		$stored = '';
-		$target = $this->createMock(ISimpleFile::class);
+		$target = $this->createStub(ISimpleFile::class);
 		$target->method('putContent')->willReturnCallback(
 			static function ($content) use (&$stored): void {
 				$stored = (string)stream_get_contents($content);
