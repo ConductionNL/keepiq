@@ -54,6 +54,9 @@ use Throwable;
  *   the restriction and the audit entry; each collaborator is one of those.
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Same cause: each refusal of a row is a status the batch reports,
  *   and the copy is minted and linked in one transaction (GHSA-m5p9-6pw7-pf3g).
+ * @SuppressWarnings(PHPMD.TooManyMethods) 26 against a threshold of 25. The unit-size
+ *   refactoring gave each refusal of a row its own small named check, so a row
+ *   refusal reads as one line in refusalFor() and each check stays testable.
  */
 class DirectShareRegistrar {
 
