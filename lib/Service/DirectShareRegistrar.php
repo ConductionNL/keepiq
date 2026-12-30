@@ -39,8 +39,6 @@ use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretVersionLock;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
-use OCA\Keepiq\Exception\ForbiddenException;
-use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Exception\StaleShareSourceException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\Exception as DbException;
@@ -659,29 +657,8 @@ class DirectShareRegistrar {
 			return 'restricted';
 		}
 
-		return $this->onwardRefusal(authorization: $this->authorization, source: $source, userId: $userId);
+		return $this->authorization->onwardRefusal(source: $source, userId: $userId);
 	}//end callerCopyRefusal()
-
-	/**
-	 * The reason the authorization service refuses sharing a copy onward, or null when it allows it.
-	 *
-	 * @param ShareAuthorizationService $authorization The authorization service
-	 * @param Secret $source The source secret
-	 * @param string $userId The sharing owner or delegate
-	 *
-	 * @return string|null `restricted`, `share_scan_pending` or null
-	 */
-	private function onwardRefusal(ShareAuthorizationService $authorization, Secret $source, string $userId): ?string {
-		try {
-			$authorization->assertMayShareOnward(source: $source, userId: $userId);
-		} catch (ShareScanPendingException) {
-			return 'share_scan_pending';
-		} catch (InvalidArgumentException|ForbiddenException) {
-			return 'restricted';
-		}
-
-		return null;
-	}//end onwardRefusal()
 
 	/**
 	 * Whether a row's optional groupShareId names a group share of the SAME

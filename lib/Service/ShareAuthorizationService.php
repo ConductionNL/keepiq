@@ -340,6 +340,30 @@ class ShareAuthorizationService {
 	}//end assertMayShareOnward()
 
 	/**
+	 * The reason sharing a copy onward is refused, or null when it is allowed:
+	 * assertMayShareOnward() answered as a refusal code.
+	 *
+	 * @param Secret $source The source secret
+	 * @param string $userId The sharing owner or delegate
+	 *
+	 * @return string|null `restricted`, `share_scan_pending` or null
+	 *
+	 * @spec openspec/specs/expiring-shares/spec.md#requirement-an-expiring-copy-cannot-be-shared-onward
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-runtime-paths-follow-only-judged-share-rows
+	 */
+	public function onwardRefusal(Secret $source, string $userId): ?string {
+		try {
+			$this->assertMayShareOnward(source: $source, userId: $userId);
+		} catch (ShareScanPendingException) {
+			return 'share_scan_pending';
+		} catch (InvalidArgumentException|ForbiddenException) {
+			return 'restricted';
+		}
+
+		return null;
+	}//end onwardRefusal()
+
+	/**
 	 * Make the caller wait when the pending quarantine scan cannot judge their share row.
 	 *
 	 * @param ShareRowVerdict $verdict The judge's verdict on the caller's row

@@ -25,6 +25,7 @@ use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
@@ -135,6 +136,26 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 
 		$this->assertSame('none', $this->service()->copyGrade(source: $this->source, userId: 'bob'));
 	}//end testACopyOutsideAnySharedGroupGradesAsNone()
+
+	/**
+	 * The onward refusal is null for the owner, `restricted` for a delegate
+	 * whose copy is gone, and `share_scan_pending` for a row the scan cannot
+	 * judge yet.
+	 *
+	 * @return void
+	 */
+	public function testTheOnwardRefusalNamesTheReason(): void {
+		$this->assertNull(actual: $this->service()->onwardRefusal(source: $this->source, userId: 'alice'));
+
+		$this->secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
+		$this->assertSame(expected: 'restricted', actual: $this->service()->onwardRefusal(source: $this->source, userId: 'bob'));
+
+		$judge = $this->createMock(type: ShareRowJudge::class);
+		$judge->method('forPair')->willReturn(new ShareRowVerdict(state: ShareRowVerdict::UNJUDGED, row: null));
+		$judge->method('scanPending')->willReturn(new ShareScanPendingException(message: 'waits'));
+		$this->judge = $judge;
+		$this->assertSame(expected: 'share_scan_pending', actual: $this->service()->onwardRefusal(source: $this->source, userId: 'bob'));
+	}//end testTheOnwardRefusalNamesTheReason()
 
 	/**
 	 * A user-owned secret.
