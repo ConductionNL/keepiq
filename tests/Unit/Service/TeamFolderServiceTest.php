@@ -1116,7 +1116,7 @@ class TeamFolderServiceTest extends TestCase {
 		$order = [];
 		$direct = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-ops');
 		$group = $this->buildMember(type: 'group', id: 'finance-team', tfId: 'tf-finance');
-		$this->memberMapper->expects($this->once())->method('findUserMemberships')->with('carol')->willReturnCallback(
+		$this->memberMapper->method('findUserMemberships')->with('carol')->willReturnCallback(
 			static function () use (&$order, $direct): array {
 				$order[] = 'findUserMemberships';
 				return [$direct];

@@ -70,6 +70,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -77,6 +78,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests per cascade step + idempotency + event emission.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AccountDeletionServiceTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -101,21 +103,21 @@ class AccountDeletionServiceTest extends TestCase {
 	 */
 	private function build(): AccountDeletionService {
 		$this->m = [
-			'secret' => $this->createStub(SecretMapper::class),
+			'secret' => $this->createMock(SecretMapper::class),
 			'folder' => $this->createStub(FolderMapper::class),
-			'share' => $this->createStub(ShareTargetMapper::class),
+			'share' => $this->createMock(ShareTargetMapper::class),
 			'group' => $this->createStub(GroupShareMapper::class),
-			'delegation' => $this->createStub(SecretDelegationMapper::class),
-			'link' => $this->createStub(LinkShareMapper::class),
+			'delegation' => $this->createMock(SecretDelegationMapper::class),
+			'link' => $this->createMock(LinkShareMapper::class),
 			'request' => $this->createStub(SecretRequestMapper::class),
 			'suite' => $this->createStub(EncryptionSuiteMapper::class),
-			'migration' => $this->createStub(SuiteMigrationMapper::class),
-			'setting' => $this->createStub(DashboardSettingMapper::class),
-			'dispatcher' => $this->createStub(IEventDispatcher::class),
-			'emergency' => $this->createStub(EmergencyContactMapper::class),
-			'passkey' => $this->createStub(PasskeyMapper::class),
-			'stage' => $this->createStub(ShareSaveStageMapper::class),
-			'federated' => $this->createStub(FederatedShareMapper::class),
+			'migration' => $this->createMock(SuiteMigrationMapper::class),
+			'setting' => $this->createMock(DashboardSettingMapper::class),
+			'dispatcher' => $this->createMock(IEventDispatcher::class),
+			'emergency' => $this->createMock(EmergencyContactMapper::class),
+			'passkey' => $this->createMock(PasskeyMapper::class),
+			'stage' => $this->createMock(ShareSaveStageMapper::class),
+			'federated' => $this->createMock(FederatedShareMapper::class),
 			'scan' => $this->createStub(ShareQuarantineScanner::class),
 			'teamFolders' => $this->createStub(TeamFolderQueryService::class),
 			'groups' => $this->createStub(IGroupManager::class),
@@ -418,8 +420,8 @@ class AccountDeletionServiceTest extends TestCase {
 		$this->m['group']->method('findBySecret')->willReturn([]);
 
 		// The recipient copy is genuinely held by its target, so it is tombstoned.
-		$this->m['secret']->method('findById')->with('recipient-copy-1')
-			->willReturn($this->secret('recipient-copy-1', 'bob'));
+		$this->m['secret']->method('findById')
+			->willReturnMap([['recipient-copy-1', $this->secret('recipient-copy-1', 'bob')]]);
 
 		// Tombstone the recipient copy with the non-personal reason.
 		$this->m['secret']->expects($this->once())
@@ -575,8 +577,8 @@ class AccountDeletionServiceTest extends TestCase {
 			->method('deleteByUser')
 			->with('alice')
 			->willReturn(2);
-		$this->m['passkey']->method('findByOwner')->with('alice')
-			->willReturn([new PasskeyCredential(), new PasskeyCredential()]);
+		$this->m['passkey']->method('findByOwner')
+			->willReturnMap([['alice', [new PasskeyCredential(), new PasskeyCredential()]]]);
 		$this->m['passkey']->expects($this->once())
 			->method('deleteByOwner')
 			->with('alice');

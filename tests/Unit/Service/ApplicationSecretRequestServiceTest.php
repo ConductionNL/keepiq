@@ -404,7 +404,7 @@ class ApplicationSecretRequestServiceTest extends TestCase {
 	 */
 	#[DataProvider('provideVerificationFailures')]
 	public function testVerificationFailuresRefuseCreation(string $reason): void {
-		$jwt = $this->createStub(JwtAuthService::class);
+		$jwt = $this->createMock(JwtAuthService::class);
 		$jwt->method('verifyAssertion')
 			->willThrowException(new RuntimeException(message: $reason));
 

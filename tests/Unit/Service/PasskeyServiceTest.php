@@ -571,7 +571,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollRefusesACredentialIdOtherThanTheAttestedOne(): void {
-		$verifier = $this->createStub(WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->method('verifyEnrolment')->willReturn(new VerifiedPasskey('attested', 'PK', 'aaguid', 1));
 
 		$this->assertRefused(
@@ -621,7 +621,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollSpendsTheChallengeOnARefusedRequest(): void {
-		$verifier = $this->createStub(WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$service = $this->serviceWith(pending: ['challenge' => 'C1', 'assertionChallenge' => 'C2'], verifier: $verifier);
 
 		$this->expectException(InvalidArgumentException::class);

@@ -103,7 +103,7 @@ class CertificateAuthorityServiceTest extends TestCase {
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->crypto = $this->createMock(ICrypto::class);
-		$logger = $this->createStub(LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->crypto->method('encrypt')->willReturnCallback(fn ($v) => 'enc:' . $v);
 		$this->crypto->method('decrypt')->willReturnCallback(fn ($v) => substr($v, 4));
