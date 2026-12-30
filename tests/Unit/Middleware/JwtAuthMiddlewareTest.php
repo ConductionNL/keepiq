@@ -54,11 +54,11 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 */
 	public function testSessionControllerPassesThrough(): void {
 		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 
-		$controller = $this->createMock(Controller::class);
+		$controller = $this->createStub(Controller::class);
 		$request->expects($this->never())->method('getHeader');
 
 		$middleware->beforeController($controller, 'foo');
@@ -71,13 +71,13 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingAuthHeaderThrows(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 
 		$controller = new ConcreteAppController('keepiq', $request);
-		$request->method('getHeader')->with('Authorization')->willReturn('');
+		$request->method('getHeader')->willReturnMap([['Authorization', '']]);
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Missing or malformed');
@@ -90,13 +90,13 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonBearerHeaderThrows(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 
 		$controller = new ConcreteAppController('keepiq', $request);
-		$request->method('getHeader')->with('Authorization')->willReturn('Basic abc');
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Basic abc']]);
 
 		$this->expectException(RuntimeException::class);
 		$middleware->beforeController($controller, 'index');
@@ -108,11 +108,11 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidTokenThrows(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
-		$request->method('getHeader')->with('Authorization')->willReturn('Bearer bad-token');
-		$service->method('validateAccessToken')->with('bad-token')->willReturn(null);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer bad-token']]);
+		$service->method('validateAccessToken')->willReturnMap([['bad-token', null]]);
 
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 		$controller = new ConcreteAppController('keepiq', $request);
@@ -129,10 +129,10 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testBlankBearerTokenThrowsWithoutValidating(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
-		$request->method('getHeader')->with('Authorization')->willReturn("Bearer  \t ");
+		$logger = $this->createStub(LoggerInterface::class);
+		$request->method('getHeader')->willReturnMap([['Authorization', "Bearer  \t "]]);
 		$service->expects($this->never())->method('validateAccessToken');
 
 		$middleware = new JwtAuthMiddleware(request: $request, service: $service, logger: $logger);
@@ -149,15 +149,15 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testValidTokenInjectsApplication(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 
 		$app = new Application();
 		$app->setId('app-x');
 
-		$request->method('getHeader')->with('Authorization')->willReturn('Bearer good-token');
-		$service->method('validateAccessToken')->with('good-token')->willReturn($app);
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer good-token']]);
+		$service->method('validateAccessToken')->willReturnMap([['good-token', $app]]);
 
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 		$controller = new ConcreteAppController('keepiq', $request);
@@ -172,9 +172,9 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAfterExceptionReturns401(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 
 		$controller = new ConcreteAppController('keepiq', $request);
@@ -192,12 +192,12 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAfterExceptionRethrowsForSessionController(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$middleware = new JwtAuthMiddleware($request, $service, $logger);
 
-		$controller = $this->createMock(Controller::class);
+		$controller = $this->createStub(Controller::class);
 		$exception = new RuntimeException('original');
 
 		$this->expectExceptionObject($exception);
@@ -211,10 +211,10 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingHeaderIsLoggedWithTheMethod(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$service = $this->createMock(JwtAuthService::class);
 		$logger = $this->createMock(LoggerInterface::class);
-		$request->method('getHeader')->with('Authorization')->willReturn('');
+		$request->method('getHeader')->willReturnMap([['Authorization', '']]);
 		$service->expects($this->never())->method('validateAccessToken');
 		$logger->expects($this->once())
 			->method('info')
@@ -238,14 +238,14 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemeIsCaseInsensitiveAndTokenIsTrimmed(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$service = $this->createMock(JwtAuthService::class);
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$app = new Application();
 		$app->setId('app-y');
 
-		$request->method('getHeader')->with('Authorization')->willReturn("bEaReR  tok.en  \t");
+		$request->method('getHeader')->willReturnMap([['Authorization', "bEaReR  tok.en  \t"]]);
 		$service->expects($this->once())
 			->method('validateAccessToken')
 			->with('tok.en')
@@ -266,10 +266,10 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testBearerNotAtTheStartIsRefused(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$service = $this->createMock(JwtAuthService::class);
 		$logger = $this->createMock(LoggerInterface::class);
-		$request->method('getHeader')->with('Authorization')->willReturn('Token Bearer abc');
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Token Bearer abc']]);
 		$service->expects($this->never())->method('validateAccessToken');
 		$logger->expects($this->once())->method('info');
 
@@ -288,11 +288,11 @@ class JwtAuthMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusedTokenBecomes401WithItsMessage(): void {
-		$request = $this->createMock(IRequest::class);
-		$service = $this->createMock(JwtAuthService::class);
-		$logger = $this->createMock(LoggerInterface::class);
-		$request->method('getHeader')->with('Authorization')->willReturn('Bearer expired');
-		$service->method('validateAccessToken')->with('expired')->willReturn(null);
+		$request = $this->createStub(IRequest::class);
+		$service = $this->createStub(JwtAuthService::class);
+		$logger = $this->createStub(LoggerInterface::class);
+		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer expired']]);
+		$service->method('validateAccessToken')->willReturnMap([['expired', null]]);
 
 		$middleware = new JwtAuthMiddleware(request: $request, service: $service, logger: $logger);
 		$controller = new ConcreteAppController('keepiq', $request);

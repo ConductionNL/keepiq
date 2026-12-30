@@ -51,11 +51,11 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * @return Response The decorated response.
 	 */
 	private function decorate(string|false $path, Response $response, ?string $route = 'keepiq.things.showv1', string $accept = ''): Response {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getParam')->willReturnMap([['_route', null, $route]]);
 		$request->method('getHeader')->willReturnMap([['Accept', $accept]]);
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('1.2.3');
 
 		return (new ApiContractMiddleware(request: $request, appManager: $appManager))

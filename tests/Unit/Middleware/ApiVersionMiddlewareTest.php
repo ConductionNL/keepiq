@@ -53,10 +53,10 @@ class ApiVersionMiddlewareTest extends TestCase {
 	 * @return ApiVersionMiddleware
 	 */
 	private function middleware(string|false $path): ApiVersionMiddleware {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
-		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->with('keepiq')->willReturn('1.4.2');
+		$appManager = $this->createStub(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturnMap([['keepiq', '1.4.2']]);
 
 		return new ApiVersionMiddleware(request: $request, appManager: $appManager);
 	}//end middleware()
