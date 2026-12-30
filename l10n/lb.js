@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Iwwerginn Zougangsdaten",
         "The administrator account of your environment is yours. We never had its password.": "De Administrateurskonto vun denger Ëmgéigend gehéiert dir. Mir haten ni säi Passwuert.",
         "Viewed, not yet confirmed": "Gekuckt, nach net confirméiert",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Dës Tresoren landen op enger Plaz: {vaults}. Änner een dovun, oder fuer weider, fir se zesummenzeleeën.",
+        "Passwords": "Passwierder",
+        "Destination": "Zil",
+        "Destination of {vault}": "Zil vun {vault}",
+        "Name of the new team folder for {vault}": "Numm vum neien Teamdossier fir {vault}",
+        "Only you": "Just du",
+        "Only the owner": "Just de Besëtzer",
+        "Existing: {name}": "Bestoend: {name}",
+        "New: {name}": "Nei: {name}",
+        "Do not share (stays in my vault)": "Net deelen (bleift a mengem Tresor)",
+        "{vault}: kept in your own vault, not shared": "{vault}: an dengem eegenen Tresor behalen, net gedeelt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: an de bestoende Teamdossier {name} geréckelt",
+        "{vault}: shared as the new team folder {name}": "{vault}: als neien Teamdossier {name} gedeelt",
+        "Merge the vaults that land in one place": "D'Tresoren zesummeleeën, déi op enger Plaz landen",
         "Officers": "Verantwortlech",
         "Search users by name": "Benotzer no Numm sichen",
         "Not available: has not set up a vault yet": "Net verfügbar: huet nach keen Tresor ageriicht",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Gitt d'Apple Team ID an, sou datt en iPhone e Send-Link an der Keepiq-App opmécht. Loosst d'Feld eidel, fir Send-Linken weider am Browser opzemaachen.",
         "Open Send links in the iOS app": "Send-Linken an der iOS-App opmaachen",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Déi 10 Bichstawen an Zifferen vum Apple-Entwécklerteam, dat d'App ënnerschreift."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Déi 10 Bichstawen an Zifferen vum Apple-Entwécklerteam, dat d'App ënnerschreift.",
+        "Where should the import land?": "Wou soll den Import landen?",
+        "Keep the source folders in my own vault": "Quellordner a mengem eegenen Tresor behalen"
     },
     "nplurals=2; plural=(n != 1);"
 )

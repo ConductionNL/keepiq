@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Date de acces predate",
         "The administrator account of your environment is yours. We never had its password.": "Contul de administrator al mediului tău îți aparține. Nu am avut niciodată parola lui.",
         "Viewed, not yet confirmed": "Vizualizat, încă neconfirmat",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Aceste seifuri ajung în același loc: {vaults}. Schimbă unul dintre ele sau continuă pentru a le îmbina.",
+        "Passwords": "Parole",
+        "Destination": "Destinație",
+        "Destination of {vault}": "Destinația pentru {vault}",
+        "Name of the new team folder for {vault}": "Numele noului dosar de echipă pentru {vault}",
+        "Only you": "Doar tu",
+        "Only the owner": "Doar proprietarul",
+        "Existing: {name}": "Existent: {name}",
+        "New: {name}": "Nou: {name}",
+        "Do not share (stays in my vault)": "Nu partaja (rămâne în seiful meu)",
+        "{vault}: kept in your own vault, not shared": "{vault}: păstrat în propriul tău seif, nepartajat",
+        "{vault}: moved into the existing team folder {name}": "{vault}: mutat în dosarul de echipă existent {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: partajat ca noul dosar de echipă {name}",
+        "Merge the vaults that land in one place": "Îmbină seifurile care ajung în același loc",
         "Officers": "Responsabili",
         "Search users by name": "Caută utilizatori după nume",
         "Not available: has not set up a vault yet": "Indisponibil: nu și-a configurat încă seiful",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Completați Apple Team ID pentru ca un iPhone să deschidă un link Send în aplicația Keepiq. Lăsați câmpul gol pentru ca linkurile Send să se deschidă în continuare în browser.",
         "Open Send links in the iOS app": "Deschide linkurile Send în aplicația iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Cele 10 litere și cifre ale echipei de dezvoltatori Apple care semnează aplicația."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Cele 10 litere și cifre ale echipei de dezvoltatori Apple care semnează aplicația.",
+        "Where should the import land?": "Unde ar trebui să ajungă importul?",
+        "Keep the source folders in my own vault": "Păstrează dosarele sursă în seiful meu"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 )

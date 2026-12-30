@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Credencials lliurades",
         "The administrator account of your environment is yours. We never had its password.": "El compte d'administrador del teu entorn és teu. Mai no n'hem tingut la contrasenya.",
         "Viewed, not yet confirmed": "Vist, encara no confirmat",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Aquestes caixes fortes van a parar al mateix lloc: {vaults}. Canvia’n una o continua per fusionar-les.",
+        "Passwords": "Contrasenyes",
+        "Destination": "Destinació",
+        "Destination of {vault}": "Destinació de {vault}",
+        "Name of the new team folder for {vault}": "Nom de la nova carpeta d’equip per a {vault}",
+        "Only you": "Només tu",
+        "Only the owner": "Només el propietari",
+        "Existing: {name}": "Existent: {name}",
+        "New: {name}": "Nova: {name}",
+        "Do not share (stays in my vault)": "No comparteixis (es queda a la meva caixa forta)",
+        "{vault}: kept in your own vault, not shared": "{vault}: es queda a la teva caixa forta, sense compartir",
+        "{vault}: moved into the existing team folder {name}": "{vault}: moguda a la carpeta d’equip existent {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: compartida com a nova carpeta d’equip {name}",
+        "Merge the vaults that land in one place": "Fusiona les caixes fortes que van a parar al mateix lloc",
         "Officers": "Responsables",
         "Search users by name": "Cerca usuaris pel nom",
         "Not available: has not set up a vault yet": "No disponible: encara no ha configurat una caixa forta",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Ompliu l'Apple Team ID perquè un iPhone obri un enllaç de Send a l'aplicació Keepiq. Deixeu-lo buit perquè els enllaços de Send continuïn obrint-se al navegador.",
         "Open Send links in the iOS app": "Obre els enllaços de Send a l'aplicació d'iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lletres i dígits de l'equip de desenvolupadors d'Apple que signa l'aplicació."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lletres i dígits de l'equip de desenvolupadors d'Apple que signa l'aplicació.",
+        "Where should the import land?": "On s'ha de desar la importació?",
+        "Keep the source folders in my own vault": "Mantén les carpetes d'origen a la meva caixa forta"
     },
     "nplurals=2; plural=(n != 1);"
 )

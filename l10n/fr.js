@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Identifiants transmis",
         "The administrator account of your environment is yours. We never had its password.": "Le compte administrateur de votre environnement vous appartient. Nous n'avons jamais eu son mot de passe.",
         "Viewed, not yet confirmed": "Consulté, pas encore confirmé",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ces coffres arrivent au même endroit : {vaults}. Modifiez-en un, ou continuez pour les fusionner.",
+        "Passwords": "Mots de passe",
+        "Destination": "Destination",
+        "Destination of {vault}": "Destination de {vault}",
+        "Name of the new team folder for {vault}": "Nom du nouveau dossier d'équipe pour {vault}",
+        "Only you": "Vous seul",
+        "Only the owner": "Le propriétaire seul",
+        "Existing: {name}": "Existant : {name}",
+        "New: {name}": "Nouveau : {name}",
+        "Do not share (stays in my vault)": "Ne pas partager (reste dans mon coffre)",
+        "{vault}: kept in your own vault, not shared": "{vault} : conservé dans votre propre coffre, non partagé",
+        "{vault}: moved into the existing team folder {name}": "{vault} : déplacé dans le dossier d'équipe existant {name}",
+        "{vault}: shared as the new team folder {name}": "{vault} : partagé comme nouveau dossier d'équipe {name}",
+        "Merge the vaults that land in one place": "Fusionner les coffres qui arrivent au même endroit",
         "Officers": "Responsables",
         "Search users by name": "Rechercher des utilisateurs par nom",
         "Not available: has not set up a vault yet": "Indisponible : n'a pas encore configuré de coffre",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Renseignez l'Apple Team ID pour qu'un iPhone ouvre un lien Send dans l'application Keepiq. Laissez le champ vide pour que les liens Send continuent de s'ouvrir dans le navigateur.",
         "Open Send links in the iOS app": "Ouvrir les liens Send dans l'application iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lettres et chiffres de l'équipe de développement Apple qui signe l'application."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Les 10 lettres et chiffres de l'équipe de développement Apple qui signe l'application.",
+        "Where should the import land?": "Où l'import doit-il arriver ?",
+        "Keep the source folders in my own vault": "Garder les dossiers sources dans mon propre coffre"
     },
     "nplurals=2; plural=(n > 1);"
 )

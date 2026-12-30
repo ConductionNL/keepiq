@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Odovzdané prístupové údaje",
         "The administrator account of your environment is yours. We never had its password.": "Účet správcu vášho prostredia patrí vám. Jeho heslo sme nikdy nemali.",
         "Viewed, not yet confirmed": "Zobrazené, zatiaľ nepotvrdené",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Tieto trezory skončia na jednom mieste: {vaults}. Zmeňte jeden z nich alebo pokračujte a zlúčte ich.",
+        "Passwords": "Heslá",
+        "Destination": "Cieľ",
+        "Destination of {vault}": "Cieľ pre {vault}",
+        "Name of the new team folder for {vault}": "Názov novej tímovej zložky pre {vault}",
+        "Only you": "Len vy",
+        "Only the owner": "Len vlastník",
+        "Existing: {name}": "Existujúca: {name}",
+        "New: {name}": "Nová: {name}",
+        "Do not share (stays in my vault)": "Nezdieľať (zostane v mojom trezore)",
+        "{vault}: kept in your own vault, not shared": "{vault}: ponechaný vo vašom trezore, nezdieľaný",
+        "{vault}: moved into the existing team folder {name}": "{vault}: presunutý do existujúcej tímovej zložky {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: zdieľaný ako nová tímová zložka {name}",
+        "Merge the vaults that land in one place": "Zlúčiť trezory, ktoré skončia na jednom mieste",
         "Officers": "Poverené osoby",
         "Search users by name": "Hľadať používateľov podľa mena",
         "Not available: has not set up a vault yet": "Nedostupné: ešte nemá nastavený trezor",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vyplňte Apple Team ID, aby iPhone otváral odkaz na Send v aplikácii Keepiq. Nechajte pole prázdne, aby sa odkazy na Send naďalej otvárali v prehliadači.",
         "Open Send links in the iOS app": "Otvárať odkazy na Send v aplikácii pre iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojárskeho tímu Apple, ktorý aplikáciu podpisuje."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 písmen a číslic vývojárskeho tímu Apple, ktorý aplikáciu podpisuje.",
+        "Where should the import land?": "Kam sa má import uložiť?",
+        "Keep the source folders in my own vault": "Ponechať zdrojové priečinky v mojom trezore"
     },
     "nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);"
 )

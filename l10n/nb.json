@@ -2532,6 +2532,20 @@
         "Credential handovers": "Overleverte tilgangsopplysninger",
         "The administrator account of your environment is yours. We never had its password.": "Administratorkontoen til miljøet ditt er din. Vi har aldri hatt passordet til den.",
         "Viewed, not yet confirmed": "Sett, ikke bekreftet ennå",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Disse hvelvene havner på samme sted: {vaults}. Endre ett av dem, eller fortsett for å slå dem sammen.",
+        "Passwords": "Passord",
+        "Destination": "Mål",
+        "Destination of {vault}": "Mål for {vault}",
+        "Name of the new team folder for {vault}": "Navn på den nye teammappen for {vault}",
+        "Only you": "Bare du",
+        "Only the owner": "Bare eieren",
+        "Existing: {name}": "Eksisterende: {name}",
+        "New: {name}": "Ny: {name}",
+        "Do not share (stays in my vault)": "Ikke del (blir i hvelvet mitt)",
+        "{vault}: kept in your own vault, not shared": "{vault}: beholdt i ditt eget hvelv, ikke delt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: flyttet til den eksisterende teammappen {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: delt som den nye teammappen {name}",
+        "Merge the vaults that land in one place": "Slå sammen hvelvene som havner på samme sted",
         "Officers": "Ansvarlige",
         "Search users by name": "Søk etter brukere på navn",
         "Not available: has not set up a vault yet": "Ikke tilgjengelig: har ikke satt opp en hvelv ennå",
@@ -2541,7 +2555,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fyll inn Apple Team ID slik at en iPhone åpner en Send-lenke i Keepiq-appen. La feltet stå tomt for at Send-lenker fortsatt åpnes i nettleseren.",
         "Open Send links in the iOS app": "Åpne Send-lenker i iOS-appen",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstavene og sifrene til Apple-utviklerteamet som signerer appen."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstavene og sifrene til Apple-utviklerteamet som signerer appen.",
+        "Where should the import land?": "Hvor skal importen havne?",
+        "Keep the source folders in my own vault": "Behold kildemappene i mitt eget hvelv"
     },
     "plurals": {}
 }

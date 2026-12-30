@@ -2577,6 +2577,20 @@
         "Credential handovers": "Predani pristupni podaci",
         "The administrator account of your environment is yours. We never had its password.": "Administratorski račun vašeg okruženja je vaš. Nikada nismo imali njegovu lozinku.",
         "Viewed, not yet confirmed": "Pregledano, još nije potvrđeno",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ovi trezori završavaju na istom mjestu: {vaults}. Promijenite jedan od njih ili nastavite da ih spojite.",
+        "Passwords": "Lozinke",
+        "Destination": "Odredište",
+        "Destination of {vault}": "Odredište za {vault}",
+        "Name of the new team folder for {vault}": "Naziv nove timske mape za {vault}",
+        "Only you": "Samo vi",
+        "Only the owner": "Samo vlasnik",
+        "Existing: {name}": "Postojeća: {name}",
+        "New: {name}": "Nova: {name}",
+        "Do not share (stays in my vault)": "Ne dijeli (ostaje u mom trezoru)",
+        "{vault}: kept in your own vault, not shared": "{vault}: zadržan u vašem trezoru, nije dijeljen",
+        "{vault}: moved into the existing team folder {name}": "{vault}: premješten u postojeću timsku mapu {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: dijeljen kao nova timska mapa {name}",
+        "Merge the vaults that land in one place": "Spoji trezore koji završavaju na istom mjestu",
         "Officers": "Odgovorne osobe",
         "Search users by name": "Pretraži korisnike po imenu",
         "Not available: has not set up a vault yet": "Nije dostupno: još nije postavio sef",
@@ -2586,7 +2600,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Unesite Apple Team ID da iPhone otvara vezu za Send u aplikaciji Keepiq. Ostavite prazno da se veze za Send i dalje otvaraju u pregledniku.",
         "Open Send links in the iOS app": "Otvori veze za Send u iOS aplikaciji",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i cifara Apple razvojnog tima koji potpisuje aplikaciju."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i cifara Apple razvojnog tima koji potpisuje aplikaciju.",
+        "Where should the import land?": "Gdje treba završiti uvoz?",
+        "Keep the source folders in my own vault": "Zadrži izvorne mape u mom trezoru"
     },
     "plurals": {}
 }

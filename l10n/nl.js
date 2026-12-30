@@ -6553,6 +6553,20 @@ OC.L10N.register(
         "Credential handovers": "Toegangsgegevens",
         "The administrator account of your environment is yours. We never had its password.": "Het beheerdersaccount van je omgeving is van jou. Wij hebben het wachtwoord nooit gehad.",
         "Viewed, not yet confirmed": "Bekeken, nog niet bevestigd",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Deze kluizen komen op één plek terecht: {vaults}. Wijzig er een, of ga door om ze samen te voegen.",
+        "Passwords": "Wachtwoorden",
+        "Destination": "Bestemming",
+        "Destination of {vault}": "Bestemming van {vault}",
+        "Name of the new team folder for {vault}": "Naam van de nieuwe teammap voor {vault}",
+        "Only you": "Alleen jij",
+        "Only the owner": "Alleen de eigenaar",
+        "Existing: {name}": "Bestaand: {name}",
+        "New: {name}": "Nieuw: {name}",
+        "Do not share (stays in my vault)": "Niet delen (blijft in mijn kluis)",
+        "{vault}: kept in your own vault, not shared": "{vault}: in je eigen kluis gehouden, niet gedeeld",
+        "{vault}: moved into the existing team folder {name}": "{vault}: verplaatst naar de bestaande teammap {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: gedeeld als de nieuwe teammap {name}",
+        "Merge the vaults that land in one place": "Voeg de kluizen samen die op één plek uitkomen",
         "Officers": "Functionarissen",
         "Search users by name": "Zoek gebruikers op naam",
         "Not available: has not set up a vault yet": "Niet beschikbaar: heeft nog geen kluis ingesteld",
@@ -6562,7 +6576,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Vul de Apple Team ID in zodat een iPhone een Send-link opent in de Keepiq-app. Laat het veld leeg om Send-links in de browser te blijven openen.",
         "Open Send links in the iOS app": "Open Send-links in de iOS-app",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 letters en cijfers van het Apple-ontwikkelaarsteam dat de app ondertekent."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 letters en cijfers van het Apple-ontwikkelaarsteam dat de app ondertekent.",
+        "Where should the import land?": "Waar moet de import terechtkomen?",
+        "Keep the source folders in my own vault": "De bronmappen in mijn eigen kluis houden"
     },
     "nplurals=2; plural=(n != 1);"
 )

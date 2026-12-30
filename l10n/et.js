@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Üle antud juurdepääsuandmed",
         "The administrator account of your environment is yours. We never had its password.": "Sinu keskkonna administraatorikonto kuulub sulle. Meil pole kunagi olnud selle parooli.",
         "Viewed, not yet confirmed": "Vaadatud, veel kinnitamata",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Need seifid satuvad ühte kohta: {vaults}. Muuda üht neist või jätka, et need ühendada.",
+        "Passwords": "Paroolid",
+        "Destination": "Sihtkoht",
+        "Destination of {vault}": "Seifi {vault} sihtkoht",
+        "Name of the new team folder for {vault}": "Seifi {vault} uue meeskonnakausta nimi",
+        "Only you": "Ainult sina",
+        "Only the owner": "Ainult omanik",
+        "Existing: {name}": "Olemasolev: {name}",
+        "New: {name}": "Uus: {name}",
+        "Do not share (stays in my vault)": "Ära jaga (jääb minu seifi)",
+        "{vault}: kept in your own vault, not shared": "{vault}: jäeti sinu enda seifi, jagamata",
+        "{vault}: moved into the existing team folder {name}": "{vault}: teisaldati olemasolevasse meeskonnakausta {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: jagati uue meeskonnakaustana {name}",
+        "Merge the vaults that land in one place": "Ühenda seifid, mis satuvad ühte kohta",
         "Officers": "Vastutajad",
         "Search users by name": "Otsi kasutajaid nime järgi",
         "Not available: has not set up a vault yet": "Pole saadaval: pole veel hoidlat seadistanud",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Sisestage Apple Team ID, et iPhone avaks Sendi lingi Keepiqi rakenduses. Jätke väli tühjaks, et Sendi lingid avaneksid edasi brauseris.",
         "Open Send links in the iOS app": "Ava Sendi lingid iOS-i rakenduses",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Rakendust allkirjastava Apple'i arendajameeskonna 10 tähte ja numbrit."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Rakendust allkirjastava Apple'i arendajameeskonna 10 tähte ja numbrit.",
+        "Where should the import land?": "Kuhu import peaks jõudma?",
+        "Keep the source folders in my own vault": "Säilita lähtekaustad minu enda hoidlas"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Luovutetut tunnukset",
         "The administrator account of your environment is yours. We never had its password.": "Ympäristösi järjestelmänvalvojan tili on sinun. Meillä ei ole koskaan ollut sen salasanaa.",
         "Viewed, not yet confirmed": "Katsottu, ei vielä vahvistettu",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Nämä holvit päätyvät samaan paikkaan: {vaults}. Vaihda yksi niistä tai jatka yhdistääksesi ne.",
+        "Passwords": "Salasanat",
+        "Destination": "Kohde",
+        "Destination of {vault}": "Holvin {vault} kohde",
+        "Name of the new team folder for {vault}": "Holvin {vault} uuden tiimikansion nimi",
+        "Only you": "Vain sinä",
+        "Only the owner": "Vain omistaja",
+        "Existing: {name}": "Olemassa oleva: {name}",
+        "New: {name}": "Uusi: {name}",
+        "Do not share (stays in my vault)": "Älä jaa (jää omaan holviini)",
+        "{vault}: kept in your own vault, not shared": "{vault}: pidetty omassa holvissasi, ei jaettu",
+        "{vault}: moved into the existing team folder {name}": "{vault}: siirretty olemassa olevaan tiimikansioon {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: jaettu uutena tiimikansiona {name}",
+        "Merge the vaults that land in one place": "Yhdistä holvit, jotka päätyvät samaan paikkaan",
         "Officers": "Vastuuhenkilöt",
         "Search users by name": "Hae käyttäjiä nimellä",
         "Not available: has not set up a vault yet": "Ei saatavilla: ei ole vielä määrittänyt holvia",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Täytä Apple Team ID, jotta iPhone avaa Send-linkin Keepiq-sovelluksessa. Jätä kenttä tyhjäksi, jos Send-linkit halutaan avata edelleen selaimessa.",
         "Open Send links in the iOS app": "Avaa Send-linkit iOS-sovelluksessa",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Sovelluksen allekirjoittavan Applen kehittäjätiimin 10 kirjainta ja numeroa."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Sovelluksen allekirjoittavan Applen kehittäjätiimin 10 kirjainta ja numeroa.",
+        "Where should the import land?": "Minne tuonnin pitäisi päätyä?",
+        "Keep the source folders in my own vault": "Säilytä lähdekansiot omassa holvissani"
     },
     "nplurals=2; plural=(n != 1);"
 )
