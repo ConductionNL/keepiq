@@ -55,6 +55,10 @@ use Throwable;
  * (DateTime, Uuid) —
  * none of them indirection worth adding a class to hide.
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) 51 against a threshold of 50.
+ * Class complexity is the sum of its methods' complexity, so splitting create()
+ * into checkedSchemas() and pending() to keep each unit small added one point
+ * without adding a branch.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) 11 against a threshold of 10.
  * The public surface IS the request state machine — create (plain / fresh /
  * application / re-request), fill, approve, decline, and the read paths. The
