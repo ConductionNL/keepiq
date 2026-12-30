@@ -96,39 +96,71 @@ class TeamFolderOffboardingService {
 		$transferred = $transfer['transferred'];
 		$skipped = $transfer['skipped'];
 
-		// Step 3 — remove the leaver's direct member rows. Revoking the shares
-		// alone left the leaver a member, so the owner's next "Share now" for
-		// pending members handed the secrets straight back (#747). It runs
-		// after the transfer, so a failed transfer leaves the rows in place for
-		// a re-run (admin-member-overview-and-offboarding D1). A membership
-		// through a group covers colleagues too: it stays, and is reported.
-		$membershipsRemoved = $this->removeDirectMemberships(userId: $leavingUserId);
-		$stillCoveredByGroups = $this->coveringGroups(userId: $leavingUserId);
+		// Step 3 — remove the leaver's direct member rows, after the transfer,
+		// so a failed transfer leaves them in place for a re-run.
+		$result = [
+			'revoked' => $revoked,
+			'transferred' => $transfer['transferred'],
+			'skipped' => $transfer['skipped'],
+		] + $this->leave(userId: $leavingUserId);
 
 		$this->report(
 			adminId: $adminId,
-			summary: [
-				'outcome' => [
+			summary: $this->summary(
+				result: $result,
+				ids: [
 					'leavingUserId' => $leavingUserId,
 					'successorUserId' => $successorUserId,
-					'revokedCount' => $revoked,
-					'transferredCount' => $transferred,
 					'linkSharesTransferredCount' => $transfer['linksTransferred'],
-					'membershipsRemovedCount' => $membershipsRemoved,
-					'coveringGroupIds' => array_values(array_unique(array_column($stillCoveredByGroups, 'groupId'))),
-				],
-				'stillCovered' => count($stillCoveredByGroups),
-			]
+				]
+			)
 		);
 
-		return [
-			'revoked' => $revoked,
-			'transferred' => $transferred,
-			'skipped' => $skipped,
-			'membershipsRemoved' => $membershipsRemoved,
-			'stillCoveredByGroups' => $stillCoveredByGroups,
-		];
+		return $result;
 	}//end offboard()
+
+	/**
+	 * Remove the leaver's direct team-folder memberships and name the groups
+	 * that still cover them.
+	 *
+	 * Revoking the shares alone left the leaver a member, so the owner's next
+	 * "Share now" for pending members handed the secrets straight back (#747).
+	 * A membership through a group covers colleagues too: it stays, and is
+	 * reported (admin-member-overview-and-offboarding D1).
+	 *
+	 * @param string $userId The user being offboarded
+	 *
+	 * @return array{membershipsRemoved:int,stillCoveredByGroups:array<int,array{teamFolderId:string,groupId:string}>}
+	 */
+	private function leave(string $userId): array {
+		return [
+			'membershipsRemoved' => $this->removeDirectMemberships(userId: $userId),
+			'stillCoveredByGroups' => $this->coveringGroups(userId: $userId),
+		];
+	}//end leave()
+
+	/**
+	 * Compose the audited outcome of an offboarding.
+	 *
+	 * @param array<string,mixed> $result The offboarding's answer
+	 * @param array<string,mixed> $ids    Who left, who took over, and how many link shares moved
+	 *
+	 * @return array{outcome: array<string,mixed>, stillCovered: int}
+	 */
+	private function summary(array $result, array $ids): array {
+		return [
+			'outcome' => [
+				'leavingUserId' => $ids['leavingUserId'],
+				'successorUserId' => $ids['successorUserId'],
+				'revokedCount' => $result['revoked'],
+				'transferredCount' => $result['transferred'],
+				'linkSharesTransferredCount' => $ids['linkSharesTransferredCount'],
+				'membershipsRemovedCount' => $result['membershipsRemoved'],
+				'coveringGroupIds' => array_values(array_unique(array_column($result['stillCoveredByGroups'], 'groupId'))),
+			],
+			'stillCovered' => count($result['stillCoveredByGroups']),
+		];
+	}//end summary()
 
 	/**
 	 * Refuse an offboarding that names no distinct users.
