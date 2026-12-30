@@ -72,7 +72,7 @@ final class StandaloneBootstrapTest extends TestCase {
 		};
 		spl_autoload_register($recorder, true, true);
 
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		foreach ((new ReflectionClass(IRegistrationContext::class))->getMethods() as $method) {
 			$name = $method->getName();
 			$context->method($name)->willReturnCallback(
