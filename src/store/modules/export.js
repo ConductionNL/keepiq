@@ -78,21 +78,22 @@ export const useExportStore = defineStore('export', {
 		/**
 		 * Export an encrypted `.doriath-backup` (Argon2id + AES-256-GCM).
 		 *
-		 * @param {Array<object>} secrets Decrypted secrets.
-		 * @param {Array<object>} folders Folder rows.
-		 * @param {string} passphrase The backup passphrase.
-		 * @param {object} [scope] Scope selector ({ folderIds, typeIds, secretIds }).
-		 * @param {object} [options] Serializer options ({ types, omitFields }).
+		 * @param {object} backup What to export.
+		 * @param {Array<object>} backup.secrets Decrypted secrets.
+		 * @param {Array<object>} backup.folders Folder rows.
+		 * @param {string} backup.passphrase The backup passphrase.
+		 * @param {object} [backup.scope] Scope selector ({ folderIds, typeIds, secretIds }).
+		 * @param {object} [backup.options] Serializer options ({ types, omitFields }).
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/secret-export/spec.md
 		 */
-		async exportBackup(
+		async exportBackup({
 			secrets,
 			folders,
 			passphrase,
 			scope = { mode: 'vault' },
 			options = {},
-		) {
+		}) {
 			this.loading = true
 			this.error = null
 			try {

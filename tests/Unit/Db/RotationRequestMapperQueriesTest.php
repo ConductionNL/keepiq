@@ -23,6 +23,7 @@ use OCA\Keepiq\Db\RotationRequest;
 use OCA\Keepiq\Db\RotationRequestMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(RotationRequestMapper::class)]
 #[UsesClass(RotationRequest::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RotationRequestMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

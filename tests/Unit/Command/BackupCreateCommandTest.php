@@ -38,7 +38,7 @@ class BackupCreateCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testName(): void {
-		$this->assertSame('keepiq:backup:create', (new BackupCreate($this->createMock(BackupService::class)))->getName());
+		$this->assertSame('keepiq:backup:create', (new BackupCreate($this->createStub(BackupService::class)))->getName());
 	}//end testName()
 
 	/**
@@ -61,7 +61,7 @@ class BackupCreateCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testReportsAPlainArchive(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('createBackup')->willReturn(['name' => 'keepiq-2.zip', 'size' => 10, 'encrypted' => false]);
 		$tester = new CommandTester(new BackupCreate($backups));
 
@@ -75,7 +75,7 @@ class BackupCreateCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureExitsOne(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('createBackup')->willThrowException(new RuntimeException('disk full'));
 		$tester = new CommandTester(new BackupCreate($backups));
 

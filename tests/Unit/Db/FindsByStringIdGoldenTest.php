@@ -98,6 +98,7 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -179,6 +180,7 @@ use Throwable;
 #[UsesClass(SecretVersion::class)]
 #[UsesClass(PasskeyCredential::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class FindsByStringIdGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/find-by-string-id.json';
@@ -263,7 +265,7 @@ class FindsByStringIdGoldenTest extends TestCase {
 			return true;
 		});
 
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(function (...$args) use (&$calls) {
 			$calls[] = ['eq', $args];
 			return 'eq(' . implode(',', array_map('strval', $args)) . ')';
@@ -288,7 +290,7 @@ class FindsByStringIdGoldenTest extends TestCase {
 			return $result;
 		});
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$mapper = new $class($db);

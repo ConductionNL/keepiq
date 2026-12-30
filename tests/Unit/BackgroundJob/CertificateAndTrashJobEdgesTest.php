@@ -74,7 +74,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	 * @return LoggerInterface The logger.
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string|\Stringable $message, array $context = []) use ($level): void {
@@ -92,7 +92,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	 * @return ITimeFactory The factory.
 	 */
 	private function now(): ITimeFactory {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-10-02T12:00:00+00:00'));
 		return $time;
 	}//end now()
@@ -135,16 +135,16 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	 * @return CheckRootCertificateExpiry The job.
 	 */
 	private function rootJob(CACertificate|Exception $root, ?IGroup $adminGroup, NotificationService $notifications, array &$config): CheckRootCertificateExpiry {
-		$mapper = $this->createMock(CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		if ($root instanceof Exception) {
 			$mapper->method('findRoot')->willThrowException($root);
 		} else {
 			$mapper->method('findRoot')->willReturn($root);
 		}
 
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('get')->with('admin')->willReturn($adminGroup);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('get')->willReturnMap([['admin', $adminGroup]]);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$config): string {
 				return ($config[$key] ?? $default);
@@ -170,13 +170,13 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	private function group(array $uids): IGroup {
 		$users = array_map(
 			function (string $uid): IUser {
-				$user = $this->createMock(IUser::class);
+				$user = $this->createStub(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				return $user;
 			},
 			$uids
 		);
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createStub(IGroup::class);
 		$group->method('getUsers')->willReturn($users);
 		return $group;
 	}//end group()
@@ -210,7 +210,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 		$seen = [];
 		foreach ([5 => 7, 7 => 7, 8 => 30, 31 => 90, 0 => null, -3 => null] as $days => $expected) {
 			$config = [];
-			$notifications = $this->createMock(NotificationService::class);
+			$notifications = $this->createStub(NotificationService::class);
 			$notifications->method('notify')->willReturnCallback(
 				static function (string $subject, string $recipientId, array $params) use (&$seen, $days): bool {
 					$seen[$days] = $params['threshold'];
@@ -251,7 +251,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	public function testAFailingNotificationDoesNotStopTheOthers(): void {
 		$config = [];
 		$notified = [];
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			static function (string $subject, string $recipientId, array $params, string $objectType, string $objectId) use (&$notified): bool {
 				if ($recipientId === 'alice') {
@@ -279,11 +279,11 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 		$ca = $this->createMock(CertificateAuthorityService::class);
 		$ca->expects($this->never())->method('renewIntermediate');
 
-		$missing = $this->createMock(CACertificateMapper::class);
+		$missing = $this->createStub(CACertificateMapper::class);
 		$missing->method('findActiveIntermediate')->willThrowException(new Exception('none'));
 		self::runJob(new RenewIntermediateCertificate($this->now(), $missing, $ca, $this->logger()));
 
-		$undated = $this->createMock(CACertificateMapper::class);
+		$undated = $this->createStub(CACertificateMapper::class);
 		$undated->method('findActiveIntermediate')->willReturn(self::certificate(days: null));
 		self::runJob(new RenewIntermediateCertificate($this->now(), $undated, $ca, $this->logger()));
 
@@ -296,9 +296,9 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenewalLogsItsOutcome(): void {
-		$mapper = $this->createMock(CACertificateMapper::class);
+		$mapper = $this->createStub(CACertificateMapper::class);
 		$mapper->method('findActiveIntermediate')->willReturn(self::certificate(days: 30));
-		$ca = $this->createMock(CertificateAuthorityService::class);
+		$ca = $this->createStub(CertificateAuthorityService::class);
 		$ca->method('renewIntermediate')->willReturnOnConsecutiveCalls(4, $this->throwException(new Exception('HSM offline')));
 		$job = new RenewIntermediateCertificate($this->now(), $mapper, $ca, $this->logger());
 
@@ -326,11 +326,11 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 		$secret = new Secret();
 		$secret->setId('s-1');
 		$secret->setOwnerId('bob');
-		$trash = $this->createMock(SecretTrashMapper::class);
+		$trash = $this->createStub(SecretTrashMapper::class);
 		$trash->method('findTrashedBefore')->willReturnOnConsecutiveCalls([$secret], [], $this->throwException(new RuntimeException('db gone')));
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturn(30);
-		$job = new PurgeTrashedSecretsJob($this->now(), $trash, $this->createMock(SecretService::class), $appConfig, $this->logger());
+		$job = new PurgeTrashedSecretsJob($this->now(), $trash, $this->createStub(SecretService::class), $appConfig, $this->logger());
 
 		self::runJob($job);
 		self::runJob($job);
@@ -352,8 +352,8 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 	 */
 	public function testTheRetentionIsClamped(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueInt')->with('keepiq', 'trash_retention_days', 30)->willReturnOnConsecutiveCalls(0, 400, 45);
-		$job = new PurgeTrashedSecretsJob($this->now(), $this->createMock(SecretTrashMapper::class), $this->createMock(SecretService::class), $appConfig, $this->logger());
+		$appConfig->expects($this->exactly(3))->method('getValueInt')->with('keepiq', 'trash_retention_days', 30)->willReturnOnConsecutiveCalls(0, 400, 45);
+		$job = new PurgeTrashedSecretsJob($this->now(), $this->createStub(SecretTrashMapper::class), $this->createStub(SecretService::class), $appConfig, $this->logger());
 
 		$this->assertSame([1, 365, 45], [$job->retentionDays(), $job->retentionDays(), $job->retentionDays()]);
 	}//end testTheRetentionIsClamped()
@@ -376,9 +376,9 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 			$suites[] = $suite;
 		}
 
-		$mapper = $this->createMock(EncryptionSuiteMapper::class);
-		$mapper->method('findAllActiveWithLimit')->with(200, 0)->willReturn($suites);
-		$lifecycle = $this->createMock(CertificateLifecycleService::class);
+		$mapper = $this->createStub(EncryptionSuiteMapper::class);
+		$mapper->method('findAllActiveWithLimit')->willReturnMap([[200, 0, $suites]]);
+		$lifecycle = $this->createStub(CertificateLifecycleService::class);
 		$lifecycle->method('parseCaCertificate')->willReturnCallback(
 			static fn (string $pem): ?array => match ($pem) {
 				'PEM-unparsable' => null,
@@ -389,7 +389,7 @@ class CertificateAndTrashJobEdgesTest extends TestCase {
 			}
 		);
 		$notified = [];
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createStub(NotificationService::class);
 		$notifications->method('notify')->willReturnCallback(
 			static function (string $subject, string $recipientId, array $params, string $objectType, string $objectId) use (&$notified): bool {
 				$notified[] = [$recipientId, $params['days_left'], $objectId];

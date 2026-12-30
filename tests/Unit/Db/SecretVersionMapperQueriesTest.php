@@ -32,6 +32,7 @@ use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretVersion::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteOwnerRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

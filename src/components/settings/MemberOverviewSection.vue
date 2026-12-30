@@ -13,6 +13,7 @@
 -->
 <template>
 	<CnSettingsSection
+		wide
 		:name="t('keepiq', 'Members')"
 		:description="
 			t(

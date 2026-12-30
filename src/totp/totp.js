@@ -54,6 +54,21 @@ export function base32Decode(input) {
 }
 
 /**
+ * The five-bit value of one base32 character.
+ *
+ * @param {string} char The character.
+ * @return {number} Its value, 0 to 31.
+ * @throws {Error} When the character is outside the base32 alphabet.
+ */
+function base32Index(char) {
+	const idx = BASE32_ALPHABET.indexOf(char)
+	if (idx === -1) {
+		throw new Error('Invalid base32 character')
+	}
+	return idx
+}
+
+/**
  * The bytes a cleaned base32 string spells, five bits per character; a
  * trailing group of fewer than eight bits is dropped.
  *
@@ -66,11 +81,7 @@ function base32Bytes(clean) {
 	let value = 0
 	const out = []
 	for (const char of clean) {
-		const idx = BASE32_ALPHABET.indexOf(char)
-		if (idx === -1) {
-			throw new Error('Invalid base32 character')
-		}
-		value = (value << 5) | idx
+		value = (value << 5) | base32Index(char)
 		bits += 5
 		if (bits >= 8) {
 			bits -= 8
@@ -168,6 +179,22 @@ function labelParts(url) {
 }
 
 /**
+ * The secret of an otpauth URI, checked as base32 and cleaned of spacing.
+ *
+ * @param {URLSearchParams} params The URI's query parameters.
+ * @return {string} The upper-cased secret.
+ * @throws {Error} When the URI has no secret or it is not base32.
+ */
+function uriSecret(params) {
+	const secret = params.get('secret')
+	if (!secret) {
+		throw new Error('otpauth URI has no secret')
+	}
+	base32Decode(secret) // Validate.
+	return secret.replace(/\s+/g, '').toUpperCase()
+}
+
+/**
  * An `otpauth://totp` URI with its secret, parameters and label.
  *
  * @param {string} value The trimmed seed value.
@@ -177,14 +204,8 @@ function labelParts(url) {
 function uriSeed(value) {
 	const url = totpUrl(value)
 	const params = url.searchParams
-	const secretParam = params.get('secret')
-	if (!secretParam) {
-		throw new Error('otpauth URI has no secret')
-	}
-	base32Decode(secretParam) // Validate.
-
 	return {
-		secret: secretParam.replace(/\s+/g, '').toUpperCase(),
+		secret: uriSecret(params),
 		algorithm: normaliseAlgorithm(params.get('algorithm')),
 		digits: normaliseDigits(params.get('digits')),
 		period: normalisePeriod(params.get('period')),

@@ -623,12 +623,12 @@ export default {
 		 */
 		placementText(placed) {
 			if (placed.kind === DESTINATION_NONE) {
-				return t('keepiq', '{vault}: kept in your own vault, not shared', { vault: placed.vault })
+				return t('keepiq', '{vault}: kept in your own vault, not shared', { vault: placed.vault }, undefined, { escape: false })
 			}
 			if (placed.kind === DESTINATION_EXISTING) {
-				return t('keepiq', '{vault}: moved into the existing team folder {name}', { vault: placed.vault, name: placed.name })
+				return t('keepiq', '{vault}: moved into the existing team folder {name}', { vault: placed.vault, name: placed.name }, undefined, { escape: false })
 			}
-			return t('keepiq', '{vault}: shared as the new team folder {name}', { vault: placed.vault, name: placed.name })
+			return t('keepiq', '{vault}: shared as the new team folder {name}', { vault: placed.vault, name: placed.name }, undefined, { escape: false })
 		},
 
 		t,

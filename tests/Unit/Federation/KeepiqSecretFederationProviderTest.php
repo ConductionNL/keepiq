@@ -27,6 +27,7 @@ use OCA\Keepiq\Service\PartnerRootRenewalService;
 use OCA\Keepiq\Service\RootRenewalNoticeDelivery;
 use OCP\Federation\ICloudFederationShare;
 use OCP\OCM\Events\OCMEndpointRequestEvent;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * reaches, and what happens when no decline receiver is wired.
  */
 #[CoversClass(KeepiqSecretFederationProvider::class)]
+#[AllowMockObjectsWithoutExpectations]
 class KeepiqSecretFederationProviderTest extends TestCase {
 
 	private FederatedShareReceiver&MockObject $receiver;
@@ -87,7 +89,7 @@ class KeepiqSecretFederationProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReceivedShareGoesToTheReceiver(): void {
-		$share = $this->createMock(ICloudFederationShare::class);
+		$share = $this->createStub(ICloudFederationShare::class);
 		$this->receiver->expects($this->once())->method('receive')->with($share)->willReturn('local-42');
 
 		$this->assertSame('local-42', $this->provider()->shareReceived($share));
@@ -116,7 +118,7 @@ class KeepiqSecretFederationProviderTest extends TestCase {
 		$renewals = $this->createMock(PartnerRootRenewalService::class);
 		$notice = ['sharedSecret' => RootRenewalNoticeDelivery::NOTICE_ID, 'sender' => 'keepiq@cloud.partner.example'];
 		$renewals->expects($this->once())->method('noticeReceived')->with($notice);
-		$renewals->method('noticeIdentity')->with($notice)->willReturn('keepiq@cloud.partner.example');
+		$renewals->method('noticeIdentity')->willReturnMap([[$notice, 'keepiq@cloud.partner.example']]);
 		$this->remoteChanges->expects($this->never())->method('handle');
 		$this->remoteChanges->expects($this->never())->method('senderOf');
 		$this->declines->expects($this->never())->method('handle');

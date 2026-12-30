@@ -44,8 +44,8 @@ const ROWS = [
 
 const stubs = {
 	CnSettingsSection: {
-		props: ['name', 'description'],
-		template: '<section><slot /></section>',
+		props: { name: String, description: String, wide: Boolean },
+		template: '<section :data-wide="String(wide)"><slot /></section>',
 	},
 	CnDataTable: {
 		props: ['rows', 'columns', 'loading', 'rowKey', 'emptyText'],
@@ -123,6 +123,13 @@ describe('MemberOverviewSection', () => {
 		expect(wrapper.find('[data-testid="member-status-bob"]').text()).toBe(
 			'Not set up',
 		)
+	})
+
+	it('spans the settings grid, so the table keeps its columns', async () => {
+		const wrapper = mountWith(MemberOverviewSection)
+		await flushPromises()
+
+		expect(wrapper.find('section').attributes('data-wide')).toBe('true')
 	})
 
 	it('filters on a status and pages forward', async () => {

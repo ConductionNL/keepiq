@@ -31,6 +31,7 @@ use OCA\Keepiq\Listener\RecoverySuiteListener;
 use OCA\Keepiq\Service\RecoveryEnrolmentService;
 use OCA\Keepiq\Service\RecoveryRequestService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -46,6 +47,7 @@ use RuntimeException;
 #[UsesClass(EncryptionSuiteRevokedEvent::class)]
 #[UsesClass(SuiteMigrationStartedEvent::class)]
 #[UsesClass(SuiteMigrationEvent::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoverySuiteListenerTest extends TestCase {
 	private RecoveryEnrolmentService&MockObject $enrolments;
 

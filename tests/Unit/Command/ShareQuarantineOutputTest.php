@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\ShareQuarantineService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -40,6 +41,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(Secret::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareQuarantineOutputTest extends TestCase {
 
 	/** @var ShareQuarantineService&MockObject */

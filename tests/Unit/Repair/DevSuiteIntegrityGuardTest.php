@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use Exception;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
@@ -29,6 +30,7 @@ use OCA\Keepiq\Service\DecryptService;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,7 +43,9 @@ use Psr\Log\LoggerInterface;
  * everything encrypted under it.
  */
 #[CoversClass(DevSuiteIntegrityGuard::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(EncryptionSuite::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DevSuiteIntegrityGuardTest extends TestCase {
 
 	/**
@@ -100,7 +104,7 @@ class DevSuiteIntegrityGuardTest extends TestCase {
 		$suite->setId('suite-1');
 		$suite->setCertificate($certificate);
 		$suite->setPrivateKey($wrappedKey);
-		$this->suites->method('findActiveByOwner')->with('user', 'dev')->willReturn($suite);
+		$this->suites->method('findActiveByOwner')->willReturnMap([['user', 'dev', $suite]]);
 	}//end activeSuite()
 
 	/**

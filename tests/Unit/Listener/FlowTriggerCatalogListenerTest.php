@@ -84,7 +84,7 @@ class FlowTriggerCatalogListenerTest extends TestCase {
 	public function testEveryVaultTriggerIsAddedUnderVault(): void {
 		$catalog = new VaultFlowTriggerCatalog();
 		$event = $this->registry();
-		(new FlowTriggerCatalogListener($catalog, $this->createMock(LoggerInterface::class)))->handle($event);
+		(new FlowTriggerCatalogListener($catalog, $this->createStub(LoggerInterface::class)))->handle($event);
 
 		$this->assertCount(count($catalog->entries()), $event->added);
 		$this->assertSame(['label' => 'A share is granted', 'group' => 'Vault'], $event->added['keepiq.share.granted']);

@@ -40,11 +40,11 @@ class SeedVersionGateTest extends TestCase {
 	 * @return SeedVersionGate
 	 */
 	private function gate(bool $debug, array $values): SeedVersionGate {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturnCallback(
 			static fn (string $key, bool $default) => $key === 'debug' ? $debug : $default
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default) => $app === 'keepiq' ? ($values[$key] ?? $default) : 'other-app'
 		);
@@ -101,6 +101,6 @@ class SeedVersionGateTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->once())->method('setValueString')->with('keepiq', 'seed_key', '1.1.0');
 
-		(new SeedVersionGate(config: $this->createMock(IConfig::class), appConfig: $appConfig))->markSeeded('seed_key', '1.1.0');
+		(new SeedVersionGate(config: $this->createStub(IConfig::class), appConfig: $appConfig))->markSeeded('seed_key', '1.1.0');
 	}//end testMarkSeededWritesTheVersion()
 }//end class
