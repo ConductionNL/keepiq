@@ -176,7 +176,7 @@ class LinkShareMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStaffMemberWithoutAnAddressGetsNoReplyTo(): void {
-		$message = $this->createMock(originalClassName: IMessage::class);
+		$message = $this->createMock(type: IMessage::class);
 		$message->expects($this->never())->method('setReplyTo');
 		$this->mailer->method('createMessage')->willReturn($message);
 		$this->mailer->expects($this->once())->method('send');
@@ -188,7 +188,7 @@ class LinkShareMailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedSendIsReportedAsNotSent(): void {
-		$this->mailer->method('createMessage')->willReturn($this->createMock(originalClassName: IMessage::class));
+		$this->mailer->method('createMessage')->willReturn($this->createMock(type: IMessage::class));
 		$this->mailer->method('send')->willThrowException(new \RuntimeException(message: 'fatima@zuiddrecht.example is refused'));
 
 		$this->assertFalse(condition: $this->mail(config: [])->send(linkShare: $this->share(), linkUrl: 'https://x'));
