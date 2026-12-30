@@ -289,20 +289,7 @@ class DelegationService implements DelegationServiceInterface {
 			throw new InvalidArgumentException(message: 'Not authorized to reclaim this delegation');
 		}
 
-		$removed = 0;
-		foreach ($this->mapper->findBySecret($secretId) as $entity) {
-			if ($entity->getIsPermanent() === true) {
-				continue;
-			}
-
-			if ($entity->getOriginalOwnerId() !== $ownerId) {
-				continue;
-			}
-
-			$this->mapper->delete($entity);
-			++$removed;
-		}
-
+		$removed = $this->removeTemporary(secretId: $secretId, ownerId: $ownerId);
 		if ($removed > 0) {
 			$this->dispatchAudit(
 				event: $this->auditEvents->forUser(
@@ -317,6 +304,28 @@ class DelegationService implements DelegationServiceInterface {
 
 		return $removed;
 	}//end reclaimDelegation()
+
+	/**
+	 * Delete the temporary delegations of a Secret that the given owner created.
+	 *
+	 * @param string $secretId The Secret ID
+	 * @param string $ownerId The original owner
+	 *
+	 * @return int The number of delegations removed.
+	 */
+	private function removeTemporary(string $secretId, string $ownerId): int {
+		$removed = 0;
+		foreach ($this->mapper->findBySecret($secretId) as $entity) {
+			if ($entity->getIsPermanent() === true || $entity->getOriginalOwnerId() !== $ownerId) {
+				continue;
+			}
+
+			$this->mapper->delete($entity);
+			++$removed;
+		}
+
+		return $removed;
+	}//end removeTemporary()
 
 	/**
 	 * Return all delegations for the given Secret — visible only to the
