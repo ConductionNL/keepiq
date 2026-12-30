@@ -67,14 +67,14 @@ export async function sealUnlockKey(rawUnlockKey, requestPublicKey, requestId) {
  */
 export async function openUnlockKey(sealed, privateKey, publicKeyRaw, requestId) {
 	const { enc, ciphertext } = JSON.parse(atob(sealed))
-	return open(
-		privateKey,
-		publicKeyRaw,
-		fromBase64(enc),
-		encoder.encode(DEVICE_APPROVAL_INFO),
-		encoder.encode(requestId),
-		fromBase64(ciphertext),
-	)
+	return open({
+		skR: privateKey,
+		pkRraw: publicKeyRaw,
+		enc: fromBase64(enc),
+		info: encoder.encode(DEVICE_APPROVAL_INFO),
+		aad: encoder.encode(requestId),
+		ciphertext: fromBase64(ciphertext),
+	})
 }
 
 export { fromBase64, toBase64 }
