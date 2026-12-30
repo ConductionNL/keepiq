@@ -11,6 +11,7 @@
  * Translation loading is fire-and-forget; the panel must mount regardless.
  */
 
+import { registerTranslations } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import {
 	loadTranslations,
@@ -20,7 +21,16 @@ import {
 import { createApp, h } from 'vue'
 import AdminRoot from './views/settings/AdminRoot.vue'
 import pinia from './pinia.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 import { mountAdminPage } from './views/settings/adminAreas.js'
+
+// The shell's own strings (page title, version card) come from the library.
+let libraryTranslationsReady = null
+try {
+	libraryTranslationsReady = registerTranslations({ appId: 'keepiq' })
+} catch {
+	// no-op — the library's strings then read English.
+}
 
 try {
 	const result = loadTranslations('keepiq', () => {})
@@ -39,12 +49,14 @@ try {
 // once per area and provides `area-<key>` for each; the page mounts once, on
 // the first held area's element, with a tab per held area. The areas come
 // from initial state, never from the DOM (ADR-004).
-mountAdminPage({
-	loadState,
-	mount: (areas, selector) => {
-		const app = createApp({ render: () => h(AdminRoot, { areas }) })
-		app.mixin({ methods: { t, n } })
-		app.use(pinia)
-		app.mount(selector)
-	},
+whenLibraryTranslated(libraryTranslationsReady, () => {
+	mountAdminPage({
+		loadState,
+		mount: (areas, selector) => {
+			const app = createApp({ render: () => h(AdminRoot, { areas }) })
+			app.mixin({ methods: { t, n } })
+			app.use(pinia)
+			app.mount(selector)
+		},
+	})
 })
