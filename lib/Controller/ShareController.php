@@ -127,6 +127,7 @@ class ShareController extends OCSController {
 	 * @return JSONResponse
 	 *
 	 * @openapi-status 403 409
+	 *
 	 * @spec openspec/changes/archive/2026-10-04-sharing-use-only-and-expiring-shares/tasks.md#task-2.1
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $useOnly is a request body
