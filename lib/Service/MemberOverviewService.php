@@ -101,19 +101,7 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 	 * @spec openspec/specs/admin-member-overview/spec.md#requirement-administrator-lists-vault-status-per-user
 	 */
 	public function list(string $status, string $search, int $limit, int $offset): array {
-		if ($status !== '' && in_array($status, self::STATUSES, true) === false) {
-			throw new InvalidArgumentException(
-				message: 'status must be one of: ' . implode(', ', self::STATUSES)
-			);
-		}
-
-		if ($limit < 1 || $limit > self::MAX_LIMIT) {
-			throw new InvalidArgumentException(message: 'limit must be between 1 and ' . self::MAX_LIMIT);
-		}
-
-		if ($offset < 0) {
-			throw new InvalidArgumentException(message: 'offset must be 0 or more');
-		}
+		$this->assertPage(status: $status, limit: $limit, offset: $offset);
 
 		$rows = $this->pageRows(status: $status, search: $search, limit: $limit, offset: $offset);
 
@@ -124,6 +112,47 @@ class MemberOverviewService implements MemberOverviewServiceInterface {
 			'hasMore' => count($rows) > $limit,
 		];
 	}//end list()
+
+	/**
+	 * Refuse an unknown status or an out-of-range page.
+	 *
+	 * @param string $status The vault status filter, or ''
+	 * @param int $limit The page size
+	 * @param int $offset The page start
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an unknown status or an out-of-range page
+	 */
+	private function assertPage(string $status, int $limit, int $offset): void {
+		if ($status !== '' && in_array($status, self::STATUSES, true) === false) {
+			throw new InvalidArgumentException(
+				message: 'status must be one of: ' . implode(', ', self::STATUSES)
+			);
+		}
+
+		$this->assertRange(limit: $limit, offset: $offset);
+	}//end assertPage()
+
+	/**
+	 * Refuse a page size or start outside the allowed range.
+	 *
+	 * @param int $limit The page size
+	 * @param int $offset The page start
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException On an out-of-range page
+	 */
+	private function assertRange(int $limit, int $offset): void {
+		if ($limit < 1 || $limit > self::MAX_LIMIT) {
+			throw new InvalidArgumentException(message: 'limit must be between 1 and ' . self::MAX_LIMIT);
+		}
+
+		if ($offset < 0) {
+			throw new InvalidArgumentException(message: 'offset must be 0 or more');
+		}
+	}//end assertRange()
 
 	/**
 	 * The rows for one page plus one extra, which tells whether another page exists.
