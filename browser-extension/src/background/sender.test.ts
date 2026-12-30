@@ -22,7 +22,7 @@ const senders = {
 }
 
 // Written out, so a kind moved to the wrong set fails here instead of passing through the same constant.
-const CONTENT = ['page_ready', 'inline.open', 'inline.closed', 'capture.submitted', 'capture.reshow', 'passkey.start', 'passkey.abort', 'passkey.available']
+const CONTENT = ['page_ready', 'code_field', 'inline.open', 'inline.closed', 'capture.submitted', 'capture.reshow', 'passkey.start', 'passkey.abort', 'passkey.available']
 const LIST = ['inline.state', 'inline.pick', 'inline.refocus', 'inline.close', 'inline.unlock', 'inline.resize']
 const BAR = ['capture.state', 'capture.save', 'capture.update', 'capture.dismiss', 'capture.expand', 'notice.close']
 const PASSKEY_WINDOW = ['passkey.state', 'passkey.pick', 'passkey.save', 'passkey.verify', 'passkey.retry', 'passkey.fallback', 'passkey.cancel']

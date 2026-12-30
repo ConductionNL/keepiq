@@ -79,6 +79,7 @@ class TeamFolderServiceRestrictionGapsTest extends TestCase {
 		$memberMapper->method('update')->willReturnArgument(0);
 
 		$memberships = $this->createMock(TeamFolderMembershipResolver::class);
+		$memberships->method('loadMembership')->willReturn($member);
 		$memberships->expects($this->once())->method('expandMember')
 			->with('group', 'staff')
 			->willReturn(['bob', 'carol']);

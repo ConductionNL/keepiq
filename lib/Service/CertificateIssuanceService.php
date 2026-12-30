@@ -480,21 +480,13 @@ class CertificateIssuanceService {
 	 * @return bool
 	 */
 	private function certCarriesPublicKey(string $certPem, string $publicKeyPem): bool {
-		$certPub = openssl_pkey_get_public(public_key: $certPem);
-		$subPub = openssl_pkey_get_public(public_key: $publicKeyPem);
-		if ($certPub === false || $subPub === false) {
+		$certModulus = $this->rsaModulusOf(pemCertificate: $certPem);
+		$keyModulus = $this->rsaModulusOf(pemCertificate: $publicKeyPem);
+		if ($certModulus === null || $keyModulus === null) {
 			return false;
 		}
 
-		$certDetails = openssl_pkey_get_details(key: $certPub);
-		$subDetails = openssl_pkey_get_details(key: $subPub);
-		if ($certDetails === false || $subDetails === false
-			|| isset($certDetails['rsa']['n']) === false || isset($subDetails['rsa']['n']) === false
-		) {
-			return false;
-		}
-
-		return hash_equals($subDetails['rsa']['n'], $certDetails['rsa']['n']);
+		return hash_equals($keyModulus, $certModulus);
 	}//end certCarriesPublicKey()
 
 	/**
@@ -538,21 +530,29 @@ class CertificateIssuanceService {
 			fallbackCn: $suite->getOwnerId()
 		);
 
-		// The saveX509() helper is declared `: string`, so the only failure
-		// shape left to guard is an empty export.
-		if ($newCertPem === null || $newCertPem === '') {
+		return $this->certIfModulusMatches(newCertPem: $newCertPem, expectedModulus: $oldModulus);
+	}//end resignPreservingPublicKey()
+
+	/**
+	 * Return a re-signed certificate only when it carries the expected public key.
+	 *
+	 * The saveX509() helper is declared `: string`, so the only failure shape
+	 * left to guard is an empty export. The modulus check guards the
+	 * zero-knowledge invariant: the issued certificate MUST carry the suite's
+	 * original public key, otherwise the caller keeps the correct existing one.
+	 *
+	 * @param string|null $newCertPem The re-signed PEM certificate, if any
+	 * @param string $expectedModulus The RSA modulus the certificate must carry
+	 *
+	 * @return string|null The certificate, or null when it is empty or carries another key.
+	 */
+	private function certIfModulusMatches(?string $newCertPem, string $expectedModulus): ?string {
+		if ((string)$newCertPem === '') {
 			return null;
 		}
 
-		// Guard the zero-knowledge invariant: the issued certificate MUST carry
-		// the suite's original public key — reject the certificate otherwise so
-		// the caller keeps the correct existing one.
-		$newModulus = $this->rsaModulusOf(pemCertificate: $newCertPem);
-		if ($newModulus === null) {
-			return null;
-		}
-
-		if (hash_equals($oldModulus, $newModulus) === false) {
+		$newModulus = (string)$this->rsaModulusOf(pemCertificate: (string)$newCertPem);
+		if (hash_equals($expectedModulus, $newModulus) === false) {
 			return null;
 		}
 

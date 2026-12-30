@@ -451,16 +451,43 @@ class SecretController extends OCSController {
 	 * @throws InvalidArgumentException When a required parameter is absent.
 	 */
 	private function assertCreatable(?string $name, ?string $key, ?string $ownerType, ?string $ownerId): void {
+		$this->assertNameAndKey(name: $name, key: $key);
+		$this->assertApplicationOwner(ownerType: $ownerType, ownerId: $ownerId);
+	}//end assertCreatable()
+
+	/**
+	 * A secret needs a name and a client-encrypted key.
+	 *
+	 * @param string|null $name The secret name
+	 * @param string|null $key The client-encrypted key blob
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is blank.
+	 */
+	private function assertNameAndKey(?string $name, ?string $key): void {
 		if ($this->isBlank(value: $name) === true || $this->isBlank(value: $key) === true) {
 			throw new InvalidArgumentException(
 				message: 'Missing required parameters: name and key are required'
 			);
 		}
+	}//end assertNameAndKey()
 
+	/**
+	 * An application-owned secret names its owning application.
+	 *
+	 * @param string|null $ownerType The owner type ('application' or null/user)
+	 * @param string|null $ownerId The owning application's ID
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the owner is an application without an ID.
+	 */
+	private function assertApplicationOwner(?string $ownerType, ?string $ownerId): void {
 		if ($ownerType === 'application' && $this->isBlank(value: $ownerId) === true) {
 			throw new InvalidArgumentException(message: 'ownerId is required when ownerType=application');
 		}
-	}//end assertCreatable()
+	}//end assertApplicationOwner()
 
 	/**
 	 * Whether a request value is absent or an empty string.

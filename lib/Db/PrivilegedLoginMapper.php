@@ -57,20 +57,33 @@ class PrivilegedLoginMapper extends QBMapper {
 
 		$found = [];
 		foreach (array_chunk(array_values(array_unique($secretIds)), 500) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('secret_id')
-				->from($this->getTableName())
-				->where($qb->expr()->in('secret_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			$result = $qb->executeQuery();
-			while (($row = $result->fetch()) !== false) {
-				$found[] = (string)$row['secret_id'];
-			}
-
-			$result->closeCursor();
+			$found = array_merge($found, $this->privilegedIn(chunk: $chunk));
 		}
 
 		return $found;
 	}//end privilegedAmong()
+
+	/**
+	 * Which secrets of one chunk of at most 500 ids are privileged.
+	 *
+	 * @param list<string> $chunk The source secret ids of the chunk
+	 *
+	 * @return list<string> The privileged ones
+	 */
+	private function privilegedIn(array $chunk): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('secret_id')
+			->from($this->getTableName())
+			->where($qb->expr()->in('secret_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+		$result = $qb->executeQuery();
+		$found  = [];
+		while (($row = $result->fetch()) !== false) {
+			$found[] = (string)$row['secret_id'];
+		}
+
+		$result->closeCursor();
+		return $found;
+	}//end privilegedIn()
 
 	/**
 	 * Remove the mark of a secret, if any.

@@ -7,6 +7,7 @@ import type { Browser } from 'wxt/browser'
 import { answerFill, isFillMessage } from '@/src/autofill/execute'
 import { findLoginFields } from '@/src/autofill/fields'
 import { createCaptureCollector } from '@/src/autofill/capture-collector'
+import { watchCodeField } from '@/src/autofill/code-field-watch'
 import { createInlineHost } from '@/src/autofill/inline-host'
 import { createNoticeHost } from '@/src/autofill/notice-host'
 import { createNotificationHost } from '@/src/autofill/notification-host'
@@ -91,6 +92,8 @@ export default defineContentScript({
 			announce()
 			inline.start()
 			createCaptureCollector(send)
+			// A code field swapped in without a page load; only the top frame is filled with the code.
+			if (top) watchCodeField(() => send({ kind: 'code_field' }))
 		}
 		// A prerendered page is not shown yet, so it must not be filled on load or show a list before the user sees it.
 		if ((document as { prerendering?: boolean }).prerendering === true) document.addEventListener('prerenderingchange', begin, { once: true })

@@ -103,7 +103,9 @@ describe('AccountRecoverySection.save', () => {
 		confirmPassword.mockRejectedValueOnce(new Error('Dialog closed'))
 		await wrapper.vm.save()
 		expect(put).not.toHaveBeenCalled()
-		expect(wrapper.vm.error).toBe('Dialog closed')
+		expect(wrapper.vm.error).toBe(
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
+		)
 		expect(wrapper.vm.busy).toBe(false)
 	})
 
@@ -135,7 +137,9 @@ describe('AccountRecoverySection.retire', () => {
 		confirmPassword.mockRejectedValueOnce(new Error('Dialog closed'))
 		await wrapper.vm.retire()
 		expect(post).not.toHaveBeenCalled()
-		expect(wrapper.vm.error).toBe('Dialog closed')
+		expect(wrapper.vm.error).toBe(
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
+		)
 		await wrapper.vm.retire()
 		expect(wrapper.vm.error).toBe('Administrators only')
 		expect(wrapper.vm.activeKey).toEqual({ id: 'k1' })
@@ -178,7 +182,7 @@ describe('encryptionSuite.postNewSuite', () => {
 		})
 		confirmPassword.mockRejectedValueOnce(new Error('Dialog closed'))
 		await expect(useEncryptionSuiteStore().postNewSuite(BODY)).rejects.toThrow(
-			'Dialog closed',
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
 		)
 		expect(post).toHaveBeenCalledTimes(1)
 		post.mockRejectedValue(REFUSED)

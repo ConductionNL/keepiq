@@ -87,7 +87,9 @@ describe('updatePartner', () => {
 		)
 		await wrapper.vm.updatePartner(PARTNER, { allowInbound: true })
 		expect(put).not.toHaveBeenCalled()
-		expect(wrapper.vm.error).toBe('Password confirmation cancelled')
+		expect(wrapper.vm.error).toBe(
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
+		)
 		expect(events).toEqual(['load'])
 	})
 
@@ -118,7 +120,9 @@ describe('removePartner', () => {
 		confirmPassword.mockRejectedValue({})
 		await wrapper.vm.removePartner(PARTNER)
 		expect(del).not.toHaveBeenCalled()
-		expect(wrapper.vm.error).toBe(null)
+		expect(wrapper.vm.error).toBe(
+			'Your Nextcloud password was not confirmed, so nothing was changed.',
+		)
 		expect(events).toEqual(['load'])
 	})
 

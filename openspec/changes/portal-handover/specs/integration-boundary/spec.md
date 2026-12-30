@@ -15,7 +15,7 @@ keepiq SHALL answer the client portal only through its own portal endpoints, onl
 keepiq SHALL NOT write handover fields to OpenRegister, to portaliq's tables or to any other store. This passes the exception gate: it modifies this capability, carries no secret material or vault structure, is scoped to the recipient's verified session, and names its fields. Board: conduction/PtCredentials.
 
 #### Scenario: The portal reads, portaliq stores nothing (conduction/PtCredentials)
-@e2e exclude spec first: a storage boundary; covered by a PHPUnit guard that the portal endpoints write no OpenRegister object and by the portaliq contract test
+@e2e exclude a storage boundary, not a screen; covered by tests/Unit/Portal/PortalHandoverStoresNoObjectTest.php (phpunit: no handover class names OpenRegister, so nothing of a handover reaches the object store) and by portaliq tests/Unit/Controller/ContributionControllerHandoverListStoresNothingTest.php (phpunit: relaying the list writes no object, file, receipt or draft, and the audit holds no label, status or expiry)
 - **GIVEN** Fatima opens Toegangsgegevens for `zuiddrecht.conduction.cloud`
 - **WHEN** the OpenRegister object store and portaliq's tables are inspected afterwards
 - **THEN** neither holds a handover label, status or expiry

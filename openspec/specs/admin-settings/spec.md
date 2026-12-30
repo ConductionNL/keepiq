@@ -160,3 +160,28 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - WHEN a member opens /settings/admin/keepiq
 - THEN the tab strip MUST hold Policies and Audit and compliance only
 - AND the page MUST show no version card
+
+### Requirement: The Apple Team ID lets an iPhone open Send links in the app
+
+The General area holds the Apple Team ID (`ios_team_id`, ten letters and digits, empty by default). While it is set, the server publishes the association file for the Keepiq iOS app on `/.well-known/apple-app-site-association`, so an iPhone opens a Send link in the app. While it is empty, the route answers 404 and Send links open in the browser.
+
+#### Scenario: The server publishes the association file
+
+@e2e exclude Covered by tests/Unit/Controller/AppSiteAssociationControllerTest.php::testTeamIdSetServesTheAssociation (phpunit).
+- GIVEN an administrator has set the Apple Team ID
+- WHEN Apple fetches the association file
+- THEN the response MUST be JSON naming `<TeamID>.nl.conduction.keepiq` and the Send link path `/apps/keepiq/public/send/*`
+
+#### Scenario: No Team ID, no file
+
+@e2e exclude Covered by tests/Unit/Controller/AppSiteAssociationControllerTest.php::testNoTeamIdAnswersNotFound (phpunit).
+- GIVEN no Apple Team ID is set
+- WHEN the route is called
+- THEN it MUST answer 404
+
+#### Scenario: A malformed Team ID is refused
+
+@e2e exclude Covered by tests/Unit/Service/AppLinkSettingsTest.php::testRefusesAnInvalidTeamId (phpunit).
+- GIVEN an administrator saves a Team ID that is not ten letters and digits
+- WHEN the settings are saved
+- THEN the save MUST be refused and the stored value MUST stay as it was
