@@ -237,13 +237,11 @@ A received copy is view-only for its holder unless they may write its source: as
 The web app MUST read the copy's write-context to tell a view-only copy apart. On a view-only copy it MUST NOT offer Edit, a version restore, a version comparison or asking for new values, MUST say "Shared with you to view only. Ask its owner for edit rights to change it.", and MUST keep moving it to a folder, starring, archiving, tagging and deleting it. Its edit dialog MUST NOT save, so the web app offers no way to change its name or URL either, as on a read-only copy from another organisation. A share-save of a view-only copy MUST be refused in the browser before anything is sent.
 
 #### Scenario: A direct-share recipient cannot change the value
-@e2e exclude API-only: an HTTP endpoint contract (status, body, refusal) that no screen exposes. Covered by PHPUnit: SecretUpdateControllerTest::testAValueChangeOfAViewOnlyCopyAnswers403 (the refusal and its code `view_only`), OcsRefusalMiddlewareTest (a 403 refusal of an OCS controller leaves as 428 with its code as `error`) and SecretServiceTest::testAValueChangeOfAViewOnlyCopyIsRefusedBeforeAnyWrite (nothing is stored).
 - GIVEN a secret Alice shared directly with Bob
 - WHEN Bob sends `PUT /api/v1/secrets/{id}` for his copy with a new value
 - THEN the system MUST answer 428 with `error` `view_only` and leave Bob's copy, Alice's secret and every other copy unchanged
 
 #### Scenario: A view-only holder still files their copy
-@e2e exclude API-only: an HTTP endpoint contract that no screen exposes. Covered by PHPUnit: SecretServiceTest::testAViewOnlyCopyIsStillFiledRenamedAndResentUnchanged (the folder and the rename are stored, the resent value is no change) and SecretTrashServiceTest::testAViewOnlyCopyIsArchivedWithItsValueUntouched (the archive date is set, the value stays).
 - GIVEN a secret Alice shared directly with Bob, and a folder of Bob's
 - WHEN Bob moves his copy to that folder and archives it
 - THEN the system MUST store the new folder and the archive, and the value MUST stay as Alice saved it
