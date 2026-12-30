@@ -20,21 +20,23 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Mcp;
 
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Mcp\McpToolContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * McpToolContext resolves the session user and dispatches one audit event per call.
- *
- * @covers \OCA\Keepiq\Mcp\McpToolContext
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
  */
+#[CoversClass(McpToolContext::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(AuditEvent::class)]
 class McpToolContextTest extends TestCase {
 
 	/**
@@ -43,12 +45,12 @@ class McpToolContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testUserIdIsTheSessionUid(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('carol');
 		$session = $this->createMock(IUserSession::class);
 		$session->expects($this->once())->method('getUser')->willReturn($user);
 
-		$context = new McpToolContext(userSession: $session, dispatcher: $this->createMock(IEventDispatcher::class));
+		$context = new McpToolContext(userSession: $session, dispatcher: $this->createStub(IEventDispatcher::class));
 		$this->assertSame('carol', $context->userId());
 	}//end testUserIdIsTheSessionUid()
 
@@ -58,7 +60,7 @@ class McpToolContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSessionUserThrows(): void {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
@@ -81,7 +83,7 @@ class McpToolContextTest extends TestCase {
 				$captured[] = $event;
 			});
 
-		$context = new McpToolContext(userSession: $this->createMock(IUserSession::class), dispatcher: $dispatcher);
+		$context = new McpToolContext(userSession: $this->createStub(IUserSession::class), dispatcher: $dispatcher);
 		$context->audit(userId: 'dave', tool: 'expiryReport', resultCount: 7);
 
 		$this->assertCount(1, $captured);

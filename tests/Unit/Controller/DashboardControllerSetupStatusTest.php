@@ -24,52 +24,53 @@ use OCA\Keepiq\Controller\DashboardController;
 use OCA\Keepiq\Controller\DashboardPage;
 use OCA\Keepiq\Controller\DashboardSetupStatus;
 use OCA\Keepiq\Controller\SetupController;
-use OCP\AppFramework\Http\JSONResponse;
 use OCA\Keepiq\Kernel\Contracts\AdminAreaAuthorizerInterface;
 use OCA\Keepiq\Kernel\Contracts\DashboardSummaryServiceInterface;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * An administrator's page carries the setup status the shell would otherwise request.
  *
- * @covers \OCA\Keepiq\Controller\DashboardController
- * @covers \OCA\Keepiq\Controller\DashboardPage
- * @covers \OCA\Keepiq\Controller\DashboardSetupStatus
  *
  * @spec exclude SPA-shell render: carries the setup status document the endpoint answers; no domain logic.
  */
+#[CoversClass(DashboardController::class)]
+#[CoversClass(DashboardPage::class)]
+#[CoversClass(DashboardSetupStatus::class)]
 final class DashboardControllerSetupStatusTest extends TestCase {
 
 	/**
 	 * Render the page and return what the lazy `setup_status` state answers.
 	 *
-	 * @param bool              $isAdmin Whether the signed-in user is an administrator.
-	 * @param JSONResponse|null $status  What the setup controller answers.
-	 * @param boolean           $signedIn Whether anybody is signed in.
-	 * @param boolean           $throws   Whether the setup controller fails.
+	 * @param bool $isAdmin Whether the signed-in user is an administrator.
+	 * @param JSONResponse|null $status What the setup controller answers.
+	 * @param boolean $signedIn Whether anybody is signed in.
+	 * @param boolean $throws Whether the setup controller fails.
 	 *
 	 * @return array{state: mixed, keys: array<int, string>} The state and the lazy keys provided.
 	 */
-	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn=true, bool $throws=false): array {
+	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn = true, bool $throws = false): array {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(SetupController::class);
 		if ($status !== null) {
 			$setup->method('status')->willReturn($status);
 		}
@@ -77,11 +78,11 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 			$setup->method('status')->willThrowException(new \RuntimeException('down'));
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([[IGroupManager::class, $groups], [SetupController::class, $setup]]);
 
-		$closures     = [];
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$closures = [];
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $fn) use (&$closures): void {
 				$closures[$key] = $fn;
@@ -89,21 +90,20 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			dashboardPage: new DashboardPage(
 				initialState: $initialState,
-				appConfig: $this->createMock(originalClassName: IAppConfig::class),
-				appManager: $this->createMock(originalClassName: IAppManager::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				appManager: $this->createMock(IAppManager::class),
 				setupStatus: new DashboardSetupStatus(userSession: $session, container: $container)
 			),
-			summaryService: $this->createMock(originalClassName: DashboardSummaryServiceInterface::class),
+			summaryService: $this->createMock(DashboardSummaryServiceInterface::class),
 			userSession: $session,
-			areas: $this->createMock(originalClassName: AdminAreaAuthorizerInterface::class)
+			areas: $this->createMock(AdminAreaAuthorizerInterface::class)
 		);
 		$controller->page();
 
 		return ['state' => $closures['setup_status'](), 'keys' => array_keys($closures)];
-
 	}//end render()
 
 	/**

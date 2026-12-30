@@ -123,6 +123,7 @@ The system MUST surface pending rotation flags and overdue-expiry counts on the 
 - GIVEN an owner with open rotation flags
 - WHEN they view the dashboard while unlocked
 - THEN a rotation-due count MUST be shown and link to the affected secrets
+- @e2e exclude covered in part by tests/vitest/dashboardRotationDue.scenarios.spec.js (the tile reads rotation_due_count from the dashboard summary and sits on the layout) and tests/Unit/Service/DashboardSummaryServiceTest.php (the count is the caller's open rotation flags) (vitest, phpunit). The clause that the count links to the affected secrets is not built: the stat tile carries no link, and no test asserts one.
 
 ### Requirement: Expiry and rotation actions are audited
 The system MUST emit audit events for setting expiry, flagging, rotating, dismissing, and policy changes using the existing string-typed audit whitelist, carrying no secret value, login, or ciphertext.

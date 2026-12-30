@@ -44,10 +44,10 @@ class ShareRowsTest extends TestCase {
 	 */
 	public static function incompleteRows(): array {
 		return [
-			'no source'   => [['sourceSecretId' => ''] + self::ROW],
-			'no target'   => [['targetUserId' => ''] + self::ROW],
-			'no key'      => [['encryptedKey' => ''] + self::ROW],
-			'nothing'     => [[]],
+			'no source' => [['sourceSecretId' => ''] + self::ROW],
+			'no target' => [['targetUserId' => ''] + self::ROW],
+			'no key' => [['encryptedKey' => ''] + self::ROW],
+			'nothing' => [[]],
 		];
 	}//end incompleteRows()
 
@@ -78,7 +78,7 @@ class ShareRowsTest extends TestCase {
 	 */
 	public function testTheCiphertextCarriesTheOptionalFields(): void {
 		$extra = ['encryptedLogin' => 'login-ct', 'encryptedAdditionalFields' => '', 'encryptedTotp' => 12, 'encryptedPasskeys' => null];
-		$row   = new FanOutShareRow(row: self::ROW + $extra);
+		$row = new FanOutShareRow(row: self::ROW + $extra);
 		$this->assertTrue(condition: $row->isComplete());
 		$ciphertext = $row->ciphertext();
 		$this->assertSame(
@@ -105,7 +105,7 @@ class ShareRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testADirectShareRowReportsItsOutcome(): void {
-		$row  = new DirectShareRow(userId: 'anne', sourceSecretId: 's1', targetUserId: 'bob', encryptedKey: 'key-ct', row: ['encryptedTotp' => 'totp-ct']);
+		$row = new DirectShareRow(userId: 'anne', sourceSecretId: 's1', targetUserId: 'bob', encryptedKey: 'key-ct', row: ['encryptedTotp' => 'totp-ct']);
 		$copy = new Secret();
 		$copy->setId('copy-1');
 		$this->assertFalse(condition: $row->isIncomplete());
@@ -131,7 +131,7 @@ class ShareRowsTest extends TestCase {
 			wrappedFileKey: 'wrapped',
 			suiteId: null
 		);
-		$first  = $grant->toRow();
+		$first = $grant->toRow();
 		$second = $grant->toRow();
 		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: (string)$first->getId());
 		$this->assertNotSame(expected: $first->getId(), actual: $second->getId());
@@ -146,6 +146,6 @@ class ShareRowsTest extends TestCase {
 				$first->getEncryptionSuiteId(),
 			]
 		);
-		$this->assertLessThanOrEqual(expected: time(), actual: $first->getCreatedAt()->getTimestamp());
+		$this->assertLessThanOrEqual(time(), $first->getCreatedAt()->getTimestamp());
 	}//end testANewAttachmentGrantBecomesARow()
 }//end class

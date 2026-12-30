@@ -43,11 +43,13 @@ The admin MUST be able to configure the minimum master password strength require
 - GIVEN an admin sets `min_password_length` to 16
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords shorter than 16 characters
+@e2e exclude covered by tests/components/PasswordStrengthMeter.spec.js::enforces the administrator's raised length floor (vitest)
 
 #### Scenario: Admin raises minimum score
 - GIVEN an admin sets `min_password_score` to 4
 - WHEN a user creates or changes their master password
 - THEN the system MUST reject passwords with zxcvbn score below 4
+@e2e exclude covered by tests/components/PasswordStrengthMeter.spec.js::enforces the administrator's raised score floor (vitest)
 
 #### Scenario: Cannot lower below app minimum
 @e2e exclude Server-side validation of below-minimum values — the settings form API response is tested in PHPUnit; the UI does not surface a separate rejection message panel in v0.1.
@@ -99,11 +101,13 @@ The admin settings MUST provide access to the application approval queue.
 - GIVEN one or more applications have `status = pending`
 - WHEN admin views settings
 - THEN the applications section MUST list pending applications with approve/reject actions
+@e2e exclude covered by tests/components/ApplicationQueueSection.states.spec.js::lists every pending application with an approve and a reject action (vitest)
 
 #### Scenario: No pending applications
 - GIVEN no applications are pending
 - WHEN admin views settings
 - THEN the applications section MUST show an empty state
+@e2e exclude covered by tests/components/ApplicationQueueSection.states.spec.js::shows an empty state and no rows when nothing is pending (vitest)
 
 ## User Stories
 
@@ -147,6 +151,7 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - AND choosing Audit and compliance MUST change the address to #audit
 
 #### Scenario: A link to a section opens its area tab
+@e2e exclude covered by tests/views/AdminAreaSettings.spec.js::rewrites a link to a section to the tab of its area (a #section-siem link is rewritten to #audit and names the section to scroll to) (vitest)
 - GIVEN the address /settings/admin/keepiq#section-siem
 - WHEN the page loads
 - THEN the address MUST read /settings/admin/keepiq#audit
@@ -160,3 +165,28 @@ The Keepiq admin page MUST be one `CnAdminSettingsShell` with the board look and
 - WHEN a member opens /settings/admin/keepiq
 - THEN the tab strip MUST hold Policies and Audit and compliance only
 - AND the page MUST show no version card
+
+### Requirement: The Apple Team ID lets an iPhone open Send links in the app
+
+The General area holds the Apple Team ID (`ios_team_id`, ten letters and digits, empty by default). While it is set, the server publishes the association file for the Keepiq iOS app on `/.well-known/apple-app-site-association`, so an iPhone opens a Send link in the app. While it is empty, the route answers 404 and Send links open in the browser.
+
+#### Scenario: The server publishes the association file
+
+@e2e exclude Covered by tests/Unit/Controller/AppSiteAssociationControllerTest.php::testTeamIdSetServesTheAssociation (phpunit).
+- GIVEN an administrator has set the Apple Team ID
+- WHEN Apple fetches the association file
+- THEN the response MUST be JSON naming `<TeamID>.nl.conduction.keepiq` and the Send link path `/apps/keepiq/public/send/*`
+
+#### Scenario: No Team ID, no file
+
+@e2e exclude Covered by tests/Unit/Controller/AppSiteAssociationControllerTest.php::testNoTeamIdAnswersNotFound (phpunit).
+- GIVEN no Apple Team ID is set
+- WHEN the route is called
+- THEN it MUST answer 404
+
+#### Scenario: A malformed Team ID is refused
+
+@e2e exclude Covered by tests/Unit/Service/AppLinkSettingsTest.php::testRefusesAnInvalidTeamId (phpunit).
+- GIVEN an administrator saves a Team ID that is not ten letters and digits
+- WHEN the settings are saved
+- THEN the save MUST be refused and the stored value MUST stay as it was

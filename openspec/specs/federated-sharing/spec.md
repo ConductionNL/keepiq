@@ -47,36 +47,42 @@ The system MUST let an administrator, after Nextcloud password confirmation, add
 The system MUST fetch a federated recipient's certificate only from an outbound partner, as a signed OCM request. A partner MUST answer only signed requests from its own inbound partners about users who allow receiving from other organisations, and MUST answer every other case as for an unknown user. The owner's browser MUST refuse a lookup answer for another cloud id than the one asked for, after applying the server's normalisation of backslashes, `/index.php` and trailing slashes to the requested id and ignoring the scheme and the host's ASCII case on both sides. It MUST refuse a certificate whose chain does not end at the pinned partner root, whose intermediate is self-issued, whose recipient certificate is marked as a CA, or whose common name is not the recipient's cloud id, ignoring only the scheme, trailing slashes and the host's ASCII case, and MUST show the certificate fingerprint before encrypting. These two browser checks, and the recipient's server checking the recipient a pulled share names, MUST split user and remote at the last `@` before the first `/` or `:`, as Nextcloud does, and MUST NOT match a cloud id whose host is empty or ends in `:` (an empty port or a second scheme), whose remote holds an `@` before its path, or that still holds a backslash or `//index.php`. A `/index.php` in the path is kept, where Nextcloud cuts it off; a `//index.php` is refused, as there Nextcloud's cut can reach into the scheme and read another host. The pinned root reaches the browser in the owner's own server's answer, so the browser trusts its own server: that server holds the data and serves the web app, so a pin it can't change would not protect against it.
 
 #### Scenario: A verified remote certificate
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'shows the fingerprint of a verified certificate and sends only ciphertext' (vitest).
 
 - **GIVEN** a vault owner on an instance that pinned `cloud.partner.example`, and `bob@cloud.partner.example` who allows receiving
 - **WHEN** the owner enters Bob's cloud id in the share dialog
 - **THEN** the browser MUST verify Bob's certificate against the pinned root and show its fingerprint
 
 #### Scenario: A certificate from another root is refused
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses a chain that ends at another root and encrypts nothing' (vitest).
 
 - **GIVEN** a lookup answer whose chain ends at a root other than the pinned one
 - **WHEN** the browser checks it
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: An answer for another account is refused
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses an answer for another account, though its certificate names it' (vitest).
 
 - **GIVEN** the owner enters `bob@cloud.partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `mallory@cloud.partner.example`
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: A cloud id names the same user everywhere
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'accepts a cloud id whose user holds an @, as Nextcloud reads it' (vitest).
 
 - **GIVEN** the owner enters `alice@example.com@Cloud.Partner.example`
 - **WHEN** the lookup answers with a verifying certificate for `alice@example.com@cloud.partner.example`
 - **THEN** the browser MUST accept it as the user `alice@example.com` on `cloud.partner.example`, as Nextcloud reads it
 
 #### Scenario: A cloud id whose remote holds an `@` is refused
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'refuses a cloud id whose remote holds an @' (vitest).
 
 - **GIVEN** `bob@cloud.partner.example` who allows receiving, and the owner enters `bob@hostB:443@cloud.partner.example`
 - **WHEN** the partner answers with Bob's verifying certificate
 - **THEN** the share dialog MUST refuse to encrypt and say the certificate could not be verified
 
 #### Scenario: The path of a cloud id keeps its case
+@e2e exclude A partner organisation needs a second instance with a pinned CA; the share dialog is mounted with the real verifier on real openssl certificates in tests/components/FederatedShareForm.spec.js 'keeps the case of a cloud id path' (vitest).
 
 - **GIVEN** the owner enters `bob@cloud.partner.example/nc`
 - **WHEN** the lookup answers with a verifying certificate for `bob@cloud.partner.example/NC`
@@ -166,12 +172,14 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's copy MUST show the new name or URL after his server pulls the update
 
 #### Scenario: Revocation removes Bob's copy
+@e2e exclude Partly covered on Alice's server by tests/Unit/Controller/FederatedShareControllerTest.php::testDestroyRevokesTheShare (revoking asks the service for the owner's share) and tests/Unit/Db/ShareSaveVersionLockTest.php::testTheRetryJobSkipsAnInactiveShareButDeliversARevokesUnshare (the unshare of a revoked share is still delivered); Bob's server deleting the copy needs two instances and is not asserted (phpunit)
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice revokes it
 - **THEN** Bob's server MUST delete the copy from Bob's vault
 
 #### Scenario: Deleting the secret for good removes Bob's copy
+@e2e exclude Partly covered on Alice's server by tests/Unit/Service/FederatedNotificationDeliveryGapsTest.php::testADeletedSecretsUnshareWithoutAVersionKeepsRetrying (a deleted secret's SHARE_UNSHARED is scheduled again while Bob's server is unreachable) and tests/Unit/Db/ShareSaveVersionLockTest.php::testAnUnshareDroppedAfterThirtyDaysLeavesARowWrittenMeanwhile (the retry window); the purge triggers and Bob's server deleting the copy are not asserted (phpunit)
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret is deleted for good, because she purges it from the trash, the retention job purges it or her account is deleted
@@ -221,6 +229,7 @@ When the owner updates a federated shared secret, the owner's browser MUST encry
 - **AND** Bob's server MUST NOT count it as a failed request against Alice's server
 
 #### Scenario: Bob's share follows the secret to a new owner
+@e2e exclude Ownership passes in the data layer with no screen of its own; covered in part by PartnerShareOwnerTransferTest::testATransferHandsThePartnerSharesToTheNewOwner (Bob's share becomes Dave's, and Dave can then suspend it) and SecretOwnerTransferServiceTest::testTheSecretAndItsSharesChangeOwnerInOneTransaction (phpunit). No test saves the secret again as Dave and reads Bob's share, or checks that Bob's server keeps pulling, so those two ANDs are not asserted.
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Alice's secret passes to Dave, through Alice's delegation when her account is deleted or through team offboarding
@@ -263,6 +272,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** the system MUST NOT keep a version of the copy
 
 #### Scenario: Bob deletes his copy
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyDeclineTest::testTrashingAnAcceptedCopyDeclinesTheShareAndTellsTheOwner (phpunit).
 
 - **GIVEN** a federated share accepted by Bob
 - **WHEN** Bob moves his copy to the trash
@@ -277,6 +287,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **THEN** Alice's share MUST be removed, and no unshare MUST be sent to Bob any more
 
 #### Scenario: Bob declines a pending share
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyDeclineTest::testDecliningAPendingShareTellsTheOwner and ::testThePendingDeclineEndsTheOwnersShare (phpunit).
 
 - **GIVEN** a pending federated share from Alice under Bob's "Incoming from other organisations"
 - **WHEN** Bob declines it
@@ -284,6 +295,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Alice's share MUST show as declined at once and MUST NOT be retried
 
 #### Scenario: Bob restores his copy
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyRestoreTest::testRestoringADeclinedCopyTakesTheShareBackAndPullsTheCurrentValue (phpunit).
 
 - **GIVEN** a copy Bob moved to the trash, whose share is declined on both sides
 - **WHEN** Bob restores the copy from the trash
@@ -292,6 +304,7 @@ Read-only covers the value and the sharing, not where the recipient files the co
 - **AND** Bob's copy MUST show the value the share last received, and Alice's next save MUST reach it
 
 #### Scenario: The owner revoked the share meanwhile
+@e2e exclude Server-to-server exchange with no UI surface; covered by FederatedCopyRestoreTest::testAShareTheOwnerRevokedMeanwhileStaysEnded (phpunit).
 
 - **GIVEN** a copy Bob moved to the trash, and Alice revoked the share afterwards
 - **WHEN** Bob restores the copy from the trash
@@ -358,6 +371,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when Alice chooses to save without Bob, the save MUST go through with Bob's share suspended
 
 #### Scenario: Bob's partner renewed its root
+@e2e exclude Covered in part by tests/store/federatedShare.sync.spec.js::saves nothing and encrypts nothing while a partner root is not the pinned one (the web app saves nothing, keeps Bob's share and names the partner whose root is not the pinned one) and tests/store/federatedShare.sync.spec.js::encrypts the whole new value for a verified recipient and sends only ciphertext (a save with a verified root goes through) (vitest). The browser extension path and the administrator re-pin itself have no test of their own.
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`, whose administrator renewed its Keepiq root after it was pinned here
 - **WHEN** Alice saves a new password, in the web app or in the browser extension
@@ -365,6 +379,7 @@ When the partner certificate lookup for an active partner share answers that the
 - **AND** when an administrator has re-pinned the partner, Alice's next save MUST go through with Bob's share updated
 
 #### Scenario: Sharing to Bob's partner is turned off
+@e2e exclude Partly covered by tests/Unit/Controller/FederationControllerLookupTest.php::testOutboundDisabledIsForbidden (the lookup answers outbound_disabled with 403) and tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff; that nothing is saved, Bob's share stays active and the next save goes through when sharing is turned on again is not asserted (phpunit)
 
 - **GIVEN** a secret shared with Bob on `cloud.partner.example`
 - **WHEN** an administrator turns outbound sharing off for that partner and Alice then saves a new password
@@ -379,6 +394,7 @@ When the partner certificate lookup for an active partner share answers that the
 - @e2e exclude covered by tests/Unit/Controller/FederatedShareControllerTest.php::testCreateAnswers403WhenOutboundSharingIsOff (phpunit; the service throws before any share row is written) and tests/components/FederatedShareForm.spec.js::says when sharing with the organisation is turned off (vitest)
 
 #### Scenario: Alice's clock is wrong
+@e2e exclude Covered by tests/store/shareSave.spec.js::refuses the save and keeps the partner share when this device clock is past the certificate validity (nothing is saved, no partner is offered to leave out, and the text asks Alice to check her device's date and time) (vitest).
 
 - **GIVEN** a secret shared with Bob on a partner instance, and Alice's device clock set a year ahead
 - **WHEN** Alice saves a new password in the web app
@@ -543,6 +559,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** the partner share of Carol's copy MUST NOT be counted in Bob's answer
 
 #### Scenario: The extension tells the user on every path that saves an item
+@e2e exclude The notification bar and the passkey window are extension surfaces a Nextcloud Playwright run cannot open, and a partner organisation needs a second instance; covered by browser-extension/entrypoints/notification/bar.test.ts::says what an update left to partner shares, as the popup words it, and keeps Close (the bar), browser-extension/entrypoints/popup/views/PasskeyWindow.test.tsx::shows what the save to a login left to partner shares instead of closing, until Close (saving a passkey) and ::shows what the counter save left to partner shares instead of closing, through a vault change, until Close (signing in, with a paused partner share) (extension vitest, run with npm test in browser-extension).
 
 - **GIVEN** Bob shared his copy of Alice's login with a partner before such shares were refused
 - **WHEN** Alice updates the login's password from the notification bar, saves a passkey to the login, or signs in with a passkey of the login, whose counter save is a share-save
@@ -551,6 +568,7 @@ A partner share whose source is a copy was made before such shares were refused,
 - **AND** the bar and the passkey window MUST also show the partner shares the save suspended or paused
 
 #### Scenario: A non-owner editor hears of the owner's next save from the extension, except on a sign-in
+@e2e exclude The notification bar and the passkey window are extension surfaces a Nextcloud Playwright run cannot open, and a partner organisation needs a second instance; covered by browser-extension/entrypoints/notification/bar.test.ts::says what an update left to partner shares, as the popup words it, and keeps Close (the owner's next save on an update), browser-extension/src/passkey/create.test.ts::keeps the owner's next save on the note of a write-grade editor's save to a login, unlike a sign-in, and browser-extension/src/passkey/sign.test.ts::lets the window close on a counter save whose only note is the owner's next save and ::leaves the owner's next save out of a counter save's note that also names partner recipients left behind (the sign-in) (extension vitest, run with npm test in browser-extension).
 
 - **GIVEN** Carol is the delegate of Alice, and Alice's login is shared with a partner organisation
 - **WHEN** Carol updates the login's password from the notification bar, or saves a passkey to the login

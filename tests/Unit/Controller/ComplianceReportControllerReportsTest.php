@@ -79,11 +79,11 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: ComplianceReportService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
+		$this->service = $this->createMock(ComplianceReportService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
 		$this->controller = new ComplianceReportController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			userSession: $this->session,
 			areas: $this->areas,
@@ -98,7 +98,7 @@ class ComplianceReportControllerReportsTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 		$this->areas->method('holds')->with('alice', AuditAdminSettings::class)->willReturn($isAdmin);

@@ -74,11 +74,17 @@ The dashboard MUST display a pending application counter to vault administrators
 The admin dashboard MUST display a card showing the Certificate Authority health status.
 
 #### Scenario: CA healthy
+
+@e2e exclude no dashboard page renders the CA card yet: the summary API carries its data (tests/Unit/Service/DashboardSummaryCaHealthTest.php::testAdminCardMirrorsTheCaStatus, phpunit) and the admin settings page shows "Healthy" (CaHealthSection), but the dashboard has no card to open; covered when the card is built.
+
 - GIVEN the CA is configured and no renewal is needed soon
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Healthy" with the intermediate expiry date
 
 #### Scenario: CA action required
+
+@e2e exclude no dashboard page renders the CA card yet: the summary API carries its data (tests/Unit/Service/DashboardSummaryCaHealthTest.php, phpunit) but the dashboard has no card with an "Expiring soon" warning or a link to the CA settings; covered when the card is built.
+
 - GIVEN the intermediate certificate is within 30 days of expiry
 - WHEN an admin views the dashboard
 - THEN the CA card MUST show "Expiring soon" in warning state
@@ -97,6 +103,8 @@ The dashboard MUST be able to display a widget showing the user's most recently 
 The dashboard MUST only render after the user has unlocked the vault in this browser. The lock screen is the route in front of it.
 
 #### Scenario: Dashboard route gated by lock
+@e2e exclude covered by tests/router/guards.spec.js (vitest) - 'redirects Dashboard to the lock screen' asserts a locked vault sends the dashboard route to the lock route with the requested path as returnUrl.
+
 - GIVEN the vault is locked in this browser
 - WHEN the user opens the dashboard route
 - THEN the app MUST send them to the lock screen, keeping the requested route as the return address

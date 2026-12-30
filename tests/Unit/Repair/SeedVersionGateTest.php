@@ -22,29 +22,29 @@ namespace OCA\Keepiq\Tests\Unit\Repair;
 use OCA\Keepiq\Repair\SeedVersionGate;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SeedVersionGate.
- *
- * @covers \OCA\Keepiq\Repair\SeedVersionGate
  */
+#[CoversClass(SeedVersionGate::class)]
 class SeedVersionGateTest extends TestCase {
 
 	/**
 	 * A gate over a debug flag and the stored app config values.
 	 *
-	 * @param bool                 $debug  The debug system value
+	 * @param bool $debug The debug system value
 	 * @param array<string,string> $values App config key to value
 	 *
 	 * @return SeedVersionGate
 	 */
 	private function gate(bool $debug, array $values): SeedVersionGate {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturnCallback(
 			static fn (string $key, bool $default) => $key === 'debug' ? $debug : $default
 		);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default) => $app === 'keepiq' ? ($values[$key] ?? $default) : 'other-app'
 		);
@@ -101,6 +101,6 @@ class SeedVersionGateTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects($this->once())->method('setValueString')->with('keepiq', 'seed_key', '1.1.0');
 
-		(new SeedVersionGate(config: $this->createMock(IConfig::class), appConfig: $appConfig))->markSeeded('seed_key', '1.1.0');
+		(new SeedVersionGate(config: $this->createStub(IConfig::class), appConfig: $appConfig))->markSeeded('seed_key', '1.1.0');
 	}//end testMarkSeededWritesTheVersion()
 }//end class

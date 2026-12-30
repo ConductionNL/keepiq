@@ -19,23 +19,26 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+use OCA\Keepiq\Db\BrokerMint;
 use OCA\Keepiq\Db\FederationPartner;
 use OCA\Keepiq\Event\Audit\AuditEvent;
+use OCA\Keepiq\Event\Audit\AuditEventFactory;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Service\FederationPartnerAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the federation partner audit events.
- *
- * @covers \OCA\Keepiq\Service\FederationPartnerAuditTrail
- * @uses   \OCA\Keepiq\Event\Audit\AuditEvent
- * @uses   \OCA\Keepiq\Event\Audit\AuditEventFactory
- * @uses   \OCA\Keepiq\Db\BrokerMint
- * @uses   \OCA\Keepiq\Db\FederationPartner
  */
+#[CoversClass(FederationPartnerAuditTrail::class)]
+#[UsesClass(AuditEvent::class)]
+#[UsesClass(AuditEventFactory::class)]
+#[UsesClass(BrokerMint::class)]
+#[UsesClass(FederationPartner::class)]
 class FederationPartnerAuditTrailTest extends TestCase {
 	public function testARepinIsActoredByTheAdminWithThePartnerAndBothFingerprints(): void {
 		$partner = new FederationPartner();

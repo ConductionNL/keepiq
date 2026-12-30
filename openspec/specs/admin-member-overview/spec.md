@@ -10,6 +10,7 @@ TBD - created by archiving change admin-member-overview-and-offboarding. Update 
 The system MUST let an administrator list every Nextcloud user with their vault status through `GET /api/v1/admin/members`. Each row MUST carry the user id, display name, whether the account is enabled, the vault status (`none`, `active`, `revoked` or `compromised`), the active suite id when there is one, the secret count, the direct team folder membership count and whether an emergency contact is set. The endpoint MUST be guarded by `#[AuthorizedAdminSetting(AdminSettings::class)]` and MUST support paging, a status filter and a search on user id or display name.
 
 #### Scenario: Administrator sees who has not set up a vault
+@e2e exclude Server-side listing contract; covered by MemberOverviewServiceTest::testStatusFilterAndSearch (phpunit): `status=none` lists only bob, with no active suite id.
 
 - **GIVEN** user `alice` has an active encryption suite and user `bob` has never unlocked keepiq
 - **WHEN** an administrator calls `GET /api/v1/admin/members?status=none`
@@ -53,6 +54,7 @@ The admin settings MUST show the member overview in a "Members" section with a s
 - **THEN** the "Encryption suites" section MUST show `alice`'s active suite id in its suite id field
 
 #### Scenario: Start offboarding from the list
+@e2e exclude covered by tests/components/MemberOverviewSection.spec.js::hands the row to the offboarding and encryption suite sections (choosing Offboard on the bob row makes bob the leaving user of the offboarding section) (vitest)
 
 - **GIVEN** an administrator on the Keepiq admin settings page
 - **WHEN** they choose "Offboard" on the `bob` row of the "Members" section

@@ -22,13 +22,13 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use DateTime;
 use DateTimeZone;
 use OCA\Keepiq\Service\RootRenewalTime;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Root renewal times travel as strict UTC strings and open a 30-day window.
- *
- * @covers \OCA\Keepiq\Service\RootRenewalTime
  */
+#[CoversClass(RootRenewalTime::class)]
 class RootRenewalTimeTest extends TestCase {
 	/**
 	 * A time in any zone is written in UTC with a Z suffix, without changing the caller's object.

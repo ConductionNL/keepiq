@@ -25,12 +25,12 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Service\DelegationAuthorizer;
 use OCA\Keepiq\Service\ShareRowJudge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\DelegationAuthorizer
- * @uses   \OCA\Keepiq\Db\Secret
- */
+#[CoversClass(DelegationAuthorizer::class)]
+#[UsesClass(Secret::class)]
 class DelegationAuthorizerGapsTest extends TestCase {
 	/**
 	 * An authorizer without an admin-area check.
@@ -41,8 +41,8 @@ class DelegationAuthorizerGapsTest extends TestCase {
 	 */
 	private function authorizer(?SecretMapper $secrets = null): DelegationAuthorizer {
 		return new DelegationAuthorizer(
-			secretMapper: ($secrets ?? $this->createMock(originalClassName: SecretMapper::class)),
-			rowJudge: $this->createMock(originalClassName: ShareRowJudge::class),
+			secretMapper: ($secrets ?? $this->createMock(SecretMapper::class)),
+			rowJudge: $this->createMock(ShareRowJudge::class),
 		);
 	}//end authorizer()
 
@@ -52,7 +52,7 @@ class DelegationAuthorizerGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDelegableSecretRequiresADelegate(): void {
-		$secrets = $this->createMock(originalClassName: SecretMapper::class);
+		$secrets = $this->createMock(SecretMapper::class);
 		$secrets->expects($this->once())->method('findById')->with('s-1')->willReturn(new Secret());
 
 		$this->expectException(InvalidArgumentException::class);

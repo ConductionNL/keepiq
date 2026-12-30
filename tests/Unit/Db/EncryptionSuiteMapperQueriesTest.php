@@ -21,18 +21,23 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * EncryptionSuiteMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\EncryptionSuiteMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(EncryptionSuiteMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(EncryptionSuite::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class EncryptionSuiteMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

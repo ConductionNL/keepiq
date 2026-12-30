@@ -26,15 +26,16 @@ use OCA\Keepiq\Service\PartnerRootRenewalNoticeSigner;
 use OCP\Federation\ICloudId;
 use OCP\Federation\ICloudIdManager;
 use OCP\OCM\IOCMDiscoveryService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A notice whose signature check throws names no signed partner.
- *
- * @covers \OCA\Keepiq\Service\PartnerRootRenewalNoticeSigner
- * @uses   \OCA\Keepiq\Db\FederationPartner
  */
+#[CoversClass(PartnerRootRenewalNoticeSigner::class)]
+#[UsesClass(FederationPartner::class)]
 final class PartnerRootRenewalNoticeSignerUnreadableSignatureTest extends TestCase {
 	/**
 	 * A throwing signature check yields null, and the host is never compared.

@@ -59,9 +59,9 @@ class NotificationServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->manager = $this->createMock(originalClassName: IManager::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->manager = $this->createMock(IManager::class);
+		$this->config = $this->createMock(IConfig::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new NotificationService(
 			notificationManager: $this->manager,
 			config: $this->config,
@@ -117,7 +117,7 @@ class NotificationServiceTest extends TestCase {
 	public function testNotifyAppPendingBypassesOptOut(): void {
 		$this->config->expects($this->never())->method('getUserValue');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -146,7 +146,7 @@ class NotificationServiceTest extends TestCase {
 	public function testNotifyHoneyAccessIgnoresTheSecurityOptOut(): void {
 		$this->config->method('getUserValue')->willReturn('0');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -178,7 +178,7 @@ class NotificationServiceTest extends TestCase {
 			->with('alice', 'keepiq', 'notify_shares', '1')
 			->willReturn('1');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -239,7 +239,7 @@ class NotificationServiceTest extends TestCase {
 			->with('alice', 'keepiq', 'notify_requests', '1')
 			->willReturn('1');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -272,7 +272,7 @@ class NotificationServiceTest extends TestCase {
 			->with('alice', 'keepiq', 'notify_security', '1')
 			->willReturn('1');
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -302,7 +302,7 @@ class NotificationServiceTest extends TestCase {
 				static fn (string $uid, string $app, string $key, string $default): string => $prefs[$key] ?? $default
 			);
 
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -357,7 +357,7 @@ class NotificationServiceTest extends TestCase {
 		$this->config->method('getUserValue')->willReturn('1');
 
 		$objectIds = [];
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		$notification->method('setApp')->willReturnSelf();
 		$notification->method('setUser')->willReturnSelf();
 		$notification->method('setDateTime')->willReturnSelf();
@@ -382,6 +382,38 @@ class NotificationServiceTest extends TestCase {
 
 		$this->assertCount(expectedCount: 3, haystack: $objectIds);
 	}//end testNotifyWithoutAnObjectIdSetsAValidOne()
+
+	/**
+	 * The object a notification names is the one given, or its subject when none is given.
+	 *
+	 * @return void
+	 */
+	public function testTheObjectIdIsTheGivenOneOrTheSubject(): void {
+		$this->config->method('getUserValue')->willReturn('1');
+
+		$objects = [];
+		$notification = $this->createMock(INotification::class);
+		$notification->method('setApp')->willReturnSelf();
+		$notification->method('setUser')->willReturnSelf();
+		$notification->method('setDateTime')->willReturnSelf();
+		$notification->method('setSubject')->willReturnSelf();
+		$notification->method('setObject')->willReturnCallback(
+			function (string $type, string $id) use ($notification, &$objects): INotification {
+				$objects[] = [$type, $id];
+				return $notification;
+			}
+		);
+		$this->manager->method('createNotification')->willReturn($notification);
+
+		$this->service->notify(subject: 'recovery_ready', recipientId: 'olga');
+		$this->service->notify(subject: 'recovery_ready', recipientId: 'olga', objectType: 'secret', objectId: '');
+		$this->service->notify(subject: 'recovery_ready', recipientId: 'olga', objectType: 'secret', objectId: 's-1');
+
+		$this->assertSame(
+			expected: [['recovery_ready', 'recovery_ready'], ['secret', 'recovery_ready'], ['secret', 's-1']],
+			actual: $objects
+		);
+	}//end testTheObjectIdIsTheGivenOneOrTheSubject()
 
 	/**
 	 * Dismissing removes every recipient's Keepiq notifications about that one object, and nothing else: no user or

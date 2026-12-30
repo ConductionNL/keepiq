@@ -50,11 +50,11 @@ class ScanCertificateExpiryJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
-		$this->lifecycleService = $this->createMock(originalClassName: CertificateLifecycleService::class);
-		$this->notificationService = $this->createMock(originalClassName: NotificationService::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->lifecycleService = $this->createMock(CertificateLifecycleService::class);
+		$this->notificationService = $this->createMock(NotificationService::class);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime());
 		$time->method('getTime')->willReturn(time());
 
@@ -210,7 +210,7 @@ class ScanCertificateExpiryJobTest extends TestCase {
 		$suites = [];
 		foreach (['none' => null, 'empty' => ''] as $id => $pem) {
 			$suite = new EncryptionSuite();
-			$suite->setId('suite-'.$id);
+			$suite->setId('suite-' . $id);
 			$suite->setOwnerType('user');
 			$suite->setOwnerId('alice');
 			$suite->setCertificate($pem);

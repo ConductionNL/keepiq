@@ -26,7 +26,7 @@
  * Needs `openssl` on the PATH for the X.509 certificate vector (the suite
  * public key reaches clients as a certificate).
  *
- * @spec openspec/changes/clients-mobile-apps/specs/mobile-shared-core/spec.md#requirement-crypto-byte-compatible-with-the-web-app
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/specs/mobile-shared-core/spec.md#requirement-crypto-byte-compatible-with-the-web-app
  */
 
 import { execFileSync } from 'node:child_process'
@@ -80,7 +80,7 @@ const totp = await import(join(ROOT, 'src/totp/totp.js'))
  *
  * @param {Uint8Array|ArrayBuffer} bytes The bytes.
  * @return {string}
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.2
  */
 function b64(bytes) {
 	return Buffer.from(new Uint8Array(bytes)).toString('base64')
@@ -92,7 +92,7 @@ function b64(bytes) {
  * @param {Uint8Array|ArrayBuffer} der The DER bytes.
  * @param {string} label The PEM label.
  * @return {string}
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.2
  */
 function pem(der, label) {
 	return `-----BEGIN ${label}-----\n${b64(der)
@@ -105,7 +105,7 @@ function pem(der, label) {
  *
  * @param {string} name File name under tests/vectors/crypto/.
  * @param {object} data The vector document.
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.2
  */
 function write(name, data) {
 	writeFileSync(join(OUT, name), JSON.stringify(data, null, '\t') + '\n')
@@ -118,7 +118,7 @@ function write(name, data) {
  *
  * @param {string} privateKeyPem PKCS#8 PEM.
  * @return {string} The certificate PEM.
- * @spec openspec/changes/clients-mobile-apps/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#1.2
  */
 function certificateFor(privateKeyPem) {
 	const dir = mkdtempSync(join(tmpdir(), 'keepiq-vectors-'))

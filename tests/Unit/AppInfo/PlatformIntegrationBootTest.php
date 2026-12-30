@@ -24,14 +24,14 @@ use OCA\Keepiq\Listener\FederationEventRegistrar;
 use OCA\Keepiq\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\OCM\Events\OCMEndpointRequestEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Boot registers the OCM provider exactly where the server has the OCM endpoint API, and nothing below it.
- *
- * @covers \OCA\Keepiq\AppInfo\PlatformIntegrationRegistrar
- * @covers \OCA\Keepiq\Listener\FederationEventRegistrar
  */
+#[CoversClass(PlatformIntegrationRegistrar::class)]
+#[CoversClass(FederationEventRegistrar::class)]
 class PlatformIntegrationBootTest extends TestCase {
 
 	/**

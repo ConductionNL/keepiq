@@ -33,28 +33,29 @@ use OCA\Keepiq\Service\SecretUrlService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SecretUrlService over a mocked mapper.
- *
- * @covers \OCA\Keepiq\Service\SecretUrlService
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
  */
+#[CoversClass(SecretUrlService::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesClass(JudgedShareRows::class)]
+#[UsesClass(ShareRowVerdict::class)]
 class SecretUrlServiceTest extends TestCase {
 
 	/**
 	 * A login owned by the given user.
 	 *
 	 * @param string $ownerType The owner type
-	 * @param string $ownerId   The owner
+	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
 	 */
-	private function secret(string $ownerType='user', string $ownerId='alice'): Secret {
+	private function secret(string $ownerType = 'user', string $ownerId = 'alice'): Secret {
 		$secret = new Secret();
 		$secret->setId('s1');
 		$secret->setOwnerType($ownerType);
@@ -156,8 +157,8 @@ class SecretUrlServiceTest extends TestCase {
 	/**
 	 * A share row from the source s1 to a recipient's copy.
 	 *
-	 * @param string $id       The row
-	 * @param string $copyId   The copy it names
+	 * @param string $id The row
+	 * @param string $copyId The copy it names
 	 * @param string $targetId The recipient
 	 *
 	 * @return ShareTarget

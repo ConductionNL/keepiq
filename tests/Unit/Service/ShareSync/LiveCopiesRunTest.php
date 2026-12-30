@@ -22,20 +22,23 @@ namespace OCA\Keepiq\Tests\Unit\Service\ShareSync;
 use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\JudgedShareRows;
 use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Service\ShareSync\LiveCopiesRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for sorting a source's share rows into live, ignored and unjudged copies.
- *
- * @covers \OCA\Keepiq\Service\ShareSync\LiveCopiesRun
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Service\JudgedShareRows
  */
+#[CoversClass(LiveCopiesRun::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(JudgedShareRows::class)]
 class LiveCopiesRunTest extends TestCase {
 	private function target(int $id, string $copyId, string $userId): ShareTarget {
 		$target = new ShareTarget();
@@ -58,7 +61,7 @@ class LiveCopiesRunTest extends TestCase {
 
 	/**
 	 * @param array<int, string|null> $verdicts
-	 * @param list<string>            $asked
+	 * @param list<string> $asked
 	 */
 	private function judged(array $verdicts, array &$asked = []): JudgedShareRows {
 		return new JudgedShareRows(
@@ -93,7 +96,7 @@ class LiveCopiesRunTest extends TestCase {
 
 	public function testAMissingEndedOrDriftedCopyIsIgnoredWithoutAskingTheScan(): void {
 		$asked = [];
-		$run   = new LiveCopiesRun(
+		$run = new LiveCopiesRun(
 			$this->judged([], $asked),
 			[
 				'ended' => $this->copy('ended', 'bob', new DateTime('-1 second')),
@@ -125,7 +128,7 @@ class LiveCopiesRunTest extends TestCase {
 
 	public function testAnUnjudgedCopyIsIgnoredAndListed(): void {
 		$asked = [];
-		$run   = new LiveCopiesRun(
+		$run = new LiveCopiesRun(
 			$this->judged([2 => ShareQuarantineScanner::HELD_UNJUDGED], $asked),
 			['c1' => $this->copy('c1', 'bob'), 'c2' => $this->copy('c2', 'carol')]
 		);

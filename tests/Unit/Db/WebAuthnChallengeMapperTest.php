@@ -22,13 +22,13 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use OCA\Keepiq\Db\WebAuthnChallengeMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * WebAuthnChallengeMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\WebAuthnChallengeMapper
  */
+#[CoversClass(WebAuthnChallengeMapper::class)]
 class WebAuthnChallengeMapperTest extends TestCase {
 	use RecordingDatabase;
 

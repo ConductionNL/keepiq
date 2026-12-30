@@ -27,22 +27,25 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretType;
 use OCA\Keepiq\Db\SecretTypeMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may submit, what is refused with which message, and what an allowed
  * submission stores, in the order it reads and writes.
- *
- * @covers \OCA\Keepiq\Service\CertificateMetadataService
- * @uses   \OCA\Keepiq\Db\CertificateMetadata
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretType
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(CertificateMetadataService::class)]
+#[UsesClass(CertificateMetadata::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretType::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	/**
 	 * Every collaborator call, in order.
@@ -144,6 +147,36 @@ final class CertificateMetadataSubmitGoldenTest extends TestCase {
 			$this->calls
 		);
 	}//end testTheOwnerUpdatesAndMirrorsNothingWithoutNotAfter()
+
+	/**
+	 * A replaced certificate's metadata updates the stored row and moves the
+	 * secret's expiry to the new certificate's notAfter.
+	 *
+	 * @spec openspec/specs/certificate-lifecycle/spec.md#scenario-a-renewed-connection-certificate-shows-its-new-expiry-in-integriq
+	 *
+	 * @return void
+	 */
+	public function testAReplacedCertificateMovesTheExpiryToItsNewDate(): void {
+		$service = $this->service(ownerType: 'user', ownerId: 'alice', certType: 'type-cert', typeId: 'type-cert', existing: true);
+
+		$row = $service->submitMetadata(
+			secretId: 's1',
+			userId: 'alice',
+			fields: [
+				'subject' => 'CN=connection.example', 'notBefore' => '2026-12-29T00:00:00Z', 'notAfter' => '2027-12-29T00:00:00Z',
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				['findById', 's1'], ['findByName', 'certificate'], ['findBySecretId', 's1'],
+				['update', 's1', 'alice', 'CN=connection.example', null, null, null, '2026-12-29', '2027-12-29', true, false],
+				['setExpiry', 's1', '2027-12-29', 'alice'],
+			],
+			actual: $this->calls
+		);
+		self::assertSame(expected: '2027-12-29', actual: $row->getNotAfter()?->format('Y-m-d'));
+	}//end testAReplacedCertificateMovesTheExpiryToItsNewDate()
 
 	/**
 	 * The service over recording mappers.

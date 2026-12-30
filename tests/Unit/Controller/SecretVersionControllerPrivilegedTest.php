@@ -20,22 +20,24 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Controller;
 
 use OCA\Keepiq\Controller\SecretVersionController;
+use OCA\Keepiq\Exception\ForbiddenException;
 use OCA\Keepiq\Exception\PrivilegedAccessRequiredException;
 use OCA\Keepiq\Service\SecretVersionService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A version of a privileged copy read outside its access window is a 403
  * carrying the code the client uses to offer an access request.
- *
- * @covers \OCA\Keepiq\Controller\SecretVersionController
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\PrivilegedAccessRequiredException
  */
+#[CoversClass(SecretVersionController::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(PrivilegedAccessRequiredException::class)]
 class SecretVersionControllerPrivilegedTest extends TestCase {
 
 	/**

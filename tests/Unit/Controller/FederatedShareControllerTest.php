@@ -35,17 +35,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\Keepiq\Controller\FederatedShareController
- * @uses   \OCA\Keepiq\Exception\PartnerUpgradeRequiredException
- * @uses   \OCA\Keepiq\Exception\ForbiddenException
- * @uses   \OCA\Keepiq\Exception\NotFoundException
- */
+#[CoversClass(FederatedShareController::class)]
+#[UsesClass(PartnerUpgradeRequiredException::class)]
+#[UsesClass(ForbiddenException::class)]
+#[UsesClass(NotFoundException::class)]
 #[UsesClass(PartnerRecipient::class)]
 class FederatedShareControllerTest extends TestCase {
 
@@ -163,6 +162,8 @@ class FederatedShareControllerTest extends TestCase {
 	 * A recipient host whose outbound sharing is off answers 403 with its reason, as the certificate lookup does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-new-share-to-a-partner-with-outbound-off
 	 */
 	public function testCreateAnswers403WhenOutboundSharingIsOff(): void {
 		$this->shares->method('create')->willThrowException(new InvalidArgumentException('outbound_disabled'));

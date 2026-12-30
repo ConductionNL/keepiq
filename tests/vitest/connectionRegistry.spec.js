@@ -30,6 +30,7 @@ import {
 	createConnectionHandlers,
 	INTEGRIQ_CONNECTIONS_PATH,
 } from '../../src/services/connectionRegistry.js'
+import { auditFormatters } from '../../src/utils/auditFormatters.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
@@ -155,16 +156,23 @@ describe('the Integrations page declaration', () => {
 	})
 
 	// THE SHADOW. CnAppRoot merges `{ ...BUILT_IN_FORMATTERS, ...formatters }`,
-	// so a local formatter under either name silently replaces the built-in and
-	// nothing logs. keepiq passes no formatters at all, and this states what
-	// that buys: the built-in is what the Status column resolves.
-	it('passes CnAppRoot no formatters, so nothing shadows the built-ins', () => {
+	// so a local formatter under a built-in name silently replaces the built-in
+	// and nothing logs. keepiq passes only the audit formatters of its manifest
+	// index pages, and this states what that buys: none of their names is a
+	// built-in, so the Status column still resolves the library's own.
+	it('passes CnAppRoot only formatters that shadow no built-in', () => {
 		const shadow = shellFormatterRegistry({
 			connectionStatus: () => 'a local copy answered',
 		})
 
 		expect(shadow.connectionStatus('disabled')).toBe('a local copy answered')
-		expect(read('src', 'App.vue')).not.toContain(':formatters=')
+		expect(read('src', 'App.vue')).toContain(':formatters="auditFormatters"')
+		for (const name of Object.keys(auditFormatters)) {
+			expect(
+				Object.keys(BUILT_IN_FORMATTERS),
+				`${name} shadows a built-in formatter`,
+			).not.toContain(name)
+		}
 	})
 
 	it('names an icon src/icons.js registers', () => {

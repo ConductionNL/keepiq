@@ -45,8 +45,8 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOpWhenDebugDisabled(): void {
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueBool')->with('debug', false)->willReturn(false);
+		$config = $this->createStub(IConfig::class);
+		$config->method('getSystemValueBool')->willReturnMap([['debug', false, false]]);
 
 		$mapper = $this->createMock(ApplicationMapper::class);
 		$mapper->expects($this->never())->method('insert');
@@ -55,10 +55,10 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 		$step = new SeedDevelopmentApplications(
 			appMapper: $mapper,
 			config: $config,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testNoOpWhenDebugDisabled()
 
 	/**
@@ -69,7 +69,7 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeedsThreeApplicationsOnFreshRun(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
 		$mapper = $this->createMock(ApplicationMapper::class);
@@ -91,10 +91,10 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 		$step = new SeedDevelopmentApplications(
 			appMapper: $mapper,
 			config: $config,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 
 		$this->assertCount(3, $inserted);
 
@@ -143,7 +143,7 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdempotentOnReRun(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
 		$existing = new Application();
@@ -156,10 +156,10 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 		$step = new SeedDevelopmentApplications(
 			appMapper: $mapper,
 			config: $config,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testIdempotentOnReRun()
 
 	/**
@@ -169,7 +169,7 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testInsertsOnlyMissingRows(): void {
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValueBool')->willReturn(true);
 
 		$mapper = $this->createMock(ApplicationMapper::class);
@@ -190,9 +190,9 @@ class SeedDevelopmentApplicationsTest extends TestCase {
 		$step = new SeedDevelopmentApplications(
 			appMapper: $mapper,
 			config: $config,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
-		$step->run($this->createMock(IOutput::class));
+		$step->run($this->createStub(IOutput::class));
 	}//end testInsertsOnlyMissingRows()
 }//end class

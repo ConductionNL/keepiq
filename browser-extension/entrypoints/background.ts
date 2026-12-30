@@ -8,7 +8,7 @@ import { setUnauthorizedHandler } from '@/src/api/client'
 import { accountStatus, getAccount, markLoggedOut } from '@/src/accounts/store'
 import { clearIntent } from '@/src/add-intent'
 import { captureSubmitted, dropAllCaptures, focusBar, handleNotification, registerCaptureQueue, reshow, showPending } from '@/src/autofill/capture-queue'
-import { onPageComplete } from '@/src/autofill/code-after-login'
+import { onCodeFieldAppeared, onPageComplete } from '@/src/autofill/code-after-login'
 import { forgetCodeIntent } from '@/src/autofill/code-intent'
 import { registerDefaultManager } from '@/src/autofill/default-manager'
 import { handleFillRequest } from '@/src/autofill/fill'
@@ -50,6 +50,12 @@ function onPageReady(msg: Extract<ContentToBackground, { kind: 'page_ready' }>, 
 }
 
 type Sender = Browser.runtime.MessageSender
+
+/** A code field appeared in a tab's top frame without a page load; the URL is the sender's, never the message's. */
+function onCodeField(sender: Sender): void {
+	if (sender.frameId !== 0) return
+	void onCodeFieldAppeared(sender.tab!.id!, sender.url).catch((error: unknown) => console.error('[keepiq] code field', error))
+}
 type PopupMessage = PopupToBackground | HandledRequest | FillRequest | PasskeyPopupRequest | VaultPasskeyRequest
 
 /** The reply to a content script's question; `null` for the fire-and-forget kinds. */
@@ -59,8 +65,17 @@ function contentReply(m: ContentToBackground, sender: Sender): Promise<unknown> 
 	return null
 }
 
-function onContentEvent(m: ContentToBackground, sender: Sender): void {
+/** The page-level kinds: a page announced itself, or a code field appeared on it. */
+type PageEvent = Extract<ContentToBackground, { kind: 'page_ready' | 'code_field' }>
+const PAGE_KINDS: ReadonlySet<string> = new Set(['page_ready', 'code_field'])
+
+function onPageEvent(m: PageEvent, sender: Sender): void {
 	if (m.kind === 'page_ready') onPageReady(m, sender)
+	else onCodeField(sender)
+}
+
+function onContentEvent(m: ContentToBackground, sender: Sender): void {
+	if (PAGE_KINDS.has(m.kind)) onPageEvent(m as PageEvent, sender)
 	else if (m.kind === 'inline.closed') void closedByHost(m, sender).catch(() => {})
 	else if (m.kind === 'capture.submitted') void captureSubmitted(m, sender).catch((error: unknown) => console.error('[keepiq] capture', error))
 	else if (m.kind === 'capture.reshow') void reshow(sender).catch(() => {})

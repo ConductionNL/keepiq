@@ -19,21 +19,23 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Settings;
 
+use OCA\Keepiq\Settings\AdminAreaSettings;
 use OCA\Keepiq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which version the General area reports, which configured version, and when
  * it calls the configuration up to date.
- *
- * @covers \OCA\Keepiq\Settings\AdminSettings
- * @uses   \OCA\Keepiq\Settings\AdminAreaSettings
  */
+#[CoversClass(AdminSettings::class)]
+#[UsesClass(AdminAreaSettings::class)]
 class AdminSettingsVersionStateTest extends TestCase {
 
 	/**
@@ -46,24 +48,24 @@ class AdminSettingsVersionStateTest extends TestCase {
 	/**
 	 * The General area with the given running and configured versions.
 	 *
-	 * @param string $running    The installed app version.
+	 * @param string $running The installed app version.
 	 * @param string $configured The stored `config_version`.
 	 *
 	 * @return AdminSettings
 	 */
 	private function general(string $running, string $configured): AdminSettings {
-		$l10n = $this->createStub(originalClassName: IL10N::class);
+		$l10n = $this->createStub(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$state = $this->createStub(originalClassName: IInitialState::class);
+		$state = $this->createStub(IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->provided[] = [$key, $value];
 		});
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($this->once())->method('getAppVersion')->with('keepiq')->willReturn($running);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->once())
 			->method('getValueString')
 			->with('keepiq', 'config_version', '')
@@ -79,11 +81,11 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 */
 	public static function versions(): array {
 		return [
-			'same version'            => ['1.4.0', '1.4.0', true],
-			'never configured'        => ['1.4.0', '', false],
+			'same version' => ['1.4.0', '1.4.0', true],
+			'never configured' => ['1.4.0', '', false],
 			'configured for an older' => ['1.4.0', '1.3.9', false],
-			'configured for a newer'  => ['1.4.0', '1.5.0', false],
-			'no running version'      => ['', '', false],
+			'configured for a newer' => ['1.4.0', '1.5.0', false],
+			'no running version' => ['', '', false],
 		];
 	}//end versions()
 
@@ -92,11 +94,13 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 * and the up-to-date flag, and the flag is true only for an exact match
 	 * with a non-empty configured version.
 	 *
-	 * @param string $running    The installed app version.
+	 * @param string $running The installed app version.
 	 * @param string $configured The stored `config_version`.
-	 * @param bool   $upToDate   The expected flag.
+	 * @param bool $upToDate The expected flag.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-version-card-is-up-to-date-after-install
 	 */
 	#[DataProvider('versions')]
 	public function testTheVersionCardState(string $running, string $configured, bool $upToDate): void {
@@ -121,16 +125,16 @@ class AdminSettingsVersionStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testDescribingTheAreaReadsNoVersion(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->expects($this->never())->method('getAppVersion');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->never())->method('getValueString');
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->expects($this->once())->method('t')->with('General')->willReturn('Algemeen');
 
 		$area = new AdminSettings(
 			l10n: $l10n,
-			initialState: $this->createStub(originalClassName: IInitialState::class),
+			initialState: $this->createStub(IInitialState::class),
 			appManager: $apps,
 			appConfig: $config
 		);

@@ -88,12 +88,12 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: ApplicationService::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->areas = $this->createMock(originalClassName: AdminAreaAuthorizer::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->service = $this->createMock(ApplicationService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->controller = new ApplicationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			service: $this->service,
 			session: $this->session,
 			areas: $this->areas,
@@ -109,7 +109,7 @@ class ApplicationControllerLifecycleTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 		$this->areas->method('holds')->with('alice', ApplicationAdminSettings::class)->willReturn($isAdmin);

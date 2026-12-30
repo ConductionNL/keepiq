@@ -99,7 +99,7 @@ class FederatedShareResumeTest extends TestCase {
 		$this->row->setStatus(FederatedShare::STATUS_SUSPENDED);
 		$this->version = new DateTime(self::VERSION, new DateTimeZone('UTC'));
 
-		$this->mapper = $this->createMock(originalClassName: FederatedShareMapper::class);
+		$this->mapper = $this->createMock(FederatedShareMapper::class);
 		$this->mapper->method('findById')->willReturnCallback(callback: function (string $id): FederatedShare {
 			if ($id !== self::SHARE_ID) {
 				throw new DoesNotExistException(msg: 'none');
@@ -107,8 +107,8 @@ class FederatedShareResumeTest extends TestCase {
 
 			return $this->row;
 		});
-		$this->shares = $this->createMock(originalClassName: FederatedShareService::class);
-		$this->delivery = $this->createMock(originalClassName: FederatedNotificationDelivery::class);
+		$this->shares = $this->createMock(FederatedShareService::class);
+		$this->delivery = $this->createMock(FederatedNotificationDelivery::class);
 		$this->delivery->method('deliver')->willReturnCallback(callback: function (FederatedShare $row, string $type): bool {
 			$this->steps[] = 'deliver ' . $type;
 			return true;
@@ -121,7 +121,7 @@ class FederatedShareResumeTest extends TestCase {
 	 * @return FederatedShareResume
 	 */
 	private function resumes(): FederatedShareResume {
-		$locks = $this->createMock(originalClassName: SecretVersionLock::class);
+		$locks = $this->createMock(SecretVersionLock::class);
 		$locks->method('whileLocked')->willReturnCallback(callback: function (string $id, Closure $work): mixed {
 			$this->steps[] = 'lock ' . $id;
 			try {
@@ -161,6 +161,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * source's lock, and Bob is told after the commit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 */
 	public function testASuspendedShareResumesWithTheValueEncryptedNow(): void {
 		$this->shares->expects($this->once())->method('resumeSuspended')->willReturnCallback(
@@ -188,6 +190,8 @@ class FederatedShareResumeTest extends TestCase {
 	 * and the answer names the current version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-save-that-lands-during-the-resume-wins
 	 */
 	public function testAValueFromAnOlderVersionIsRefused(): void {
 		$this->shares->expects($this->never())->method('resumeSuspended');

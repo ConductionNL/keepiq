@@ -38,14 +38,13 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Controller\FederationPartnerController
- * @uses \OCA\Keepiq\Service\FederationPartnerChanges
- */
+#[CoversClass(FederationPartnerController::class)]
+#[UsesClass(FederationPartnerChanges::class)]
 #[UsesClass(NewPartner::class)]
 class FederationPartnerControllerTest extends TestCase {
 
@@ -288,6 +287,7 @@ class FederationPartnerControllerTest extends TestCase {
 	 * changed.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testRepinAnswersThePartnerAndWhetherItChanged(): void {
 		$admin = $this->createMock(IUser::class);

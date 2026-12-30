@@ -22,19 +22,21 @@ namespace OCA\Keepiq\Tests\Unit\Sections;
 use OCA\Keepiq\Sections\SettingsSection;
 use OCP\IURLGenerator;
 use OCP\Settings\IIconSection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The section's id, name, priority and icon, and that it resolves nothing until asked.
- *
- * @covers \OCA\Keepiq\Sections\SettingsSection
  */
+#[CoversClass(SettingsSection::class)]
 class SettingsSectionTest extends TestCase {
 
 	/**
 	 * The section is an icon section, so Nextcloud renders it with its icon.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-admin-section-renders-without-openregister
 	 */
 	public function testItIsAnIconSection(): void {
 		self::assertInstanceOf(IIconSection::class, new SettingsSection($this->createMock(IURLGenerator::class)));

@@ -21,19 +21,24 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use OCA\Keepiq\Db\EmergencyContact;
 use OCA\Keepiq\Db\EmergencyContactMapper;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * EmergencyContactMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\EmergencyContactMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\EmergencyContact
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(EmergencyContactMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(EmergencyContact::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class EmergencyContactMapperTest extends TestCase {
 	use RecordingDatabase;
 

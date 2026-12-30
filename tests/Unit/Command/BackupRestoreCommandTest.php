@@ -23,14 +23,14 @@ use InvalidArgumentException;
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Backup\RestoreService;
 use OCA\Keepiq\Command\BackupRestore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * BackupRestore: an archive that cannot be opened, and the key file handed through.
- *
- * @covers \OCA\Keepiq\Command\BackupRestore
  */
+#[CoversClass(BackupRestore::class)]
 class BackupRestoreCommandTest extends TestCase {
 
 	/**

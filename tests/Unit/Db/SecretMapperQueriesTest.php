@@ -24,16 +24,25 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use DateTimeZone;
+use OCA\Keepiq\Db\FindsByStringId;
+use OCA\Keepiq\Db\QueryCount;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretListFilter;
+use OCA\Keepiq\Db\SecretListOrganisation;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\SecretRowWindow;
+use OCA\Keepiq\Db\SecretStateFilter;
+use OCA\Keepiq\Db\SecretTypeMatch;
+use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,18 +51,17 @@ use PHPUnit\Framework\TestCase;
  * seconds, the access-expiry window, the folder, type and owner cascades,
  * tombstoning, the per-holder favourite and last-used writes, and the
  * grouped per-user row count.
- *
- * @covers \OCA\Keepiq\Db\SecretMapper
- * @covers \OCA\Keepiq\Db\FindsByStringId
- * @uses   \OCA\Keepiq\Db\QueryCount
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\SecretListFilter
- * @uses   \OCA\Keepiq\Db\SecretListOrganisation
- * @uses   \OCA\Keepiq\Db\SecretStateFilter
- * @uses   \OCA\Keepiq\Db\SecretTypeMatch
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- * @uses   \OCA\Keepiq\Db\SuiteOwnerRef
  */
+#[CoversClass(SecretMapper::class)]
+#[CoversTrait(FindsByStringId::class)]
+#[UsesClass(QueryCount::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(SecretListFilter::class)]
+#[UsesClass(SecretListOrganisation::class)]
+#[UsesClass(SecretStateFilter::class)]
+#[UsesClass(SecretTypeMatch::class)]
+#[UsesTrait(StringPrimaryKey::class)]
+#[UsesClass(SuiteOwnerRef::class)]
 #[UsesClass(SecretRowWindow::class)]
 class SecretMapperQueriesTest extends TestCase {
 	use RecordingDatabase;

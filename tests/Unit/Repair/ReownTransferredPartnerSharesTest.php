@@ -30,15 +30,15 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for ReownTransferredPartnerShares.
- *
- * @covers \OCA\Keepiq\Repair\ReownTransferredPartnerShares
  */
+#[CoversClass(ReownTransferredPartnerShares::class)]
 final class ReownTransferredPartnerSharesTest extends TestCase {
 	/**
 	 * A database error is logged as a warning and does not stop the upgrade.
@@ -46,7 +46,7 @@ final class ReownTransferredPartnerSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndNeverThrown(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('database gone'));
 
 		$shares = $this->createMock(FederatedShareMapper::class);
@@ -68,14 +68,14 @@ final class ReownTransferredPartnerSharesTest extends TestCase {
 	 * @return void
 	 */
 	public function testANumericSecretIdIsHandedOver(): void {
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('eq');
 		$expr->method('neq')->willReturn('neq');
 
-		$result = $this->createMock(IResult::class);
+		$result = $this->createStub(IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(['source_secret_id' => '42', 'owner_id' => 'dave'], false);
 
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createStub(IQueryBuilder::class);
 		$qb->method('selectDistinct')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('innerJoin')->willReturnSelf();
@@ -85,7 +85,7 @@ final class ReownTransferredPartnerSharesTest extends TestCase {
 		$qb->method('createNamedParameter')->willReturn(':param');
 		$qb->method('executeQuery')->willReturn($result);
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$shares = $this->createMock(FederatedShareMapper::class);
@@ -94,6 +94,6 @@ final class ReownTransferredPartnerSharesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		(new ReownTransferredPartnerShares(db: $db, shares: $shares, logger: $logger))->run($this->createMock(IOutput::class));
+		(new ReownTransferredPartnerShares(db: $db, shares: $shares, logger: $logger))->run($this->createStub(IOutput::class));
 	}//end testANumericSecretIdIsHandedOver()
 }//end class

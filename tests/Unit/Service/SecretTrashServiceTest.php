@@ -322,6 +322,29 @@ class SecretTrashServiceTest extends TestCase {
 	}//end testArchiveAndUnarchiveKeepShares()
 
 	/**
+	 * A holder archives a copy that was shared with them to view only: the copy
+	 * is their own row, so only its archive date is set and the value stays as
+	 * the owner saved it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/user-sharing/spec.md#requirement-view-only-copies
+	 */
+	public function testAViewOnlyCopyIsArchivedWithItsValueUntouched(): void {
+		$secret = $this->secret();
+		$secret->setKey('CIPHERTEXT');
+		$secret->setLogin('LOGIN-CIPHERTEXT');
+		$this->mapper->expects($this->once())->method('update')->with($secret);
+
+		$archived = $this->service->archive('s-1', 'alice');
+
+		$this->assertNotNull($archived->getArchivedAt());
+		$this->assertSame('CIPHERTEXT', $archived->getKey());
+		$this->assertSame('LOGIN-CIPHERTEXT', $archived->getLogin());
+		$this->assertSame('Router', $archived->getName());
+	}//end testAViewOnlyCopyIsArchivedWithItsValueUntouched()
+
+	/**
 	 * A trashed secret cannot be archived.
 	 *
 	 * @return void

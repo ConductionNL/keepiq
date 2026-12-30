@@ -43,6 +43,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -78,6 +79,7 @@ class GuardFixtureController extends Controller {
 /**
  * Tests for VaultKeyProofMiddleware.
  */
+#[AllowMockObjectsWithoutExpectations]
 class VaultKeyProofMiddlewareTest extends TestCase {
 	private IRequest $request;
 	private IUserSession $userSession;
@@ -94,14 +96,14 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(IRequest::class);
-		$this->userSession = $this->createMock(IUserSession::class);
-		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
+		$this->request = $this->createStub(IRequest::class);
+		$this->userSession = $this->createStub(IUserSession::class);
+		$this->suiteService = $this->createStub(EncryptionSuiteService::class);
 		$this->proofService = $this->createMock(VaultKeyProofService::class);
-		$this->migrationMapper = $this->createMock(SuiteMigrationMapper::class);
+		$this->migrationMapper = $this->createStub(SuiteMigrationMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -125,8 +127,7 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 
 	public function testActiveSubjectResolvesAndTheProofIsVerifiedWithTheBoundValues(): void {
 		$this->suiteService->method('getActiveSuite')
-			->with('user', 'alice')
-			->willReturn($this->suiteWithCertificate('CERT-PEM'));
+			->willReturnMap([['user', 'alice', $this->suiteWithCertificate('CERT-PEM')]]);
 
 		$this->request->method('getHeader')->willReturnMap([
 			['X-Keepiq-Key-Proof-Nonce', 'the-nonce'],
@@ -150,10 +151,9 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 	public function testMigrationOldSuiteSubjectVerifiesAgainstTheOldSuiteKey(): void {
 		$migration = new SuiteMigration();
 		$migration->setOldSuiteId('old-suite');
-		$this->migrationMapper->method('findById')->with('migr-1')->willReturn($migration);
+		$this->migrationMapper->method('findById')->willReturnMap([['migr-1', $migration]]);
 		$this->suiteService->method('getSuite')
-			->with('old-suite')
-			->willReturn($this->suiteWithCertificate('OLD-CERT'));
+			->willReturnMap([['old-suite', $this->suiteWithCertificate('OLD-CERT')]]);
 
 		$this->request->method('getHeader')->willReturnMap([
 			['X-Keepiq-Key-Proof-Nonce', 'the-nonce'],
@@ -178,10 +178,9 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 		$migration = new SuiteMigration();
 		$migration->setOldSuiteId('old-suite');
 		$migration->setNewSuiteId('new-suite');
-		$this->migrationMapper->method('findById')->with('migr-1')->willReturn($migration);
+		$this->migrationMapper->method('findById')->willReturnMap([['migr-1', $migration]]);
 		$this->suiteService->method('getSuite')
-			->with('new-suite')
-			->willReturn($this->suiteWithCertificate('NEW-CERT'));
+			->willReturnMap([['new-suite', $this->suiteWithCertificate('NEW-CERT')]]);
 
 		$this->request->method('getHeader')->willReturnMap([
 			['X-Keepiq-Key-Proof-Nonce', 'the-nonce'],
@@ -269,7 +268,7 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 	 */
 	public function testAfterExceptionRecordsAKeyProofRefusedAuditEvent(): void {
 		$dispatched = [];
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use (&$dispatched): void {
 				$dispatched[] = $event;
@@ -324,7 +323,7 @@ class VaultKeyProofMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExemptionOfTheWrongTypeStillRequiresTheProof(): void {
-		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container = $this->createStub(\Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn(new \stdClass());
 		$middleware = new VaultKeyProofMiddleware(
 			request: $this->request,

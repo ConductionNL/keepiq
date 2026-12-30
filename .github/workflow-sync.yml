@@ -237,7 +237,6 @@ keep:
 - integrations-runner.yml
 - integrations-terraform.yml
 - integrations.yml
-- issue-triage.yml
 - mobile-e2e.yml
 - mobile-fdroid.yml
 - mobile-preview.yml

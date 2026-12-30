@@ -78,7 +78,7 @@ class ArchiveWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutABlobFolderOnlyTablesAreWritten(): void {
-		$tables = $this->createMock(TableStore::class);
+		$tables = $this->createStub(TableStore::class);
 		$tables->method('rows')->willReturnCallback(
 			static fn (string $table): array => ($table === 'secrets' ? [['id' => 's1', 'url' => 'a/b'], ['id' => 's2']] : [])
 		);
@@ -92,7 +92,7 @@ class ArchiveWriterTest extends TestCase {
 		$appManager->expects($this->once())->method('getAppVersion')->with(Application::APP_ID)->willReturn('1.2.3');
 		$config = $this->createMock(IConfig::class);
 		$config->expects($this->once())->method('getSystemValue')->with('instanceid', '')->willReturn('oc-inst');
-		$fingerprint = $this->createMock(SchemaFingerprint::class);
+		$fingerprint = $this->createStub(SchemaFingerprint::class);
 		$fingerprint->method('current')->willReturn('fp-9');
 
 		$writer = new ArchiveWriter(tables: $tables, appDataFactory: $factory, appManager: $appManager, config: $config, fingerprint: $fingerprint);
@@ -122,19 +122,19 @@ class ArchiveWriterTest extends TestCase {
 	 * @return ArchiveWriter
 	 */
 	private function quietWriter(): ArchiveWriter {
-		$tables = $this->createMock(TableStore::class);
+		$tables = $this->createStub(TableStore::class);
 		$tables->method('rows')->willReturn([]);
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willThrowException(new NotFoundException());
-		$factory = $this->createMock(IAppDataFactory::class);
+		$factory = $this->createStub(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
 
 		return new ArchiveWriter(
 			tables: $tables,
 			appDataFactory: $factory,
-			appManager: $this->createMock(IAppManager::class),
-			config: $this->createMock(IConfig::class),
-			fingerprint: $this->createMock(SchemaFingerprint::class)
+			appManager: $this->createStub(IAppManager::class),
+			config: $this->createStub(IConfig::class),
+			fingerprint: $this->createStub(SchemaFingerprint::class)
 		);
 	}//end quietWriter()
 

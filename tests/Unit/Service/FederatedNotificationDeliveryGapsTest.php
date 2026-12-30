@@ -25,18 +25,22 @@ use DateTime;
 use OCA\Keepiq\Db\FederatedShare;
 use OCA\Keepiq\Db\FederatedShareMapper;
 use OCA\Keepiq\Db\SecretMapper;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Service\FederatedNotificationAttempt;
 use OCA\Keepiq\Service\FederatedNotificationDelivery;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCA\Keepiq\Service\FederatedShareMessenger;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\Keepiq\Service\FederatedNotificationDelivery
- * @uses   \OCA\Keepiq\Db\FederatedShare
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
- */
+#[CoversClass(FederatedNotificationDelivery::class)]
+#[UsesClass(FederatedShare::class)]
+#[UsesClass(FederatedNotificationAttempt::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedNotificationDeliveryGapsTest extends TestCase {
 
 	/**
@@ -81,11 +85,11 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->shareMapper  = $this->createMock(originalClassName: FederatedShareMapper::class);
-		$this->messenger    = $this->createMock(originalClassName: FederatedShareMessenger::class);
-		$this->audit        = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
-		$this->secretMapper = $this->createMock(originalClassName: SecretMapper::class);
-		$this->delivery     = new FederatedNotificationDelivery(
+		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
+		$this->messenger = $this->createMock(FederatedShareMessenger::class);
+		$this->audit = $this->createMock(FederatedShareAuditTrail::class);
+		$this->secretMapper = $this->createMock(SecretMapper::class);
+		$this->delivery = new FederatedNotificationDelivery(
 			shareMapper: $this->shareMapper,
 			messenger: $this->messenger,
 			audit: $this->audit,
@@ -223,6 +227,6 @@ class FederatedNotificationDeliveryGapsTest extends TestCase {
 		$now = new DateTime();
 		$this->assertSame(expected: 0, actual: $this->delivery->retryDue(now: $now));
 		$this->assertNotNull(actual: $row->getNextNotifyAt());
-		$this->assertGreaterThan(expected: $now, actual: $row->getNextNotifyAt());
+		$this->assertGreaterThan($now, $row->getNextNotifyAt());
 	}//end testADeletedSecretsUnshareWithoutAVersionKeepsRetrying()
 }//end class

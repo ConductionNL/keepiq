@@ -24,15 +24,15 @@ use OCA\Keepiq\Db\MigrationFailure;
 use OCA\Keepiq\Db\MigrationFailureKey;
 use OCA\Keepiq\Db\MigrationFailureMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * MigrationFailureMapper against a recording connection.
- *
- * @covers \OCA\Keepiq\Db\MigrationFailureMapper
- * @uses   \OCA\Keepiq\Db\MigrationFailure
  */
+#[CoversClass(MigrationFailureMapper::class)]
+#[UsesClass(MigrationFailure::class)]
 #[UsesClass(MigrationFailureKey::class)]
 class MigrationFailureMapperTest extends TestCase {
 	use RecordingDatabase;

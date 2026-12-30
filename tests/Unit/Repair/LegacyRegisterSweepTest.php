@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use OCA\Keepiq\Repair\LegacyRegisterSweep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LegacyRegisterSweep.
- *
- * @covers \OCA\Keepiq\Repair\LegacyRegisterSweep
  */
+#[CoversClass(LegacyRegisterSweep::class)]
 class LegacyRegisterSweepTest extends TestCase {
 
 	/**

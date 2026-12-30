@@ -27,15 +27,15 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The recovery kit routes act on the session user only and map the
  * service's refusals to HTTP statuses.
- *
- * @covers \OCA\Keepiq\Controller\RecoveryKitController
  */
+#[CoversClass(RecoveryKitController::class)]
 class RecoveryKitControllerTest extends TestCase {
 
 	private RecoveryKitServiceInterface&MockObject $kits;
@@ -46,16 +46,16 @@ class RecoveryKitControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->kits        = $this->createMock(RecoveryKitServiceInterface::class);
+		$this->kits = $this->createMock(RecoveryKitServiceInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
-		$this->controller  = new RecoveryKitController(
+		$this->controller = new RecoveryKitController(
 			$this->createMock(IRequest::class),
 			$this->kits,
 			$this->userSession,
 		);
 	}//end setUp()
 
-	private function signIn(string $uid='alice'): void {
+	private function signIn(string $uid = 'alice'): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);

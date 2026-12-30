@@ -39,17 +39,18 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Bob has suite suite-bob; mallory has suite suite-mallory; nobody has none.
- *
- * @covers \OCA\Keepiq\Service\RecoveryKitService
- * @covers \OCA\Keepiq\Controller\RecoveryKitController
- * @uses   \OCA\Keepiq\Db\RecoveryKit
- * @uses   \OCA\Keepiq\Db\EncryptionSuite
  */
+#[CoversClass(RecoveryKitService::class)]
+#[CoversClass(RecoveryKitController::class)]
+#[UsesClass(RecoveryKit::class)]
+#[UsesClass(EncryptionSuite::class)]
 class RecoveryKitServiceTest extends TestCase {
 
 	/**
@@ -77,6 +78,8 @@ class RecoveryKitServiceTest extends TestCase {
 	 * A kit is stored for the user's own active suite, the answer never
 	 * carries the wrapped copy, and the creation is audited with the suite only.
 	 *
+	 * @spec openspec/specs/vault-recovery-kit/spec.md#scenario-kit-events-are-audited
+	 *
 	 * @return void
 	 */
 	public function testAKitIsStoredForTheUsersActiveSuite(): void {
@@ -97,6 +100,9 @@ class RecoveryKitServiceTest extends TestCase {
 	/**
 	 * A new kit replaces the old copy, which is revoked in the trail, so the
 	 * old code has nothing left to unwrap.
+	 *
+	 * @spec openspec/specs/vault-recovery-kit/spec.md#scenario-a-new-kit-replaces-the-old-one
+	 * @spec openspec/specs/vault-recovery-kit/spec.md#scenario-kit-events-are-audited
 	 *
 	 * @return void
 	 */
@@ -142,6 +148,8 @@ class RecoveryKitServiceTest extends TestCase {
 	 * Another user reaches only their own copy: with bob's kit stored,
 	 * mallory's fetch through the route finds nothing, and the kit stays.
 	 *
+	 * @spec openspec/specs/vault-recovery-kit/spec.md#scenario-another-user-cannot-fetch-the-copy
+	 *
 	 * @return void
 	 */
 	public function testAnotherUserCannotFetchTheCopy(): void {
@@ -170,6 +178,24 @@ class RecoveryKitServiceTest extends TestCase {
 	}//end testAKitForAnOldSuiteIsNotOffered()
 
 	/**
+	 * The status shows the user's own kit and its creation time, never the wrapped copy, and another user sees none.
+	 *
+	 * @return void
+	 */
+	public function testStatusShowsOnlyTheUsersOwnKitWithoutTheCopy(): void {
+		$service = $this->service();
+		$service->create(userId: 'bob', wrappedKey: 'wrapped-1', kdf: 'kdf-1');
+
+		$status = $service->status(userId: 'bob');
+
+		$this->assertSame('suite-bob', $status['kit']['suiteId']);
+		$this->assertNotNull($status['kit']['createdAt']);
+		$this->assertArrayNotHasKey('wrappedKey', $status['kit']);
+		$this->assertArrayNotHasKey('kdf', $status['kit']);
+		$this->assertSame(['kit' => null], $service->status(userId: 'mallory'));
+	}//end testStatusShowsOnlyTheUsersOwnKitWithoutTheCopy()
+
+	/**
 	 * A user without an active suite has no kit, whatever kits are stored.
 	 *
 	 * @return void
@@ -185,6 +211,8 @@ class RecoveryKitServiceTest extends TestCase {
 	/**
 	 * After a recovery the spent copy is deleted and its use audited; a
 	 * second spend finds nothing.
+	 *
+	 * @spec openspec/specs/vault-recovery-kit/spec.md#scenario-kit-events-are-audited
 	 *
 	 * @return void
 	 */
@@ -237,6 +265,8 @@ class RecoveryKitServiceTest extends TestCase {
 	/**
 	 * Every route is for signed-in users, takes no user id, and the copy's
 	 * fetch is rate limited, so wrong codes cannot be tried at will.
+	 *
+	 * @spec openspec/specs/vault-recovery-kit/spec.md#scenario-a-wrong-code-opens-nothing
 	 *
 	 * @return void
 	 */
@@ -314,7 +344,7 @@ class RecoveryKitServiceTest extends TestCase {
 			}
 		);
 		$mapper->method('deleteForUser')->willReturnCallback(
-			function (string $userId, string $suiteId=''): int {
+			function (string $userId, string $suiteId = ''): int {
 				$deleted = 0;
 				foreach ($this->kits as $id => $kit) {
 					if ($kit->getUserId() === $userId && ($suiteId === '' || $kit->getSuiteId() === $suiteId)) {
@@ -343,7 +373,7 @@ class RecoveryKitServiceTest extends TestCase {
 
 		$audit = $this->createMock(RecoveryAuditInterface::class);
 		$audit->method('record')->willReturnCallback(
-			function (string $actorId, string $eventType, string $objectId, array $metadata=[]): void {
+			function (string $actorId, string $eventType, string $objectId, array $metadata = []): void {
 				$this->audit[] = [$actorId, $eventType, $objectId, $metadata];
 			}
 		);

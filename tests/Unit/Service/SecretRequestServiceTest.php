@@ -116,8 +116,8 @@ class SecretRequestServiceTest extends TestCase {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->container->method('get')->willReturn($this->secretService);
 
-		$this->mapper = $this->createMock(originalClassName: SecretRequestMapper::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mapper = $this->createMock(SecretRequestMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(
@@ -495,7 +495,7 @@ class SecretRequestServiceTest extends TestCase {
 			->method('update')
 			->willReturnArgument(0);
 
-		$notifier = $this->createMock(originalClassName: NotificationService::class);
+		$notifier = $this->createMock(NotificationService::class);
 		$notifier->expects($this->once())
 			->method('notify')
 			->with(
@@ -507,7 +507,7 @@ class SecretRequestServiceTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(
@@ -1357,7 +1357,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretReturnsRequestsForOwner(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setOwnerType('user');
@@ -1371,7 +1371,7 @@ class SecretRequestServiceTest extends TestCase {
 			->with('sec-1')
 			->willReturn($requests);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
@@ -1394,7 +1394,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretRejectsNonOwner(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secret = new Secret();
 		$secret->setId('sec-1');
 		$secret->setOwnerType('user');
@@ -1403,7 +1403,7 @@ class SecretRequestServiceTest extends TestCase {
 
 		$this->mapper->expects(matcher: $this->never())->method('findBySecretId');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
@@ -1426,12 +1426,12 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testListBySecretRejectsUnknownSecret(): void {
-		$secretMapper = $this->createMock(originalClassName: SecretMapper::class);
+		$secretMapper = $this->createMock(SecretMapper::class);
 		$secretMapper->method('findById')->willThrowException(new DoesNotExistException(msg: 'gone'));
 
 		$this->mapper->expects(matcher: $this->never())->method('findBySecretId');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$service = new SecretRequestService(
 			mapper: $this->mapper,
 			policy: new SecretRequestPolicy(mapper: $this->mapper, secretMapper: $secretMapper, suiteMapper: $this->activeSuites()),
@@ -2628,6 +2628,7 @@ class SecretRequestServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/application-mgmt/spec.md#requirement-outstanding-application-requests-visible-to-administrators
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-the-users-own-listing-is-unchanged
 	 */
 	public function testListByUserStillQueriesTheRawUid(): void {
 		$mine = new SecretRequest();

@@ -24,23 +24,27 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretDelegationMapper;
 use OCA\Keepiq\Db\SecretMapper;
 use OCA\Keepiq\Db\ShareTarget;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A trusted row whose source or copy vanished leads nowhere, and a copy
  * outside any shared group grades as no write.
- *
- * @covers \OCA\Keepiq\Service\ShareAuthorizationService
- * @uses   \OCA\Keepiq\Service\ShareRowVerdict
- * @uses   \OCA\Keepiq\Db\Secret
- * @uses   \OCA\Keepiq\Db\ShareTarget
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(ShareAuthorizationService::class)]
+#[UsesClass(ShareRowVerdict::class)]
+#[UsesClass(Secret::class)]
+#[UsesClass(ShareTarget::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	/**
 	 * The secret mapper double.
@@ -69,9 +73,9 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->secrets = $this->createMock(originalClassName: SecretMapper::class);
-		$this->judge   = $this->createMock(originalClassName: ShareRowJudge::class);
-		$this->source  = $this->secret(id: 'src-1', ownerId: 'alice');
+		$this->secrets = $this->createMock(SecretMapper::class);
+		$this->judge = $this->createMock(ShareRowJudge::class);
+		$this->source = $this->secret(id: 'src-1', ownerId: 'alice');
 
 		$row = new ShareTarget();
 		$row->setSourceSecretId('src-1');
@@ -134,9 +138,29 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	}//end testACopyOutsideAnySharedGroupGradesAsNone()
 
 	/**
+	 * The onward refusal is null for the owner, `restricted` for a delegate
+	 * whose copy is gone, and `share_scan_pending` for a row the scan cannot
+	 * judge yet.
+	 *
+	 * @return void
+	 */
+	public function testTheOnwardRefusalNamesTheReason(): void {
+		$this->assertNull(actual: $this->service()->onwardRefusal(source: $this->source, userId: 'alice'));
+
+		$this->secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
+		$this->assertSame(expected: 'restricted', actual: $this->service()->onwardRefusal(source: $this->source, userId: 'bob'));
+
+		$judge = $this->createMock(type: ShareRowJudge::class);
+		$judge->method('forPair')->willReturn(new ShareRowVerdict(state: ShareRowVerdict::UNJUDGED, row: null));
+		$judge->method('scanPending')->willReturn(new ShareScanPendingException(message: 'waits'));
+		$this->judge = $judge;
+		$this->assertSame(expected: 'share_scan_pending', actual: $this->service()->onwardRefusal(source: $this->source, userId: 'bob'));
+	}//end testTheOnwardRefusalNamesTheReason()
+
+	/**
 	 * A user-owned secret.
 	 *
-	 * @param string $id      The id
+	 * @param string $id The id
 	 * @param string $ownerId The owner
 	 *
 	 * @return Secret
@@ -157,7 +181,7 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	private function service(): ShareAuthorizationService {
 		return new ShareAuthorizationService(
 			secretMapper: $this->secrets,
-			delegationMapper: $this->createMock(originalClassName: SecretDelegationMapper::class),
+			delegationMapper: $this->createMock(SecretDelegationMapper::class),
 			rowJudge: $this->judge,
 		);
 	}//end service()

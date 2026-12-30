@@ -29,13 +29,13 @@ use OCA\Keepiq\Db\SuiteMigration;
 use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\SuiteMigrationInProgressException;
-use OCA\Keepiq\Service\SuiteRevocation;
-use OCA\Keepiq\Service\CompromiseBlastRadius;
 use OCA\Keepiq\Service\AdminSuiteRevocationService;
+use OCA\Keepiq\Service\CompromiseBlastRadius;
 use OCA\Keepiq\Service\CompromiseContainmentService;
+use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EncryptionSuiteService;
 use OCA\Keepiq\Service\MigrationService;
-use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
+use OCA\Keepiq\Service\SuiteRevocation;
 use OCA\Keepiq\Service\VaultKeyProofService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -114,18 +114,18 @@ class EncryptionSuiteControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$this->suiteService = $this->createMock(originalClassName: EncryptionSuiteService::class);
-		$this->migrationService = $this->createMock(originalClassName: MigrationService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->proofService = $this->createMock(originalClassName: VaultKeyProofService::class);
-		$this->emergencyService = $this->createMock(originalClassName: EmergencyEnvelopeInvalidationService::class);
-		$this->auditEntries = $this->createMock(originalClassName: AuditEntryMapper::class);
-		$this->containment = $this->createMock(originalClassName: CompromiseContainmentService::class);
+		$request = $this->createMock(IRequest::class);
+		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
+		$this->migrationService = $this->createMock(MigrationService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->proofService = $this->createMock(VaultKeyProofService::class);
+		$this->emergencyService = $this->createMock(EmergencyEnvelopeInvalidationService::class);
+		$this->auditEntries = $this->createMock(AuditEntryMapper::class);
+		$this->containment = $this->createMock(CompromiseContainmentService::class);
 		$this->containment->method('collect')->willReturn(new CompromiseBlastRadius());
 		$this->containment->method('contain')->willReturn(['stamped' => 0, 'notified' => 0, 'failed' => 0]);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('testuser');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -1007,9 +1007,9 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	public static function badConfirmationProvider(): array {
 		return [
-			'missing'        => [''],
-			'another suite'  => ['suite-2'],
-			'a prefix'       => ['suite-'],
+			'missing' => [''],
+			'another suite' => ['suite-2'],
+			'a prefix' => ['suite-'],
 			'different case' => ['SUITE-1'],
 		];
 	}//end badConfirmationProvider()
@@ -1110,6 +1110,8 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 * never the contacts' identities, and never as a gate.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encryption-suites/spec.md#scenario-administrator-marks-the-revocation-as-a-compromise
 	 */
 	public function testForceRevokeReadsEmergencyCountBeforeCascadeAndSurfacesIt(): void {
 		$revoked = new EncryptionSuite();
@@ -1227,8 +1229,8 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 *
 	 * getSuite() answers `revoked` for a suite revoked so far, `active` otherwise.
 	 *
-	 * @param array<int,string> $log    Receives "revoke:<id>" and "terminate:<id>"
-	 * @param string|null       $fail   A suite id whose revoke throws, once
+	 * @param array<int,string> $log Receives "revoke:<id>" and "terminate:<id>"
+	 * @param string|null $fail A suite id whose revoke throws, once
 	 * @param array<string,int> $counts Usable emergency contacts per suite id (default 0)
 	 *
 	 * @return void
@@ -1867,7 +1869,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 	 */
 	private function controllerWith(CompromiseContainmentService $containment): EncryptionSuiteController {
 		return new EncryptionSuiteController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			suiteService: $this->suiteService,
 			migrationService: $this->migrationService,
 			userSession: $this->userSession,
@@ -1893,7 +1895,7 @@ class EncryptionSuiteControllerTest extends TestCase {
 			emergencyService: $this->emergencyService,
 			containment: $containment,
 			auditEntries: $this->auditEntries,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end adminRevocation()
 

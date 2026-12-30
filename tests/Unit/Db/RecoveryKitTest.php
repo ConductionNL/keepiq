@@ -24,15 +24,17 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 
 use DateTime;
 use OCA\Keepiq\Db\RecoveryKit;
+use OCA\Keepiq\Db\StringPrimaryKey;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A recovery kit hydrates its columns with their declared types and never
  * serializes its wrapped key.
- *
- * @covers \OCA\Keepiq\Db\RecoveryKit
- * @uses   \OCA\Keepiq\Db\StringPrimaryKey
  */
+#[CoversClass(RecoveryKit::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class RecoveryKitTest extends TestCase {
 
 	/**

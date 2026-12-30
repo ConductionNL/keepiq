@@ -23,13 +23,13 @@ use OCA\Keepiq\Db\WebAuthnChallengeMapper;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A pending row whose challenge does not decode is spent and yields nothing.
- *
- * @covers \OCA\Keepiq\Service\ExtensionChallengeStore
  */
+#[CoversClass(ExtensionChallengeStore::class)]
 final class ExtensionChallengeStoreCorruptRowTest extends TestCase {
 	/**
 	 * Stored challenges that are not usable bytes.
@@ -39,7 +39,7 @@ final class ExtensionChallengeStoreCorruptRowTest extends TestCase {
 	public static function corrupt(): array {
 		return [
 			'not base64' => ['%%%not-base64%%%'],
-			'empty'      => [''],
+			'empty' => [''],
 		];
 	}//end corrupt()
 

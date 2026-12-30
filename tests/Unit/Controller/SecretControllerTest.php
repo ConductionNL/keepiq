@@ -136,6 +136,8 @@ class SecretControllerTest extends TestCase {
 	 * show() on another user's secret returns 403.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-contact-without-a-granted-request-cannot-read-another-owners-secrets
 	 */
 	public function testShowForeignSecretForbidden(): void {
 		$this->secretService->method('get')->willThrowException(new ForbiddenException('nope'));

@@ -95,26 +95,26 @@ class ArchiveTest extends TestCase {
 	 * @return ArchiveWriter
 	 */
 	private function writer(array $rowsByTable): ArchiveWriter {
-		$tables = $this->createMock(TableStore::class);
+		$tables = $this->createStub(TableStore::class);
 		$tables->method('rows')->willReturnCallback(
 			static fn (string $table): array => ($rowsByTable['keepiq_' . $table] ?? [])
 		);
 
-		$blob = $this->createMock(ISimpleFile::class);
+		$blob = $this->createStub(ISimpleFile::class);
 		$blob->method('getName')->willReturn('blob-1');
 		$blob->method('getContent')->willReturn('AES-GCM-ATTACHMENT-CIPHERTEXT');
-		$folder = $this->createMock(ISimpleFolder::class);
+		$folder = $this->createStub(ISimpleFolder::class);
 		$folder->method('getDirectoryListing')->willReturn([$blob]);
-		$appData = $this->createMock(IAppData::class);
+		$appData = $this->createStub(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
-		$factory = $this->createMock(IAppDataFactory::class);
+		$factory = $this->createStub(IAppDataFactory::class);
 		$factory->method('get')->willReturn($appData);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createStub(IAppManager::class);
 		$appManager->method('getAppVersion')->willReturn('0.3.4');
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createStub(IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc123');
-		$fingerprint = $this->createMock(SchemaFingerprint::class);
+		$fingerprint = $this->createStub(SchemaFingerprint::class);
 		$fingerprint->method('current')->willReturn('fp-1');
 
 		return new ArchiveWriter(tables: $tables, appDataFactory: $factory, appManager: $appManager, config: $config, fingerprint: $fingerprint);

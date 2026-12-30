@@ -19,23 +19,23 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
-use OCA\Keepiq\Service\EnrolmentProof;
-use OCA\Keepiq\Db\EnrolledCredential;
 use InvalidArgumentException;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
+use OCA\Keepiq\Db\EnrolledCredential;
 use OCA\Keepiq\Db\PasskeyCredential;
 use OCA\Keepiq\Db\PasskeyMapper;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
-use OCA\Keepiq\Service\PasskeyCeremony;
-use OCA\Keepiq\Service\PasskeyChallengeStore;
-use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
+use OCA\Keepiq\Service\EnrolmentProof;
 use OCA\Keepiq\Service\ExtensionAppPassword;
 use OCA\Keepiq\Service\ExtensionChallengeStore;
 use OCA\Keepiq\Service\ExtensionPasskeyCeremony;
+use OCA\Keepiq\Service\PasskeyCeremony;
+use OCA\Keepiq\Service\PasskeyChallengeStore;
+use OCA\Keepiq\Service\PasskeyEnrolmentCeremony;
 use OCA\Keepiq\Service\PasskeyService;
-use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCA\Keepiq\Service\PasskeyUnlockCeremony;
+use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCA\Keepiq\Service\VerifiedPasskey;
 use OCA\Keepiq\Service\WebAuthnVerifier;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -82,17 +82,17 @@ class PasskeyServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: PasskeyMapper::class);
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$this->mapper = $this->createMock(PasskeyMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 
 		$suite = new EncryptionSuite();
 		$suite->setUnlockKeyEpoch(3);
 		$this->suiteMapper->method('findActiveByOwner')->willReturn($suite);
 
-		$this->challenges = $this->createMock(originalClassName: PasskeyChallengeStore::class);
+		$this->challenges = $this->createMock(PasskeyChallengeStore::class);
 		$this->challenges->method('take')->willReturn(['challenge' => 'C1', 'assertionChallenge' => 'C2']);
 		$this->challenges->method('issueUnlock')->willReturn('U1');
-		$this->verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$this->verifier = $this->createMock(WebAuthnVerifier::class);
 		$this->verifier->method('verifyEnrolment')->willReturnCallback(
 			static fn (string $uid, string $rpId, EnrolmentProof $proof) => new VerifiedPasskey(
 				credentialId: (string)($proof->attestation['id'] ?? ''),
@@ -101,10 +101,10 @@ class PasskeyServiceTest extends TestCase {
 				counter: 1,
 			)
 		);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getServerHost')->willReturn('cloud.example.com:8443');
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->extensionChallenges = $this->createMock(originalClassName: ExtensionChallengeStore::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->extensionChallenges = $this->createMock(ExtensionChallengeStore::class);
 		$this->extensionChallenges->method('issue')->willReturn(['challenge' => 'X1', 'assertionChallenge' => 'X2']);
 		$this->extensionChallenges->method('take')->willReturn(['challenge' => 'X1', 'assertionChallenge' => 'X2']);
 
@@ -127,9 +127,9 @@ class PasskeyServiceTest extends TestCase {
 			logger: $this->logger,
 		);
 
-		$appPassword = $this->createMock(originalClassName: ExtensionAppPassword::class);
+		$appPassword = $this->createMock(ExtensionAppPassword::class);
 		$appPassword->method('tokenId')->willReturnCallback(fn (): ?int => $this->tokenId);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(true);
 		$appConfig->method('getValueString')->willReturn('[]');
 
@@ -150,7 +150,7 @@ class PasskeyServiceTest extends TestCase {
 				verifier: $verifier,
 				web: $enrolment,
 				mapper: $this->mapper,
-				dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+				dispatcher: $this->createMock(IEventDispatcher::class),
 				logger: $this->logger,
 			),
 		);
@@ -296,6 +296,8 @@ class PasskeyServiceTest extends TestCase {
 	 * The owner can revoke their own passkey (§5.1).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/extension-biometric-unlock/spec.md#scenario-revoking-a-lost-laptops-extension-credential
 	 */
 	public function testRevokeByOwner(): void {
 		$credential = $this->makeCredential('c1');
@@ -478,7 +480,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return PasskeyService
 	 */
 	private function serviceWith(?array $pending, WebAuthnVerifier&MockObject $verifier): PasskeyService {
-		$challenges = $this->createMock(originalClassName: PasskeyChallengeStore::class);
+		$challenges = $this->createMock(PasskeyChallengeStore::class);
 		$challenges->expects($this->once())->method('take')->with('alice')->willReturn($pending);
 
 		return $this->service(challenges: $challenges, verifier: $verifier);
@@ -516,7 +518,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollRefusesWithoutAPendingChallenge(): void {
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->expects($this->never())->method('verifyEnrolment');
 
 		$this->assertRefused(
@@ -532,7 +534,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollRefusesWithoutTheCeremony(): void {
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->expects($this->never())->method('verifyEnrolment');
 
 		$this->assertRefused(
@@ -550,7 +552,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollRefusesAFailedVerification(): void {
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyEnrolment')
 			->with('alice', 'cloud.example.com', new EnrolmentProof(challenge: 'C1', assertionChallenge: 'C2', attestation: ['id' => 'c'], assertion: ['id' => 'c']))
 			->willThrowException(new PasskeyVerificationException('Invalid signature.'));
@@ -569,7 +571,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollRefusesACredentialIdOtherThanTheAttestedOne(): void {
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->method('verifyEnrolment')->willReturn(new VerifiedPasskey('attested', 'PK', 'aaguid', 1));
 
 		$this->assertRefused(
@@ -590,7 +592,7 @@ class PasskeyServiceTest extends TestCase {
 	 */
 	public function testEnrollVerifiesAnExtensionAgainstTheServerHost(): void {
 		$this->tokenId = 7;
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyEnrolment')
 			->with(
 				$this->logicalNot($this->equalTo('alice')),
@@ -619,7 +621,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollSpendsTheChallengeOnARefusedRequest(): void {
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$service = $this->serviceWith(pending: ['challenge' => 'C1', 'assertionChallenge' => 'C2'], verifier: $verifier);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -633,7 +635,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrolmentChallengeIssuesThroughTheStore(): void {
-		$challenges = $this->createMock(originalClassName: PasskeyChallengeStore::class);
+		$challenges = $this->createMock(PasskeyChallengeStore::class);
 		$challenges->expects($this->once())->method('issue')->with('alice')
 			->willReturn(['challenge' => "\xfb\xff", 'assertionChallenge' => "\x00\x01"]);
 		$service = $this->service(challenges: $challenges, verifier: $this->verifier);
@@ -648,7 +650,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnrollBindsAWebCredentialToTheServerHost(): void {
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyEnrolment')
 			->with('alice', 'cloud.example.com')
 			->willReturn(new VerifiedPasskey('c', 'PK', 'aaguid', 1));
@@ -679,7 +681,7 @@ class PasskeyServiceTest extends TestCase {
 	 */
 	public function testEnrolmentChallengeForTheExtensionIsBoundToTheAppPassword(): void {
 		$this->tokenId = 7;
-		$extensionChallenges = $this->createMock(originalClassName: ExtensionChallengeStore::class);
+		$extensionChallenges = $this->createMock(ExtensionChallengeStore::class);
 		$extensionChallenges->expects($this->once())->method('issue')->with('alice', 7, 'enrol')
 			->willReturn(['challenge' => "\xfb\xff", 'assertionChallenge' => "\x00\x01"]);
 		$this->extensionChallenges = $extensionChallenges;
@@ -753,7 +755,7 @@ class PasskeyServiceTest extends TestCase {
 	 */
 	public function testUnlockByTheExtensionVerifiesTheAppPasswordCredential(): void {
 		$this->tokenId = 7;
-		$extensionChallenges = $this->createMock(originalClassName: ExtensionChallengeStore::class);
+		$extensionChallenges = $this->createMock(ExtensionChallengeStore::class);
 		$extensionChallenges->expects($this->once())->method('take')->with('alice', 7, 'unlock')
 			->willReturn(['challenge' => 'X1', 'assertionChallenge' => null]);
 		$this->extensionChallenges = $extensionChallenges;
@@ -767,7 +769,7 @@ class PasskeyServiceTest extends TestCase {
 		$credential->setSignCount(5);
 		$this->mapper->method('findActiveByOwner')->willReturn([$web, $credential]);
 		$assertion = ['rawId' => 'cred-e1'];
-		$verifier = $this->createMock(originalClassName: WebAuthnVerifier::class);
+		$verifier = $this->createMock(WebAuthnVerifier::class);
 		$verifier->expects($this->once())->method('verifyUnlock')
 			->with(new PasskeyCeremony(uid: 'handle', rpId: 'cloud.example.com', extension: true), 'X1', $assertion, new EnrolledCredential(credentialId: 'cred-e1', publicKey: 'PK', counter: 5))
 			->willReturn(6);
@@ -814,7 +816,7 @@ class PasskeyServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testLoginOptionsDefaultToEpochOneWithoutASuite(): void {
-		$this->suiteMapper = $this->createMock(originalClassName: EncryptionSuiteMapper::class);
+		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->suiteMapper->method('findActiveByOwner')->willThrowException(new DoesNotExistException('none'));
 		$this->mapper->method('findActiveByOwner')->willReturn([$this->makeCredential(id: 'p1', epoch: 1)]);
 
