@@ -106,32 +106,6 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The effective org generator policy (org-password-policies §2.1) —
-	 * disabled (null) when the policy gate is off or no config is wired.
-	 *
-	 * @return array{minLength:int, requireUpper:bool, requireLower:bool, requireDigit:bool, requireSymbol:bool}|null
-	 */
-	private function policy(): ?array {
-		if ($this->appConfig === null
-			|| $this->appConfig->getValueBool('keepiq', 'policy_enabled', false) === false
-		) {
-			return null;
-		}
-
-		return [
-			// The settings accept any floor of 8 or more; above MAX_LENGTH nothing could be generated.
-			'minLength' => min(
-				self::MAX_LENGTH,
-				max(self::MIN_LENGTH, $this->appConfig->getValueInt('keepiq', 'generator_min_length', 12))
-			),
-			'requireUpper' => $this->appConfig->getValueBool('keepiq', 'generator_require_upper', false),
-			'requireLower' => $this->appConfig->getValueBool('keepiq', 'generator_require_lower', false),
-			'requireDigit' => $this->appConfig->getValueBool('keepiq', 'generator_require_digit', false),
-			'requireSymbol' => $this->appConfig->getValueBool('keepiq', 'generator_require_symbol', false),
-		];
-	}//end policy()
-
-	/**
 	 * The character classes a policy requires, keyed by label.
 	 *
 	 * @param array<string,mixed> $policy The effective policy
@@ -220,11 +194,12 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		// Org policy clamp (org-password-policies §2.1): the server is
 		// authoritative — length is raised to the floor and required
 		// classes are forced into the resolved set AND the output.
-		$policy = $this->policy();
-		$length = $this->policyLength(policy: $policy, length: $length);
+		$rules  = new KeyGeneratorPolicy(appConfig: $this->appConfig);
+		$policy = $rules->effective();
+		$length = $rules->length(policy: $policy, length: $length);
 		$this->assertLengthInRange(length: $length);
 
-		$classes = $this->chosenClasses(includeSpecial: $includeSpecial || $this->policyWantsSymbol(policy: $policy));
+		$classes = $this->chosenClasses(includeSpecial: $includeSpecial || $rules->wantsSymbol(policy: $policy));
 		$charset = $this->applyExclusions(charset: implode('', $classes), excludedCharacters: $excludedCharacters);
 		$charset = $this->restoreRequiredClasses(charset: $charset, policy: $policy);
 		$this->assertCharsetViable(charset: $charset);
@@ -232,33 +207,6 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 		$key = $this->buildString(charset: $charset, length: $length);
 		return $this->fisherYates(value: $this->includeClasses(value: $key, classes: $classes, charset: $charset));
 	}//end generateFromCharset()
-
-	/**
-	 * The length raised to the policy's floor, or as asked without a policy.
-	 *
-	 * @param array{minLength:int,requireUpper:bool,requireLower:bool,requireDigit:bool,requireSymbol:bool}|null $policy The effective policy, or null
-	 * @param int                                                                                                $length The asked length
-	 *
-	 * @return int The length to generate
-	 */
-	private function policyLength(?array $policy, int $length): int {
-		if ($policy === null) {
-			return $length;
-		}
-
-		return max($length, $policy['minLength']);
-	}//end policyLength()
-
-	/**
-	 * Whether the policy requires a symbol, which forces the special set in.
-	 *
-	 * @param array{minLength:int,requireUpper:bool,requireLower:bool,requireDigit:bool,requireSymbol:bool}|null $policy The effective policy, or null
-	 *
-	 * @return bool True when a symbol is required
-	 */
-	private function policyWantsSymbol(?array $policy): bool {
-		return $policy !== null && $policy['requireSymbol'] === true;
-	}//end policyWantsSymbol()
 
 	/**
 	 * The character classes to draw from: upper, lower and digits, plus the special set when asked.
@@ -471,7 +419,7 @@ class KeyGeneratorService implements KeyGeneratorServiceInterface {
 	 * @throws InvalidArgumentException When the regex cannot satisfy the policy
 	 */
 	private function applyRegexPolicy(string $charset, array $window): array {
-		$policy = $this->policy();
+		$policy = (new KeyGeneratorPolicy(appConfig: $this->appConfig))->effective();
 		if ($policy === null) {
 			return [[], $window['min']];
 		}
