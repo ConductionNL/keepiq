@@ -274,31 +274,40 @@ class MigrationController extends OCSController {
 	 * @return JSONResponse
 	 */
 	private function abortFailure(Exception $error): JSONResponse {
-		if ($error instanceof ForbiddenException) {
-			return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
 		if ($error instanceof MigrationAbortRefusedException) {
-			// The migration is intact and resumable: a record has already
-			// moved, so abort would lose data. Distinct from a generic fault so
-			// the client offers "resume", not "try abort again".
-			return new JSONResponse(
-				data: [
-					'error' => 'migration_abort_refused',
-					'message' => $error->getMessage(),
-					'committed' => $error->getCommitted(),
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->abortRefused(error: $error);
 		}
 
-		$status = Http::STATUS_BAD_REQUEST;
-		if ($error instanceof NotFoundException) {
-			$status = Http::STATUS_NOT_FOUND;
-		}
+		$status = match (true) {
+			$error instanceof ForbiddenException => Http::STATUS_FORBIDDEN,
+			$error instanceof NotFoundException => Http::STATUS_NOT_FOUND,
+			default => Http::STATUS_BAD_REQUEST,
+		};
 
 		return new JSONResponse(data: ['message' => $error->getMessage()], statusCode: $status);
 	}//end abortFailure()
+
+	/**
+	 * The response a refused abort answers with.
+	 *
+	 * The migration is intact and resumable: a record has already moved, so
+	 * abort would lose data. Distinct from a generic fault so the client offers
+	 * "resume", not "try abort again".
+	 *
+	 * @param MigrationAbortRefusedException $error The refusal
+	 *
+	 * @return JSONResponse
+	 */
+	private function abortRefused(MigrationAbortRefusedException $error): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'migration_abort_refused',
+				'message' => $error->getMessage(),
+				'committed' => $error->getCommitted(),
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end abortRefused()
 
 	/**
 	 * List the records still bound to the migration's old suite.

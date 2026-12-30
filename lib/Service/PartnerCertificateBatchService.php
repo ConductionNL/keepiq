@@ -56,6 +56,13 @@ class PartnerCertificateBatchService {
 	public const UNKNOWN_SHARE = 'unknown_share';
 
 	/**
+	 * The partner answers of the running lookup by recipient cloud id, so each distinct recipient is asked once.
+	 *
+	 * @var array<string,array<string,mixed>>
+	 */
+	private array $answers = [];
+
+	/**
 	 * Constructor for PartnerCertificateBatchService.
 	 *
 	 * @param FederatedShareMapper $shares The partner share rows
@@ -127,9 +134,9 @@ class PartnerCertificateBatchService {
 		}
 
 		$result  = ['certificates' => [], 'refused' => []];
-		$answers = [];
+		$this->answers = [];
 		foreach ($shareIds as $shareId) {
-			$outcome = $this->outcomeFor(shareId: $shareId, userId: $userId, answers: $answers);
+			$outcome = $this->outcomeFor(shareId: $shareId, userId: $userId);
 			if (isset($outcome['refused']) === true) {
 				$result['refused'][$shareId] = $outcome['refused'];
 				continue;
@@ -146,22 +153,21 @@ class PartnerCertificateBatchService {
 	 *
 	 * @param string $shareId The partner share
 	 * @param string $userId The owner asking
-	 * @param array<string,array<string,mixed>> $answers The partner answers by recipient cloud id, filled as recipients are asked
 	 *
 	 * @return array<string,mixed> Either `certificate` or `refused`
 	 */
-	private function outcomeFor(string $shareId, string $userId, array &$answers): array {
+	private function outcomeFor(string $shareId, string $userId): array {
 		$share = $this->ownActiveShare(shareId: $shareId, userId: $userId);
 		if ($share === null) {
 			return ['refused' => ['status' => Http::STATUS_NOT_FOUND, 'message' => self::UNKNOWN_SHARE]];
 		}
 
 		$cloudId = $share->getRecipientCloudId();
-		if (array_key_exists($cloudId, $answers) === false) {
-			$answers[$cloudId] = $this->answerFor(cloudId: $cloudId, userId: $userId);
+		if (array_key_exists($cloudId, $this->answers) === false) {
+			$this->answers[$cloudId] = $this->answerFor(cloudId: $cloudId, userId: $userId);
 		}
 
-		return $answers[$cloudId];
+		return $this->answers[$cloudId];
 	}//end outcomeFor()
 
 	/**

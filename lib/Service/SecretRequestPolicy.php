@@ -548,8 +548,9 @@ class SecretRequestPolicy {
 			return;
 		}
 
+		$buckets = ['encrypted' => $encryptedFields, 'plain' => $plainFields];
 		foreach ($requested as $field) {
-			$this->requireField(field: $field, encryptedFields: $encryptedFields, plainFields: $plainFields);
+			$this->requireField(field: $field, buckets: $buckets);
 		}
 	}//end requireAllRequestedFields()
 
@@ -557,15 +558,14 @@ class SecretRequestPolicy {
 	 * One requested field must arrive as a non-empty string in its bucket.
 	 *
 	 * @param mixed $field The requested field name
-	 * @param array<string,mixed> $encryptedFields The client-encrypted values
-	 * @param array<string,mixed> $plainFields Plaintext metadata bucket (url)
+	 * @param array{encrypted: array<string,mixed>, plain: array<string,mixed>} $buckets The client-encrypted values and the plaintext metadata (url)
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the field is absent or empty.
 	 */
-	private function requireField(mixed $field, array $encryptedFields, array $plainFields): void {
-		[$bucket, $lookFor] = $this->locateField(field: $field, encryptedFields: $encryptedFields, plainFields: $plainFields);
+	private function requireField(mixed $field, array $buckets): void {
+		[$bucket, $lookFor] = $this->locateField(field: $field, buckets: $buckets);
 
 		if (array_key_exists($lookFor, $bucket) === false) {
 			throw new InvalidArgumentException(message: 'Missing required field: ' . $field, code: 400);
@@ -589,21 +589,20 @@ class SecretRequestPolicy {
 	 * documented as such in the spec.
 	 *
 	 * @param mixed $field The requested field name
-	 * @param array<string,mixed> $encryptedFields The client-encrypted values
-	 * @param array<string,mixed> $plainFields Plaintext metadata bucket (url)
+	 * @param array{encrypted: array<string,mixed>, plain: array<string,mixed>} $buckets The client-encrypted values and the plaintext metadata (url)
 	 *
 	 * @return array{0: array<string,mixed>, 1: mixed} The bucket and the key in it.
 	 */
-	private function locateField(mixed $field, array $encryptedFields, array $plainFields): array {
+	private function locateField(mixed $field, array $buckets): array {
 		if (in_array($field, self::PLAINTEXT_FIELDS, true) === true) {
-			return [$plainFields, $field];
+			return [$buckets['plain'], $field];
 		}
 
 		if (in_array($field, self::ENCRYPTED_FIELDS, true) === false) {
-			return [$encryptedFields, self::ADDITIONAL_BLOB];
+			return [$buckets['encrypted'], self::ADDITIONAL_BLOB];
 		}
 
-		return [$encryptedFields, $field];
+		return [$buckets['encrypted'], $field];
 	}//end locateField()
 
 	/**

@@ -31,12 +31,12 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use Generator;
 use OCA\Keepiq\Db\EmergencyContact;
 use OCA\Keepiq\Db\EmergencyContactMapper;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
-use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Listener\MarksCompromisedSecrets;
 use OCP\Authentication\Token\IProvider;
 use Psr\Log\LoggerInterface;
@@ -268,8 +268,8 @@ class CompromiseContainmentService {
 	 */
 	private function collectOutbound(CompromiseBlastRadius $radius, Secret $secret): void {
 		try {
-			foreach ($this->rowJudge->rowsOfSource(sourceId: $secret->getId())->notHeldBack() as $shareTarget) {
-				$this->collectCopy(radius: $radius, secret: $secret, shareTarget: $shareTarget);
+			foreach ($this->heldCopies(secret: $secret) as $recipientId => $copy) {
+				$radius->addOutbound(recipientId: $recipientId, copy: $copy);
 			}
 		} catch (Throwable $exception) {
 			$radius->addFailure();
@@ -281,27 +281,28 @@ class CompromiseContainmentService {
 	}//end collectOutbound()
 
 	/**
-	 * Add one recipient's copy of the revoked user's secret, when they hold it.
+	 * The copies of the revoked user's secret its recipients hold, keyed by recipient.
 	 *
-	 * A row without a recipient, or one back to the owner, is skipped.
+	 * A row without a recipient, or one back to the owner, is skipped, and so is
+	 * a row whose target does not hold its copy.
 	 *
-	 * @param CompromiseBlastRadius $radius      The radius being collected
-	 * @param Secret                $secret      The revoked user's own secret
-	 * @param ShareTarget           $shareTarget One share row of that secret
+	 * @param Secret $secret The revoked user's own secret
 	 *
-	 * @return void
+	 * @return Generator<string, Secret>
 	 */
-	private function collectCopy(CompromiseBlastRadius $radius, Secret $secret, ShareTarget $shareTarget): void {
-		$recipientId = $shareTarget->getTargetUserId();
-		if ($recipientId === '' || $recipientId === $secret->getOwnerId()) {
-			return;
-		}
+	private function heldCopies(Secret $secret): Generator {
+		foreach ($this->rowJudge->rowsOfSource(sourceId: $secret->getId())->notHeldBack() as $shareTarget) {
+			$recipientId = $shareTarget->getTargetUserId();
+			if ($recipientId === '' || $recipientId === $secret->getOwnerId()) {
+				continue;
+			}
 
-		$copy = $this->secretMapper->findById($shareTarget->getSecretId());
-		if ($shareTarget->isHeldByTarget(copy: $copy) === true) {
-			$radius->addOutbound(recipientId: $recipientId, copy: $copy);
+			$copy = $this->secretMapper->findById($shareTarget->getSecretId());
+			if ($shareTarget->isHeldByTarget(copy: $copy) === true) {
+				yield $recipientId => $copy;
+			}
 		}
-	}//end collectCopy()
+	}//end heldCopies()
 
 	/**
 	 * Collect the grantors whose approved emergency envelope the suite can open.

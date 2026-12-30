@@ -61,17 +61,30 @@ final class KeyGeneratorPolicy {
 		}
 
 		return [
-			// The settings accept any floor of 8 or more; above MAX_LENGTH nothing could be generated.
-			'minLength' => min(
-				KeyGeneratorService::MAX_LENGTH,
-				max(KeyGeneratorService::MIN_LENGTH, $this->appConfig->getValueInt('keepiq', 'generator_min_length', 12))
-			),
+			'minLength' => $this->minLength(appConfig: $this->appConfig),
 			'requireUpper' => $this->appConfig->getValueBool('keepiq', 'generator_require_upper', false),
 			'requireLower' => $this->appConfig->getValueBool('keepiq', 'generator_require_lower', false),
 			'requireDigit' => $this->appConfig->getValueBool('keepiq', 'generator_require_digit', false),
 			'requireSymbol' => $this->appConfig->getValueBool('keepiq', 'generator_require_symbol', false),
 		];
 	}//end effective()
+
+	/**
+	 * The policy's length floor. The settings accept any floor of 8 or more;
+	 * above MAX_LENGTH nothing could be generated, so it is capped there.
+	 *
+	 * @param IAppConfig $appConfig The app config
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/org-password-policies/spec.md#requirement-generator-locked-to-policy
+	 */
+	private function minLength(IAppConfig $appConfig): int {
+		return min(
+			KeyGeneratorService::MAX_LENGTH,
+			max(KeyGeneratorService::MIN_LENGTH, $appConfig->getValueInt('keepiq', 'generator_min_length', 12))
+		);
+	}//end minLength()
 
 	/**
 	 * The length raised to the policy's floor, or as asked without a policy.

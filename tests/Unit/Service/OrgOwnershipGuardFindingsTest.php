@@ -96,7 +96,7 @@ class OrgOwnershipGuardFindingsTest extends TestCase {
 	}//end guardOver()
 
 	/**
-	 * A secret with the given id, folder and type.
+	 * One of gina's secrets, with the given id, folder and type.
 	 *
 	 * @param string      $id       The id
 	 * @param string|null $folderId The folder
@@ -110,6 +110,7 @@ class OrgOwnershipGuardFindingsTest extends TestCase {
 		$secret->setName('Name ' . $id);
 		$secret->setFolderId($folderId);
 		$secret->setTypeId($typeId);
+		$secret->setOwnerId('gina');
 		return $secret;
 	}//end secret()
 

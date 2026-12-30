@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service;
 
+use Closure;
 use InvalidArgumentException;
 use OCA\Keepiq\Exception\PasskeyVerificationException;
 use OCP\IRequest;
@@ -113,13 +114,16 @@ class PasskeyEnrolmentCeremony {
 			$this->refuse(uid: $uid, reason: 'attestation or assertion missing');
 		}
 
-		$verified = $this->verifyProof(
+		$verified = $this->verifiedOrRefused(
 			uid: $uid,
-			rpId: $clientRpId ?? $this->webRpId(),
-			proof: new EnrolmentProof(
-				challenge: $pending['challenge'], assertionChallenge: $pending['assertionChallenge'],
-				attestation: $attestation, assertion: $assertion
-			),
+			verification: fn (): VerifiedPasskey => $this->verifier->verifyEnrolment(
+				uid: $uid,
+				rpId: $clientRpId ?? $this->webRpId(),
+				proof: new EnrolmentProof(
+					challenge: $pending['challenge'], assertionChallenge: $pending['assertionChallenge'],
+					attestation: $attestation, assertion: $assertion
+				),
+			)
 		);
 
 		if (hash_equals($verified->credentialId, (string)($dto['credentialId'] ?? '')) === false) {
@@ -130,23 +134,22 @@ class PasskeyEnrolmentCeremony {
 	}//end verify()
 
 	/**
-	 * Verify the enrolment proof, refusing it when the verifier does.
+	 * Run the verifier on the enrolment proof, refusing it when the verifier does.
 	 *
-	 * @param string $uid The calling owner
-	 * @param string $rpId The relying party the proof is checked against
-	 * @param EnrolmentProof $proof The challenges, attestation and assertion
+	 * @param string                        $uid          The calling owner
+	 * @param Closure(): VerifiedPasskey $verification The verifier call
 	 *
 	 * @return VerifiedPasskey
 	 *
 	 * @throws InvalidArgumentException When the verifier refuses the proof
 	 */
-	private function verifyProof(string $uid, string $rpId, EnrolmentProof $proof): VerifiedPasskey {
+	private function verifiedOrRefused(string $uid, Closure $verification): VerifiedPasskey {
 		try {
-			return $this->verifier->verifyEnrolment(uid: $uid, rpId: $rpId, proof: $proof);
+			return $verification();
 		} catch (PasskeyVerificationException $exception) {
 			$this->refuse(uid: $uid, reason: $exception->getMessage());
 		}
-	}//end verifyProof()
+	}//end verifiedOrRefused()
 
 	/**
 	 * Log a refused enrolment and refuse it with a generic message.

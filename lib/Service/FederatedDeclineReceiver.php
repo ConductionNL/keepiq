@@ -180,12 +180,7 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 	private function markDeclined(FederatedShare $row): array {
 		$extra = [];
 		if ($row->getStatus() === FederatedShare::STATUS_SUSPENDED) {
-			// A share declined while suspended: what is left is the row and its trail.
-			$row->setKey(null);
-			$row->setLogin(null);
-			$row->setAdditionalFields(null);
-			$row->setTotp(null);
-			$row->setPasskeys(null);
+			$this->dropCiphertext(row: $row);
 			$extra = ['was' => FederatedShare::STATUS_SUSPENDED];
 		}
 
@@ -197,6 +192,24 @@ class FederatedDeclineReceiver implements FederatedDeclineReceiverInterface {
 
 		return $extra;
 	}//end markDeclined()
+
+	/**
+	 * Drop the ciphertext of a share the recipient declined while it was
+	 * suspended: what is left is the row and its trail.
+	 *
+	 * @param FederatedShare $row The share
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-a-decline-while-suspended-ends-the-share
+	 */
+	private function dropCiphertext(FederatedShare $row): void {
+		$row->setKey(null);
+		$row->setLogin(null);
+		$row->setAdditionalFields(null);
+		$row->setTotp(null);
+		$row->setPasskeys(null);
+	}//end dropCiphertext()
 
 	/**
 	 * Apply a `SHARE_ACCEPTED` from the recipient's instance: a declined

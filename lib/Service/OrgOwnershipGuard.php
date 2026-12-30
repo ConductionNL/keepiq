@@ -139,7 +139,7 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 		$types = $this->policies->ownershipTypes();
 		$findings = [];
 		foreach ($this->liveSecretsOf(userId: $userId) as $secret) {
-			if ($this->breaksPolicy(secret: $secret, userId: $userId, types: $types) === true) {
+			if ($this->breaksPolicy(secret: $secret, types: $types) === true) {
 				$findings[] = [
 					'id' => (string)$secret->getId(),
 					'name' => (string)$secret->getName(),
@@ -168,20 +168,19 @@ class OrgOwnershipGuard implements OrgOwnershipGuardInterface {
 	}//end isChecked()
 
 	/**
-	 * Whether a secret of the user is of a covered type, outside an owned team folder, and not a received copy.
+	 * Whether a secret of the user is of a covered type, outside a team folder its owner owns, and not a received copy.
 	 *
-	 * @param Secret $secret The user's secret
-	 * @param string $userId The session user
+	 * @param Secret $secret The user's own secret
 	 * @param array<int,string> $types The covered type names
 	 *
 	 * @return bool
 	 */
-	private function breaksPolicy(Secret $secret, string $userId, array $types): bool {
+	private function breaksPolicy(Secret $secret, array $types): bool {
 		if (in_array($this->typeName(typeId: (string)$secret->getTypeId()), $types, true) === false) {
 			return false;
 		}
 
-		if ($this->inOwnTeamFolder(userId: $userId, folderId: $secret->getFolderId()) === true) {
+		if ($this->inOwnTeamFolder(userId: (string)$secret->getOwnerId(), folderId: $secret->getFolderId()) === true) {
 			return false;
 		}
 

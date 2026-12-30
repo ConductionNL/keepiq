@@ -78,12 +78,7 @@ class MachineLeaseSettings {
 	public function update(array $data): void {
 		foreach (['lease_default_ttl_seconds', 'lease_max_ttl_seconds'] as $leaseKey) {
 			if (isset($data[$leaseKey]) === true) {
-				$ttl = (int)$data[$leaseKey];
-				if ($ttl < 60) {
-					throw new InvalidArgumentException($leaseKey . ' must be at least 60 seconds');
-				}
-
-				$this->appConfig->setValueInt(AppIdentity::APP_ID, $leaseKey, $ttl);
+				$this->appConfig->setValueInt(AppIdentity::APP_ID, $leaseKey, $this->ttl(leaseKey: $leaseKey, value: $data[$leaseKey]));
 			}
 		}
 
@@ -93,4 +88,25 @@ class MachineLeaseSettings {
 			}
 		}
 	}//end update()
+
+	/**
+	 * A lease TTL from the input, refused below the 60-second floor.
+	 *
+	 * @param string $leaseKey The setting the TTL is for
+	 * @param mixed  $value    The input value
+	 *
+	 * @return int
+	 *
+	 * @throws InvalidArgumentException When the TTL is below 60 seconds.
+	 *
+	 * @spec openspec/specs/machine-secret-leases/spec.md#requirement-admin-lease-ttl-policy
+	 */
+	private function ttl(string $leaseKey, mixed $value): int {
+		$ttl = (int)$value;
+		if ($ttl < 60) {
+			throw new InvalidArgumentException($leaseKey . ' must be at least 60 seconds');
+		}
+
+		return $ttl;
+	}//end ttl()
 }//end class

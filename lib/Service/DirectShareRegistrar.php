@@ -561,7 +561,9 @@ class DirectShareRegistrar {
 			return 'not_owned';
 		}
 
-		return $this->copyRefusal(source: $source, userId: $userId) ?? $this->shapeRefusal(source: $source, restricted: ($restriction === null), row: $row);
+		return $this->copyRefusal(source: $source, userId: $userId)
+			?? $this->restrictionRefusal(restriction: $restriction)
+			?? $this->groupShareRefusal(source: $source, row: $row);
 	}//end refusalFor()
 
 	/**
@@ -585,21 +587,35 @@ class DirectShareRegistrar {
 	}//end copyRefusal()
 
 	/**
-	 * `invalid` when the restriction did not parse or the row's group share is not the source's own.
+	 * `invalid` when the row's restriction did not parse.
 	 *
-	 * @param Secret $source The caller's own source
-	 * @param bool $restricted Whether the row's restriction failed to parse
-	 * @param array<string,mixed> $row The row (its optional groupShareId)
+	 * @param ShareRestriction|null $restriction The parsed restriction, or null
 	 *
 	 * @return string|null
 	 */
-	private function shapeRefusal(Secret $source, bool $restricted, array $row): ?string {
-		if ($restricted === true || $this->groupShareMatches(sourceSecretId: $source->getId(), row: $row) === false) {
+	private function restrictionRefusal(?ShareRestriction $restriction): ?string {
+		if ($restriction === null) {
 			return 'invalid';
 		}
 
 		return null;
-	}//end shapeRefusal()
+	}//end restrictionRefusal()
+
+	/**
+	 * `invalid` when the row's group share is not the source's own.
+	 *
+	 * @param Secret $source The caller's own source
+	 * @param array<string,mixed> $row The row (its optional groupShareId)
+	 *
+	 * @return string|null
+	 */
+	private function groupShareRefusal(Secret $source, array $row): ?string {
+		if ($this->groupShareMatches(sourceSecretId: $source->getId(), row: $row) === false) {
+			return 'invalid';
+		}
+
+		return null;
+	}//end groupShareRefusal()
 
 	/**
 	 * Why the source itself cannot be shared: a restricted copy, a row the scan
