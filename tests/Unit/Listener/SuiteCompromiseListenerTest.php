@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,6 +42,7 @@ use RuntimeException;
 /**
  * Tests for SuiteCompromiseListener.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SuiteCompromiseListenerTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -51,15 +53,15 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleNotifiesSourceOwnerForSharedCopy(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
-		$rotationService = $this->createMock(RotationPolicyService::class);
+		$rotationService = $this->createStub(RotationPolicyService::class);
 		$listener = new SuiteCompromiseListener(
 			secretMapper: $secretMapper,
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper),
 			notificationService: $notificationService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			rotationService: $rotationService
 		);
 
@@ -157,16 +159,16 @@ class SuiteCompromiseListenerTest extends TestCase {
 	#[DataProvider('heldBackVerdicts')]
 	public function testAHeldBackRowDoesNotTurnTheWarningToItsSource(string $verdict): void {
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
-		$rotationService = $this->createMock(RotationPolicyService::class);
-		$scanner = $this->createMock(ShareQuarantineScanner::class);
+		$rotationService = $this->createStub(RotationPolicyService::class);
+		$scanner = $this->createStub(ShareQuarantineScanner::class);
 		$scanner->method('heldBack')->willReturn($verdict);
 		$listener = new SuiteCompromiseListener(
 			secretMapper: $secretMapper,
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper, scanner: $scanner),
 			notificationService: $notificationService,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 			rotationService: $rotationService
 		);
 
@@ -212,8 +214,8 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleFallsBackToTheCopyWhenTheSourceIsGone(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$listener = new SuiteCompromiseListener(
@@ -257,8 +259,8 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleLogsALookupErrorAndFallsBackToTheCopy(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
 		$logger = $this->createMock(LoggerInterface::class);
 		$listener = new SuiteCompromiseListener(
@@ -295,10 +297,10 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleFallsBackToOwnOwnerWhenNotShared(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new SuiteCompromiseListener(
 			secretMapper: $secretMapper,
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper),
@@ -342,9 +344,9 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 */
 	public function testHandleIgnoresUnrelatedEvents(): void {
 		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
-		$notificationService = $this->createMock(NotificationService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
+		$notificationService = $this->createStub(NotificationService::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		$listener = new SuiteCompromiseListener(
 			secretMapper: $secretMapper,
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper),
@@ -354,7 +356,7 @@ class SuiteCompromiseListenerTest extends TestCase {
 
 		$secretMapper->expects($this->never())->method('findByEncryptionSuiteId');
 
-		$listener->handle($this->createMock(Event::class));
+		$listener->handle($this->createStub(Event::class));
 	}//end testHandleIgnoresUnrelatedEvents()
 
 	/**
@@ -369,14 +371,14 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleDeduplicatesNotificationsAcrossALargeMigration(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
 		$listener = new SuiteCompromiseListener(
 			secretMapper: $secretMapper,
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper),
 			notificationService: $notificationService,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class)
 		);
 
 		// A large migration: 250 of alice's secrets and 250 of bob's, every one
@@ -433,14 +435,14 @@ class SuiteCompromiseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleIgnoresUnflaggedSecrets(): void {
-		$secretMapper = $this->createMock(SecretMapper::class);
-		$shareTargetMapper = $this->createMock(ShareTargetMapper::class);
+		$secretMapper = $this->createStub(SecretMapper::class);
+		$shareTargetMapper = $this->createStub(ShareTargetMapper::class);
 		$notificationService = $this->createMock(NotificationService::class);
 		$listener = new SuiteCompromiseListener(
 			secretMapper: $secretMapper,
 			rowJudge: $this->shareRowJudge(targets: $shareTargetMapper, secrets: $secretMapper),
 			notificationService: $notificationService,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createStub(LoggerInterface::class)
 		);
 
 		$unflagged = new Secret();

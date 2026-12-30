@@ -57,7 +57,7 @@ class EventRegistrarsTest extends TestCase {
 	 * @return IRegistrationContext
 	 */
 	private function context(): IRegistrationContext {
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		foreach (['registerEventListener', 'registerMiddleware', 'registerSearchProvider', 'registerNotifierService', 'registerSetupCheck'] as $method) {
 			$context->method($method)->willReturnCallback(
 				function (mixed ...$arguments) use ($method): void {

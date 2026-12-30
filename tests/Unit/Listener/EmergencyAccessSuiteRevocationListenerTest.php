@@ -29,6 +29,7 @@ use OCA\Keepiq\Listener\EmergencyAccessSuiteRevocationListener;
 use OCA\Keepiq\Service\EmergencyAccessAuditTrail;
 use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,7 @@ use RuntimeException;
 #[UsesClass(EncryptionSuiteRevokedEvent::class)]
 #[UsesClass(SuiteMigrationEvent::class)]
 #[UsesClass(SuiteMigrationCompletedEvent::class)]
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyAccessSuiteRevocationListenerTest extends TestCase {
 	/**
 	 * Build the listener over the real service with mocked storage.
@@ -55,7 +57,7 @@ class EmergencyAccessSuiteRevocationListenerTest extends TestCase {
 	 * @return EmergencyAccessSuiteRevocationListener
 	 */
 	private function listener(EmergencyContactMapper $mapper, EmergencyAccessAuditTrail $trail, LoggerInterface $logger): EmergencyAccessSuiteRevocationListener {
-		$service = new EmergencyEnvelopeInvalidationService($mapper, $this->createMock(EncryptionSuiteMapper::class), $trail);
+		$service = new EmergencyEnvelopeInvalidationService($mapper, $this->createStub(EncryptionSuiteMapper::class), $trail);
 
 		return new EmergencyAccessSuiteRevocationListener($service, $logger);
 	}//end listener()
@@ -96,7 +98,7 @@ class EmergencyAccessSuiteRevocationListenerTest extends TestCase {
 		$mapper->expects($this->never())->method('findByGrantorSuite');
 		$mapper->expects($this->never())->method('findByGranteeSuite');
 
-		$listener = $this->listener($mapper, $this->createMock(EmergencyAccessAuditTrail::class), $this->createMock(LoggerInterface::class));
+		$listener = $this->listener($mapper, $this->createStub(EmergencyAccessAuditTrail::class), $this->createMock(LoggerInterface::class));
 		$listener->handle(new EncryptionSuiteRevokedEvent('suite-1', 'application', 'app-1', 'admin'));
 		$listener->handle(new SuiteMigrationCompletedEvent('suite-1', 'suite-2', 'mig-1'));
 		$listener->handle(new Event());
@@ -115,7 +117,7 @@ class EmergencyAccessSuiteRevocationListenerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('Keepiq: emergency-access revocation cleanup failed: db down');
 
-		$this->listener($mapper, $this->createMock(EmergencyAccessAuditTrail::class), $logger)
+		$this->listener($mapper, $this->createStub(EmergencyAccessAuditTrail::class), $logger)
 			->handle(new EncryptionSuiteRevokedEvent('suite-1', 'user', 'alice', 'admin'));
 	}//end testCleanupFailureIsLoggedNotThrown()
 }//end class
