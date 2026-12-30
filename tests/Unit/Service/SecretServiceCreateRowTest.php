@@ -276,6 +276,8 @@ class SecretServiceCreateRowTest extends TestCase {
 	 * typed under the writing user, and unaudited here.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/application-mgmt/spec.md#scenario-write-secret-for-application
 	 */
 	public function testCreateForApplicationStoresAnApplicationRow(): void {
 		$secret = $this->service->createForApplication(

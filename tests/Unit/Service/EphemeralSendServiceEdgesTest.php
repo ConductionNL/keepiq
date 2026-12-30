@@ -158,6 +158,8 @@ class EphemeralSendServiceEdgesTest extends TestCase {
 	 * The owner's list comes from the mapper, and an owner revokes their own send.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ephemeral-send/spec.md#scenario-creator-revokes-a-send
 	 */
 	public function testAnOwnerListsAndRevokesTheirOwnSend(): void {
 		$send = $this->liveSend();

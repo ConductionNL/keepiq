@@ -108,6 +108,7 @@ class DashboardSummaryServiceTest extends TestCase {
 	 * fetchSummary omits the pending-apps count for non-admins.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testFetchSummaryOmitsPendingAppsForNonAdmin(): void {
 		$secretMapper = $this->createStub(SecretMapper::class);

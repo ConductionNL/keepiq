@@ -424,6 +424,8 @@ class SecretServiceTest extends TestCase {
 	 * Reading another user's secret is forbidden.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/emergency-access/spec.md#scenario-contact-without-a-granted-request-cannot-read-another-owners-secrets
 	 */
 	public function testGetForeignSecretForbidden(): void {
 		$this->mapper->method('findById')->willReturn($this->makeSecret(ownerId: 'bob'));
@@ -1397,6 +1399,7 @@ class SecretServiceTest extends TestCase {
 	 * createForApplication blocks when the application has no active suite.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testCreateForApplicationRejectsMissingSuite(): void {
 		$this->suiteMapper->expects($this->once())

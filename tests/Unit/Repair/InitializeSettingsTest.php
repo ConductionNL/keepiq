@@ -83,6 +83,8 @@ class InitializeSettingsTest extends TestCase {
 	 * A fresh install gets every default and the current config version.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-the-version-card-is-up-to-date-after-install
 	 */
 	public function testAFreshInstallGetsEveryDefaultAndTheVersion(): void {
 		$infos = [];

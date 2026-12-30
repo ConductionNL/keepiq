@@ -46,6 +46,7 @@ class VaultAdminWithoutDelegationTest extends TestCase {
 	 * Handover refused, capability false, offboarding refused before any work.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testHandoverAndOffboardingAreRefusedAndCanHandoverIsFalse(): void {
 		$groups = $this->createStub(IGroupManager::class);

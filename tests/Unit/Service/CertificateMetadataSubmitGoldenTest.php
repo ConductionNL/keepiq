@@ -151,6 +151,36 @@ final class CertificateMetadataSubmitGoldenTest extends TestCase {
 	}//end testTheOwnerUpdatesAndMirrorsNothingWithoutNotAfter()
 
 	/**
+	 * A replaced certificate's metadata updates the stored row and moves the
+	 * secret's expiry to the new certificate's notAfter.
+	 *
+	 * @spec openspec/specs/certificate-lifecycle/spec.md#scenario-a-renewed-connection-certificate-shows-its-new-expiry-in-integriq
+	 *
+	 * @return void
+	 */
+	public function testAReplacedCertificateMovesTheExpiryToItsNewDate(): void {
+		$service = $this->service(ownerType: 'user', ownerId: 'alice', certType: 'type-cert', typeId: 'type-cert', existing: true);
+
+		$row = $service->submitMetadata(
+			secretId: 's1',
+			userId: 'alice',
+			fields: [
+				'subject' => 'CN=connection.example', 'notBefore' => '2026-12-29T00:00:00Z', 'notAfter' => '2027-12-29T00:00:00Z',
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				['findById', 's1'], ['findByName', 'certificate'], ['findBySecretId', 's1'],
+				['update', 's1', 'alice', 'CN=connection.example', null, null, null, '2026-12-29', '2027-12-29', true, false],
+				['setExpiry', 's1', '2027-12-29', 'alice'],
+			],
+			actual: $this->calls
+		);
+		self::assertSame(expected: '2027-12-29', actual: $row->getNotAfter()?->format('Y-m-d'));
+	}//end testAReplacedCertificateMovesTheExpiryToItsNewDate()
+
+	/**
 	 * The service over recording mappers.
 	 *
 	 * @param string $ownerType The secret's owner type

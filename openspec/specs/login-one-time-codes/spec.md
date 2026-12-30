@@ -121,6 +121,7 @@ When a secret's decrypted `totp` field holds a seed, the secret detail sidebar M
 - **AND** the seed text is shown nowhere on the page
 
 #### Scenario: A malformed seed
+@e2e exclude Covered by tests/components/TotpDisplay.spec.js 'shows the invalid state and never a code for an unparseable seed' (the invalid-seed state shows and no code element exists) (vitest).
 
 - **GIVEN** a login whose `totp` field holds text that is not a TOTP URI or base32 secret
 - **WHEN** the user opens the login
@@ -153,6 +154,7 @@ The system MUST let a login hold passkeys in its own `passkeys` field, RSA-encry
 The detail sidebar MUST list a secret's passkeys, for any type whose row holds a value, with relying party, user name and created date, and MUST NOT show or offer to copy any passkey's private key, in any mode.
 
 #### Scenario: A vault user sees the passkeys of a login
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'lists the passkeys without a private key, with Delete for its owner' and "shows each passkey's site, user name and created date, read like a standalone passkey" (both passkeys are listed with site, user name and created date, and the private key text is nowhere in the page) (vitest).
 
 - **GIVEN** a login whose `passkeys` field holds two credentials
 - **WHEN** the user opens it in the secret detail sidebar
@@ -183,6 +185,7 @@ Where the holder may edit the login, each passkey MUST have a Delete action behi
 On a use-only copy, the web app MUST show and allow copying the current code and MUST list the passkeys by their metadata, and MUST NOT show the seed or any passkey private key. On view-only, read-only and federated read-only copies, the code and passkey rows MUST follow the login's existing rules: no Delete action on a passkey and no editing of the seed.
 
 #### Scenario: A use-only recipient copies the code
+@e2e exclude Covered by tests/components/SecretDetailSidebar.loginTotpPasskeys.spec.js 'a use-only copy shows the code and lists the passkeys, without Delete' (the code row and both passkeys are shown, neither the seed nor the private key is in the page, and no Delete is offered) (vitest).
 
 - **GIVEN** Bob with a use-only copy of a login that holds a seed and a passkey
 - **WHEN** he opens it in the secret list at /secrets
@@ -215,6 +218,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 - @e2e exclude covered by tests/Unit/Service/SecretVersionServiceTest.php::testARestoreOfAVersionWithoutTotpOrPasskeysKeepsTheHeads (phpunit)
 
 #### Scenario: The version details hide the seed
+@e2e exclude Covered by tests/dialogs/VersionDetailsDialog.loginFields.spec.js 'says a seed was set and never shows it, even revealed' ('Authenticator key set' shows and the seed text is not in the page) and 'lists the passkeys by metadata, without a private key or Delete' (vitest).
 
 - **GIVEN** a version of a login that holds a seed and a passkey
 - **WHEN** the owner opens its details
@@ -226,6 +230,7 @@ Each version of a secret MUST carry its `totp` and `passkeys` values, and restor
 The share-save of an edit, direct user shares, group shares, team-folder shares, ownership transfer, the offline cache and offline edit queue, and encryption suite migration MUST carry `totp` and `passkeys` with the other value fields, each re-encrypted for its target key in the browser. A copy of a login without a value MUST carry null, never an encrypted empty string.
 
 #### Scenario: A shared login gets its seed on the copy
+@e2e exclude Needs a second signed-in user to open the copy; covered by tests/store/sharedLoginSeed.spec.js (vitest, real crypto: the seed is encrypted for Bob with the rest of the value, and his copy computes the owner's live code) and DirectShareRegistrarTest::testTheTotpAndPasskeysOfARowReachTheCopy (phpunit: the server stores the seed ciphertext on Bob's copy).
 
 - **GIVEN** the owner of a login with a seed shares it with Bob
 - **WHEN** Bob opens his copy
@@ -288,6 +293,7 @@ The create dialog and the default item type setting MUST NOT offer the Authentic
 - **GIVEN** a vault with an Authenticator item made before this change
 - **WHEN** the user filters the vault by the Authenticator type and opens the item
 - **THEN** the item is listed, shows its code and can be edited and shared
+- @e2e exclude covered in part by tests/Unit/Db/SecretListTypeFilterTest.php::testAnAuthenticatorItemStaysInTheAuthenticatorFilter (an Authenticator item made before logins carried codes is listed by the Authenticator filter and a login is not) (phpunit). That such an older item shows its code and can be edited and shared is not asserted by a test of its own; it needs a vault seeded with a pre-change item and an unlocked browser.
 
 ### Requirement: The vault list marks logins with a code or passkeys
 
@@ -299,12 +305,14 @@ A vault row whose `totp` or `passkeys` field holds a value MUST carry a small ma
 - **WHEN** the user views the vault as a table
 - **THEN** the login's row shows the one-time code marker, announced as "Has a one-time code"
 - **AND** no passkeys marker
+- @e2e covered by tests/e2e/workflows/login-one-time-codes.spec.ts 'in the table view the login with a seed carries the one-time code marker only' (Playwright, not run in this session); unit tests tests/components/SecretListItem.spec.js (the marker carries aria-label 'Has a one-time code', no seed in the markup) and tests/views/SecretList.valueMarkers.spec.js 'marks the rows holding a code or passkeys, and only those' (vitest, run green locally)
 
 #### Scenario: A screen reader user in the list view
 
 - **GIVEN** a login named GitHub that holds a seed and no passkeys
 - **WHEN** a screen reader user moves to its row in the list view
 - **THEN** the row is announced as "Open GitHub, has a one-time code"
+- @e2e covered by tests/e2e/workflows/login-one-time-codes.spec.ts 'in the list view a login with a seed is announced as having a one-time code' (Playwright, not run in this session)
 
 ### Requirement: Password health ignores seeds and passkeys
 
@@ -356,6 +364,7 @@ An import MUST put a one-time code and passkeys found with a login on that login
 A seed MUST go on `totp` only when the TOTP parser reads it, an `otpauth://totp/` URI or a base32 secret, normalised as the create dialog stores an entered key; any other value (a Steam code, an HOTP URI, junk) MUST stay an additional field in Bitwarden, CSV and KeePass imports, and MUST be rejected with a reason in a CXF import.
 
 #### Scenario: A Steam code in a Bitwarden login
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a Bitwarden login whose `totp` is `steam://` followed by a secret
 - **WHEN** the user imports it
@@ -366,6 +375,7 @@ A seed MUST go on `totp` only when the TOTP parser reads it, an `otpauth://totp/
 Seed parameters given one by one (CXF 1.0 `secret`, `period`, `digits`, `algorithm`; KeePass `TimeOtp-*`) MUST be stored as the bare base32 secret when period, digits and algorithm are 30, 6 and SHA1 and no issuer or account is given, and as an otpauth URI carrying them otherwise, so the code display keeps its issuer and account. KeePass parameter strings folded into the seed MUST NOT also stay additional fields.
 
 #### Scenario: A KeePass seed with a 60-second period
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a KeePass XML export with an entry holding `TimeOtp-Secret-Base32` and `TimeOtp-Period` of 60
 - **WHEN** the user imports it
@@ -377,6 +387,7 @@ Seed parameters given one by one (CXF 1.0 `secret`, `period`, `digits`, `algorit
 A CXF TOTP with an algorithm or digit count the code generator cannot use MUST be rejected with a reason, never stored as a wrong code; KeePass strings of such a seed stay additional fields.
 
 #### Scenario: A CXF TOTP with an unknown algorithm
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item with a login and a TOTP whose `algorithm` is not `sha1`, `sha256` or `sha512`
 - **WHEN** the user imports it
@@ -388,6 +399,7 @@ A CXF TOTP with an algorithm or digit count the code generator cannot use MUST b
 Bitwarden's `login.totp` and `login.fido2Credentials[]` and KeePass's `otp` and `TimeOtp-*` strings MUST go to the entry's login; a different second KeePass seed MUST stay an additional field. A Bitwarden login without a URI that brings passkeys MUST take the first passkey's RP id as its URL.
 
 #### Scenario: A KeePassXC entry with a code
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a KeePass XML export with an entry whose `otp` string holds an otpauth URI
 - **WHEN** the user imports it
@@ -398,12 +410,14 @@ Bitwarden's `login.totp` and `login.fido2Credentials[]` and KeePass's `otp` and 
 In a CXF item, whatever the order of its credentials, a TOTP or passkey credential MUST go on the item's first accepted login, else on its first accepted other row (a note or key), else on a new login with an empty password named after the item. A code or passkey MUST NOT go on a rejected row: when the item's login is rejected for its own reason (such as a missing name), they go on the new login instead.
 
 #### Scenario: A CXF item with only a TOTP
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item whose only credential is a TOTP
 - **WHEN** the user imports it
 - **THEN** a login with the item's title, an empty password and that seed in `totp` is created
 
 #### Scenario: A CXF note carrying a code
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item holding a note and a TOTP
 - **WHEN** the user imports it
@@ -414,6 +428,7 @@ In a CXF item, whatever the order of its credentials, a TOTP or passkey credenti
 The first seed of an item MUST win: an identical one is the same code, and a different one MUST land in the rejected list with a reason. A passkey with the credential id, RP id and private key of one already on the row MUST be folded in; one with the same credential id and RP id but another private key MUST land in the rejected list with a reason.
 
 #### Scenario: A CXF item with two different TOTPs
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item with a login and two TOTP credentials with different seeds
 - **WHEN** the user imports it
@@ -425,6 +440,7 @@ The first seed of an item MUST win: an identical one is the same code, and a dif
 A passkey entry without a credential id, RP id or key material MUST be rejected with a reason while its login still imports. CXF passkeys MUST be read from `username` (CXF 1.0) or `userName` (earlier Keepiq exports).
 
 #### Scenario: A CXF passkey without an RP id
+@e2e tests/e2e/workflows/login-one-time-codes-import.spec.ts
 
 - **GIVEN** a CXF item with a login and a passkey credential that has no RP id
 - **WHEN** the user imports it

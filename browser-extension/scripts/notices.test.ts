@@ -6,6 +6,7 @@ const notices = readFileSync(new URL('../public/NOTICES.txt', import.meta.url), 
 const hashWasmLicence = readFileSync(new URL('../node_modules/hash-wasm/LICENSE', import.meta.url), 'utf8')
 
 describe('third-party notices', () => {
+	// @spec openspec/specs/extension-release/spec.md#scenario-the-notices
 	it('carries the notices for the bundled word list and Argon2', () => {
 		expect(notices).toContain('EFF Large Wordlist')
 		expect(notices).toContain('CC BY 3.0 US')

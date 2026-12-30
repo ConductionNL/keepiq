@@ -470,6 +470,8 @@ class ConnectionReporterTest extends TestCase {
 	 * Without integriq nothing is read, counted, sent, stored, cleared or logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/admin-integrations/spec.md#scenario-without-integriq-nothing-is-sent
 	 */
 	public function testWithoutIntegriqNothingIsReadSentStoredOrLogged(): void {
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');

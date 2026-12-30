@@ -78,6 +78,7 @@ describe('SecretQrModal', () => {
 		expect(wrapper.vm.masterPassword).toBe('')
 	})
 
+	// @spec openspec/specs/secret-item-actions/spec.md#scenario-a-vault-user-shows-a-wi-fi-password-as-a-qr-code
 	it('shows a code of the password once the master password verifies', async () => {
 		verifyMasterPassword.mockResolvedValue(true)
 		const wrapper = mountQr()

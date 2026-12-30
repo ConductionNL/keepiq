@@ -233,6 +233,60 @@ class HandoverJobsTest extends TestCase {
 	}//end testAYearOldHandoverIsPurged()
 
 	/**
+	 * Retention: a delete that fails rolls the handover's transaction back and the failure reaches the job.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPurgeRollsBackAndRethrows(): void {
+		$old       = $this->handover(created: '-366 days', expires: '-359 days');
+		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers->method('findCreatedBefore')->willReturn([$old]);
+		$handovers->method('delete')->willThrowException(new \RuntimeException('database is gone'));
+		$items = $this->createMock(HandoverItemMapper::class);
+		$items->method('findByHandoverIds')->willReturn([]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->once())->method('rollBack');
+		$db->expects($this->never())->method('commit');
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueInt')->willReturn(365);
+
+		$retention = new HandoverRetention(
+			handovers: $handovers,
+			items: $items,
+			requests: $this->createMock(RotationRequestMapper::class),
+			expiry: $this->createMock(HandoverExpiry::class),
+			appConfig: $config,
+			db: $db,
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('database is gone');
+		$retention->purge(now: new DateTime());
+	}//end testAFailedPurgeRollsBackAndRethrows()
+
+	/**
+	 * Retention: an empty subject reference anonymises nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySubjectAnonymisesNothing(): void {
+		$handovers = $this->createMock(HandoverMapper::class);
+		$handovers->expects($this->never())->method('findNamingSubject');
+
+		$retention = new HandoverRetention(
+			handovers: $handovers,
+			items: $this->createMock(HandoverItemMapper::class),
+			requests: $this->createMock(RotationRequestMapper::class),
+			expiry: $this->createMock(HandoverExpiry::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			db: $this->createMock(IDBConnection::class),
+		);
+
+		$this->assertSame(0, $retention->anonymise(subjectRef: ''));
+	}//end testAnEmptySubjectAnonymisesNothing()
+
+	/**
 	 * A deleted portal account's name is anonymised everywhere, the other names stay.
 	 *
 	 * @return void

@@ -32,6 +32,7 @@ The extension MUST let the user unlock with the enrolled credential: it MUST req
 - **WHEN** they choose the fingerprint unlock in the popup and touch the sensor
 - **THEN** the extension MUST unlock and list the matching logins for the current site
 - **AND** no extension storage area MUST contain the raw unlock key afterwards
+- @e2e exclude covered in part by browser-extension/src/vault/passkey-unlock.test.ts 'posts the assertion without the PRF output and unwraps only the released key' and 'derives the same raw unlock key as the master password unlock' (the ceremony releases and unwraps the key; no test lists the site's logins after it or inspects the storage areas for the raw key) (vitest, run green locally)
 
 #### Scenario: A changed master password retires the credential
 
@@ -39,6 +40,7 @@ The extension MUST let the user unlock with the enrolled credential: it MUST req
 - **WHEN** they change their master password in the web app
 - **THEN** the login options MUST no longer offer the extension credential
 - **AND** the popup MUST fall back to the master password form
+- @e2e exclude covered in part by browser-extension/src/vault/passkey-api.test.ts 'reads the extension options and forgets the passkey once none is offered' (once the server offers no extension credential the account stops offering passkey unlock; no test drives the popup's fall back to the master password form on screen) (vitest, run green locally)
 
 ### Requirement: Extension credentials are visible and revocable in the web app
 

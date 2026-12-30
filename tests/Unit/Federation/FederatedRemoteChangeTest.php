@@ -285,6 +285,12 @@ class FederatedRemoteChangeTest extends TestCase {
 		$this->assertIdentifiersOnly();
 	}
 
+	/**
+	 * Bob's server deletes the copy when the verified unshare for it arrives.
+	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-revocation-removes-bobs-copy
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-deleting-the-secret-for-good-removes-bobs-copy
+	 */
 	public function testARevocationDeletesTheCopy(): void {
 		$this->bob('cloud.city.example')->notificationReceived('SHARE_UNSHARED', self::REMOTE_ID, $this->notification());
 

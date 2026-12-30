@@ -234,6 +234,8 @@ class FolderServiceTest extends TestCase {
 	 * cascade=delete removes the folder and its secrets.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascade-delete
 	 */
 	public function testDeleteCascadeDelete(): void {
 		$this->mapper->method('findById')->willReturn($this->makeFolder());
@@ -249,6 +251,8 @@ class FolderServiceTest extends TestCase {
 	 * cascade=move re-parents secrets to the folder's parent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/secrets/spec.md#scenario-delete-folder-without-subfolders-cascade-move
 	 */
 	public function testDeleteCascadeMove(): void {
 		$this->mapper->method('findById')->willReturn($this->makeFolder(id: 'f-1', parentId: 'parent'));
@@ -257,9 +261,28 @@ class FolderServiceTest extends TestCase {
 		$this->secretMapper->expects($this->once())
 			->method('updateFolderForSecrets')
 			->with('f-1', 'parent');
+		$this->mapper->expects($this->once())->method('delete');
 
 		$this->service->delete(id: 'f-1', cascade: 'move', resolution: null, userId: 'alice');
 	}//end testDeleteCascadeMove()
+
+	/**
+	 * cascade=move on a root folder moves its secrets to the root (no parent).
+	 *
+	 * @return void
+	 */
+	public function testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot(): void {
+		$this->mapper->method('findById')->willReturn($this->makeFolder(id: 'f-1', parentId: null));
+		$this->mapper->method('findChildren')->willReturn([]);
+		$this->secretMapper->method('countByFolder')->willReturn(2);
+		$this->secretMapper->expects($this->once())
+			->method('updateFolderForSecrets')
+			->with('f-1', null);
+		$this->secretMapper->expects($this->never())->method('deleteByFolderId');
+		$this->mapper->expects($this->once())->method('delete');
+
+		$this->service->delete(id: 'f-1', cascade: 'move', resolution: null, userId: 'alice');
+	}//end testDeleteCascadeMoveOfARootFolderMovesSecretsToTheRoot()
 
 	/**
 	 * Deleting a folder with subfolders requires a resolution body.

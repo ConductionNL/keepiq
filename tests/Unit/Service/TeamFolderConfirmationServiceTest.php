@@ -368,6 +368,7 @@ class TeamFolderConfirmationServiceTest extends TestCase {
 			$pending[0]['missing']
 		);
 		$this->assertSame(['kim'], array_column($pending[0]['recipients'], 'userId'));
+		$this->assertSame('-----BEGIN CERTIFICATE-----', $pending[0]['recipients'][0]['certificate']);
 	}//end testWriteMemberSeesWaitingColleague()
 
 	/**

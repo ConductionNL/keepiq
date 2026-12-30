@@ -88,6 +88,9 @@ class ComplianceReportServiceTest extends TestCase {
 	 * labelling is present.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-reporting/spec.md#scenario-report-aggregates-the-metadata-sections
+	 * @spec openspec/specs/compliance-reporting/spec.md#scenario-no-strength-or-breach-statistics-appear
 	 */
 	public function testAggregateIsAllowlistedAndMetadataOnly(): void {
 		$aggregate = $this->service->aggregate();

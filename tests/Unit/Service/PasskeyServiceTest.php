@@ -298,6 +298,8 @@ class PasskeyServiceTest extends TestCase {
 	 * The owner can revoke their own passkey (§5.1).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/extension-biometric-unlock/spec.md#scenario-revoking-a-lost-laptops-extension-credential
 	 */
 	public function testRevokeByOwner(): void {
 		$credential = $this->makeCredential('c1');

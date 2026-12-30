@@ -65,6 +65,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A successful API response carries the installed version and keeps its body.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-response-carries-the-api-version
 	 * @return void
 	 */
 	public function testApiResponseCarriesTheVersionHeader(): void {
@@ -93,6 +94,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A JSON error becomes problem details and keeps the members it had.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-api-errors-are-problem-details
 	 * @return void
 	 */
 	public function testJsonErrorBecomesProblemDetails(): void {
@@ -176,6 +178,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * An unversioned API path keeps answering exactly as before: no new headers.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-every-api-path-is-served-under-its-major-version
 	 * @return void
 	 */
 	public function testUnversionedPathIsUntouched(): void {
@@ -232,6 +235,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	 * A route the app declared under `/api/v1/` serves problem details to a
 	 * caller that asks for them, and keeps its version header off.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-api-errors-are-problem-details
 	 * @return void
 	 */
 	public function testDeclaredVersionedRouteServesProblemDetailsOnRequest(): void {
@@ -319,6 +323,7 @@ class ApiContractMiddlewareTest extends TestCase {
 	/**
 	 * A path that speaks a protocol defined elsewhere keeps that protocol's formats.
 	 *
+	 * @spec openspec/specs/api-contract/spec.md#requirement-standard-protocol-paths-keep-their-own-formats
 	 * @return void
 	 */
 	public function testStandardProtocolPathIsUntouched(): void {

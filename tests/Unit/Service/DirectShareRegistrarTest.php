@@ -638,6 +638,64 @@ class DirectShareRegistrarTest extends TestCase {
 	}//end testADelegatesGrantIsAuditedOnTheSource()
 
 	/**
+	 * A shared card reaches the recipient's copy as the ciphertext the owner's
+	 * browser made for them, and its audit entry holds none of it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/card-identity-items/spec.md#scenario-shared-card-keeps-its-payload-ciphertext-and-out-of-audit
+	 */
+	public function testASharedCardKeepsItsCiphertextAndStaysOutOfTheAudit(): void {
+		$cardKey = 'CARD-PAYLOAD-FOR-BOB-9f2c';
+		$cardExtras = 'CARD-EXTRAS-FOR-BOB-41aa';
+		$card = $this->ownerSecret('card-1', 'alice');
+		$card->setTypeId('card');
+		$card->setName('Company Amex');
+		$this->secretMapper->method('findById')->willReturn($card);
+		$this->mapper->method('findBySourceSecretAndTargetUser')
+			->willThrowException(new DoesNotExistException('none'));
+		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->copyFactory->expects($this->once())->method('createCopy')
+			->with(
+				$card,
+				$this->callback(
+					static fn (RecipientCiphertext $ciphertext): bool => $ciphertext->recipientId === 'bob'
+						&& $ciphertext->key === $cardKey
+						&& $ciphertext->login === null
+						&& $ciphertext->additionalFields === $cardExtras
+						&& $ciphertext->totp === null
+						&& $ciphertext->passkeys === null
+				)
+			)
+			->willReturn($this->recipientCopy('copy-1', 'bob'));
+		$events = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (AuditEvent $event) use (&$events): void {
+			$events[] = $event;
+		});
+
+		$report = $this->registrar(auditTrail: new ShareAuditTrail(eventDispatcher: $dispatcher))->registerDirectShares(
+			userId: 'alice',
+			shares: [[
+				'sourceSecretId' => 'card-1',
+				'targetUserId' => 'bob',
+				'encryptedKey' => $cardKey,
+				'encryptedAdditionalFields' => $cardExtras,
+			]]
+		);
+
+		$this->assertSame('created', $report[0]['status']);
+		$this->assertCount(1, $events);
+		$this->assertSame(AuditEventTypes::SHARE_GRANTED, $events[0]->getEventType());
+		$audited = (string)json_encode(
+			[$events[0]->getObjectId(), $events[0]->getObjectName(), $events[0]->getMetadata()]
+		);
+		$this->assertStringNotContainsString($cardKey, $audited);
+		$this->assertStringNotContainsString($cardExtras, $audited);
+		$this->assertArrayNotHasKey('key', $events[0]->getMetadata());
+	}//end testASharedCardKeepsItsCiphertextAndStaysOutOfTheAudit()
+
+	/**
 	 * A delegate naming their own copy for a recipient who already holds a
 	 * live share of the source gets `exists`: the check looks at the resolved
 	 * source, not the copy named, and nothing is minted.
