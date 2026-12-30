@@ -48,7 +48,7 @@ class SchemaFingerprintTest extends TestCase {
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
 		$result->expects($this->once())->method('closeCursor');
 
-		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr = $this->createStub(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			static fn ($column, $value): string => $column . '=' . $value
 		);
@@ -66,7 +66,7 @@ class SchemaFingerprintTest extends TestCase {
 		$qb->expects($this->once())->method('where')->with('app=:app')->willReturnSelf();
 		$qb->method('executeQuery')->willReturn($result);
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		return (new SchemaFingerprint(db: $db))->current();

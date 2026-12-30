@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\AccessRequestMapper;
 use OCA\Keepiq\Db\PrivilegedLoginMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PrivilegedLoginMapper::class)]
 #[CoversClass(AccessRequestMapper::class)]
 #[UsesClass(AccessRequest::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedAccessMappersTest extends TestCase {
 	use RecordingDatabase;
 

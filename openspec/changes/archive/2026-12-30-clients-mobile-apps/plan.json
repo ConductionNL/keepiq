@@ -65,7 +65,7 @@
     {
       "id": 12,
       "title": "2.3 Biometric unlock (Keychain with `.biometryCurrentSet`, AndroidKeyStore with invalidation on enrolment) and PIN unlock with Argon2id and 5 tries. Verify: instrumented tests on the emulator with a fake biometric; manua",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 13,
@@ -145,7 +145,7 @@
     {
       "id": 28,
       "title": "3.6 Send create, list and delete, the share sheet, and opening a Send link in the app. Verify: an emulator test that creates a Send and opens it in the web page. Partly done: `VaultFlowsTest` creates a Send on the emulat",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 29,
@@ -270,7 +270,7 @@
     {
       "id": 53,
       "title": "7.5 Set `clients-10` to `built` when every task is done, or `building` naming the open tasks, and archive the change. Verify: `parity_verify --strict`.",
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

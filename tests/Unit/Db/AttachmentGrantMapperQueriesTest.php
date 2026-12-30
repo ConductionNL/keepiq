@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Db\SuiteOwnerRef;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -46,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AttachmentGrant::class)]
 #[UsesTrait(StringPrimaryKey::class)]
 #[UsesClass(SuiteOwnerRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AttachmentGrantMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

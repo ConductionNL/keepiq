@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\ApplicationLeasePolicyMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ApplicationLeasePolicyMapper::class)]
 #[UsesClass(ApplicationLeasePolicy::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ApplicationLeasePolicyMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

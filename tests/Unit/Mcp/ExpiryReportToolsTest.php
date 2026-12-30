@@ -66,20 +66,19 @@ class ExpiryReportToolsTest extends TestCase {
 	 * @return ExpiryReportTools
 	 */
 	private function tools(array $stored, array $secrets = []): ExpiryReportTools {
-		$certificates = $this->createMock(CertificateLifecycleService::class);
-		$certificates->method('inventory')->with('alice', false)->willReturn(['stored' => $stored, 'suites' => [], 'ca' => []]);
-		$mapper = $this->createMock(SecretMapper::class);
+		$certificates = $this->createStub(CertificateLifecycleService::class);
+		$certificates->method('inventory')->willReturnMap([['alice', false, ['stored' => $stored, 'suites' => [], 'ca' => []]]]);
+		$mapper = $this->createStub(SecretMapper::class);
 		$mapper->method('findByOwner')
-			->with(new SecretListFilter(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE))
-			->willReturn($secrets);
-		$time = $this->createMock(ITimeFactory::class);
+			->willReturnCallback(fn (mixed ...$args): mixed => array_slice($args, 0, 1) == [new SecretListFilter(ownerType: 'user', ownerId: 'alice', state: SecretMapper::STATE_LIVE)] ? $secrets : null);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn () => new DateTime(self::NOW));
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->audits[] = $event;
 		});

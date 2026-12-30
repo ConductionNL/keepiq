@@ -25,6 +25,7 @@ namespace OCA\Keepiq\Tests\Unit\Db;
 use OCA\Keepiq\Db\ChildRowWrites;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -34,6 +35,7 @@ use RuntimeException;
  * and commit in one transaction, rolled back when the insert fails.
  */
 #[CoversTrait(ChildRowWrites::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ChildRowWritesTest extends TestCase {
 	use RecordingDatabase;
 

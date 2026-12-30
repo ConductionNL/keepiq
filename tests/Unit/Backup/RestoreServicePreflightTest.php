@@ -31,9 +31,11 @@ use OCA\Keepiq\Service\ShareQuarantineScanner;
 use OCP\IConfig;
 use OCP\IUserManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * comparison and the row counts it shows next to the archive's.
  */
 #[CoversClass(RestoreService::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RestoreServicePreflightTest extends TestCase {
 
 	private const SCHEMA_REFUSAL = 'The archive was written by a different Keepiq schema. Restore it on the same Keepiq version.';
@@ -48,12 +51,12 @@ class RestoreServicePreflightTest extends TestCase {
 	private const AGE_REFUSAL = 'The archive is older than the newest audit entry. Pass --force to roll back on purpose.';
 
 	/**
-	 * @var TableStore&MockObject
+	 * @var TableStore&Stub
 	 */
 	private TableStore $tables;
 
 	/**
-	 * @var IConfig&MockObject
+	 * @var IConfig&Stub
 	 */
 	private IConfig $config;
 
@@ -74,25 +77,25 @@ class RestoreServicePreflightTest extends TestCase {
 		$this->tables = $this->createMock(TableStore::class);
 		$this->tables->method('newestAuditEntry')->willReturn($newestAudit);
 
-		$this->config = $this->createMock(IConfig::class);
+		$this->config = $this->createStub(IConfig::class);
 		$this->config->method('getSystemValue')->willReturnCallback(
 			static fn (string $key, mixed $default = ''): mixed => $key === 'maintenance' ? $maintenance : $default
 		);
 
-		$this->fingerprint = $this->createMock(SchemaFingerprint::class);
+		$this->fingerprint = $this->createStub(SchemaFingerprint::class);
 		$this->fingerprint->method('current')->willReturn('fp-current');
 
 		return new RestoreService(
-			reader: $this->createMock(ArchiveReader::class),
-			cipher: $this->createMock(ArchiveCipher::class),
+			reader: $this->createStub(ArchiveReader::class),
+			cipher: $this->createStub(ArchiveCipher::class),
 			tables: $this->tables,
 			fingerprint: $this->fingerprint,
-			store: $this->createMock(ArchiveStore::class),
+			store: $this->createStub(ArchiveStore::class),
 			config: $this->config,
-			userManager: $this->createMock(IUserManager::class),
-			crypto: $this->createMock(ICrypto::class),
-			audit: $this->createMock(AuditService::class),
-			quarantineScan: $this->createMock(ShareQuarantineScanner::class),
+			userManager: $this->createStub(IUserManager::class),
+			crypto: $this->createStub(ICrypto::class),
+			audit: $this->createStub(AuditService::class),
+			quarantineScan: $this->createStub(ShareQuarantineScanner::class),
 		);
 	}//end service()
 

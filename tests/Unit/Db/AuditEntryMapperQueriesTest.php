@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\AuditEntry;
 use OCA\Keepiq\Db\AuditEntryMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(AuditEntryMapper::class)]
 #[UsesClass(AuditEntry::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AuditEntryMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

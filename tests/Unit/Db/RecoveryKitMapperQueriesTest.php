@@ -26,6 +26,7 @@ use OCA\Keepiq\Db\RecoveryKit;
 use OCA\Keepiq\Db\RecoveryKitMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RecoveryKitMapper::class)]
 #[UsesClass(RecoveryKit::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryKitMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

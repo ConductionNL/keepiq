@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
  * the key. android-run.sh does not run this class there either; a real phone
  * of any supported version is checked by hand (task 2.3.1).
  *
- * @spec openspec/changes/clients-mobile-apps/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-30-clients-mobile-apps/tasks.md#task-2.3
  */
 @RunWith(AndroidJUnit4::class)
 class BiometricEnrolmentTest {

@@ -67,7 +67,7 @@ class NotificationRegistrarTest extends TestCase {
 	 */
 	public function testTheRegisteredClassIsANotifier(): void {
 		$registered = null;
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createStub(IRegistrationContext::class);
 		$context->method('registerNotifierService')->willReturnCallback(
 			static function (string $class) use (&$registered): void {
 				$registered = $class;
