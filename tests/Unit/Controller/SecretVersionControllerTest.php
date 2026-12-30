@@ -28,6 +28,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * The restore route passes the base on and answers a stale one like
  * `PUT /secrets/{id}` does.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionControllerTest extends TestCase {
 	private SecretVersionService&MockObject $versionService;
 
@@ -44,13 +46,13 @@ class SecretVersionControllerTest extends TestCase {
 		parent::setUp();
 
 		$this->versionService = $this->createMock(SecretVersionService::class);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->controller = new SecretVersionController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			versionService: $this->versionService,
 			userSession: $session
 		);

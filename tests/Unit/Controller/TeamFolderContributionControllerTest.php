@@ -33,6 +33,7 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -40,6 +41,7 @@ use ReflectionMethod;
 /**
  * Every endpoint is for a logged-in user and scoped to that user.
  */
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderContributionControllerTest extends TestCase {
 
 	private TeamFolderContributionService&MockObject $contributions;
@@ -68,13 +70,13 @@ class TeamFolderContributionControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 		$session->method('getUser')->willReturn($user);
 
 		return new TeamFolderContributionController(
-			request: ($request ?? $this->createMock(IRequest::class)),
+			request: ($request ?? $this->createStub(IRequest::class)),
 			userSession: $session,
 			contributions: $this->contributions,
 			ownership: $this->ownership,
@@ -213,7 +215,7 @@ class TeamFolderContributionControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testContributePassesTheTotpAndPasskeys(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key): mixed => ['name' => 'db-root', 'key' => 'K', 'totp' => 'T', 'passkeys' => 'P'][$key] ?? null
 		);

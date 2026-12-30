@@ -62,15 +62,15 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 	private function render(bool $isAdmin, ?JSONResponse $status, bool $signedIn = true, bool $throws = false): array {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn('sanne');
 		}
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createStub(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createStub(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$setup = $this->createMock(SetupController::class);
+		$setup = $this->createStub(SetupController::class);
 		if ($status !== null) {
 			$setup->method('status')->willReturn($status);
 		}
@@ -78,11 +78,11 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 			$setup->method('status')->willThrowException(new \RuntimeException('down'));
 		}
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnMap([[IGroupManager::class, $groups], [SetupController::class, $setup]]);
 
 		$closures = [];
-		$initialState = $this->createMock(IInitialState::class);
+		$initialState = $this->createStub(IInitialState::class);
 		$initialState->method('provideLazyInitialState')->willReturnCallback(
 			static function (string $key, \Closure $fn) use (&$closures): void {
 				$closures[$key] = $fn;
@@ -90,16 +90,16 @@ final class DashboardControllerSetupStatusTest extends TestCase {
 		);
 
 		$controller = new DashboardController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			dashboardPage: new DashboardPage(
 				initialState: $initialState,
-				appConfig: $this->createMock(IAppConfig::class),
-				appManager: $this->createMock(IAppManager::class),
+				appConfig: $this->createStub(IAppConfig::class),
+				appManager: $this->createStub(IAppManager::class),
 				setupStatus: new DashboardSetupStatus(userSession: $session, container: $container)
 			),
-			summaryService: $this->createMock(DashboardSummaryServiceInterface::class),
+			summaryService: $this->createStub(DashboardSummaryServiceInterface::class),
 			userSession: $session,
-			areas: $this->createMock(AdminAreaAuthorizerInterface::class)
+			areas: $this->createStub(AdminAreaAuthorizerInterface::class)
 		);
 		$controller->page();
 

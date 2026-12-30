@@ -33,6 +33,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,6 +41,7 @@ use RuntimeException;
 /**
  * Tests for LinkShareController.
  */
+#[AllowMockObjectsWithoutExpectations]
 class LinkShareControllerTest extends TestCase {
 
 	/**
@@ -71,17 +73,17 @@ class LinkShareControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$this->linkShareService = $this->createMock(LinkShareService::class);
 		$this->suiteService = $this->createMock(EncryptionSuiteService::class);
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturn('/apps/keepiq/public');
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
 			static fn (string $path): string => 'https://cloud.example.com' . $path
 		);
 
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession->method('getUser')->willReturn($user);
 
@@ -91,7 +93,7 @@ class LinkShareControllerTest extends TestCase {
 			suiteService: $this->suiteService,
 			userSession: $userSession,
 			urlGenerator: $urlGenerator,
-			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
+			linkShareMail: $this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 	}//end setUp()
 
@@ -138,8 +140,7 @@ class LinkShareControllerTest extends TestCase {
 	 */
 	public function testIndexReturnsShares(): void {
 		$this->linkShareService->method('listBySecret')
-			->with('secret-1', 'alice')
-			->willReturn([$this->makeShare()]);
+			->willReturnMap([['secret-1', 'alice', [$this->makeShare()]]]);
 
 		$response = $this->controller->index('secret-1');
 		$data = $response->getData();
@@ -187,7 +188,7 @@ class LinkShareControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreatePassesTheRequestsRecipientFields(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key): mixed => [
 				'recipientName' => 'Fatima',
@@ -196,11 +197,11 @@ class LinkShareControllerTest extends TestCase {
 				'note' => 'Bel me even',
 			][$key] ?? null
 		);
-		$userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession->method('getUser')->willReturn($user);
-		$urlGenerator = $this->createMock(IURLGenerator::class);
+		$urlGenerator = $this->createStub(IURLGenerator::class);
 		$urlGenerator->method('linkToRoute')->willReturn('/apps/keepiq/public');
 		$urlGenerator->method('getAbsoluteURL')->willReturnArgument(0);
 		$this->suiteService->method('getActiveSuite')->willReturn($this->makeSuite());
@@ -219,7 +220,7 @@ class LinkShareControllerTest extends TestCase {
 			suiteService: $this->suiteService,
 			userSession: $userSession,
 			urlGenerator: $urlGenerator,
-			linkShareMail: $this->createMock(\OCA\Keepiq\Service\LinkShareMail::class),
+			linkShareMail: $this->createStub(\OCA\Keepiq\Service\LinkShareMail::class),
 		);
 		$response = $controller->create(secretId: 'secret-1', encryptedSecretSnapshot: 'blob', argon2idSalt: 'salt');
 

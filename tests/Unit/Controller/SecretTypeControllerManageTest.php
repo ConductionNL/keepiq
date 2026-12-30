@@ -41,16 +41,19 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class SecretTypeControllerManageTest extends TestCase {
 
 	/**
 	 * The mocked secret type service.
 	 *
-	 * @var SecretTypeService&MockObject
+	 * @var SecretTypeService&Stub
 	 */
 	private SecretTypeService&MockObject $service;
 
@@ -66,7 +69,7 @@ class SecretTypeControllerManageTest extends TestCase {
 	 *
 	 * @var AdminAreaAuthorizer&MockObject
 	 */
-	private AdminAreaAuthorizer&MockObject $areas;
+	private AdminAreaAuthorizer&Stub $areas;
 
 	/**
 	 * The controller under test.
@@ -84,9 +87,9 @@ class SecretTypeControllerManageTest extends TestCase {
 		parent::setUp();
 		$this->service = $this->createMock(SecretTypeService::class);
 		$this->session = $this->createMock(IUserSession::class);
-		$this->areas = $this->createMock(AdminAreaAuthorizer::class);
+		$this->areas = $this->createStub(AdminAreaAuthorizer::class);
 		$this->controller = new SecretTypeController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			typeService: $this->service,
 			userSession: $this->session,
 			areas: $this->areas,
@@ -101,10 +104,10 @@ class SecretTypeControllerManageTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(bool $isAdmin): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createStub(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
-		$this->areas->method('holds')->with('alice', AdminSettings::class)->willReturn($isAdmin);
+		$this->areas->method('holds')->willReturnMap([['alice', AdminSettings::class, $isAdmin]]);
 	}//end signIn()
 
 	/**

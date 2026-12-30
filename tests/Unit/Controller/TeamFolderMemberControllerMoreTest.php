@@ -35,6 +35,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ShareRestrictionRules::class)]
 #[UsesClass(GradeChange::class)]
 #[UsesClass(MemberRef::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderMemberControllerMoreTest extends TestCase {
 
 	/**
@@ -82,7 +84,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 	private function controller(?string $uid = 'olga'): TeamFolderMemberController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -90,7 +92,7 @@ class TeamFolderMemberControllerMoreTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new TeamFolderMemberController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			teamFolderService: $this->service,
 			userSession: $session,
 		);

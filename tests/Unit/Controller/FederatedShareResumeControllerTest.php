@@ -32,11 +32,13 @@ use OCA\Keepiq\Service\ShareSave\ShareSaveRefusal;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
+#[AllowMockObjectsWithoutExpectations]
 class FederatedShareResumeControllerTest extends TestCase {
 	/**
 	 * The resume behind the route.
@@ -73,7 +75,7 @@ class FederatedShareResumeControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn(value: 'alice');
 		}
 

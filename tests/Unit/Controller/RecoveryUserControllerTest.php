@@ -31,6 +31,7 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for the user-facing recovery endpoints.
  */
 #[CoversClass(RecoveryUserController::class)]
+#[AllowMockObjectsWithoutExpectations]
 class RecoveryUserControllerTest extends TestCase {
 
 	/**
@@ -78,7 +80,7 @@ class RecoveryUserControllerTest extends TestCase {
 	private function controller(?string $userId = 'alice'): RecoveryUserController {
 		$user = null;
 		if ($userId !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($userId);
 		}
 
@@ -86,7 +88,7 @@ class RecoveryUserControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new RecoveryUserController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createStub(IRequest::class),
 			enrolments: $this->enrolments,
 			requests: $this->requests,
 			userSession: $session,
