@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Repair;
 
 use Exception;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\EncryptionSuite;
 use OCA\Keepiq\Db\EncryptionSuiteMapper;
 use OCA\Keepiq\Db\FolderMapper;
@@ -42,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * everything encrypted under it.
  */
 #[CoversClass(DevSuiteIntegrityGuard::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(EncryptionSuite::class)]
 #[AllowMockObjectsWithoutExpectations]
 class DevSuiteIntegrityGuardTest extends TestCase {
