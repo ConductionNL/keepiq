@@ -162,6 +162,7 @@ class FederatedShareResumeTest extends TestCase {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/federated-sharing/spec.md#scenario-alice-resumes-bobs-share-once-his-server-is-back
 	 */
 	public function testASuspendedShareResumesWithTheValueEncryptedNow(): void {
 		$this->shares->expects($this->once())->method('resumeSuspended')->willReturnCallback(

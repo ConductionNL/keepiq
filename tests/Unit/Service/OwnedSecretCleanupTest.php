@@ -17,16 +17,18 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit mock and assertion helpers use positional args.
+
 use OCA\Keepiq\Service\OwnedSecretCleanup;
 use OCA\Keepiq\Service\PartnerShareRevoker;
 use OCA\Keepiq\Service\SecretChildDataCleaner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Deleting an owner queues their partner shares first, then purges their secrets' child data.
- *
- * @covers \OCA\Keepiq\Service\OwnedSecretCleanup
  */
+#[CoversClass(OwnedSecretCleanup::class)]
 final class OwnedSecretCleanupTest extends TestCase {
 
 	/**

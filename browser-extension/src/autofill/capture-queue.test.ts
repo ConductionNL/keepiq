@@ -1065,6 +1065,14 @@ describe('capture.save', () => {
 		expect(vi.mocked(createItem)).not.toHaveBeenCalled()
 	})
 
+	it('saves nothing once the capture has expired, writing nothing', async () => {
+		vi.mocked(createItem).mockResolvedValueOnce({ ok: true, value: { id: 'new' } })
+		vi.setSystemTime(Date.now() + CAPTURE_LIFESPAN_MS)
+		expect(await save()).toBeNull()
+		expect(vi.mocked(createItem)).not.toHaveBeenCalled()
+		expect(writes()).toEqual([])
+	})
+
 	it('saves into nothing once the account is no longer the active one', async () => {
 		const other = await addAccount({
 			serverUrl: 'https://cloud.other.org', uid: 'bob', loginName: 'bob', displayName: 'Bob', email: null, avatarDataUrl: null, appPassword: 'pw', keepiqVersion: '0.3.12',

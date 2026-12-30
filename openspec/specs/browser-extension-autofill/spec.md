@@ -31,6 +31,8 @@ The system MUST require the master password to be entered in the extension and u
 - THEN the server MUST return only encrypted blobs and no value MUST be decryptable until the master password is entered
 
 #### Scenario: Key never persisted
+
+@e2e exclude Covered by browser-extension/src/vault/key-store.test.ts::stores the bytes in session only and imports a non-extractable key (the key lives in storage.session and is imported with extractable false); the opt-in Never timeout that also writes it to storage.local is covered by the same file's 'the Never timeout' tests (vitest).
 - GIVEN an unlocked extension holding a WebCrypto key
 - WHEN it stores configuration
 - THEN the key, master password, and plaintext MUST NOT be written to any persistent extension storage, and the key MUST be `extractable: false`

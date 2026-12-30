@@ -1393,6 +1393,48 @@ describe("saveShared by the secret's owner through their own copy", () => {
 		])
 	})
 
+	// @spec openspec/specs/federated-sharing/spec.md#scenario-sharing-to-bobs-partner-is-turned-off
+	it('stops the save for a partner whose outbound sharing is off, and suspends its share only when the user saves without it', async () => {
+		const server = () =>
+			shareSaveServer({
+				id: 'copy-me',
+				context,
+				required,
+				partners: [{ shareId: 'fs-1', recipientCloudId: PARTNER }],
+				lookup: {
+					[PARTNER]: {
+						reject: httpError(403, { message: 'outbound_disabled' }),
+					},
+				},
+			})
+		const stopped = server()
+
+		const error = await save().catch((e) => e)
+
+		expect(error).toBeInstanceOf(ShareSaveError)
+		expect(error.code).toBe('partner_unreachable')
+		expect(error.partners).toEqual([
+			{
+				shareId: 'fs-1',
+				recipientCloudId: PARTNER,
+				reason: 'outbound_disabled',
+			},
+		])
+		expect(stopped.saves.some((s) => 'federated' in s)).toBe(false)
+		expect(stopped.saves.some((s) => 'suspend' in s)).toBe(false)
+		expect(shareSaveErrorText(error)).toContain('turned off')
+
+		vi.restoreAllMocks()
+		const log = server()
+		await save({ withoutUnreachable: ['fs-1'] })
+
+		expect(log.saves.at(-1).federated).toEqual([])
+		expect(log.saves.at(-1).suspend).toEqual([
+			{ shareId: 'fs-1', reason: 'outbound_disabled' },
+		])
+	})
+
+	// @spec openspec/specs/federated-sharing/spec.md#scenario-alices-clock-is-wrong
 	it('refuses the save and keeps the partner share when this device clock is past the certificate validity', async () => {
 		const log = shareSaveServer({
 			id: 'copy-me',
@@ -1419,7 +1461,9 @@ describe("saveShared by the secret's owner through their own copy", () => {
 		// refusal carries no partner to leave out, so she is not offered to
 		// save without Bob.
 		expect(error.partners).toEqual([])
-		expect(shareSaveErrorText(error)).toContain("check this device's date and time")
+		expect(shareSaveErrorText(error)).toContain(
+			"check this device's date and time",
+		)
 		expect(log.saves.some((s) => 'federated' in s)).toBe(false)
 	})
 
