@@ -5,7 +5,7 @@
  * The local half of the breach check: the hash, the suffix match and the check with an
  * injected range fetcher, including every way a failure reads as "unavailable".
  *
- * @spec openspec/changes/password-health/specs/password-health/spec.md#requirement-opt-in-breach-checking-via-k-anonymity
+ * @spec openspec/specs/password-health/spec.md#requirement-opt-in-breach-checking-via-k-anonymity
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
