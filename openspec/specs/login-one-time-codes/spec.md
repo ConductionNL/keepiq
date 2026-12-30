@@ -18,6 +18,7 @@ The system MUST let a vault user store a TOTP seed on a login-type secret, enter
 - **AND** reopening the edit dialog shows "Authenticator key saved" with Replace and Remove, and not the seed
 
 #### Scenario: A key the generator cannot read
+@e2e exclude Inline validation of one field, proven by component tests; covered by tests/components/AuthenticatorKeyField.spec.js 'shows an inline error for a key it cannot use' and tests/dialogs/SecretCreateDialog.totp.spec.js 'blocks the save with an inline error for a key it cannot use' (vitest).
 
 - **GIVEN** a vault user in the Authenticator key field of a login
 - **WHEN** the user types text that is neither an `otpauth://totp/` URI nor a base32 secret
@@ -36,6 +37,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **AND** the decoded `otpauth://totp/` URI is put in the Authenticator key field
 
 #### Scenario: A QR code that is not an authenticator key
+@e2e exclude Decoding runs on an image the browser reads, which a page test cannot choose; covered by tests/vitest/authenticator-key.spec.js 'refuses a QR code that is not an authenticator key' and 'takes only an otpauth://totp/ link from QR text', and tests/components/AuthenticatorKeyField.spec.js 'shows why a QR image could not be used' (no seed is emitted) (vitest).
 
 - **GIVEN** a vault user in the Authenticator key field
 - **WHEN** the user picks an image of a QR code holding a website address
@@ -43,6 +45,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 - **AND** no seed is set
 
 #### Scenario: A QR image that is too large
+@e2e exclude The size check runs before any decoding; covered by tests/vitest/authenticator-key.spec.js 'refuses an image over the size cap before reading it' (the pixels are never read) and 'caps an image at 10 MB, as the spec says' (vitest).
 
 - **GIVEN** a vault user in the Authenticator key field
 - **WHEN** the user picks an image larger than 10 MB
@@ -54,6 +57,7 @@ A QR image MUST NOT be uploaded or requested over the network, an image over 10 
 The seed MUST be stored in the secret's own `totp` field, RSA-encrypted in the browser with the holder's public key like `key`, `login` and `additionalFields` (chunked by the existing RSA encryption, so length is not capped by one RSA block). On the wire and at rest the field is null when it holds no value, the literal `''` when it is explicitly not set, and ciphertext otherwise; the web app MUST NOT send an encrypted empty string.
 
 #### Scenario: A login saved without a seed
+@e2e exclude The request body is not browser-observable here; covered by tests/dialogs/SecretCreateDialog.totp.spec.js 'sends no totp when none was entered' (vitest).
 
 - **GIVEN** a vault user creating a login
 - **WHEN** the user leaves the Authenticator key field empty and saves
