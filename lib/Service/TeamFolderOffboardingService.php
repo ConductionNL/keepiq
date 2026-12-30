@@ -93,8 +93,6 @@ class TeamFolderOffboardingService {
 			successorUserId: $successorUserId,
 			adminId: $adminId
 		);
-		$transferred = $transfer['transferred'];
-		$skipped = $transfer['skipped'];
 
 		// Step 3 — remove the leaver's direct member rows, after the transfer,
 		// so a failed transfer leaves them in place for a re-run.
