@@ -59,10 +59,7 @@ class DecryptService implements DecryptServiceInterface {
 			throw new DecryptionException(message:'Invalid RSA ciphertext format');
 		}
 
-		$privateKey = openssl_pkey_get_private(private_key: $privateKeyPem);
-		if ($privateKey === false) {
-			throw new DecryptionException(message:'Invalid private key PEM');
-		}
+		$privateKey = $this->privateKeyOf(pem: $privateKeyPem);
 
 		$plaintext = '';
 		foreach ($this->rsaBlocks(raw: $raw) as $i => $block) {
@@ -79,6 +76,24 @@ class DecryptService implements DecryptServiceInterface {
 
 		return $plaintext;
 	}//end rsaDecrypt()
+
+	/**
+	 * Load a PEM private key.
+	 *
+	 * @param string $pem PEM-encoded private key
+	 *
+	 * @return OpenSSLAsymmetricKey The key
+	 *
+	 * @throws DecryptionException When the PEM is not a private key
+	 */
+	private function privateKeyOf(string $pem): OpenSSLAsymmetricKey {
+		$privateKey = openssl_pkey_get_private(private_key: $pem);
+		if ($privateKey === false) {
+			throw new DecryptionException(message:'Invalid private key PEM');
+		}
+
+		return $privateKey;
+	}//end privateKeyOf()
 
 	/**
 	 * Split a decoded chunked ciphertext into its RSA blocks.
@@ -173,7 +188,19 @@ class DecryptService implements DecryptServiceInterface {
 		}
 
 		// @codeCoverageIgnoreEnd
-		$rest = substr($dataBlock, $hLen);
+		return $this->messageAfterMarker(rest: substr($dataBlock, $hLen));
+	}//end oaepSha256Unpad()
+
+	/**
+	 * The message that follows the zero padding string and the 0x01 marker.
+	 *
+	 * @param string $rest The data block after the label hash: PS || 0x01 || M
+	 *
+	 * @return string The recovered message
+	 *
+	 * @throws DecryptionException When the marker is missing or the padding string is not all zero
+	 */
+	private function messageAfterMarker(string $rest): string {
 		$markerPos = strpos($rest, "\x01");
 
 		// @codeCoverageIgnoreStart
@@ -188,7 +215,7 @@ class DecryptService implements DecryptServiceInterface {
 
 		// @codeCoverageIgnoreEnd
 		return substr($rest, $markerPos + 1);
-	}//end oaepSha256Unpad()
+	}//end messageAfterMarker()
 
 	/**
 	 * Decrypt AES-256-GCM envelope with a raw 32-byte key.
