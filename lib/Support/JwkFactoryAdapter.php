@@ -3,13 +3,11 @@
 /**
  * Keepiq JWK Factory Adapter
  *
- * A thin injectable seam over web-token/jwt-library's JWKFactory, whose key
- * construction entry points are static factory methods with no instance API
- * (vendor/web-token/jwt-library/KeyManagement/JWKFactory.php declares
- * `public static function createFromKey()` and siblings; the class is never
- * instantiated).
+ * A thin injectable seam over web-token/jwt-library's JWKFactory. Since
+ * jwt-library 5 the factory is an instance (`new JWKFactory()`, `fromKey()`);
+ * the static `createFromKey()` of version 4 no longer exists.
  *
- * Wrapping it keeps JwtAuthService free of a hard-wired static call and lets
+ * Wrapping it keeps JwtAuthService free of a hard-wired construction and lets
  * a test substitute the JWK construction step of the assertion-exchange path.
  *
  * @category Support
@@ -32,13 +30,7 @@ use Jose\Component\Core\JWK;
 use Jose\Component\KeyManagement\JWKFactory;
 
 /**
- * Builds JWKs through instance methods.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) The delegation below is the ONE place
- * in the app that reaches Jose\Component\KeyManagement\JWKFactory. The library
- * exposes JWK construction exclusively as static factory methods — there is no
- * instance API to call and nothing to construct — so the static access cannot
- * be removed, only confined to a documented, injectable adapter.
+ * Builds JWKs through the jwt-library 5 factory.
  */
 class JwkFactoryAdapter {
 	/**
@@ -49,6 +41,6 @@ class JwkFactoryAdapter {
 	 * @return JWK
 	 */
 	public function createFromKey(string $key): JWK {
-		return JWKFactory::createFromKey($key);
+		return (new JWKFactory())->fromKey(key: $key);
 	}//end createFromKey()
 }//end class
