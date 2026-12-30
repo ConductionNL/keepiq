@@ -74,16 +74,6 @@ class EphemeralSendService implements EphemeralSendServiceInterface {
 	private const TOKEN_BYTES = 32;
 
 	/**
-	 * The refusal for inconsistent password fields, keyed by hasPassword (0 or 1).
-	 *
-	 * @var array<int, string>
-	 */
-	private const PASSWORD_FIELD_ERRORS = [
-		0 => 'wrappedKey/argon2idSalt are only valid with hasPassword',
-		1 => 'A password-protected send requires wrappedKey and argon2idSalt',
-	];
-
-	/**
 	 * Constructor for EphemeralSendService.
 	 *
 	 * @param EphemeralSendMapper $mapper The send mapper
@@ -220,11 +210,45 @@ class EphemeralSendService implements EphemeralSendServiceInterface {
 		?string $wrappedKey,
 		?string $argon2idSalt,
 	): void {
-		$given = count(array_filter([$wrappedKey, $argon2idSalt], 'is_string'));
-		if ($given !== (2 * (int) $hasPassword)) {
-			throw new InvalidArgumentException(self::PASSWORD_FIELD_ERRORS[(int) $hasPassword]);
+		if ($hasPassword === true) {
+			$this->assertProtectedFieldsPresent(wrappedKey: $wrappedKey, argon2idSalt: $argon2idSalt);
+			return;
 		}
+
+		$this->assertUnprotectedFieldsAbsent(wrappedKey: $wrappedKey, argon2idSalt: $argon2idSalt);
 	}//end assertPasswordFieldsConsistent()
+
+	/**
+	 * A password-protected send carries both the wrapped key and the salt.
+	 *
+	 * @param string|null $wrappedKey The password-wrapped payload key
+	 * @param string|null $argon2idSalt The Argon2id salt
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is missing.
+	 */
+	private function assertProtectedFieldsPresent(?string $wrappedKey, ?string $argon2idSalt): void {
+		if ($wrappedKey === null || $argon2idSalt === null) {
+			throw new InvalidArgumentException('A password-protected send requires wrappedKey and argon2idSalt');
+		}
+	}//end assertProtectedFieldsPresent()
+
+	/**
+	 * An unprotected send carries neither the wrapped key nor the salt.
+	 *
+	 * @param string|null $wrappedKey The password-wrapped payload key
+	 * @param string|null $argon2idSalt The Argon2id salt
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either is present.
+	 */
+	private function assertUnprotectedFieldsAbsent(?string $wrappedKey, ?string $argon2idSalt): void {
+		if ($wrappedKey !== null || $argon2idSalt !== null) {
+			throw new InvalidArgumentException('wrappedKey/argon2idSalt are only valid with hasPassword');
+		}
+	}//end assertUnprotectedFieldsAbsent()
 
 	/**
 	 * The owner's sends, newest first.
