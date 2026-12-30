@@ -30,6 +30,7 @@ use OCP\Security\Bruteforce\IThrottler;
 use OCP\Security\RateLimiting\ILimiter;
 use OCP\Security\RateLimiting\IRateLimitExceededException;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,7 +68,7 @@ class PortalRequestGateTest extends TestCase {
 	/**
 	 * The limiter.
 	 *
-	 * @var ILimiter&MockObject
+	 * @var ILimiter&Stub
 	 */
 	private ILimiter $limiter;
 
@@ -77,16 +78,16 @@ class PortalRequestGateTest extends TestCase {
 	 * @return PortalRequestGate
 	 */
 	private function gate(): PortalRequestGate {
-		$verifier = $this->createMock(PortalAssertionVerifier::class);
+		$verifier = $this->createStub(PortalAssertionVerifier::class);
 		$verifier->method('verify')->willReturnCallback(fn (): ?array => $this->claims);
-		$settings = $this->createMock(HandoverSettings::class);
+		$settings = $this->createStub(HandoverSettings::class);
 		$settings->method('isEnabled')->willReturnCallback(fn (): bool => $this->enabled);
 		$settings->method('minTrust')->willReturn('substantial');
-		$directory = $this->createMock(ClientDirectory::class);
+		$directory = $this->createStub(ClientDirectory::class);
 		$directory->method('administrator')->willReturnCallback(
 			fn (string $client, string $ref): ?array => ($this->administrator === true ? ['subjectRef' => $ref, 'name' => 'Fatima el Idrissi', 'isAdministrator' => true] : null)
 		);
-		$jtis = $this->createMock(UsedProofNonceMapper::class);
+		$jtis = $this->createStub(UsedProofNonceMapper::class);
 		$jtis->method('claim')->willReturnCallback(
 			function (string $hash): bool {
 				if (isset($this->taken[$hash]) === true) {
@@ -97,14 +98,14 @@ class PortalRequestGateTest extends TestCase {
 				return true;
 			}
 		);
-		$this->limiter ??= $this->createMock(ILimiter::class);
+		$this->limiter ??= $this->createStub(ILimiter::class);
 
 		return new PortalRequestGate(
 			verifier: $verifier,
 			settings: $settings,
 			directory: $directory,
 			usedJtis: $jtis,
-			throttler: $this->createMock(IThrottler::class),
+			throttler: $this->createStub(IThrottler::class),
 			limiter: $this->limiter,
 		);
 	}//end gate()
@@ -115,7 +116,7 @@ class PortalRequestGateTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(): IRequest {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createStub(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('198.51.100.7');
 		$request->method('getHeader')->willReturn('header.payload.signature');
 		return $request;
@@ -225,8 +226,8 @@ class PortalRequestGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testOverTheLimit(): void {
-		$this->limiter = $this->createMock(ILimiter::class);
-		$this->limiter->method('registerAnonRequest')->willThrowException($this->createMock(IRateLimitExceededException::class));
+		$this->limiter = $this->createStub(ILimiter::class);
+		$this->limiter->method('registerAnonRequest')->willThrowException($this->createStub(IRateLimitExceededException::class));
 		$this->claims = $this->verified();
 		$refused      = $this->assertCheck(check: 'throttled', action: PortalRequestGate::ACTION_REVEAL);
 		$this->assertSame(429, $refused->getStatus());

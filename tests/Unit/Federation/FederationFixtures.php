@@ -171,7 +171,7 @@ trait FederationFixtures {
 	 */
 	private function rootService(CACertificateMapper $caMapper, string $now = '2026-11-25T10:00:00Z'): FederationRootService {
 		/** @var TestCase $this */
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createStub(ITimeFactory::class);
 		$time->method('getDateTime')->willReturnCallback(static fn (): \DateTime => new \DateTime($now));
 
 		return new FederationRootService($caMapper, $time);

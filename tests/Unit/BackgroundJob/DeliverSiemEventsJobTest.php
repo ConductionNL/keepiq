@@ -23,6 +23,7 @@ use OCA\Keepiq\BackgroundJob\DeliverSiemEventsJob;
 use OCA\Keepiq\Service\SiemFailureOutcome;
 use OCA\Keepiq\Service\SiemService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -36,6 +37,7 @@ use RuntimeException;
  */
 #[CoversClass(DeliverSiemEventsJob::class)]
 #[UsesClass(SiemFailureOutcome::class)]
+#[AllowMockObjectsWithoutExpectations]
 class DeliverSiemEventsJobTest extends TestCase {
 	/**
 	 * The SIEM service the job drains.
@@ -68,7 +70,7 @@ class DeliverSiemEventsJobTest extends TestCase {
 		$this->siem = $this->createMock(SiemService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->job = new DeliverSiemEventsJob(
-			time: $this->createMock(ITimeFactory::class),
+			time: $this->createStub(ITimeFactory::class),
 			siemService: $this->siem,
 			logger: $this->logger,
 		);

@@ -23,6 +23,7 @@ use InvalidArgumentException;
 use OCA\Keepiq\Backup\BackupService;
 use OCA\Keepiq\Backup\RestoreService;
 use OCA\Keepiq\Command\BackupVerify;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -31,6 +32,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * BackupVerify: the verified archive's summary, the key file, and an archive that fails.
  */
 #[CoversClass(BackupVerify::class)]
+#[AllowMockObjectsWithoutExpectations]
 class BackupVerifyCommandTest extends TestCase {
 
 	/**
@@ -39,7 +41,7 @@ class BackupVerifyCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCommandIsNamedAndTakesAFileAndAKey(): void {
-		$command = new BackupVerify(backups: $this->createMock(BackupService::class), restore: $this->createMock(RestoreService::class));
+		$command = new BackupVerify(backups: $this->createStub(BackupService::class), restore: $this->createMock(RestoreService::class));
 
 		$this->assertSame('keepiq:backup:verify', $command->getName());
 		$this->assertTrue($command->getDefinition()->getArgument('file')->isRequired());
@@ -75,7 +77,7 @@ class BackupVerifyCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyManifestPrintsBlanks(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('localCopy')->willReturn('/tmp/local.zip.enc');
 		$restore = $this->createMock(RestoreService::class);
 		$restore->expects($this->once())->method('open')->with('/tmp/local.zip.enc', '/keys/backup.pem')
@@ -93,9 +95,9 @@ class BackupVerifyCommandTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedArchiveExitsOne(): void {
-		$backups = $this->createMock(BackupService::class);
+		$backups = $this->createStub(BackupService::class);
 		$backups->method('localCopy')->willReturn('/tmp/local.zip');
-		$restore = $this->createMock(RestoreService::class);
+		$restore = $this->createStub(RestoreService::class);
 		$restore->method('open')->willThrowException(new InvalidArgumentException('Checksum mismatch for vaults.json'));
 
 		$tester = new CommandTester(new BackupVerify(backups: $backups, restore: $restore));
