@@ -61,8 +61,8 @@ class BackupSettingsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->cipher    = $this->createMock(originalClassName: ArchiveCipher::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->cipher    = $this->createMock(ArchiveCipher::class);
 		$this->settings  = new BackupSettings(appConfig: $this->appConfig, cipher: $this->cipher);
 	}//end setUp()
 
