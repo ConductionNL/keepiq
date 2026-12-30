@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Keepiq\Tests\Unit\Mcp;
 
 use DateTime;
+use OCA\Keepiq\Db\SecretRowWindow;
 use OCA\Keepiq\Db\RotationFlag;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Db\SecretMapper;
@@ -42,6 +43,7 @@ use stdClass;
  * RotationStatusTools: names of vanished secrets, foreign rows, dates and the audit count.
  */
 #[CoversClass(RotationStatusTools::class)]
+#[UsesClass(SecretRowWindow::class)]
 #[UsesClass(McpToolContext::class)]
 #[UsesClass(MetadataAllowList::class)]
 #[UsesClass(AuditEventFactory::class)]
