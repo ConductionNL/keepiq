@@ -631,16 +631,12 @@ class ShareQuarantineScanner implements ShareQuarantineScannerInterface {
 
 		$gap    = ($times['row']->getTimestamp() - $times['copy']->getTimestamp());
 		$reason = $this->signalFor(row: $row, rowCreatedAt: $times['row']);
-		if ($reason === null && $gap > self::MINT_WINDOW_SECONDS) {
-			// No signal about the share rows holds, but the copy predates its row by more than the mint window.
-			$reason = self::REASON_COPY_PREDATES_ROW;
+		if ($reason !== null || $gap > self::MINT_WINDOW_SECONDS) {
+			// Without a signal about the share rows, the reason is a copy that predates its row by more than the mint window.
+			return ['reason' => ($reason ?? self::REASON_COPY_PREDATES_ROW), 'gap' => $gap];
 		}
 
-		if ($reason === null) {
-			return null;
-		}
-
-		return ['reason' => $reason, 'gap' => $gap];
+		return null;
 	}//end verdict()
 
 	/**
