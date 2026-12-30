@@ -2577,6 +2577,20 @@
         "Credential handovers": "Perduoti prisijungimo duomenys",
         "The administrator account of your environment is yours. We never had its password.": "Jūsų aplinkos administratoriaus paskyra priklauso jums. Mes niekada neturėjome jos slaptažodžio.",
         "Viewed, not yet confirmed": "Peržiūrėta, dar nepatvirtinta",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Šios saugyklos atsiduria vienoje vietoje: {vaults}. Pakeiskite vieną iš jų arba tęskite, kad jas sujungtumėte.",
+        "Passwords": "Slaptažodžiai",
+        "Destination": "Paskirties vieta",
+        "Destination of {vault}": "{vault} paskirties vieta",
+        "Name of the new team folder for {vault}": "Naujo komandos aplanko pavadinimas saugyklai {vault}",
+        "Only you": "Tik jūs",
+        "Only the owner": "Tik savininkas",
+        "Existing: {name}": "Esamas: {name}",
+        "New: {name}": "Naujas: {name}",
+        "Do not share (stays in my vault)": "Nebendrinti (lieka mano saugykloje)",
+        "{vault}: kept in your own vault, not shared": "{vault}: palikta jūsų saugykloje, nebendrinama",
+        "{vault}: moved into the existing team folder {name}": "{vault}: perkelta į esamą komandos aplanką {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: bendrinama kaip naujas komandos aplankas {name}",
+        "Merge the vaults that land in one place": "Sujungti saugyklas, kurios atsiduria vienoje vietoje",
         "Officers": "Atsakingi asmenys",
         "Search users by name": "Ieškoti naudotojų pagal vardą",
         "Not available: has not set up a vault yet": "Nepasiekiama: dar nenustatė saugyklos",
@@ -2586,7 +2600,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Įveskite Apple Team ID, kad iPhone atidarytų Send nuorodą programoje Keepiq. Palikite tuščią, kad Send nuorodos ir toliau būtų atidaromos naršyklėje.",
         "Open Send links in the iOS app": "Atidaryti Send nuorodas iOS programoje",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 raidžių ir skaitmenų Apple kūrėjų komandos, pasirašančios programą."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 raidžių ir skaitmenų Apple kūrėjų komandos, pasirašančios programą.",
+        "Where should the import land?": "Kur turėtų atsidurti importas?",
+        "Keep the source folders in my own vault": "Palikti šaltinio aplankus mano saugykloje"
     },
     "plurals": {}
 }

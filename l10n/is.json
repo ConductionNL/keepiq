@@ -2532,6 +2532,20 @@
         "Credential handovers": "Afhent aðgangsgögn",
         "The administrator account of your environment is yours. We never had its password.": "Stjórnandaaðgangur umhverfis þíns er þinn. Við höfðum aldrei lykilorðið að honum.",
         "Viewed, not yet confirmed": "Skoðað, ekki enn staðfest",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Þessar hvelfingar lenda á sama stað: {vaults}. Breyttu einni þeirra eða haltu áfram til að sameina þær.",
+        "Passwords": "Lykilorð",
+        "Destination": "Áfangastaður",
+        "Destination of {vault}": "Áfangastaður fyrir {vault}",
+        "Name of the new team folder for {vault}": "Heiti nýju hópmöppunnar fyrir {vault}",
+        "Only you": "Aðeins þú",
+        "Only the owner": "Aðeins eigandinn",
+        "Existing: {name}": "Fyrirliggjandi: {name}",
+        "New: {name}": "Ný: {name}",
+        "Do not share (stays in my vault)": "Ekki deila (verður áfram í hvelfingunni minni)",
+        "{vault}: kept in your own vault, not shared": "{vault}: geymd í þinni eigin hvelfingu, ekki deilt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: færð í fyrirliggjandi hópmöppuna {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: deilt sem nýju hópmöppunni {name}",
+        "Merge the vaults that land in one place": "Sameina hvelfingar sem lenda á sama stað",
         "Officers": "Ábyrgðarmenn",
         "Search users by name": "Leita að notendum eftir nafni",
         "Not available: has not set up a vault yet": "Ekki tiltækt: hefur ekki sett upp hvelfingu enn",
@@ -2541,7 +2555,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fylltu inn Apple Team ID svo iPhone opni Send-tengil í Keepiq-forritinu. Hafðu reitinn auðan svo Send-tenglar opnist áfram í vafranum.",
         "Open Send links in the iOS app": "Opna Send-tengla í iOS-forritinu",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Stafirnir og tölustafirnir 10 í forritarahópi Apple sem undirritar forritið."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Stafirnir og tölustafirnir 10 í forritarahópi Apple sem undirritar forritið.",
+        "Where should the import land?": "Hvar á innflutningurinn að lenda?",
+        "Keep the source folders in my own vault": "Halda upprunamöppunum í mínu eigin hólfi"
     },
     "plurals": {}
 }

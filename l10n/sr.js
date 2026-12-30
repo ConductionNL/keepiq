@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Предати приступни подаци",
         "The administrator account of your environment is yours. We never had its password.": "Администраторски налог вашег окружења је ваш. Никада нисмо имали његову лозинку.",
         "Viewed, not yet confirmed": "Прегледано, још није потврђено",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ови трезори завршавају на истом месту: {vaults}. Промените један од њих или наставите да бисте их спојили.",
+        "Passwords": "Лозинке",
+        "Destination": "Одредиште",
+        "Destination of {vault}": "Одредиште за {vault}",
+        "Name of the new team folder for {vault}": "Назив нове тимске фасцикле за {vault}",
+        "Only you": "Само ви",
+        "Only the owner": "Само власник",
+        "Existing: {name}": "Постојећа: {name}",
+        "New: {name}": "Нова: {name}",
+        "Do not share (stays in my vault)": "Не дели (остаје у мом трезору)",
+        "{vault}: kept in your own vault, not shared": "{vault}: задржан у вашем трезору, није дељен",
+        "{vault}: moved into the existing team folder {name}": "{vault}: премештен у постојећу тимску фасциклу {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: дељен као нова тимска фасцикла {name}",
+        "Merge the vaults that land in one place": "Спој трезоре који завршавају на истом месту",
         "Officers": "Овлашћена лица",
         "Search users by name": "Претражи кориснике по имену",
         "Not available: has not set up a vault yet": "Није доступно: још није подесио сеф",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Unesite Apple Team ID da bi iPhone otvarao vezu ka Send u aplikaciji Keepiq. Ostavite prazno da se veze ka Send i dalje otvaraju u pregledaču.",
         "Open Send links in the iOS app": "Otvori veze ka Send u iOS aplikaciji",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i cifara Apple razvojnog tima koji potpisuje aplikaciju."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 slova i cifara Apple razvojnog tima koji potpisuje aplikaciju.",
+        "Where should the import land?": "Где треба да заврши увоз?",
+        "Keep the source folders in my own vault": "Задржи изворне фасцикле у мом сефу"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

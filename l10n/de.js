@@ -2420,6 +2420,20 @@ OC.L10N.register(
         "Credential handovers": "Übergebene Zugangsdaten",
         "The administrator account of your environment is yours. We never had its password.": "Das Administratorkonto Ihrer Umgebung gehört Ihnen. Wir hatten nie sein Passwort.",
         "Viewed, not yet confirmed": "Angesehen, noch nicht bestätigt",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Diese Tresore landen an einem Ort: {vaults}. Ändere einen davon oder fahre fort, um sie zusammenzuführen.",
+        "Passwords": "Passwörter",
+        "Destination": "Ziel",
+        "Destination of {vault}": "Ziel von {vault}",
+        "Name of the new team folder for {vault}": "Name des neuen Teamordners für {vault}",
+        "Only you": "Nur du",
+        "Only the owner": "Nur der Eigentümer",
+        "Existing: {name}": "Vorhanden: {name}",
+        "New: {name}": "Neu: {name}",
+        "Do not share (stays in my vault)": "Nicht teilen (bleibt in meinem Tresor)",
+        "{vault}: kept in your own vault, not shared": "{vault}: in deinem eigenen Tresor behalten, nicht geteilt",
+        "{vault}: moved into the existing team folder {name}": "{vault}: in den vorhandenen Teamordner {name} verschoben",
+        "{vault}: shared as the new team folder {name}": "{vault}: als neuer Teamordner {name} geteilt",
+        "Merge the vaults that land in one place": "Tresore zusammenführen, die an einem Ort landen",
         "Officers": "Beauftragte",
         "Search users by name": "Benutzer nach Namen suchen",
         "Not available: has not set up a vault yet": "Nicht verfügbar: hat noch keinen Tresor eingerichtet",
@@ -2429,7 +2443,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Tragen Sie die Apple Team ID ein, damit ein iPhone einen Send-Link in der Keepiq-App öffnet. Lassen Sie das Feld leer, damit Send-Links weiterhin im Browser geöffnet werden.",
         "Open Send links in the iOS app": "Send-Links in der iOS-App öffnen",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Die 10 Buchstaben und Ziffern des Apple-Entwicklerteams, das die App signiert."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Die 10 Buchstaben und Ziffern des Apple-Entwicklerteams, das die App signiert.",
+        "Where should the import land?": "Wohin soll der Import gelangen?",
+        "Keep the source folders in my own vault": "Quellordner in meinem eigenen Tresor beibehalten"
     },
     "nplurals=2; plural=(n != 1);"
 )

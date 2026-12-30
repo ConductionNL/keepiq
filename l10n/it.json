@@ -2532,6 +2532,20 @@
         "Credential handovers": "Credenziali consegnate",
         "The administrator account of your environment is yours. We never had its password.": "L'account amministratore del tuo ambiente è tuo. Non abbiamo mai avuto la sua password.",
         "Viewed, not yet confirmed": "Visualizzato, non ancora confermato",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Queste casseforti finiscono nello stesso posto: {vaults}. Cambiane una, oppure continua per unirle.",
+        "Passwords": "Password",
+        "Destination": "Destinazione",
+        "Destination of {vault}": "Destinazione di {vault}",
+        "Name of the new team folder for {vault}": "Nome della nuova cartella del team per {vault}",
+        "Only you": "Solo tu",
+        "Only the owner": "Solo il proprietario",
+        "Existing: {name}": "Esistente: {name}",
+        "New: {name}": "Nuova: {name}",
+        "Do not share (stays in my vault)": "Non condividere (resta nella mia cassaforte)",
+        "{vault}: kept in your own vault, not shared": "{vault}: tenuta nella tua cassaforte, non condivisa",
+        "{vault}: moved into the existing team folder {name}": "{vault}: spostata nella cartella del team esistente {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: condivisa come nuova cartella del team {name}",
+        "Merge the vaults that land in one place": "Unisci le casseforti che finiscono nello stesso posto",
         "Officers": "Responsabili",
         "Search users by name": "Cerca utenti per nome",
         "Not available: has not set up a vault yet": "Non disponibile: non ha ancora configurato una cassaforte",
@@ -2541,7 +2555,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Inserisci l'Apple Team ID affinché un iPhone apra un link Send nell'app Keepiq. Lascia il campo vuoto per continuare ad aprire i link Send nel browser.",
         "Open Send links in the iOS app": "Apri i link Send nell'app iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Le 10 lettere e cifre del team di sviluppo Apple che firma l'app."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Le 10 lettere e cifre del team di sviluppo Apple che firma l'app.",
+        "Where should the import land?": "Dove deve finire l'importazione?",
+        "Keep the source folders in my own vault": "Mantieni le cartelle di origine nella mia cassaforte"
     },
     "plurals": {}
 }

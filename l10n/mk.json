@@ -2532,6 +2532,20 @@
         "Credential handovers": "Предадени пристапни податоци",
         "The administrator account of your environment is yours. We never had its password.": "Администраторската сметка на вашата околина е ваша. Никогаш не сме ја имале нејзината лозинка.",
         "Viewed, not yet confirmed": "Прегледано, сè уште не е потврдено",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Овие трезори завршуваат на исто место: {vaults}. Променете еден од нив или продолжете за да ги споите.",
+        "Passwords": "Лозинки",
+        "Destination": "Одредиште",
+        "Destination of {vault}": "Одредиште за {vault}",
+        "Name of the new team folder for {vault}": "Име на новата тимска папка за {vault}",
+        "Only you": "Само вие",
+        "Only the owner": "Само сопственикот",
+        "Existing: {name}": "Постоечка: {name}",
+        "New: {name}": "Нова: {name}",
+        "Do not share (stays in my vault)": "Не споделувај (останува во мојот трезор)",
+        "{vault}: kept in your own vault, not shared": "{vault}: задржан во вашиот трезор, не е споделен",
+        "{vault}: moved into the existing team folder {name}": "{vault}: преместен во постоечката тимска папка {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: споделен како новата тимска папка {name}",
+        "Merge the vaults that land in one place": "Спои ги трезорите што завршуваат на исто место",
         "Officers": "Одговорни лица",
         "Search users by name": "Пребарај корисници по име",
         "Not available: has not set up a vault yet": "Недостапно: сè уште нема поставено сеф",
@@ -2541,7 +2555,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Внесете го Apple Team ID за iPhone да отвора врска за Send во апликацијата Keepiq. Оставете го празно за врските за Send и натаму да се отвораат во прелистувачот.",
         "Open Send links in the iOS app": "Отвори ги врските за Send во апликацијата за iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10-те букви и цифри на развојниот тим на Apple што ја потпишува апликацијата."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10-те букви и цифри на развојниот тим на Apple што ја потпишува апликацијата.",
+        "Where should the import land?": "Каде треба да заврши увозот?",
+        "Keep the source folders in my own vault": "Задржи ги изворните папки во мојот сеф"
     },
     "plurals": {}
 }

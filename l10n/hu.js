@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Átadott hozzáférési adatok",
         "The administrator account of your environment is yours. We never had its password.": "A környezeted rendszergazdai fiókja a tiéd. A jelszavát soha nem ismertük.",
         "Viewed, not yet confirmed": "Megtekintve, még nincs megerősítve",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Ezek a tárolók egy helyre kerülnek: {vaults}. Módosíts egyet közülük, vagy folytasd az egyesítésükhöz.",
+        "Passwords": "Jelszavak",
+        "Destination": "Cél",
+        "Destination of {vault}": "{vault} célja",
+        "Name of the new team folder for {vault}": "{vault} új csoportmappájának neve",
+        "Only you": "Csak te",
+        "Only the owner": "Csak a tulajdonos",
+        "Existing: {name}": "Meglévő: {name}",
+        "New: {name}": "Új: {name}",
+        "Do not share (stays in my vault)": "Ne oszd meg (a saját tárolómban marad)",
+        "{vault}: kept in your own vault, not shared": "{vault}: a saját tárolódban maradt, nincs megosztva",
+        "{vault}: moved into the existing team folder {name}": "{vault}: áthelyezve a meglévő {name} csoportmappába",
+        "{vault}: shared as the new team folder {name}": "{vault}: megosztva új csoportmappaként: {name}",
+        "Merge the vaults that land in one place": "Az egy helyre kerülő tárolók egyesítése",
         "Officers": "Felelősök",
         "Search users by name": "Felhasználók keresése név szerint",
         "Not available: has not set up a vault yet": "Nem érhető el: még nem állított be széfet",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Adja meg az Apple Team ID-t, hogy az iPhone a Keepiq alkalmazásban nyissa meg a Send-hivatkozást. Hagyja üresen, hogy a Send-hivatkozások továbbra is a böngészőben nyíljanak meg.",
         "Open Send links in the iOS app": "Send-hivatkozások megnyitása az iOS-alkalmazásban",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Az alkalmazást aláíró Apple-fejlesztőcsapat 10 betűje és számjegye."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Az alkalmazást aláíró Apple-fejlesztőcsapat 10 betűje és számjegye.",
+        "Where should the import land?": "Hová kerüljön az importálás?",
+        "Keep the source folders in my own vault": "A forrásmappák megtartása a saját széfemben"
     },
     "nplurals=2; plural=(n != 1);"
 )

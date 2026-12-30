@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Przekazane dane dostępowe",
         "The administrator account of your environment is yours. We never had its password.": "Konto administratora Twojego środowiska należy do Ciebie. Nigdy nie mieliśmy jego hasła.",
         "Viewed, not yet confirmed": "Wyświetlono, jeszcze nie potwierdzono",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Te skarbce trafią w jedno miejsce: {vaults}. Zmień jeden z nich lub kontynuuj, aby je scalić.",
+        "Passwords": "Hasła",
+        "Destination": "Miejsce docelowe",
+        "Destination of {vault}": "Miejsce docelowe dla {vault}",
+        "Name of the new team folder for {vault}": "Nazwa nowego folderu zespołu dla {vault}",
+        "Only you": "Tylko Ty",
+        "Only the owner": "Tylko właściciel",
+        "Existing: {name}": "Istniejący: {name}",
+        "New: {name}": "Nowy: {name}",
+        "Do not share (stays in my vault)": "Nie udostępniaj (zostaje w moim skarbcu)",
+        "{vault}: kept in your own vault, not shared": "{vault}: zachowany w Twoim skarbcu, nieudostępniony",
+        "{vault}: moved into the existing team folder {name}": "{vault}: przeniesiony do istniejącego folderu zespołu {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: udostępniony jako nowy folder zespołu {name}",
+        "Merge the vaults that land in one place": "Scal skarbce, które trafiają w jedno miejsce",
         "Officers": "Osoby odpowiedzialne",
         "Search users by name": "Szukaj użytkowników według nazwy",
         "Not available: has not set up a vault yet": "Niedostępny: nie skonfigurował jeszcze skarbca",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Wpisz Apple Team ID, aby iPhone otwierał link do Send w aplikacji Keepiq. Zostaw puste, aby linki do Send nadal otwierały się w przeglądarce.",
         "Open Send links in the iOS app": "Otwieraj linki do Send w aplikacji na iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "10 liter i cyfr zespołu deweloperów Apple, który podpisuje aplikację."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "10 liter i cyfr zespołu deweloperów Apple, który podpisuje aplikację.",
+        "Where should the import land?": "Gdzie ma trafić import?",
+        "Keep the source folders in my own vault": "Zachowaj foldery źródłowe w moim własnym sejfie"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);"
 )

@@ -2487,6 +2487,20 @@
         "Credential handovers": "Teslim edilen erişim bilgileri",
         "The administrator account of your environment is yours. We never had its password.": "Ortamınızın yönetici hesabı sizindir. Parolasına hiçbir zaman sahip olmadık.",
         "Viewed, not yet confirmed": "Görüntülendi, henüz onaylanmadı",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Bu kasalar aynı yere düşüyor: {vaults}. Birini değiştirin ya da birleştirmek için devam edin.",
+        "Passwords": "Parolalar",
+        "Destination": "Hedef",
+        "Destination of {vault}": "{vault} için hedef",
+        "Name of the new team folder for {vault}": "{vault} için yeni takım klasörünün adı",
+        "Only you": "Yalnızca siz",
+        "Only the owner": "Yalnızca sahibi",
+        "Existing: {name}": "Mevcut: {name}",
+        "New: {name}": "Yeni: {name}",
+        "Do not share (stays in my vault)": "Paylaşma (kasamda kalır)",
+        "{vault}: kept in your own vault, not shared": "{vault}: kendi kasanızda tutuldu, paylaşılmadı",
+        "{vault}: moved into the existing team folder {name}": "{vault}: mevcut takım klasörü {name} içine taşındı",
+        "{vault}: shared as the new team folder {name}": "{vault}: yeni takım klasörü {name} olarak paylaşıldı",
+        "Merge the vaults that land in one place": "Aynı yere düşen kasaları birleştir",
         "Officers": "Yetkililer",
         "Search users by name": "Kullanıcıları ada göre ara",
         "Not available: has not set up a vault yet": "Kullanılamıyor: henüz bir kasa kurmadı",
@@ -2496,7 +2510,9 @@
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Bir iPhone'un Send bağlantısını Keepiq uygulamasında açması için Apple Team ID'yi girin. Send bağlantılarının tarayıcıda açılmaya devam etmesi için boş bırakın.",
         "Open Send links in the iOS app": "Send bağlantılarını iOS uygulamasında aç",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Uygulamayı imzalayan Apple geliştirici ekibinin 10 harf ve rakamı."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Uygulamayı imzalayan Apple geliştirici ekibinin 10 harf ve rakamı.",
+        "Where should the import land?": "İçe aktarma nereye gitmeli?",
+        "Keep the source folders in my own vault": "Kaynak klasörleri kendi kasamda tut"
     },
     "plurals": {}
 }

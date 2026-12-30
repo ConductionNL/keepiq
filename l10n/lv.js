@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Nodotie piekļuves dati",
         "The administrator account of your environment is yours. We never had its password.": "Jūsu vides administratora konts pieder jums. Mums nekad nav bijusi tā parole.",
         "Viewed, not yet confirmed": "Skatīts, vēl nav apstiprināts",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Šīs glabātuves nonāk vienā vietā: {vaults}. Mainiet vienu no tām vai turpiniet, lai tās apvienotu.",
+        "Passwords": "Paroles",
+        "Destination": "Galamērķis",
+        "Destination of {vault}": "{vault} galamērķis",
+        "Name of the new team folder for {vault}": "Jaunās komandas mapes nosaukums glabātuvei {vault}",
+        "Only you": "Tikai jūs",
+        "Only the owner": "Tikai īpašnieks",
+        "Existing: {name}": "Esošā: {name}",
+        "New: {name}": "Jauna: {name}",
+        "Do not share (stays in my vault)": "Nekopīgot (paliek manā glabātuvē)",
+        "{vault}: kept in your own vault, not shared": "{vault}: paturēta jūsu glabātuvē, nav kopīgota",
+        "{vault}: moved into the existing team folder {name}": "{vault}: pārvietota uz esošo komandas mapi {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: kopīgota kā jaunā komandas mape {name}",
+        "Merge the vaults that land in one place": "Apvienot glabātuves, kas nonāk vienā vietā",
         "Officers": "Atbildīgās personas",
         "Search users by name": "Meklēt lietotājus pēc vārda",
         "Not available: has not set up a vault yet": "Nav pieejams: vēl nav iestatījis seifu",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Ievadiet Apple Team ID, lai iPhone atvērtu Send saiti lietotnē Keepiq. Atstājiet tukšu, lai Send saites turpinātu atvērt pārlūkprogrammā.",
         "Open Send links in the iOS app": "Atvērt Send saites iOS lietotnē",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "Apple izstrādātāju komandas, kas paraksta lietotni, 10 burti un cipari."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "Apple izstrādātāju komandas, kas paraksta lietotni, 10 burti un cipari.",
+        "Where should the import land?": "Kur jānonāk importam?",
+        "Keep the source folders in my own vault": "Saglabāt avota mapes manā glabātavā"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Kredenzjali mgħoddija",
         "The administrator account of your environment is yours. We never had its password.": "Il-kont tal-amministratur tal-ambjent tiegħek huwa tiegħek. Qatt ma kellna l-password tiegħu.",
         "Viewed, not yet confirmed": "Rat, għadu mhux ikkonfermat",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "Dawn il-kaxxi-forti jispiċċaw fl-istess post: {vaults}. Ibdel waħda minnhom, jew kompli biex tgħaqqadhom.",
+        "Passwords": "Passwords",
+        "Destination": "Destinazzjoni",
+        "Destination of {vault}": "Destinazzjoni ta' {vault}",
+        "Name of the new team folder for {vault}": "Isem il-folder tat-tim il-ġdid għal {vault}",
+        "Only you": "Int biss",
+        "Only the owner": "Is-sid biss",
+        "Existing: {name}": "Eżistenti: {name}",
+        "New: {name}": "Ġdid: {name}",
+        "Do not share (stays in my vault)": "Taqsamx (jibqa' fil-kaxxa-forti tiegħi)",
+        "{vault}: kept in your own vault, not shared": "{vault}: inżammet fil-kaxxa-forti tiegħek, mhux maqsuma",
+        "{vault}: moved into the existing team folder {name}": "{vault}: imċaqalqa fil-folder tat-tim eżistenti {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: maqsuma bħala l-folder tat-tim il-ġdid {name}",
+        "Merge the vaults that land in one place": "Għaqqad il-kaxxi-forti li jispiċċaw fl-istess post",
         "Officers": "Uffiċjali",
         "Search users by name": "Fittex utenti skont l-isem",
         "Not available: has not set up a vault yet": "Mhux disponibbli: għadu ma waqqafx kaxxaforti",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Imla l-Apple Team ID biex iPhone jiftaħ link tas-Send fl-app Keepiq. Ħalliha vojta biex il-links tas-Send ikomplu jinfetħu fil-browser.",
         "Open Send links in the iOS app": "Iftaħ il-links tas-Send fl-app tal-iOS",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "L-10 ittri u ċifri tat-tim tal-iżviluppaturi ta' Apple li jiffirma l-app."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "L-10 ittri u ċifri tat-tim tal-iżviluppaturi ta' Apple li jiffirma l-app.",
+        "Where should the import land?": "Fejn għandu jispiċċa l-importazzjoni?",
+        "Keep the source folders in my own vault": "Żomm il-folders tas-sors fil-kassaforti tiegħi stess"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

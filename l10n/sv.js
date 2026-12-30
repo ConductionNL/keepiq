@@ -2410,6 +2410,20 @@ OC.L10N.register(
         "Credential handovers": "Överlämnade inloggningsuppgifter",
         "The administrator account of your environment is yours. We never had its password.": "Administratörskontot för din miljö är ditt. Vi har aldrig haft lösenordet till det.",
         "Viewed, not yet confirmed": "Visad, ännu inte bekräftad",
+        "These vaults land in one place: {vaults}. Change one, or go on to merge them.": "De här valven hamnar på samma ställe: {vaults}. Ändra ett av dem, eller fortsätt för att slå ihop dem.",
+        "Passwords": "Lösenord",
+        "Destination": "Mål",
+        "Destination of {vault}": "Mål för {vault}",
+        "Name of the new team folder for {vault}": "Namn på den nya teammappen för {vault}",
+        "Only you": "Bara du",
+        "Only the owner": "Bara ägaren",
+        "Existing: {name}": "Befintlig: {name}",
+        "New: {name}": "Ny: {name}",
+        "Do not share (stays in my vault)": "Dela inte (stannar i mitt valv)",
+        "{vault}: kept in your own vault, not shared": "{vault}: behölls i ditt eget valv, inte delat",
+        "{vault}: moved into the existing team folder {name}": "{vault}: flyttat till den befintliga teammappen {name}",
+        "{vault}: shared as the new team folder {name}": "{vault}: delat som den nya teammappen {name}",
+        "Merge the vaults that land in one place": "Slå ihop valven som hamnar på samma ställe",
         "Officers": "Ansvariga",
         "Search users by name": "Sök användare på namn",
         "Not available: has not set up a vault yet": "Inte tillgänglig: har ännu inte skapat ett valv",
@@ -2419,7 +2433,9 @@ OC.L10N.register(
         "Apple Team ID": "Apple Team ID",
         "Fill in the Apple Team ID so an iPhone opens a Send link in the Keepiq app. Leave it empty to keep opening Send links in the browser.": "Fyll i Apple Team ID så att en iPhone öppnar en Send-länk i Keepiq-appen. Lämna fältet tomt så att Send-länkar fortsätter att öppnas i webbläsaren.",
         "Open Send links in the iOS app": "Öppna Send-länkar i iOS-appen",
-        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstäverna och siffrorna för det Apple-utvecklarteam som signerar appen."
+        "The 10 letters and digits of the Apple developer team that signs the app.": "De 10 bokstäverna och siffrorna för det Apple-utvecklarteam som signerar appen.",
+        "Where should the import land?": "Var ska importen hamna?",
+        "Keep the source folders in my own vault": "Behåll källmapparna i mitt eget valv"
     },
     "nplurals=2; plural=(n != 1);"
 )
