@@ -158,16 +158,16 @@ class AccountDeletionServiceTest extends TestCase {
 					secretMapper: $this->m['secret'],
 					shareMapper: $this->m['share'],
 				),
+				teamFolders: new AccountTeamFolderCleanup(
+					teamFolderMapper: $this->createStub(TeamFolderMapper::class),
+					memberMapper: $this->createStub(TeamFolderMemberMapper::class),
+				),
 			),
 			suiteCleanup: new AccountSuiteCleanupService(
 				suiteMapper: $this->m['suite'],
 				migrationMapper: $this->m['migration'],
 				emergencyMapper: $this->m['emergency'],
 				passkeyMapper: $this->m['passkey'],
-			),
-			teamFolderCleanup: new AccountTeamFolderCleanup(
-				teamFolderMapper: $this->createStub(TeamFolderMapper::class),
-				memberMapper: $this->createStub(TeamFolderMemberMapper::class),
 			),
 			ownSecretCleanup: new OwnedSecretCleanup(
 				childData: new SecretChildDataCleaner(secretMapper: $this->m['secret']),

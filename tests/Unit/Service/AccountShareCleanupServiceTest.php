@@ -29,6 +29,7 @@ use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\ShareTarget;
 use OCA\Keepiq\Db\ShareTargetMapper;
 use OCA\Keepiq\Service\AccountShareCleanupService;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
 use OCA\Keepiq\Service\DelegatedSecretTransfer;
 use OCA\Keepiq\Service\DeletionReport;
@@ -61,6 +62,11 @@ class AccountShareCleanupServiceTest extends TestCase {
 	private GroupShareMapper $groupShareMapper;
 
 	/**
+	 * @var AccountTeamFolderCleanup&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private AccountTeamFolderCleanup $teamFolders;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var AccountShareCleanupService
@@ -78,6 +84,7 @@ class AccountShareCleanupServiceTest extends TestCase {
 		$this->groupShareMapper = $this->createMock(GroupShareMapper::class);
 		$this->groupShareMapper->method('findBySecret')->willReturn([]);
 
+		$this->teamFolders = $this->createMock(AccountTeamFolderCleanup::class);
 		$this->service = new AccountShareCleanupService(
 			secretMapper: $this->secretMapper,
 			shareMapper: $this->shareMapper,
@@ -94,6 +101,7 @@ class AccountShareCleanupServiceTest extends TestCase {
 				secretMapper: $this->secretMapper,
 				shareMapper: $this->shareMapper,
 			),
+			teamFolders: $this->teamFolders,
 		);
 	}//end setUp()
 
@@ -130,6 +138,17 @@ class AccountShareCleanupServiceTest extends TestCase {
 		$share->setTargetUserId($targetUserId);
 		return $share;
 	}//end share()
+
+	/**
+	 * The team-folder step hands the departing user to the team-folder cleanup and reports its count.
+	 *
+	 * @return void
+	 */
+	public function testRemovesTheTeamFoldersOfTheDepartingUser(): void {
+		$this->teamFolders->expects($this->once())->method('removeFor')->with('alice')->willReturn(3);
+
+		$this->assertSame(expected: 3, actual: $this->service->removeTeamFolders(userId: 'alice'));
+	}//end testRemovesTheTeamFoldersOfTheDepartingUser()
 
 	/**
 	 * The recipient's copy of a shared secret is tombstoned when the target

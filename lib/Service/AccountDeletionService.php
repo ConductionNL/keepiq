@@ -86,7 +86,6 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 	 * @param AccountShareCleanupService $shareCleanup The share-cascade steps
 	 * @param AccountSuiteCleanupService $suiteCleanup The suite-cascade step
 	 * @param OwnedSecretCleanup $ownSecretCleanup The partner-share and attachment/version cascade of the user's own secrets
-	 * @param AccountTeamFolderCleanup $teamFolderCleanup The team folders the user owned and the user's memberships
 	 *
 	 * @return void
 	 */
@@ -100,7 +99,6 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 		private AccountShareCleanupService $shareCleanup,
 		private AccountSuiteCleanupService $suiteCleanup,
 		private OwnedSecretCleanup $ownSecretCleanup,
-		private AccountTeamFolderCleanup $teamFolderCleanup,
 	) {
 	}//end __construct()
 
@@ -188,7 +186,7 @@ class AccountDeletionService implements AccountDeletionServiceInterface {
 		$this->ownSecretCleanup->purgeForOwnerUser(userId: $userId);
 
 		// Own secrets + folders.
-		$this->teamFolderCleanup->removeFor(userId: $userId);
+		$this->shareCleanup->removeTeamFolders(userId: $userId);
 		$report->secretsDeleted = $this->secretMapper->deleteByOwnerUser(ownerId: $userId);
 		$report->foldersDeleted = $this->folderMapper->deleteByOwnerUser(ownerId: $userId);
 	}//end removeOwnData()

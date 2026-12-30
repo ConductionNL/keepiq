@@ -49,6 +49,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Exception\ConflictException;
 use OCA\Keepiq\Exception\ShareScanPendingException;
 use OCA\Keepiq\Service\AccountShareCleanupService;
+use OCA\Keepiq\Service\AccountTeamFolderCleanup;
 use OCA\Keepiq\Service\AuditService;
 use OCA\Keepiq\Service\CopyBlobWrite;
 use OCA\Keepiq\Service\DelegateCopyKeeper;
@@ -752,6 +753,7 @@ class PendingScanHoldsBackSuspectsTest extends TestCase {
 				secretMapper: new SecretMapper(db: $this->db),
 				shareMapper: new ShareTargetMapper(db: $this->db),
 			),
+			teamFolders: $this->createStub(AccountTeamFolderCleanup::class),
 		);
 
 		$service->detachGrantedShares(
