@@ -45,6 +45,7 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -68,6 +69,7 @@ use RuntimeException;
 #[UsesClass(ShareTarget::class)]
 #[UsesClass(ShareRowVerdict::class)]
 #[UsesClass(\OCA\Keepiq\Event\Audit\AuditEventFactory::class)]
+#[AllowMockObjectsWithoutExpectations]
 class PrivilegedAccessServiceTest extends TestCase {
 
 	/**
@@ -250,7 +252,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$request->setStatus(AccessRequest::STATUS_PENDING);
 		$request->setRequestedStart(DateTime::createFromImmutable(self::at(time: '14:00')));
 		$request->setRequestedEnd(DateTime::createFromImmutable(self::at(time: '16:00')));
-		$this->requests->method('findById')->with('r1')->willReturn($request);
+		$this->requests->method('findById')->willReturnMap([['r1', $request]]);
 		return $request;
 	}//end pending()
 
@@ -502,7 +504,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$request = new AccessRequest();
 		$request->setId('r1');
 		$request->setReason('incident 4711');
-		$this->requests->method('findPendingForOwner')->with('alice')->willReturn([$request]);
+		$this->requests->method('findPendingForOwner')->willReturnMap([['alice', [$request]]]);
 
 		$pending = $this->service()->pendingForOwner(ownerId: 'alice');
 
@@ -518,7 +520,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRequestIsNotFound(): void {
-		$this->requests->method('findById')->with('r404')->willThrowException(new DoesNotExistException('none'));
+		$this->requests->expects($this->once())->method('findById')->with('r404')->willThrowException(new DoesNotExistException('none'));
 		$this->requests->expects($this->never())->method('update');
 
 		$this->expectException(NotFoundException::class);
@@ -539,7 +541,7 @@ class PrivilegedAccessServiceTest extends TestCase {
 		$request->setOwnerId('bob');
 		$request->setRequesterId('carol');
 		$request->setStatus(AccessRequest::STATUS_PENDING);
-		$this->requests->method('findById')->with('r2')->willReturn($request);
+		$this->requests->method('findById')->willReturnMap([['r2', $request]]);
 		$this->requests->expects($this->never())->method('update');
 
 		try {

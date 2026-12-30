@@ -35,12 +35,15 @@ use OCA\Keepiq\Service\CertificateLifecycleService;
 use OCA\Keepiq\Service\CertificateMetadataService;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CertificateLifecycleService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CertificateLifecycleServiceTest extends TestCase {
 
 	/**
@@ -86,11 +89,11 @@ PEM;
 
 	private CertificateMetadataMapper&MockObject $metadataMapper;
 
-	private SecretMapper&MockObject $secretMapper;
+	private SecretMapper&Stub $secretMapper;
 
-	private SecretTypeMapper&MockObject $typeMapper;
+	private SecretTypeMapper&Stub $typeMapper;
 
-	private EncryptionSuiteMapper&MockObject $suiteMapper;
+	private EncryptionSuiteMapper&Stub $suiteMapper;
 
 	private SecretService&MockObject $secretService;
 
@@ -112,9 +115,9 @@ PEM;
 	protected function setUp(): void {
 		parent::setUp();
 		$this->metadataMapper = $this->createMock(CertificateMetadataMapper::class);
-		$this->secretMapper = $this->createMock(SecretMapper::class);
-		$this->typeMapper = $this->createMock(SecretTypeMapper::class);
-		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
+		$this->secretMapper = $this->createStub(SecretMapper::class);
+		$this->typeMapper = $this->createStub(SecretTypeMapper::class);
+		$this->suiteMapper = $this->createStub(EncryptionSuiteMapper::class);
 		$this->secretService = $this->createMock(SecretService::class);
 		$this->issuanceService = $this->createMock(CertificateIssuanceService::class);
 
@@ -122,7 +125,7 @@ PEM;
 			metadataMapper: $this->metadataMapper,
 			secretMapper: $this->secretMapper,
 			suiteMapper: $this->suiteMapper,
-			caMapper: $this->createMock(CACertificateMapper::class),
+			caMapper: $this->createStub(CACertificateMapper::class),
 			metadataService: new CertificateMetadataService(
 				metadataMapper: $this->metadataMapper,
 				secretMapper: $this->secretMapper,
@@ -148,7 +151,7 @@ PEM;
 	private function seedCertType(): void {
 		$type = new SecretType();
 		$type->setId('type-cert');
-		$this->typeMapper->method('findByName')->with('certificate')->willReturn($type);
+		$this->typeMapper->method('findByName')->willReturnMap([['certificate', $type]]);
 	}//end seedCertType()
 
 	/**

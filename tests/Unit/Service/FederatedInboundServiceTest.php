@@ -80,10 +80,10 @@ class FederatedInboundServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: FederatedInboundMapper::class);
-		$this->copies   = $this->createMock(originalClassName: FederatedCopyService::class);
-		$this->audit    = $this->createMock(originalClassName: FederatedShareAuditTrail::class);
-		$this->declines = $this->createMock(originalClassName: FederatedCopyDeclineService::class);
+		$this->mapper   = $this->createMock(type: FederatedInboundMapper::class);
+		$this->copies   = $this->createMock(type: FederatedCopyService::class);
+		$this->audit    = $this->createMock(type: FederatedShareAuditTrail::class);
+		$this->declines = $this->createMock(type: FederatedCopyDeclineService::class);
 		$this->service  = new FederatedInboundService(
 			inboundMapper: $this->mapper,
 			copies: $this->copies,

@@ -51,7 +51,7 @@ class RootRenewalNoticeDeliveryTest extends TestCase {
 			partnerMapper: $partners,
 			sender: $sender,
 			root: $root,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createStub(LoggerInterface::class),
 		);
 
 		$this->assertSame(0, $delivery->announce(now: new DateTime('2026-12-08')));

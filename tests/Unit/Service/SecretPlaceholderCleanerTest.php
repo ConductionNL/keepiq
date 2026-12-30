@@ -33,6 +33,7 @@ use OCA\Keepiq\Service\SecretPlaceholderCleaner;
 use OCA\Keepiq\Service\SecretService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,6 +44,7 @@ use RuntimeException;
 /**
  * Tests for the placeholder cleaner.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretPlaceholderCleanerTest extends TestCase {
 	/**
 	 * The Secret mapper mock.
@@ -81,7 +83,7 @@ class SecretPlaceholderCleanerTest extends TestCase {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->secretService = $this->createMock(SecretService::class);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturn($this->secretService);
 		$this->cleaner = new SecretPlaceholderCleaner($this->secretMapper, $this->logger, $container);
 	}//end setUp()
@@ -191,7 +193,7 @@ class SecretPlaceholderCleanerTest extends TestCase {
 		if ($filled === true) {
 			$secret->setKey('CIPHER');
 		}
-		$this->secretMapper->method('findById')->with('s-1')->willReturn($secret);
+		$this->secretMapper->method('findById')->willReturnMap([['s-1', $secret]]);
 		$this->secretService->expects($this->never())->method('delete');
 		$this->secretService->expects($this->never())->method('deleteByApplication');
 		$this->cleaner->removeIfUnfilled($this->request(), $expectedType, $expectedId);

@@ -28,6 +28,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use RuntimeException;
  */
 #[CoversClass(ConnectionReporter::class)]
 #[CoversClass(ConnectionObservations::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ConnectionReporterGapsTest extends TestCase {
 
 	/**
@@ -95,7 +97,7 @@ class ConnectionReporterGapsTest extends TestCase {
 		return new ConnectionReporter(
 			eventDispatcher: $this->dispatcher,
 			appConfig: $this->appConfig,
-			timeFactory: $this->createMock(ITimeFactory::class),
+			timeFactory: $this->createStub(ITimeFactory::class),
 			logger: $this->logger,
 		);
 	}//end reporter()
@@ -144,7 +146,7 @@ class ConnectionReporterGapsTest extends TestCase {
 			) {
 			}
 		};
-		$reporter = new class($this->dispatcher, $this->appConfig, $this->createMock(ITimeFactory::class), $this->logger, $notAnEvent::class) extends ConnectionReporter {
+		$reporter = new class($this->dispatcher, $this->appConfig, $this->createStub(ITimeFactory::class), $this->logger, $notAnEvent::class) extends ConnectionReporter {
 
 			/**
 			 * The class every event resolves to.

@@ -24,6 +24,7 @@ use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Service\CompromiseBlastRadius;
 use OCA\Keepiq\Service\CompromiseNoticeSender;
 use OCA\Keepiq\Service\NotificationService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,6 +33,7 @@ use RuntimeException;
 /**
  * Each warning is aggregated per person, counted on the tally, and contains its own failure.
  */
+#[AllowMockObjectsWithoutExpectations]
 class CompromiseNoticeSenderTest extends TestCase {
 
 	/** @var NotificationService&MockObject */

@@ -27,6 +27,7 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Service\FederatedShareAuditTrail;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[UsesClass(FederatedShare::class)]
 #[UsesClass(FederatedInbound::class)]
-#[UsesClass(StringPrimaryKey::class)]
+#[UsesTrait(StringPrimaryKey::class)]
 class FederatedShareAuditTrailTest extends TestCase {
 	/**
 	 * An outbound share of alice's secret to a partner cloud.

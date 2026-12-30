@@ -51,6 +51,7 @@ use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Keepiq\Tests\Support\ShareRowJudgeFixture;
 use PHPUnit\Framework\TestCase;
@@ -61,6 +62,7 @@ use ReflectionMethod;
  * delegate of S_a. A row `{S_a, bob, V}` names Bob's own secret V as his
  * copy of it.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuthorizationFollowsOnlyJudgedRowsTest extends TestCase {
 	use ShareRowJudgeFixture;
 
@@ -290,15 +292,15 @@ class AuthorizationFollowsOnlyJudgedRowsTest extends TestCase {
 		$verdict = ShareQuarantineScanner::HELD_UNJUDGED;
 		$this->row->setTargetUserId('mallory');
 
-		$auth = $this->createMock(ShareAuthorizationService::class);
+		$auth = $this->createStub(ShareAuthorizationService::class);
 		$auth->method('loadSecret')->willReturn($this->secrets['V']);
 		$sync = new ShareSyncService(
 			secretMapper: $this->secretMapper(),
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			auth: $auth,
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 			rowJudge: $this->judge(verdict: $verdict),
 		);
 
@@ -430,8 +432,8 @@ class AuthorizationFollowsOnlyJudgedRowsTest extends TestCase {
 		return new DirectShareRegistrar(
 			mapper: $this->targets(),
 			secretMapper: $this->secretMapper(),
-			copyFactory: $this->createMock(RecipientSecretCopyFactory::class),
-			notificationService: $this->createMock(NotificationService::class),
+			copyFactory: $this->createStub(RecipientSecretCopyFactory::class),
+			notificationService: $this->createStub(NotificationService::class),
 			rowJudge: $this->judge(verdict: $verdict),
 		);
 	}//end registrar()
@@ -491,11 +493,11 @@ class AuthorizationFollowsOnlyJudgedRowsTest extends TestCase {
 	private function syncStartsFrom(?string $verdict, string $userId): void {
 		$sync = new ShareSyncService(
 			secretMapper: $this->secretMapper(),
-			db: $this->createMock(IDBConnection::class),
-			auth: $this->createMock(ShareAuthorizationService::class),
-			versionService: $this->createMock(SecretVersionService::class),
-			guards: $this->createMock(ShareSyncGuards::class),
-			contexts: $this->createMock(ShareWriteContext::class),
+			db: $this->createStub(IDBConnection::class),
+			auth: $this->createStub(ShareAuthorizationService::class),
+			versionService: $this->createStub(SecretVersionService::class),
+			guards: $this->createStub(ShareSyncGuards::class),
+			contexts: $this->createStub(ShareWriteContext::class),
 			rowJudge: $this->judge(verdict: $verdict),
 		);
 		(new ReflectionMethod($sync, 'assertNotACopy'))->invoke($sync, $this->secrets['V'], $userId);

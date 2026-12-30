@@ -41,12 +41,14 @@ use OCA\Keepiq\Service\EmergencyEnvelopeInvalidationService;
 use OCA\Keepiq\Service\EnvelopeCarry;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the rotation re-envelope + residual-sweep behaviour.
  */
+#[AllowMockObjectsWithoutExpectations]
 class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 
 	/**
@@ -79,7 +81,7 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->dispatched = [];
 
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createStub(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
 				if ($event instanceof AuditEvent) {
@@ -630,7 +632,7 @@ class EmergencyEnvelopeInvalidationServiceTest extends TestCase {
 	 */
 	public function testACarryWritesOnceAndAuditsBothSuites(): void {
 		$this->mapper->method('findById')->willReturn($this->contact());
-		$this->suiteMapper->method('findActiveByOwner')->with('user', 'bob')->willReturn($this->suite('grantee-active'));
+		$this->suiteMapper->method('findActiveByOwner')->willReturnMap([['user', 'bob', $this->suite('grantee-active')]]);
 		$written = [];
 		$this->mapper->expects($this->once())->method('update')->willReturnCallback(static function (EmergencyContact $contact) use (&$written): EmergencyContact {
 			$written = [$contact->getRecoveryEnvelope(), $contact->getGrantorSuiteId(), $contact->getGranteeSuiteId(), $contact->getInvalidatedReason(), $contact->getUpdatedAt() !== null, $contact->getState()];

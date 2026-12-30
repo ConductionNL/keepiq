@@ -27,12 +27,14 @@ use OCA\Keepiq\Event\Audit\AuditEventTypes;
 use OCA\Keepiq\Event\Audit\AuditMetadataPolicy;
 use OCA\Keepiq\Exception\AuditForbiddenMetadataException;
 use OCA\Keepiq\Service\AuditService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AuditService — the single write path + query API.
  */
+#[AllowMockObjectsWithoutExpectations]
 class AuditServiceTest extends TestCase {
 
 	/**
@@ -143,7 +145,7 @@ class AuditServiceTest extends TestCase {
 				return $entry;
 			}
 		);
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(fn (AuditEvent $event) => $this->service->record($event));
 
 		$routerSecret = new \OCA\Keepiq\Db\Secret();
@@ -282,7 +284,7 @@ class AuditServiceTest extends TestCase {
 		$referencing->setEventType(AuditEventTypes::SHARE_GRANTED);
 		$referencing->setMetadata((string)json_encode(['recipientType' => 'user', 'recipientId' => 'bob']));
 
-		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$referencing]);
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$referencing]]]);
 
 		$rewritten = null;
 		$this->mapper->expects($this->once())
@@ -313,7 +315,7 @@ class AuditServiceTest extends TestCase {
 		$referencing->setId(8);
 		$referencing->setEventType(AuditEventTypes::SECRET_UPDATED);
 		$referencing->setMetadata((string)json_encode(['changedFields' => 'team-write sync', 'skippedUserIds' => ['carol', 'bob']]));
-		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$referencing]);
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$referencing]]]);
 
 		$rewritten = null;
 		$this->mapper->expects($this->once())
@@ -341,7 +343,7 @@ class AuditServiceTest extends TestCase {
 		$other->setId(9);
 		$other->setEventType(AuditEventTypes::SHARE_GRANTED);
 		$other->setMetadata((string)json_encode(['recipientId' => 'carol', 'note' => 'bob']));
-		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$other]);
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$other]]]);
 		$this->mapper->expects($this->never())->method('rewriteMetadata');
 
 		$this->service->anonymizeUser('bob');
@@ -357,7 +359,7 @@ class AuditServiceTest extends TestCase {
 		$entry->setId(10);
 		$entry->setEventType(AuditEventTypes::SHARE_GRANTED);
 		$entry->setMetadata((string)json_encode(['recipientId' => 'bob', 'note' => 'bob', 'level' => 3]));
-		$this->mapper->method('findMetadataReferencing')->with('bob')->willReturn([$entry]);
+		$this->mapper->method('findMetadataReferencing')->willReturnMap([['bob', [$entry]]]);
 
 		$rewritten = null;
 		$this->mapper->expects($this->once())

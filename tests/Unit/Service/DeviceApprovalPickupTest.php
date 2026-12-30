@@ -59,10 +59,10 @@ class DeviceApprovalPickupTest extends TestCase {
 		$this->mapper = $this->createMock(DeviceApprovalMapper::class);
 		$this->service = new DeviceApprovalService(
 			mapper: $this->mapper,
-			notifications: $this->createMock(NotificationService::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			random: $this->createMock(ISecureRandom::class),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			notifications: $this->createStub(NotificationService::class),
+			appConfig: $this->createStub(IAppConfig::class),
+			random: $this->createStub(ISecureRandom::class),
+			eventDispatcher: $this->createStub(IEventDispatcher::class),
 		);
 	}//end setUp()
 
@@ -94,7 +94,7 @@ class DeviceApprovalPickupTest extends TestCase {
 		$request->setRequestSecretHash(hash('sha256', 'secret'));
 		$request->setStatus(DeviceApproval::STATUS_APPROVED);
 		$request->setExpiresAt(new DateTime('-1 minute'));
-		$this->mapper->method('findById')->with('req-1')->willReturn($request);
+		$this->mapper->method('findById')->willReturnMap([['req-1', $request]]);
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->assertSame(

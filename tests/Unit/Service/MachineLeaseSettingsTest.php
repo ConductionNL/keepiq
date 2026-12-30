@@ -22,12 +22,14 @@ namespace OCA\Keepiq\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\Keepiq\Service\MachineLeaseSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lease settings read with their defaults, and a TTL under 60 seconds is refused.
  */
+#[AllowMockObjectsWithoutExpectations]
 class MachineLeaseSettingsTest extends TestCase {
 
 	/** @var IAppConfig&MockObject */

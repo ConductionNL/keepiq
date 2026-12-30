@@ -34,6 +34,7 @@ use OCA\Keepiq\Service\StorageLimitSettings;
 use OCA\Keepiq\Service\TrustedExtensionOrigins;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -52,6 +53,7 @@ use RuntimeException;
 #[UsesClass(TrustedExtensionOrigins::class)]
 #[UsesClass(ExtensionSettings::class)]
 #[UsesClass(StorageLimitSettings::class)]
+#[AllowMockObjectsWithoutExpectations]
 class AdminSettingsPayloadGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/golden/admin-settings-payload.json';
 
@@ -70,7 +72,7 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 	 * @return AdminSettingsService
 	 */
 	private function service(string $ca, int $salt): AdminSettingsService {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			function (string $app, string $key, int $default = 0) use ($salt): int {
 				$this->reads[] = "int $app $key $default";
@@ -94,7 +96,7 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		if ($ca === 'throws') {
 			$container->method('get')->willThrowException(new RuntimeException('no CA'));
 		} elseif ($ca === 'no-method') {
@@ -125,7 +127,7 @@ class AdminSettingsPayloadGoldenTest extends TestCase {
 		return new AdminSettingsService(
 			appConfig: $appConfig,
 			container: $container,
-			userSession: $this->createMock(IUserSession::class),
+			userSession: $this->createStub(IUserSession::class),
 			logger: $logger,
 		);
 	}//end service()

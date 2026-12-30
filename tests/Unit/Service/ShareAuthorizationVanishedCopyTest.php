@@ -30,6 +30,7 @@ use OCA\Keepiq\Service\ShareAuthorizationService;
 use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -45,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Secret::class)]
 #[UsesClass(ShareTarget::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	/**
 	 * The secret mapper double.
@@ -150,7 +152,7 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 		$this->secrets->method('findById')->willThrowException(new DoesNotExistException('gone'));
 		$this->assertSame(expected: 'restricted', actual: $this->service()->onwardRefusal(source: $this->source, userId: 'bob'));
 
-		$judge = $this->createMock(type: ShareRowJudge::class);
+		$judge = $this->createStub(type: ShareRowJudge::class);
 		$judge->method('forPair')->willReturn(new ShareRowVerdict(state: ShareRowVerdict::UNJUDGED, row: null));
 		$judge->method('scanPending')->willReturn(new ShareScanPendingException(message: 'waits'));
 		$this->judge = $judge;
@@ -181,7 +183,7 @@ final class ShareAuthorizationVanishedCopyTest extends TestCase {
 	private function service(): ShareAuthorizationService {
 		return new ShareAuthorizationService(
 			secretMapper: $this->secrets,
-			delegationMapper: $this->createMock(SecretDelegationMapper::class),
+			delegationMapper: $this->createStub(SecretDelegationMapper::class),
 			rowJudge: $this->judge,
 		);
 	}//end service()

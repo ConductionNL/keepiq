@@ -45,6 +45,7 @@ use OCA\Keepiq\Service\ShareSync\ShareSyncGuards;
 use OCA\Keepiq\Service\ViewOnlyCopyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for SecretVersionService.
  */
+#[AllowMockObjectsWithoutExpectations]
 class SecretVersionServiceTest extends TestCase {
 	private SecretVersionService $service;
 
@@ -81,7 +83,7 @@ class SecretVersionServiceTest extends TestCase {
 		$this->secretMapper = $this->createMock(SecretMapper::class);
 		$this->suiteMapper = $this->createMock(EncryptionSuiteMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createStub(IDBConnection::class);
 		foreach (['beginTransaction' => 'begin', 'commit' => 'commit', 'rollBack' => 'rollback'] as $method => $entry) {
 			$db->method($method)->willReturnCallback(function () use ($entry): void {
 				$this->transaction[] = $entry;
@@ -763,7 +765,7 @@ class SecretVersionServiceTest extends TestCase {
 				suiteMapper: $this->suiteMapper,
 			),
 			logger: $this->logger,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $guard,
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 		);
@@ -814,7 +816,7 @@ class SecretVersionServiceTest extends TestCase {
 				suiteMapper: $this->suiteMapper,
 			),
 			logger: $this->logger,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $guard,
 		);
@@ -1158,7 +1160,7 @@ class SecretVersionServiceTest extends TestCase {
 		$version = new SecretVersion();
 		$version->setVersionNumber(4);
 		$metadata = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$metadata): void {
 				$metadata[] = $event->getMetadata();
@@ -1167,9 +1169,9 @@ class SecretVersionServiceTest extends TestCase {
 		$service = new SecretVersionService(
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
-			accessGuard: $this->createMock(SecretVersionAccessGuard::class),
+			accessGuard: $this->createStub(SecretVersionAccessGuard::class),
 			logger: $this->logger,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			eventDispatcher: $dispatcher,
@@ -1194,7 +1196,7 @@ class SecretVersionServiceTest extends TestCase {
 		$version->setVersionNumber(4);
 		$version->setKey('CIPHERTEXT-OF-THE-VALUE');
 		$seen = [];
-		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher = $this->createStub(\OCP\EventDispatcher\IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (\OCA\Keepiq\Event\Audit\AuditEvent $event) use (&$seen): void {
 				$seen[] = [$event->getActorId(), $event->getEventType(), $event->getObjectType(), $event->getMetadata(), json_encode($event->getMetadata())];
@@ -1203,9 +1205,9 @@ class SecretVersionServiceTest extends TestCase {
 		$service = new SecretVersionService(
 			mapper: $this->mapper,
 			secretMapper: $this->secretMapper,
-			accessGuard: $this->createMock(SecretVersionAccessGuard::class),
+			accessGuard: $this->createStub(SecretVersionAccessGuard::class),
 			logger: $this->logger,
-			db: $this->createMock(IDBConnection::class),
+			db: $this->createStub(IDBConnection::class),
 			viewOnlyCopies: $this->createStub(ViewOnlyCopyGuard::class),
 			shareSaveRequired: $this->createStub(ShareSaveRequiredGuard::class),
 			eventDispatcher: $dispatcher,

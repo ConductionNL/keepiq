@@ -44,13 +44,13 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function session(?string $uid): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 			return $session;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session->method('getUser')->willReturn($user);
 
@@ -66,12 +66,12 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(bool $isAdmin, JSONResponse $response): ContainerInterface {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$setup = $this->createMock(originalClassName: SetupController::class);
+		$setup = $this->createMock(type: SetupController::class);
 		$setup->method('status')->willReturn($response);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[IGroupManager::class, $groups],
@@ -170,7 +170,7 @@ class DashboardSetupStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureGetsNull(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException(message: 'unavailable'));
 		$status = new DashboardSetupStatus(userSession: $this->session(uid: 'admin'), container: $container);
 

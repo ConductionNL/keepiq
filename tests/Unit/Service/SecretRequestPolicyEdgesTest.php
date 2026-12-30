@@ -28,6 +28,7 @@ use OCA\Keepiq\Db\SecretRequestMapper;
 use OCA\Keepiq\Db\SecretTypeMapper;
 use OCA\Keepiq\Service\SecretRequestPolicy;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(SecretRequestPolicy::class)]
 #[UsesClass(SecretRequest::class)]
+#[AllowMockObjectsWithoutExpectations]
 class SecretRequestPolicyEdgesTest extends TestCase {
 
 	/**
@@ -99,7 +101,7 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 	public function testAnUnknownTypeIsNotRefused(): void {
 		$types = $this->createMock(SecretTypeMapper::class);
 		$types->expects($this->once())->method('findById')->with('gone')->willThrowException(new DoesNotExistException('none'));
-		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class), typeMapper: $types);
+		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class), typeMapper: $types);
 
 		$policy->requireRequestableType(typeId: 'gone');
 		$this->addToAssertionCount(1);
@@ -112,7 +114,7 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 	 */
 	public function testAnUnknownStatusIsReportedAsUnknown(): void {
 		$this->mapper->method('findByToken')->willReturn(self::request(status: 'archived'));
-		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class));
+		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class));
 
 		$this->assertSame(SecretRequestPolicy::REASON_UNKNOWN, $policy->refusalReason(token: 'tok'));
 	}//end testAnUnknownStatusIsReportedAsUnknown()
@@ -130,7 +132,7 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 				default => throw new DoesNotExistException('none'),
 			}
 		);
-		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class));
+		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class));
 
 		$missing = self::refusal(fn () => $policy->requirePendingById(requestId: 'nope'));
 		$this->assertSame(['Request not found', 404], [$missing->getMessage(), $missing->getCode()]);
@@ -149,7 +151,7 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 	public function testARequestWithoutAFieldListAcceptsAnyAnswer(): void {
 		$request = self::request(status: SecretRequest::STATUS_PENDING);
 		$request->setRequestedFields('not json');
-		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class));
+		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class));
 
 		$policy->requireAllRequestedFields(entity: $request, encryptedFields: []);
 		$this->addToAssertionCount(1);
@@ -162,7 +164,7 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryRequestedFieldMustArriveInItsBucket(): void {
-		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class));
+		$policy = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class));
 		$cases = [
 			'a missing ciphertext column' => [['key', 'login'], ['key' => 'C'], [], 'Missing required field: login'],
 			'an empty ciphertext column' => [['key'], ['key' => ''], [], 'Empty value for field: key'],
@@ -197,7 +199,7 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReRequestRefusals(): void {
-		$bare = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class));
+		$bare = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class));
 
 		$noId = self::refusal(fn () => $bare->requireReRequestableSecret(secretId: '', userId: 'alice'));
 		$this->assertInstanceOf(InvalidArgumentException::class, $noId);
@@ -207,9 +209,9 @@ class SecretRequestPolicyEdgesTest extends TestCase {
 		$this->assertInstanceOf(RuntimeException::class, $unwired);
 		$this->assertSame('Secret mapper not wired for re-requests', $unwired->getMessage());
 
-		$secrets = $this->createMock(SecretMapper::class);
+		$secrets = $this->createStub(SecretMapper::class);
 		$secrets->method('findById')->willThrowException(new DoesNotExistException('none'));
-		$wired = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createMock(EncryptionSuiteMapper::class), secretMapper: $secrets);
+		$wired = new SecretRequestPolicy(mapper: $this->mapper, suiteMapper: $this->createStub(EncryptionSuiteMapper::class), secretMapper: $secrets);
 		$missing = self::refusal(fn () => $wired->requireReRequestableSecret(secretId: 's1', userId: 'alice'));
 		$this->assertInstanceOf(InvalidArgumentException::class, $missing);
 		$this->assertSame(['Secret not found', 404], [$missing->getMessage(), $missing->getCode()]);

@@ -29,12 +29,14 @@ use OCA\Keepiq\Service\ShareRowJudge;
 use OCA\Keepiq\Service\ShareRowVerdict;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\VaultPolicyService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The personal secrets that break the ownership policy: covered type, outside an owned team folder, not a received copy.
  */
+#[AllowMockObjectsWithoutExpectations]
 class OrgOwnershipGuardFindingsTest extends TestCase {
 
 	/** @var VaultPolicyService&MockObject */

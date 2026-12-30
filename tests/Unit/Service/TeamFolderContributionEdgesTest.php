@@ -37,6 +37,7 @@ use OCA\Keepiq\Service\TeamFolderMembershipResolver;
 use OCA\Keepiq\Service\TeamFolderQueryService;
 use OCA\Keepiq\Service\TeamFolderShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -55,6 +56,7 @@ use RuntimeException;
 #[UsesClass(EncryptionSuite::class)]
 #[UsesClass(Folder::class)]
 #[UsesClass(\OCA\Keepiq\Service\CredentialFields::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderContributionEdgesTest extends TestCase {
 
 	/**
@@ -246,7 +248,7 @@ class TeamFolderContributionEdgesTest extends TestCase {
 			$rows[] = $row;
 		}
 
-		$this->memberships->method('membershipRowsForUser')->with('hank')->willReturn($rows);
+		$this->memberships->method('membershipRowsForUser')->willReturnMap([['hank', $rows]]);
 		$this->folders->method('findById')->willReturnCallback(static function (string $id): Folder {
 			if ($id !== 'folder-ops') {
 				throw new DoesNotExistException('none');
