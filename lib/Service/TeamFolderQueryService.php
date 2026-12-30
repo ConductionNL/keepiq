@@ -458,14 +458,13 @@ class TeamFolderQueryService {
 
 		$rows = [];
 		foreach ($teamFolders as $candidate) {
-			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $candidate->getId()) as $membership) {
-				if ($membership->effectiveGrade() === 'manage') {
-					$rows[] = $membership;
-				}
-			}
+			$rows[] = array_filter(
+				$this->memberMapper->findByTeamFolder(teamFolderId: $candidate->getId()),
+				static fn (TeamFolderMember $membership): bool => $membership->effectiveGrade() === 'manage'
+			);
 		}
 
-		return $rows;
+		return array_merge(...$rows);
 	}//end manageRows()
 
 	/**
