@@ -1230,24 +1230,17 @@ export const useImportStore = defineStore('import', {
 		 * @return {object} The summary the result step shows.
 		 * @spec openspec/specs/secret-import/spec.md#requirement-chunked-batch-commit
 		 */
-		summaryOf({
-			created,
-			tagged,
-			foldersCreated,
-			teams,
-			createdTypes,
-			typeFallbacks,
-		}) {
+		summaryOf(done) {
 			return {
-				imported: created,
+				imported: done.created,
 				skippedDuplicates: skippedDuplicateCount(
 					this.duplicates,
 					this.duplicateResolutions,
 				),
 				rejected: this.rejected.length,
-				foldersCreated: foldersCreated.size,
-				tagged,
-				...this.summaryLists({ teams, createdTypes, typeFallbacks }),
+				foldersCreated: done.foldersCreated.size,
+				tagged: done.tagged,
+				...this.summaryLists(done),
 			}
 		},
 
