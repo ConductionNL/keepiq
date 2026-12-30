@@ -280,6 +280,27 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame('0.1.6', $provided['appVersion'] ?? null);
 	}//end testCatchAllRendersThePage()
 
+	/**
+	 * The SPA page opts in to WebAssembly and same-origin workers.
+	 *
+	 * Link-share key derivation runs the Argon2id WASM module in the browser,
+	 * so a page without 'wasm-unsafe-eval' cannot derive the key at all.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-dashboard-wasm-csp-survives-the-change
+	 *
+	 * @return void
+	 */
+	public function testPageAllowsTheArgon2idWasmModuleAndSelfWorkers(): void {
+		$this->appManager->method('getAppVersion')->willReturn('0.1.6');
+
+		$policy = $this->controller()->page()->getContentSecurityPolicy()->buildPolicy();
+		$catchAll = $this->controller()->catchAll()->getContentSecurityPolicy()->buildPolicy();
+
+		$this->assertStringContainsString('wasm-unsafe-eval', $policy);
+		$this->assertStringContainsString("worker-src 'self'", $policy);
+		$this->assertStringContainsString('wasm-unsafe-eval', $catchAll);
+	}//end testPageAllowsTheArgon2idWasmModuleAndSelfWorkers()
+
 
 	/**
 	 * The web app reads whether a login's one-time code and passkeys are stored, and the release that

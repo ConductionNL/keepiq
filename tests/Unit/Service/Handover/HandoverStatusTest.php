@@ -104,4 +104,19 @@ class HandoverStatusTest extends TestCase {
 		$this->assertSame(['sent', 'shown', 'confirmed', 'expired', 'rotation_requested', 'revoked'], HandoverStatus::ALL);
 		$this->assertEqualsCanonicalizing(HandoverStatus::ALL, array_keys(HandoverStatus::TRANSITIONS));
 	}//end testThereAreSixStatuses()
+
+	/**
+	 * The sources of a status are the statuses whose transitions list it, in the order of the table.
+	 *
+	 * @return void
+	 */
+	public function testTheSourcesOfAStatus(): void {
+		$status = new HandoverStatus();
+
+		$this->assertSame(['sent', 'rotation_requested'], $status->sourcesOf('shown'));
+		$this->assertSame(['shown', 'confirmed', 'expired'], $status->sourcesOf('rotation_requested'));
+		$this->assertSame([], $status->sourcesOf('sent'));
+		$this->assertSame(['sent'], $status->sourcesOf('revoked'));
+		$this->assertSame([], $status->sourcesOf('unknown'));
+	}//end testTheSourcesOfAStatus()
 }//end class

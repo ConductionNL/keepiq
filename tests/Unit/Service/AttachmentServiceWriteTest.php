@@ -255,6 +255,8 @@ class AttachmentServiceWriteTest extends TestCase {
 	 * A complete upload writes the blob, the row, the owner grant and the audit event, in order.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/encrypted-attachments/spec.md#scenario-upload-dispatches-a-content-free-event
 	 */
 	public function testUploadWritesInOrder(): void {
 		$this->assertSame(

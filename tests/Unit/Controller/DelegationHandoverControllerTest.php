@@ -170,6 +170,7 @@ class DelegationHandoverControllerTest extends TestCase {
 	 * A non-admin is told so, rather than being left to guess.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testCapabilitiesReportsFalseForANonAdmin(): void {
 		$this->signIn('someuser');

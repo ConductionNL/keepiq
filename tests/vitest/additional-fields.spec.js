@@ -12,6 +12,8 @@
  * @spec openspec/specs/secrets-write-ui/spec.md#requirement-create-a-secret-from-the-ui
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
 	memberNameError,
@@ -163,5 +165,67 @@ describe('fields from a 0.3.14 test build', () => {
 		expect(fieldValueOf({ value: 'x', kind: 'linked' })).toBe('x')
 		expect(fieldValueOf('y')).toBe('y')
 		expect(fieldValueOf(undefined)).toBe('')
+	})
+})
+
+/**
+ * @spec openspec/specs/vault-custom-fields/spec.md#requirement-custom-fields-carry-a-schema
+ */
+describe('a custom field with limits', () => {
+	const port = {
+		name: 'Port',
+		value: '5432',
+		schema: { type: 'integer', minimum: 1, maximum: 65535 },
+	}
+
+	it('stores the value as text and its limits under `@schema`', () => {
+		expect(membersToObject([port])).toEqual({
+			Port: '5432',
+			'@schema': {
+				Port: { type: 'integer', minimum: 1, maximum: 65535 },
+			},
+		})
+	})
+
+	it('lists only the field when the blob is read back, never `@schema`', () => {
+		const members = objectToMembers(membersToObject([port]))
+
+		expect(members.map((member) => member.name)).toEqual(['Port'])
+		expect(members[0].schema).toEqual(port.schema)
+	})
+
+	it('reads a blob saved without `@schema` as plain text fields', () => {
+		expect(objectToMembers({ tenant: 'acme', region: 'eu' })).toEqual([
+			{ name: 'tenant', value: 'acme', schema: { type: 'string' } },
+			{ name: 'region', value: 'eu', schema: { type: 'string' } },
+		])
+	})
+})
+
+// vault-custom-fields 'An application reads a typed secret': the blob an
+// application decrypts has the shape docs/additional-fields.md shows.
+describe('the `@schema` entry the application documentation shows', () => {
+	const doc = readFileSync(
+		resolve(__dirname, '../../docs/additional-fields.md'),
+		'utf8',
+	)
+	const section = doc.slice(doc.indexOf('## The `@schema` entry'))
+	const example = JSON.parse(section.match(/```json\n([\s\S]*?)\n```/)[1])
+
+	it('is exactly what the web app writes for those fields', () => {
+		const members = objectToMembers(example)
+
+		expect(members.map((member) => member.name)).toEqual([
+			'Replicas',
+			'Service account',
+		])
+		expect(membersToObject(members)).toEqual(example)
+	})
+
+	it('leaves the fields once an application skips `@schema`', () => {
+		const fields = Object.keys(example).filter((name) => name !== '@schema')
+
+		expect(fields).toEqual(['Replicas', 'Service account'])
+		expect(Object.keys(example['@schema'])).toEqual(fields)
 	})
 })

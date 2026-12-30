@@ -130,6 +130,7 @@ class AdminApplicationControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/admin-api/spec.md#requirement-admin-api-covers-the-administration-jobs
+	 * @spec openspec/specs/admin-api/spec.md#scenario-script-approves-a-pending-application
 	 */
 	public function testApproveRecordsTheCallerAsApprover(): void {
 		$this->applications->expects($this->exactly(2))->method('approve')

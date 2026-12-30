@@ -287,6 +287,7 @@ class FederationPartnerControllerTest extends TestCase {
 	 * changed.
 	 *
 	 * @return void
+	 *
 	 */
 	public function testRepinAnswersThePartnerAndWhetherItChanged(): void {
 		$admin = $this->createMock(IUser::class);

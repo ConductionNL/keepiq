@@ -163,6 +163,8 @@ class SecretTypeServiceTest extends TestCase {
 	/**
 	 * System types cannot be modified.
 	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
+	 *
 	 * @return void
 	 */
 	public function testSystemTypeImmutable(): void {
@@ -176,6 +178,7 @@ class SecretTypeServiceTest extends TestCase {
 	/**
 	 * A system type cannot be deleted either, not even by an admin.
 	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 * @spec openspec/specs/card-identity-items/spec.md#requirement-payment-card-and-identity-system-types
 	 * @spec openspec/specs/passkey-item-type/spec.md#requirement-passkey-system-secret-type
 	 *
@@ -245,6 +248,8 @@ class SecretTypeServiceTest extends TestCase {
 	/**
 	 * Deleting a custom type reassigns its secrets to login.
 	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
+	 *
 	 * @return void
 	 */
 	public function testDeleteTypeFallsBackToLogin(): void {
@@ -264,7 +269,26 @@ class SecretTypeServiceTest extends TestCase {
 	}//end testDeleteTypeFallsBackToLogin()
 
 	/**
+	 * Only an administrator may delete a global type; a user's own request is refused untouched.
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
+	 *
+	 * @return void
+	 */
+	public function testNonAdminCannotDeleteGlobalType(): void {
+		$this->mapper->method('findById')->willReturn($this->makeType(scope: 'global', ownerId: null));
+		$this->secretMapper->expects($this->never())->method('reassignType');
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->expectException(ForbiddenException::class);
+
+		$this->service->deleteType(id: 'type-1', userId: 'alice', isAdmin: false);
+	}//end testNonAdminCannotDeleteGlobalType()
+
+	/**
 	 * resolveTypeForSecret returns the login type when no type is given.
+	 *
+	 * @spec openspec/specs/secrets/spec.md#requirement-secret-types
 	 *
 	 * @return void
 	 */

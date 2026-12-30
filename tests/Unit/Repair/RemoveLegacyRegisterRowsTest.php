@@ -230,6 +230,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * Empty Keepiq leftovers are removed; another app's same-slug schema is not.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-empty-leftovers-are-removed-when-openregister-is-installed
+	 *
 	 * @return void
 	 */
 	public function testRemovesEmptyLeftoversAndNothingElse(): void {
@@ -300,6 +302,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * A schema with rows, in its data table or the legacy shared table, is kept.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-rows-that-still-hold-objects-are-kept
+	 *
 	 * @return void
 	 */
 	public function testKeepsASchemaThatHoldsObjects(): void {
@@ -337,6 +341,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	 * (a) A data table is found by name even when its register no longer lists
 	 * the schema, so a schema with rows there is kept.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-tables-are-found-by-name-not-from-the-registers-list
+	 *
 	 * @return void
 	 */
 	public function testFindsDataTablesTheRegisterNoLongerLists(): void {
@@ -354,6 +360,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * (b) A Keepiq register with an empty list but populated data tables is kept.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-rows-that-still-hold-objects-are-kept
+	 *
 	 * @return void
 	 */
 	public function testKeepsAKeepiqRegisterWhoseTablesHoldRows(): void {
@@ -369,6 +377,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 
 	/**
 	 * (c) A register with a Keepiq slug owned by another application stays.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-another-applications-register-with-a-keepiq-slug-is-left-alone
 	 *
 	 * @return void
 	 */
@@ -386,6 +396,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * (d) A failure after the first delete rolls everything back, and the next
 	 * run removes it all.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-a-failure-rolls-back-and-the-next-run-converges
 	 *
 	 * @return void
 	 */
@@ -459,6 +471,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 	/**
 	 * Without OpenRegister's tables the step touches none of them.
 	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-nothing-happens-without-openregisters-tables
+	 *
 	 * @return void
 	 */
 	public function testDoesNothingWithoutOpenRegisterTables(): void {
@@ -474,6 +488,8 @@ final class RemoveLegacyRegisterRowsTest extends TestCase {
 
 	/**
 	 * A second run deletes and drops nothing.
+	 *
+	 * @spec openspec/specs/app-shell/spec.md#scenario-a-second-run-is-a-no-op
 	 *
 	 * @return void
 	 */

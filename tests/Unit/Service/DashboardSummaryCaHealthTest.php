@@ -51,6 +51,8 @@ class DashboardSummaryCaHealthTest extends TestCase {
 	 * The card carries status, both expiries and the issued count.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#scenario-ca-healthy
 	 */
 	public function testAdminCardMirrorsTheCaStatus(): void {
 		$ca = $this->createMock(CertificateAuthorityService::class);

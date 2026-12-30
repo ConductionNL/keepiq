@@ -18,7 +18,7 @@
         "php": "^8.4.28",
         "phpseclib/phpseclib": "^4.0",
         "ramsey/uuid": "^4.9",
-        "web-token/jwt-library": "^4.0"
+        "web-token/jwt-library": "^5.0"
     },
     "require-dev": {
         "bamarni/composer-bin-plugin": "^1.8",

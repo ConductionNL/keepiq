@@ -293,6 +293,7 @@ describe('two-factor policy', () => {
 })
 
 describe('server quirks', () => {
+	// @spec openspec/specs/extension-clipboard/spec.md#scenario-page-by-page
 	it('reads every page of a vault of 250 items', async () => {
 		const many = Array.from({ length: 250 }, (_, i) => secretRow({ id: `s${i}` }))
 		server({

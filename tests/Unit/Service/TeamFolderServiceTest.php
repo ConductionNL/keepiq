@@ -1154,6 +1154,44 @@ class TeamFolderServiceTest extends TestCase {
 	}//end testOffboardRemovesDirectRowsAndReportsCoveringGroups()
 
 	/**
+	 * A leaver who is a direct member of two team folders loses both rows,
+	 * and the summary counts both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/team-folder-sharing/spec.md#scenario-direct-membership-rows-are-removed
+	 */
+	public function testOffboardRemovesEveryDirectRowAndCountsThem(): void {
+		$this->groupManager->method('isAdmin')->willReturn(true);
+		$this->shareTargetMapper->method('findByTargetUser')->willReturn([]);
+		$this->mapper->method('findByOwner')->willReturn([]);
+
+		$finance = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-finance');
+		$finance->setId('m-carol-finance');
+		$ops = $this->buildMember(type: 'user', id: 'carol', tfId: 'tf-ops');
+		$ops->setId('m-carol-ops');
+		$this->memberMapper->method('findUserMemberships')->with('carol')->willReturn([$finance, $ops]);
+		$carol = $this->createMock(originalClassName: IUser::class);
+		$carol->method('getUID')->willReturn('carol');
+		$this->userManager->method('get')->willReturn($carol);
+		$this->groupManager->method('getUserGroupIds')->willReturn([]);
+
+		$deleted = [];
+		$this->memberMapper->method('delete')->willReturnCallback(
+			static function (TeamFolderMember $row) use (&$deleted) {
+				$deleted[] = $row->getId();
+				return $row;
+			}
+		);
+
+		$summary = $this->service->offboard(leavingUserId: 'carol', successorUserId: 'dave', adminId: 'admin');
+
+		$this->assertSame(['m-carol-finance', 'm-carol-ops'], $deleted);
+		$this->assertSame(2, $summary['membershipsRemoved']);
+		$this->assertSame([], $summary['stillCoveredByGroups']);
+	}//end testOffboardRemovesEveryDirectRowAndCountsThem()
+
+	/**
 	 * admin-member-overview-and-offboarding §1.3: the TEAM_FOLDER_OFFBOARDED
 	 * event keeps the removed row count and the covering group ids through
 	 * the audit whitelist, and carries no key material.

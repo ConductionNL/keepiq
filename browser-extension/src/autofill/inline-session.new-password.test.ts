@@ -85,6 +85,14 @@ describe('the strong-password offer', () => {
 		expect(await stored()).toBeUndefined()
 	})
 
+	it('offers no strong password while inline suggestions are off, and offers one again once they are on', async () => {
+		await browser.storage.local.set({ [`settings.${accountId}`]: { inlineSuggestions: false } })
+		expect(await openSession(OPEN, content())).toBeNull()
+		expect(await stored()).toBeUndefined()
+		await browser.storage.local.set({ [`settings.${accountId}`]: { inlineSuggestions: true } })
+		expect(await openSession(OPEN, content())).not.toBeNull()
+	})
+
 	it('generates and fills nothing for a press the host does not confirm, as a page script\'s click', async () => {
 		const { key } = await openWithState()
 		verified = false
