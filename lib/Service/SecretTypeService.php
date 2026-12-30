@@ -397,37 +397,34 @@ class SecretTypeService implements SecretTypeServiceInterface {
 	 * @throws ForbiddenException When the requester may not manage the type
 	 */
 	private function loadManageable(string $id, string $userId, bool $isAdmin): SecretType {
-		try {
-			$type = $this->mapper->findById($id);
-		} catch (DoesNotExistException) {
-			// An unknown id is a 404, not a refusal: the client can tell "gone" from "not yours".
-			throw new NotFoundException(message: 'Secret type not found');
-		}
-
-		$this->assertManageableBy(type: $type, userId: $userId, isAdmin: $isAdmin);
-
-		return $type;
-	}//end loadManageable()
-
-	/**
-	 * Refuse a type the requester may not manage, by its scope.
-	 *
-	 * @param SecretType $type    The type
-	 * @param string     $userId  The requesting Nextcloud user ID
-	 * @param bool       $isAdmin Whether the requester is an administrator
-	 *
-	 * @return void
-	 *
-	 * @throws ForbiddenException When the requester may not manage the type
-	 */
-	private function assertManageableBy(SecretType $type, string $userId, bool $isAdmin): void {
+		$type = $this->findType(id: $id);
 		match ($type->getScope()) {
 			'system' => throw new ForbiddenException(message: 'System secret types cannot be modified or deleted'),
 			'user' => $this->assertOwnedBy(type: $type, userId: $userId),
 			'global' => $this->assertAdmin(isAdmin: $isAdmin),
 			default => null,
 		};
-	}//end assertManageableBy()
+
+		return $type;
+	}//end loadManageable()
+
+	/**
+	 * Load a type by its id.
+	 *
+	 * @param string $id The type ID
+	 *
+	 * @return SecretType
+	 *
+	 * @throws NotFoundException When no type has this id
+	 */
+	private function findType(string $id): SecretType {
+		try {
+			return $this->mapper->findById($id);
+		} catch (DoesNotExistException) {
+			// An unknown id is a 404, not a refusal: the client can tell "gone" from "not yours".
+			throw new NotFoundException(message: 'Secret type not found');
+		}
+	}//end findType()
 
 	/**
 	 * Refuse a user type that belongs to someone else.

@@ -210,7 +210,7 @@ class SecretUrlService {
 		}
 
 		foreach ($this->rowJudge->rowsOfSource(sourceId: $source->getId())->notHeldBack() as $row) {
-			$copy = $this->copyHeldBy(row: $row, source: $source, secrets: $this->secretMapper);
+			$copy = $this->copyHeldBy(row: $row, source: $source);
 			if ($copy !== null) {
 				$this->mapper->replaceForSecret(secretId: $copy->getId(), ownerId: $copy->getOwnerId(), urls: $urls);
 			}
@@ -223,25 +223,36 @@ class SecretUrlService {
 	 *
 	 * @param ShareTarget $row    The share row
 	 * @param Secret      $source The owner's login
-	 * @param SecretMapper $secrets The secret mapper
 	 *
 	 * @return Secret|null
 	 *
 	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
 	 */
-	private function copyHeldBy(ShareTarget $row, Secret $source, SecretMapper $secrets): ?Secret {
-		try {
-			$copy = $secrets->findById((string)$row->getSecretId());
-		} catch (DoesNotExistException) {
-			return null;
-		}
-
-		if ($copy->getId() === $source->getId() || $row->isHeldByTarget(copy: $copy) === false) {
+	private function copyHeldBy(ShareTarget $row, Secret $source): ?Secret {
+		$copy = $this->copyOf(row: $row);
+		if ($copy === null || $copy->getId() === $source->getId() || $row->isHeldByTarget(copy: $copy) === false) {
 			return null;
 		}
 
 		return $copy;
 	}//end copyHeldBy()
+
+	/**
+	 * The recipient copy a share row points at, null when it is gone or no secret mapper is wired.
+	 *
+	 * @param ShareTarget $row The share row
+	 *
+	 * @return Secret|null
+	 *
+	 * @spec openspec/specs/website-addresses/spec.md#requirement-a-login-carries-several-website-addresses
+	 */
+	private function copyOf(ShareTarget $row): ?Secret {
+		try {
+			return $this->secretMapper?->findById((string)$row->getSecretId());
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end copyOf()
 
 	/**
 	 * Serialised secrets with their `additionalUrls`, an empty list for one

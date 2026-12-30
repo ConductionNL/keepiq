@@ -324,12 +324,7 @@ class SettingsService {
 	 */
 	private function preferenceValue(string $key, mixed $value): string {
 		if (is_bool($value) === true) {
-			$encoded = '0';
-			if ($value === true) {
-				$encoded = '1';
-			}
-
-			$value = $encoded;
+			$value = (string)(int)$value;
 		}
 
 		// Reject an out-of-set staleness threshold so the client cannot store

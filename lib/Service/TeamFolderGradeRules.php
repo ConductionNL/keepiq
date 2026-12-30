@@ -34,6 +34,8 @@ use OCP\IGroupManager;
 
 /**
  * Grade and membership rules for team folders, split out of TeamFolderQueryService.
+ *
+ * @spec openspec/specs/folder-permission-grades/spec.md#requirement-effective-grade-is-the-highest-grade-along-the-ancestor-folder-chain
  */
 class TeamFolderGradeRules {
 	/**
@@ -55,16 +57,17 @@ class TeamFolderGradeRules {
 	}//end __construct()
 
 	/**
-	 * Whether a walk up the folder chain goes on: a folder is named and the hop limit is not reached.
+	 * Whether a walk up the folder chain goes on: a folder is named and hops are left.
 	 *
 	 * @param string|null $folderId The folder to visit next
-	 * @param int         $hops     The folders visited so far
-	 * @param int         $limit    The most folders to visit
+	 * @param int         $hopsLeft The folders the walk may still visit
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-effective-grade-is-the-highest-grade-along-the-ancestor-folder-chain
 	 */
-	public function isChainLink(?string $folderId, int $hops, int $limit): bool {
-		return $folderId !== null && $folderId !== '' && $hops < $limit;
+	public function isChainLink(?string $folderId, int $hopsLeft): bool {
+		return $folderId !== null && $folderId !== '' && $hopsLeft > 0;
 	}//end isChainLink()
 
 	/**
@@ -74,6 +77,8 @@ class TeamFolderGradeRules {
 	 * @param string      $candidate Another grade
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-effective-grade-is-the-highest-grade-along-the-ancestor-folder-chain
 	 */
 	public function higherGrade(?string $current, string $candidate): string {
 		$ranks = array_flip(TeamFolderMember::GRADES);
@@ -90,6 +95,8 @@ class TeamFolderGradeRules {
 	 * @param TeamFolderMember $membership The membership row
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-effective-grade-is-the-highest-grade-along-the-ancestor-folder-chain
 	 */
 	public function hasExpired(TeamFolderMember $membership): bool {
 		return $membership->getExpiresAt() !== null && $membership->getExpiresAt() <= new DateTime();
@@ -102,6 +109,8 @@ class TeamFolderGradeRules {
 	 * @param string[] $userIds The users to look for
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
 	 */
 	public function isUserAmong(string $userId, array $userIds): bool {
 		foreach ($userIds as $candidate) {
@@ -143,6 +152,8 @@ class TeamFolderGradeRules {
 	 * @param string           $userId     The user ID
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
 	 */
 	public function rowNamesUser(TeamFolderMember $membership, string $userId): bool {
 		if ($membership->getMemberType() === 'user') {
@@ -160,6 +171,8 @@ class TeamFolderGradeRules {
 	 * @param string[] $userIds The users to look for
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/folder-permission-grades/spec.md#requirement-only-the-owner-governs-managers-and-the-folder-itself
 	 */
 	public function hasMemberAmong(string $groupId, array $userIds): bool {
 		foreach ($userIds as $userId) {

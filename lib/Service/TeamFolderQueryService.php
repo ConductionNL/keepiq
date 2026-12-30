@@ -324,7 +324,7 @@ class TeamFolderQueryService {
 		$best = null;
 		$folderId = $secret->getFolderId();
 		$hops = 0;
-		while ($this->rules->isChainLink(folderId: $folderId, hops: $hops, limit: 50) === true) {
+		while ($this->rules->isChainLink(folderId: $folderId, hopsLeft: (50 - $hops)) === true) {
 			++$hops;
 			$best = $this->gradeAtFolder(folderId: $folderId, running: ['userId' => $userId, 'best' => $best]);
 			if ($best === 'manage') {
@@ -723,7 +723,7 @@ class TeamFolderQueryService {
 		$found = [];
 		$current = $folderId;
 		$guard = 0;
-		while ($this->rules->isChainLink(folderId: $current, hops: $guard, limit: 100) === true) {
+		while ($this->rules->isChainLink(folderId: $current, hopsLeft: (100 - $guard)) === true) {
 			++$guard;
 			$teamFolder = $this->teamFolderAt(folderId: $current);
 			if ($teamFolder !== null) {

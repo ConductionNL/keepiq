@@ -489,7 +489,11 @@ class ShareAuthorizationService {
 			return null;
 		}
 
-		return $this->gradeOfLiveCopy(source: $source, userId: $userId, copy: $copy);
+		if ($this->isRestrictedCopy(copy: $copy) === true) {
+			return 'none';
+		}
+
+		return $this->sharedGroupGrade(source: $source, userId: $userId);
 	}//end copyGrade()
 
 	/**
@@ -510,22 +514,20 @@ class ShareAuthorizationService {
 	}//end trustedLiveCopy()
 
 	/**
-	 * `write` for an unrestricted copy held by a member of a group the source is shared with, `none` otherwise.
+	 * `write` for the holder of an unrestricted copy who is a member of a group the source is shared with, `none` otherwise.
 	 *
 	 * @param Secret $source The source secret
-	 * @param string $userId The copy's holder
-	 * @param Secret $copy   The live copy
+	 * @param string $userId The holder of an unrestricted live copy
 	 *
 	 * @return string
 	 */
-	private function gradeOfLiveCopy(Secret $source, string $userId, Secret $copy): string {
-		$restricted = $this->isRestrictedCopy(copy: $copy) === true;
-		if ($restricted === false && $this->isInSharedGroup(source: $source, userId: $userId) === true) {
+	private function sharedGroupGrade(Secret $source, string $userId): string {
+		if ($this->isInSharedGroup(source: $source, userId: $userId) === true) {
 			return 'write';
 		}
 
 		return 'none';
-	}//end gradeOfLiveCopy()
+	}//end sharedGroupGrade()
 
 	/**
 	 * The secret a trusted share row points at, unless its access has ended.

@@ -1796,17 +1796,19 @@ class SecretService implements SecretServiceInterface {
 	 * @spec openspec/changes/vault-favourites-tags-and-last-used/specs/vault-list-organisation/spec.md#requirement-tags-per-holder
 	 */
 	public function search(string $userId, string $term, SecretListQuery $query): array {
-		$limit = $this->clampLimit(limit: $query->window->limit);
-		$page = max(1, $query->window->page);
-		$term = trim($term);
+		$search = new SecretSearch(
+			userId: $userId,
+			term: trim($term),
+			query: $query,
+			page: max(1, $query->window->page),
+			limit: $this->clampLimit(limit: $query->window->limit)
+		);
 
-		if ($term === '') {
-			return ['items' => [], 'total' => 0, 'page' => $page, 'limit' => $limit];
+		if ($search->term === '') {
+			return ['items' => [], 'total' => 0, 'page' => $search->page, 'limit' => $search->limit];
 		}
 
-		$matched = $this->searchMatches(userId: $userId, term: $term, query: $query, targetCount: ($page * $limit));
-
-		return $this->searchPage(matched: $matched, userId: $userId, page: $page, limit: $limit);
+		return $this->searchPage(matched: $this->searchMatches(search: $search), search: $search);
 	}//end search()
 
 	/**
@@ -1817,21 +1819,18 @@ class SecretService implements SecretServiceInterface {
 	 * the window says nothing about how many survive it, so the scan then
 	 * runs to its ceiling.
 	 *
-	 * @param string          $userId      The requesting Nextcloud user ID
-	 * @param string          $term        The trimmed, non-empty search term
-	 * @param SecretListQuery $query       The folder, type, star and tag filters
-	 * @param int             $targetCount How many hits fill the requested window
+	 * @param SecretSearch $search The search, with a non-empty term
 	 *
 	 * @return Secret[]
 	 */
-	private function searchMatches(string $userId, string $term, SecretListQuery $query, int $targetCount): array {
-		$tag = mb_strtolower(trim((string)$query->filters->tag));
-		if ($this->hasListFilters(query: $query, tag: $tag) === false) {
-			return $this->fuzzyMatch(userId: $userId, term: $term, targetCount: $targetCount);
+	private function searchMatches(SecretSearch $search): array {
+		$tag = mb_strtolower(trim((string)$search->query->filters->tag));
+		if ($this->hasListFilters(query: $search->query, tag: $tag) === false) {
+			return $this->fuzzyMatch(userId: $search->userId, term: $search->term, targetCount: $search->targetCount());
 		}
 
-		$matched = $this->fuzzyMatch(userId: $userId, term: $term, targetCount: 0);
-		return $this->keepListFilters(secrets: $matched, userId: $userId, query: $query, tag: $tag);
+		$matched = $this->fuzzyMatch(userId: $search->userId, term: $search->term, targetCount: 0);
+		return $this->keepListFilters(secrets: $matched, userId: $search->userId, query: $search->query, tag: $tag);
 	}//end searchMatches()
 
 	/**
@@ -1852,21 +1851,19 @@ class SecretService implements SecretServiceInterface {
 	/**
 	 * One page of search hits, serialised for the user with their tags.
 	 *
-	 * @param Secret[] $matched Every hit, in order
-	 * @param string   $userId  The requesting Nextcloud user ID
-	 * @param int      $page    The page, from 1
-	 * @param int      $limit   The page size
+	 * @param Secret[]     $matched Every hit, in order
+	 * @param SecretSearch $search  The search, for its user and page
 	 *
 	 * @return array{items: array<int,array<string,mixed>>, total: int, page: int, limit: int}
 	 */
-	private function searchPage(array $matched, string $userId, int $page, int $limit): array {
-		$window = array_slice($matched, (($page - 1) * $limit), $limit);
+	private function searchPage(array $matched, SecretSearch $search): array {
+		$items = $this->serialiseAllFor(secrets: $search->pageOf(matched: $matched), userId: $search->userId);
 
 		return [
-			'items' => $this->withTags(items: $this->serialiseAllFor(secrets: $window, userId: $userId), userId: $userId),
+			'items' => $this->withTags(items: $items, userId: $search->userId),
 			'total' => count($matched),
-			'page' => $page,
-			'limit' => $limit,
+			'page' => $search->page,
+			'limit' => $search->limit,
 		];
 	}//end searchPage()
 
@@ -2086,7 +2083,7 @@ class SecretService implements SecretServiceInterface {
 	 */
 	private function isFuzzyHit(Secret $secret, string $termLower, int $tolerance): bool {
 		foreach ($this->fuzzyCandidates(secret: $secret) as $candidate) {
-			if ($this->isWithinTolerance(candidate: $candidate, termLower: $termLower, tolerance: $tolerance) === true) {
+			if ($this->fuzzyDistance(candidate: $candidate, termLower: $termLower) <= $tolerance) {
 				return true;
 			}
 		}
@@ -2112,18 +2109,19 @@ class SecretService implements SecretServiceInterface {
 	}//end fuzzyCandidates()
 
 	/**
-	 * Whether the whole candidate, or one of its words, is within tolerance of the term.
+	 * The Levenshtein distance of the term to the whole candidate or to its closest word, whichever is smaller.
 	 *
 	 * @param string $candidate The lowercased name or url
 	 * @param string $termLower The lowercase search term
-	 * @param int    $tolerance The maximum Levenshtein distance
 	 *
-	 * @return bool
+	 * @return int
 	 */
-	private function isWithinTolerance(string $candidate, string $termLower, int $tolerance): bool {
-		return levenshtein($termLower, $candidate) <= $tolerance
-			|| $this->closestWordDistance(candidate: $candidate, termLower: $termLower) <= $tolerance;
-	}//end isWithinTolerance()
+	private function fuzzyDistance(string $candidate, string $termLower): int {
+		return min(
+			levenshtein($termLower, $candidate),
+			$this->closestWordDistance(candidate: $candidate, termLower: $termLower)
+		);
+	}//end fuzzyDistance()
 
 	/**
 	 * The smallest edit distance between the term and any word of the candidate.

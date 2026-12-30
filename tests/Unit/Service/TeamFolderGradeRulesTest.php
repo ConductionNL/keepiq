@@ -62,10 +62,10 @@ class TeamFolderGradeRulesTest extends TestCase {
 	}
 
 	public function testChainStopsAtEmptyFolderAndAtTheHopLimit(): void {
-		$this->assertTrue($this->rules->isChainLink(folderId: 'f1', hops: 0, limit: 50));
-		$this->assertFalse($this->rules->isChainLink(folderId: null, hops: 0, limit: 50));
-		$this->assertFalse($this->rules->isChainLink(folderId: '', hops: 0, limit: 50));
-		$this->assertFalse($this->rules->isChainLink(folderId: 'f1', hops: 50, limit: 50));
+		$this->assertTrue($this->rules->isChainLink(folderId: 'f1', hopsLeft: 50));
+		$this->assertFalse($this->rules->isChainLink(folderId: null, hopsLeft: 50));
+		$this->assertFalse($this->rules->isChainLink(folderId: '', hopsLeft: 50));
+		$this->assertFalse($this->rules->isChainLink(folderId: 'f1', hopsLeft: 0));
 	}
 
 	public function testHigherGradeRanksReadWriteManage(): void {

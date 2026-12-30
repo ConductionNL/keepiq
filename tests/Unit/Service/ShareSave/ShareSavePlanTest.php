@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Tests\Unit\Service\ShareSave;
 
+use DateTime;
 use OCA\Keepiq\Db\Secret;
 use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
 use OCA\Keepiq\Service\ShareSave\ShareSavePath;
@@ -37,7 +38,17 @@ class ShareSavePlanTest extends TestCase {
 		$path = new ShareSavePath(row: $row, source: $row);
 		$entries = new ShareSaveEntries();
 
-		$plan = new ShareSavePlan(path: $path, entries: $entries, patch: ['title' => 'a'], version: null, kept: ['k' => 1], userId: 'alice');
+		$savedAt = new DateTime('@1700000000');
+
+		$plan = new ShareSavePlan(
+			path: $path,
+			entries: $entries,
+			patch: ['title' => 'a'],
+			version: null,
+			kept: ['k' => 1],
+			userId: 'alice',
+			savedAt: $savedAt
+		);
 
 		$this->assertSame(expected: $path, actual: $plan->path);
 		$this->assertSame(expected: $entries, actual: $plan->entries);
@@ -45,5 +56,6 @@ class ShareSavePlanTest extends TestCase {
 		$this->assertNull(actual: $plan->version);
 		$this->assertSame(expected: ['k' => 1], actual: $plan->kept);
 		$this->assertSame(expected: 'alice', actual: $plan->userId);
+		$this->assertSame(expected: $savedAt, actual: $plan->savedAt);
 	}//end testThePlanKeepsEveryInput()
 }//end class

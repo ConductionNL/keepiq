@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\Keepiq\Service\ShareSave;
 
+use DateTime;
+
 /**
  * The checked inputs of a share save, before its transaction.
  *
@@ -39,6 +41,7 @@ final class ShareSavePlan {
 	 * @param mixed               $version The version a restore comes from, or null
 	 * @param array<string,mixed> $kept    The head values a restore keeps
 	 * @param string              $userId  The caller
+	 * @param DateTime            $savedAt The version every written row gets
 	 *
 	 * @return void
 	 */
@@ -49,6 +52,7 @@ final class ShareSavePlan {
 		public readonly mixed $version,
 		public readonly array $kept,
 		public readonly string $userId,
+		public readonly DateTime $savedAt,
 	) {
 	}//end __construct()
 }//end class

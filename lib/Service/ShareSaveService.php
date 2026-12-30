@@ -31,6 +31,7 @@ use OCA\Keepiq\Exception\NotFoundException;
 use OCA\Keepiq\Exception\PartnerUpgradeRequiredException;
 use OCA\Keepiq\Exception\StaleWriteException;
 use OCA\Keepiq\Kernel\Contracts\ShareSaveServiceInterface;
+use OCA\Keepiq\Service\ShareSave\ShareSaveCall;
 use OCA\Keepiq\Service\ShareSave\ShareSaveEntries;
 use OCA\Keepiq\Service\ShareSave\ShareSaveHistory;
 use OCA\Keepiq\Service\PrivilegedAccess\PrivilegedCopyGate;
@@ -162,8 +163,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 	 * @spec openspec/specs/federated-sharing/spec.md#requirement-partner-shares-made-from-a-copy-are-reported
 	 */
 	public function save(string $id, ShareSaveRequest $request, string $userId): array {
-		$plan = $this->plan(id: $id, request: $request, userId: $userId);
-		$savedAt = $this->savedAt(path: $plan->path, request: $request);
+		$plan = $this->plan(call: new ShareSaveCall(id: $id, request: $request, userId: $userId));
 		$written = $this->dropStageWhenStale(
 			request: $request,
 			step: fn (): array => $this->atomic(
@@ -173,7 +173,7 @@ class ShareSaveService implements ShareSaveServiceInterface {
 					save: new ShareSaveWrite(
 						patch: $plan->patch,
 						entries: $plan->entries,
-						terms: new ShareSaveTerms(userId: $userId, savedAt: $savedAt, version: $plan->version, kept: $plan->kept)
+						terms: new ShareSaveTerms(userId: $userId, savedAt: $plan->savedAt, version: $plan->version, kept: $plan->kept)
 					)
 				),
 				db: $this->db
@@ -184,25 +184,20 @@ class ShareSaveService implements ShareSaveServiceInterface {
 			$this->history->logRestore(secret: $written['secret'], version: $plan->version, userId: $userId);
 		}
 
-		return $this->body(written: $written, plan: $plan, savedAt: $savedAt);
+		return $this->body(written: $written, plan: $plan);
 	}//end save()
 
 	/**
 	 * Check the request against the caller's row and settle what the save writes.
 	 *
-	 * @param string $id The caller's row
-	 * @param ShareSaveRequest $request A one-call request or a stage's final call
-	 * @param string $userId The caller
+	 * @param ShareSaveCall $call The caller's row, the request and the caller
 	 *
-	 * @return ShareSavePlan The path, lists and patch, with the restore's version and kept values
+	 * @return ShareSavePlan The path, lists and patch, with the restore's version and kept values and the version every row gets
 	 */
-	private function plan(string $id, ShareSaveRequest $request, string $userId): ShareSavePlan {
-		[$path, $entries] = $this->open(id: $id, request: $request, userId: $userId, fields: array_keys((array)$request->patch));
-
-		$version = null;
-		if ($request->restoredFrom !== null) {
-			$version = $this->history->versionToRestore(versionId: $request->restoredFrom, row: $path->row, userId: $userId);
-		}
+	private function plan(ShareSaveCall $call): ShareSavePlan {
+		[$request, $userId] = [$call->request, $call->userId];
+		[$path, $entries] = $this->open(id: $call->id, request: $request, userId: $userId, fields: array_keys((array)$request->patch));
+		$version = $this->versionToRestore(call: $call, path: $path);
 
 		$request->assertConsistent(entries: $entries);
 		$patch = (array)$request->patch;
@@ -212,26 +207,42 @@ class ShareSaveService implements ShareSaveServiceInterface {
 		}
 
 		$this->scope->assertComplete(path: $path, entries: $entries, userId: $userId);
+		$savedAt = $this->savedAt(path: $path, request: $request);
 
-		return new ShareSavePlan(path: $path, entries: $entries, patch: $patch, version: $version, kept: $kept, userId: $userId);
+		return new ShareSavePlan(path: $path, entries: $entries, patch: $patch, version: $version, kept: $kept, userId: $userId, savedAt: $savedAt);
 	}//end plan()
+
+	/**
+	 * The version a restore comes from, checked against the caller's row; null for a plain save.
+	 *
+	 * @param ShareSaveCall $call The caller's row, the request and the caller
+	 * @param ShareSavePath $path The caller's row and its path
+	 *
+	 * @return mixed
+	 */
+	private function versionToRestore(ShareSaveCall $call, ShareSavePath $path): mixed {
+		if ($call->request->restoredFrom === null) {
+			return null;
+		}
+
+		return $this->history->versionToRestore(versionId: $call->request->restoredFrom, row: $path->row, userId: $call->userId);
+	}//end versionToRestore()
 
 	/**
 	 * Build the 200 body of a save.
 	 *
 	 * @param array<string,mixed> $written The write's result
-	 * @param ShareSavePlan $plan The checked inputs of the save
-	 * @param DateTime $savedAt The version every row got
+	 * @param ShareSavePlan $plan The checked inputs of the save, with the version every row got
 	 *
 	 * @return array<string,mixed> The 200 body
 	 */
-	private function body(array $written, ShareSavePlan $plan, DateTime $savedAt): array {
+	private function body(array $written, ShareSavePlan $plan): array {
 		return [
 			// A privileged copy outside its window comes back without its
 			// ciphertext (capability-requirements-from-the-matrix 3.1).
 			'secret' => $this->privilegedGate?->serialisedFor(secret: $written['secret'], userId: $plan->userId)
 				?? $written['secret']->jsonSerialize(),
-			'sourceUpdatedAt' => $savedAt->format(DATE_ATOM),
+			'sourceUpdatedAt' => $plan->savedAt->format(DATE_ATOM),
 			'copies' => ['written' => $written['copies'], 'skipped' => count($plan->entries->skipped)],
 			'federated' => $this->federatedSummary(written: $written, entries: $plan->entries),
 		];

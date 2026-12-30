@@ -147,7 +147,7 @@ class ShareSourceVersion {
 			return ['reason' => 'invalid', 'extra' => []];
 		}
 
-		if ($this->isStale(sent: $sent, sourceId: $sourceId, versions: $versions) === false) {
+		if ($this->isStale(row: $row, versions: $versions) === false) {
 			return null;
 		}
 
@@ -155,15 +155,16 @@ class ShareSourceVersion {
 	}//end refusal()
 
 	/**
-	 * Whether a sent source time was checked and no longer matches the locked version.
+	 * Whether the row's sent source time was checked and no longer matches the locked version.
 	 *
-	 * @param string|null                  $sent     The sent time, or null when none was sent
-	 * @param string                       $sourceId The source secret id
+	 * @param array<string,mixed>          $row      The submitted row, naming a moment or none
 	 * @param array<string,DateTime|null>  $versions The locked versions by source id
 	 *
 	 * @return bool
 	 */
-	private function isStale(?string $sent, string $sourceId, array $versions): bool {
+	private function isStale(array $row, array $versions): bool {
+		$sent     = $this->sent(row: $row);
+		$sourceId = (string)($row['sourceSecretId'] ?? '');
 		if ($sent === null || array_key_exists($sourceId, $versions) === false) {
 			return false;
 		}

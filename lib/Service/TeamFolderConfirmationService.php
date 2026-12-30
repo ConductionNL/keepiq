@@ -152,34 +152,74 @@ class TeamFolderConfirmationService implements TeamFolderConfirmationServiceInte
 			throw new InvalidArgumentException(message: 'Not authorized to manage this team folder');
 		}
 
-		$subtreeIds = $this->subtreeIds(teamFolder: $teamFolder);
-		$eligible = $this->eligibleTargets(teamFolder: $teamFolder, confirmerId: $userId);
-
-		return $this->registerSafeRows(
+		$scope = new TeamFolderConfirmationScope(
 			teamFolder: $teamFolder,
-			rows: $rows,
-			subtreeIds: $subtreeIds,
-			eligible: $eligible,
+			subtreeIds: $this->subtreeIds(teamFolder: $teamFolder),
+			eligible: $this->eligibleTargets(teamFolder: $teamFolder, confirmerId: $userId),
 			userId: $userId
 		);
+
+		return $this->registerSafeRows(scope: $scope, rows: $rows);
 	}//end registerShares()
 
 	/**
 	 * Register the rows that pass the safety checks; the rest are skipped as `not_eligible`.
 	 *
-	 * @param TeamFolder $teamFolder The team folder
-	 * @param array<int,array<string,mixed>> $rows The browser-encrypted rows
-	 * @param array<string,bool> $subtreeIds The secret ids in the folder subtree, as keys
-	 * @param array<string,bool> $eligible The eligible targets, keyed by user id
-	 * @param string $userId The confirmer
+	 * @param TeamFolderConfirmationScope    $scope The team folder, subtree, eligible targets and confirmer
+	 * @param array<int,array<string,mixed>> $rows  The browser-encrypted rows
 	 *
 	 * @return array{created:int,rows:array<int,array{sourceSecretId:string,targetUserId:string,recipientSecretId:string}>,skipped:list<array{sourceSecretId:string,targetUserId:string,reason:string}>}
 	 */
-	private function registerSafeRows(TeamFolder $teamFolder, array $rows, array $subtreeIds, array $eligible, string $userId): array {
+	private function registerSafeRows(TeamFolderConfirmationScope $scope, array $rows): array {
+		[$accepted, $unsafe] = $this->splitBySafety(scope: $scope, rows: $rows);
+		if ($accepted === []) {
+			return ['created' => 0, 'rows' => [], 'skipped' => $unsafe];
+		}
+
+		$result = $this->registerAccepted(scope: $scope, accepted: $accepted);
+		$result['skipped'] = array_merge($unsafe, $result['skipped']);
+
+		return $result;
+	}//end registerSafeRows()
+
+	/**
+	 * Register the safe rows through the fan-out and announce the copies it created.
+	 *
+	 * @param TeamFolderConfirmationScope    $scope    The team folder, subtree, eligible targets and confirmer
+	 * @param array<int,array<string,mixed>> $accepted The rows that passed the safety checks
+	 *
+	 * @return array{created:int,rows:array<int,array{sourceSecretId:string,targetUserId:string,recipientSecretId:string}>,skipped:list<array{sourceSecretId:string,targetUserId:string,reason:string}>}
+	 *
+	 * @spec openspec/specs/team-folder-auto-confirm/spec.md#requirement-the-server-accepts-a-confirmers-row-only-when-it-is-safe
+	 */
+	private function registerAccepted(TeamFolderConfirmationScope $scope, array $accepted): array {
+		$result = $this->shares->registerFanOutShares(
+			teamFolder: $scope->teamFolder,
+			shares: $accepted,
+			subtreeSecretIds: $scope->subtreeIds,
+			userId: $scope->userId
+		);
+
+		if ($result['created'] > 0) {
+			$this->announce(teamFolder: $scope->teamFolder, confirmerId: $scope->userId, rows: $result['rows']);
+		}
+
+		return $result;
+	}//end registerAccepted()
+
+	/**
+	 * Split the rows into the ones that pass the safety checks and the `not_eligible` skips of the rest.
+	 *
+	 * @param TeamFolderConfirmationScope    $scope The team folder, subtree, eligible targets and confirmer
+	 * @param array<int,array<string,mixed>> $rows  The browser-encrypted rows
+	 *
+	 * @return array{0:list<array<string,mixed>>,1:list<array{sourceSecretId:string,targetUserId:string,reason:string}>}
+	 */
+	private function splitBySafety(TeamFolderConfirmationScope $scope, array $rows): array {
 		$accepted = [];
 		$unsafe = [];
 		foreach ($rows as $row) {
-			if ($this->rowIsSafe(row: $row, subtreeIds: $subtreeIds, eligible: $eligible, confirmerId: $userId) === true) {
+			if ($this->rowIsSafe(row: $row, subtreeIds: $scope->subtreeIds, eligible: $scope->eligible, confirmerId: $scope->userId) === true) {
 				$accepted[] = $row;
 				continue;
 			}
@@ -187,19 +227,8 @@ class TeamFolderConfirmationService implements TeamFolderConfirmationServiceInte
 			$unsafe[] = $this->notEligible(row: $row);
 		}
 
-		if ($accepted === []) {
-			return ['created' => 0, 'rows' => [], 'skipped' => $unsafe];
-		}
-
-		$result = $this->shares->registerFanOutShares(teamFolder: $teamFolder, shares: $accepted, subtreeSecretIds: $subtreeIds, userId: $userId);
-		$result['skipped'] = array_merge($unsafe, $result['skipped']);
-
-		if ($result['created'] > 0) {
-			$this->announce(teamFolder: $teamFolder, confirmerId: $userId, rows: $result['rows']);
-		}
-
-		return $result;
-	}//end registerSafeRows()
+		return [$accepted, $unsafe];
+	}//end splitBySafety()
 
 	/**
 	 * Whether the caller registers through the plain fan-out: the owner, or
