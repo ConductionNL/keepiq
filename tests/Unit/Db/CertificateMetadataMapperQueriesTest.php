@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\CertificateMetadataMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CertificateMetadataMapper::class)]
 #[UsesClass(CertificateMetadata::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class CertificateMetadataMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

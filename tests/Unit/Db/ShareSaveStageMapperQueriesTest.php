@@ -28,6 +28,7 @@ use OCA\Keepiq\Db\ShareSaveStageMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShareSaveStageMapper::class)]
 #[UsesClass(ShareSaveStage::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class ShareSaveStageMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

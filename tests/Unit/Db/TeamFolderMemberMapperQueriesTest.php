@@ -31,6 +31,7 @@ use OCA\Keepiq\Db\TeamFolderMemberMapper;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversTrait(ExpiringGrantQueries::class)]
 #[UsesClass(TeamFolderMember::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class TeamFolderMemberMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 

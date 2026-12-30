@@ -27,6 +27,7 @@ use OCA\Keepiq\Db\BrokerMint;
 use OCA\Keepiq\Db\BrokerMintMapper;
 use OCA\Keepiq\Db\StringPrimaryKey;
 use OCA\Keepiq\Tests\Support\RecordingDatabase;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BrokerMintMapper::class)]
 #[CoversClass(BrokerMint::class)]
 #[UsesTrait(StringPrimaryKey::class)]
+#[AllowMockObjectsWithoutExpectations]
 class BrokerMintMapperQueriesTest extends TestCase {
 	use RecordingDatabase;
 
