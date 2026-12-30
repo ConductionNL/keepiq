@@ -49,10 +49,12 @@ The dialog MUST be blocked (disabled) while the vault is locked.
 - **AND** MUST NOT write that value into the Secret's corresponding column
 
 #### Scenario: Create a secret inside the current folder
+@e2e exclude Dialog state proven by a component test; covered by tests/dialogs/SecretCreateDialog.requiredFields.spec.js 'defaults the folder to the one being viewed, and persists it' (vitest).
 - **WHEN** the user is viewing a folder and creates a secret
 - **THEN** the dialog's folder field MUST default to that folder and the created secret MUST persist that `folderId`
 
 #### Scenario: Name and value are required
+@e2e exclude Dialog state proven by a component test; covered by tests/dialogs/SecretCreateDialog.requiredFields.spec.js 'requires a name AND a value before anything is sent' (`canSubmit` is false and nothing is sent; the submit control is bound to it) (vitest).
 - **WHEN** the user submits with an empty name or empty value
 - **THEN** the submit control MUST be disabled and no request MUST be sent
 
