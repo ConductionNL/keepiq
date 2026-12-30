@@ -664,14 +664,13 @@ class TeamFolderQueryService {
 
 		$covering = [];
 		foreach ($this->ancestorTeamFolders(folderId: $folderId) as $teamFolder) {
-			foreach ($this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()) as $membership) {
-				if ($this->rules->membershipCovers(membership: $membership, userId: $userId) === true) {
-					$covering[] = $membership;
-				}
-			}
+			$covering[] = array_filter(
+				$this->memberMapper->findByTeamFolder(teamFolderId: $teamFolder->getId()),
+				fn (TeamFolderMember $membership): bool => $this->rules->membershipCovers(membership: $membership, userId: $userId) === true
+			);
 		}
 
-		return $covering;
+		return array_merge(...$covering);
 	}//end coveringMemberships()
 
 	/**
